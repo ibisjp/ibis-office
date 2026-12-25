@@ -694,10 +694,14 @@ fn xlsx_big() {
         s.click_cell(&format!("{}{}", ["A", "C", "E", "G", "I", "K", "M", "O", "Q", "S"][i % 10], 1 + 3 * (i / 10)));
         s.update(move |e, _, cx| e.insert_sheet_picture("t.png", bytes, cx)).expect("a picture");
     }
+    // Every one of the fifty in view: from the sheet's top left (the view is saved with it), at a point a pixel (columns A to S are 1,216 pixels wide at the 96 pixels an inch of
+    // Windows' 100%, #431).
+    s.key("ctrl-home");
     let path = s.save_as("t27.xlsx");
     drop(s);
     let mut s = Scenario::open(path.to_str().expect("a path"));
     s.size(1200., 900.);
+    s.update(|e, window, cx| e.set_zoom(Some(72.0 / crate::shell::editor::SHEET_PX_PER_INCH_AT_100), window, cx));
     let one = 16 * 16 * 4;
     let stats = settle_with_room(&mut s, one * 22 + one / 2);
     reset_limit();

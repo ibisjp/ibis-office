@@ -1,0 +1,4 @@
+# K0283: commands that are registered but on purpose on no line of the menu bar (the menu search and the keys reach them), with why.
+# scripts/lint-menu-layout.py fails on a line with no reason, and on one whose id is on a line of the layout now.
+id	screen	reason
+pptx.crop-actions	slide	the Apply and Cancel of the open crop panel, whose own buttons they are; the crop commands themselves are in the picture tab (ctx:slide:PictureFormat)

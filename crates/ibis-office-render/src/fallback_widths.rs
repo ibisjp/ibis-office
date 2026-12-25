@@ -22,9 +22,9 @@ pub struct AdvanceTable {
     runs: &'static [(u32, u16, u16)],
     /// Blocks in which a character that is not in `runs` is 1 em wide (the font is full-width there).
     blocks: &'static [(u32, u32)],
+    /// The font's `head.unitsPerEm`, the unit of the advances.
+    units_per_em: f32,
 }
-
-const UNITS_PER_EM: f32 = 2048.0;
 
 impl AdvanceTable {
     /// The advance of `c` in ems, `None` when the table does not say (the font's own glyph for it is not known).
@@ -34,7 +34,7 @@ impl AdvanceTable {
         if let Some(&(start, count, width)) = at.checked_sub(1).and_then(|i| self.runs.get(i))
             && u < start + u32::from(count)
         {
-            return Some(f32::from(width) / UNITS_PER_EM);
+            return Some(f32::from(width) / self.units_per_em);
         }
         self.blocks.iter().any(|&(a, b)| (a..=b).contains(&u)).then_some(1.0)
     }
@@ -48,7 +48,7 @@ const FULL_WIDTH_BLOCKS: &[(u32, u32)] = &[(0x3000, 0x30ff), (0xff01, 0xff5e), (
 /// Word drew with). THE place where the range is written.
 const HANGUL_BLOCKS: &[(u32, u32)] = &[(0x1100, 0x11FF), (0x3131, 0x318E), (0x3200, 0x321E), (0x3260, 0x327E), (0xA960, 0xA97F), (0xAC00, 0xD7A3), (0xD7B0, 0xD7FF)];
 
-static KOREAN_OFFICE: AdvanceTable = AdvanceTable { runs: &[], blocks: HANGUL_BLOCKS };
+static KOREAN_OFFICE: AdvanceTable = AdvanceTable { runs: &[], blocks: HANGUL_BLOCKS, units_per_em: 2048.0 };
 
 /// The table of a Korean typeface of Office (Malgun Gothic, Gulim, Dotum, Batang, Gungsuh, HCR Dotum, HCR Batang, by `name`, in English or Korean, with or without a weight word): its Hangul is an em
 /// wide whichever of them the PC has, or draws another typeface for. `None` for any other name.
@@ -56,13 +56,31 @@ pub fn korean_office_table(name: &str) -> Option<&'static AdvanceTable> {
     crate::shape_view::is_korean_office_typeface(name).then_some(&KOREAN_OFFICE)
 }
 
-/// The table for the typeface `name` (as a document names it) in regular or bold, when the typeface is one listed here: the one every layout asks for the advance of a character the typeface the
-/// document names has, when another typeface is drawn for it (the three formats: the text of shapes, of cells and of charts, and Word's).
-pub fn fallback_advance_table(name: &str, bold: bool) -> Option<&'static AdvanceTable> {
+/// The table for the typeface `name` (as a document names it) in regular, bold, italic or bold italic, when the typeface is one listed here: the one every layout asks for the advance of a character
+/// the typeface the document names has, when another typeface is drawn for it (the three formats: the text of shapes, of cells and of charts, and Word's).
+pub fn fallback_advance_table(name: &str, bold: bool, italic: bool) -> Option<&'static AdvanceTable> {
     if let Some(korean) = korean_office_table(name) {
         return Some(korean);
     }
     let n = name.trim();
+    let face = usize::from(bold) + 2 * usize::from(italic);
+    if n.eq_ignore_ascii_case("Aptos") {
+        return Some(&aptos_tables()[face]);
+    }
+    // Cambria: Office for Mac carries it inside itself (Word for Mac draws a document's Cambria by that name, the test of 2026-12-20 in `tasks/doc/test-design/issue-400-B.md`)
+    // and the Mac does not have it. Off a Mac it is not used: Windows has the typeface, and Linux and the Web keep their layout (R6 of the design; #400 item 2).
+    if cfg!(target_os = "macos") && n.eq_ignore_ascii_case("Cambria") { // typeface-ok: document's font name selects the bundled Cambria advance table
+        return Some(&cambria_tables()[face]);
+    }
+    // Segoe UI (four faces) and Lucida Sans Unicode (one regular file; Word makes its bold and slant from it, so every face takes the regular's advances): Windows' typefaces,
+    // which the Mac does not have and Word for Mac draws (16.118: Lucida Sans Unicode in its own fonts, Segoe UI as a cloud typeface of Office, as Aptos); on a Mac only, as
+    // Cambria (#400; the user's OK of 2026-12-21). Word's PDF of the bench's clean__16e531d5a8 has 7 pages in Segoe UI, a Mac's stand-in (Arial's widths) 8.
+    if cfg!(target_os = "macos") && n.eq_ignore_ascii_case("Segoe UI") { // typeface-ok: document's font name selects the Segoe UI advance table
+        return Some(&segoe_ui_tables()[face]);
+    }
+    if cfg!(target_os = "macos") && n.eq_ignore_ascii_case("Lucida Sans Unicode") { // typeface-ok: document's font name selects the Lucida Sans Unicode advance table
+        return Some(lucida_sans_unicode_table());
+    }
     let family = n.strip_prefix("UD デジタル 教科書体 NK").or_else(|| n.strip_prefix("UD Digi Kyokasho NK"))?; // i18n-ok（フォント名の照合に使う語（フォント名そのもの）。訳さない）
     // "-R" and "-B" are the regular and bold files; the family alone is regular, and bold when the run is bold.
     let bold = match family.trim() {
@@ -73,8 +91,81 @@ pub fn fallback_advance_table(name: &str, bold: bool) -> Option<&'static Advance
     Some(if bold { &UD_KYOKASHO_NK_BOLD } else { &UD_KYOKASHO_NK_REGULAR })
 }
 
-static UD_KYOKASHO_NK_REGULAR: AdvanceTable = AdvanceTable { runs: UD_KYOKASHO_NK_R_RUNS, blocks: FULL_WIDTH_BLOCKS };
-static UD_KYOKASHO_NK_BOLD: AdvanceTable = AdvanceTable { runs: UD_KYOKASHO_NK_B_RUNS, blocks: FULL_WIDTH_BLOCKS };
+static UD_KYOKASHO_NK_REGULAR: AdvanceTable = AdvanceTable { runs: UD_KYOKASHO_NK_R_RUNS, blocks: FULL_WIDTH_BLOCKS, units_per_em: 2048.0 };
+static UD_KYOKASHO_NK_BOLD: AdvanceTable = AdvanceTable { runs: UD_KYOKASHO_NK_B_RUNS, blocks: FULL_WIDTH_BLOCKS, units_per_em: 2048.0 };
+
+/// Aptos (a cloud typeface of Microsoft 365) in its four faces: the advances of its font files' `hmtx` for the characters its `cmap` has, the numbers only (K0192, #400; the user's answer
+/// d-400-aptos-widths A). Source and version: `data/fallback-widths/README.md`. Data, made by `scripts/gen-fallback-advance.py Aptos`, not edited by hand.
+const APTOS_ADVANCE_TSV: &str = include_str!("../data/fallback-widths/aptos_advance.tsv");
+
+/// Cambria (Windows' typeface, which Office for Mac carries inside itself) in its four faces, in the same shape as Aptos's (#400 item 2; the user's OK of 2026-12-20). Source and version:
+/// `data/fallback-widths/README.md`. Data, made by `scripts/gen-fallback-advance.py Cambria`, not edited by hand.
+const CAMBRIA_ADVANCE_TSV: &str = include_str!("../data/fallback-widths/cambria_advance.tsv");
+
+/// Segoe UI (Windows' typeface) in its four faces, in the same shape as Aptos's (#400; the user's OK of 2026-12-21). Source and version: `data/fallback-widths/README.md`. Data,
+/// made by `scripts/gen-fallback-advance.py "Segoe UI"`, not edited by hand.
+const SEGOE_UI_ADVANCE_TSV: &str = include_str!("../data/fallback-widths/segoe_ui_advance.tsv");
+
+/// Lucida Sans Unicode (Windows' typeface, one regular file) in its one face (#400; the user's OK of 2026-12-21). Source and version: `data/fallback-widths/README.md`. Data, made by
+/// `scripts/gen-fallback-advance.py "Lucida Sans Unicode"`, not edited by hand.
+const LUCIDA_SANS_UNICODE_ADVANCE_TSV: &str = include_str!("../data/fallback-widths/lucida_sans_unicode_advance.tsv");
+
+/// The four tables of Segoe UI, regular, bold, italic, bold italic (in that order), read once from `SEGOE_UI_ADVANCE_TSV`.
+fn segoe_ui_tables() -> &'static [AdvanceTable; 4] {
+    static TABLES: std::sync::OnceLock<[AdvanceTable; 4]> = std::sync::OnceLock::new();
+    TABLES.get_or_init(|| read_four_faces(SEGOE_UI_ADVANCE_TSV, "Segoe UI"))
+}
+
+/// The table of Lucida Sans Unicode's regular face, read once from `LUCIDA_SANS_UNICODE_ADVANCE_TSV` (the file has no other face).
+fn lucida_sans_unicode_table() -> &'static AdvanceTable {
+    static TABLES: std::sync::OnceLock<[AdvanceTable; 4]> = std::sync::OnceLock::new();
+    &TABLES.get_or_init(|| read_four_faces(LUCIDA_SANS_UNICODE_ADVANCE_TSV, "Lucida Sans Unicode"))[0]
+}
+
+/// The four tables of Aptos, regular, bold, italic, bold italic (in that order), read once from `APTOS_ADVANCE_TSV`.
+fn aptos_tables() -> &'static [AdvanceTable; 4] {
+    static TABLES: std::sync::OnceLock<[AdvanceTable; 4]> = std::sync::OnceLock::new();
+    TABLES.get_or_init(|| read_four_faces(APTOS_ADVANCE_TSV, "Aptos"))
+}
+
+/// The four tables of Cambria, regular, bold, italic, bold italic (in that order), read once from `CAMBRIA_ADVANCE_TSV`.
+fn cambria_tables() -> &'static [AdvanceTable; 4] {
+    static TABLES: std::sync::OnceLock<[AdvanceTable; 4]> = std::sync::OnceLock::new();
+    TABLES.get_or_init(|| read_four_faces(CAMBRIA_ADVANCE_TSV, "Cambria"))
+}
+
+/// Reads a table of `scripts/gen-fallback-advance.py`: the sections `@font <family>[ Bold| Italic| Bold Italic] <upem>` of `tsv`, regular, bold, italic, bold italic (in that order).
+fn read_four_faces(tsv: &str, family: &str) -> [AdvanceTable; 4] {
+    let faces = [family.to_string(), format!("{family} Bold"), format!("{family} Italic"), format!("{family} Bold Italic")];
+    let mut runs: [Vec<(u32, u16, u16)>; 4] = Default::default();
+    let mut units = [2048.0f32; 4];
+    let mut at = None;
+    for line in tsv.lines().filter(|l| !l.starts_with('#') && !l.trim().is_empty()) {
+        let mut f = line.split('\t');
+        let head = f.next().unwrap_or("");
+        if head == "@font" {
+            at = f.next().and_then(|n| faces.iter().position(|x| x == n));
+            if let (Some(i), Some(u)) = (at, f.next().and_then(|u| u.parse::<f32>().ok())) {
+                units[i] = u;
+            }
+            continue;
+        }
+        let Some(i) = at else { continue };
+        let (a, b) = head.split_once('-').unwrap_or((head, head));
+        let (Ok(a), Ok(b)) = (u32::from_str_radix(a, 16), u32::from_str_radix(b, 16)) else { continue };
+        let Some(advance) = f.next().map_or(Some(units[i] as u16), |v| v.parse::<u16>().ok()) else { continue };
+        // A run longer than a u16 counts is split (none is in the data; the BMP's runs are short).
+        let mut start = a;
+        while start <= b {
+            let n = (b - start + 1).min(u32::from(u16::MAX));
+            runs[i].push((start, n as u16, advance));
+            start += n;
+        }
+    }
+    let table = |i: usize, runs: Vec<(u32, u16, u16)>| AdvanceTable { runs: Box::leak(runs.into_boxed_slice()), blocks: &[], units_per_em: units[i] };
+    let [r, b, it, bi] = runs;
+    [table(0, r), table(1, b), table(2, it), table(3, bi)]
+}
 
 const UD_KYOKASHO_NK_R_RUNS: &[(u32, u16, u16)] = &[
     (0x2010, 1, 1126), (0x2016, 1, 1434), (0x2018, 2, 799), (0x201c, 2, 1188), (0x2032, 1, 573), (0x2033, 1, 911), (0x203e, 1, 1024),
@@ -172,7 +263,7 @@ mod tests {
     /// and 14.78 em for `桃太郎は、それぞれ何％善か悪かを` (354.6 pt).
     #[::core::prelude::v1::test]
     fn regular_nk_widths_add_up_to_powerpoints_line() {
-        let t = fallback_advance_table("UD デジタル 教科書体 NK-R", false).unwrap(); // i18n-ok（フォント名の試験）
+        let t = fallback_advance_table("UD デジタル 教科書体 NK-R", false, false).unwrap(); // i18n-ok（フォント名の試験）
         assert_eq!(t.advance('\u{3000}'), Some(0.5));
         let sum: f32 = "桃太郎は、それぞれ何％善か悪かを".chars().map(|c| t.advance(c).unwrap_or(1.0)).sum();
         // The PDF's 354.6 pt ends at the ink of を; the advances add up to 355.43 pt (its right side bearing is 0.8 pt).
@@ -183,24 +274,54 @@ mod tests {
     #[::core::prelude::v1::test]
     fn korean_office_typefaces_set_hangul_an_em() {
         for name in ["Malgun Gothic", "맑은 고딕", "Gulim", "Dotum", "Batang", "Gungsuh", "HCR Dotum", "HCR Batang", "Malgun Gothic Bold"] {
-            let t = fallback_advance_table(name, false).unwrap_or_else(|| panic!("{name}"));
+            let t = fallback_advance_table(name, false, false).unwrap_or_else(|| panic!("{name}"));
             assert_eq!(t.advance('종'), Some(1.0), "{name}");
             assert_eq!(t.advance('ᄀ'), Some(1.0), "{name}");
             assert_eq!(t.advance('ㄱ'), Some(1.0), "{name}");
             assert_eq!(t.advance('A'), None, "{name}");
             assert_eq!(t.advance(' '), None, "{name}");
         }
-        assert!(fallback_advance_table("Fake Malgun", false).is_none());
-        assert!(fallback_advance_table("Batangas", false).is_none());
+        assert!(fallback_advance_table("Fake Malgun", false, false).is_none());
+        assert!(fallback_advance_table("Batangas", false, false).is_none());
     }
 
     #[::core::prelude::v1::test]
     fn bold_and_family_names() {
-        let b = fallback_advance_table("UD デジタル 教科書体 NK-B", false).unwrap(); // i18n-ok（フォント名の試験）
-        let r = fallback_advance_table("UD デジタル 教科書体 NK-R", false).unwrap(); // i18n-ok（フォント名の試験）
+        let b = fallback_advance_table("UD デジタル 教科書体 NK-B", false, false).unwrap(); // i18n-ok（フォント名の試験）
+        let r = fallback_advance_table("UD デジタル 教科書体 NK-R", false, false).unwrap(); // i18n-ok（フォント名の試験）
         assert_ne!(b.advance('あ'), r.advance('あ'));
-        assert_eq!(fallback_advance_table("UD デジタル 教科書体 NK", true).unwrap().advance('あ'), b.advance('あ')); // i18n-ok（フォント名の試験）
-        assert!(fallback_advance_table("UD デジタル 教科書体 N-R", false).is_none()); // i18n-ok（フォント名の試験）
-        assert!(fallback_advance_table("Arial", false).is_none());
+        assert_eq!(fallback_advance_table("UD デジタル 教科書体 NK", true, false).unwrap().advance('あ'), b.advance('あ')); // i18n-ok（フォント名の試験）
+        assert!(fallback_advance_table("UD デジタル 教科書体 N-R", false, false).is_none()); // i18n-ok（フォント名の試験）
+        assert!(fallback_advance_table("Arial", false, false).is_none());
+    }
+
+    /// Cambria's four faces are read from their sections of the table (each face its own `hmtx`: "A" is 1276, 1335, 1205 and 1258 of 2048), on a Mac only.
+    #[::core::prelude::v1::test]
+    fn cambria_has_its_four_faces_on_a_mac_only() {
+        let a = |bold, italic| fallback_advance_table("Cambria", bold, italic).and_then(|t| t.advance('A')).map(|em| em * 2048.0);
+        if cfg!(target_os = "macos") {
+            assert_eq!([a(false, false), a(true, false), a(false, true), a(true, true)], [Some(1276.0), Some(1335.0), Some(1205.0), Some(1258.0)]);
+            assert_eq!(fallback_advance_table("Cambria", false, false).and_then(|t| t.advance('あ')), None);
+        } else {
+            assert_eq!(a(false, false), None);
+        }
+        assert!(fallback_advance_table("Cambria Math", false, false).is_none());
+    }
+
+    /// Segoe UI's four faces ("A" is 1321, 1440, 1294 and 1440 of 2048) and Lucida Sans Unicode's one ("A" 1413 of 2048 in every face: its only file is the regular), on a Mac only.
+    #[::core::prelude::v1::test]
+    fn segoe_ui_and_lucida_sans_unicode_on_a_mac_only() {
+        let a = |name, bold, italic| fallback_advance_table(name, bold, italic).and_then(|t| t.advance('A')).map(|em| em * 2048.0);
+        let faces = |name| [a(name, false, false), a(name, true, false), a(name, false, true), a(name, true, true)];
+        if cfg!(target_os = "macos") {
+            assert_eq!(faces("Segoe UI"), [Some(1321.0), Some(1440.0), Some(1294.0), Some(1440.0)]);
+            assert_eq!(faces("Lucida Sans Unicode"), [Some(1413.0); 4]);
+            assert_eq!(fallback_advance_table("Segoe UI", false, false).and_then(|t| t.advance('あ')), None);
+        } else {
+            assert_eq!(faces("Segoe UI"), [None; 4]);
+            assert_eq!(faces("Lucida Sans Unicode"), [None; 4]);
+        }
+        assert!(fallback_advance_table("Segoe UI Symbol", false, false).is_none());
+        assert!(fallback_advance_table("Segoe UI Light", false, false).is_none());
     }
 }

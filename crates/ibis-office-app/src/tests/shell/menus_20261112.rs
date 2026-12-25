@@ -110,11 +110,17 @@ fn shape_submenu() {
     assert_eq!(f32::from(line.size.width), 58. + 8., "a tile's picture is half a chart tile's");
     assert_eq!(f32::from(round.origin.x - rect.origin.x), f32::from(rect.size.width), "tiles touch");
     assert!((f32::from(rect.size.width) / f32::from(rect.size.height)) < 1.0, "a tile is a picture over a name");
-    // A click arms the shape; a drag on the page makes it.
+    // A click arms the shape; a drag on the page body (below the header margin at any DPI, #431) makes it.
     let before = counts(&mut s);
     s.click(center("menu-item-shape.roundRect"));
     s.settle();
-    s.drag((300., 300.), (420., 380.));
+    let (from, to) = s.with(|e, _| {
+        use crate::docx::ext::*;
+        let (o, k) = e.page_origin(0).expect("page 0");
+        let (ox, oy) = (f32::from(o.x), f32::from(o.y));
+        ((ox + 150. * k, oy + 140. * k), (ox + 220. * k, oy + 190. * k))
+    });
+    s.drag(from, to);
     s.settle();
     s.screenshot("shape-inserted");
     let after = counts(&mut s);

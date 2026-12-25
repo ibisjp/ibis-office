@@ -11,8 +11,40 @@ pub fn content_width<T>(items:&[T], label:impl Fn(&T)->String, measure:impl Fn(&
     ranked.sort_by(|a,b|b.1.cmp(&a.1).then(a.0.cmp(&b.0)));
     ranked.into_iter().take(100).fold(minimum,|w,(i,_)|w.max(measure(&items[i]))).min(MAX_WIDTH)
 }
+ibis_tls::thread_local! {
+    /// The family the windows' text is drawn in: the theme's (`Root` sets it on everything inside).
+    static UI_FONT: std::cell::RefCell<Option<SharedString>> = const { std::cell::RefCell::new(None) };
+}
+
+/// Keeps [`ui_font`] on the theme's family, now and at each change of the theme. Called once, when the app starts.
+pub fn follow_ui_font(cx: &mut App) {
+    let note = |cx: &mut App| {
+        let family = cx.theme().font_family.clone();
+        UI_FONT.with(|f| *f.borrow_mut() = Some(family));
+    };
+    note(cx);
+    cx.observe_global::<gpui_kit::component::Theme>(note).detach();
+}
+
+/// The font a label of the chrome is drawn in, for measuring it. `Window::text_style` alone is the foundation's default outside a drawing (a menu that is being opened), and that is another typeface where
+/// the app chose its own (Android and iOS: the texts were measured in one face and drawn in another).
+pub(crate) fn ui_font(window: &Window) -> Font {
+    let mut font = window.text_style().font();
+    if font.family == TextStyle::default().font_family && let Some(family) = UI_FONT.with(|f| f.borrow().clone()) {
+        font.family = family;
+    }
+    font
+}
+
 pub(crate) fn label_width(window:&Window,label:&str,size:f32)->f32 {
-    let run=TextRun {len:label.len(),font:window.text_style().font(),color:rgb(TEXT).into(),background_color:None,underline:None,strikethrough:None};
+    label_width_weighted(window,label,size,ui_font(window).weight)
+}
+/// `label_width` in a given weight: the one place outside the dropdown's own rows that measures a label (K0215's rule), e.g. a document tab's name (K0289).
+pub(crate) fn label_width_weighted(window:&Window,label:&str,size:f32,weight:FontWeight)->f32 {
+    if label.is_empty() { return 0.0; }
+    let mut font=ui_font(window);
+    font.weight=weight;
+    let run=TextRun {len:label.len(),font,color:rgb(TEXT).into(),background_color:None,underline:None,strikethrough:None};
     f32::from(window.text_system().shape_line(SharedString::from(label.to_owned()),px(size),&[run],None).width)
 }
 
@@ -110,4 +142,26 @@ impl RenderOnce for AnchoredDropdown {
         // would align an upward popup to the trigger's bottom instead of its top.
         deferred(anchored().position(position).snap_to_window().child(content)).with_priority(2)
     }
+}
+
+/// Overlay a `PopupMenu` submenu beside an open searchable dropdown list (K0286).
+pub(crate) fn submenu_overlay(position: Point<Pixels>, anchor: Anchor, popup: Entity<PopupMenu>) -> AnyElement {
+    deferred(
+        anchored()
+            .position(position)
+            .anchor(anchor)
+            .snap_to_window_with_margin(crate::menu_bar::popup_margins())
+            .child(
+                div()
+                    .occlude()
+                    .relative()
+                    .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
+                    .on_mouse_down(MouseButton::Right, |_, _, cx| cx.stop_propagation())
+                    .on_mouse_up(MouseButton::Left, |_, _, cx| cx.stop_propagation())
+                    .on_mouse_up(MouseButton::Right, |_, _, cx| cx.stop_propagation())
+                    .child(popup),
+            ),
+    )
+    .with_priority(gpui_kit::base::POPUP_PRIORITY + 1)
+    .into_any_element()
 }

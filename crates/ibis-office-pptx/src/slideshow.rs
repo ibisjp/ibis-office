@@ -486,6 +486,10 @@ impl BaseEditor {
         if self.slideshow().is_some() || !self.has_document || self.loading || !self.pages_are_slides() || self.presentation().slides.is_empty() {
             return;
         }
+        // A phone's keyboard does not cover the show (K0305 A9): it goes before the text's edit ends, so that what is being composed is kept.
+        if crate::shell::mobile_os::is_mobile_os() {
+            self.hide_soft_keyboard(window, cx);
+        }
         self.commit_edit(window, cx);
         // The editor's clips (opened for their control bars) do not play in the show.
         self.stop_clips(cx);
@@ -1016,6 +1020,18 @@ impl BaseEditor {
             }
         }
         self.end_slideshow(window, cx);
+    }
+
+    /// Android's Back during a show ends the show only; on the question about the ink it is that question's cancel (K0305 A21). Whether a show is on.
+    pub(crate) fn back_from_slideshow(&mut self, window: &mut Window, cx: &mut Context<Self>) -> bool {
+        let Some(show) = Slideshow::of_mut(&mut *self.format) else { return false };
+        if show.ink_dialog_open {
+            show.ink_dialog_open = false;
+            cx.notify();
+        } else {
+            self.request_end_slideshow(window, cx);
+        }
+        true
     }
 
     /// End slideshow with explicit choice of whether to keep ink annotations as slide shapes.
@@ -1994,21 +2010,27 @@ impl BaseEditor {
                             // A plain fade brings the new slide in over the old; through black, the old goes out to black and the new
                             // comes out of it, each half on its own curve (`fade_look`, measured on PowerPoint).
                             let (new_shown, opacity) = ibis_doc_model::transition_plan::fade_look(through_black, f64::from(q));
-                            // The faded slide is painted once to a texture and drawn at the opacity as a whole: `.opacity()` on the page
-                            // would apply to each of its elements (the paper and each fill over it), which lets the slide below
-                            // through the fills in turn (a plain fade measured 0.035 of the squared error at half time against PowerPoint's
-                            // plain mix of the two; the same through black).
+                            // Both slides are painted once to cached offscreen textures and composited as textured quads (#461 C):
+                            // `.opacity()` on the page would apply to each of its elements, and unpainted `page(old)` would re-tessellate
+                            // all vector gradients on every frame.
                             let shown = if !through_black || new_shown { slide } else { old };
                             let fade_id = OffscreenId(0x5312);
+                            let old_id = (!through_black).then_some(OffscreenId(0x5326));
                             let texture = slide_offscreen(fade_id, shown, true);
                             let base = div().absolute().top_0().left_0().size_full();
-                            let base = if through_black { base.bg(black()) } else { base.child(page(old)) };
+                            let base = match old_id {
+                                Some(id) => base.child(slide_offscreen(id, old, true)),
+                                None => base.bg(black()),
+                            };
                             base.child(texture)
                                 .child(
                                     canvas(
                                         |_, _, _| (),
                                         move |bounds, _, window, _| {
                                             let frame = Bounds { origin: bounds.origin, size: gpui_kit::size(px(zw), px(zh)) };
+                                            if let Some(id) = old_id {
+                                                window.paint_textured_quad(id, frame, Transform3D::identity(), 1.0, 1.0, [0.0, 0.0, 1.0, 1.0], false);
+                                            }
                                             window.paint_textured_quad(fade_id, frame, Transform3D::identity(), opacity as f32, 1.0, [0.0, 0.0, 1.0, 1.0], false);
                                         },
                                     )
@@ -2059,10 +2081,11 @@ impl BaseEditor {
                                 )
                                 .into_any_element()
                         }
-                        // ニュース速報: the old slide stands whole; the new one is painted once to a texture and drawn grown out of the middle,
-                        // turned about it, at its opacity as a whole (see `plan`).
+                        // ニュース速報: both the standing old slide and the spinning new slide are painted once to cached textures (#461 C);
+                        // the new one is drawn grown out of the middle, turned about it, at its opacity as a whole (see `plan`).
                         TransitionPlan::Spin { scale, turn, opacity } => {
-                            let spin_id = OffscreenId(0x5323);
+                            let (old_id, spin_id) = (OffscreenId(0x5327), OffscreenId(0x5323));
+                            let old_texture = slide_offscreen(old_id, old, true);
                             let texture = slide_offscreen(spin_id, slide, true);
                             div()
                                 .absolute()
@@ -2070,13 +2093,14 @@ impl BaseEditor {
                                 .left_0()
                                 .size_full()
                                 .overflow_hidden()
-                                .child(page(old))
+                                .child(old_texture)
                                 .child(texture)
                                 .child(
                                     canvas(
                                         |_, _, _| (),
                                         move |bounds, _, window, _| {
                                             let frame = Bounds { origin: bounds.origin, size: gpui_kit::size(px(zw), px(zh)) };
+                                            window.paint_textured_quad(old_id, frame, Transform3D::identity(), 1.0, 1.0, [0.0, 0.0, 1.0, 1.0], false);
                                             let (ox, oy) = (f32::from(bounds.origin.x), f32::from(bounds.origin.y));
                                             let k = (scale as f32).max(0.001);
                                             // The card's plane is the show's frame: about its middle, resized, then turned clockwise.
@@ -2152,6 +2176,8 @@ impl BaseEditor {
                             };
                             // The slide keeps its size; it is seen through a hole that shrinks (old) or grows (new), measured on PowerPoint's frames.
                             let pieces = ibis_doc_model::transition_plan::soft_masked_pieces(k);
+                            let standing_id = OffscreenId(0x5328);
+                            let standing_tex = slide_offscreen(standing_id, standing, true);
                             let texture = slide_offscreen(id, scaling, true);
                             div()
                                 .absolute()
@@ -2159,12 +2185,14 @@ impl BaseEditor {
                                 .left_0()
                                 .size_full()
                                 .overflow_hidden()
-                                .child(page(standing))
+                                .child(standing_tex)
                                 .child(texture)
                                 .child(
                                     canvas(
                                         |_, _, _| (),
                                         move |bounds, _, window, _| {
+                                            let full = Bounds { origin: bounds.origin, size: gpui_kit::size(px(zw), px(zh)) };
+                                            window.paint_textured_quad(standing_id, full, Transform3D::identity(), 1.0, 1.0, [0.0, 0.0, 1.0, 1.0], false);
                                             for (r, uv, alpha) in pieces.iter() {
                                                 let frame = Bounds { origin: gpui_kit::point(bounds.origin.x + px(r[0] as f32 * zw), bounds.origin.y + px(r[1] as f32 * zh)), size: gpui_kit::size(px((r[2] - r[0]) as f32 * zw), px((r[3] - r[1]) as f32 * zh)) };
                                                 let uv = [uv[0] as f32, uv[1] as f32, (uv[2] - uv[0]) as f32, (uv[3] - uv[1]) as f32];
@@ -2428,22 +2456,25 @@ impl BaseEditor {
                                 .into_any_element()
                         }
                         TransitionPlan::SoftWindows(rects) => {
-                            // The new slide is painted once to a texture, and the old one has the windows of it drawn over at each one's
+                            // Both slides are painted once to cached textures (#461 C), and the old one has the windows of the new one drawn over at each one's
                             // opacity (a soft edge). Opacity on the slide's own elements would apply to each of them (the paper and its
                             // fill both, which lightens the band); a texture's is the slide's as a whole.
-                            let new_id = OffscreenId(0x5311);
+                            let (old_id, new_id) = (OffscreenId(0x5329), OffscreenId(0x5311));
+                            let old_texture = slide_offscreen(old_id, old, true);
                             let texture = slide_offscreen(new_id, slide, true);
                             div()
                                 .absolute()
                                 .top_0()
                                 .left_0()
                                 .size_full()
-                                .child(page(old))
+                                .child(old_texture)
                                 .child(texture)
                                 .child(
                                     canvas(
                                         |_, _, _| (),
                                         move |bounds, _, window, _| {
+                                            let full = Bounds { origin: bounds.origin, size: gpui_kit::size(px(zw), px(zh)) };
+                                            window.paint_textured_quad(old_id, full, Transform3D::identity(), 1.0, 1.0, [0.0, 0.0, 1.0, 1.0], false);
                                             for (r, alpha) in rects.iter() {
                                                 let frame = Bounds { origin: gpui_kit::point(bounds.origin.x + px(r[0] as f32 * zw), bounds.origin.y + px(r[1] as f32 * zh)), size: gpui_kit::size(px((r[2] - r[0]) as f32 * zw), px((r[3] - r[1]) as f32 * zh)) };
                                                 let uv = [r[0] as f32, r[1] as f32, (r[2] - r[0]) as f32, (r[3] - r[1]) as f32];
@@ -3300,6 +3331,8 @@ pub(crate) fn transformed(shape: &ibis_doc_model::Shape, motion: ShapeMotion) ->
 /// What `animated_shapes_timed` keeps of a shape taken in parts (its letters, words): the shape and the animations it was made for, the shape
 /// with the parts transparent and each part alone.
 struct CharsCacheEntry {
+    /// `Resources::layout_generation` the letters were placed with.
+    layout: Option<usize>,
     shape: ibis_doc_model::Shape,
     animations: Vec<ibis_doc_model::Animation>,
     base: ibis_doc_model::Shape,
@@ -3340,7 +3373,7 @@ pub(crate) fn animated_shapes_timed<'a>(
     resources: Option<&'a crate::render::shape_view::Resources>,
     element: impl Fn(&ibis_doc_model::Shape) -> AnyElement + 'a,
 ) -> impl Iterator<Item = AnyElement> + 'a {
-    thread_local! {
+    ibis_tls::thread_local! {
         static GROUPS_CACHE: std::cell::RefCell<Option<((ibis_doc_model::SlideId, Vec<ibis_doc_model::Animation>), std::rc::Rc<Vec<AnimationGroup>>)>> = const { std::cell::RefCell::new(None) };
         static CHARS_CACHE: std::cell::RefCell<std::collections::HashMap<(ibis_doc_model::SlideId, ibis_doc_model::ShapeId), CharsCacheEntry>> = std::cell::RefCell::new(std::collections::HashMap::new());
     }
@@ -3428,14 +3461,16 @@ pub(crate) fn animated_shapes_timed<'a>(
                     }
                     // (The shape and the animations themselves, not their ids and number: another presentation's slide of the same ids, or
                     // the shape's text edited, has other letters; #89, the second scenario of a process drew the first one's text.)
+                    // (The letters' places are of the typefaces they are drawn in: K0435.)
+                    let layout = resources.map(|r| r.layout_generation);
                     let key = (slide.id, shape.id);
-                    if cache.get(&key).is_none_or(|e| e.shape != *shape || e.animations != slide.animations) {
+                    if cache.get(&key).is_none_or(|e| e.layout != layout || e.shape != *shape || e.animations != slide.animations) {
                         let base = chars_view(shape, &|c| parts.iter().any(|(_, (first, last))| (*first..=*last).contains(&c)), false);
                         let unit_shapes = with_unit_frames(parts.clone(), shape, resources)
                             .into_iter()
                             .map(|(target, (first, last))| (target, chars_view(shape, &|c| !(first..=last).contains(&c), true)))
                             .collect();
-                        cache.insert(key, CharsCacheEntry { shape: shape.clone(), animations: slide.animations.clone(), base, unit_shapes });
+                        cache.insert(key, CharsCacheEntry { layout, shape: shape.clone(), animations: slide.animations.clone(), base, unit_shapes });
                     }
                     let CharsCacheEntry { base, unit_shapes, .. } = &cache[&key];
                     let mut views = vec![animated_view(slide, base, Target::Whole, (size, scale, step, played, triggered_played, clock, edits), &groups, &element)];
@@ -3691,7 +3726,7 @@ fn animated_parts(slide: &ibis_doc_model::Slide, shape: &ibis_doc_model::Shape) 
 /// The box PowerPoint gives a letter is not the letter's cell (its advance by the line's height): it is a square whose side is the diagonal
 /// of the advance and twice the font size, its middle across at the middle of the advance and 0.15 of the size above the baseline. What
 /// `#ppt_w` and `#ppt_h` are for the letter (swish's bounce of `#ppt_h/2`, flip's shift of `#ppt_w*0.5`, whip's `#ppt_w+.01`) and where it
-/// turns about. PowerPoint does not publish this; measured (#89, the measured values of implimentationRule.md's exceptions) on PowerPoint's
+/// turns about. PowerPoint does not publish this; measured (#89, the measured values of measuredConstantsRule.md) on PowerPoint's
 /// videos (`CreateVideo`, 720p, 1000/33 fps) of one red letter on the box of `89-five-effectsh.pptx`: スウィッシュ・フリップ・ホイップ of
 /// "A" in 游ゴシック 40 pt, and スウィッシュ of "A" at 80 pt, "i", "W", "あ", "A" at line spacing 200 % and "A" in Arial, ホイップ of
 /// "A" at 80 pt, 22 frames each (the letter's 0.8 to 2.1 s): the ink's centre and size against ibisOffice's are 3.7 px rms at 1280x720
@@ -4173,7 +4208,7 @@ fn animated_view(
     }
 }
 
-thread_local! {
+ibis_tls::thread_local! {
     /// The presentation's theme colours (`lt1`, `dk1`, `accent1`…) the effects that name a theme colour (`bg1`, `accent2`) resolve with.
     static THEME_COLORS: std::cell::RefCell<Vec<(String, ibis_doc_model::Rgb)>> = const { std::cell::RefCell::new(Vec::new()) };
 }

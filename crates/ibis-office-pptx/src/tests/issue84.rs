@@ -266,7 +266,7 @@ fn guides_inherited() {
     s.update(|e, _, _| {
         let origin = EmuRect::new(1_000_000, 1_000_000, 1_000_000, 1_000_000);
         let current = gpui_kit::point(gpui_kit::px(100.0 + (target - 2_000_000 - (1.0 / layout.scale as f64) as i64) as f32 * layout.scale), gpui_kit::px(100.0));
-        e.set_drag(Some(crate::slide_view::Drag::Shape(crate::shell::shape_gesture::ShapeDrag { gesture: crate::shell::shape_gesture::Gesture::Resize { shape: id, handle: ibis_doc_model::ResizeHandle::Right, origin, rotation: 0, keep_aspect_on_corners: false }, start, current, scroll0: None })));
+        e.set_drag(Some(crate::slide_view::Drag::Shape(crate::shell::shape_gesture::ShapeDrag { gesture: crate::shell::shape_gesture::Gesture::Resize { shape: id, handle: ibis_doc_model::ResizeHandle::Right, origin, rotation: 0, keep_aspect_on_corners: false, line: None }, start, current, scroll0: None })));
     });
     let resized = s.with(|e, _| e.preview(e.slide().shape(id).unwrap()).0);
     assert_eq!(resized.right(), target, "the edge being resized snaps to the guide: {resized:?}");

@@ -45,7 +45,10 @@ use crate::Error;
 const REL_SLIDE: &str = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide";
 const REL_SLIDE_LAYOUT: &str = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideLayout";
 const CT_SLIDE: &str = "application/vnd.openxmlformats-officedocument.presentationml.slide+xml";
-const URI_READONLY_RECOMMENDED: &str = "{D42A27BB-41C6-473E-B5CE-A1CE805E0A31}";
+/// 「常に読み取り専用で開く」 in presProps.xml, as PowerPoint has it (#460).
+const URI_READONLY_RECOMMENDED: &str = "{1BD7E111-0CB8-44D6-8891-C1BB2F81B7CC}";
+/// The same in presentation.xml, as ibisOffice 0.8.12 wrote it (PowerPoint does not read it): read, and written again in PowerPoint's form.
+pub(crate) const URI_READONLY_RECOMMENDED_OLD: &str = "{D42A27BB-41C6-473E-B5CE-A1CE805E0A31}";
 const NS_P1710: &str = "http://schemas.microsoft.com/office/powerpoint/2017/10/main";
 
 /// Where the characters of one run of the model are in the file.
@@ -124,6 +127,49 @@ pub struct SourceMap {
     /// of the slide after it, by the chart's shape id. They are part of the
     /// chart's file and follow its frame.
     pub attached: HashMap<ShapeId, Vec<ShapeId>>,
+}
+
+/// Mark the `cNvPr` element `node` as decorative (`a1611:decorative`) or not; a decorative object has no alternative text.
+pub(super) fn write_decorative(doc: &mut XmlDocument, node: NodeId, decorative: bool) {
+    const DEC_URI: &str = "{C183D7F6-B498-43B3-948B-1728B52AA6E4}";
+    if decorative {
+        doc.remove_attr(node, "descr");
+        doc.remove_attr(node, "title");
+        let ext_lst = doc.child(node, "extLst").unwrap_or_else(|| {
+            doc.append_element(node, "a:extLst")
+        });
+        if doc.resolve_prefix(ext_lst, Some("a")).is_none() {
+            doc.set_attr(ext_lst, "xmlns:a", "http://schemas.openxmlformats.org/drawingml/2006/main");
+        }
+        let ext = doc.children(ext_lst).to_vec().into_iter().find(|&c| {
+            doc.is_element(c) && doc.local_name(c) == "ext" && doc.attr(c, "uri") == Some(DEC_URI)
+        }).unwrap_or_else(|| {
+            let e = doc.append_element(ext_lst, "a:ext");
+            doc.set_attr(e, "uri", DEC_URI);
+            e
+        });
+        let decorative_node = doc.children(ext).to_vec().into_iter().find(|&c| {
+            doc.is_element(c) && doc.local_name(c) == "decorative"
+        }).unwrap_or_else(|| {
+            let d = doc.append_element(ext, "a1611:decorative");
+            doc.set_attr(d, "xmlns:a1611", "http://schemas.microsoft.com/office/drawing/2016/11/main");
+            d
+        });
+        doc.set_attr(decorative_node, "val", "1");
+    } else if let Some(ext_lst) = doc.child(node, "extLst") {
+        let to_remove: Vec<_> = doc.children(ext_lst).to_vec().into_iter().filter(|&c| {
+            doc.is_element(c) && doc.local_name(c) == "ext" && (
+                doc.attr(c, "uri") == Some(DEC_URI) ||
+                doc.descendants(c).into_iter().any(|d| doc.is_element(d) && doc.local_name(d) == "decorative")
+            )
+        }).collect();
+        for ext in to_remove {
+            doc.detach(ext);
+        }
+        if doc.elements(ext_lst).next().is_none() {
+            doc.detach(ext_lst);
+        }
+    }
 }
 
 /// Whether two models have the same content (slides and what is on them).
@@ -221,6 +267,10 @@ pub(crate) fn write_changes<'a>(package: &mut Package, map: &SourceMap, baseline
     let ex_data_edited = |slide: &Slide| slide.shapes.iter().any(|s| matches!(&s.kind, ShapeKind::Chart(c) if c.ex.is_some() && super::pptx_chart_data::matching(chart_data, s.id, c).is_some()));
     let zoom_changed = baseline.view_zoom != current.view_zoom || baseline.view_grid != current.view_grid;
     if same_content(baseline, current) && !zoom_changed && !current.slides.iter().any(|s| ex_data_edited(s)) {
+        // (Unchanged, a file of ibisOffice 0.8.12 is still written in PowerPoint's form of 「常に読み取り専用で開く」: #460, `write_read_only_recommended`.)
+        if current.read_only_recommended && has_old_read_only_recommended(package, map) {
+            write_read_only_recommended(package, map, true)?;
+        }
         return Ok(());
     }
     if baseline.slide_size != current.slide_size {
@@ -306,7 +356,8 @@ pub(crate) fn write_changes<'a>(package: &mut Package, map: &SourceMap, baseline
     if baseline.modify_verifier != current.modify_verifier {
         write_modify_verifier(package, map, current.modify_verifier.as_ref())?;
     }
-    if baseline.read_only_recommended != current.read_only_recommended {
+    // (A file of ibisOffice 0.8.12 has it in presentation.xml, which PowerPoint does not read: it is written again where PowerPoint has it.)
+    if baseline.read_only_recommended != current.read_only_recommended || (current.read_only_recommended && has_old_read_only_recommended(package, map)) {
         write_read_only_recommended(package, map, current.read_only_recommended)?;
     }
     if baseline.cmyk != current.cmyk {
@@ -376,8 +427,9 @@ pub(crate) fn write_changes<'a>(package: &mut Package, map: &SourceMap, baseline
     }
     // New slides' placeholders are found where they were written.
     let extended;
+    let mut deleted_candidates: HashSet<String> = HashSet::new();
     let map = if ids(baseline) != ids(current) {
-        let added = write_slide_list(package, map, baseline, current, &old_slides, &mut targets, new_slides)?;
+        let added = write_slide_list(package, map, baseline, current, &old_slides, &mut targets, new_slides, &mut deleted_candidates)?;
         if added.is_empty() {
             map
         } else {
@@ -434,6 +486,11 @@ pub(crate) fn write_changes<'a>(package: &mut Package, map: &SourceMap, baseline
     // A picture changed for another (図の圧縮, 画像の置換): the old one goes.
     if super::pptx_media_prune::changed(baseline, current) {
         super::pptx_media_prune::prune(package, &targets.iter().map(|t| t.part.clone()).collect::<Vec<_>>())?;
+    }
+    // Deleted slides' orphaned media, charts, embeddings, diagrams, and comments (#461 D1):
+    // prune anything transitively referenced by removed slides that is no longer reachable from any surviving part.
+    if !deleted_candidates.is_empty() {
+        gc_deleted_slide_parts(package, map, &targets, &deleted_candidates)?;
     }
     // The header, date, footer and number of the notes pages.
     if baseline.notes_marks != current.notes_marks {
@@ -542,45 +599,7 @@ pub(crate) fn write_changes<'a>(package: &mut Package, map: &SourceMap, baseline
                 super::pptx_ibis::write_shape_ext(doc, node, ibis.as_ref())?;
             }
             if let Some(is_decorative) = dec {
-                const DEC_URI: &str = "{C183D7F6-B498-43B3-948B-1728B52AA6E4}";
-                if *is_decorative {
-                    doc.remove_attr(node, "descr");
-                    doc.remove_attr(node, "title");
-                    let ext_lst = doc.child(node, "extLst").unwrap_or_else(|| {
-                        doc.append_element(node, "a:extLst")
-                    });
-                    if doc.resolve_prefix(ext_lst, Some("a")).is_none() {
-                        doc.set_attr(ext_lst, "xmlns:a", "http://schemas.openxmlformats.org/drawingml/2006/main");
-                    }
-                    let ext = doc.children(ext_lst).to_vec().into_iter().find(|&c| {
-                        doc.is_element(c) && doc.local_name(c) == "ext" && doc.attr(c, "uri") == Some(DEC_URI)
-                    }).unwrap_or_else(|| {
-                        let e = doc.append_element(ext_lst, "a:ext");
-                        doc.set_attr(e, "uri", DEC_URI);
-                        e
-                    });
-                    let decorative_node = doc.children(ext).to_vec().into_iter().find(|&c| {
-                        doc.is_element(c) && doc.local_name(c) == "decorative"
-                    }).unwrap_or_else(|| {
-                        let d = doc.append_element(ext, "a1611:decorative");
-                        doc.set_attr(d, "xmlns:a1611", "http://schemas.microsoft.com/office/drawing/2016/11/main");
-                        d
-                    });
-                    doc.set_attr(decorative_node, "val", "1");
-                } else if let Some(ext_lst) = doc.child(node, "extLst") {
-                    let to_remove: Vec<_> = doc.children(ext_lst).to_vec().into_iter().filter(|&c| {
-                        doc.is_element(c) && doc.local_name(c) == "ext" && (
-                            doc.attr(c, "uri") == Some(DEC_URI) ||
-                            doc.descendants(c).into_iter().any(|d| doc.is_element(d) && doc.local_name(d) == "decorative")
-                        )
-                    }).collect();
-                    for ext in to_remove {
-                        doc.detach(ext);
-                    }
-                    if doc.elements(ext_lst).next().is_none() {
-                        doc.detach(ext_lst);
-                    }
-                }
+                write_decorative(doc, node, *is_decorative);
             }
             let has_zoom_changes = rtz.is_some() || zoom_show_bg.is_some() || zoom_duration.is_some();
             // A ズーム object of the file (`zmPr` in the choice of the picture's `mc:AlternateContent`): its own attributes are set.
@@ -786,7 +805,7 @@ pub(crate) fn write_changes<'a>(package: &mut Package, map: &SourceMap, baseline
 
 /// `noChangeAspect` of the locks next to `c_nv_pr` (`cNvPr` of a shape):
 /// set, or taken away (an empty locks element goes too).
-fn write_aspect_lock(doc: &mut XmlDocument, c_nv_pr: NodeId, locked: bool) {
+pub(super) fn write_aspect_lock(doc: &mut XmlDocument, c_nv_pr: NodeId, locked: bool) {
     let Some(parent) = doc.parent(c_nv_pr) else { return };
     let Some(props) = doc.elements(parent).find(|&n| doc.local_name(n).starts_with("cNv") && doc.local_name(n) != "cNvPr") else { return };
     let existing = doc.elements(props).find(|&n| doc.local_name(n).ends_with("Locks"));
@@ -1075,6 +1094,7 @@ fn write_slide_list<'a>(
     old_slides: &HashMap<SlideId, &'a Slide>,
     targets: &mut [Target<'a>],
     new_slides: &'a HashMap<SlideId, NewSlide>,
+    deleted_candidates: &mut HashSet<String>,
 ) -> Result<Vec<(ShapeId, ShapeSource)>, Error> {
     let mut added = Vec::new();
     let main = map.presentation.clone();
@@ -1135,6 +1155,7 @@ fn write_slide_list<'a>(
             continue;
         }
         let source = map.slides.get(&slide.id).ok_or_else(|| unsupported("このスライドの削除"))?;
+        collect_deleted_slide_candidates(package, &source.part, deleted_candidates)?;
         remove_slide_parts(package, &main, source)?;
         removed_rels.push(source.rel_id.clone());
     }
@@ -1359,6 +1380,96 @@ fn remove_slide_parts(package: &mut Package, main: &str, source: &SlideSource) -
         package.remove_override(n)?;
     }
     package.remove_relationship(main, &source.rel_id)?;
+    Ok(())
+}
+
+/// Whether `part` is a content/auxiliary part eligible for reachability GC after slide deletion (#461 D1).
+/// Never removes structural deck parts (`slideLayouts`, `slideMasters`, `theme/themeN.xml`, `presentation.xml`, etc.).
+fn is_slide_gc_candidate(part: &str) -> bool {
+    if part.contains("_rels/") && part.ends_with(".rels") {
+        return false;
+    }
+    part.starts_with("ppt/media/")
+        || part.starts_with("ppt/charts/")
+        || part.starts_with("ppt/embeddings/")
+        || part.starts_with("ppt/diagrams/")
+        || part.starts_with("ppt/drawings/")
+        || part.starts_with("ppt/comments/")
+        || part.starts_with("ppt/notesSlides/")
+        || part.starts_with("ppt/tags/")
+        || part.starts_with("ppt/activeX/")
+        || part.starts_with("ppt/ink/")
+        || part.starts_with("ppt/theme/themeOverride")
+}
+
+/// Collect all GC-eligible parts transitively referenced from `slide_part` before it is removed.
+// limit-ok: walks the parts of a package that `Package::read` checked
+fn collect_deleted_slide_candidates(package: &Package, slide_part: &str, out: &mut HashSet<String>) -> Result<(), Error> {
+    let mut visited: HashSet<String> = HashSet::new();
+    let mut queue: std::collections::VecDeque<String> = std::collections::VecDeque::new();
+    visited.insert(slide_part.to_string());
+    queue.push_back(slide_part.to_string());
+    while let Some(part) = queue.pop_front() {
+        for rel in package.relationships(&part)? {
+            if rel.external {
+                continue;
+            }
+            let Some(target) = rel.target_part(&part) else { continue };
+            if !is_slide_gc_candidate(&target) {
+                continue;
+            }
+            if visited.insert(target.clone()) {
+                if package.contains(&target) {
+                    out.insert(target.clone());
+                }
+                queue.push_back(target);
+            }
+        }
+    }
+    Ok(())
+}
+
+/// Remove any part in `candidates` that is no longer reachable from the package root or any surviving slide/layout/master.
+// limit-ok: walks the parts of a package that `Package::read` checked
+fn gc_deleted_slide_parts(package: &mut Package, map: &SourceMap, targets: &[Target<'_>], candidates: &HashSet<String>) -> Result<(), Error> {
+    let mut reachable: HashSet<String> = HashSet::new();
+    let mut queue: std::collections::VecDeque<String> = std::collections::VecDeque::new();
+    let mut seed = |part: &str| {
+        if reachable.insert(part.to_string()) {
+            queue.push_back(part.to_string());
+        }
+    };
+    seed("");
+    seed(&map.presentation);
+    for target in targets {
+        if !target.part.is_empty() {
+            seed(&target.part);
+        }
+    }
+    for layout in map.layouts.values() {
+        seed(layout);
+    }
+    for master in map.masters.values() {
+        seed(master);
+    }
+    while let Some(part) = queue.pop_front() {
+        for rel in package.relationships(&part)? {
+            if rel.external {
+                continue;
+            }
+            let Some(target) = rel.target_part(&part) else { continue };
+            if reachable.insert(target.clone()) {
+                queue.push_back(target);
+            }
+        }
+    }
+    let mut orphaned: Vec<&String> = candidates.iter().filter(|p| !reachable.contains(*p)).collect();
+    orphaned.sort();
+    for part in orphaned {
+        package.remove(part);
+        package.remove(&relationships_part(part));
+        package.remove_override(part)?;
+    }
     Ok(())
 }
 
@@ -1587,51 +1698,65 @@ fn write_modify_verifier(package: &mut Package, map: &SourceMap, verifier: Optio
     Ok(())
 }
 
-fn write_read_only_recommended(package: &mut Package, map: &SourceMap, recommended: bool) -> Result<(), Error> {
-    let doc = package.xml_mut(&map.presentation)?;
-    let root = doc.root_element().ok_or_else(|| Error::new("プレゼンテーションが空です"))?;
-    let x = Prefixes::at(doc, root);
-    let ext_lst = match doc.child(root, "extLst") {
-        Some(e) => e,
-        None => {
-            if !recommended {
-                return Ok(());
-            }
-            let node = x.import(doc, &format!("<{}extLst/>", x.p))?;
-            doc.insert(root, doc.children(root).len(), node);
-            node
-        }
-    };
+/// Whether presentation.xml has ibisOffice 0.8.12's form of 「常に読み取り専用で開く」 (`write_read_only_recommended` takes it away).
+fn has_old_read_only_recommended(package: &Package, map: &SourceMap) -> bool {
+    package.read(&map.presentation).is_ok_and(|bytes| bytes.windows(URI_READONLY_RECOMMENDED_OLD.len()).any(|w| w == URI_READONLY_RECOMMENDED_OLD.as_bytes()))
+}
 
-    let mut found_ext = None;
-    for ext in doc.elements(ext_lst).filter(|&n| doc.local_name(n) == "ext") {
-        let uri = doc.attr(ext, "uri");
-        let has_node = doc.elements(ext).any(|c| doc.local_name(c) == "readonlyRecommended");
-        if uri == Some(URI_READONLY_RECOMMENDED) || has_node {
-            found_ext = Some(ext);
-            break;
+/// 「常に読み取り専用で開く」 (#460) where PowerPoint writes and reads it: presProps.xml's `p:extLst`, an extension `{1BD7E111-...}` with
+/// `<p1710:readonlyRecommended val="1"/>` (an extension of Office's, not in ECMA-376; measured with ファイル > 情報 > プレゼンテーションの保護 >
+/// 常に読み取り専用で開く, Microsoft 365, 2026-12-19). Off, the extension goes (and an `extLst` left empty). The form ibisOffice 0.8.12 wrote
+/// (presentation.xml's `p:extLst`, `{D42A27BB-...}`), which PowerPoint does not read, goes either way.
+fn write_read_only_recommended(package: &mut Package, map: &SourceMap, recommended: bool) -> Result<(), Error> {
+    if has_old_read_only_recommended(package, map) {
+        let doc = package.xml_mut(&map.presentation)?;
+        let root = doc.root_element().ok_or_else(|| Error::new("プレゼンテーションが空です"))?;
+        if let Some(ext_lst) = doc.child(root, "extLst") {
+            for ext in doc.elements(ext_lst).filter(|&n| doc.local_name(n) == "ext" && doc.attr(n, "uri") == Some(URI_READONLY_RECOMMENDED_OLD)).collect::<Vec<_>>() {
+                doc.detach(ext);
+            }
+            if doc.elements(ext_lst).next().is_none() {
+                doc.detach(ext_lst);
+            }
         }
     }
-
-    if recommended {
-        if let Some(ext) = found_ext {
+    let part = super::pptx_show::pres_props_part(package, &map.presentation)?;
+    let doc = package.xml_mut(&part)?;
+    let root = doc.root_element().ok_or_else(|| Error::new("presProps.xml が空です"))?;
+    let x = Prefixes::at(doc, root);
+    let ext_lst = doc.child(root, "extLst");
+    let found = ext_lst.and_then(|l| doc.elements(l).find(|&n| doc.local_name(n) == "ext" && doc.attr(n, "uri") == Some(URI_READONLY_RECOMMENDED)));
+    match (found, recommended) {
+        (Some(ext), true) => {
             let rr = doc.elements(ext).find(|&c| doc.local_name(c) == "readonlyRecommended");
-            if let Some(rr) = rr {
-                doc.set_attr(rr, "val", "1");
-            } else {
-                let node = x.import(doc, &format!("<p1710:readonlyRecommended xmlns:p1710=\"{}\" val=\"1\"/>", NS_P1710))?;
-                doc.insert(ext, doc.children(ext).len(), node);
+            match rr {
+                Some(rr) => doc.set_attr(rr, "val", "1"),
+                None => {
+                    let node = x.import(doc, &format!("<p1710:readonlyRecommended xmlns:p1710=\"{NS_P1710}\" val=\"1\"/>"))?;
+                    doc.insert(ext, doc.children(ext).len(), node);
+                }
             }
-        } else {
-            let ext_xml = format!(
-                r#"<{}ext uri="{}"><p1710:readonlyRecommended xmlns:p1710="{}" val="1"/></{}ext>"#,
-                x.p, URI_READONLY_RECOMMENDED, NS_P1710, x.p
-            );
-            let ext_node = x.import(doc, &ext_xml)?;
-            doc.insert(ext_lst, doc.children(ext_lst).len(), ext_node);
         }
-    } else if let Some(ext) = found_ext {
-        doc.detach(ext);
+        (Some(ext), false) => {
+            doc.detach(ext);
+            if let Some(list) = ext_lst.filter(|&l| doc.elements(l).next().is_none()) {
+                doc.detach(list);
+            }
+        }
+        (None, true) => {
+            let list = match ext_lst {
+                Some(list) => list,
+                None => {
+                    // `p:extLst` is the last of CT_PresentationProperties.
+                    let node = x.import(doc, &format!("<{}extLst/>", x.p))?;
+                    doc.insert(root, doc.children(root).len(), node);
+                    node
+                }
+            };
+            let ext = x.import(doc, &format!(r#"<{p}ext uri="{URI_READONLY_RECOMMENDED}"><p1710:readonlyRecommended xmlns:p1710="{NS_P1710}" val="1"/></{p}ext>"#, p = x.p))?;
+            doc.insert(list, doc.children(list).len(), ext);
+        }
+        (None, false) => {}
     }
     Ok(())
 }

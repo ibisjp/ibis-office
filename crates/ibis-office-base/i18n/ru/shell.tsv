@@ -663,6 +663,17 @@ file.cannot-write	Не удалось записать в {path}: {error}
 file.save-failed	Не удалось сохранить: {error}
 file.save-failed-dialog	Не удалось сохранить файл.
 file.save-failed-detail	Подробности: {error}
+file.change-not-saved-yet	В этом документе есть элемент, который пока нельзя сохранить. ({error})
+file.change-not-saved-yet.undo	Это изменение пока нельзя сохранить. Отмените его, чтобы сохранить документ. ({error})
+file.original.lost	Расположение исходного файла больше не известно. Сохраните под другим именем.
+file.original.missing	Исходный файл не найден. Сохраните под другим именем.
+file.original.denied	Нет разрешения на запись в исходный файл (оно может пропасть и при перемещении или удалении файла). Сохраните под другим именем.
+file.original.full	В месте сохранения недостаточно свободного места.
+file.original.incomplete	Не удалось записать файл до конца.
+file.original.restored	Прежнее содержимое исходного файла восстановлено.
+file.original.damaged	Исходный файл может быть пустым или неполным. Сохраните под другим именем.
+file.partly-written	{written} экспортирован, но {path} экспортировать не удалось: {error}
+file.only-one-file	На этом устройстве за один экспорт можно сохранить только один файл.
 file.export-failed	Не удалось экспортировать: {error}
 file.new-failed	Не удалось создать новый файл: {error}
 file.copy-name	{name} копия.{ext}
@@ -779,6 +790,14 @@ shell.autorecover.deleted	Удалено
 shell.autorecover.open-failed	Не удалось открыть
 shell.autorecover.opened	Открыт файл автовосстановления. Сохраните его под именем
 shell.autorecover.recovered-name	[Восстановлено] {file_name}
+shell.kept-file.not-saved	Изменение ещё не сохранено. Сохранение будет повторено автоматически.
+shell.kept-file.in-use	Файл используется другим приложением, или у вас нет прав на запись.
+shell.kept-file.read-only	Файл доступен только для чтения.
+shell.kept-file.disk-full	На диске нет места.
+shell.kept-file.broken	Часть файла повреждена, и её не удалось прочитать. Остальное продолжает использоваться.
+shell.kept-file.emptied	Файл был пуст, поэтому используются значения по умолчанию.
+shell.kept-file.keys-lost	Файл, защищающий ключи, был повреждён и создан заново. Введите ключи API других подключений ещё раз.
+shell.kept-file.lost-at-quit	При прошлом закрытии приложения не удалось сохранить последнее изменение.
 file.without-macros-done	Экспортировано без макросов: {path}
 settings.save	Сохранить
 settings.trust	Центр управления безопасностью
@@ -798,6 +817,7 @@ settings.trust.links-warning	Показывать предупреждение, 
 settings.trust.links-note	Значения ссылок остаются такими, какими были при последнем сохранении. Обновите их с помощью панели или через «Данные» > «Связи с книгами».
 settings.trust.macros	Макросы
 settings.trust.macros-note	Макросы VBA не выполняются. Файл с макросами (.xlsm и подобные) сохраняется с макросами в том виде, в каком они есть.
+settings.trust.macros-note-desktop	При открытии книги её макросы VBA не выполняются. Выполняются только макросы книги, для которой вы нажали «{enable}» на панели предупреждения. Макросы в документах и презентациях не выполняются. Каждый файл сохраняется с макросами в том виде, в каком они есть.
 settings.qat.note	Выберите команды для строки заголовка над панелью инструментов, рядом с отменой и повтором. Одинаково для всех трех форматов; команда, которой нет в документе, в нем не показывается.
 settings.qat.order	Выбранные команды (порядок)
 settings.qat.add	Добавить
@@ -870,6 +890,8 @@ file.save-format.odp	Презентация OpenDocument (.odp)
 file.print-opened-pdf	PDF открыт в приложении по умолчанию
 menu.window	Окно
 window.open-in-word	Открыть в Word
+window.open-in-ichitaro	Открыть в Ichitaro
+window.open-in-ichitaro.name	Ichitaro
 window.open-in-excel	Открыть в Excel
 window.open-in-powerpoint	Открыть в PowerPoint
 window.open-in-office.confirm-title	Подтверждение
@@ -903,6 +925,7 @@ hyperlink.remove	Удалить ссылку
 autocorrect.tab.settings	Параметры
 autocorrect.tab.dictionary	Словарь замен
 theme.custom-editor	Изменить пользовательские цвета
+theme.customize-fonts	Настроить шрифты
 theme.palette-list	Цветовые схемы
 math.editor.title	Формула
 math.editor.hint	Введите формулу в UnicodeMath или LaTeX
@@ -963,6 +986,7 @@ shell.comments.save-hint-other	Ctrl+Enter для сохранения
 shell.menu-search.history	История
 shell.menu-search.commands	Команды
 file.modify-locked-no-overwrite	Для изменения этого файла нужен его пароль, поэтому его нельзя перезаписать. Используйте «Сохранить как»
+file.reading-again-no-overwrite	Файл был изменён в другом приложении и загружается заново. Сохраните ещё раз после завершения загрузки
 start.update	Обновить ibisOffice
 start.version	вер. {version}
 shell.open-failed.title	Не удалось открыть файл
@@ -1289,6 +1313,8 @@ shell.host-file.error-rename	Не удалось переименовать фа
 shell.host-file.error-path-title	Не удалось получить путь
 shell.host-file.error-path	Не удалось получить путь.
 shell.infobar.host.readonly.title	Только чтение
+shell.infobar.read-only-recommended.message	Этот файл настроен на открытие только для чтения.
+shell.infobar.read-only-recommended.edit	Изменить
 shell.infobar.host.readonly.message	Этот документ открыт только для чтения.
 shell.infobar.host.save-as	Сохранить как
 shell.infobar.host.notice.title	Уведомление
@@ -1303,6 +1329,9 @@ shell.web-pdf.pictures-skipped	В веб-версии параметры печ�
 shell.web-pdf.missing-glyphs#one	Не удалось получить данные шрифта, поэтому в PDF не хватает символов: {count}
 shell.web-pdf.missing-glyphs#few	Не удалось получить данные шрифта, поэтому в PDF не хватает символов: {count}
 shell.web-pdf.missing-glyphs#many	Не удалось получить данные шрифта, поэтому в PDF не хватает символов: {count}
+shell.web-pdf.missing-pictures#one	Не удалось прочитать изображения, поэтому их нет в PDF: {count}
+shell.web-pdf.missing-pictures#few	Не удалось прочитать изображения, поэтому их нет в PDF: {count}
+shell.web-pdf.missing-pictures#many	Не удалось прочитать изображения, поэтому их нет в PDF: {count}
 shell.host.export-not-allowed	Экспорт в этом формате отключен.
 shell.host.local-save-refused	Файл не сохранён на этом компьютере.
 shell.infobar.signature.title	Цифровая подпись
@@ -1318,6 +1347,10 @@ shell.signature.report.head	Подпись {n} ({part}): {result}
 shell.signature.report.signer	  Подписавший (имя из сертификата): {name}
 shell.signature.report.value	  Значение подписи: {state}
 shell.signature.report.trust	  Сертификат: {state}
+shell.signature.report.timestamp	  Метка времени: {time} ({state})
+shell.signature.report.timestamp-no-time	  Метка времени: {state}
+shell.signature.report.timestamp-none	  Метка времени: нет
+shell.signature.report.timestamp-tsa-trust	  Сертификат службы меток времени: {state}
 shell.signature.trust.checking	проверяется...
 shell.signature.trust.trusted	доверенный (проверено по хранилищу доверия ОС; проблем с цепочкой, отзывом и сроком действия нет)
 shell.signature.trust.revocation-unknown	цепочка доверенная, но отзыв проверить не удалось
@@ -1336,12 +1369,13 @@ shell.signature.report.content-type-changed	  Части с типом соде�
 shell.signature.report.unlisted-relationships	  Связи, добавленные после подписания: {count} (Microsoft Office считает такой файл недействительным)
 shell.signature.report.duplicate-names	  В файле две части, имена которых отличаются только регистром (в пакете это недопустимо): какая из них подписана, не проверяется
 shell.signature.report.uncovered-by-all	Части, которые не перечисляет ни одна подпись файла: {count}
-shell.signature.report.notice	Что проверено: значение подписи, дайджесты частей, которые подпись охватывает, и доверие сертификата подписавшего (цепочка, отзыв и срок действия, по хранилищу доверия ОС). Метки времени и то, охватывает ли подпись весь документ, не проверялись, поэтому это не вывод о действительности подписи. Чтобы проверить документ после правки, сохраните его и откройте сохраненный файл заново.
+shell.signature.report.notice	Что проверено: значение подписи, дайджесты частей, которые подпись охватывает, доверие сертификата подписавшего (цепочка, отзыв и срок действия, по хранилищу доверия ОС) и метки времени при их наличии. Это не является юридическим заключением о действительности подписи. Чтобы проверить документ после правки, сохраните его и откройте сохраненный файл заново.
 shell.signature.result.consistent	значение подписи и дайджесты совпадают
 shell.signature.result.mismatch	что-то не совпадает (возможно, файл изменен после подписания)
 shell.signature.result.unsupported	алгоритм или преобразование не поддерживаются, поэтому часть частей не проверена
 shell.signature.result.uninspectable	часть частей не удалось проверить
 shell.signature.result.malformed	подпись записана неверно ({reason})
+shell.signature.timestamp.malformed	некорректный формат
 shell.signature.check.match	совпадает
 shell.signature.check.mismatch	не совпадает
 shell.signature.check.part-missing	часть отсутствует
@@ -1352,6 +1386,7 @@ shell.signature.reason.no-key	в подписи нет сертификата и
 shell.signature.reason.bad-key	сертификат не читается
 shell.signature.reason.target-missing	цель не существует
 shell.signature.reason.not-xml	это не XML
+shell.signature.reason.bad-token	не удалось прочитать токен метки времени
 shell.signature.malformed.relationships	часть связей не читается
 shell.signature.malformed.origin-missing	есть части подписи, но нет связи с исходной точкой подписи
 shell.signature.malformed.origin-part-missing	отсутствует часть исходной точки подписи
@@ -1602,6 +1637,10 @@ xdw.error.unsupported-drawing	На странице есть чертеж, ко�
 xdw.error.limit	Этот документ DocuWorks превышает пределы для чтения.
 settings.document.marks	Знаки форматирования
 settings.document.marks-note	Выберите знаки форматирования, которые всегда показываются в окне документа. Кнопка ¶ показывает все, в том числе не выбранные здесь.
+settings.document.dark-page.off	Выкл.
+settings.document.dark-page.follow-appearance	Как в системе
+settings.document.dark-page.always	Всегда вкл.
+settings.document.dark-page-note	Поведение по умолчанию для «Тёмного режима (страница)» при открытии документов. Печать и экспорт в PDF всегда выполняются на белой бумаге.
 settings.spreadsheet.sheet-list	Список листов
 settings.spreadsheet.sheet-list-search-min	Показывать поле поиска при количестве листов от
 settings.spreadsheet.sheet-list-search-min-unit	листов
@@ -2142,6 +2181,9 @@ settings.multiple-files	Несколько файлов
 settings.multiple-files.tab	Вкладки
 settings.multiple-files.window	Отдельные окна
 settings.multiple-files.note	Выберите, открывать ли несколько файлов во вкладках одного окна или в отдельных окнах. Применяется к файлам, открытым далее.
+settings.startup-window-size	Размер окна при запуске
+settings.startup-window-size.start-fixed	Окно запуска фиксировано, запоминать окна редактирования
+settings.startup-window-size.remember-all	Запоминать все
 tab.new	Новая вкладка
 tab.new-menu	Новая вкладка по типу
 tab.close	Закрыть вкладку
@@ -2260,4 +2302,16 @@ a11y.target.slide	Слайд {n}
 a11y.target.picture	Рисунок
 a11y.target.shape	Фигура
 a11y.target.chart	Диаграмма
-quicklook.table-preview-limit	В предварительном просмотре показано не более 1000 строк.
+quicklook.table-preview-head#one	В предварительном просмотре показана первая {n} строка.
+quicklook.table-preview-head#few	В предварительном просмотре показаны первые {n} строки.
+quicklook.table-preview-head#many	В предварительном просмотре показаны первые {n} строк.
+dicom.profile.load	Загрузить профиль…
+dicom.profile.bad	Выбранный файл не удалось прочитать как профиль анонимизации (объект JSON). Настройки не изменены.
+dicom.profile.unreadable-tags	Эти теги профиля не удалось прочитать, и они не будут удалены: {tags}
+dicom.profile.outside	Областей профиля вне изображения (не добавлены): {count}
+dicom.profile.loaded	Профиль загружен: {name}
+settings.trust.vba-trusted	Надежные книги с макросами
+settings.trust.vba-clear-all	Сбросить все надежные макросы
+settings.trust.vba-cleared	Все записи о надежных макросах удалены.
+view.show-markdown-source	Показать исходный код Markdown
+shell.host.read-only	Невозможно изменить документ, открытый только для чтения

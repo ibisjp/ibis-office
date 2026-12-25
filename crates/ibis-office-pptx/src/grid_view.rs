@@ -418,7 +418,7 @@ impl BaseEditor {
     }
 }
 
-thread_local! {
+ibis_tls::thread_local! {
     /// The cards (by index) whose shapes the last drawing of the grid built: the ones in view (and the current one). For the scenarios (#300).
     pub(crate) static DRAWN_CARDS: std::cell::RefCell<Vec<usize>> = const { std::cell::RefCell::new(Vec::new()) };
 }

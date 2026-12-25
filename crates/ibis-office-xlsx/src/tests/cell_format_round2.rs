@@ -126,19 +126,19 @@ pub(crate) fn number_format_items_have_icons() {
     let _probe = buttons::Probe::new();
     let mut s = open();
     let list = items(&mut s, "cell-format-number");
-    assert_eq!(list.len(), crate::toolbar::NUMBER_FORMATS.len() + 1, "the formats and Custom");
+    assert_eq!(list.len(), crate::toolbar::number_formats().len() + 1, "the formats and Custom");
     assert!(list.iter().all(|i| i.icon.is_some_and(|n| !n.is_empty())), "every item has an icon: {:?}", list.iter().map(|i| (i.label.to_string(), i.icon)).collect::<Vec<_>>());
-    let mut icons: Vec<_> = list.iter().take(crate::toolbar::NUMBER_FORMATS.len()).filter_map(|i| i.icon).collect();
+    let mut icons: Vec<_> = list.iter().take(crate::toolbar::number_formats().len()).filter_map(|i| i.icon).collect();
     icons.sort();
     icons.dedup();
-    assert_eq!(icons.len(), crate::toolbar::NUMBER_FORMATS.len(), "the formats have different icons");
+    assert_eq!(icons.len(), crate::toolbar::number_formats().len(), "the formats have different icons");
     for name in icons.iter().copied().chain(["tune"]) {
         assert!(crate::shell::icons::icon_svg_bytes(name).is_some(), "the icon {name} is in icons/material");
     }
     // The toolbar's 123 menu.
     let menu = s.tool_button("number-format").and_then(|b| b.menu).expect("the 123 menu");
     let formats: Vec<_> = menu.iter().filter_map(|m| if let MenuEntry::Item(i) = m { Some(i) } else { None }).collect();
-    assert_eq!(formats.len(), crate::toolbar::NUMBER_FORMATS.len() + 1);
+    assert_eq!(formats.len(), crate::toolbar::number_formats().len() + 1);
     assert!(formats.iter().all(|i| i.icon.is_some()), "every item of the toolbar's menu has an icon");
     // Choosing keeps the icon of the choice on the closed button and the list.
     choose(&mut s, "cell-format-number", &i18n::text("docx.field.date"));

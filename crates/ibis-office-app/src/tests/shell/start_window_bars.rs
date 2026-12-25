@@ -51,6 +51,8 @@ fn phone_start_window() -> Scenario {
 
 /// A finger flicks the start window up and down for about 3 seconds (a slow flick, over the first half second of the finger), the mouse events it sends with it: the bars never leave the bottom.
 fn bars_stay_under_a_slow_flick() {
+    // #459: a desktop (Windows, macOS, Linux) keeps its bars on top whatever its input; the bars at the bottom of a narrow window are a phone's or a tablet's (iOS, Android).
+    let _phone = crate::shell::mobile_os::ForcedMobileOs::new();
     let mut s = phone_start_window();
     assert!(at_bottom(&mut s), "a phone's window has the bars at the bottom");
     for flick in 0..3 {
@@ -96,6 +98,8 @@ fn lift_a_finger(s: &mut Scenario) {
 /// K0131: a hover (a move with no button pressed), after the finger has been lifted for a while, turns the value to a mouse's (the sizes of the controls: a convertible's mouse, a stylus that
 /// hovers), but the bars stay at the bottom of the narrow window: where they are is the width's alone.
 fn a_hover_after_a_finger_is_a_mouse_and_the_bars_stay() {
+    // #459: a desktop (Windows, macOS, Linux) keeps its bars on top whatever its input; the bars at the bottom of a narrow window are a phone's or a tablet's (iOS, Android).
+    let _phone = crate::shell::mobile_os::ForcedMobileOs::new();
     let mut s = phone_start_window();
     lift_a_finger(&mut s);
     s.dispatch(vec![mouse_move(point(px(100.), px(100.)))]);
@@ -106,6 +110,8 @@ fn a_hover_after_a_finger_is_a_mouse_and_the_bars_stay() {
 
 /// K0131: a right click turns the value to a mouse's as well.
 fn a_right_click_is_a_mouse() {
+    // #459: a desktop (Windows, macOS, Linux) keeps its bars on top whatever its input; the bars at the bottom of a narrow window are a phone's or a tablet's (iOS, Android).
+    let _phone = crate::shell::mobile_os::ForcedMobileOs::new();
     let mut s = phone_start_window();
     lift_a_finger(&mut s);
     // (On the title row: the recent files and the logo take a right click of their own.)
@@ -118,6 +124,8 @@ fn a_right_click_is_a_mouse() {
 
 /// K0131: the wheel is no evidence of a mouse (a trackpad's, a stylus's, a finger's coast): the value stays; and a move with a button pressed (a drag) is not a hover.
 fn the_wheel_and_a_drag_are_not_a_mouse() {
+    // #459: a desktop (Windows, macOS, Linux) keeps its bars on top whatever its input; the bars at the bottom of a narrow window are a phone's or a tablet's (iOS, Android).
+    let _phone = crate::shell::mobile_os::ForcedMobileOs::new();
     let mut s = phone_start_window();
     lift_a_finger(&mut s);
     s.dispatch(vec![wheel(point(px(100.), px(300.)), 0)]);
@@ -129,6 +137,8 @@ fn the_wheel_and_a_drag_are_not_a_mouse() {
 
 /// K0131: while a finger is down nothing turns the value to a mouse's, however long it is down (a hover and a right click arrive with it: a long press).
 fn nothing_turns_a_mouse_under_a_finger() {
+    // #459: a desktop (Windows, macOS, Linux) keeps its bars on top whatever its input; the bars at the bottom of a narrow window are a phone's or a tablet's (iOS, Android).
+    let _phone = crate::shell::mobile_os::ForcedMobileOs::new();
     let mut s = phone_start_window();
     s.advance_ms(2000);
     s.dispatch(vec![touch(TouchPhase::Started, point(px(200.), px(500.)))]);
@@ -144,6 +154,8 @@ fn nothing_turns_a_mouse_under_a_finger() {
 
 /// K0131: a narrow window of a machine with a touch input that has only ever had a mouse in use has its bars at the bottom too (the input in use is not what puts them there; the machine is, 2026-12-01: `narrow_touch_device.rs`).
 fn a_narrow_window_with_only_a_mouse_has_the_bars_at_the_bottom() {
+    // #459: a desktop (Windows, macOS, Linux) keeps its bars on top whatever its input; the bars at the bottom of a narrow window are a phone's or a tablet's (iOS, Android).
+    let _phone = crate::shell::mobile_os::ForcedMobileOs::new();
     fresh_touch_mode();
     let mut s = Scenario::start_view();
     s.use_test_clock();
@@ -160,6 +172,8 @@ fn a_narrow_window_with_only_a_mouse_has_the_bars_at_the_bottom() {
 /// Slow swipes (about a second each, the mouse events of a finger with them) up, down, left and right on the document of a phone's window: the bars stay at the bottom (and so do the formula bar
 /// of a sheet and the status bar with them, which follow them).
 fn swipes_on(path: &str) {
+    // #459: a desktop (Windows, macOS, Linux) keeps its bars on top whatever its input; the bars at the bottom of a narrow window are a phone's or a tablet's (iOS, Android).
+    let _phone = crate::shell::mobile_os::ForcedMobileOs::new();
     let mut s = Scenario::open(path);
     s.use_test_clock();
     s.size(402., 800.);

@@ -1248,7 +1248,7 @@ mod tests {
     fn the_key_field_is_made_in_one_place_and_every_entry_opens_the_same_editor() {
         let _env = crate::test_env::settings_folder();
         let page = include_str!("settings_page.rs");
-        assert_eq!(page.matches("set_masked(").count(), 1, "the one place that masks a field");
+        assert_eq!(page.matches("set_masked(").count(), 2, "both in key_field: a secret from the start (K0401), then dots or the text");
         assert_eq!(page.matches("AiEdit {").count(), 2, "its definition and the one place it is made");
         assert_eq!(page.matches("KEY_PLACEHOLDER.to_string()").count(), 2, "the dots: key_field_start and the eye");
         assert_eq!(page.matches("key_field_start(").count(), 2, "its definition and the one use in ai_edit_open");

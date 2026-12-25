@@ -228,7 +228,7 @@ impl BaseEditor {
         let at = |offsets: &[i64], i: u32| offsets[(i as usize).min(offsets.len() - 1)];
         let here = |f: &Option<String>| -> Option<CellRange> {
             let (s, range) = ibis_formats::parse_ref(f.as_deref()?)?;
-            let s = s.strip_prefix('\'').and_then(|x| x.strip_suffix('\'')).map_or_else(|| s.clone(), |x| x.replace("''", "'"));
+            let s = ibis_calc::formula::unquote_sheet(&s);
             (s == name).then_some(range)
         };
         let union = |ranges: Vec<CellRange>| {

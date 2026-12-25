@@ -365,7 +365,8 @@ fn e2_pptx_is_editable() {
 // T7 and U1: saved as Markdown, an unchanged deck is its file byte for byte; a theme changed changes only `theme:`.
 #[test]
 fn t7_saved_markdown_keeps_its_lines() {
-    for name in ["basic.md", "separators.md", "heading-divider.md", "directives.md", "images.md", "plain-deck-crlf"] {
+    // (`first-wave.md`: #394's new directives and blocks, its S02.)
+    for name in ["basic.md", "separators.md", "heading-divider.md", "directives.md", "images.md", "first-wave.md", "plain-deck-crlf"] {
         let data = if name == "plain-deck-crlf" { read("basic.md").iter().flat_map(|&b| if b == b'\n' { vec![b'\r', b'\n'] } else { vec![b] }).collect() } else { read(name) };
         let opened = open_markdown_file(data.clone(), Some(&dir())).unwrap();
         assert_eq!(ibis_formats::marp::write::write(&opened.presentation).as_bytes(), &data[..], "{name}");

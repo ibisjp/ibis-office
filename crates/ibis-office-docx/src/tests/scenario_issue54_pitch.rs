@@ -16,7 +16,6 @@ use std::sync::Arc;
 
 use super::flow_layout::{Item, Pagination};
 use crate::shell::scenario::Scenario;
-use crate::ext::*;
 
 pub(crate) fn all() -> Vec<(&'static str, fn())> {
     vec![
@@ -30,8 +29,8 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
 }
 
 fn laid_out() -> Arc<Pagination> {
-    let mut s = Scenario::open("test/corpus-report/docx/issue54-symbols.docx");
-    s.with(|e, _| super::flow_layout::pages(e.flow().expect("a document"), &e.resources))
+    // (Windows Word's: `pages_as_windows_word`.)
+    super::issue191_tests::pages_as_windows_word(&mut Scenario::open("test/corpus-report/docx/issue54-symbols.docx"))
 }
 
 /// The positions along the writing's cross axis (x of page 2's columns, y of page 1's lines) of the 14 pt text, one per column (of at least 8 glyphs, one item each) or per line (one item each) (the 11 pt headings are not counted). The document has four paragraphs of 71 symbols in ＭＳ 明朝, ＭＳ ゴシック, 游明朝 and

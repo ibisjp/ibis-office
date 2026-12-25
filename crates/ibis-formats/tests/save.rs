@@ -95,8 +95,9 @@ fn a_text_edit_is_saved_end_to_end() {
     let saved = opened.source.save(document.presentation(), SaveOptions::default()).unwrap();
 
     let report = diff_packages(&data, &saved, &[]).unwrap();
-    assert_eq!(report.differences.len(), 1, "{}", report.to_json());
-    let (part, diff) = &report.differences[0];
+    let differences = without_thumbnail(&report);
+    assert_eq!(differences.len(), 1, "{}", report.to_json());
+    let (part, diff) = differences[0];
     assert!(part.starts_with("ppt/slides/slide"), "{part}");
     assert!(matches!(diff, PartDiff::Xml { differing: 1, .. }), "{diff:?}");
 
@@ -128,6 +129,12 @@ fn a_slide_size_edit_is_saved_end_to_end() {
     assert_eq!(reread.slide_size, presentation.slide_size);
     assert_eq!(reread.slides, opened.presentation.slides);
     let report = diff_packages(&std::fs::read(&path).unwrap(), &saved, &[]).unwrap();
-    assert_eq!(report.differences.len(), 1, "{}", report.to_json());
-    assert_eq!(report.differences[0].0, "ppt/presentation.xml");
+    let differences = without_thumbnail(&report);
+    assert_eq!(differences.len(), 1, "{}", report.to_json());
+    assert_eq!(differences[0].0, "ppt/presentation.xml");
+}
+
+/// The differences but the picture of the file as it was, which an edit takes out with its relationship (K0374).
+fn without_thumbnail(report: &ibis_ooxml::canon::Report) -> Vec<&(String, PartDiff)> {
+    report.differences.iter().filter(|(part, _)| part != "_rels/.rels" && !part.starts_with("docProps/thumbnail")).collect()
 }

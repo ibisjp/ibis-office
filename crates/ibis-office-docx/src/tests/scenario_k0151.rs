@@ -236,9 +236,12 @@ fn t9_one_way() {
     }
     let module = include_str!("../borders_shading.rs");
     assert_eq!(module.matches("open_borders_shading(w, cx)").count(), 1, "T9: one handler opens the panel");
-    let layout = include_str!("../../../ibis-office-shell/src/menu_layout.rs");
-    let data = include_str!("../../../ibis-office-shell/src/menu_layout_data.rs");
-    assert!(layout.contains("LayoutItem::Cmd(\"docx.show-borders-and-shading\")") && data.contains("LayoutItem::Cmd(\"docx.show-borders-and-shading\")"), "T9: the right-click and table design menus name the command");
+    // (The menus are made from these files by the shell's build script, K0283.)
+    let menus = include_str!("../../../ibis-office-shell/menu-layout/contexts.tsv");
+    for menu in ["ctx:doc:TableDesign", "popup:doc-body-table-first"] {
+        let named = menus.lines().map(|l| l.split('\t').collect::<Vec<_>>()).any(|f| f.first() == Some(&menu) && f.get(2) == Some(&"cmd") && f.get(3) == Some(&"docx.show-borders-and-shading"));
+        assert!(named, "T9: {menu} names the command");
+    }
     // The same state from two entries.
     let mut s = base();
     select(&mut s, 1, (0, 0), (1, 1));
@@ -859,6 +862,7 @@ fn t29_phone_touch() {
         crate::shell::settings::set(crate::borders_shading::LIVE_UPDATE_KEY, "0"); // K0223: this one presses 適用
         let mut s = Scenario::open(&format!("{DIR}/k0151-base.docx"));
         s.size(390., 844.);
+        s.fit_page_as_a_phone();
         let at = cell_point(&mut s, 1, 1, 1);
         s.finger_long_press(at, 800);
         s.settle();

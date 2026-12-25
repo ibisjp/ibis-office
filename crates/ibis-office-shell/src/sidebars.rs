@@ -158,7 +158,12 @@ pub fn of(kind: Kind) -> &'static [SidebarDef] {
 impl SidebarDef {
     /// The pane is one of the Window menu's rows.
     pub fn listed(&self) -> bool {
-        self.kind == SidebarKind::Pane && (self.id != "sidebar.ai-assistant" || crate::ai::available())
+        self.kind == SidebarKind::Pane
+            && match self.id {
+                "sidebar.ai-assistant" => crate::ai::available(),
+                "sidebar.verifiable-credentials" => crate::mobile_os::has_online_features(),
+                _ => true,
+            }
     }
 
     /// The menu row that stands for the sidebar, made from the command that opens it (its handler, check mark and
@@ -179,7 +184,7 @@ impl SidebarDef {
         if item.handler.is_none() {
             if let Some(open) = self.open {
                 let id = self.id;
-                let handler: Handler = std::rc::Rc::new(move |this, window, cx| open(this, id, window, cx));
+                let handler: Handler = crate::chrome::traced(id, move |this, window, cx| open(this, id, window, cx));
                 item.handler = Some(handler);
             }
         }

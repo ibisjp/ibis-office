@@ -7,6 +7,7 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
+ibis-tls.workspace = true
 ibis-xdw.workspace = true
 ibis-calc.workspace = true
 ibis-office-base.workspace = true
@@ -68,11 +69,16 @@ core-graphics = "0.24"
 [target.'cfg(windows)'.dependencies]
 # The Explorer thumbnail and preview handlers' registration (設定 > 拡張子の関連付け, K0106).
 ibis-office-shellext = { path = "../ibis-office-shellext" }
-windows = { version = "0.61.3", features = ["Foundation", "Graphics_DirectX_Direct3D11", "Media_Core", "Media_Playback", "Win32_Foundation", "Win32_Graphics_Direct3D", "Win32_Graphics_Direct3D11", "Win32_Graphics_Dxgi", "Win32_Graphics_Dxgi_Common", "Win32_System_Com", "Win32_System_WinRT", "Win32_System_WinRT_Direct3D11", "Win32_UI_Shell", "Win32_Security_Cryptography", "Win32_System_SystemInformation", "Win32_System_Threading", "Win32_UI_WindowsAndMessaging", "Win32_UI_HiDpi"] }
+windows = { version = "0.61.3", features = ["Foundation", "Graphics_DirectX_Direct3D11", "Media_Core", "Media_Playback", "Win32_Foundation", "Win32_Graphics_Direct3D", "Win32_Graphics_Direct3D11", "Win32_Graphics_Dxgi", "Win32_Graphics_Dxgi_Common", "Win32_System_Com", "Win32_System_WinRT", "Win32_System_WinRT_Direct3D11", "Win32_UI_Shell", "Win32_Security_Cryptography", "Win32_System_SystemInformation", "Win32_System_Threading", "Win32_UI_WindowsAndMessaging", "Win32_UI_HiDpi", "Win32_UI_Input_KeyboardAndMouse"] }
 gpui-pre-windows = { version = "=0.3.6", features = ["test-support"], optional = true }
 
 [target.'cfg(target_os = "linux")'.dependencies]
 gpui-pre-wgpu = { version = "=0.3.6", features = ["test-support"], optional = true }
+# System certificate store & chain/CRL verification for digital signatures (#232). Already in Cargo.lock (MIT/Apache-2.0/ISC).
+openssl-probe = "0.2"
+rustls-pemfile = "2"
+rustls-pki-types = "1"
+rustls-webpki = { version = "0.103", default-features = false, features = ["ring", "std"] }
 
 [target.'cfg(target_os = "android")'.dependencies]
 gpui-android = { path = "../gpui-android" }
@@ -104,6 +110,13 @@ export = ["dep:gpui-pre-platform", "dep:gpui-pre-windows", "dep:gpui-pre-wgpu", 
 
 [dev-dependencies]
 ibis-office-base = { workspace = true, features = ["test-user-data"] }
+
+[target.'cfg(not(target_family = "wasm"))'.dev-dependencies]
+# Run the Linux webpki trust verifier unit tests on desktop hosts too (#232). Already in Cargo.lock.
+openssl-probe = "0.2"
+rustls-pemfile = "2"
+rustls-pki-types = "1"
+rustls-webpki = { version = "0.103", default-features = false, features = ["ring", "std"] }
 
 # The `objc` crate's msg_send!/class! macros test `cfg(feature = "cargo-clippy")`, which is not a feature of this crate.
 [lints.rust]

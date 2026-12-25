@@ -20,3 +20,4 @@ sha2 = "0.10"
 js-sys = "0.3"
 
 [dev-dependencies]
+ibis-ooxml.workspace = true

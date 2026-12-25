@@ -60,8 +60,7 @@ fn k0191_app_reads_inner_window_bounds_without_hardcoded_csd_padding() {
     }
 }
 
-/// GitHub issue #424: every way an editor's window closes keeps its size, place and display. `Window::remove_window` does not call `on_window_should_close` (the × the program draws did only the first, and 0.8.11
-/// never wrote the size), so the shell removes a window in one place, `close_editor_window`; the one other call closes a start window, which has nothing to keep.
+/// GitHub issue #424: every way an editor or start window closes goes through `close_editor_window` so its size, place and display are kept when appropriate (`Window::remove_window` alone does not call `on_window_should_close`).
 #[test]
 fn issue424_every_close_of_an_editor_window_keeps_its_place() {
     let code = non_test_code(&app_source());
@@ -72,10 +71,10 @@ fn issue424_every_close_of_an_editor_window_keeps_its_place() {
     assert!(open.contains("keep_place_of_closing_window("), "the system's close (on_window_should_close) keeps the place too");
     assert!(open.contains("display_id,"), "a window is opened on the display its bounds are counted on");
     let shell = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../ibis-office-shell/src");
-    for (file, allowed) in [("chrome.rs", 0), ("editor.rs", 1)] {
+    for (file, allowed) in [("chrome.rs", 0), ("editor.rs", 0)] {
         let text = std::fs::read_to_string(shell.join(file)).unwrap();
         let calls = text.lines().filter(|l| !l.trim_start().starts_with("//") && l.contains(".remove_window()")).count();
-        assert_eq!(calls, allowed, "{file}: a window with a document is closed by crate::app::close_editor_window");
+        assert_eq!(calls, allowed, "{file}: every window close goes through crate::app::close_editor_window");
     }
 }
 

@@ -217,7 +217,7 @@ pub fn chart_with_preview_data(mut template: ibis_doc_model::Chart, kind: NewCha
     template
 }
 
-thread_local! {
+ibis_tls::thread_local! {
     /// The pictures of 挿入 > グラフ made from the fixed data, by screen and kind: made once, as the data does not depend on the document.
     static KIND_CHARTS: std::cell::RefCell<std::collections::HashMap<(&'static str, String), std::rc::Rc<ibis_doc_model::Chart>>> = std::cell::RefCell::new(std::collections::HashMap::new());
     /// An empty presentation, for the screens that have none of their own to ask for a new chart of a kind (a sheet's menu: `fixed_kind_chart`).

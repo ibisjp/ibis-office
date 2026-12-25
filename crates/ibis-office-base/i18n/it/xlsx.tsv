@@ -1,5 +1,5 @@
 # ibisOffice UI text (Italian) : xlsx. chiave<TAB>testo (shell/i18n.rs).
-xlsx.sort	Ordina intervallo
+xlsx.sort	Ordina crescente
 xlsx.delete-row	Elimina riga
 xlsx.delete-column	Elimina colonna
 xlsx.delete-cells	Elimina celle…
@@ -645,6 +645,7 @@ xlsx.sparkline-date-axis-menu	Asse delle date
 xlsx.sparkline-date-axis-on	Usa asse delle date
 xlsx.sparkline-date-axis-off	Asse generico (intervalli uguali)
 xlsx.protect-workbook	Proteggi cartella di lavoro…
+xlsx.read-only-recommended	Consigliato di sola lettura
 xlsx.unprotect-workbook	Rimuovi protezione cartella di lavoro…
 _xlsx.protect-structure-and-windows	Proteggi struttura e finestre
 _xlsx.protect	Proteggi
@@ -1146,6 +1147,7 @@ _xlsx.name-solid	{name} (pieno)
 _xlsx.name-reverse	{name} (inverso)
 _xlsx.could-not-create-the-folder-e	Impossibile creare la cartella: {e}
 _xlsx.could-not-save-the-template-e	Impossibile salvare il modello: {e}
+_xlsx.could-not-delete-the-template-e	Impossibile eliminare il modello: {e}
 _xlsx.template-name-was-saved	Il modello "{name}" è stato salvato.
 _xlsx.could-not-load-the-template-e	Impossibile caricare il modello: {e}
 _xlsx.applied-template-name	Modello "{name}" applicato.
@@ -2766,6 +2768,11 @@ xlsx.cf.edit-title	Modifica regola di formattazione condizionale
 
 
 xlsx.sort-level.edit	Modifica condizione di ordinamento
+xlsx.sort-ask.title	Scegli cosa ordinare
+xlsx.sort-ask.message	Accanto alle celle selezionate sono presenti altri dati. Cosa vuoi ordinare?
+xlsx.sort-ask.expand	Ordina anche i dati accanto
+xlsx.sort-ask.selection	Ordina solo le celle selezionate
+xlsx.sort-merged	Impossibile ordinare questo intervallo perché le celle unite non hanno tutte la stessa dimensione. Dividile oppure unisci tutte le celle dell’intervallo con la stessa dimensione.
 
 xlsx.sort.has-header	Usa la prima riga come intestazioni
 
@@ -3287,3 +3294,60 @@ xlsx.ods-unkept.pivot-tables	tabelle pivot
 xlsx.xls-unkept.cells-out-of-range	celle oltre 65.536 righe o 256 colonne
 xlsx.xls-unkept.sparklines	grafici sparkline
 xlsx.xls-unkept.tables	tabelle
+xlsx.apply-medical-master	Assegna nomi ai codici della ricetta da un archivio…
+xlsx.medical-master.not-receipt	Questa cartella non è una ricetta aperta (RECEIPTC.UKE). I nomi si assegnano nel foglio di dettaglio di una cartella aperta da una ricetta.
+xlsx.medical-master.no-names	Il file scelto non contiene coppie di codice e nome (scegliere un CSV o TSV con il codice nella prima colonna e il nome nella seconda). Non è stato cambiato nulla.
+xlsx.medical-master.no-match	L’archivio non contiene nessun codice di questa ricetta (tranne quelli che hanno già lo stesso nome). Non è stato cambiato nulla.
+xlsx.medical-master.applied	Assegnati nomi a {count} righe dall’archivio.
+xlsx.medical-master.read-failed	Impossibile leggere il file: {error}
+xlsx.medical-data-check	Verifica la qualità dei dati medici…
+xlsx.medical-check.clean	Non sono state trovate date scritte in un’era giapponese né nomi scritti con caratteri varianti.
+xlsx.medical-check.found	Celle da verificare: {count}
+xlsx.medical-check.era-heading	Date scritte in un’era giapponese (nel calendario occidentale altri sistemi possono leggerle):
+xlsx.medical-check.variant-heading	Nomi scritti con caratteri varianti (potrebbe essere la stessa persona):
+xlsx.medical-check.hidden	 (foglio nascosto)
+xlsx.medical-check.more	altri {count}
+xlsx.vba.runtime-unavailable-title	Runtime VBA non disponibile
+xlsx.vba.runtime-unavailable	Impossibile trovare il runtime VBA (ibis_vba) o la versione non corrisponde. Reinstalla ibisOffice.
+xlsx.infobar.vba.title	Avviso di sicurezza
+xlsx.infobar.vba.message	Le macro sono state disattivate. Attivale solo se consideri attendibile questa cartella di lavoro.
+xlsx.infobar.vba.enable	Attiva macro
+xlsx.infobar.vba-adodb.title	Avviso di connessione dati esterna
+xlsx.infobar.vba-adodb.message	Una macro ha tentato di connettersi a un database esterno alla cartella del file.
+xlsx.infobar.vba-adodb.allow	Consenti connessione esterna
+xlsx.open-vba-editor	Editor di Visual Basic…
+xlsx.open-vba-macros	Macro…
+xlsx.record-macro	Registra macro
+xlsx.stop-recording-macro	Interrompi registrazione
+xlsx.vba.editor-title	Editor di Visual Basic
+xlsx.vba.macros-title	Macro
+xlsx.vba.module	Modulo
+xlsx.vba.code	Codice
+xlsx.vba.procedure	Procedura
+xlsx.vba.run	Esegui
+xlsx.vba.save-project	Salva progetto
+xlsx.vba.add-module	Aggiungi modulo
+xlsx.vba.delete-module	Elimina modulo
+xlsx.vba.complete	Completamento codice
+xlsx.vba.module-actions	Azioni modulo
+xlsx.vba.immediate	Output immediato
+xlsx.vba.diagnostics	Diagnostica
+xlsx.vba.no-errors	Nessun errore di sintassi
+xlsx.vba.debug-start	Avvia debug
+xlsx.vba.debug-step-in	Esegui istruzione
+xlsx.vba.debug-step-over	Esegui procedura
+xlsx.vba.debug-continue	Continua
+xlsx.vba.debug-stop	Interrompi
+xlsx.vba.debug-breakpoint	Riga punto di interruzione
+xlsx.vba.debug-watch	Valuta espressione
+xlsx.vba.debug-eval	Valuta
+xlsx.vba.debug-locals	Variabili locali
+xlsx.vba.sqlite-db	Database SQLite
+xlsx.vba.record-started	Registrazione macro avviata
+xlsx.vba.record-stopped	Registrazione macro interrotta
+xlsx.vba.save-as-xlsm-notice	Salvare come cartella di lavoro con attivazione macro (.xlsm) per mantenere le macro VBA.
+xlsx.vba.project-saved	Progetto VBA salvato nella cartella di lavoro
+xlsx.vba.read-only-blocked	Impossibile modificare o salvare macro in una cartella di lavoro di sola lettura.
+xlsx.vba.no-macros	Nessuna macro eseguibile disponibile
+xlsx.vba.macros-disabled	Impossibile eseguire la macro perché le macro di questa cartella di lavoro sono disattivate. Se la cartella di lavoro è attendibile, premere “{enable}” nella barra di avviso ed eseguirla di nuovo.
+xlsx.vba.userform-title	Maschera utente

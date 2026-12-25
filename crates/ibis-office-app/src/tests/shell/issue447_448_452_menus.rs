@@ -24,6 +24,7 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
         ("shell::issue447_all_five_screens_alt_bar_keys", t11_all_five_screens_alt_bar_keys),
         ("shell::issue448_known_pl_fr_ru_menus_and_submenus_not_cut", t12_known_pl_fr_ru_menus_not_cut),
         ("shell::issue448_narrow_window_and_themes_menu_fit", t14_narrow_window_and_themes),
+        ("shell::issue448_menus_are_measured_in_the_font_they_are_drawn_in", menus_are_measured_in_the_font_they_are_drawn_in),
         ("shell::issue452_docx_insert_shapes_and_charts_tiles_fit", t15_docx_tiles_fit),
         ("shell::issue452_xlsx_insert_shapes_and_charts_tiles_fit", t16_xlsx_tiles_fit),
         ("shell::issue452_pptx_insert_shapes_and_charts_tiles_fit", t17_pptx_tiles_fit),
@@ -38,6 +39,36 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
         ("shell::issue452_every_shape_tile_shows_the_whole_shape", every_shape_tile_shows_the_whole_shape),
         ("shell::issue447_448_452_menus_and_tiles_at_100_and_150_percent", t25_menus_and_tiles_at_100_and_150_percent),
     ]
+}
+
+/// The app's own choice of typeface for its chrome (Android and iOS make one; here a wider one, the theme's fixed-width family): the menus are as wide as the labels drawn in it, and cut none.
+fn menus_are_measured_in_the_font_they_are_drawn_in() {
+    use super::k0129_overflow::{candidates, language_labels};
+    let mut s = Scenario::new_document(Kind::Document);
+    s.size(1280., 800.);
+    let before = s.with_app(|app| {
+        let theme = gpui_kit::component::Theme::global_mut(app);
+        let wide = theme.mono_font_family.clone();
+        std::mem::replace(&mut theme.font_family, wide)
+    });
+    let mut cut = Vec::new();
+    for lang in [Language::English, Language::Russian, Language::TraditionalChinese] {
+        set_lang(&mut s, lang);
+        let (words, labels) = (candidates(lang), language_labels(lang));
+        let count = s.with(|e, _| e.menu_bar_all().statics.menus.len());
+        for ix in 0..count {
+            s.update(move |e, w, cx| e.open_menu_at(ix, w, cx));
+            for f in s.ui_text_findings_in(&words, false) {
+                // (The popups only: the base screen's own lists keep their fixed width.)
+                if (f.kind == "ellipsis" && f.at.1 > 60. && is_false_ellipsis(&f.text, &labels)) || f.kind == "cut" {
+                    cut.push(format!("{} menu {ix}: {} {:?} at {:?}", lang.code(), f.kind, f.text, f.at));
+                }
+            }
+            s.update(|e, _, cx| e.close_menu(cx));
+        }
+    }
+    s.with_app(move |app| gpui_kit::component::Theme::global_mut(app).font_family = before);
+    assert!(cut.is_empty(), "{}", cut.join("\n"));
 }
 
 fn set_lang(s: &mut Scenario, lang: Language) {
@@ -332,6 +363,8 @@ fn t14_narrow_window_and_themes() {
                     .filter(|f| matches!(f.kind, "cut" | "overlap"))
                     .map(|f| format!("{} ({:.1}px): {:?}", f.kind, f.px, f.text))
                     .collect();
+                // (#459: a long menu reaches the window's bottom over the status bar. Under a margin there the status bar's words showed half under the menu: an `overlap` here.
+                // The menu covers them whole, `popup_margins`.)
                 s.update(|e, _, cx| e.close_menu(cx));
                 assert!(bad.is_empty(), "T14 {appearance:?} {} {menu:?} at 640x600 had cut/overlap:\n{}", lang.code(), bad.join("\n"));
             }

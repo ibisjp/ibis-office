@@ -37,19 +37,24 @@ impl BaseEditor {
     /// shell's own edit (a shape's text) is finished: what a save, a copy or an export that follows writes or shows is the document
     /// as it is now. Every way out of the window that writes the document starts here (⌘S used only `commit_edit`: the cell stayed
     /// open and was not in the saved file).
-    pub(crate) fn commit_pending_edit(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+    pub fn commit_pending_edit(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.commit_what_is_typed(window, cx);
+        // Every page is as it is shown (a workbook's sheets whose rows opening left for later, #418).
+        self.confirm_rows(None);
+    }
+
+    /// What is being typed (a cell, a box, a composition) is in the document, as an edit.
+    pub(crate) fn commit_what_is_typed(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         // K0140 / K0168: complete any active IME composition before the file is written.
         self.commit_composition(window, cx);
         crate::text_field_registry::commit_focused_composition(window, cx);
         crate::format::with_format!(self, enter_pending_edit(self, cx));
         self.commit_edit(window, cx);
-        // Every page is as it is shown (a workbook's sheets whose rows opening left for later, #418).
-        self.confirm_rows(None);
     }
 
     /// The model the file is written from: the open one, or the screen's copy of it with what it keeps outside the
     /// model put in (`FormatEditor::model_for_save`).
-    pub(crate) fn presentation_for_save(&self) -> Cow<'_, Presentation> {
+    pub fn presentation_for_save(&self) -> Cow<'_, Presentation> {
         crate::format::with_format!(self, model_for_save(self))
     }
 
@@ -109,9 +114,21 @@ impl BaseEditor {
 }
 
 impl BaseEditor {
+    /// Exact UTF-8 Markdown bytes when saving as Markdown/Marp with an active split source pane (K0282 R5).
+    fn exact_markdown_save_bytes(&self, name: &str) -> Option<(Vec<u8>, ibis_formats::save_format::SaveFormat)> {
+        let format = ibis_formats::save_format::choose(self.save_facts(), name).ok()?;
+        if !matches!(format, ibis_formats::save_format::SaveFormat::Markdown | ibis_formats::save_format::SaveFormat::MarpMarkdown) {
+            return None;
+        }
+        self.markdown_split_save_text().map(|s| (s.as_bytes().to_vec(), format))
+    }
+
     /// The bytes of this document under `name`, as every save makes them (`ibis_doc_service::save_bytes`): an export of the window that writes a named file (the sheet as
     /// .csv, the workbook as .ods or .xls) writes what its name says.
     pub fn bytes_named(&self, name: &str) -> Result<ibis_doc_service::save_bytes::SavedBytes, String> {
+        if let Some((bytes, format)) = self.exact_markdown_save_bytes(name) {
+            return Ok(ibis_doc_service::save_bytes::SavedBytes { bytes, format, protect: false, xls_report: None });
+        }
         let source = self.source.clone();
         let model = self.presentation_for_save();
         let request = ibis_doc_service::save_bytes::SaveRequest { model: &model, source: source.as_deref(), name, facts: self.save_facts(), sheet: self.save_sheet(), copy: false };
@@ -120,12 +137,15 @@ impl BaseEditor {
 
     /// What a write on another thread (K0200) makes under the name of `path`: a copy of what the bytes are made from.
     pub(crate) fn named_save_job(&self, path: &std::path::Path) -> NamedSaveJob {
+        let name = path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
+        let exact_markdown = self.exact_markdown_save_bytes(&name).map(|(b, _)| b);
         NamedSaveJob {
             model: self.presentation_for_save().into_owned(),
             source: self.source.clone(),
-            name: path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default(),
+            name,
             facts: self.save_facts(),
             sheet: self.save_sheet(),
+            exact_markdown,
         }
     }
 }
@@ -137,10 +157,14 @@ pub(crate) struct NamedSaveJob {
     name: String,
     facts: ibis_formats::save_format::SaveFacts,
     sheet: usize,
+    exact_markdown: Option<Vec<u8>>,
 }
 
 impl NamedSaveJob {
     pub(crate) fn bytes(&self) -> Result<Vec<u8>, String> {
+        if let Some(bytes) = &self.exact_markdown {
+            return Ok(bytes.clone());
+        }
         let request = ibis_doc_service::save_bytes::SaveRequest { model: &self.model, source: self.source.as_deref(), name: &self.name, facts: self.facts, sheet: self.sheet, copy: false };
         ibis_doc_service::save_bytes::bytes(&request).map(|saved| saved.bytes).map_err(save_error_text)
     }
@@ -154,8 +178,17 @@ pub(crate) fn save_error_text(error: ibis_doc_service::save_bytes::SaveError) ->
             (key, Some(ext)) => crate::i18n::format(key, &[("ext", &ext)]),
             (key, None) => crate::i18n::text(key).to_string(),
         },
+        // The writer's words are in Japanese: a window in another language says first, in its own, what cannot be done and the way out (K0321). In Japanese they are the message.
+        SaveError::Change { why, undo } => {
+            crate::i18n::format(change_not_saved_key(undo), &[("error", &why)])
+        }
         SaveError::Failed(why) => why,
     }
+}
+
+/// The words of a change the writer refused (`SaveError::Change`).
+fn change_not_saved_key(undo: bool) -> &'static str {
+    if undo { "file.change-not-saved-yet.undo" } else { "file.change-not-saved-yet" }
 }
 
 impl BaseEditor {
@@ -211,7 +244,10 @@ impl BaseEditor {
     /// K0284: what writing the Marp deck under `name` as its Markdown would lose of its edits (`ibis_formats::marp::loss`); empty when the deck is not a Marp
     /// deck, `name` is not its Markdown (a .pptx keeps everything), nothing is lost, or the same losses were accepted before (`marp_loss_acknowledged`).
     pub(crate) fn marp_losses(&self, name: &str) -> Vec<ibis_formats::marp::loss::Loss> {
-        if self.presentation().marp.is_none() || ibis_formats::save_format::choose(self.save_facts(), name) != Ok(ibis_formats::save_format::SaveFormat::MarpMarkdown) {
+        if self.presentation().marp.is_none()
+            || self.exact_markdown_save_bytes(name).is_some()
+            || ibis_formats::save_format::choose(self.save_facts(), name) != Ok(ibis_formats::save_format::SaveFormat::MarpMarkdown)
+        {
             return Vec::new();
         }
         // The deck's pictures are read from its own folder, wherever the Markdown is written (its picture lines are those of the file).
@@ -441,7 +477,9 @@ impl BaseEditor {
             this.file_name = Some(finish_name.into());
             this.refresh_window_title(window);
             this.document.mark_clean();
-            this.set_status(crate::i18n::text("_shell.saved").to_string(), cx);
+            this.mark_markdown_split_saved();
+            let words = this.saved_words();
+            this.set_status(words, cx);
             if let Some(then) = then_for_after.borrow_mut().take() {
                 then(this, window, cx);
             }
@@ -450,7 +488,9 @@ impl BaseEditor {
             self.file_name = Some(target_name.into());
             self.refresh_window_title(window);
             self.document.mark_clean();
-            self.set_status(crate::i18n::text("_shell.saved").to_string(), cx);
+            self.mark_markdown_split_saved();
+            let words = self.saved_words();
+            self.set_status(words, cx);
             if let Some(then) = then_cell.borrow_mut().take() {
                 then(self, window, cx);
             }
@@ -726,8 +766,16 @@ impl BaseEditor {
         let serial = self.document.change_serial();
         // Reported to this window's progress as a window's save is (nothing shows it: no box).
         self.progress.begin_save();
-        let written = self.prepare_save(&path).and_then(|job| self.progress.clone().run(|| job.run()));
+        let mut recovery = None;
+        let written = self.prepare_save(&path).and_then(|job| {
+            recovery = job.recovery.clone();
+            self.progress.clone().run(|| job.run())
+        });
         self.progress.end();
+        self.settle_recovery_copy(recovery);
+        if written.is_err() {
+            self.keep_unsaved(&path);
+        }
         self.finish_save(path, written?, serial, window);
         Ok(())
     }
@@ -748,7 +796,12 @@ impl BaseEditor {
             }
         };
         let label = busy_label("file.saving-progress", &path);
+        let recovery = job.recovery.clone();
         self.write_in_background(label, move || job.run(), window, cx, move |this, result, window, cx| {
+            this.settle_recovery_copy(recovery);
+            if result.is_err() {
+                this.keep_unsaved(&path);
+            }
             let result = result.map(|written| this.finish_save(path, written, serial, window));
             then(this, result, window, cx);
         });
@@ -779,6 +832,12 @@ impl BaseEditor {
         .detach();
     }
 
+    /// Whether the window's own file is being read again (another program changed it), the window showing it as it was before.
+    #[cfg(not(target_family = "wasm"))]
+    pub(crate) fn is_reading_again(&self) -> bool {
+        self.path.is_some() && self.path == self.watch.opening_path
+    }
+
     /// What the save writes, made on the window's thread (the checks, a format's own bytes for another extension, the backup:
     /// K0200 D5, the first half); the package itself is made by `SaveJob::run` from a copy of the model as it is now.
     #[cfg(not(target_family = "wasm"))]
@@ -791,6 +850,10 @@ impl BaseEditor {
         if let Some(why) = crate::format::with_format!(self, save_refused(self)) {
             return Err(why);
         }
+        // What the window shows is of before the change that is being read: written now, it would take that change off the file (K0426).
+        if self.is_reading_again() && self.path.as_deref().is_some_and(|own| same_file(own, path)) {
+            return Err(crate::i18n::text("file.reading-again-no-overwrite").to_string());
+        }
         // The password to modify not given: the file itself is not written over (another name is).
         if self.is_modify_locked() && self.path.as_deref().is_some_and(|own| same_file(own, path)) {
             return Err(crate::i18n::text("file.modify-locked-no-overwrite").to_string());
@@ -800,23 +863,27 @@ impl BaseEditor {
         // the name says (a workbook saved as .csv is the sheet shown, as Excel's 「CSV UTF-8」); a name of a format this document is not written as is refused.
         let progress = self.progress.clone();
         let name = path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
-        let planned = {
-            let model = self.presentation_for_save();
-            let request = ibis_doc_service::save_bytes::SaveRequest { model: &model, source: Some(&source), name: &name, facts: self.save_facts(), sheet: self.save_sheet(), copy: false };
-            progress.run(|| ibis_doc_service::save_bytes::plan(&request))
-        };
-        let (made, may_protect) = match planned.map_err(save_error_text)? {
-            ibis_doc_service::save_bytes::Planned::Bytes(other) => {
-                if let Some(report) = &other.xls_report {
-                    self.save_note = crate::xls_note::note(report);
+        let (made, may_protect) = if let Some((exact, _)) = self.exact_markdown_save_bytes(&name) {
+            (Made::Bytes(exact), false)
+        } else {
+            let planned = {
+                let model = self.presentation_for_save();
+                let request = ibis_doc_service::save_bytes::SaveRequest { model: &model, source: Some(&source), name: &name, facts: self.save_facts(), sheet: self.save_sheet(), copy: false };
+                progress.run(|| ibis_doc_service::save_bytes::plan(&request))
+            };
+            match planned.map_err(save_error_text)? {
+                ibis_doc_service::save_bytes::Planned::Bytes(other) => {
+                    if let Some(report) = &other.xls_report {
+                        self.save_note = crate::xls_note::note(report);
+                    }
+                    (Made::Bytes(other.bytes), other.protect)
                 }
-                (Made::Bytes(other.bytes), other.protect)
-            }
-            ibis_doc_service::save_bytes::Planned::Package => {
-                // A file read by position (#323 (d)) is saved by position too: what was not changed goes from the file to the new file as it is, and the saved file is never held in
-                // memory. Not when a step of the save works on the whole file (signatures to strip, a password to protect it with, a theme that changed): those are saved as before.
-                let streamed = source.is_file_backed() && !self.signature.present && self.protection_password.is_none();
-                (Made::Package { source, model: self.presentation_for_save().into_owned(), streamed }, true)
+                ibis_doc_service::save_bytes::Planned::Package => {
+                    // A file read by position (#323 (d)) is saved by position too: what was not changed goes from the file to the new file as it is, and the saved file is never held in
+                    // memory. Not when a step of the save works on the whole file (signatures to strip, a password to protect it with, a theme that changed): those are saved as before.
+                    let streamed = source.is_file_backed() && !self.signature.present && self.protection_password.is_none();
+                    (Made::Package { source, model: self.presentation_for_save().into_owned(), streamed }, true)
+                }
             }
         };
         // A signed file that was edited (or is written as another kind of file): written without the signatures, as Office does.
@@ -826,7 +893,18 @@ impl BaseEditor {
         crate::format::with_format!(self, backup_before_write(self, path));
         // Protected with the password the file has (パスワードを使用して暗号化).
         let password = self.protection_password.clone().filter(|_| may_protect);
-        Ok(SaveJob { path: path.to_path_buf(), made, strip_signatures, password })
+        // On a phone the original is emptied as it is opened for writing: what is written is kept as the document's recovery copy first (K0305 A12).
+        let recovery = crate::working_copy::is_copy_path(path, crate::mobile_os::is_mobile_os()).then(|| self.claim_recovery_copy(path)).flatten();
+        Ok(SaveJob { path: path.to_path_buf(), made, strip_signatures, password, recovery })
+    }
+
+    /// The save to `path` failed. Where that is a phone's original it may be empty or cut now, so the document has something to save even when nothing was edited (K0305 A12: the mark, and the question
+    /// at the closing, stay).
+    #[cfg(not(target_family = "wasm"))]
+    fn keep_unsaved(&mut self, path: &std::path::Path) {
+        if self.path.as_deref() == Some(path) && crate::working_copy::is_copy_path(path, crate::mobile_os::is_mobile_os()) {
+            self.document.mark_dirty();
+        }
     }
 
     /// The file is written: it is the window's file now, clean as far as it was when the save began (`serial`: what was changed
@@ -853,10 +931,20 @@ impl BaseEditor {
         }
         if self.document.change_serial() == serial {
             self.document.mark_clean();
+            self.mark_markdown_split_saved();
         }
         self.cleanup_active_autorecover_file();
         self.is_recovered = false;
         self.is_repaired = false;
+    }
+
+    /// What the status line says of a document saved: 保存しました, or the content controls for text only that were written as rich text ones (K0433).
+    pub(crate) fn saved_words(&self) -> String {
+        let controls = self.source.as_ref().map(|s| s.controls_made_rich()).unwrap_or_default();
+        if controls.is_empty() {
+            return crate::i18n::text("_shell.saved").to_string();
+        }
+        crate::i18n::format("docx.controls-made-rich", &[("controls", &controls.join(&*crate::i18n::text("xls.separator")))])
     }
 
     #[cfg(not(target_family = "wasm"))]
@@ -868,7 +956,7 @@ impl BaseEditor {
         // A save that failed is told in a message box too (a status line is not noticed: the file is not written, and the window looks as it did).
         match result {
             Ok(()) => {
-                self.status = Some(self.save_note.take().unwrap_or_else(|| crate::i18n::text("_shell.saved").into()));
+                self.status = Some(self.save_note.take().unwrap_or_else(|| self.saved_words().into()));
                 cx.notify();
             }
             Err(err) => self.tell_save_failure(&err, cx),
@@ -896,6 +984,7 @@ pub fn prompt_new_path(cx: &gpui_kit::App, directory: &std::path::Path, suggeste
         let _ = sender.send(Ok(Some(path)));
         return receiver;
     }
+    ibis_doc_model::effect_trace::record(|| format!("asked where to save: {suggested_name:?} {formats:?}"));
     if formats.is_empty() { cx.prompt_for_new_path(directory, suggested_name) } else { cx.prompt_for_new_path_with_formats(directory, suggested_name, formats) }
 }
 
@@ -958,6 +1047,8 @@ pub(crate) struct SaveJob {
     made: Made,
     strip_signatures: bool,
     password: Option<String>,
+    /// Where what is written is kept before a phone's original is touched (`claim_recovery_copy`).
+    recovery: Option<std::path::PathBuf>,
 }
 
 /// What a save wrote, for the window to know its file again (`file_watch`).
@@ -981,16 +1072,16 @@ impl SaveJob {
         let path = &self.path;
         let bytes = match self.made {
             Made::Package { source, model, streamed } => {
-                if streamed && let Some(hash) = stream_save(&source, &model, path)? {
+                if streamed && let Some(hash) = stream_save(&source, &model, path, self.recovery.as_deref())? {
                     return Ok(Written { stamp: Stamp::Hash(hash), signatures_removed: false });
                 }
-                ibis_doc_service::save_bytes::package(&source, &model)?
+                ibis_doc_service::save_bytes::package(&source, &model).map_err(save_error_text)?
             }
             Made::Bytes(bytes) => bytes,
         };
         let (bytes, signatures_removed) = without_signatures_if(bytes, self.strip_signatures);
         let bytes = match &self.password { Some(password) => protect(&bytes, password)?, None => bytes };
-        write_replacing(path, &bytes).map_err(|e| crate::i18n::format("file.cannot-write", &[("path", &path.display()), ("error", &e)]))?;
+        write_replacing_kept(path, &bytes, self.recovery.as_deref()).map_err(|e| cannot_write(path, &e))?;
         Ok(Written { stamp: Stamp::Bytes(bytes), signatures_removed })
     }
 }
@@ -1019,10 +1110,10 @@ impl std::io::Write for HashingFile {
 /// `source` saved to `path` as a stream (#323 (d)): written to a new file next to `path` as the file is made, then moved over `path`. The content hash of the file, or `None` when this save is
 /// not one to stream (a theme changed) or the move over `path` failed as `write_replacing` falls back from: the caller saves as before.
 #[cfg(not(target_family = "wasm"))]
-fn stream_save(source: &ibis_formats::Source, current: &ibis_doc_model::Presentation, path: &std::path::Path) -> Result<Option<u64>, String> {
+fn stream_save(source: &ibis_formats::Source, current: &ibis_doc_model::Presentation, path: &std::path::Path, recovery: Option<&std::path::Path>) -> Result<Option<u64>, String> {
     let name = path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
     let temporary = path.with_file_name(format!(".{name}.ibis-saving"));
-    let cannot = |e: &dyn std::fmt::Display| crate::i18n::format("file.cannot-write", &[("path", &path.display()), ("error", e)]);
+    let cannot = |e: &dyn std::fmt::Display| cannot_write(path, e);
     let file = std::fs::File::create(&temporary).map_err(|e| cannot(&e))?;
     let hash = std::sync::Arc::new(std::sync::atomic::AtomicU64::new(0xcbf2_9ce4_8422_2325));
     // save-bytes-ok: the package `save_bytes::plan` chose (Planned::Package), written part by part (#323 (d)).
@@ -1035,10 +1126,10 @@ fn stream_save(source: &ibis_formats::Source, current: &ibis_doc_model::Presenta
         }
         Err(e) => {
             let _ = std::fs::remove_file(&temporary);
-            return Err(e.to_string());
+            return Err(save_error_text(ibis_doc_service::save_bytes::of_writer(&e, source, current)));
         }
     };
-    if let Err(error) = std::fs::rename(&temporary, path) {
+    if let Err(error) = put_in_place(&temporary, path, recovery) {
         let _ = std::fs::remove_file(&temporary);
         // As `write_replacing`: only "not found" is met by the other way (writing in place); any other error is the save's.
         return if falls_back_to_writing_in_place(&error) { Ok(None) } else { Err(cannot(&error)) };
@@ -1047,26 +1138,29 @@ fn stream_save(source: &ibis_formats::Source, current: &ibis_doc_model::Presenta
     let progress = ibis_formats::progress::of_this_thread();
     progress.bytes_begin(size);
     progress.bytes_written(size);
-    #[cfg(target_os = "android")]
-    gpui_android::sync_saved_file(path);
-    #[cfg(target_os = "ios")]
-    gpui_ios::sync_saved_file(path);
     Ok(Some(hash.load(std::sync::atomic::Ordering::Relaxed)))
 }
 
-/// Write `bytes` to a new file next to `path`, then move it over `path`.
+/// Write `bytes` to a new file next to `path`, then move it over `path`. On a phone the original of a working copy gets them first: when it cannot be written this is an error, and `path` keeps
+/// what it had (K0305 A12).
 #[cfg(not(target_family = "wasm"))]
 pub fn write_replacing(path: &std::path::Path, bytes: &[u8]) -> std::io::Result<()> {
+    write_replacing_kept(path, bytes, None)
+}
+
+/// The page has no files of its own to write: a browser gets what is made as a download.
+#[cfg(target_family = "wasm")]
+pub fn write_replacing(_: &std::path::Path, _: &[u8]) -> std::io::Result<()> {
+    Err(std::io::ErrorKind::Unsupported.into())
+}
+
+/// `write_replacing`, the new content also kept as the recovery copy `recovery` before the original is touched (`put_in_place`).
+#[cfg(not(target_family = "wasm"))]
+fn write_replacing_kept(path: &std::path::Path, bytes: &[u8], recovery: Option<&std::path::Path>) -> std::io::Result<()> {
     let name = path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
     let temporary = path.with_file_name(format!(".{name}.ibis-saving"));
-    let moved = write_reporting(&temporary, bytes).and_then(|()| std::fs::rename(&temporary, path));
-    let Err(error) = moved else {
-        #[cfg(target_os = "android")]
-        gpui_android::sync_saved_file(path);
-        #[cfg(target_os = "ios")]
-        gpui_ios::sync_saved_file(path);
-        return Ok(());
-    };
+    let moved = write_reporting(&temporary, bytes).and_then(|()| put_in_place(&temporary, path, recovery));
+    let Err(error) = moved else { return Ok(()) };
     let _ = std::fs::remove_file(&temporary);
     // Only "not found" is met by writing in place: a folder a sync client keeps (OneDrive) can take the new file away
     // before it is moved (os error 2, GitHub issue #144; the cause is a guess, not seen on OneDrive itself). Any other
@@ -1075,11 +1169,59 @@ pub fn write_replacing(path: &std::path::Path, bytes: &[u8]) -> std::io::Result<
         return Err(error);
     }
     write_in_place(path, bytes)?;
-    #[cfg(target_os = "android")]
-    gpui_android::sync_saved_file(path);
-    #[cfg(target_os = "ios")]
-    gpui_ios::sync_saved_file(path);
-    Ok(())
+    if let Some(recovery) = recovery {
+        let _ = std::fs::copy(path, recovery);
+    }
+    hand_over(path, path)
+}
+
+/// The whole new content, the file `temporary`, becomes the file `path`: given to the original first, where `path` is a phone's working copy, and then moved over `path`. The system empties the
+/// original as it opens it, so before that the content is kept as `recovery` (the document's recovery copy), whatever ends the app or the writing.
+#[cfg(not(target_family = "wasm"))]
+fn put_in_place(temporary: &std::path::Path, path: &std::path::Path, recovery: Option<&std::path::Path>) -> std::io::Result<()> {
+    let kept = recovery.is_none_or(|recovery| std::fs::copy(temporary, recovery).inspect_err(|_| drop(std::fs::remove_file(recovery))).is_ok());
+    let handed = hand_over(path, temporary);
+    if handed.is_err() && !kept && let Some(recovery) = recovery {
+        // No room for a second copy: the file itself is the copy.
+        let _ = std::fs::rename(temporary, recovery);
+    }
+    handed?;
+    std::fs::rename(temporary, path)
+}
+
+/// Give the file `from` to the original of `path`. (The error is never "not found": the writing is not tried in place for it.)
+#[cfg(not(target_family = "wasm"))]
+fn hand_over(path: &std::path::Path, from: &std::path::Path) -> std::io::Result<()> {
+    match crate::working_copy::deliver(path, from) {
+        crate::working_copy::Delivery::Written | crate::working_copy::Delivery::NoOriginal => Ok(()),
+        crate::working_copy::Delivery::Failed(error) => Err(std::io::Error::other(error)),
+    }
+}
+
+/// `path` as it is told to the user: on a phone its name (the folder is the app's own, K0305 A11), elsewhere the whole path.
+pub fn shown_path(path: &std::path::Path) -> String {
+    match path.file_name().filter(|_| crate::mobile_os::is_mobile_os()) {
+        Some(name) => name.to_string_lossy().into_owned(),
+        None => path.display().to_string(),
+    }
+}
+
+/// The sentence that says `path` could not be written, and why.
+pub fn cannot_write(path: &std::path::Path, error: &dyn std::fmt::Display) -> String {
+    crate::i18n::format("file.cannot-write", &[("path", &shown_path(path)), ("error", error)])
+}
+
+/// `write_replacing` of one file of several that an export makes: `written` is the one before it (none: it is the first). When this one cannot be written, the user is told of both: what is there and
+/// what is not (K0305 A15: a phone gives the app the one file the user named, not its folder, so a second file beside it never reaches them).
+#[cfg(not(target_family = "wasm"))]
+pub fn write_beside(written: Option<&std::path::Path>, path: &std::path::Path, bytes: &[u8]) -> Result<(), String> {
+    use crate::working_copy::{DeliveryError, DeliveryReason};
+    write_replacing(path, bytes).map_err(|error| {
+        let Some(written) = written else { return cannot_write(path, &error) };
+        let no_place = error.get_ref().and_then(|e| e.downcast_ref::<DeliveryError>()).is_some_and(|e| e.reason == DeliveryReason::Lost);
+        let why = if no_place { crate::i18n::text("file.only-one-file").to_string() } else { error.to_string() };
+        crate::i18n::format("file.partly-written", &[("written", &shown_path(written)), ("path", &shown_path(path)), ("error", &why)])
+    })
 }
 
 /// Write `bytes` as the file `path` a piece at a time, each piece reported as written to the progress of this thread (the second
@@ -1364,7 +1506,7 @@ mod issue432_tests {
         let before = same_file::Handle::from_path(&path).unwrap();
         let opened = ibis_formats::open_package_file(&path).unwrap();
         let expected = opened.source.save(&opened.presentation, ibis_formats::SaveOptions::default()).unwrap();
-        let hash = super::stream_save(&opened.source, &opened.presentation, &path).unwrap();
+        let hash = super::stream_save(&opened.source, &opened.presentation, &path, None).unwrap();
         assert!(hash.is_some(), "the save was not streamed");
         assert!(std::fs::read(&path).unwrap() == expected, "the streamed file is not the saved one");
         assert!(same_file::Handle::from_path(&path).unwrap() == before, "the streamed save put another file in the place of the one that was there");
@@ -1397,5 +1539,29 @@ impl BaseEditor {
             let name = self.file_name.as_deref().unwrap_or("");
             ibis_formats::save_format::proposed_save_name(self.save_facts(), name).into()
         }
+    }
+}
+
+#[cfg(test)]
+mod refusal_tests {
+    use ibis_doc_service::save_bytes::SaveError;
+    use ibis_office_base::i18n::{self, Language};
+
+    /// K0321: a window in another language says in its own words that the change is not saved, and the way out only where undoing is one; the writer's words follow as they are.
+    /// In Japanese the writer's words are the message, as before. A failure is said as it was. (The tables are read, not the language shown changed: the other tests share it.)
+    #[test]
+    fn a_refused_change_is_said_in_the_windows_language() {
+        const WHY: &str = "この表の変更はまだ保存できません";
+        for language in Language::ALL {
+            let words = |undo| i18n::lookup_in(language, super::change_not_saved_key(undo)).unwrap_or_else(|| panic!("{language:?}: no words"));
+            let (with, without) = (words(true), words(false));
+            if language == Language::Japanese {
+                assert_eq!((with, without), ("{error}", "{error}"));
+            } else {
+                assert!(with != without && [with, without].iter().all(|w| w.contains("{error}") && !w.starts_with("{error}")), "{language:?}: {with} / {without}");
+            }
+        }
+        assert!(super::save_error_text(SaveError::Change { why: WHY.into(), undo: true }).contains(WHY));
+        assert_eq!(super::save_error_text(SaveError::Failed("disk".into())), "disk");
     }
 }

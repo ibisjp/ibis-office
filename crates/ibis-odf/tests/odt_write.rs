@@ -1092,10 +1092,10 @@ fn t26_tracked_changes_survive() {
                     }
                     if ins.is_none() {
                         ins = Some(t.clone());
-                        r.revision = Some(Revision { kind: RevisionKind::Insert, author: "Alice".into(), date: "2026-11-30T09:00:00Z".into() });
+                        r.revision = Some(Revision { kind: RevisionKind::Insert, author: "Alice".into(), date: "2026-11-30T09:00:00Z".into(), also: None });
                     } else {
                         del = Some(t.clone());
-                        r.revision = Some(Revision { kind: RevisionKind::Delete, author: "Bob".into(), date: "2026-12-01T10:30:00Z".into() });
+                        r.revision = Some(Revision { kind: RevisionKind::Delete, author: "Bob".into(), date: "2026-12-01T10:30:00Z".into(), also: None });
                         break 'outer;
                     }
                 }
@@ -1697,7 +1697,7 @@ fn t26_a_change_of_formatting_keeps_what_it_was() {
                 if let FlowRunKind::Text(t) = &r.kind {
                     if t.chars().count() >= 3 {
                         text = t.clone();
-                        r.revision = Some(Revision { kind: RevisionKind::Format(before.clone()), author: "Carol".into(), date: "2026-12-02T08:00:00Z".into() });
+                        r.revision = Some(Revision { kind: RevisionKind::Format(before.clone()), author: "Carol".into(), date: "2026-12-02T08:00:00Z".into(), also: None });
                         break 'outer;
                     }
                 }
@@ -2184,9 +2184,12 @@ fn e5_the_odt_loss_notice_is_only_for_what_is_really_left() {
 /// Fields the .odt does not keep because they are not the document's: where it was read from, and what the reader works out again.
 const E1_NOT_WRITTEN: &[(&str, &str)] = &[
     ("FlowRun.show_field_code", "the view's state (Shift+F9 on one field): Word keeps it in no file, the .docx reader and writer neither"),
+    ("FlowDocument.bound", "what the .docx's `w:dataBinding` ties its controls to (K0434), by the custom XML parts and the ids of the reading: ODF has no such binding, the .odt has the words the controls show (`ControlInfo.binding` is not written either)"),
     ("FlowDocument.file_name", "the name of the file it was read from"),
     ("FlowDocument.file_size", "the size of the file it was read from"),
     ("FlowDocument.id_floor", "the reader's counter of ids"),
+    ("FlowDocument.exact_line_baseline_em", "where the reader of Ichitaro's files puts the baseline of an exact line (K0290): a saved .odt is laid out as a .docx is, by Word's rule"),
+    ("FlowDocument.exact_line_grow_mode", "how the reader of Ichitaro's files sizes exact lines from 0x1012/0x1013 (K0290): a saved .odt is laid out as a .docx is, by Word's rule"),
     ("FlowDocument.linked", "how a .docx shares a header with the section before: each master page of the .odt has its parts whole, and reads back as the same pages"),
     ("FlowParagraph.table_regions", "worked out from the table the paragraph is in"),
     ("Comment.para_id", "the .docx's id of the comment's last paragraph"),
@@ -2211,6 +2214,8 @@ const E1_NOT_WRITTEN: &[(&str, &str)] = &[
     ("FlowDocument.style_set_preset", "what the app offers in its gallery, not kept in a .docx either"),
     ("FlowDocument.interaction_mode", "worked out from the view and the protection, which are written (E2)"),
     ("FlowParagraph.snap_to_grid", "folded from the style and the paragraph's own `ParaFormat.snap`, which is written (E2)"),
+    ("FlowRunStyle.snap_to_grid", "which characters of an Ichitaro document are set off the character grid (K0290 R2); read from .jtd only, ODT has no run-level grid switch"),
+    ("FlowParagraph.exact_line_grows", "how the reader of Ichitaro's files sizes a line of larger text on the grid (K0290): a saved .odt is laid out as a .docx is, by Word's rule"),
     ("TextFramePatch.h_space", "style-overlay patch folded into `FlowParagraph.frame` (`TextFrame`), whose resolved frame is written (#400 G4)"),
     ("TextFramePatch.v_space", "style-overlay patch folded into `FlowParagraph.frame` (`TextFrame`), whose resolved frame is written (#400 G4)"),
     ("TableFloat.overlap", "OOXML `w:tblOverlap` floating-table overlap hint (#400 G4); ODT has no equivalent table-overlap attribute"),
@@ -2231,8 +2236,15 @@ const E1_NOT_WRITTEN: &[(&str, &str)] = &[
     ("FlowDocument.note_separator_blocks", "the paragraphs of the notes' separators as the .docx has them (K0192 Phase H7); an .odt has the kind of line (`note_separators`), with no paragraph around it"),
     ("NoteSeparatorBlocks.continuation", "as FlowDocument.note_separator_blocks"),
     ("FlowDocument.decimal_symbol", "OOXML `w:decimalSymbol` document-level decimal-tab character (K0192 Phase H3); ODF specifies decimal-tab char per tab-stop rather than document-wide"),
-    ("FlowParagraph.cleared_tabs", "OOXML resolved `w:tab w:val=\"clear\"` positions folded from style+direct overlay to suppress implicit hanging tab (K0192 Phase H3); ODF does not have implicit hanging tabs"),
+    ("FlowParagraph.cleared_tabs", "OOXML resolved `w:tab w:val=\"clear\"` positions folded from style+direct overlay (K0192 Phase H3; since Phase H8 they no longer take the implicit hanging tab away, as Word does not); ODF does not have implicit hanging tabs"),
+    ("FlowParagraph.mark_char_style", "OOXML `w:pPr/w:rPr/w:rStyle`, the paragraph mark's character style, which can hide it (K0192 Phase H8, H8-5); an ODT paragraph has no mark of its own to style"),
     ("FlowDocument.inline_group_extents", "OOXML `<wp:inline><wpg:wgp>` outer extent layout cache keyed by first leaf shape id (K0192 Phase H5, H5-1); ODT writes `draw:g` with child frames directly"),
+    ("FlowDocument.floating_group_wrap", "OOXML `<wp:anchor><wpg:wgp>` extent each shape of a floating group takes for the text that goes round it (K0192); ODT writes `draw:g` with child frames directly"),
+    ("FlowDocument.empty_shape_text", "the colour of the text typed into a shape read with none (K0409), used while editing; the text typed has it"),
+    ("FlowDocument.page_background_hidden", "OOXML `w:background` without `w:displayBackgroundShape` (#400 Word for Mac header/footer layout quirk); ODT `fo:background-color` has no separate hidden-background switch"),
+    ("FlowParagraph.none_border_space", "OOXML `w:pBdr` edge `none` with a `w:space` (#400 547e7): room above or below a group of paragraphs with no line; ODF's `fo:padding` is inside a drawn border, and a `none` edge with room has no ODF form"),
+    ("ParaFormat.none_border_space", "the style's and the paragraph's own `w:pBdr` edge `none` with a `w:space`, folded into `FlowParagraph.none_border_space` (not written, as there)"),
+    ("FlowStyles.widow_control_default_off", "OOXML stylesheet default when `styles.xml` lacks a default paragraph style (#400); resolved onto each `FlowParagraph.widow_control` which ODT writes as `fo:widows`/`fo:orphans`"),
 ];
 /// Fields the notice before an .odt is written names (`odt_unkept`).
 /// The lines inside a table's rows (`row-lines`): only Ichitaro's .jtd and PlantUML make them, a .docx does not keep them either, and the .odt alone keeping them would lose them
@@ -2247,6 +2259,8 @@ const E1_UNKEPT: &[(&str, &str)] = &[
 ];
 /// Fields not kept yet (K0135 E2: each one to be written and read back, and taken off this list).
 const E1_MISSING: &[&str] = &[
+    // The other change of text that has two (deleted by one after another inserted it): the .odt has the one made last (K0345).
+    "Revision.also",
 ];
 
 /// The fields of the structs of the flow model that `FlowDocument` reaches (`Struct.field`), and the names of those structs and enums, from the source.
@@ -2838,6 +2852,8 @@ const E2_CHANGES: &[E2Change] = &[
     }),
     ("FlowDocument.link_styles", &["link_styles"], |d| d.link_styles = true),
     ("FlowDocument.do_not_shade_form_data", &["do_not_shade_form_data"], |d| d.do_not_shade_form_data = true),
+    ("FlowDocument.wp_justification", &["wp_justification"], |d| d.wp_justification = true),
+    ("FlowDocument.do_not_display_page_boundaries", &["do_not_display_page_boundaries"], |d| d.do_not_display_page_boundaries = true),
     ("FlowDocument.no_line_start, no_line_end", &["no_line_"], |d| {
         d.no_line_start = Some("!%),.:;?]}".into());
         d.no_line_end = Some("([{".into());
@@ -2846,6 +2862,7 @@ const E2_CHANGES: &[E2Change] = &[
         d.mail_merge_type = Some("formLetters".into());
         d.mail_merge_field_map = vec![ibis_doc_model::merge::FieldMapData { name: "Last Name".into(), mapped_name: "姓".into(), column: 2 }];
     }),
+    ("DocProperties.content_status", &["content_status"], |d| d.properties.content_status = Some("最終版 & <1>".into())),
     ("DocProperties.custom", &["custom"], |d| {
         d.properties.custom = vec![
             ibis_doc_model::CustomProperty { name: "Owner".into(), value: ibis_doc_model::CustomPropertyValue::Text("経理部".into()) },
@@ -2951,6 +2968,20 @@ const E2_CHANGES: &[E2Change] = &[
             p.runs.extend([mk(FlowRunKind::CommentEnd(0)), mk(FlowRunKind::CommentRef(0)), mk(FlowRunKind::CommentEnd(1)), mk(FlowRunKind::CommentRef(1))]);
         });
     }),
+    ("RunFormat.color_auto, FlowRunStyle.color_auto (automatic colour via style:use-window-font-color)", &["color_auto"], |d| e2_run(d, |r| {
+        r.format.color = Some(ibis_doc_model::Rgb::BLACK);
+        r.format.color_auto = true;
+        r.format.theme_color = None;
+        r.style.color = ibis_doc_model::Rgb::BLACK;
+        r.style.color_auto = true;
+    })),
+    ("RunFormat.color_auto, FlowRunStyle.color_auto (explicit black via fo:color=\"#000000\")", &["color_auto"], |d| e2_run(d, |r| {
+        r.format.color = Some(ibis_doc_model::Rgb::BLACK);
+        r.format.color_auto = false;
+        r.format.theme_color = None;
+        r.style.color = ibis_doc_model::Rgb::BLACK;
+        r.style.color_auto = false;
+    })),
     ("RunFormat.effects, FlowRunStyle.effects", &["effects"], |d| e2_run(d, |r| {
         let e = std::sync::Arc::new(e2_effects(false));
         r.format.effects = Some(Some(e.clone()));
@@ -2984,18 +3015,19 @@ const E2_CHANGES: &[E2Change] = &[
         r.control = Some(Box::new(ibis_doc_model::ControlInfo { title: "同意 & <確認>".into(), tag: "agree-1".into(), lock: ibis_doc_model::ControlLock::Both, ..Default::default() }));
         p.runs.insert(0, r);
     })),
-    ("FlowParagraph.field_start, field_end, field_dirty", &["field_start", "field_end", "field_dirty"], |d| {
+    ("FlowParagraph.field_start, field_end, field_dirty, field_locked", &["field_start", "field_end", "field_dirty", "field_locked"], |d| {
         let paras: Vec<usize> = d.body.iter().enumerate().filter(|(_, b)| matches!(b, Block::Paragraph(p) if !plain_text(p).is_empty())).map(|(i, _)| i).take(3).collect();
         if let Block::Paragraph(p) = &mut d.body[paras[0]] {
             p.field_start = Some(r#"TOC \o "1-3" \h \z \u"#.into());
             p.field_dirty = true;
+            p.field_locked = true;
         }
         if let Block::Paragraph(p) = &mut d.body[paras[2]] {
             p.field_end = true;
         }
     }),
     ("FlowParagraph.mark_revision", &["mark_revision"], |d| e2_first_text(d, |p| {
-        p.mark_revision = Some(ibis_doc_model::flow::Revision { kind: ibis_doc_model::flow::RevisionKind::Delete, author: "校閲 & <者>".into(), date: "2026-12-06T10:20:00Z".into() });
+        p.mark_revision = Some(ibis_doc_model::flow::Revision { kind: ibis_doc_model::flow::RevisionKind::Delete, author: "校閲 & <者>".into(), date: "2026-12-06T10:20:00Z".into(), also: None });
     })),
     ("Note.custom_mark", &["custom_mark"], |d| {
         // The document has no notes: a footnote whose reference has the mark "*" after it.
@@ -3345,6 +3377,7 @@ fn e6_styled(d: &mut FlowDocument) {
     bold.bold = Some(true);
     let mut red = ibis_doc_model::RunFormat::default();
     red.color = Some(Rgb(0xC0_00_00));
+    red.color_auto = false;
     let mut centred = ibis_doc_model::ParaFormat::default();
     centred.align = Some(ibis_doc_model::flow::FlowAlign::Center);
     styles.styles.insert(

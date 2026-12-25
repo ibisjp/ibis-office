@@ -186,6 +186,7 @@ fix.help-panels.sample	ÖRNEK
 fix.help-panels.urgent	ACİL
 fix.help-panels.silver	Gümüş
 docx.style.new	Yeni Stil…
+docx.style.menu	Stil Menüsü
 fix.style-new.new-style	Yeni Stil
 fix.style-new.paragraph	Paragraf
 fix.style-new.style-based	Şu stile dayalı
@@ -213,8 +214,11 @@ fix.symbols.circled-numbers-units	Daireli Sayılar ve Birimler
 fix.symbols.symbols-special-characters	Simgeler ve Özel Karakterler
 about.version	Sürüm {version}
 about.license	AGPL-3.0-only veya ticari lisans altında sağlanır.
+about.privacy	Gizlilik Politikası
 about.hwp-spec-credit	HWP içe aktarımı Hancom'un yayımladığı belirtimlere dayanır.
 about.update-available	Yeni bir sürüm mevcut.
+about.downloaded-licenses	İndirilen öğelerin lisansları
+about.licenses	Birlikte Gelen Bileşenlerin Lisansları
 fix.picture-panel.rotate-flip	Döndür ve Çevir
 fix.picture-panel.rotate-left-90	Sola 90° döndür
 fix.picture-panel.rotate-right-90	Sağa 90° döndür
@@ -475,6 +479,7 @@ fix.update.no	Hayır
 fix.update.failed	ibisOffice güncellenemedi.
 fix.update.failed.detail	Lütfen indirme sayfasından yeniden indirip kurun: {url}
 fix.update.translocated.detail	ibisOffice.app'i Uygulamalar klasörüne taşıyıp yeniden açın; bundan sonra kendini otomatik güncelleyebilir.
+fix.update.not-writable.detail	Yazma izniniz yok. Lütfen yöneticinize başvurun.
 fix.update.setting	Başlangıçta güncellemeleri denetle
 fix.update.setting.note	Daha yeni bir sürüm varsa ibisOffice indirir ve güncellemek isteyip istemediğinizi sorar.
 fix.update.log-path	Güncelleme günlüğü: {log}

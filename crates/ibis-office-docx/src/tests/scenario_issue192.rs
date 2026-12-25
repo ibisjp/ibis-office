@@ -462,14 +462,14 @@ fn n3_s5j_and_the_others_from_the_marker_as_word() {
 }
 
 fn marker_gaps_as_word(file: &str, word: &[(&str, f32)]) {
-    use crate::ext::*;
     if !std::path::Path::new(file).exists() {
         eprintln!("{file} is not here (the issue's files are not committed): skipped");
         return;
     }
     let mut s = crate::shell::scenario::Scenario::open(file);
-    let gaps = s.with(|e, _| {
-        let pages = crate::flow_layout::pages(e.flow().expect("a document"), &e.resources);
+    // (Windows Word's: `pages_as_windows_word`.)
+    let pages = super::issue191_tests::pages_as_windows_word(&mut s);
+    let gaps = s.with(|_, _| {
         let mut out = std::collections::BTreeMap::new();
         for page in &pages.pages {
             let texts: Vec<(f32, f32, String)> = page.items.iter().filter_map(|it| if let Item::Text { x, y, text, .. } = it { Some((*x, *y, text.to_string())) } else { None }).collect();

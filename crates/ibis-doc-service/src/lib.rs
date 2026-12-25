@@ -41,7 +41,6 @@ mod tools_xlsx;
 mod tools_xlsx_read;
 mod tools_xlsx_set;
 mod tools_xlsx_struct;
-#[cfg(any(target_os = "macos", target_os = "windows", target_os = "linux"))]
 mod tools_xlsx_sql;
 mod tools_xlsx_chart;
 

@@ -88,6 +88,8 @@ fn dark_mode_full_scan() {
     let _restore = Restore;
     let _probe = probe::Probe::new();
     probe::dry_run(true);
+    // The window's own buttons (Windows, Linux) are seen on a Mac too.
+    let controls = crate::shell::chrome::scenario_client_window_controls();
 
     let (mut counted, mut nothing, mut hover_like, mut darker_or_faint) = (0usize, Vec::new(), Vec::new(), Vec::new());
     let mut dark_deltas = Vec::new();
@@ -141,8 +143,11 @@ fn dark_mode_full_scan() {
     assert!(nothing.is_empty(), "K52-01: dark buttons hovered but not pressed: {nothing:#?}");
     assert!(hover_like.is_empty(), "K52-01: dark buttons pressed == hover: {hover_like:#?}");
     assert!(darker_or_faint.is_empty(), "K52-01/02: dark buttons darkened or delta < {LEAST_PRESS_DELTA}: {darker_or_faint:#?}");
+    drop(controls);
 
-    // Dark mode menu lines (Insert menu).
+    // Dark mode menu lines (Insert menu), on a phone's window: #459, a desktop keeps its bars on top whatever its input; the bars at the bottom of a narrow window
+    // (the menu bar that scrolls sideways, every menu in it) are a phone's or a tablet's (iOS, Android).
+    let phone = crate::shell::mobile_os::ForcedMobileOs::new();
     let mut s = open_window("test/editing/xlsx-sales.xlsx", 402., true, true);
     let index = s.with(|e, _| e.menu_bar_menus().menus.iter().position(|(m, _)| *m == crate::shell::chrome::MenuId::Insert).expect("Insert menu"));
     s.hover((0., 0.));
@@ -185,6 +190,7 @@ fn dark_mode_full_scan() {
     }
     release_palette(&mut s);
     drop(s);
+    drop(phone);
     assert!(menu_counted >= 3, "K52-01 setup: dark menu lines counted={menu_counted}");
     assert!(menu_bad.is_empty(), "K52-01/02 dark menu lines failed: {menu_bad:#?}");
 
@@ -221,6 +227,8 @@ fn zoom_fit_on_and_off() {
     let _restore = Restore;
     let _probe = probe::Probe::new();
     probe::dry_run(true);
+    // A phone's 402 window with the bars at the bottom: iOS (#459: on Windows, macOS and Linux a touch screen keeps the bars on top).
+    let _phone = crate::shell::mobile_os::ForcedMobileOs::new();
 
     for source in ["test/editing/docx-report.docx", "test/editing/pptx-plan.pptx"] {
         for dark in [false, true] {

@@ -4,6 +4,21 @@
 //! What a key event the soft keyboard's input connection (`sendKeyEvent`) is given types (K0148: the number pad of a field of numbers sends its digits as key events, not as `commitText`, and they
 //! were dropped). No dependency: the scenarios on a computer include this file (`tests/shell/ime_key.rs`), as the crate is Android's only.
 
+/// The keys the app takes before the keyboard app does (`View.onKeyPreIme`, K0354), as the app's keystroke: Ctrl+Z, Ctrl+Shift+Z and Ctrl+Y. Gboard undoes and redoes by itself what it typed: the key
+/// never came to the app, and the letters it typed last were put in once more. While text is being composed (`composing`) they are the keyboard app's: what it composes is its own.
+pub fn chord_before_ime(key_code: i32, ctrl: bool, shift: bool, alt: bool, meta: bool, composing: bool) -> Option<&'static str> {
+    if !ctrl || alt || meta || composing {
+        return None;
+    }
+    // KEYCODE_Y is 53, KEYCODE_Z is 54.
+    match (key_code, shift) {
+        (54, false) => Some("ctrl-z"),
+        (54, true) => Some("ctrl-shift-z"),
+        (53, false) => Some("ctrl-y"),
+        _ => None,
+    }
+}
+
 /// The text of the key `key_code` (Android's `KeyEvent.KEYCODE_*`) whose character with the meta state is `unicode` (`KeyEvent.getUnicodeChar`, 0 for none): the digits (also those of the number pad,
 /// whatever the NumLock), the number pad's signs, and any other key that has a character as it is; `None` for a key that has none (the arrows, shift…) or a dead accent.
 pub fn text_for_key(key_code: i32, unicode: i32) -> Option<String> {

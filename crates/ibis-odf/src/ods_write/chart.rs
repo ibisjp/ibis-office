@@ -54,7 +54,7 @@ fn class_of(kind: &ChartType) -> Option<&'static str> {
 /// A reference of a workbook (`Sheet1!$B$2:$B$5`, `'月次 売上'!$A$2`) as an ODF cell range address (`Sheet1.B2:.B5`, `'月次 売上'.A2`).
 fn ods_range(reference: &str) -> Option<String> {
     let (sheet, range) = ibis_formats::parse_ref(reference)?;
-    let name = sheet.strip_prefix('\'').and_then(|s| s.strip_suffix('\'')).map_or_else(|| sheet.clone(), |s| s.replace("''", "'"));
+    let name = ibis_calc::formula::unquote_sheet(&sheet);
     let plain = !name.is_empty() && name.chars().all(|c| c.is_alphanumeric() || c == '_');
     let sheet = if plain { name } else { format!("'{}'", name.replace('\'', "''")) };
     let cell = |c: u32, r: u32| format!("{}{}", super::column_letters(c), r + 1);

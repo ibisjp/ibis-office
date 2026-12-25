@@ -871,6 +871,7 @@ pptx.timing-panel.transition-timing-slide-index	Tempo de Transição do Slide {i
 pptx.copy-slide	Copiar Slide
 pptx.cut-slide	Recortar Slide
 pptx.paste-slide	Colar Slide
+pptx.paste-picture	Imagem
 xlsx.new-note	Nova Nota
 xlsx.note-edit	Editar Nota
 xlsx.note-delete	Excluir Nota
@@ -1036,6 +1037,16 @@ pptx.theme-panel.heading-font-latin	Fonte de Título (Latina)
 pptx.theme-panel.heading-font-east-asian	Fonte de Título (Leste Asiático)
 pptx.theme-panel.body-font-latin	Fonte do Corpo (Latina)
 pptx.theme-panel.body-font-east-asian	Fonte do Corpo (Leste Asiático)
+pptx.theme-panel.heading-font-complex	Fonte de Título (Script Complexo)
+pptx.theme-panel.body-font-complex	Fonte do Corpo (Script Complexo)
+pptx.theme-fonts	Fontes do Tema
+pptx.theme-fonts.office	Office (Aptos)
+pptx.theme-fonts.calibri	Office 2007-2022 (Calibri)
+pptx.theme-fonts.arial	Arial
+pptx.theme-fonts.times	Times New Roman
+pptx.theme-fonts.century-gothic	Century Gothic
+pptx.theme-fonts.meiryo	Meiryo
+pptx.theme-fonts.customize	Personalizar Fontes…
 pptx.theme-panel.theme-colors-fonts	Cores e Fontes do Tema
 chart.type.column	Colunas Agrupadas
 chart.type.column-stacked	Colunas Empilhadas
@@ -1258,9 +1269,6 @@ pptx.infobar.final.edit-anyway	Editar Mesmo Assim
 pptx.infobar.legacy.title	[Modo de Compatibilidade] (PowerPoint 97-2003)
 pptx.infobar.legacy.message	Esta apresentação foi aberta no formato antigo (Modo de Compatibilidade). Converta para o formato atual para usar todos os recursos novos.
 pptx.infobar.legacy.convert	Converter para o Formato Mais Recente
-pptx.infobar.readonly.title	Somente Leitura Recomendado
-pptx.infobar.readonly.message	O autor recomenda que você abra esta apresentação como somente leitura, a menos que precise fazer alterações.
-pptx.infobar.readonly.enable-editing	Habilitar Edição
 pptx.properties-panel.presentation-properties	Propriedades da Apresentação
 pptx.properties-panel.slides	Slides
 pptx.properties-panel.shapes	Formas

@@ -19,34 +19,8 @@ use crate::shell::editor::BaseEditor;
 use crate::shell::i18n::text;
 use crate::ext::*;
 
-/// What an operation needs on a protected sheet.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-#[allow(dead_code)]
-pub(crate) enum Guarded {
-    /// Changing the cells' content (locked ones refused).
-    Cells,
-    /// Typing into a label of a pivot table (renaming it): like `Cells` for a protected sheet, but not refused by the table.
-    PivotLabel,
-    FormatCells,
-    FormatColumns,
-    FormatRows,
-    InsertColumns,
-    InsertRows,
-    DeleteColumns,
-    DeleteRows,
-    Sort,
-    AutoFilter,
-    InsertHyperlinks,
-    Objects,
-}
-
-/// What the size of a line, and whether it is shown, are to the sheet's protection.
-pub(crate) fn size_guard(axis: Axis) -> Guarded {
-    match axis {
-        Axis::Rows => Guarded::FormatRows,
-        Axis::Columns => Guarded::FormatColumns,
-    }
-}
+// What a protected sheet refuses is asked of the document's model, by the screen and by the MCP tools alike.
+pub(crate) use ibis_doc_model::sheet_protection::{Guarded, size_guard};
 
 pub(crate) struct ProtectPanel {
     /// Protecting (or, the sheet protected, unprotecting).
@@ -70,7 +44,7 @@ pub(crate) struct ProtectWorkbookPanel {
 }
 
 /// Excel's message for a change a protected sheet refuses.
-const REFUSED: &str = "fix.protection.cell-chart-you-re-trying";
+pub(crate) const REFUSED: &str = "fix.protection.cell-chart-you-re-trying";
 
 /// The check boxes, in Excel's order: the field and its label.
 type Flag = (&'static str, fn(&mut ProtectionAllowed) -> &mut bool);
@@ -126,48 +100,17 @@ impl BaseEditor {
         if pivots && what == Guarded::Cells && self.pivot_refuses_ranges(ranges, cx) {
             return true;
         }
-        let (Some(p), Some((_, sheet))) = (self.sheet_protection(), self.current_sheet()) else { return false };
-        let a = p.allowed;
-        let refused = match what {
-            Guarded::Cells | Guarded::PivotLabel => {
-                let unlocked_ranges = &self.wb().unlocked_ranges;
-                ranges.iter().any(|r| {
-                    (r.first_row..=r.last_row).any(|row| {
-                        (r.first_column..=r.last_column).any(|column| {
-                            let cell_unlocked = sheet.cell(row, column).is_some_and(|c| sheet.styles.get(c.style as usize).is_some_and(|s| s.unlocked));
-                            if cell_unlocked {
-                                return false;
-                            }
-                            let in_allowed_range = sheet.protected_ranges.iter().any(|pr| {
-                                let in_range = pr.ranges.iter().any(|rg| row >= rg.first_row && row <= rg.last_row && column >= rg.first_column && column <= rg.last_column);
-                                if !in_range {
-                                    return false;
-                                }
-                                let has_password = pr.hash.is_some() || pr.legacy.is_some();
-                                !has_password || unlocked_ranges.contains(&pr.name)
-                            });
-                            !in_allowed_range
-                        })
-                    })
-                })
-            },
-            Guarded::FormatCells => !a.format_cells,
-            Guarded::FormatColumns => !a.format_columns,
-            Guarded::FormatRows => !a.format_rows,
-            Guarded::InsertColumns => !a.insert_columns,
-            Guarded::InsertRows => !a.insert_rows,
-            Guarded::DeleteColumns => !a.delete_columns,
-            Guarded::DeleteRows => !a.delete_rows,
-            Guarded::Sort => !a.sort,
-            Guarded::AutoFilter => !a.auto_filter,
-            Guarded::InsertHyperlinks => !a.insert_hyperlinks,
-            Guarded::Objects => !a.objects,
-        };
+        let refused = self.current_sheet().is_some_and(|(_, sheet)| sheet.protection_refuses(what, ranges, &self.wb().unlocked_ranges));
         if refused {
             self.status = Some(text(REFUSED));
             cx.notify();
         }
         refused
+    }
+
+    /// Whether the sheet is protected and one of the ranges' cells is locked (its format, and no range that may be edited holds it).
+    pub(crate) fn locked_in(&self, ranges: &[CellRange]) -> bool {
+        self.current_sheet().is_some_and(|(_, sheet)| sheet.locked_in(ranges, &self.wb().unlocked_ranges))
     }
 
     /// Whether a protected sheet refuses the outline's buttons and keys, with no message (Excel on Windows, GitHub issue #291 W4): opening or
@@ -186,6 +129,17 @@ impl BaseEditor {
     pub(crate) fn formula_hidden_here(&self) -> bool {
         let (Some((_, sheet)), Some((column, row))) = (self.current_sheet(), self.current_cell()) else { return false };
         sheet.cell(row, column).is_some_and(|cell| sheet.formula_is_hidden(cell))
+    }
+
+    /// The password fields of the protection dialogs that are open (K0401).
+    #[cfg(any(test, feature = "scenarios"))]
+    pub fn protection_secret_fields(&self) -> Vec<Entity<InputState>> {
+        let panels = &self.wb().panels;
+        let mut fields = Vec::new();
+        fields.extend(panels.protect.iter().flat_map(|p| [p.password.clone(), p.confirm.clone()]));
+        fields.extend(panels.protect_workbook.iter().flat_map(|p| [p.password.clone(), p.confirm.clone()]));
+        fields.extend(panels.allow_edit_ranges.iter().map(|p| p.password.clone()));
+        fields
     }
 
     pub fn open_protect_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) {

@@ -1,5 +1,5 @@
 # ibisOffice UI text (Hindi): xlsx. key<TAB>text (shell/i18n.rs).
-xlsx.sort	सीमा क्रमबद्ध करें
+xlsx.sort	आरोही क्रम में क्रमबद्ध करें
 xlsx.delete-row	पंक्ति हटाएँ
 xlsx.delete-column	कॉलम हटाएँ
 xlsx.delete-cells	सेल हटाएँ…
@@ -645,6 +645,7 @@ xlsx.sparkline-date-axis-menu	दिनांक अक्ष
 xlsx.sparkline-date-axis-on	दिनांक अक्ष का उपयोग करें
 xlsx.sparkline-date-axis-off	सामान्य अक्ष (समान दूरी पर)
 xlsx.protect-workbook	कार्यपुस्तिका सुरक्षित करें…
+xlsx.read-only-recommended	केवल-पठन की सिफ़ारिश
 xlsx.unprotect-workbook	कार्यपुस्तिका की सुरक्षा हटाएँ…
 _xlsx.protect-structure-and-windows	संरचना और विंडो सुरक्षित करें
 _xlsx.protect	सुरक्षित करें
@@ -1146,6 +1147,7 @@ _xlsx.name-solid	{name} (ठोस)
 _xlsx.name-reverse	{name} (उल्टा)
 _xlsx.could-not-create-the-folder-e	फ़ोल्डर नहीं बनाया जा सका: {e}
 _xlsx.could-not-save-the-template-e	टेम्पलेट सहेजा नहीं जा सका: {e}
+_xlsx.could-not-delete-the-template-e	टेम्पलेट हटाया नहीं जा सका: {e}
 _xlsx.template-name-was-saved	टेम्पलेट “{name}” सहेजा गया।
 _xlsx.could-not-load-the-template-e	टेम्पलेट लोड नहीं किया जा सका: {e}
 _xlsx.applied-template-name	टेम्पलेट “{name}” लागू किया गया।
@@ -2766,6 +2768,11 @@ xlsx.cf.edit-title	सशर्त फ़ॉर्मैटिंग निय�
 
 
 xlsx.sort-level.edit	क्रमबद्ध शर्त संपादित करें
+xlsx.sort-ask.title	क्रमबद्ध करने की श्रेणी चुनें
+xlsx.sort-ask.message	चयनित सेल के पास भी डेटा है। आप क्या क्रमबद्ध करना चाहते हैं?
+xlsx.sort-ask.expand	पास के डेटा को भी क्रमबद्ध करें
+xlsx.sort-ask.selection	केवल चयनित सेल क्रमबद्ध करें
+xlsx.sort-merged	इस श्रेणी को क्रमबद्ध नहीं किया जा सकता क्योंकि इसके मर्ज किए गए सेल एक ही आकार के नहीं हैं। मर्ज हटाएँ, या श्रेणी के सभी सेल को एक ही आकार में मर्ज करें।
 
 xlsx.sort.has-header	पहली पंक्ति को शीर्षक के रूप में उपयोग करें
 
@@ -3287,3 +3294,60 @@ xlsx.ods-unkept.pivot-tables	पिवट तालिकाएँ
 xlsx.xls-unkept.cells-out-of-range	65,536 पंक्तियों या 256 स्तंभों से बाहर के सेल
 xlsx.xls-unkept.sparklines	स्पार्कलाइन
 xlsx.xls-unkept.tables	तालिकाएँ
+xlsx.apply-medical-master	मास्टर से बिल के कोड को नाम दें…
+xlsx.medical-master.not-receipt	यह वर्कबुक खोला गया बिल (RECEIPTC.UKE) नहीं है। नाम बिल से खोली गई वर्कबुक की विवरण शीट पर दिए जाते हैं।
+xlsx.medical-master.no-names	चुनी गई फ़ाइल में कोड और नाम के जोड़े नहीं हैं (पहले कॉलम में कोड और दूसरे में नाम वाली CSV या TSV चुनें)। कुछ नहीं बदला गया।
+xlsx.medical-master.no-match	मास्टर में इस बिल का कोई कोड नहीं है (उनके अलावा जिनका नाम पहले से वही है)। कुछ नहीं बदला गया।
+xlsx.medical-master.applied	मास्टर से नाम दी गई पंक्तियाँ: {count}
+xlsx.medical-master.read-failed	फ़ाइल पढ़ी नहीं जा सकी: {error}
+xlsx.medical-data-check	चिकित्सा डेटा की गुणवत्ता जाँचें…
+xlsx.medical-check.clean	जापानी युग में लिखी तिथियाँ और वैकल्पिक अक्षरों में लिखे नाम नहीं मिले।
+xlsx.medical-check.found	जाँचने योग्य सेल: {count}
+xlsx.medical-check.era-heading	जापानी युग में लिखी तिथियाँ (पश्चिमी कैलेंडर में लिखने पर अन्य सिस्टम उन्हें पढ़ सकते हैं):
+xlsx.medical-check.variant-heading	वैकल्पिक अक्षरों में लिखे नाम (हो सकता है एक ही व्यक्ति हो):
+xlsx.medical-check.hidden	 (छिपी शीट)
+xlsx.medical-check.more	{count} और
+xlsx.vba.runtime-unavailable-title	VBA रनटाइम उपलब्ध नहीं है
+xlsx.vba.runtime-unavailable	VBA रनटाइम (ibis_vba) नहीं मिला या इसका संस्करण मेल नहीं खाता। कृपया ibisOffice को पुनः इंस्टॉल करें।
+xlsx.infobar.vba.title	सुरक्षा चेतावनी
+xlsx.infobar.vba.message	मैक्रो अक्षम किए गए हैं। केवल तभी सक्षम करें जब आपको इस कार्यपुस्तिका पर भरोसा हो।
+xlsx.infobar.vba.enable	मैक्रो सक्षम करें
+xlsx.infobar.vba-adodb.title	बाहरी डेटा कनेक्शन चेतावनी
+xlsx.infobar.vba-adodb.message	एक मैक्रो ने कार्यपुस्तिका फ़ोल्डर के बाहर के डेटाबेस से कनेक्ट करने का प्रयास किया।
+xlsx.infobar.vba-adodb.allow	बाहरी कनेक्शन की अनुमति दें
+xlsx.open-vba-editor	Visual Basic संपादक…
+xlsx.open-vba-macros	मैक्रोज़…
+xlsx.record-macro	मैक्रो रिकॉर्ड करें
+xlsx.stop-recording-macro	रिकॉर्डिंग रोकें
+xlsx.vba.editor-title	Visual Basic संपादक
+xlsx.vba.macros-title	मैक्रोज़
+xlsx.vba.module	मॉड्यूल
+xlsx.vba.code	कोड
+xlsx.vba.procedure	प्रक्रिया
+xlsx.vba.run	चलाएँ
+xlsx.vba.save-project	प्रोजेक्ट सहेजें
+xlsx.vba.add-module	मॉड्यूल जोड़ें
+xlsx.vba.delete-module	मॉड्यूल हटाएँ
+xlsx.vba.complete	कोड पूर्णता
+xlsx.vba.module-actions	मॉड्यूल क्रियाएँ
+xlsx.vba.immediate	तत्काल आउटपुट
+xlsx.vba.diagnostics	निदान
+xlsx.vba.no-errors	कोई सिंटैक्स त्रुटि नहीं
+xlsx.vba.debug-start	डीबगिंग शुरू करें
+xlsx.vba.debug-step-in	स्टेप इनटू
+xlsx.vba.debug-step-over	स्टेप ओवर
+xlsx.vba.debug-continue	जारी रखें
+xlsx.vba.debug-stop	रोकें
+xlsx.vba.debug-breakpoint	ब्रेकपॉइंट पंक्ति
+xlsx.vba.debug-watch	अभिव्यक्ति मूल्यांकन
+xlsx.vba.debug-eval	मूल्यांकन करें
+xlsx.vba.debug-locals	स्थानीय चर
+xlsx.vba.sqlite-db	SQLite डेटाबेस
+xlsx.vba.record-started	मैक्रो रिकॉर्डिंग शुरू हुई
+xlsx.vba.record-stopped	मैक्रो रिकॉर्डिंग रुकी
+xlsx.vba.save-as-xlsm-notice	VBA मैक्रोज़ रखने के लिए मैक्रो-सक्षम कार्यपुस्तिका (.xlsm) के रूप में सहेजें।
+xlsx.vba.project-saved	VBA प्रोजेक्ट कार्यपुस्तिका में सहेजा गया
+xlsx.vba.read-only-blocked	केवल-पठनीय कार्यपुस्तिका में मैक्रोज़ संपादित या सहेजे नहीं जा सकते।
+xlsx.vba.no-macros	कोई चलाने योग्य मैक्रो उपलब्ध नहीं है
+xlsx.vba.macros-disabled	मैक्रो नहीं चलाया जा सकता क्योंकि इस कार्यपुस्तिका के मैक्रो अक्षम हैं। यदि आप कार्यपुस्तिका पर भरोसा करते हैं, तो चेतावनी पट्टी पर “{enable}” दबाएँ और इसे फिर से चलाएँ।
+xlsx.vba.userform-title	उपयोगकर्ता फ़ॉर्म

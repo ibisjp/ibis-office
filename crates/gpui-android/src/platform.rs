@@ -33,7 +33,6 @@ use std::ffi::OsString;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 use std::sync::Arc;
-use std::time::Duration;
 
 const TAP_SLOP_PX: f32 = 8.0;
 
@@ -89,6 +88,7 @@ struct PlatformCallbacks {
     reopen: Option<Box<dyn FnMut()>>,
     app_lifecycle: Option<Box<dyn FnMut(AppLifecyclePhase)>>,
     memory_warning: Option<Box<dyn FnMut()>>,
+    system_settings: Option<Box<dyn FnMut()>>,
     open_urls: Option<Box<dyn FnMut(Vec<String>)>>,
 }
 
@@ -102,6 +102,8 @@ pub struct AndroidPlatform {
     display_state: Arc<Mutex<AndroidDisplayState>>,
     window: RefCell<Option<Rc<AndroidWindowInner>>>,
     callbacks: RefCell<PlatformCallbacks>,
+    /// The text the keyboard is composing now, as it last said.
+    composing: RefCell<String>,
     quit_requested: Cell<bool>,
     touch_state: Cell<TouchState>,
     tap: Cell<TapState>,
@@ -128,6 +130,11 @@ pub struct AndroidPlatform {
 }
 
 impl AndroidPlatform {
+    /// `callback` runs when the system's settings (the language, the region...) were changed while the app runs.
+    pub fn on_system_settings_changed(&self, callback: Box<dyn FnMut()>) {
+        self.callbacks.borrow_mut().system_settings = Some(callback);
+    }
+
     pub fn new(app: AndroidApp) -> Self {
         jni_bridge::init(&app);
         let waker = app.create_waker();
@@ -151,6 +158,7 @@ impl AndroidPlatform {
             gpu_context: Rc::new(RefCell::new(None)),
             display_state,
             window: RefCell::new(None),
+            composing: RefCell::default(),
             callbacks: RefCell::new(PlatformCallbacks::default()),
             quit_requested: Cell::new(false),
             touch_state: Cell::new(TouchState::Idle),
@@ -257,6 +265,7 @@ impl AndroidPlatform {
         for event in events {
             match event {
                 ImeBridgeEvent::Commit(text) => {
+                    self.composing.borrow_mut().clear();
                     // The keyboard's Enter may come as text: "\n", or the letters and then "\n" ("あ\n"). The letters are committed and the Enter is the key
                     // (a cell's Enter commits it and goes down; a document's is a new paragraph), whichever way the keyboard sent it.
                     let letters = text.trim_end_matches(['\n', '\r']);
@@ -274,18 +283,26 @@ impl AndroidPlatform {
                     window.request_frame();
                 }
                 ImeBridgeEvent::FinishComposing => {
-                    // (The marked text stays and is no longer marked, as the OS's unmarkText does; before, it was emptied as if the keyboard had composed "".)
+                    // "leaves the text as it is" (InputConnection.finishComposingText; the system asks it as the app goes to the background too): what is being composed is put in. A document's
+                    // body keeps it beside the text until then, and unmarking alone took it away (K0305 A1).
+                    let composed = std::mem::take(&mut *self.composing.borrow_mut());
                     window.with_input_handler(|handler| {
-                        handler.unmark_text();
+                        if !composed.is_empty() && handler.marked_text_range().is_some() {
+                            handler.replace_text_in_range(None, &composed);
+                        } else {
+                            handler.unmark_text();
+                        }
                     });
                     window.request_frame();
                 }
                 ImeBridgeEvent::Composing(text) => {
+                    self.composing.replace(text.clone());
                     window.with_input_handler(|handler| {
                         handler.replace_and_mark_text_in_range(None, &text, None);
                     });
                     window.request_frame();
                 }
+                ImeBridgeEvent::Chord(chord) => self.send_key(&window, chord),
                 ImeBridgeEvent::Backspace => self.send_key(&window, "backspace"),
                 ImeBridgeEvent::Back => self.send_key(&window, "androidback"),
                 ImeBridgeEvent::Enter => {
@@ -414,18 +431,28 @@ impl AndroidPlatform {
             }
             return InputStatus::Handled;
         }
-        let modifiers = Self::modifiers_from_meta(key_event.meta_state());
+        let meta = key_event.meta_state();
+        let mut modifiers = Self::modifiers_from_meta(meta);
         window.modifiers.set(modifiers);
         if key_event.action() == KeyAction::Down {
             let mut kc = self.keyboard_check.get();
             kc.disarm();
             self.keyboard_check.set(kc);
+            // What the keyboard app typed before this key is put in before it.
+            self.handle_ime_events();
         }
-        let unicode_char = if modifiers.control || modifiers.alt {
+        // The right Alt alone is AltGr where the layout has a character for it ("@" of a German keyboard): the key is that character then, and a chord where it has none.
+        let alt_gr = crate::input::may_be_alt_gr(meta.ctrl_on(), meta.alt_left_on(), meta.alt_right_on(), meta.meta_on());
+        let unicode_char = if modifiers.control || (modifiers.alt && !alt_gr) {
             None
         } else {
             self.resolve_unicode_char(key_event)
         };
+        if alt_gr && unicode_char.is_some_and(|c| !c.is_control() && c != ' ') {
+            modifiers.alt = false;
+        }
+        // A dead accent waits for its letter (`resolve_unicode_char`): the key itself types nothing.
+        let dead = key_event.action() == KeyAction::Down && unicode_char.is_none() && self.dead_accent.get().is_some();
         let Some(keystroke) = crate::input::translate_hardware_key(
             u32::from(code),
             modifiers,
@@ -435,11 +462,21 @@ impl AndroidPlatform {
         };
         match key_event.action() {
             KeyAction::Down => {
-                window.dispatch_input(PlatformInput::KeyDown(KeyDownEvent {
-                    keystroke,
+                let result = window.dispatch_input(PlatformInput::KeyDown(KeyDownEvent {
+                    keystroke: keystroke.clone(),
                     is_held: key_event.repeat_count() > 0,
                     prefer_character_input: false,
                 }));
+                // Nothing of the app took the key: it is typed, as the other systems' windows do (K0355).
+                if let Some(text) = crate::input::text_of_key(&keystroke, !result.propagate, meta.meta_on(), dead) {
+                    let composed = std::mem::take(&mut *self.composing.borrow_mut());
+                    window.with_input_handler(|handler| {
+                        if !composed.is_empty() && handler.marked_text_range().is_some() {
+                            handler.replace_text_in_range(None, &composed);
+                        }
+                        handler.replace_text_in_range(None, text);
+                    });
+                }
                 window.request_frame();
                 InputStatus::Handled
             }
@@ -736,18 +773,8 @@ impl Platform for AndroidPlatform {
         let mut splash = crate::splash::SplashState::default();
 
         while !self.quit_requested.get() {
-            let needs_immediate = self.dispatcher.has_pending_main_tasks()
-                || self
-                    .window
-                    .borrow()
-                    .as_ref()
-                    .is_some_and(|w| *w.frame_requested.lock());
-
-            let timeout = if needs_immediate {
-                Some(Duration::ZERO)
-            } else {
-                Some(Duration::from_millis(50))
-            };
+            let frame = self.window.borrow().as_ref().is_some_and(|w| *w.frame_requested.lock());
+            let timeout = Some(self.dispatcher.main_queue().may_sleep(frame));
 
             let mut should_break = false;
             self.app.poll_events(timeout, |event| match event {
@@ -769,6 +796,9 @@ impl Platform for AndroidPlatform {
                         self.key_maps.borrow_mut().clear();
                         self.dead_accent.set(None);
                         self.update_display_from_window();
+                        if let Some(cb) = self.callbacks.borrow_mut().system_settings.as_mut() {
+                            cb();
+                        }
                     }
                     MainEvent::TerminateWindow { .. } => {
                         if let Some(window) = self.window.borrow().as_ref() {
@@ -803,7 +833,10 @@ impl Platform for AndroidPlatform {
                             cb(AppLifecyclePhase::Inactive);
                         }
                     }
-                    MainEvent::Pause => {
+                    // Not at the pause: a window beside this one (split screen, a dialog of the system) pauses the activity, which is still on the screen. The system waits for this thread at
+                    // SaveState (`onSaveInstanceState`, after `onStop` from API 28, before it on the older ones), and may end the process only after it: what the callback writes is on the
+                    // disk by then (K0305 A1).
+                    MainEvent::Stop | MainEvent::SaveState { .. } => {
                         if let Some(cb) = self.callbacks.borrow_mut().app_lifecycle.as_mut() {
                             cb(AppLifecyclePhase::Background);
                         }
@@ -837,7 +870,9 @@ impl Platform for AndroidPlatform {
             self.handle_keyboard();
             self.handle_ime_events();
             self.handle_open_paths();
-            self.dispatcher.drain_main_tasks();
+            self.dispatcher.main_queue().run_turn(|runnable| {
+                runnable.run();
+            });
 
             if let Some(window) = self.window.borrow().clone() {
                 let active = window.is_surface_active();

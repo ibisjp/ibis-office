@@ -16,8 +16,6 @@ impl BaseEditor {
     pub(crate) fn pptx_infobar_kind(&self) -> Option<InfoBarKind> {
         if self.is_pptx_mark_as_final() {
             Some(InfoBarKind::MarkAsFinal)
-        } else if self.is_pptx_read_only_recommended() && !self.is_pptx_read_only_dismissed() {
-            Some(InfoBarKind::ReadOnlyRecommended)
         } else if self.opened_from_legacy && !self.read_only {
             // An old .ppt: same rule as the document screen's compatibility bar (no bar under `?view=1`).
             Some(InfoBarKind::LegacyFormat)
@@ -31,7 +29,6 @@ impl BaseEditor {
         let _ = &window;
         match kind {
             InfoBarKind::MarkAsFinal => self.pptx_edit_anyway(cx),
-            InfoBarKind::ReadOnlyRecommended => self.dismiss_pptx_read_only(cx),
             _ => {}
         }
     }

@@ -153,11 +153,11 @@ fn panels_with_mixed_values_are_covered_and_use_the_shared_controls() {
 /// production code (before `#[cfg(test)]`) of a source that makes a field with `InputState`; comment lines are not counted. The
 /// list may only shrink: lower a number (or remove the line) when a panel moves to `ShownNumber`; never raise one.
 const RAW_FIELD_ALLOWED: &[(&str, usize, usize, usize, &str)] = &[
-    ("shell/find_fields.rs", 2, 0, 0, "the find and replace text fields shared by the three screens (a search text, not an attribute of the objects; the per-screen find.rs files that held them moved here)"),
+    ("shell/find_fields.rs", 1, 0, 0, "the find and replace text fields shared by the three screens (a search text, not an attribute of the objects; the per-screen find.rs files that held them moved here)"),
     ("shell/ai/panel.rs", 1, 0, 0, "the AI model name text field (a name, not an attribute of the objects)"),
     ("docx/color_panel.rs", 1, 0, 0, "legacy at the introduction of the lint (2026-11-06): a text/name/formula field, or a number read with a plain parse; moves to ShownNumber when the panel is next touched"),
     ("docx/control_panel.rs", 5, 0, 0, "legacy at the introduction of the lint (2026-11-06): a text/name/formula field, or a number read with a plain parse; moves to ShownNumber when the panel is next touched"),
-    ("docx/editing.rs", 3, 2, 3, "legacy at the introduction of the lint (2026-11-06): a text/name/formula field, or a number read with a plain parse; moves to ShownNumber when the panel is next touched"),
+    ("docx/editing.rs", 2, 2, 3, "legacy at the introduction of the lint (2026-11-06): a text/name/formula field, or a number read with a plain parse; moves to ShownNumber when the panel is next touched"),
     ("docx/fit_text_panel.rs", 1, 1, 0, "legacy at the introduction of the lint (2026-11-06): a text/name/formula field, or a number read with a plain parse; moves to ShownNumber when the panel is next touched"),
     ("docx/form_fill_panel.rs", 0, 1, 0, "no attribute of an object but the data of a form, kept as the text that was typed: the parse only tells a number (written with `.`, #454) from a text the person is told about"),
     ("docx/font_panel.rs", 1, 0, 0, "legacy at the introduction of the lint (2026-11-06): a text/name/formula field, or a number read with a plain parse; moves to ShownNumber when the panel is next touched"),
@@ -271,7 +271,7 @@ const RAW_FIELD_ALLOWED: &[(&str, usize, usize, usize, &str)] = &[
     ("xlsx/table_design.rs", 2, 0, 0, "legacy at the introduction of the lint (2026-11-06): a text/name/formula field, or a number read with a plain parse; moves to ShownNumber when the panel is next touched"),
     ("xlsx/table_edit.rs", 2, 0, 0, "legacy at the introduction of the lint (2026-11-06): a text/name/formula field, or a number read with a plain parse; moves to ShownNumber when the panel is next touched"),
     ("xlsx/text_columns.rs", 1, 1, 0, "legacy at the introduction of the lint (2026-11-06): a text/name/formula field, or a number read with a plain parse; moves to ShownNumber when the panel is next touched"),
-    ("xlsx/theme_panel.rs", 2, 0, 0, "legacy at the introduction of the lint (2026-11-06): a text/name/formula field, or a number read with a plain parse; moves to ShownNumber when the panel is next touched"),
+    ("xlsx/theme_panel.rs", 1, 0, 0, "legacy at the introduction of the lint (2026-11-06): a text/name/formula field, or a number read with a plain parse; moves to ShownNumber when the panel is next touched"),
     ("xlsx/thesaurus_panel.rs", 1, 0, 0, "legacy at the introduction of the lint (2026-11-06): a text/name/formula field, or a number read with a plain parse; moves to ShownNumber when the panel is next touched"),
     ("xlsx/validation.rs", 1, 3, 0, "legacy at the introduction of the lint (2026-11-06): a text/name/formula field, or a number read with a plain parse; moves to ShownNumber when the panel is next touched"),
     ("xlsx/xml_maps.rs", 1, 0, 0, "legacy at the introduction of the lint (2026-11-06): a text/name/formula field, or a number read with a plain parse; moves to ShownNumber when the panel is next touched"),

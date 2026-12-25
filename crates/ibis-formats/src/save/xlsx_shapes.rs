@@ -19,6 +19,15 @@ const REL_DRAWING: &str = "http://schemas.openxmlformats.org/officeDocument/2006
 const REL_IMAGE: &str = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/image";
 const ANCHORS: [&str; 3] = ["twoCellAnchor", "oneCellAnchor", "absoluteAnchor"];
 
+/// What `write_shape_edits` did.
+#[derive(Default)]
+pub(super) struct ShapeEdits {
+    /// The shapes added and removed.
+    pub handled: HashSet<ShapeId>,
+    /// The drawing part and the `cNvPr` id of each shape added to a drawing.
+    pub added: HashMap<ShapeId, (String, String)>,
+}
+
 fn addable(shape: &Shape) -> bool {
     matches!(shape.kind, ShapeKind::TextBox(_) | ShapeKind::Auto(_) | ShapeKind::Line(_) | ShapeKind::Picture(_))
 }
@@ -26,9 +35,10 @@ fn addable(shape: &Shape) -> bool {
 /// The ids of the shapes added and removed (their changes are written here,
 /// not compared with the file's); charts moved to another sheet (`moved`)
 /// are written apart.
-pub(super) fn write_shape_edits(package: &mut Package, map: &SourceMap, baseline: &Presentation, current: &Presentation, moved: &HashSet<ShapeId>, new_charts: &HashMap<ShapeId, super::super::NewChartEntry>, chart_data: &super::super::pptx_chart_data::ChartDataEdits) -> Result<HashSet<ShapeId>, Error> {
+pub(super) fn write_shape_edits(package: &mut Package, map: &SourceMap, baseline: &Presentation, current: &Presentation, moved: &HashSet<ShapeId>, new_charts: &HashMap<ShapeId, super::super::NewChartEntry>, chart_data: &super::super::pptx_chart_data::ChartDataEdits) -> Result<ShapeEdits, Error> {
     let mut handled = HashSet::new();
-    let Some(workbook) = current.workbook.as_deref() else { return Ok(handled) };
+    let mut added_ids = HashMap::new();
+    let Some(workbook) = current.workbook.as_deref() else { return Ok(ShapeEdits::default()) };
     let mut media: HashMap<MediaId, String> = HashMap::new();
     // The shapes added on every sheet first, then those removed: a chart cut and pasted (on this sheet or another) is a copy of
     // the part of the chart removed (`add_shape`), which is still there to copy.
@@ -86,6 +96,9 @@ pub(super) fn write_shape_edits(package: &mut Package, map: &SourceMap, baseline
                 && let Some(&last) = doc.children(root).last()
             {
                 anchors.insert(shape.id, last);
+                if let Some(id) = doc.descendants(last).into_iter().find(|&n| doc.local_name(n) == "cNvPr").and_then(|n| doc.attr(n, "id")) {
+                    added_ids.insert(shape.id, (drawing.clone(), id.to_string()));
+                }
             }
             sheet_drawing = Some(drawing);
         }
@@ -111,7 +124,75 @@ pub(super) fn write_shape_edits(package: &mut Package, map: &SourceMap, baseline
             }
         }
     }
-    Ok(handled)
+    Ok(ShapeEdits { handled, added: added_ids })
+}
+
+/// The order the shapes of the sheet lie in (前面へ移動, 背面へ移動), where it changed: the drawing's anchors, and the shapes in a group, put in it.
+/// `added`: where the shapes added by this save are.
+pub(super) fn write_shape_order(package: &mut Package, map: &SourceMap, added: &HashMap<ShapeId, (String, String)>, old_slide: &ibis_doc_model::Slide, new_slide: &ibis_doc_model::Slide) -> Result<(), Error> {
+    let ids = |s: &ibis_doc_model::Slide| s.shapes.iter().filter(|s| !matches!(s.kind, ShapeKind::Sheet(_))).map(|s| s.id).collect::<Vec<_>>();
+    let (old, new) = (ids(old_slide), ids(new_slide));
+    let (is_old, is_new): (HashSet<ShapeId>, HashSet<ShapeId>) = (old.iter().copied().collect(), new.iter().copied().collect());
+    // As it is in the drawing now: those of the file as they were, then those added.
+    let now: Vec<ShapeId> = old.iter().copied().filter(|id| is_new.contains(id)).chain(new.iter().copied().filter(|id| !is_old.contains(id))).collect();
+    if now == new {
+        return Ok(());
+    }
+    let not_yet = || unsupported("シートの図形の重なり順の変更");
+    let place = |id: &ShapeId| {
+        let of_shape = || map.shapes.iter().find(|s| s.shape == *id).map(|s| (s.drawing.clone(), s.c_nv_pr_id.clone()));
+        let of_chart = || map.charts.iter().find(|c| c.shape == *id).and_then(|c| Some((c.drawing.clone(), c.frame_id.clone()?)));
+        added.get(id).cloned().or_else(of_shape).or_else(of_chart)
+    };
+    let places: Vec<(String, String)> = new.iter().map(place).collect::<Option<_>>().ok_or_else(not_yet)?;
+    let Some((drawing, _)) = places.first().cloned() else { return Ok(()) };
+    if places.iter().any(|(d, _)| *d != drawing) {
+        return Err(not_yet());
+    }
+    let doc = package.xml_mut(&drawing)?;
+    let root = doc.root_element().ok_or_else(|| Error::new("描画の XML が空です"))?;
+    let elements: HashMap<String, NodeId> = doc.descendants(root).into_iter().filter(|&n| doc.local_name(n) == "cNvPr").filter_map(|n| Some((doc.attr(n, "id")?.to_string(), super::element_of(doc, n)?))).collect();
+    let wanted: Vec<NodeId> = places.iter().map(|(_, id)| elements.get(id).copied()).collect::<Option<_>>().ok_or_else(not_yet)?;
+    // Each element from a shape up to its anchor, by the first of its shapes.
+    let mut rank: HashMap<NodeId, usize> = HashMap::new();
+    let mut holders: Vec<NodeId> = Vec::new();
+    for (i, &node) in wanted.iter().enumerate() {
+        let mut at = node;
+        while at != root && !rank.contains_key(&at) {
+            rank.insert(at, i);
+            let Some(parent) = doc.parent(at) else { break };
+            if !holders.contains(&parent) {
+                holders.push(parent);
+            }
+            at = parent;
+        }
+    }
+    for holder in holders {
+        let children = doc.children(holder).to_vec();
+        let mut ranked: Vec<NodeId> = children.iter().copied().filter(|c| rank.contains_key(c)).collect();
+        let before = ranked.clone();
+        ranked.sort_by_key(|c| rank[c]);
+        if ranked == before {
+            continue;
+        }
+        for &c in &before {
+            doc.detach(c);
+        }
+        let mut next = ranked.into_iter();
+        for (at, c) in children.iter().enumerate() {
+            if rank.contains_key(c)
+                && let Some(node) = next.next()
+            {
+                doc.insert(holder, at, node);
+            }
+        }
+    }
+    // A shape between those of a group cannot be said.
+    let at: HashMap<NodeId, usize> = doc.descendants(root).into_iter().enumerate().map(|(i, n)| (n, i)).collect();
+    if wanted.windows(2).any(|w| at.get(&w[0]) > at.get(&w[1])) {
+        return Err(not_yet());
+    }
+    Ok(())
 }
 
 // limit-ok: a group's nest is kept within MAX_PARSE_DEPTH by every reader and by `Slide::valid_groups`
@@ -339,7 +420,7 @@ fn remove_chart_parts(package: &mut Package, drawing: &str, chart: &str) -> Resu
     Ok(())
 }
 
-thread_local! {
+ibis_tls::thread_local! {
     /// The charts of other workbooks this save put in (their parts), whose references are linked once the model's links are written.
     static FOREIGN_LINKS: std::cell::RefCell<Vec<(String, super::super::ForeignChart)>> = const { std::cell::RefCell::new(Vec::new()) };
 }
@@ -370,7 +451,7 @@ fn add_shape(package: &mut Package, map: &SourceMap, baseline: &Presentation, dr
                 // model's own links are written: `link_foreign_charts`).
                 FOREIGN_LINKS.with(|l| l.borrow_mut().push((part.clone(), foreign.clone())));
                 if foreign.chart != **after {
-                    super::write_chart_settings(package, &part, &foreign.chart, after)?;
+                    super::write_chart_change(package, current, &part, &foreign.chart, after, super::chart_edit(chart_data, shape.id, after))?;
                 }
                 Some(package.add_relationship(drawing, super::super::pptx_new_chart::REL_CHART, &super::super::pptx::relative(drawing, &part), false)?)
             } else if let Some(original) = new_charts.get(&shape.id).and_then(|e| e.copy_of) {
@@ -385,30 +466,37 @@ fn add_shape(package: &mut Package, map: &SourceMap, baseline: &Presentation, dr
                 if let Some(old) = old
                     && *old != **after
                 {
-                    super::write_chart_settings(package, &part, &old, after)?;
+                    super::write_chart_change(package, current, &part, &old, after, super::chart_edit(chart_data, shape.id, after))?;
                 }
                 Some(package.add_relationship(drawing, &kind, &super::super::pptx::relative(drawing, &part), false)?)
             } else if let Some(entry) = new_charts.get(&shape.id) {
                 if entry.kind.is_chart_ex() {
                     // A new kind (waterfall, histogram, Pareto, funnel): it reads the cells its references name.
-                    let cells = ex_cells(current, &entry.refs, entry.kind).ok_or_else(|| unsupported("このグラフのデータ"))?;
+                    // (Those of the time it was put in, which may be gone since: its source, written over it below, has what it reads now.)
+                    let own = || (entry.template.is_some() && after.ex_source.is_some()).then(|| ex_cells(current, &[], entry.kind)).flatten();
+                    let cells = ex_cells(current, &entry.refs, entry.kind).or_else(own).ok_or_else(|| unsupported("このグラフのデータ"))?;
                     let (rel, part) = super::super::pptx_new_chart::add_sheet_chart_ex_part(package, drawing, entry.kind, &cells)?;
-                    if let Some(template) = &entry.template
-                        && template != after.as_ref()
-                    {
+                    if let Some(template) = &entry.template {
+                        // (Not only where the two differ: what the source reads does not count in that.)
                         super::write_chart_ex(package, &part, template, after)?;
+                        super::super::pptx_chart_ex::refill(package, &part, current)?;
                     }
                     return add_anchor(package, drawing, sheet, shape, Some(rel), true, formula, placement, preserved_anchor, name);
                 }
                 let (rel, part) = super::super::pptx_new_chart::add_sheet_chart_part(package, drawing, entry.kind, entry.refs.is_empty())?;
                 if let Some(template) = &entry.template {
                     // Its series from the cells, then the rest of what was set since.
-                    let refs = chart_data.get(&shape.id).and_then(|e| e.iter().rev().find(|(c, _)| c.groups == after.groups)).map(|(_, d)| d.series.clone()).unwrap_or_else(|| entry.refs.clone());
+                    // They are those the chart reads now: rows put in, a sheet renamed or cells moved since it was put in have moved them (K0384).
+                    let refs = if after.cell_refs.is_empty() {
+                        super::chart_edit(chart_data, shape.id, after).map_or_else(|| entry.refs.clone(), |d| d.series.clone())
+                    } else {
+                        super::super::pptx_chart_data::refs_of(after)
+                    };
                     let template_series: usize = template.groups.iter().map(|g| g.series.len()).sum();
                     let after_series: usize = after.groups.iter().map(|g| g.series.len()).sum();
                     let wrote_series = !refs.is_empty() || template_series != after_series;
                     if wrote_series {
-                        super::super::pptx_chart_data::write_sheet_chart_series(package, &part, Some(template), after, &refs)?;
+                        super::super::pptx_chart_data::write_sheet_chart_series(package, current, &part, Some(template), after, &refs)?;
                     }
                     let base_groups: Vec<_> = template
                         .groups
@@ -598,6 +686,12 @@ fn add_anchor(package: &mut Package, drawing: &str, sheet: &ibis_doc_model::Shee
     let count = doc.children(root).len();
     doc.insert(root, count, node);
     Ok(())
+}
+
+/// A relationship of the drawing part `drawing` to the image of media `id`, written into the package.
+pub(super) fn image_relationship(package: &mut Package, current: &Presentation, drawing: &str, id: MediaId) -> Result<String, Error> {
+    let part = write_image(package, current, id)?;
+    Ok(package.add_relationship(drawing, REL_IMAGE, &super::super::pptx::relative(drawing, &part), false)?)
 }
 
 /// The image of media `id` written as `xl/media/imageN.ext`.

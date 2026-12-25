@@ -167,8 +167,10 @@ pub(crate) struct NameRow {
     pub index: usize,
     pub name: String,
     pub sheet: Option<usize>,
-    /// Without `=`.
+    /// As the workbook keeps it (seen from A1), without `=`.
     pub formula: String,
+    /// `formula` as seen from the selected cell: what the list shows (Excel; K0475).
+    pub shown: String,
     pub kind: NameKind,
     pub error: bool,
     /// What the list shows in the column 参照範囲または数式: the formula, or a LAMBDA's parameters and body.
@@ -258,7 +260,7 @@ impl Sort {
 /// Whether `row` contains `needle` (case-insensitive) in its name, formula or value.
 pub(crate) fn matches_search(row: &NameRow, needle: &str) -> bool {
     let needle = needle.trim().to_lowercase();
-    needle.is_empty() || row.name.to_lowercase().contains(&needle) || row.formula.to_lowercase().contains(&needle) || row.summary.to_lowercase().contains(&needle) || row.scope.to_lowercase().contains(&needle)
+    needle.is_empty() || row.name.to_lowercase().contains(&needle) || row.shown.to_lowercase().contains(&needle) || row.summary.to_lowercase().contains(&needle) || row.scope.to_lowercase().contains(&needle)
 }
 
 /// The rows that pass the search and the filter, in the order the sort asks (the order of definition when none):
@@ -330,7 +332,7 @@ pub(crate) fn paste_table(rows: &[NameRow], headings: [String; 4], book_scope: &
     let mut out = vec![headings];
     for r in rows {
         let scope = if r.scope.is_empty() { book_scope.to_string() } else { r.scope.clone() };
-        out.push([r.name.clone(), format!("={}", r.formula), scope, r.value.clone()]);
+        out.push([r.name.clone(), format!("={}", r.shown), scope, r.value.clone()]);
     }
     out
 }
@@ -345,7 +347,7 @@ mod tests {
 
     fn row(index: usize, name: &str, sheet: Option<usize>, formula: &str) -> NameRow {
         let (kind, error) = classify(formula, &sheets());
-        NameRow { index, name: name.into(), sheet, formula: formula.into(), kind, error, summary: lambda_summary(formula).unwrap_or_else(|| formula.into()), value: String::new(), scope: sheet.map(|i| sheets()[i].clone()).unwrap_or_default() }
+        NameRow { index, name: name.into(), sheet, formula: formula.into(), shown: formula.into(), kind, error, summary: lambda_summary(formula).unwrap_or_else(|| formula.into()), value: String::new(), scope: sheet.map(|i| sheets()[i].clone()).unwrap_or_default() }
     }
 
     #[test]

@@ -72,34 +72,71 @@ impl Default for DicomAnonymizationProfile {
 impl DicomAnonymizationProfile {
     /// Parse a declarative JSON anonymization profile:
     /// `{"strip_dates": true, "extra_strip_tags": ["0008,1040"], "roi_masks": [{"x":0,"y":0,"width":100,"height":20}]}`.
+    /// (The tags that cannot be read are left out; [`Self::from_json_bytes`] names them.)
     pub fn from_json_str(json: &str) -> Result<Self, Error> {
-        let v: serde_json::Value = serde_json::from_str(json)
-            .map_err(|e| Error::new(format!("DICOM 匿名化プロファイル JSON の解析に失敗しました: {e}")))?;
-        let mut profile = Self::default();
-        if let Some(b) = v.get("strip_dates").and_then(serde_json::Value::as_bool) {
-            profile.strip_dates = b;
+        Self::from_json_bytes(json.as_bytes()).map(|read| read.profile)
+    }
+
+    /// Read a profile file (UTF-8 JSON, a byte order mark allowed): the profile, which of its settings the file names, and the tags it
+    /// names that are no tag (the screen tells the user about those: they would not be taken out). An error when the file is no text,
+    /// no JSON, or JSON that is not an object (a profile is one object).
+    pub fn from_json_bytes(data: &[u8]) -> Result<ProfileRead, Error> {
+        let text = std::str::from_utf8(data).map_err(|e| Error::new(format!("DICOM anonymization profile is not UTF-8 text: {e}")))?;
+        let text = text.trim_start_matches('\u{FEFF}');
+        let v: serde_json::Value = serde_json::from_str(text).map_err(|e| Error::new(format!("DICOM anonymization profile is not JSON: {e}")))?;
+        let Some(object) = v.as_object() else {
+            return Err(Error::new("DICOM anonymization profile is not a JSON object"));
+        };
+        let mut read = ProfileRead { profile: Self::default(), names_dates: false, unreadable_tags: Vec::new() };
+        if let Some(b) = object.get("strip_dates").and_then(serde_json::Value::as_bool) {
+            read.profile.strip_dates = b;
+            read.names_dates = true;
         }
-        if let Some(tags) = v.get("extra_strip_tags").and_then(serde_json::Value::as_array) {
+        if let Some(tags) = object.get("extra_strip_tags").and_then(serde_json::Value::as_array) {
             for item in tags {
-                if let Some(s) = item.as_str()
-                    && let Some(tag) = parse_hex_tag(s)
-                {
-                    profile.extra_strip_tags.push(tag);
+                match item.as_str().and_then(parse_hex_tag) {
+                    Some(tag) if !read.profile.extra_strip_tags.contains(&tag) => read.profile.extra_strip_tags.push(tag),
+                    Some(_) => {}
+                    None => read.unreadable_tags.push(item.as_str().map_or_else(|| item.to_string(), str::to_string)),
                 }
             }
         }
-        if let Some(masks) = v.get("roi_masks").and_then(serde_json::Value::as_array) {
+        if let Some(masks) = object.get("roi_masks").and_then(serde_json::Value::as_array) {
+            let number = |m: &serde_json::Value, key: &str| m.get(key).and_then(serde_json::Value::as_u64).map(|n| n.min(u32::MAX as u64) as u32);
             for m in masks {
-                let x = m.get("x").and_then(serde_json::Value::as_u64).unwrap_or(0) as u32;
-                let y = m.get("y").and_then(serde_json::Value::as_u64).unwrap_or(0) as u32;
-                let width = m.get("width").and_then(serde_json::Value::as_u64).unwrap_or(0) as u32;
-                let height = m.get("height").and_then(serde_json::Value::as_u64).unwrap_or(0) as u32;
-                if width > 0 && height > 0 {
-                    profile.roi_masks.push(RedactionRect { x, y, width, height });
+                if let (Some(x), Some(y), Some(width), Some(height)) = (number(m, "x"), number(m, "y"), number(m, "width"), number(m, "height"))
+                    && width > 0
+                    && height > 0
+                {
+                    read.profile.roi_masks.push(RedactionRect { x, y, width, height });
                 }
             }
         }
-        Ok(profile)
+        Ok(read)
+    }
+}
+
+/// What a profile file said ([`DicomAnonymizationProfile::from_json_bytes`]).
+#[derive(Debug, Clone)]
+pub struct ProfileRead {
+    /// The profile (the settings the file does not name are the defaults).
+    pub profile: DicomAnonymizationProfile,
+    /// The file names `strip_dates` (a screen changes its own setting only then).
+    pub names_dates: bool,
+    /// The entries of `extra_strip_tags` that are no tag, as written.
+    pub unreadable_tags: Vec<String>,
+}
+
+impl RedactionRect {
+    /// This rectangle cut to a picture of `size` (width, height); `None` when no pixel of it is in the picture.
+    pub fn clipped_to(self, size: (u32, u32)) -> Option<Self> {
+        let (w, h) = size;
+        if self.x >= w || self.y >= h || self.width == 0 || self.height == 0 {
+            return None;
+        }
+        let right = (self.x as u64 + self.width as u64).min(w as u64) as u32;
+        let bottom = (self.y as u64 + self.height as u64).min(h as u64) as u32;
+        Some(Self { x: self.x, y: self.y, width: right - self.x, height: bottom - self.y })
     }
 }
 
@@ -907,6 +944,8 @@ pub fn embed_dicom_into_docx_flow(
 /// Whether a picture of `width` x `height` is inside the app's one limit of pixels (`image_limit`, #350): the check of the four paths, made on the size the code stream declares
 /// before it is decoded (#369). Outside it, the reason goes into `warnings`.
 fn pixels_within(width: u32, height: u32, warnings: &mut Vec<String>) -> bool {
+    // K0298: stays: the DICOM previews are made by their own decoders, and a code stream (or pixels) that says a size over the limit cannot be told from a bomb before it is decoded;
+    // the medical tests (limits_dicom T06) keep this one check on the four paths.
     let ok = crate::image_limit::within(width, height);
     if !ok {
         warnings.push(crate::words::text("medical.dicom.warning.size"));
@@ -1348,5 +1387,39 @@ mod tests {
         embed_dicom_into_docx_flow(&mut docx.presentation, &dcm, &profile)
             .expect("embed into docx");
         assert!(docx.presentation.flow.as_ref().unwrap().body.len() > 2);
+    }
+}
+
+#[cfg(test)]
+mod profile_file_tests {
+    use super::*;
+
+    /// A profile file names only what it sets; the three ways of writing a tag are read; what is no tag is named; a file that is no
+    /// object, no JSON or no text is refused (GitHub issue #246, the dialog's 読み込む…).
+    #[test]
+    fn a_profile_file_says_what_it_names_and_refuses_what_is_no_profile() {
+        let read = DicomAnonymizationProfile::from_json_bytes(b"{}").expect("{}");
+        assert!(!read.names_dates && read.profile.extra_strip_tags.is_empty() && read.profile.roi_masks.is_empty());
+        let read = DicomAnonymizationProfile::from_json_bytes(
+            "\u{FEFF}{\"strip_dates\": false, \"extra_strip_tags\": [\"0008,0060\", \"(0008,1030)\", \"00081040\", \"zzzz\", 7], \"roi_masks\": [{\"x\": 1, \"y\": 2, \"width\": 3, \"height\": 4}, {\"x\": 0, \"y\": 0, \"width\": 0, \"height\": 5}, {\"x\": -10, \"y\": 0, \"width\": 10, \"height\": 10}, {\"x\": \"bad\", \"y\": 0, \"width\": 10, \"height\": 10}]}"
+                .as_bytes(),
+        )
+        .expect("a profile with a byte order mark");
+        assert!(read.names_dates && !read.profile.strip_dates);
+        assert_eq!(read.profile.extra_strip_tags, vec![Tag(0x0008, 0x0060), Tag(0x0008, 0x1030), Tag(0x0008, 0x1040)]);
+        assert_eq!(read.unreadable_tags, vec!["zzzz".to_string(), "7".to_string()]);
+        assert_eq!(read.profile.roi_masks, vec![RedactionRect { x: 1, y: 2, width: 3, height: 4 }]);
+        for bad in [&b"[1, 2]"[..], b"{\"strip_dates\": tru", &[0x89, b'P', b'N', b'G', 0, 0xff, 0xfe, 1], b"\"text\""] {
+            assert!(DicomAnonymizationProfile::from_json_bytes(bad).is_err(), "{bad:?} is no profile");
+        }
+    }
+
+    #[test]
+    fn an_area_is_cut_to_the_picture() {
+        let size = (64, 48);
+        assert_eq!(RedactionRect { x: 60, y: 40, width: 20, height: 20 }.clipped_to(size), Some(RedactionRect { x: 60, y: 40, width: 4, height: 8 }));
+        assert_eq!(RedactionRect { x: 100, y: 100, width: 5, height: 5 }.clipped_to(size), None);
+        assert_eq!(RedactionRect { x: 0, y: 0, width: 0, height: 5 }.clipped_to(size), None);
+        assert_eq!(RedactionRect { x: 0, y: 0, width: u32::MAX, height: u32::MAX }.clipped_to(size), Some(RedactionRect { x: 0, y: 0, width: 64, height: 48 }));
     }
 }

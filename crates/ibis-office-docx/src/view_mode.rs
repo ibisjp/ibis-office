@@ -51,6 +51,7 @@ impl BaseEditor {
         state.page_movement_side_to_side = side_to_side;
         state.split_scroll.set_offset(Point::default());
         self.workspace_scroll.set_offset(Point::default());
+        self.sync_hide_white_space();
         self.scroll_to_page(visible, cx);
         cx.notify();
         window.refresh();
@@ -88,6 +89,7 @@ impl BaseEditor {
         if self.is_document() {
             self.run_flow(vec![ibis_doc_model::FlowCommand::SetViewMode(mode)], cx);
             self.sync_web_layout_width();
+            self.sync_hide_white_space();
             self.relayout_now(cx);
         }
         cx.notify();

@@ -8,14 +8,14 @@ use gpui_kit::*;
 use crate::shell::{chrome::SidebarPanel, editor::BaseEditor};
 use crate::ext::*;
 
-pub(crate) const FORMULA_FORMATS: [(&str, &str); 6] = [
-    ("", "_docx.none-2"),
-    ("#,##0", "#,##0"),
-    ("#,##0.00", "#,##0.00"),
-    ("¥#,##0", "¥#,##0"),
-    ("0%", "0%"),
-    ("0.00%", "0.00%"),
-];
+/// The number formats of the panel (the picture, and its label or label key): the currency in the region's currency (GitHub #477).
+pub(crate) fn formula_formats() -> Vec<(String, String)> {
+    let currency = ibis_calc::numfmt::word_currency_picture(&ibis_calc::region::current());
+    ["", "#,##0", "#,##0.00", currency.as_str(), "0%", "0.00%"]
+        .iter()
+        .map(|picture| (picture.to_string(), if picture.is_empty() { "_docx.none-2".to_string() } else { picture.to_string() }))
+        .collect()
+}
 
 pub(crate) const PASTE_FUNCTIONS: [&str; 8] = [
     ("SUM()"),
@@ -128,7 +128,7 @@ impl BaseEditor {
     pub(crate) fn apply_table_formula(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let Some(state) = self.doc_state().and_then(|s| s.table_formula.as_ref()) else { return };
         let formula_code = state.formula.read(cx).value().trim().to_string();
-        let format_opt = FORMULA_FORMATS.get(state.format_index).map(|(fmt, _)| *fmt).filter(|f| !f.is_empty());
+        let format_opt = formula_formats().get(state.format_index).map(|(fmt, _)| fmt.clone()).filter(|f| !f.is_empty());
         let target = state.target;
 
         if formula_code.is_empty() || formula_code == "=" {
@@ -148,7 +148,7 @@ impl BaseEditor {
             return;
         }
 
-        self.insert_table_formula(&formula_code, format_opt, cx);
+        self.insert_table_formula(&formula_code, format_opt.as_deref(), cx);
         if let Some(state) = self.doc_state_mut() {
             state.table_formula = None;
         }
@@ -163,7 +163,7 @@ impl BaseEditor {
         let error = state.error.clone();
 
         let mut format_buttons = h_flex().gap_1().flex_wrap();
-        for (i, (_, label)) in FORMULA_FORMATS.iter().enumerate() {
+        for (i, (_, label)) in formula_formats().iter().enumerate() {
             let selected = i == format_idx;
             format_buttons = format_buttons.child(crate::shell::chrome::radio_group_row("", vec![(crate::shell::chrome::radio_button(format!("table-formula-fmt-{i}"),selected,false,crate::shell::i18n::text(label),cx.listener(move |this, _, _, cx| this.set_table_formula_format(i, cx)))).into_any_element()]));
         }

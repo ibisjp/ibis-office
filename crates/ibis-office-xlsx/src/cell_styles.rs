@@ -16,14 +16,14 @@ use crate::ext::*;
 
 /// A menu item's id for each style (`xlsx.cell-style.good`), made once.
 fn item_id(key: &'static str) -> &'static str {
-    thread_local! {
+    ibis_tls::thread_local! {
         static IDS: std::cell::RefCell<std::collections::HashMap<&'static str, &'static str>> = Default::default();
     }
     IDS.with(|ids| *ids.borrow_mut().entry(key).or_insert_with(|| Box::leak(format!("xlsx.cell-style.{key}").into_boxed_str())))
 }
 
 fn custom_item_id(name: &str) -> &'static str {
-    thread_local! {
+    ibis_tls::thread_local! {
         static IDS: std::cell::RefCell<std::collections::HashMap<String, &'static str>> = Default::default();
     }
     IDS.with(|ids| *ids.borrow_mut().entry(name.to_string()).or_insert_with(|| Box::leak(format!("xlsx.custom-cell-style.{name}").into_boxed_str())))

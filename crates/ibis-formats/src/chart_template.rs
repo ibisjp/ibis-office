@@ -465,9 +465,8 @@ pub fn read_crtx(data: &[u8]) -> Result<Chart, Error> {
         .ok_or_else(|| Error::new("チャート テンプレート内に chart.xml が見つかりません"))?;
 
     let xml_bytes = archive.read(chart_entry)?;
-    let xml_str = std::str::from_utf8(&xml_bytes)
-        .map_err(|e| Error::new(format!("chart.xml は有効な UTF-8 ではありません: {e}")))?;
-    let doc = roxmltree::Document::parse(xml_str)
+    let xml_str = ibis_ooxml::xml::decode(&xml_bytes).map_err(|e| Error::new(format!("chart.xml: {e}")))?;
+    let doc = roxmltree::Document::parse(&xml_str)
         .map_err(|e| Error::new(format!("chart.xml の解析に失敗しました: {e}")))?;
     let theme = crate::theme::Theme::default();
     let colors = crate::theme::Colors::new(&theme, None, &[]);

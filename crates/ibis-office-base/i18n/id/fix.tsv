@@ -182,6 +182,7 @@ fix.help-panels.sample	CONTOH
 fix.help-panels.urgent	MENDESAK
 fix.help-panels.silver	Perak
 docx.style.new	Gaya Baru…
+docx.style.menu	Menu Gaya
 fix.style-new.new-style	Gaya Baru
 fix.style-new.paragraph	Paragraf
 fix.style-new.style-based	Gaya berdasarkan
@@ -209,8 +210,11 @@ fix.symbols.circled-numbers-units	Angka Berlingkar dan Satuan
 fix.symbols.symbols-special-characters	Simbol dan Karakter Khusus
 about.version	Versi {version}
 about.license	Disediakan di bawah AGPL-3.0-only atau lisensi komersial.
+about.privacy	Kebijakan Privasi
 about.hwp-spec-credit	Impor HWP didasarkan pada spesifikasi yang dipublikasikan Hancom.
 about.update-available	Versi baru tersedia.
+about.downloaded-licenses	Lisensi item yang diunduh
+about.licenses	Lisensi Komponen yang Disertakan
 fix.picture-panel.rotate-flip	Putar dan Balik
 fix.picture-panel.rotate-left-90	Putar ke Kiri 90°
 fix.picture-panel.rotate-right-90	Putar ke Kanan 90°
@@ -471,6 +475,7 @@ fix.update.no	Tidak
 fix.update.failed	ibisOffice tidak dapat diperbarui.
 fix.update.failed.detail	Silakan unduh dan pasang ulang dari halaman unduhan: {url}
 fix.update.translocated.detail	Pindahkan ibisOffice.app ke folder Applications lalu buka kembali, dan aplikasi dapat memperbarui diri secara otomatis.
+fix.update.not-writable.detail	Anda tidak memiliki izin menulis. Silakan hubungi administrator Anda.
 fix.update.setting	Periksa pembaruan saat memulai
 fix.update.setting.note	Jika ada versi yang lebih baru, ibisOffice mengunduhnya dan menanyakan apakah akan memperbarui.
 fix.update.log-path	Log pembaruan: {log}

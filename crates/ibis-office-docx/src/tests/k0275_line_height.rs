@@ -7,7 +7,6 @@
 //! typefaces (the Office table), so the test runs on every PC.
 
 use super::flow_layout::Item;
-use crate::ext::*;
 use crate::shell::scenario::Scenario;
 use ibis_formats::ibis_ooxml::zip::{EntryMeta, Writer as ZipWriter};
 
@@ -43,8 +42,8 @@ fn pitch(file: &str, bytes: &[u8]) -> f32 {
     let dir = crate::shell::scenario::repo_root().join("target/scenario-input");
     std::fs::create_dir_all(&dir).expect("create target/scenario-input");
     crate::shell::scenario::write_input(dir.join(file), bytes).expect("write docx");
-    let mut s = Scenario::open(&format!("target/scenario-input/{file}"));
-    let pages = s.with(|e, _| super::flow_layout::pages(e.flow().expect("a document"), &e.resources));
+    // (Windows Word's: `pages_as_windows_word`.)
+    let pages = super::issue191_tests::pages_as_windows_word(&mut Scenario::open(&format!("target/scenario-input/{file}")));
     let mut baselines: Vec<f32> = Vec::new();
     for it in &pages.pages[0].items {
         if let Item::Text { y, .. } = it

@@ -149,7 +149,6 @@ fn eml_t18_quicklook_classify_limits_and_pdf_no_network() {
 /// K0260 T19: macOS Quick Look, iOS Quick Look, and iOS app Info.plist all declare `com.apple.mail.email`.
 #[test]
 fn eml_t19_quicklook_plist_declares_com_apple_mail_email() {
-    let root = repo_root();
     let plists = [
         "apps/macos/quicklook/Info.plist",
         "apps/macos/quicklook/Info-thumbnail.plist",
@@ -158,7 +157,7 @@ fn eml_t19_quicklook_plist_declares_com_apple_mail_email() {
         "apps/ios/Info.plist",
     ];
     for rel in plists {
-        let text = std::fs::read_to_string(root.join(rel)).unwrap_or_else(|e| panic!("read {rel}: {e}"));
+        let Some(text) = ibis_doc_model::test_fixture::app_text(rel) else { return };
         assert!(
             text.contains("<string>com.apple.mail.email</string>"),
             "{rel} must declare UTI com.apple.mail.email"
@@ -180,8 +179,9 @@ fn eml_t44_ios_quicklook_stubs_imported_uti_and_card_orientation() {
 
     // Bug A: verify every `fn ibis_ios_*` in gpui-ios/src/bridge.rs is backed in all 3 iOS host files.
     let bridge = std::fs::read_to_string(root.join("crates/gpui-ios/src/bridge.rs")).unwrap();
-    let main_m = std::fs::read_to_string(root.join("apps/ios/main.m")).unwrap();
-    let ql_host = std::fs::read_to_string(root.join("apps/ios/quicklook/IbisQLHost.m")).unwrap();
+    // The iOS app and its Quick Look extension are in apps/, which the public tree leaves out: there only the crate's own files are checked.
+    let main_m = ibis_doc_model::test_fixture::app_text("apps/ios/main.m");
+    let ql_host = main_m.as_ref().and_then(|_| ibis_doc_model::test_fixture::app_text("apps/ios/quicklook/IbisQLHost.m"));
     let weak_stubs = std::fs::read_to_string(root.join("crates/ibis-office-app/src/ios_host_stubs.rs")).unwrap();
 
     let mut extern_fns = Vec::new();
@@ -212,14 +212,16 @@ fn eml_t44_ios_quicklook_stubs_imported_uti_and_card_orientation() {
         "expected ibis_ios_set_keyboard_type in gpui-ios/src/bridge.rs extern block"
     );
     for name in &extern_fns {
-        assert!(
-            main_m.contains(&format!("{name}(")),
-            "apps/ios/main.m missing definition for {name}"
-        );
-        assert!(
-            ql_host.contains(&format!("{name}(")),
-            "apps/ios/quicklook/IbisQLHost.m missing stub for {name}"
-        );
+        if let (Some(main_m), Some(ql_host)) = (&main_m, &ql_host) {
+            assert!(
+                main_m.contains(&format!("{name}(")),
+                "apps/ios/main.m missing definition for {name}"
+            );
+            assert!(
+                ql_host.contains(&format!("{name}(")),
+                "apps/ios/quicklook/IbisQLHost.m missing stub for {name}"
+            );
+        }
         assert!(
             weak_stubs.contains(&format!(".weak_definition _{name}")),
             "crates/ibis-office-app/src/ios_host_stubs.rs missing weak stub for {name}"
@@ -227,7 +229,10 @@ fn eml_t44_ios_quicklook_stubs_imported_uti_and_card_orientation() {
     }
 
     // Bug B: apps/ios/Info.plist UTImportedTypeDeclarations must import non-CoreTypes external UTIs (.eml and .md/.markdown).
-    let ios_plist = std::fs::read_to_string(root.join("apps/ios/Info.plist")).unwrap();
+    if main_m.is_none() {
+        return;
+    }
+    let ios_plist = ibis_doc_model::test_fixture::app_text("apps/ios/Info.plist").expect("apps/ is here");
     let imported = ios_plist
         .split("<key>UTImportedTypeDeclarations</key>")
         .nth(1)
@@ -264,7 +269,7 @@ fn eml_t44_ios_quicklook_stubs_imported_uti_and_card_orientation() {
     );
 
     // Bug C: iOS PreviewProvider must flip CoreGraphics bitmap context before IbisQLDrawCard.
-    let preview_m = std::fs::read_to_string(root.join("apps/ios/quicklook/PreviewProvider.m")).unwrap();
+    let preview_m = ibis_doc_model::test_fixture::app_text("apps/ios/quicklook/PreviewProvider.m").expect("apps/ is here");
     let card_pos = preview_m.find("IbisQLDrawCard(").expect("PreviewProvider.m calls IbisQLDrawCard");
     let before_card = &preview_m[..card_pos];
     assert!(

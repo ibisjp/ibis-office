@@ -345,8 +345,8 @@ pub(crate) fn document_character_styles(doc: &ibis_doc_model::FlowDocument) -> V
     out
 }
 
-/// The style list's 文字スタイル submenu: the document's character styles
-/// (the caret's checked) and 文字スタイルの解除.
+/// The style list's character styles (the caret's checked).
+/// `docx.cstyle.clear` moved into the top「スタイルメニュー」submenu (K0286).
 pub(crate) fn char_style_entries(editor: &BaseEditor) -> Vec<crate::shell::chrome::MenuEntry> {
     use crate::shell::chrome::{MenuEntry, MenuItem, Submenu};
     let Some(doc) = editor.flow() else { return Vec::new() };
@@ -358,7 +358,7 @@ pub(crate) fn char_style_entries(editor: &BaseEditor) -> Vec<crate::shell::chrom
     });
     // The character styles of Word's gallery that the document lacks (強調, 太字...) follow: pressing one writes Word's definition into the document and applies it (K0144).
     let missing: Vec<(String, String)> = ibis_formats::builtin_styles::gallery_missing(&doc.styles, StyleKind::Character, &[]).into_iter().map(|b| (b.style.name.clone(), super::toolbar::style_display_name(&b.style.name))).collect();
-    let mut items: Vec<MenuEntry> = styles
+    let items: Vec<MenuEntry> = styles
         .into_iter()
         .map(|(id, label)| (Some(id), label, String::new()))
         .chain(missing.into_iter().map(|(name, label)| (None, label, name)))
@@ -371,10 +371,9 @@ pub(crate) fn char_style_entries(editor: &BaseEditor) -> Vec<crate::shell::chrom
             }).into()
         })
         .collect();
-    if !items.is_empty() {
-        items.push(MenuEntry::Separator);
+    if items.is_empty() {
+        return Vec::new();
     }
-    items.push(MenuItem::tr("docx.cstyle.clear").on(|this, _, cx| this.apply_char_style(None, cx)).into());
     vec![MenuEntry::Separator, Submenu::tr("docx.cstyle", "text_format", items).into()]
 }
 

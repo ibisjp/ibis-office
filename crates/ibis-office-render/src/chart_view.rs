@@ -830,7 +830,7 @@ pub fn chart_element(chart: &Chart, frame: EmuRect, scale: f32, res: &Resources)
         resolve_plot_area(chart, w, h, px_per_point, res)
     };
     let plot = side_axes_layout(chart, plot, manual_plot, w, px_per_point, res);
-    let plot = slanted_labels_layout(chart, plot, h, px_per_point);
+    let plot = slanted_labels_layout(chart, plot, h, px_per_point, res);
     let mut plot = plot;
     if chart.data_table.is_some() {
         let count = chart.groups.iter().flat_map(|g| &g.series).count().max(1);
@@ -2537,7 +2537,7 @@ pub fn chart_element(chart: &Chart, frame: EmuRect, scale: f32, res: &Resources)
                 // side by side are turned to read upwards, and then thinned out
                 // if even that leaves them overlapping.
                 let fixed_skip = axis.label_skip.max(1) as f32;
-                let widest = category_names.iter().take(categories).map(|n| n.lines().map(|l| text_width(l, &axis.text, px_per_point)).fold(0.0, f32::max)).fold(0.0, f32::max);
+                let widest = category_labels_widest(&category_names[..categories.min(category_names.len())], axis, px_per_point, res);
                 let rotation = match axis.label_rotation {
                     // Excel turns a date axis's labels upright (found on the
                     // charts of a user's private workbook).
@@ -2892,7 +2892,7 @@ pub struct LaidOut {
 }
 
 #[cfg(all(target_os = "macos", feature = "scenarios"))]
-thread_local! {
+ibis_tls::thread_local! {
     pub static LAID_OUT: std::cell::RefCell<Option<Vec<LaidOut>>> = const { std::cell::RefCell::new(None) };
 }
 
@@ -2926,7 +2926,7 @@ enum Painted {
     Pattern(Vec<Point<Pixels>>, Fill),
 }
 
-thread_local! {
+ibis_tls::thread_local! {
     /// Set while exporting a vector PDF: the cached paths' outlines are then
     /// moved with them, for the PDF (moving them costs time on screen).
     pub static VECTOR_EXPORT: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
@@ -3604,7 +3604,7 @@ fn automatic_plot(chart: &Chart, w: f32, h: f32, px_per_point: f32, res: &Resour
                 let count = category_count(chart).max(1);
                 let widest = match &axis.time {
                     Some(t) => time_scale_label_widest(t, axis, px_per_point),
-                    None => names.iter().map(|n| text_width(n, &axis.text, px_per_point)).fold(0.0, f32::max),
+                    None => category_labels_widest(&names, axis, px_per_point, res),
                 };
                 let upright = axis.label_rotation.abs() >= 2_700_000
                     || (axis.label_rotation == 0 && !axis.stagger_labels && !axis.fixed_label_rotation && axis.category_levels.is_empty() && widest > plot_w / count as f32);
@@ -3883,7 +3883,7 @@ pub fn chart_layout_snapshot(chart: &Chart, frame: EmuRect, res: &Resources) -> 
     let px_per_point = 1.0;
     let (plot, manual_plot) = resolve_plot_area(chart, w, h, px_per_point, res);
     let plot = side_axes_layout(chart, plot, manual_plot, w, px_per_point, res);
-    let plot = slanted_labels_layout(chart, plot, h, px_per_point);
+    let plot = slanted_labels_layout(chart, plot, h, px_per_point, res);
 
     let pie = chart.groups.iter().find(|g| matches!(g.kind, ChartType::Pie { .. } | ChartType::Doughnut { .. })).and_then(|group| {
         let series = group.series.first()?;
@@ -4404,7 +4404,7 @@ fn last_category_label_overhang(chart: &Chart, px_per_point: f32, res: &Resource
 /// A plot area whose category labels turn is shortened from below until
 /// the turned labels fit in the frame, keeping its top (measured against
 /// PowerPoint's PDF output of a slide of a user's private presentation).
-fn slanted_labels_layout(chart: &Chart, plot: Area, h: f32, px_per_point: f32) -> Area {
+fn slanted_labels_layout(chart: &Chart, plot: Area, h: f32, px_per_point: f32, res: &Resources) -> Area {
     let horizontal_bars = chart.groups.iter().any(|g| matches!(g.kind, ChartType::Bar { horizontal: true, .. }));
     let Some(axis) = chart.axes.iter().find(|a| a.kind == AxisKind::Category && !a.deleted && a.show_labels) else { return plot };
     if horizontal_bars || axis.label_rotation != 0 || axis.fixed_label_rotation || !axis.category_levels.is_empty() {
@@ -4413,7 +4413,7 @@ fn slanted_labels_layout(chart: &Chart, plot: Area, h: f32, px_per_point: f32) -
     let names: Vec<String> = chart.groups.iter().flat_map(|g| &g.series).map(|s| s.categories.clone()).find(|c| !c.is_empty()).unwrap_or_default();
     let count = category_count(chart).max(1);
     let band = plot.w / count as f32 * axis.label_skip.max(1) as f32;
-    let widest = names.iter().map(|n| text_width(n, &axis.text, px_per_point)).fold(0.0, f32::max);
+    let widest = category_labels_widest(&names, axis, px_per_point, res);
     if widest <= band {
         return plot;
     }
@@ -4432,6 +4432,62 @@ fn slanted_labels_layout(chart: &Chart, plot: Area, h: f32, px_per_point: f32) -
         return plot;
     }
     Area { h: (plot.h - (needed - room)).max(plot.h * 0.5), ..plot }
+}
+
+/// The widest line of the category labels `names`, in the labels' typeface (`chart_text_width`): what decides whether they stand level, turn or are thinned out
+/// (`automatic_plot`, `slanted_labels_layout` and the drawing alike). Word and Excel keep Calibri's "Cat 1" at 32 pt (about 67 pt wide by its advances) level under
+/// a 360 pt frame's four categories (bands of about 84 pt), which 0.6 em a letter (96 pt) turned (`tasks/doc/test-design/chart-host-bands.md`, c-cal-lat-sz3200).
+///
+/// Kept in `res` (K0426): the layout, the axis' room and the drawing each ask it, and the charts of a sheet often have the same labels (a workbook's six years of dates, measured
+/// two or three times for each chart, held a phone's window for two seconds).
+fn category_labels_widest(names: &[String], axis: &Axis, px_per_point: f32, res: &Resources) -> f32 {
+    let size = axis.text.size as f32 / 100.0 * px_per_point;
+    let measure = || names.iter().flat_map(|n| n.lines()).map(|l| chart_text_width(l, &axis.text, size, res)).fold(0.0, f32::max);
+    res.widest_labels.get(names, &axis.text, size, measure)
+}
+
+/// How many label lists `WidestLabels` keeps: the oldest goes first. (More than the charts one screen shows; a zoom makes them all anew.)
+const WIDEST_LABELS_KEPT: usize = 64;
+
+/// The label lists measured (`category_labels_widest`), with the fonts they were measured with (`typeface_memo::fonts_now`).
+#[derive(Default)]
+pub(crate) struct WidestLabels {
+    made_with: std::cell::Cell<(u64, u64)>,
+    kept: std::cell::RefCell<std::collections::VecDeque<(Vec<String>, ChartText, u32, f32)>>,
+    #[cfg(any(test, feature = "scenarios"))]
+    measured: std::cell::Cell<usize>,
+}
+
+impl WidestLabels {
+    fn get(&self, names: &[String], text: &ChartText, size: f32, measure: impl FnOnce() -> f32) -> f32 {
+        let now = crate::typeface_memo::fonts_now();
+        if self.made_with.replace(now) != now {
+            self.kept.borrow_mut().clear();
+        }
+        if let Some((.., widest)) = self.kept.borrow().iter().find(|(n, t, s, _)| *s == size.to_bits() && t == text && n == names) {
+            return *widest;
+        }
+        let widest = measure();
+        #[cfg(any(test, feature = "scenarios"))]
+        self.measured.set(self.measured.get() + 1);
+        let mut kept = self.kept.borrow_mut();
+        if kept.len() == WIDEST_LABELS_KEPT {
+            kept.pop_front();
+        }
+        kept.push_back((names.to_vec(), text.clone(), size.to_bits(), widest));
+        widest
+    }
+
+    /// Another typeface is drawn for one of the names the labels have (K0435).
+    pub(crate) fn forget(&self) {
+        self.kept.borrow_mut().clear();
+    }
+
+    /// How many lists were measured, not taken from the kept ones (for the scenarios).
+    #[cfg(any(test, feature = "scenarios"))]
+    pub(crate) fn measured(&self) -> usize {
+        self.measured.get()
+    }
 }
 
 /// How PowerPoint turns category labels too wide for their band `room`
@@ -4846,10 +4902,10 @@ fn axis_label_side(chart: &Chart, axis: &Axis, horizontal: bool) -> Side {
     }
 }
 
-/// The advances of the typeface `style` names for `text` where the PC draws another typeface for it (`fallback_widths::korean_office_table`: the Hangul of Malgun Gothic and the other Korean typefaces of Office is an
-/// em wide in Office, whichever glyph the system's typeface has, #297): the one table the three formats ask for.
+/// The advances of the typeface `style` names for `text` where the PC draws another typeface for it (`fallback_widths::fallback_advance_table`: the Hangul of Malgun Gothic and the other Korean typefaces
+/// of Office is an em wide in Office, whichever glyph the system's typeface has, #297; Aptos's own advances, K0192 #400): the one table the three formats ask for. A chart's text has no italic.
 fn chart_advances(style: &ChartText, text: &str, res: &Resources) -> Option<&'static crate::fallback_widths::AdvanceTable> {
-    style.font_for(text).filter(|name| !res.has_typeface_itself(name)).and_then(|name| crate::fallback_widths::korean_office_table(&name))
+    style.font_for(text).filter(|name| !res.has_typeface_itself(name)).and_then(|name| res.fallback_advance_table(&name, style.bold, false))
 }
 
 /// The width of `text` in `font` at `size` (`Resources::text_width`), the characters `table` has an advance for taken at that advance.

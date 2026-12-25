@@ -580,6 +580,12 @@ fn render_cda_xml_to_markdown(text: &str) -> Result<String, Error> {
 /// Convert a structured Word (`FlowDocument`) presentation created from a
 /// medical form (or round-tripped from `input_to_markdown`) back into an HL7
 /// FHIR R4 `Bundle` JSON string (`resourceType: "Bundle"`, `type: "document"`).
+///
+/// The document is read as `input_to_markdown` writes it (GitHub issue #246, ファイル > 書き出し > HL7 FHIR): the first heading of level 1 is the
+/// Composition's title, and the tables under the headings of the patient, the issuers, the conditions, the allergies, the observations and the
+/// medications (in either language, `crate::words::is`) give their resources, one per row, so that what was opened is written back with what
+/// was changed in it. A cell written `-` (what the reader shows for nothing) is left out. Every entry has a `fullUrl`, and the Composition, which
+/// comes first (a document Bundle), refers to the patient as its subject and to the issuers as its authors.
 pub fn flow_to_fhir_bundle_json(
     presentation: &ibis_doc_model::Presentation,
 ) -> Result<String, Error> {
@@ -588,11 +594,74 @@ pub fn flow_to_fhir_bundle_json(
     let flow = presentation
         .flow
         .as_ref()
-        .ok_or_else(|| Error::new("DOCX フロードキュメントが存在しません"))?;
+        .ok_or_else(|| Error::new("no DOCX flow document"))?;
+
+    #[derive(Clone, Copy, PartialEq)]
+    enum Section {
+        Other,
+        Patient,
+        Issuer,
+        Condition,
+        Allergy,
+        Observation,
+        Medication,
+    }
+    let section_of = |heading: &str| {
+        [
+            ("medical.fhir.patient-heading", Section::Patient),
+            ("medical.fhir.issuer-heading", Section::Issuer),
+            ("medical.fhir.condition-heading", Section::Condition),
+            ("medical.fhir.allergy-heading", Section::Allergy),
+            ("medical.fhir.observation-heading", Section::Observation),
+            ("medical.fhir.medication-heading", Section::Medication),
+        ]
+        .into_iter()
+        .find(|(id, _)| crate::words::is(heading, id))
+        .map_or(Section::Other, |(_, s)| s)
+    };
+    // A cell's text, or nothing for an empty one or the reader's `-`.
+    fn given(row: &[String], index: usize) -> Option<String> {
+        row.get(index).map(|s| s.trim().to_string()).filter(|s| !s.is_empty() && s != "-")
+    }
+    fn codeable(display: Option<String>, code: Option<String>) -> Value {
+        match (display, code) {
+            (display, Some(code)) => {
+                let mut coding = serde_json::Map::new();
+                coding.insert("code".into(), Value::String(code));
+                if let Some(display) = display {
+                    coding.insert("display".into(), Value::String(display));
+                }
+                serde_json::json!({ "coding": [Value::Object(coding)] })
+            }
+            (Some(display), None) => serde_json::json!({ "text": display }),
+            (None, None) => serde_json::json!({}),
+        }
+    }
+    fn put(map: &mut serde_json::Map<String, Value>, key: &str, value: Option<Value>) {
+        if let Some(value) = value {
+            map.insert(key.into(), value);
+        }
+    }
+    // `6.8 %` back to a quantity (the reader writes a quantity as its value and unit), anything else as a string.
+    fn observation_value(text: &str) -> (&'static str, Value) {
+        let (number, unit) = text.split_once(' ').map_or((text, ""), |(n, u)| (n, u.trim()));
+        match number.parse::<f64>().ok().filter(|n| n.is_finite()).and_then(serde_json::Number::from_f64) {
+            Some(n) if !unit.contains(' ') => {
+                let mut q = serde_json::Map::new();
+                q.insert("value".into(), Value::Number(n));
+                if !unit.is_empty() {
+                    q.insert("unit".into(), Value::String(unit.to_string()));
+                }
+                ("valueQuantity", Value::Object(q))
+            }
+            _ => ("valueString", Value::String(text.to_string())),
+        }
+    }
 
     let mut title = crate::words::text("medical.fhir.default-title-docx");
-    let mut entries: Vec<Value> = Vec::new();
-    let mut current_section = String::new();
+    let mut titled = false;
+    let mut resources: Vec<Value> = Vec::new();
+    let mut section = Section::Other;
 
     for block in &flow.body {
         match block {
@@ -602,10 +671,11 @@ pub fn flow_to_fhir_bundle_json(
                 if trimmed.is_empty() {
                     continue;
                 }
-                if p.style.as_deref() == Some("Heading1") {
+                if p.style.as_deref() == Some("Heading1") && !titled {
                     title = trimmed.to_string();
+                    titled = true;
                 } else if p.style.as_deref().is_some_and(|s| s.starts_with("Heading")) {
-                    current_section = trimmed.to_string();
+                    section = section_of(trimmed);
                 }
             }
             Block::Table(tbl) => {
@@ -619,9 +689,7 @@ pub fn flow_to_fhir_bundle_json(
                                 c.blocks
                                     .iter()
                                     .filter_map(|b| match b {
-                                        Block::Paragraph(p) => {
-                                            Some(flow_paragraph_plain_text(p))
-                                        }
+                                        Block::Paragraph(p) => Some(flow_paragraph_plain_text(p)),
                                         _ => None,
                                     })
                                     .collect::<Vec<_>>()
@@ -635,75 +703,81 @@ pub fn flow_to_fhir_bundle_json(
                 if rows.len() < 2 {
                     continue;
                 }
-                if crate::words::is(&current_section, "medical.fhir.patient-heading") {
-                    let mut map = serde_json::Map::new();
-                    map.insert("resourceType".into(), Value::String("Patient".into()));
-                    for row in rows.iter().skip(1) {
-                        if row.len() >= 2 {
-                            let key = row[0].as_str();
+                let body = rows.iter().skip(1).filter(|row| row.iter().any(|c| !c.trim().is_empty()));
+                match section {
+                    Section::Other => {}
+                    Section::Patient => {
+                        let mut map = serde_json::Map::new();
+                        map.insert("resourceType".into(), Value::String("Patient".into()));
+                        for row in body {
+                            let key = row.first().map_or("", String::as_str);
+                            let value = given(row, 1);
                             if crate::words::same(key, "medical.fhir.patient-id") {
-                                map.insert("id".into(), Value::String(row[1].clone()));
+                                put(&mut map, "identifier", value.map(|v| serde_json::json!([{ "value": v }])));
                             } else if crate::words::same(key, "medical.fhir.patient-name") {
-                                map.insert("name".into(), serde_json::json!([{ "text": row[1] }]));
+                                put(&mut map, "name", value.map(|v| serde_json::json!([{ "text": v }])));
                             } else if crate::words::same(key, "medical.fhir.patient-gender") {
-                                map.insert("gender".into(), Value::String(row[1].clone()));
+                                put(&mut map, "gender", value.map(Value::String));
                             } else if crate::words::same(key, "medical.fhir.patient-birth") {
-                                map.insert("birthDate".into(), Value::String(row[1].clone()));
+                                put(&mut map, "birthDate", value.map(Value::String));
                             }
                         }
+                        resources.push(Value::Object(map));
                     }
-                    entries.push(serde_json::json!({ "resource": Value::Object(map) }));
-                } else if current_section.contains("Condition") || current_section.contains("傷病名") { // i18n-ok（日本語で書かれた見出しも読む）
-                    for row in rows.iter().skip(1) {
-                        if !row.is_empty() {
-                            entries.push(serde_json::json!({
-                                "resource": {
-                                    "resourceType": "Condition",
-                                    "code": {
-                                        "coding": [{
-                                            "code": row.get(1).cloned().unwrap_or_default(),
-                                            "display": row[0]
-                                        }]
-                                    },
-                                    "onsetDateTime": row.get(3).cloned().unwrap_or_default()
-                                }
-                            }));
+                    Section::Issuer => {
+                        for row in body {
+                            let kind = if given(row, 0).as_deref() == Some("Practitioner") { "Practitioner" } else { "Organization" };
+                            let mut map = serde_json::Map::new();
+                            map.insert("resourceType".into(), Value::String(kind.into()));
+                            let name = given(row, 1);
+                            put(&mut map, "name", if kind == "Practitioner" { name.map(|n| serde_json::json!([{ "text": n }])) } else { name.map(Value::String) });
+                            resources.push(Value::Object(map));
                         }
                     }
-                } else if current_section.contains("Observation") || current_section.contains("検査") { // i18n-ok（日本語で書かれた見出しも読む）
-                    for row in rows.iter().skip(1) {
-                        if !row.is_empty() {
-                            entries.push(serde_json::json!({
-                                "resource": {
-                                    "resourceType": "Observation",
-                                    "code": {
-                                        "coding": [{
-                                            "code": row.get(1).cloned().unwrap_or_default(),
-                                            "display": row[0]
-                                        }]
-                                    },
-                                    "valueString": row.get(2).cloned().unwrap_or_default(),
-                                    "effectiveDateTime": row.get(3).cloned().unwrap_or_default()
-                                }
-                            }));
+                    Section::Condition => {
+                        for row in body {
+                            let mut map = serde_json::Map::new();
+                            map.insert("resourceType".into(), Value::String("Condition".into()));
+                            put(&mut map, "clinicalStatus", given(row, 2).map(|s| serde_json::json!({ "text": s })));
+                            map.insert("code".into(), codeable(given(row, 0), given(row, 1)));
+                            put(&mut map, "onsetDateTime", given(row, 3).map(Value::String));
+                            resources.push(Value::Object(map));
                         }
                     }
-                } else if current_section.contains("Medication") || current_section.contains("処方") { // i18n-ok（日本語で書かれた見出しも読む）
-                    for row in rows.iter().skip(1) {
-                        if !row.is_empty() {
-                            entries.push(serde_json::json!({
-                                "resource": {
-                                    "resourceType": "MedicationRequest",
-                                    "status": row.get(3).cloned().unwrap_or_else(|| "active".to_string()),
-                                    "medicationCodeableConcept": {
-                                        "coding": [{
-                                            "code": row.get(1).cloned().unwrap_or_default(),
-                                            "display": row[0]
-                                        }]
-                                    },
-                                    "dosageInstruction": [{ "text": row.get(2).cloned().unwrap_or_default() }]
-                                }
-                            }));
+                    Section::Allergy => {
+                        for row in body {
+                            let mut map = serde_json::Map::new();
+                            map.insert("resourceType".into(), Value::String("AllergyIntolerance".into()));
+                            put(&mut map, "clinicalStatus", given(row, 3).map(|s| serde_json::json!({ "text": s })));
+                            put(&mut map, "category", given(row, 1).map(|c| serde_json::json!([c])));
+                            put(&mut map, "criticality", given(row, 2).map(Value::String));
+                            map.insert("code".into(), codeable(given(row, 0), None));
+                            resources.push(Value::Object(map));
+                        }
+                    }
+                    Section::Observation => {
+                        for row in body {
+                            let mut map = serde_json::Map::new();
+                            map.insert("resourceType".into(), Value::String("Observation".into()));
+                            map.insert("status".into(), Value::String("final".into()));
+                            map.insert("code".into(), codeable(given(row, 0), given(row, 1)));
+                            put(&mut map, "effectiveDateTime", given(row, 3).map(Value::String));
+                            if let Some(value) = given(row, 2) {
+                                let (key, value) = observation_value(&value);
+                                map.insert(key.into(), value);
+                            }
+                            resources.push(Value::Object(map));
+                        }
+                    }
+                    Section::Medication => {
+                        for row in body {
+                            let mut map = serde_json::Map::new();
+                            map.insert("resourceType".into(), Value::String("MedicationRequest".into()));
+                            map.insert("status".into(), Value::String(given(row, 3).unwrap_or_else(|| "active".to_string())));
+                            map.insert("intent".into(), Value::String("order".into()));
+                            map.insert("medicationCodeableConcept".into(), codeable(given(row, 0), given(row, 1)));
+                            put(&mut map, "dosageInstruction", given(row, 2).map(|d| serde_json::json!([{ "text": d }])));
+                            resources.push(Value::Object(map));
                         }
                     }
                 }
@@ -711,22 +785,41 @@ pub fn flow_to_fhir_bundle_json(
         }
     }
 
-    let mut all_entries = vec![serde_json::json!({
-        "resource": {
-            "resourceType": "Composition",
-            "status": "final",
-            "title": title
-        }
-    })];
-    all_entries.extend(entries);
+    // Each entry's address in the Bundle (a document Bundle gives every entry a fullUrl; urn:uuid, numbered, so that the same document
+    // writes the same file).
+    let url = |index: usize| format!("urn:uuid:00000000-0000-4000-8000-{:012x}", index + 1);
+    let reference_to = |kinds: &[&str]| -> Vec<Value> {
+        resources
+            .iter()
+            .enumerate()
+            .filter(|(_, r)| kinds.contains(&res_type(r)))
+            .map(|(i, _)| serde_json::json!({ "reference": url(i + 1) }))
+            .collect()
+    };
+    let mut composition = serde_json::Map::new();
+    composition.insert("resourceType".into(), Value::String("Composition".into()));
+    composition.insert("status".into(), Value::String("final".into()));
+    composition.insert("title".into(), Value::String(title));
+    if let Some(subject) = reference_to(&["Patient"]).into_iter().next() {
+        composition.insert("subject".into(), subject);
+    }
+    let authors = reference_to(&["Organization", "Practitioner"]);
+    if !authors.is_empty() {
+        composition.insert("author".into(), Value::Array(authors));
+    }
+    let entries: Vec<Value> = std::iter::once(Value::Object(composition))
+        .chain(resources)
+        .enumerate()
+        .map(|(i, resource)| serde_json::json!({ "fullUrl": url(i), "resource": resource }))
+        .collect();
 
     let bundle = serde_json::json!({
         "resourceType": "Bundle",
         "type": "document",
-        "entry": all_entries
+        "entry": entries
     });
     serde_json::to_string_pretty(&bundle)
-        .map_err(|e| Error::new(format!("FHIR Bundle JSON の生成に失敗しました: {e}")))
+        .map_err(|e| Error::new(format!("failed to serialize FHIR Bundle JSON: {e}")))
 }
 
 fn render_fhir_xml_to_markdown(text: &str) -> Result<String, Error> {
@@ -907,6 +1000,26 @@ mod tests {
 
         let opened = crate::markdown::open_markdown(md.into_bytes()).expect("open_markdown");
         assert!(opened.presentation.flow.is_some());
+    }
+
+    /// GitHub issue #246 (ファイル > 書き出し > HL7 FHIR): the Bundle opened as a document is written back with every resource of every kind, and the
+    /// Bundle written reads as the same document.
+    #[test]
+    fn the_document_of_a_bundle_writes_the_bundle_back() {
+        let original: Value = serde_json::from_str(SYNTHETIC_FHIR_BUNDLE).unwrap();
+        let md = input_to_markdown(SYNTHETIC_FHIR_BUNDLE.as_bytes()).unwrap().unwrap();
+        let opened = crate::markdown::open_markdown(md.clone().into_bytes()).unwrap();
+        let json = flow_to_fhir_bundle_json(&opened.presentation).unwrap();
+        let written: Value = serde_json::from_str(&json).unwrap();
+        let kinds = |v: &Value| -> Vec<String> { v["entry"].as_array().unwrap().iter().map(|e| res_type(&e["resource"]).to_string()).collect() };
+        assert_eq!(kinds(&written), kinds(&original));
+        assert_eq!(written["type"], "document");
+        assert!(written["entry"].as_array().unwrap().iter().all(|e| e["fullUrl"].as_str().is_some_and(|u| u.starts_with("urn:uuid:"))));
+        assert_eq!(written["entry"][0]["resource"]["subject"]["reference"], written["entry"][1]["fullUrl"]);
+        assert_eq!(written["entry"][1]["resource"]["identifier"][0]["value"], "00012345");
+        assert_eq!(written["entry"][5]["resource"]["valueQuantity"]["value"], 6.8);
+        let body = |m: &str| m.splitn(3, "---\n").nth(2).map(str::to_string);
+        assert_eq!(body(&input_to_markdown(json.as_bytes()).unwrap().unwrap()), body(&md), "the same document");
     }
 
     #[test]

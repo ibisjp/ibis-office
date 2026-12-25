@@ -277,6 +277,24 @@ pub fn open_editor(document: Option<(ibis_doc_model::Presentation, SharedString)
     });
 }
 
+/// ファイル > スタートウィンドウ. Where one window shows the start view and the file in turn (a phone, the browser) it is that window's, as the ＜ of its title row: another window has nowhere to be
+/// (on Android the app's screen closed, K0305 A19).
+pub fn show_start_window(cx: &mut App) {
+    if !crate::mobile_os::is_single_window() {
+        return open_editor(None, None, cx);
+    }
+    let Some(root) = cx.active_window().or_else(|| cx.windows().into_iter().next()).and_then(|w| w.downcast::<gpui_kit::component::Root>()) else { return };
+    // (The command is being dispatched in the window: its update is not available now, and is after.)
+    cx.defer(move |cx| {
+        root.update(cx, |root, window, cx| {
+            if let Ok(editor) = root.view().clone().downcast::<BaseEditor>() {
+                editor.update(cx, |editor, cx| editor.back_to_start(window, cx));
+            }
+        })
+        .ok();
+    });
+}
+
 /// A start window (the start view in a window of its own: `start_window_bounds`), its editor set up by `setup`: how the app starts with no file and how a second start with none is answered (K0190: not a document's size).
 pub fn open_start_window_with(cx: &mut App, setup: impl FnOnce(&mut BaseEditor, &mut Window, &mut Context<BaseEditor>) + 'static) {
     open_window_sized(false, false, cx, setup);
@@ -574,7 +592,10 @@ static PENDING_STATE: std::sync::Mutex<Option<(WindowState, Option<String>)>> = 
 static BOUNDS_CHANGES: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
 /// The size a window was just put to by the program (a start window that became a document): its bounds event is not the person's change.
 #[cfg(not(target_family = "wasm"))]
-static PROGRAM_SIZE: std::sync::Mutex<Option<(i32, i32)>> = std::sync::Mutex::new(None);
+static PROGRAM_SIZE: std::sync::Mutex<Option<ProgramSize>> = std::sync::Mutex::new(None);
+/// The window and the size it was put to. (The window: where the system never reports exactly that size, the mark stays, and another window the person makes that size was taken for the program's, #424.)
+#[cfg(not(target_family = "wasm"))]
+type ProgramSize = (WindowId, (i32, i32));
 /// How long the size or place stays unchanged before it is kept (a drag's pause; there is no OS event for the end of a resize that all platforms share).
 #[cfg(not(target_family = "wasm"))]
 const BOUNDS_QUIET: std::time::Duration = std::time::Duration::from_millis(500);
@@ -589,7 +610,7 @@ fn rounded(bounds: Bounds<Pixels>) -> (i32, i32, i32, i32) {
 /// (not the first place and not the program's own `PROGRAM_SIZE`), and if so record it in `PENDING_BOUNDS`.
 /// Returns `true` when `PENDING_BOUNDS` was updated and a debounced save should be scheduled.
 #[cfg(not(target_family = "wasm"))]
-fn record_bounds_change(bounds: Bounds<Pixels>, initial: Bounds<Pixels>, display: Option<String>) -> bool {
+fn record_bounds_change(window: WindowId, bounds: Bounds<Pixels>, initial: Bounds<Pixels>, display: Option<String>) -> bool {
     let now = rounded(bounds);
     if now == rounded(initial) {
         // Cancel any transient intermediate bounds (e.g. X11 CSD inset applied moments before the WM's ConfigureNotify).
@@ -597,7 +618,7 @@ fn record_bounds_change(bounds: Bounds<Pixels>, initial: Bounds<Pixels>, display
         return false;
     }
     if let Ok(mut program) = PROGRAM_SIZE.lock()
-        && *program == Some((now.2, now.3))
+        && *program == Some((window, (now.2, now.3)))
     {
         *program = None;
         clear_pending_bounds();
@@ -629,12 +650,15 @@ fn record_state_change(observed: ObservedWindow, last_visible: &mut WindowState,
 
 /// A document window's size, place, or presentation state changed: normal-state bounds changes queue `PENDING_BOUNDS` (ignoring the window's initial place and `PROGRAM_SIZE`),
 /// while maximize/fullscreen/restore transitions queue `PENDING_STATE` without overwriting restore bounds (K0191 D7, K0233 R2, R3, R15).
+/// When `record_state` is false (a start window in `RememberAll` mode, #424), only normal-state bounds are persisted so `app.window-state` is untouched (K0233 R12).
 #[cfg(not(target_family = "wasm"))]
 fn note_bounds_changed(
+    window: WindowId,
     inner_wb: WindowBounds,
     observed: ObservedWindow,
     initial: Bounds<Pixels>,
     display: Option<String>,
+    record_state: bool,
     last_visible: &mut WindowState,
     awaiting_maximize: &mut bool,
     cx: &mut Context<BaseEditor>,
@@ -645,19 +669,27 @@ fn note_bounds_changed(
         ObservedWindow::Minimized => return,
         ObservedWindow::Maximized | ObservedWindow::Fullscreen => {
             *awaiting_maximize = false;
-            dirty |= record_state_change(observed, last_visible, display);
+            if record_state {
+                dirty |= record_state_change(observed, last_visible, display);
+            } else {
+                *last_visible = state_to_keep(observed, *last_visible);
+            }
         }
         ObservedWindow::Normal => {
             if *awaiting_maximize {
                 let now = rounded(bounds);
-                let matches_program = PROGRAM_SIZE.lock().ok().is_some_and(|p| *p == Some((now.2, now.3)));
+                let matches_program = PROGRAM_SIZE.lock().ok().is_some_and(|p| *p == Some((window, (now.2, now.3))));
                 if now == rounded(initial) || matches_program {
                     return;
                 }
                 *awaiting_maximize = false;
             }
-            dirty |= record_bounds_change(bounds, initial, display.clone());
-            dirty |= record_state_change(observed, last_visible, display);
+            dirty |= record_bounds_change(window, bounds, initial, display.clone());
+            if record_state {
+                dirty |= record_state_change(observed, last_visible, display);
+            } else {
+                *last_visible = state_to_keep(observed, *last_visible);
+            }
         }
     }
     if !dirty {
@@ -750,7 +782,7 @@ pub(crate) fn resize_to_document_size(window: &mut Window, cx: &mut App) -> (Win
         || (f32::from(own.origin.y) - y).abs() >= 0.5;
     if need_resize {
         if let Ok(mut program) = PROGRAM_SIZE.lock() {
-            *program = Some((w.round() as i32, h.round() as i32));
+            *program = Some((window.window_handle().window_id(), (w.round() as i32, h.round() as i32)));
         }
         let (outer_x, outer_y, outer_w, outer_h) = outer_target_for_window(window, (x, y, w, h));
         window.resize(size(px(outer_w), px(outer_h)));
@@ -781,11 +813,18 @@ fn write_bounds((x, y, w, h): (i32, i32, i32, i32), display: Option<String>) {
     }
 }
 
-/// The size, place, display and presentation state of a window that is about to go are kept for the next one, when it shows a document (not the start window; a maximised or full screen window keeps its restore bounds untouched and records `maximized`, and a minimized window keeps its last visible state: K0233 R1, R3, R4, R13b).
+/// Whether a window's bounds (size, position, display) should be persisted on resize/move/close (#424).
+/// Document windows always persist; start windows persist only when `StartupWindowSize::RememberAll` is active.
+#[cfg(not(target_family = "wasm"))]
+fn should_remember_window_bounds(has_document: bool) -> bool {
+    has_document || crate::settings::remember_start_window_size()
+}
+
+/// The size, place, display and presentation state of a window that is about to go are kept for the next one, when it shows a document (or is a start window under `RememberAll`, #424; a maximised or full screen window keeps its restore bounds untouched and records `maximized`, and a minimized window keeps its last visible state: K0233 R1, R3, R4, R13b).
 /// Every way a window closes comes here: the system's close (`on_window_should_close`) and `close_editor_window`.
 fn keep_place_of_closing_window(has_document: bool, last_visible_state: WindowState, window: &Window, cx: &App) {
     #[cfg(not(target_family = "wasm"))]
-    if has_document && !crate::mobile_os::is_single_window() {
+    if should_remember_window_bounds(has_document) && !crate::mobile_os::is_single_window() {
         let inner_wb = window.inner_window_bounds();
         let observed = observe_window_state(inner_wb, window.is_maximized(), window.is_fullscreen(), window.is_visible());
         let state = state_to_keep(observed, last_visible_state);
@@ -793,7 +832,9 @@ fn keep_place_of_closing_window(has_document: bool, last_visible_state: WindowSt
         match observed {
             ObservedWindow::Normal => {
                 keep_bounds(plain_bounds(inner_wb), display);
-                write_window_state(WindowState::Normal);
+                if has_document {
+                    write_window_state(WindowState::Normal);
+                }
             }
             ObservedWindow::Maximized | ObservedWindow::Fullscreen => {
                 // Flush any unsaved normal-state resize/move made just before maximizing, then preserve restore bounds without overwriting them with the work area.
@@ -803,7 +844,9 @@ fn keep_place_of_closing_window(has_document: bool, last_visible_state: WindowSt
                 } else if let Some(display) = display {
                     crate::settings::set(WINDOW_DISPLAY_KEY, &display);
                 }
-                write_window_state(WindowState::Maximized);
+                if has_document {
+                    write_window_state(WindowState::Maximized);
+                }
             }
             ObservedWindow::Minimized => {
                 // Keep any pending normal-state resize/move, do not overwrite bounds with minimized coordinates, and preserve pre-minimize state (R13b).
@@ -811,11 +854,15 @@ fn keep_place_of_closing_window(has_document: bool, last_visible_state: WindowSt
                 if let Some((bounds, pending_display)) = pending_bounds {
                     write_bounds(bounds, pending_display);
                 }
-                write_window_state(state);
+                if has_document {
+                    write_window_state(state);
+                }
             }
         }
         clear_pending_bounds();
-        clear_pending_state();
+        if has_document {
+            clear_pending_state();
+        }
     }
     #[cfg(target_family = "wasm")]
     let _ = (has_document, last_visible_state, window, cx);
@@ -857,9 +904,13 @@ fn document_bounds(cx: &App) -> (Bounds<Pixels>, Option<DisplayId>) {
     (Bounds::new(point(px(x), px(y)), size(px(w), px(h))), Some(display.id()))
 }
 
-/// The start window: as wide as its view needs (`START_WINDOW_WIDTH`, from the layout's own widths, K0190) and `START_WINDOW_HEIGHT` high, as far as the work area holds (`window_cascade::start_window_in`), centred on the
+/// The start window: when `StartupWindowSize::RememberAll` is active (#424), shares the remembered document bounds (`document_bounds`);
+/// otherwise as wide as its view needs (`START_WINDOW_WIDTH`, from the layout's own widths, K0190) and `START_WINDOW_HEIGHT` high, as far as the work area holds (`window_cascade::start_window_in`), centred on the
 /// display of the window in front (else the one the last document window was on, #424, else the main one), and that display. One place for every way to the start view.
 fn start_window_bounds(cx: &mut App) -> (Bounds<Pixels>, Option<DisplayId>) {
+    if crate::settings::remember_start_window_size() {
+        return document_bounds(cx);
+    }
     let wanted = (crate::start_view::START_WINDOW_WIDTH, crate::start_view::START_WINDOW_HEIGHT);
     #[cfg(not(target_family = "wasm"))]
     let display_id = cx.active_window().and_then(|front| front.update(cx, |_, window, cx| window.display(cx).map(|d| d.id())).ok().flatten());
@@ -876,6 +927,16 @@ fn start_window_bounds(cx: &mut App) -> (Bounds<Pixels>, Option<DisplayId>) {
 /// front needs that window's bounds; when the call comes from the front window's own processing (its key, menu or command) the window is lent out and cannot be asked, so the opening is put off to
 /// the end of that update (`cx.defer`: `deferred` says it is the second time) and the bounds are read then (GitHub issue #353, the nested ⌘N). No entry passes a size or bounds of its own.
 fn open_window_at(remember: bool, cascade: bool, deferred: bool, cx: &mut App, setup: impl FnOnce(&mut BaseEditor, &mut Window, &mut Context<BaseEditor>) + 'static) {
+    // A phone's screen holds the one window (a second one takes the drawing surface of the first: a panic on Android, K0327): what would be in another window is in another tab of it.
+    // (After the update the call may come from, in which that window is lent out.)
+    #[cfg(not(target_family = "wasm"))]
+    if crate::mobile_os::is_mobile_os() && !cx.windows().is_empty() {
+        cx.defer(move |cx| {
+            let Some((window, editor)) = front_editor_window(cx) else { return log::warn!("no window to open the document in") };
+            window.update(cx, |_, window, cx| editor.update(cx, |editor, cx| editor.set_up_in_new_tab(setup, window, cx))).ok();
+        });
+        return;
+    }
     #[cfg(not(target_family = "wasm"))]
     let from_front = if remember && cascade {
         match bounds_from_front_window(cx, document_size(cx)) {
@@ -945,8 +1006,9 @@ fn spawn_editor_window(
         crate::palette::watch(window, cx);
         let view = cx.new(|cx| {
             let mut editor = BaseEditor::new(ibis_doc_model::Presentation::new(), window, cx);
-            // A start window takes a document window's size when a document is first shown in it.
-            editor.resize_when_loaded = !remember;
+            // A fixed-size start window takes a document window's size when a document is first shown in it;
+            // under `RememberAll` (#424) it already has the remembered bounds and stays put.
+            editor.resize_when_loaded = !remember && !crate::settings::remember_start_window_size();
             editor.last_visible_window_state = initial_window_state;
             editor.awaiting_maximize = opened_maximized && !window.is_maximized();
             setup(&mut editor, window, cx);
@@ -956,11 +1018,11 @@ fn spawn_editor_window(
                 cx.observe_window_bounds(window, move |editor, window, cx| {
                     let inner_wb = window.inner_window_bounds();
                     let observed = observe_window_state(inner_wb, window.is_maximized(), window.is_fullscreen(), window.is_visible());
-                    if editor.has_document {
+                    if should_remember_window_bounds(editor.has_document) {
                         let display = window.display(cx).and_then(|d| display_name(d.as_ref()));
                         let mut last_visible = editor.last_visible_window_state;
                         let mut awaiting = editor.awaiting_maximize;
-                        note_bounds_changed(inner_wb, observed, initial, display, &mut last_visible, &mut awaiting, cx);
+                        note_bounds_changed(window.window_handle().window_id(), inner_wb, observed, initial, display, editor.has_document, &mut last_visible, &mut awaiting, cx);
                         editor.last_visible_window_state = last_visible;
                         editor.awaiting_maximize = awaiting;
                     } else if observed != ObservedWindow::Minimized {
@@ -1160,7 +1222,7 @@ mod tests {
         outer_target_for_inner_bounds, record_bounds_change, record_state_change,
         remembered_window_state, state_to_keep, window_bounds_for_state, write_window_state,
     };
-    use gpui_kit::{Bounds, Pixels, WindowBounds, point, px, size};
+    use gpui_kit::{Bounds, Pixels, WindowBounds, WindowId, point, px, size};
 
     static PENDING_TEST_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
 
@@ -1242,28 +1304,32 @@ mod tests {
         if let Ok(mut p) = PROGRAM_SIZE.lock() {
             *p = None;
         }
+        let this = WindowId::from(1u64);
         let initial = rect(100., 80., 1000., 700.);
 
         // 1. After CSD shadow expands outer to 1040x740, inner remains (100, 80, 1000, 700) == initial -> ignored.
-        assert!(!record_bounds_change(rect(100., 80., 1000., 700.), initial, None));
+        assert!(!record_bounds_change(this, rect(100., 80., 1000., 700.), initial, None));
         assert!(PENDING_BOUNDS.lock().unwrap().is_none());
 
         // 1b. Transient X11 state (inset set just before WM expands outer -> inner briefly 960x660, then back to initial 1000x700)
         // must cancel the stale pending save instead of flushing 960x660 after BOUNDS_QUIET.
-        assert!(record_bounds_change(rect(100., 80., 960., 660.), initial, None));
+        assert!(record_bounds_change(this, rect(100., 80., 960., 660.), initial, None));
         assert_eq!(*PENDING_BOUNDS.lock().unwrap(), Some(((100, 80, 960, 660), None)));
-        assert!(!record_bounds_change(rect(100., 80., 1000., 700.), initial, None));
+        assert!(!record_bounds_change(this, rect(100., 80., 1000., 700.), initial, None));
         assert!(PENDING_BOUNDS.lock().unwrap().is_none());
 
         // 2. Programmatic resize (start -> document) stores inner target (1000, 700) in PROGRAM_SIZE; matching event is ignored and clears PROGRAM_SIZE.
         let start_initial = rect(100., 80., 1088., 800.);
-        *PROGRAM_SIZE.lock().unwrap() = Some((1000, 700));
-        assert!(!record_bounds_change(rect(100., 80., 1000., 700.), start_initial, None));
+        *PROGRAM_SIZE.lock().unwrap() = Some((this, (1000, 700)));
+        // (Another window the person makes that size is the person's change, #424.)
+        assert!(record_bounds_change(WindowId::from(2u64), rect(100., 80., 1000., 700.), start_initial, None));
+        clear_pending_bounds();
+        assert!(!record_bounds_change(this, rect(100., 80., 1000., 700.), start_initial, None));
         assert!(PENDING_BOUNDS.lock().unwrap().is_none());
         assert!(PROGRAM_SIZE.lock().unwrap().is_none());
 
         // 3. Genuine user resize to inner (100, 80, 1100, 750) -> queued in PENDING_BOUNDS.
-        assert!(record_bounds_change(rect(100., 80., 1100., 750.), initial, None));
+        assert!(record_bounds_change(this, rect(100., 80., 1100., 750.), initial, None));
         assert_eq!(*PENDING_BOUNDS.lock().unwrap(), Some(((100, 80, 1100, 750), None)));
 
         clear_pending_bounds();
@@ -1348,11 +1414,12 @@ mod tests {
         let _guard = PENDING_TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
         clear_pending_bounds();
         clear_pending_state();
+        let this = WindowId::from(1u64);
         let initial = rect(100., 80., 1000., 700.);
         let mut last_visible = WindowState::Normal;
 
         // Maximizing without moving normal bounds leaves PENDING_BOUNDS empty and queues Maximized in PENDING_STATE.
-        assert!(!record_bounds_change(initial, initial, Some("d1".into())));
+        assert!(!record_bounds_change(this, initial, initial, Some("d1".into())));
         assert!(record_state_change(ObservedWindow::Maximized, &mut last_visible, Some("d1".into())));
         assert_eq!(last_visible, WindowState::Maximized);
         assert!(PENDING_BOUNDS.lock().unwrap().is_none());

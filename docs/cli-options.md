@@ -172,15 +172,19 @@ Provides fine-grained output control fully compatible with Microsoft Office prin
 |---|---|
 | `--print-backgrounds` | Include background colors and background images in the output (Word: "Print background colors and images"). |
 | `--print-hidden-text` | Include hidden text in the output (Word: "Print hidden text"). |
-| `--no-print-markup` | Exclude revision marks and comments from the output (equivalent to disabling "Print Markup"). |
-| `--markup-mode <all\|simple\|none\|original>` | Markup display mode for DOCX export (default: `all`). `all`: All Markup; `simple`: Simple Markup; `none`: No Markup; `original`: Original. |
+| `--print-markup` | Include revision marks and comments in the output (Word: "Print Markup"). By default, `--export pdf` (including PDF/A, PDF/UA and `pdf-image`) leaves them out; PNG and HTML exports include them by default. |
+| `--no-print-markup` | Exclude revision marks and comments from the output. If both `--print-markup` and `--no-print-markup` are given, the last one wins. |
+| `--markup-mode <all\|simple\|none\|original>` | Markup display mode for DOCX export (default: `all`). For a PDF, give it with `--print-markup`. `all`: All Markup; `simple`: Simple Markup; `none`: No Markup; `original`: Original. |
 | `--markup-reviewer <name>` | Restrict markup and comments in DOCX export to the named reviewer. May be specified multiple times. |
 | `--markup-no-reviewers` | Show no reviewers' markup or comments in DOCX export (equivalent to unchecking all reviewers). |
 
 **Example:**
 ```bash
-# Generate clean PDF with backgrounds but without revision markup
-ibisOffice --export pdf --print-backgrounds --no-print-markup report.docx
+# Generate a PDF with backgrounds (revision markup is left out by default)
+ibisOffice --export pdf --print-backgrounds report.docx
+
+# Generate a PDF with revision marks and comments
+ibisOffice --export pdf --print-markup report.docx
 ```
 
 ### PowerPoint (.pptx) Options

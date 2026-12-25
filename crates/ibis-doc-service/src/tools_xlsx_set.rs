@@ -126,7 +126,7 @@ pub(crate) fn edit_tools() -> Vec<Tool> {
         },
         Tool {
             name: "xlsx_set_protection",
-            description: "Protect or unprotect a sheet (or, without sheet, the workbook's structure). No password is taken or changed: a sheet or workbook that has a password cannot be changed here. allow (a sheet): booleans format_cells, format_columns, format_rows, insert_columns, insert_rows, insert_hyperlinks, delete_columns, delete_rows, sort, auto_filter, pivot_tables, objects, scenarios, select_locked, select_unlocked. xlsx_list_sheets reads the protection.",
+            description: "Protect or unprotect a sheet (or, without sheet, the workbook's structure). No password is taken or changed: a sheet or workbook that has a password cannot be changed here. allow (a sheet): booleans format_cells, format_columns, format_rows, insert_columns, insert_rows, insert_hyperlinks, delete_columns, delete_rows, sort, auto_filter, pivot_tables, objects, scenarios, select_locked, select_unlocked. The other tools are refused what a protected sheet does not allow (the error sheet_protected): ask the user before you loosen it. xlsx_list_sheets reads the protection.",
             access: Access::Edit,
             returns_content: false,
             schema: &|| {

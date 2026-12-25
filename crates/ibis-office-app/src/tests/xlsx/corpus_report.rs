@@ -54,7 +54,7 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
         ("xlsx::corpus_report_xlsx_print_area_formula_is_evaluated", corpus_report_xlsx_print_area_formula_is_evaluated),
         ("xlsx::corpus_report_xlsx_hidden_group_box_not_drawn", corpus_report_xlsx_hidden_group_box_not_drawn),
         ("xlsx::corpus_report_xlsx_merged_edge_keeps_each_cells_colour", corpus_report_xlsx_merged_edge_keeps_each_cells_colour),
-        ("xlsx::corpus_report_xlsx_grid_lines_set_zero_prints_gridlines", corpus_report_xlsx_grid_lines_set_zero_prints_gridlines),
+        ("xlsx::corpus_report_xlsx_grid_lines_set_zero_prints_no_gridlines", corpus_report_xlsx_grid_lines_set_zero_prints_no_gridlines),
         ("xlsx::corpus_report_xlsx_no_print_shape_not_printed", corpus_report_xlsx_no_print_shape_not_printed),
         ("xlsx::corpus_report_xlsx_zero_height_chart_draws_nothing", corpus_report_xlsx_zero_height_chart_draws_nothing),
         ("xlsx::corpus_report_xlsx_list_box_items_from_hidden_sheet", corpus_report_xlsx_list_box_items_from_hidden_sheet),
@@ -992,13 +992,13 @@ fn printed_rules(file: &str, label: &str) -> usize {
     raster(&pdf, 1, 100).horizontal_rules(100, 200).len()
 }
 
-/// xlsx-C017-b2 `<printOptions gridLinesSet="0"/>`（`gridLines` の指定なし）で `showGridLines` が既定（表示）のシートで、正解は画面の枠線と同じ格子を印刷する。
-/// ibisOffice は `gridLines` だけを読み、`gridLinesSet` を見ないので、枠線を印刷しない（文字だけのページになる）。
-/// grid-lines-set-zero.xlsx：罫線の無いセルに文字（B2・D2 など 4 行）。実文書 の正解は、セルに罫線が 1 本も無い表に列 A〜K の格子を印刷する。
-/// 許容は幅 72pt 以上の水平線が 3 本以上（`gridLines="1"` の対照は 11 本）。
-pub(crate) fn corpus_report_xlsx_grid_lines_set_zero_prints_gridlines() {
+/// xlsx-C017-b2 `<printOptions gridLinesSet="0"/>`（`gridLines` の指定なし）で `showGridLines` が既定（表示）のシートは、枠線を印刷しない（文字だけのページ）。
+/// 2026-10-21 は Excel for the web の PDF を正解にして「枠線を印刷する」を求めていたが、手元の Excel（Microsoft 365 for Windows、2026-12-22）は
+/// `gridLines="1"` のときだけ枠線を印刷し、このファイルは文字だけになる（GitHub issue #464、`tasks/doc/test-design/issue-464.md` の D1。指揮官の判断で向きを逆にした）。
+/// grid-lines-set-zero.xlsx：罫線の無いセルに文字（B2・D2 など 4 行）。セルに罫線が 1 本も無いので、幅 72pt 以上の水平線は 0 本（`gridLines="1"` の対照は 11 本）。
+pub(crate) fn corpus_report_xlsx_grid_lines_set_zero_prints_no_gridlines() {
     let rules = printed_rules("grid-lines-set-zero.xlsx", "grid_lines_set_zero");
-    assert!(rules >= 3, "枠線の水平線が {rules} 本（`gridLinesSet=\"0\"` のシートは枠線を印刷する。`gridLines=\"1\"` の対照は 11 本）");
+    assert_eq!(rules, 0, "枠線の水平線が {rules} 本（`gridLinesSet=\"0\"` だけのシートは枠線を印刷しない。`gridLines=\"1\"` の対照は 11 本）");
 }
 
 /// The right end (points) of the table's top rule and of the top rule of the merged cell B5:H5, as the two rules page 1 prints (the merged cell's is the first rule below the table's third rule).

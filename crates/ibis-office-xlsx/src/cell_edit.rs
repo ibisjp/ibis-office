@@ -26,6 +26,7 @@ use crate::shell::editor::BaseEditor;
 // Shared with the window: shell/edit_mode.rs.
 pub use crate::shell::edit_mode::EditMode;
 use crate::ext::*;
+use super::cell_edit_history::Change;
 
 /// A cell being typed into.
 #[derive(Clone, Debug)]
@@ -72,6 +73,8 @@ pub struct CellEdit {
     pub(crate) line_nav: Rc<Cell<LineNav>>,
     /// Set when the text is a note's (typed into its own box, notes.rs) and not a cell's.
     pub(crate) note: Option<super::notes::NoteEdit>,
+    /// The steps of Undo and Redo while typing.
+    pub(crate) history: super::cell_edit_history::EditHistory,
 }
 
 /// Where the caret is among the displayed lines of the text being typed (`CellEdit::displayed_line`, `CellEdit::caret_after_line_move`).
@@ -388,9 +391,10 @@ impl CellEdit {
         (s != e).then_some(s..e)
     }
 
-    fn replace(&mut self, range: Range<usize>, text: &str) -> Range<usize> {
+    fn replace(&mut self, range: Range<usize>, text: &str, change: Change) -> Range<usize> {
         let len = utf16_len(&self.text);
         let (start, end) = (range.start.min(len), range.end.min(len).max(range.start.min(len)));
+        self.before_change(change);
         let (b0, b1) = (byte_at(&self.text, start), byte_at(&self.text, end));
         let pending = if text.is_empty() { None } else { self.pending.take() };
         if let Some(p) = &pending {
@@ -420,6 +424,7 @@ impl CellEdit {
         self.text.replace_range(b0..b1, text);
         let inserted = start..start + utf16_len(text);
         self.caret = inserted.end;
+        self.after_change(change);
         inserted
     }
 
@@ -427,6 +432,7 @@ impl CellEdit {
         let len = utf16_len(&self.text);
         let (start, end) = (range.start.min(len), range.end.min(len).max(range.start.min(len)));
         let (b0, b1) = (byte_at(&self.text, start), byte_at(&self.text, end));
+        self.before_change(Change::Other);
         if self.runs.is_none() {
             self.runs = Some(vec![CellRun { text: self.text.clone(), ..Default::default() }]);
         }
@@ -556,6 +562,7 @@ impl BaseEditor {
     fn place_caret(&mut self, index: usize, line: Option<usize>, click_count: usize, shift: bool, in_bar: bool, cx: &mut Context<Self>) {
         let Some(edit) = self.sheet_state_mut().and_then(|s| s.cell_edit.as_mut()) else { return };
         edit.dragging_in_bar = in_bar;
+        edit.end_typing();
         edit.line_nav.set(LineNav { row: line, goal: None });
         edit.mode = EditMode::Edit;
         edit.pending = None;
@@ -586,6 +593,7 @@ impl BaseEditor {
         if let Some(edit) = self.sheet_state_mut().and_then(|s| s.cell_edit.as_mut())
             && let Some(from) = edit.dragging
         {
+            edit.end_typing();
             edit.anchor = Some(from);
             edit.caret = index;
             edit.line_nav.set(LineNav { row: line, goal: None });
@@ -700,7 +708,7 @@ impl BaseEditor {
         }
         if let Some(state) = self.sheet_state_mut() {
             state.validation_warning = None;
-            state.cell_edit = Some(CellEdit { slide, column, row, text, caret, marked: None, marked_clauses: Vec::new(), mode, anchor: None, runs, pointed: None, reference_drag:false, rect: Rc::new(Cell::new(None)), pixels_per_point: Rc::new(Cell::new(0.0)), layout: Default::default(), dragging: None, dragging_in_bar: false, pending: None, scroll_y: Default::default(), followed_caret: Default::default(), fitted_height: Default::default(), line_nav: Default::default(), note: None });
+            state.cell_edit = Some(CellEdit { slide, column, row, text, caret, marked: None, marked_clauses: Vec::new(), mode, anchor: None, runs, pointed: None, reference_drag:false, rect: Rc::new(Cell::new(None)), pixels_per_point: Rc::new(Cell::new(0.0)), layout: Default::default(), dragging: None, dragging_in_bar: false, pending: None, scroll_y: Default::default(), followed_caret: Default::default(), fitted_height: Default::default(), line_nav: Default::default(), note: None, history: Default::default() });
         }
         cx.notify();
     }
@@ -925,6 +933,65 @@ impl BaseEditor {
         cx.notify();
     }
 
+    /// The workbook with what is being typed in its cell or note, which stays being typed: for the copy a phone's app leaves when it goes to the background. A formula that cannot be read yet
+    /// (`=SUM(`) is the text it is so far; nothing is asked, checked or told. `None` when the cell has it already.
+    pub(crate) fn workbook_with_unentered(&self) -> Option<ibis_doc_model::Presentation> {
+        let edit = self.cell_edit()?;
+        let (sheet, row, column) = (edit.slide, edit.row, edit.column);
+        let runs = edit.runs.as_ref().filter(|runs| runs.iter().map(|r| r.text.as_str()).collect::<String>() == edit.text);
+        let commands = if let Some(note) = &edit.note {
+            let comment = (!edit.text.trim().is_empty())
+                .then(|| ibis_doc_model::SheetComment { row, column, author: note.author.clone(), text: edit.text.clone(), runs: runs.cloned().unwrap_or_default(), rect: Some(note.rect) });
+            if comment == note.original {
+                return None;
+            }
+            vec![Command::Sheet(SheetCommand::SetComment { sheet, row, column, comment })]
+        } else {
+            let date1904 = self.presentation().workbook.as_ref().is_some_and(|w| w.date1904);
+            let text = |t: &str| CellInput::Value(CellValue::Text(t.to_string()));
+            let (input, format) = if edit.text.is_empty() {
+                (CellInput::Clear, None)
+            } else {
+                match parse_input(&edit.text, date1904) {
+                    // (A formula naming another book needs that book linked, which is the entry's to do.)
+                    Typed::Formula(f) if ibis_calc::formula::parse(&f).is_ok() && !ibis_calc::formula::has_external_book(&f) => (CellInput::Formula(f), None),
+                    Typed::Formula(_) => (text(&edit.text), None),
+                    Typed::Value(value, format) => (CellInput::Value(value), format),
+                }
+            };
+            let cells = self.presentation().slide(sheet).and_then(ibis_doc_model::sheet_calc::sheet_of_slide)?;
+            let cell = cells.cell(row, column);
+            let code = cell.map_or("General", |c| cells.styles[c.style as usize].number_format.as_str());
+            let as_text = code == "@" && !edit.text.is_empty();
+            let (input, format) = if as_text { (text(edit.text.strip_prefix('\'').unwrap_or(&edit.text)), None) } else { (input, format) };
+            // The cell as it was opened for editing, and nothing typed.
+            let same = match (&input, cell) {
+                (CellInput::Clear, cell) => cell.is_none_or(|c| c.formula.is_none() && c.value == CellValue::Empty),
+                (CellInput::Formula(f), Some(c)) => c.formula.as_ref() == Some(f),
+                (CellInput::Value(v), Some(c)) => c.formula.is_none() && (c.value == *v || c.text == edit.text),
+                (_, None) => false,
+            };
+            if same {
+                return None;
+            }
+            let mut commands = vec![Command::Sheet(SheetCommand::SetCells { sheet, edits: vec![ModelEdit { row, column, input: input.clone() }] })];
+            let range = CellRange { first_row: row, first_column: column, last_row: row, last_column: column };
+            if let (Some(format), "General") = (format, code) {
+                commands.push(Command::Sheet(SheetCommand::SetFormat { sheet, ranges: vec![range], change: StyleChange::NumberFormat(format.to_string()) }));
+            }
+            if let (Some(runs), CellInput::Value(CellValue::Text(_))) = (runs, &input) {
+                commands.push(Command::Sheet(SheetCommand::SetRuns { sheet, row, column, runs: runs.clone() }));
+            }
+            commands
+        };
+        let mut copy = ibis_doc_model::Document::new(self.presentation_for_save().into_owned());
+        if let Err(error) = copy.execute(commands) {
+            log::warn!("what is typed is not in the recovery copy: {error}");
+            return None;
+        }
+        Some(copy.presentation().clone())
+    }
+
     /// The command that widens the column of a number just entered to show it, if the column is wider by nothing but the sheet's
     /// own choice (not set by hand), shows nothing narrower, and the cell is a number (a formula's result too). Only widens.
     /// A decimal fraction is rounded to fit by the display, so only the whole part decides.
@@ -985,7 +1052,7 @@ impl BaseEditor {
             return self.clear_selected_cells(cx);
         };
         if let Some(sel) = edit.selection() {
-            edit.replace(sel, "");
+            edit.replace(sel, "", Change::Typed);
             return cx.notify();
         }
         let caret = edit.caret;
@@ -995,7 +1062,7 @@ impl BaseEditor {
             return;
         }
         let range = caret.min(to)..caret.max(to);
-        edit.replace(range, "");
+        edit.replace(range, "", Change::Typed);
         cx.notify();
     }
 
@@ -1007,6 +1074,7 @@ impl BaseEditor {
             return false;
         }
         let len = utf16_len(&edit.text);
+        edit.end_typing();
         // With a selection, ← and → go to its start and end.
         edit.caret = match (edit.selection(), dx < 0) {
             (Some(sel), true) => sel.start,
@@ -1029,6 +1097,7 @@ impl BaseEditor {
             return false;
         }
         let Some((to, line)) = edit.caret_after_line_move(dy, true) else { return false };
+        edit.end_typing();
         if extend {
             edit.anchor = Some(edit.anchor.unwrap_or(edit.caret));
         } else {
@@ -1051,6 +1120,7 @@ impl BaseEditor {
             return false;
         }
         let Some(layout) = edit.layout.borrow().clone().filter(|l| l.lines.len() > 1) else { return false };
+        edit.end_typing();
         // The lines a box of the highest size shows, one kept in view.
         let pitch = (layout.lines[1].baseline - layout.lines[0].baseline).abs().max(1.0);
         let visible = (super::headers::MAX_ROW_HEIGHT_PT * edit.pixels_per_point.get()).min(layout.height.max(pitch));
@@ -1072,6 +1142,7 @@ impl BaseEditor {
             return false;
         }
         let len = utf16_len(&edit.text);
+        edit.end_typing();
         let anchor = edit.anchor.unwrap_or(edit.caret);
         edit.caret = caret_step(&edit.text, edit.caret, dx > 0).min(len);
         edit.anchor = Some(anchor);
@@ -1082,6 +1153,7 @@ impl BaseEditor {
     /// ⌘A while editing: the whole text selected.
     pub(crate) fn cell_select_all_text(&mut self, cx: &mut Context<Self>) -> bool {
         let Some(edit) = self.cell_edit_mut() else { return false };
+        edit.end_typing();
         edit.anchor = Some(0);
         edit.caret = utf16_len(&edit.text);
         cx.notify();
@@ -1116,6 +1188,7 @@ impl BaseEditor {
             // When editing text with no selection, apply font changes to the entire text
             // so the edited cell immediately reflects the selected font.
             if matches!(change, StyleChange::Font(_) | StyleChange::FontSize(_)) && !edit.text.is_empty() {
+                edit.before_change(Change::Other);
                 let b_end = edit.text.len();
                 let runs = edit.runs.take().unwrap_or_else(|| vec![whole_run(&edit.text, &style)]);
                 edit.runs = Some(apply_to_runs(runs, 0, b_end, change, &style));
@@ -1124,6 +1197,7 @@ impl BaseEditor {
             return true;
         };
         let (b0, b1) = (byte_at(&edit.text, sel.start), byte_at(&edit.text, sel.end));
+        edit.before_change(Change::Other);
         let runs = edit.runs.take().unwrap_or_else(|| vec![whole_run(&edit.text, &style)]);
         edit.runs = Some(apply_to_runs(runs, b0, b1, change, &style));
         cx.notify();
@@ -1149,6 +1223,7 @@ impl BaseEditor {
         }
         let reference = ibis_doc_model::cell_name(column, row);
         let start = replacing.map_or(caret, |(s, _, _)| s);
+        edit.before_change(Change::Other);
         edit.text.replace_range(start..caret, &reference);
         let end = start + reference.len();
         edit.caret = utf16_len(&edit.text[..end]);
@@ -1184,6 +1259,7 @@ impl BaseEditor {
         }
         let caret = byte_at(&edit.text, edit.caret);
         let Some((start, end, new)) = next_reference_form(&edit.text, caret) else { return false };
+        edit.before_change(Change::Other);
         edit.text.replace_range(start..end, &new);
         edit.caret = utf16_len(&edit.text[..start + new.len()]);
         cx.notify();
@@ -1228,7 +1304,7 @@ impl BaseEditor {
         let (a, b) = (utf16_len(&edit.text[..start.min(edit.text.len())]), utf16_len(&edit.text[..end.min(edit.text.len())]));
         edit.pointed = None;
         edit.marked = None;
-        edit.replace(a..b, text);
+        edit.replace(a..b, text, Change::Other);
         cx.notify();
     }
 
@@ -1238,7 +1314,7 @@ impl BaseEditor {
         let Some(edit) = self.cell_edit_mut() else { return };
         edit.pointed = None;
         let range = edit.marked.take().unwrap_or(edit.caret..edit.caret);
-        edit.replace(range, "\n");
+        edit.replace(range, "\n", Change::Typed);
         cx.notify();
     }
 
@@ -1264,7 +1340,7 @@ impl BaseEditor {
         let Some(edit) = self.cell_edit_mut() else { return };
         edit.pointed = None;
         let range = range.map(|r| snap_to_clusters(&edit.text, r)).or_else(|| edit.marked.clone()).or_else(|| edit.selection()).unwrap_or(edit.caret..edit.caret);
-        let inserted = edit.replace(range, &text);
+        let inserted = edit.replace(range, &text, Change::Typed);
         match mark {
             Some(selected) => {
                 edit.marked = (!inserted.is_empty()).then_some(inserted.clone());
@@ -1637,7 +1713,7 @@ impl BaseEditor {
             edit.replace_runs(range, &text, &runs);
             cx.notify();
         } else {
-            edit.replace(range, &text);
+            edit.replace(range, &text, Change::Other);
             cx.notify();
         }
     }
@@ -1673,6 +1749,7 @@ mod caret_items_tests {
             fitted_height: Default::default(),
             line_nav: Default::default(),
             note: None,
+            history: Default::default(),
         };
         let baseline_items = edit.items();
         assert_eq!(baseline_items.len(), 1);

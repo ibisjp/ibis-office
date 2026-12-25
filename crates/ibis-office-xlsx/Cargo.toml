@@ -7,7 +7,9 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
+ibis-tls.workspace = true
 ibis-calc.workspace = true
+ibis-vba-abi.workspace = true
 ibis-office-base.workspace = true
 ibis-office-render.workspace = true
 ibis-office-shell.workspace = true
@@ -18,6 +20,8 @@ ibis-formats.workspace = true
 ibis-odf.workspace = true
 gpui-kit.workspace = true
 log = "0.4"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
 # The verifiable credentials pane (K0072): masanork's SD-JWT VC, mdoc and OpenID4VP code (native sealed keys and browser WebCrypto non-extractable keys).
 ibis-vc = { path = "../ibis-vc" }
 zeroize = "1"

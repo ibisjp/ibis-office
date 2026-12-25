@@ -230,10 +230,11 @@ fn find_text(service: &mut Service, args: &Value) -> Result<Value, ToolError> {
 // ---- edits ----
 
 use ibis_doc_model::sheet::{CellAlign, CellVerticalAlign, ThemeColor};
+use ibis_doc_model::sheet_protection::Guarded;
 use ibis_doc_model::sheet_command::{Axis, CellEdit, CellInput, SheetCommand, SortBy, StyleChange};
 use ibis_doc_model::{Command, SlideId};
 
-use crate::edit::{ColorArg, FontArg, edited, execute, only_known, parse_bool, parse_color, parse_font, parse_size};
+use crate::edit::{ColorArg, FontArg, edited, execute, execute_as, only_known, parse_bool, parse_color, parse_font, parse_size};
 use crate::tools_docx::{color_schema, font_schema};
 
 pub(crate) fn edit_tools() -> Vec<Tool> {
@@ -333,7 +334,7 @@ pub(crate) fn edit_tools() -> Vec<Tool> {
         Tool { name: "xlsx_unmerge_cells", description: "Split the merged cells of a range.", access: Access::Edit, returns_content: false, schema: &|| object(&[document_id(), ("sheet", string("The sheet's name.")), ("range", string("A1 range."))], &["document_id", "sheet", "range"]), run: unmerge_cells },
         Tool {
             name: "xlsx_sort_range",
-            description: "Sort the rows of a range by keys (column and order, the first is the main key). The formulas that point at the moved rows follow.",
+            description: "Sort the rows of a range by keys (column and order, the first is the main key). A formula inside the range moves with its row, its relative references shifted as in a copy. A formula or a name elsewhere that points into the range keeps its text, so it gives what is in that place after the sort (as in Excel).",
             access: Access::Edit,
             returns_content: false,
             schema: &|| {
@@ -361,6 +362,12 @@ pub(crate) fn sheet_id(open: &Open, name: &str) -> Result<(SlideId, String), Too
     Ok((open.document.presentation().slides[*index].id, name.clone()))
 }
 
+/// The sheet on `slide` and its name.
+pub(crate) fn sheet_of(open: &Open, slide: SlideId) -> Option<(String, &Sheet)> {
+    let slides = &open.document.presentation().slides;
+    sheets_of(open).ok()?.into_iter().find(|(index, _, _)| slides[*index].id == slide).map(|(_, name, sheet)| (name, sheet))
+}
+
 pub(crate) fn sheet_edit(service: &mut Service, id: &str, commands: Vec<SheetCommand>, extra: Value) -> Result<Value, ToolError> {
     let open = service.open_document(id)?;
     execute(open, commands.into_iter().map(Command::Sheet).collect())?;
@@ -373,6 +380,8 @@ pub(crate) fn input_of(value: &Value) -> Result<CellInput, ToolError> {
         Value::Bool(b) => CellInput::Value(CellValue::Bool(*b)),
         Value::Number(n) => CellInput::Value(CellValue::Number(n.as_f64().ok_or_else(|| ToolError::invalid("a number is out of range"))?)),
         Value::String(s) => match ibis_calc::input::parse_program_text(s) {
+            // Excel cannot open a file with a formula it does not take typed (`SUM(Data!$A:Data!$B)`), so it is refused here, as in the app and in Excel.
+            ibis_calc::input::Typed::Formula(formula) if ibis_calc::formula::parse(formula.trim_start_matches('=')).is_err() => return Err(ToolError::invalid(format!("not a formula Excel can read: {s}"))),
             ibis_calc::input::Typed::Formula(formula) => CellInput::Formula(formula),
             ibis_calc::input::Typed::Value(value, _) => CellInput::Value(value),
         },
@@ -450,7 +459,13 @@ fn clear_cells(service: &mut Service, args: &Value) -> Result<Value, ToolError> 
     if commands.is_empty() {
         return Ok(edited(id, open, json!({ "cleared": 0 }), Vec::new()));
     }
-    sheet_edit(service, id, commands, json!({}))
+    // The contents go with the formats, or without them, where the cells are unlocked, whatever the permissions are; the formats alone need theirs (K0402).
+    if what == "formats" {
+        return sheet_edit(service, id, commands, json!({}));
+    }
+    let open = service.open_document(id)?;
+    execute_as(open, (sheet, Guarded::Cells, &[range]), commands.into_iter().map(Command::Sheet).collect())?;
+    Ok(edited(id, open, json!({}), Vec::new()))
 }
 
 pub(crate) fn theme_of(name: &str) -> Result<u8, ToolError> {
@@ -808,6 +823,12 @@ fn sort_range(service: &mut Service, args: &Value) -> Result<Value, ToolError> {
     let header = args.opt_bool("has_header")?.unwrap_or(false);
     let match_case = args.opt_bool("match_case")?.unwrap_or(false);
     let open = service.open_document(id)?;
-    let (sheet, _) = sheet_id(open, args.str_arg("sheet")?)?;
+    let sheets = sheets_of(open)?;
+    let (index, _, held) = find_sheet(&sheets, args.str_arg("sheet")?)?;
+    let sheet = open.document.presentation().slides[*index].id;
+    let in_range = |c: &ibis_doc_model::SheetCell| (range.first_column..=range.last_column).contains(&c.column) && (!c.value.is_empty() || c.formula.is_some());
+    if !held.cells_in_rows(range.first_row, range.last_row).iter().any(in_range) {
+        return Err(ToolError::invalid(format!("the range {} holds nothing to sort", args.str_arg("range")?)));
+    }
     sheet_edit(service, id, vec![SheetCommand::SortByKeys { sheet, range, keys, header, match_case }], json!({}))
 }

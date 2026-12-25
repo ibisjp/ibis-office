@@ -367,7 +367,7 @@ docx.toolbar.subtitle	Subtitle
 docx.toolbar.heading-1	Heading 1
 docx.toolbar.heading-2	Heading 2
 docx.toolbar.heading-3	Heading 3
-docx.toolbar.automatic-black	Automatic (Black)
+docx.toolbar.automatic-color	Automatic
 docx.toolbar.bright-green	Bright Green
 docx.toolbar.pink	Pink
 docx.toolbar.gray-25-percent	Gray 25%
@@ -845,6 +845,7 @@ docx.design.theme-fonts.arial	Arial
 docx.design.theme-fonts.times	Times New Roman
 docx.design.theme-fonts.century-gothic	Century Gothic
 docx.design.theme-fonts.meiryo	Meiryo
+docx.design.theme-fonts.customize	Customize Fonts…
 docx.design.set-as-default	Set as Default
 docx.design.set-as-default.done	Current styles and theme set as default for new documents.
 docx.toolbar.right-left-text-direction	Right-to-Left Text Direction
@@ -921,9 +922,6 @@ docx.read-only-recommended	Read-only Recommended
 docx.infobar.final.title	Marked as Final
 docx.infobar.final.message	An author has marked this document as final to discourage editing.
 docx.infobar.final.edit-anyway	Edit Anyway
-docx.infobar.readonly.title	Read-Only Recommended
-docx.infobar.readonly.message	The author would like you to open this as read-only unless you need to make changes.
-docx.infobar.readonly.enable-editing	Enable Editing
 docx.infobar.readmode.title	Read Mode
 docx.infobar.readmode.message	The document is displayed in read-only mode.
 docx.infobar.readmode.exit	Return to Print Layout
@@ -2462,3 +2460,12 @@ docx.borders-shading.table	Table
 docx.borders-shading.paragraph	Paragraph
 docx.ruby-panel.help-mouse	Select the base text in the preview and right-click to merge. While the red vertical line is shown, right-click to split.
 docx.ruby-panel.help-touch	Select the base text in the preview and long-press to merge. While the red vertical line is shown, long-press to split.
+docx.export-fhir-json	HL7 FHIR document (.json)…
+docx.fhir-exported	Exported the HL7 FHIR Bundle: {path}
+docx.white-space.hide-tooltip	Double-click to hide white space
+docx.white-space.show-tooltip	Double-click to show white space
+docx.shape.cannot-group-chart	A chart cannot be grouped with other shapes
+docx.find.text-boxes-not-recorded	Text in text boxes can't be replaced while changes are being tracked. Turn off Track Changes and try again.
+docx.table.sort-merged	These rows can't be sorted because some of their cells are merged. Split the cells that are merged up and down.
+docx.text-box.table-rows-stay	The rows and cells of a table in a text box cannot be changed by editing the text
+docx.controls-made-rich	Saved. These text-only controls held things that they cannot (a link, for example), so they were made rich text: {controls}

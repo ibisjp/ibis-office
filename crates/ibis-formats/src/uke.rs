@@ -71,11 +71,16 @@ pub struct MedicalMasterIndex {
 }
 
 impl MedicalMasterIndex {
-    /// Parse a simple UTF-8/Shift_JIS 2-or-3-column master CSV (`code,name[,points]`).
+    /// Parse a simple UTF-8/Shift_JIS 2-or-3-column master CSV (`code,name[,points]`), or the same separated by tabs (TSV: the first
+    /// line that has a tab and no comma says so). A byte order mark is skipped. A heading line is read as one more pair (its code is no
+    /// receipt's code, so it names nothing).
     pub fn from_csv_bytes(data: &[u8]) -> Result<Self, Error> {
         let text = crate::csv::decode(data)?;
+        let text = text.trim_start_matches('\u{FEFF}');
+        let first = text.lines().find(|l| !l.trim().is_empty()).unwrap_or("");
+        let delimiter = if first.contains('\t') && !first.contains(',') { '\t' } else { ',' };
         let mut index = Self::default();
-        for rec in crate::csv::parse_with_delimiter(&text, ',') {
+        for rec in crate::csv::parse_with_delimiter(text, delimiter) {
             let Some(code) = rec.first().map(|s| s.trim()).filter(|s| !s.is_empty()) else {
                 continue;
             };
@@ -94,6 +99,58 @@ impl MedicalMasterIndex {
     pub fn resolve_name(&self, code: &str) -> Option<&str> {
         self.names.get(code.trim()).map(String::as_str)
     }
+}
+
+/// The names a master gives the codes of an opened receipt ([`open_uke`]'s detail sheet, column E): the rows (0-based, the heading is 0)
+/// whose name (column F) the master changes, and the name. `None` when the workbook has no receipt detail sheet (an ordinary workbook,
+/// a DPC file, whose names come from the file itself).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ReceiptNames {
+    /// The index of the detail sheet's slide.
+    pub slide: usize,
+    pub names: Vec<(u32, String)>,
+}
+
+/// The column of the code and of the master's name on the receipt's detail sheet.
+pub const DETAIL_CODE_COLUMN: u32 = 4;
+pub const DETAIL_NAME_COLUMN: u32 = 5;
+
+/// The slide of the receipt's detail sheet: the one whose heading row has the receipt's headings (in either language) over the kind,
+/// the code and the master's name.
+pub fn receipt_detail_slide(presentation: &ibis_doc_model::Presentation) -> Option<usize> {
+    presentation.slides.iter().position(|slide| {
+        slide.shapes.iter().any(|sh| {
+            let ShapeKind::Sheet(sheet) = &sh.kind else { return false };
+            let heading = |column: u32| sheet.cells.iter().find(|c| c.row == 0 && c.column == column).map_or("", |c| c.text.as_str());
+            crate::words::same(heading(1), "medical.uke.detail.kind")
+                && crate::words::same(heading(DETAIL_CODE_COLUMN), "medical.uke.detail.main-code")
+                && crate::words::same(heading(DETAIL_NAME_COLUMN), "medical.uke.detail.master-name")
+        })
+    })
+}
+
+/// What `master` changes on the receipt in `presentation` (see [`ReceiptNames`]): the rows whose code (as text: `0123456` is not
+/// `123456`) the master has, and whose name is not that already. The points stay the receipt's.
+pub fn receipt_master_names(presentation: &ibis_doc_model::Presentation, master: &MedicalMasterIndex) -> Option<ReceiptNames> {
+    let slide = receipt_detail_slide(presentation)?;
+    let sheet = presentation.slides[slide].shapes.iter().find_map(|sh| match &sh.kind {
+        ShapeKind::Sheet(sheet) => Some(sheet),
+        _ => None,
+    })?;
+    let shown: HashMap<u32, &str> = sheet.cells.iter().filter(|c| c.column == DETAIL_NAME_COLUMN).map(|c| (c.row, c.text.as_str())).collect();
+    let mut names = Vec::new();
+    for cell in sheet.cells.iter().filter(|c| c.row > 0 && c.column == DETAIL_CODE_COLUMN) {
+        let code = cell.text.trim();
+        if code.is_empty() {
+            continue;
+        }
+        let Some(name) = master.names.get(code) else { continue };
+        if shown.get(&cell.row).copied().unwrap_or("") != name {
+            names.push((cell.row, name.clone()));
+        }
+    }
+    names.sort();
+    Some(ReceiptNames { slide, names })
 }
 
 /// Returns `true` if `data` looks like a Japanese `RECEIPTC.UKE` variable-length receipt CSV.
@@ -273,7 +330,7 @@ pub fn open_uke_with_master(
     master: &MedicalMasterIndex,
 ) -> Result<Opened, Error> {
     let doc = parse_uke(data)?;
-    let blank = crate::blank::blank_file(crate::Kind::Workbook)?;
+    let blank = crate::csv::workbook_for_import()?;
     let mut opened = crate::save::open_blank_for_import(blank)?;
 
     let detail_cells = build_detail_cells(&doc, master);
@@ -582,5 +639,21 @@ GO,1,392,0
         // Row 5 is SI, Row 6 is IY
         assert_eq!(cell_text(&detail, 5, 5).as_deref(), Some("初診料"));
         assert_eq!(cell_text(&detail, 6, 5).as_deref(), Some("テスト錠１０ｍｇ"));
+    }
+
+    /// The master of a receipt already opened (GitHub issue #246, データ > レセプトのコードに名称を付ける…): a TSV and a CSV with a byte order mark are
+    /// read as the CSV; only the codes the master has (as text) are named; an ordinary workbook is no receipt.
+    #[test]
+    fn names_the_codes_of_an_opened_receipt_from_a_master() {
+        let opened = open_uke(SYNTHETIC_UKE.as_bytes()).unwrap();
+        assert_eq!(receipt_detail_slide(&opened.presentation), Some(0));
+        for master in ["111000110,初診料\n123456,短い\n", "\u{FEFF}111000110,初診料\n123456,短い\n", "コード\t名称\n111000110\t初診料\n123456\t短い\n"] {
+            let master = MedicalMasterIndex::from_csv_bytes(master.as_bytes()).unwrap();
+            assert_eq!(master.resolve_name("111000110"), Some("初診料"), "{master:?}");
+            let found = receipt_master_names(&opened.presentation, &master).expect("a receipt");
+            assert_eq!(found, ReceiptNames { slide: 0, names: vec![(5, "初診料".to_string())] }, "0123456 is not 123456");
+        }
+        let blank = crate::save::open_blank_for_import(crate::blank::blank_file(crate::Kind::Workbook).unwrap()).unwrap();
+        assert_eq!(receipt_master_names(&blank.presentation, &MedicalMasterIndex::default()), None);
     }
 }

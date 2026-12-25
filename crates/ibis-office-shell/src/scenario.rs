@@ -64,17 +64,22 @@ use crate::scenario_paths::slash_name;
 
 static ONE_AT_A_TIME: Mutex<()> = Mutex::new(());
 
-thread_local! {
+ibis_tls::thread_local! {
     /// The scale of the windows the scenarios open from now on (`with_window_scale`); `None`: the test platform's own (2).
     static WINDOW_SCALE: std::cell::Cell<Option<f32>> = const { std::cell::Cell::new(None) };
 }
 
 /// Runs `f` with every scenario window it opens at the display scale `scale` (1 for a plain screen, 3 for a dense one), the scale set before the file is loaded in it.
 pub fn with_window_scale<R>(scale: f32, f: impl FnOnce() -> R) -> R {
-    let before = WINDOW_SCALE.with(|s| s.replace(Some(scale)));
-    let result = f();
-    WINDOW_SCALE.with(|s| s.set(before));
-    result
+    // (Put back also when `f` fails: the next scenarios of the run would be drawn at its scale.)
+    struct Back(Option<f32>);
+    impl Drop for Back {
+        fn drop(&mut self) {
+            WINDOW_SCALE.with(|s| s.set(self.0));
+        }
+    }
+    let _back = Back(WINDOW_SCALE.with(|s| s.replace(Some(scale))));
+    f()
 }
 
 // The shell's own scenarios (they name no format); the app lists them with the formats' (`scenario_list.rs`).
@@ -232,11 +237,21 @@ pub fn run(args: &[String], all: fn() -> Vec<(&'static str, fn())>, ignored: fn(
         // What one scenario sets (typing corrections, the user's name, the backup copy) is not the next one's start.
         // The scenarios' machine has a touch screen (the narrow window's bars at the bottom, as they were); one that asks for a machine with a mouse alone says so (K0131, 2026-12-01).
         ibis_office_base::touch_mode::set_device_touch_override(Some(true));
-        // What this process knew of the AI keys is not the next scenario's (their settings and seal file are each scenario's own folder).
+        // What this process knew of the AI keys is not the next scenario's, nor is a connection it saved: the settings folder is the whole run's, and a connection left in it (nine files of
+        // scenarios make one) drew the AI assistant's panel with its connection in `k0283_t50_..._docx_4of12`, which draws the panel's first view alone (2026-12-24).
         crate::ai::connection::replace_vault_for_scenarios();
+        use crate::ai::connection::{APPLY_MODE_KEY, LIST_KEY, SELECTED_KEY, SEND_KEY_KEY, SEND_LOG_KEY, WEB_SEARCH_KEY};
+        for connection in crate::ai::connection::list() {
+            crate::ai::connection::delete(&connection.id);
+        }
+        for key in [LIST_KEY, SELECTED_KEY, APPLY_MODE_KEY, SEND_KEY_KEY, SEND_LOG_KEY, WEB_SEARCH_KEY] {
+            crate::settings::remove(key);
+        }
         crate::autocorrect::reset();
         crate::user_name::reset();
         crate::backup_copy::reset();
+        crate::kept_file_notice::reset();
+        ibis_office_base::kept_file::fault::reset();
         crate::access_key::reset_for_test();
         crate::recent_files::reset_for_test();
         crate::autorecover::reset_config_for_scenarios();
@@ -259,7 +274,7 @@ pub fn run(args: &[String], all: fn() -> Vec<(&'static str, fn())>, ignored: fn(
         crate::links::CAPTURE_URLS.with(|s|*s.borrow_mut()=Some(Vec::new()));
         let watchdog = Watchdog::start(name);
         let result = std::panic::catch_unwind(f);
-        // A scenario that needed a file this tree does not have ends as skipped (`test_fixture::require`): it counts as passed, and is listed.
+        // A scenario that needed a file this tree does not have, or a typeface this PC does not have, ends as skipped (`test_fixture::require`, `skip_for_typeface`): it counts as passed, and is listed.
         let skipped = match &result {
             Err(payload) => payload.downcast_ref::<ibis_doc_model::test_fixture::Skipped>().map(|s| s.0.clone()),
             Ok(()) => None,
@@ -278,9 +293,9 @@ pub fn run(args: &[String], all: fn() -> Vec<(&'static str, fn())>, ignored: fn(
         let ok = result.is_ok() && changed.is_empty();
         // The time it took (scripts/check-main.py lists the slowest).
         match &skipped {
-            Some(file) => {
+            Some(what) => {
                 skipped_files += 1;
-                println!("scenario {name} ... skipped: needs test/{file}, which is not in this tree ({:.2}s)", took.as_secs_f64());
+                println!("scenario {name} ... skipped: needs {what} ({:.2}s)", took.as_secs_f64());
             }
             None => println!("scenario {name} ... {} ({:.2}s)", if ok { "ok" } else { "FAILED" }, took.as_secs_f64()),
         }
@@ -331,7 +346,7 @@ pub fn run(args: &[String], all: fn() -> Vec<(&'static str, fn())>, ignored: fn(
         }
     }
     println!(
-        "\nscenario result: {}. {} passed; {} failed; {} ignored; {} of the passed were skipped for a file that is not in this tree",
+        "\nscenario result: {}. {} passed; {} failed; {} ignored; {} of the passed were skipped for a file or a typeface that is not here",
         if failed.is_empty() { "ok" } else { "FAILED" },
         chosen.len() - failed.len(),
         failed.len(),
@@ -345,7 +360,7 @@ pub fn run(args: &[String], all: fn() -> Vec<(&'static str, fn())>, ignored: fn(
     if failed.is_empty() { 0 } else { 1 }
 }
 
-thread_local! {
+ibis_tls::thread_local! {
     /// The scenario running (for the screenshots' folder).
     static CURRENT: std::cell::RefCell<String> = const { std::cell::RefCell::new(String::new()) };
 }
@@ -429,6 +444,40 @@ pub fn write_input(path: impl AsRef<Path>, bytes: impl AsRef<[u8]>) -> std::io::
         std::fs::create_dir_all(folder)?;
     }
     std::fs::write(path, bytes)
+}
+
+/// The work the processor has done on this thread so far, in a unit of the system's own (nanoseconds, or cycles on Windows): only for the difference of two and the ratio of two differences. It does not
+/// grow while another thread or another program has the processor. None where it cannot be had.
+pub fn thread_work() -> Option<u64> {
+    #[cfg(windows)]
+    {
+        #[link(name = "kernel32")]
+        unsafe extern "system" {
+            fn GetCurrentThread() -> isize;
+            fn QueryThreadCycleTime(thread: isize, cycles: *mut u64) -> i32;
+        }
+        let mut cycles = 0u64;
+        // SAFETY: the calling thread's own handle, and the place of a u64.
+        let ok = unsafe { QueryThreadCycleTime(GetCurrentThread(), &mut cycles) };
+        (ok != 0).then_some(cycles)
+    }
+    #[cfg(unix)]
+    {
+        #[repr(C)]
+        struct TimeSpec {
+            seconds: std::ffi::c_long,
+            nanoseconds: std::ffi::c_long,
+        }
+        unsafe extern "C" {
+            fn clock_gettime(clock: std::ffi::c_int, time: *mut TimeSpec) -> std::ffi::c_int;
+        }
+        // CLOCK_THREAD_CPUTIME_ID, by the system's own header.
+        const THREAD_CLOCK: std::ffi::c_int = if cfg!(target_vendor = "apple") { 16 } else { 3 };
+        let mut time = TimeSpec { seconds: 0, nanoseconds: 0 };
+        // SAFETY: the place of a `timespec` (two longs on the 64-bit systems the scenarios run on).
+        let failed = unsafe { clock_gettime(THREAD_CLOCK, &mut time) };
+        (failed == 0).then(|| time.seconds as u64 * 1_000_000_000 + time.nanoseconds as u64)
+    }
 }
 
 /// The processor time this process has used, all its threads together, in seconds: the difference of two says how much work was done between them, where the time that passed also has the
@@ -763,7 +812,7 @@ impl Scenario {
         let name = if name.is_empty() { "scenario".to_string() } else { name };
         // One text system for all the scenarios of the process: a new one for each (its fonts and glyph caches)
         // stayed in memory after the scenario, about 55 MB each, 5 GB in 90 scenarios.
-        thread_local! {
+        ibis_tls::thread_local! {
             // The platform is kept as long as its text system (headless: DirectWrite on Windows without upfront Direct3D/GUI setup, K0114).
             static TEXT_SYSTEM: (std::rc::Rc<dyn gpui_kit::Platform>, Arc<dyn gpui_kit::PlatformTextSystem>) = {
                 let platform = gpui_kit::platform::current_platform(true);
@@ -820,6 +869,46 @@ impl Scenario {
         crate::app::QUIT_REQUESTED.load(std::sync::atomic::Ordering::Relaxed)
     }
 
+    /// Whether the app asked to quit since the last call; the question is reset (K0283: a press of 終了 among many).
+    #[allow(dead_code)] // For the formats' scenarios.
+    pub fn take_quit_requested(&self) -> bool {
+        crate::app::QUIT_REQUESTED.swap(false, std::sync::atomic::Ordering::Relaxed)
+    }
+
+    /// The selection as the system's input method sees it (UTF-16 offsets of the open document's text; `None`: no text input here).
+    #[allow(dead_code)] // For the formats' scenarios.
+    pub fn selected_range(&mut self) -> Option<std::ops::Range<usize>> {
+        self.update_without_settle(|e, w, cx| with_format!(e, selected_text_range(e, true, w, cx))).map(|s| s.range)
+    }
+
+    /// Every window's bounds (left, top, width, height, rounded) and whether it is full screen, in the app's order, and which one is active
+    /// (K0283: a press that arranges the windows).
+    #[allow(dead_code)] // For the formats' scenarios.
+    pub fn window_layout(&mut self) -> (Vec<(i32, i32, i32, i32, bool)>, Option<usize>) {
+        self.cx.update(|app| {
+            let windows = app.windows();
+            let active = app.active_window().and_then(|a| windows.iter().position(|w| w.window_id() == a.window_id()));
+            let bounds = windows
+                .iter()
+                .filter_map(|w| {
+                    w.update(app, |_, window, _| {
+                        let b = window.bounds();
+                        (f32::from(b.origin.x).round() as i32, f32::from(b.origin.y).round() as i32, f32::from(b.size.width).round() as i32, f32::from(b.size.height).round() as i32, window.is_fullscreen())
+                    })
+                    .ok()
+                })
+                .collect();
+            (bounds, active)
+        })
+    }
+
+    /// Whether this scenario's window is still open (a press of 閉じる closes it).
+    #[allow(dead_code)] // For the formats' scenarios.
+    pub fn window_open(&mut self) -> bool {
+        let id = self.window.window_id();
+        self.cx.update(|app| app.windows().iter().any(|w| w.window_id() == id))
+    }
+
     /// How many windows the app has open.
     #[allow(dead_code)] // For the formats' scenarios.
     pub fn window_count(&mut self) -> usize {
@@ -854,6 +943,58 @@ impl Scenario {
         self.cx.run_until_parked();
         let _ = self.cx.capture_screenshot(self.window.into());
         self.cx.run_until_parked();
+    }
+
+    /// K0426: the window's thread one turn at a time, as a window on the screen has it: between two turns the system can give the application a tap, in the middle of one it cannot. What the
+    /// background threads have to do is done first and not counted (here it runs on this thread too). `between` is called after each turn, with the work of the turn (`thread_work`); it can give
+    /// the window input, and what it does is counted as turns by `one_turn`. Ends when it returns false, or when nothing has asked for a turn in `idle` frames in a row.
+    pub fn turns(&mut self, idle: usize, mut between: impl FnMut(&mut Self, u64) -> bool) {
+        let executor = self.cx.background_executor().clone();
+        let mut quiet = 0;
+        while quiet < idle {
+            while executor.dispatcher().as_test().expect("the scenarios' dispatcher").tick(true) {}
+            let (mut ran, mut work) = self.one_turn(|_| executor.tick());
+            if !ran {
+                // Nothing to run now: the next frame, 16 ms on, with what was asked for it. What a timer brings on the way there is a turn of its own (`advance_clock` would run all of it, unseen).
+                let mut timers = 0;
+                for _ in 0..16 {
+                    executor.dispatcher().as_test().expect("the scenarios' dispatcher").scheduler().clock().advance(std::time::Duration::from_millis(1));
+                    loop {
+                        while executor.dispatcher().as_test().expect("the scenarios' dispatcher").tick(true) {}
+                        let (ran, work) = self.one_turn(|_| executor.tick());
+                        if !ran {
+                            break;
+                        }
+                        timers += 1;
+                        if !between(self, work) {
+                            return;
+                        }
+                    }
+                }
+                // Work that goes on by timers, and not one that comes now and then (the caret's).
+                if timers > 1 {
+                    quiet = 0;
+                }
+                std::thread::sleep(std::time::Duration::from_millis(1));
+                (ran, work) = self.one_turn(|s| s.cx.update_window(s.window.into(), |_, window, app| window.simulate_next_frame(app)).unwrap_or(0) > 0);
+            }
+            if !ran {
+                // A file that is loading is not quiet, however long its next turn waits.
+                quiet = if self.with(|e, _| e.loading) { 0 } else { quiet + 1 };
+                continue;
+            }
+            quiet = 0;
+            if !between(self, work) {
+                return;
+            }
+        }
+    }
+
+    /// `act` on the window's thread, and the work it was.
+    pub fn one_turn<R>(&mut self, act: impl FnOnce(&mut Self) -> R) -> (R, u64) {
+        let before = thread_work().expect("the thread's work");
+        let r = act(self);
+        (r, thread_work().expect("the thread's work").saturating_sub(before))
     }
 
     /// Let everything run and draw the window (a few frames, pictures decoded).
@@ -925,31 +1066,67 @@ impl Scenario {
         self.record_frames_since(before, ms)
     }
 
-    fn record_frames_since(&mut self, mut last: u64, ms: u64) -> Vec<(u64, image::RgbaImage)> {
+    fn record_frames_since(&mut self, last: u64, ms: u64) -> Vec<(u64, image::RgbaImage)> {
         let mut out = Vec::new();
+        self.step_frames(last, ms, |s, at| {
+            if let Ok(image) = s.cx.capture_screenshot(s.window.into()) {
+                out.push((at, image));
+            }
+        });
+        out
+    }
+
+    /// `ms` milliseconds of real time. On macOS the system's main loop runs meanwhile, as the application's does: a video's player (AVFoundation) loads its file and starts from it, and stays at 0 ms
+    /// for as long as the main thread only sleeps (#497's tests).
+    fn real_time(ms: u64) {
+        let span = std::time::Duration::from_millis(ms);
+        #[cfg(target_os = "macos")]
+        {
+            let started = crate::clock::Instant::now();
+            ibis_office_render::media_player::run_loop(span.as_secs_f64());
+            // (The loop ends at once when nothing is registered with it.)
+            std::thread::sleep(span.saturating_sub(started.elapsed()));
+        }
+        #[cfg(not(target_os = "macos"))]
+        std::thread::sleep(span);
+    }
+
+    /// The clock moved on 16 ms at a time (with 16 ms of real time) for `ms`, nothing asked to draw; `drawn(self, ms from now)` for each frame drawn (the number of
+    /// `picture_cache::frame` moved from `last`), at `0` for one drawn before the first step.
+    fn step_frames(&mut self, mut last: u64, ms: u64, mut drawn: impl FnMut(&mut Self, u64)) {
         let now = ibis_office_base::picture_cache::frame();
         if now != last {
             last = now;
-            if let Ok(image) = self.cx.capture_screenshot(self.window.into()) {
-                out.push((0, image));
-            }
+            drawn(self, 0);
         }
         let mut passed = 0;
         while passed < ms {
             self.cx.run_until_parked();
             self.cx.advance_clock(std::time::Duration::from_millis(16));
             self.cx.run_until_parked();
+            passed += 16;
             let now = ibis_office_base::picture_cache::frame();
             if now != last {
                 last = now;
-                if let Ok(image) = self.cx.capture_screenshot(self.window.into()) {
-                    out.push((passed + 16, image));
-                }
+                drawn(self, passed);
             }
-            passed += 16;
-            std::thread::sleep(std::time::Duration::from_millis(16));
+            Self::real_time(16);
         }
+    }
+
+    /// #497: the times (ms from now) of the frames the window draws in the next `ms` milliseconds, as `record_frames` finds them, without taking their pixels (a video plays for
+    /// seconds: a screenshot of each frame would be hundreds of MB). Nothing here asks for a frame or sends input; the clock goes on 16 ms at a time with 16 ms of real time.
+    #[allow(dead_code)] // For the scenarios of a playing video.
+    pub fn count_frames(&mut self, ms: u64) -> Vec<u64> {
+        let mut out = Vec::new();
+        self.step_frames(ibis_office_base::picture_cache::frame(), ms, |_, at| out.push(at));
         out
+    }
+
+    /// #497: the last frame drawn, as the screen shows it (`capture_screenshot` does not draw).
+    #[allow(dead_code)] // For the scenarios of a playing video.
+    pub fn last_frame(&mut self) -> Option<image::RgbaImage> {
+        self.cx.capture_screenshot(self.window.into()).ok()
     }
 
     pub fn frames_on_request(&mut self, ms: u64) {
@@ -1102,6 +1279,13 @@ impl Scenario {
     /// Resize the window's content.
     pub fn size(&mut self, width: f32, height: f32) {
         self.size_without_settle(width, height);
+        self.settle();
+    }
+
+    /// The page fitted to the width, as a phone's window opens a file (`narrow_open_zoom`). A scenario opens its file in a wide window and narrows it, which keeps the zoom of the wide one (141%): the text
+    /// beside the middle of the page is then in a narrow window at 72 pixels an inch, and out of it at the 96 of Windows, Linux and the Web (#431).
+    pub fn fit_page_as_a_phone(&mut self) {
+        self.update(|e, window, cx| e.set_zoom(None, window, cx));
         self.settle();
     }
 
@@ -1499,7 +1683,7 @@ impl Scenario {
     }
 
     /// The release of a key (a focused button clicks on Enter/Space when the key is released).
-    pub(crate) fn key_up(&mut self, keystroke: &str) {
+    pub fn key_up(&mut self, keystroke: &str) {
         let keystroke = platform_keystroke(keystroke);
         let keystroke = Keystroke::parse(&keystroke).unwrap_or_else(|e| panic!("{keystroke}: {e:?}"));
         self.cx.update_window(self.window.into(), |_, window, app| { window.dispatch_event(PlatformInput::KeyUp(KeyUpEvent { keystroke }), app); }).ok();
@@ -1535,8 +1719,14 @@ impl Scenario {
 
     /// The input method shows `composing` (marked) at the caret and keeps it there (not committed yet). It asks nothing of the input: where the candidates open is asked by `ime_ask_before_paint`.
     pub fn ime_compose(&mut self, composing: &str) {
+        self.ime_compose_without_settle(composing);
+        self.settle();
+    }
+
+    /// `ime_compose`, and nothing else runs.
+    pub fn ime_compose_without_settle(&mut self, composing: &str) {
         let n = composing.encode_utf16().count();
-        self.update(|e, window, cx| {
+        self.update_without_settle(|e, window, cx| {
             assert!(with_format!(e, wants_text_input(e, window, cx)), "the format takes no text input now");
             e.ime_replace_and_mark(None, composing, Some(n..n), window, cx);
         });
@@ -1606,6 +1796,17 @@ impl Scenario {
         self.update(|e, window, cx| {
             e.bar_alt_changed(Modifiers { alt: true, ..Default::default() }, window, cx);
             e.bar_alt_changed(Modifiers::default(), window, cx);
+        });
+        self.settle();
+    }
+
+    /// This scenario's window made the active one again (after a press opened another window in front of it), as a click on it does.
+    #[allow(dead_code)] // For the formats' scenarios.
+    pub fn bring_to_front(&mut self) {
+        self.update(|_, window, cx| {
+            window.activate_window();
+            window.test_simulate_active_status_change(true);
+            cx.notify();
         });
         self.settle();
     }
@@ -1880,6 +2081,7 @@ impl Scenario {
 pub fn find_item<'a>(entries: &'a [MenuEntry], id: &str) -> Option<&'a crate::chrome::MenuItem> {
     entries.iter().find_map(|entry| match entry {
         MenuEntry::Item(item) if item.id == id => Some(item),
+        MenuEntry::Item(item) => item.submenu.as_deref().and_then(|sub| find_item(sub, id)),
         MenuEntry::Submenu(sub) => find_item(&sub.items, id),
         MenuEntry::Palette(p) => p.find(id),
         _ => None,
@@ -2043,7 +2245,7 @@ impl Watchdog {
                 }
             }
             println!("scenario {name} ... TIMED OUT after {limit} s (IBIS_SCENARIO_TIMEOUT)");
-            std::process::exit(2);
+            ibis_office_base::end::now(2);
         });
         Self(done)
     }

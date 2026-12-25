@@ -38,7 +38,7 @@ const MAX_MIMETYPE: usize = 64;
 
 /// A WebP picture as PNG (a .docx holds no WebP), or `None` when it cannot be read or is larger than `MAX_PIXELS` (checked from its
 /// header before it is decoded).
-fn webp_as_png(data: &[u8]) -> Option<Vec<u8>> {
+pub(crate) fn webp_as_png(data: &[u8]) -> Option<Vec<u8>> {
     use image::ImageDecoder as _;
     let decoder = image::codecs::webp::WebPDecoder::new(std::io::Cursor::new(data)).ok()?;
     let (w, h) = decoder.dimensions();

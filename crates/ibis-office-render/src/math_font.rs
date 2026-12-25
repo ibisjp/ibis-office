@@ -108,16 +108,16 @@ const DEFAULT: MathMetrics = MathMetrics {
     family: None,
 };
 
-/// How a large operator (∑, ∫) is drawn: the font's own glyph scaled by `scale` of the size, its ink (em of the glyph, at its
-/// size) reaching `below` and `above` the baseline and `right` of its origin; `centre` is where the ink of the variant the font
-/// grows the sign to is centred, above the baseline (em of the size).
+/// How a large operator (∑, ∫, ∬, ∭, ∮, ∯, ⨁, ...) is drawn in display style from the font's OpenType MATH
+/// `VertGlyphConstruction`: its display variant glyph id, advance width, italic correction, and ink extents above/below
+/// the baseline (all in em of the formula's font size).
 #[derive(Clone, Copy, Debug)]
 pub(crate) struct BigOperator {
-    pub scale: f32,
-    pub below: f32,
-    pub above: f32,
-    pub right: f32,
-    pub centre: f32,
+    pub variant_glyph: u16,
+    pub variant_advance: f32,
+    pub variant_italic_correction: f32,
+    pub variant_below: f32,
+    pub variant_above: f32,
 }
 
 /// Font files offered by the test fonts (`IBIS_EXTRA_FONT_DIRS`), before the metrics are first asked for.
@@ -279,27 +279,31 @@ impl MathMetrics {
         Some(f32::from(r.y_max - r.y_min) / upm / base_h)
     }
 
-    /// How the large operator `c` is drawn in display style: the font's glyph scaled to the variant the font grows it to
-    /// (the first one at least 1.5 times `display_operator_min` high), by the mean of the scales that give the variant's height and its
-    /// width (the variant is narrower than the scaled glyph).
+    /// How the large operator `c` is drawn in display style from the font's OpenType MATH `VertGlyphConstruction`
+    /// (the first variant at least 1.5 times `display_operator_min` high), with its advance, italic correction, and ink bounds.
     pub(crate) fn big_operator(&self, c: char) -> Option<BigOperator> {
         let (face, g) = self.glyph(c)?;
         let upm = f32::from(face.units_per_em());
-        let base = face.glyph_bounding_box(g)?;
-        let (base_w, base_h) = (f32::from(base.x_max - base.x_min) / upm, f32::from(base.y_max - base.y_min) / upm);
         let construction = face.tables().math?.variants?.vertical_constructions.get(g)?;
         // PowerPoint takes the variant at least 1.5 times the font's display-operator height (measured on its formulas).
         let min = self.display_operator_min * upm * 1.5;
         let variant = construction.variants.into_iter().find(|v| f32::from(v.advance_measurement) >= min).or_else(|| construction.variants.into_iter().last())?;
-        let r = face.glyph_bounding_box(variant.variant_glyph)?;
-        let (w, h) = (f32::from(r.x_max - r.x_min) / upm, f32::from(r.y_max - r.y_min) / upm);
-        let scale = (h / base_h + w / base_w) / 2.0;
+        let vg = variant.variant_glyph;
+        let r = face.glyph_bounding_box(vg)?;
+        let variant_advance = face.glyph_hor_advance(vg).map_or(f32::from(r.x_max) / upm, |a| f32::from(a) / upm);
+        let variant_italic_correction = face
+            .tables()
+            .math
+            .and_then(|m| m.glyph_info)
+            .and_then(|i| i.italic_corrections)
+            .and_then(|ic| ic.get(vg))
+            .map_or(0.0, |v| f32::from(v.value) / upm);
         Some(BigOperator {
-            scale,
-            below: -f32::from(base.y_min) / upm,
-            above: f32::from(base.y_max) / upm,
-            right: f32::from(base.x_max) / upm,
-            centre: f32::from(r.y_min + r.y_max) / 2.0 / upm,
+            variant_glyph: vg.0,
+            variant_advance,
+            variant_italic_correction,
+            variant_below: -f32::from(r.y_min) / upm,
+            variant_above: f32::from(r.y_max) / upm,
         })
     }
 

@@ -16,7 +16,7 @@
 
 use std::sync::Arc;
 
-use ibis_calc::formula::{Axis, adjust_references};
+use ibis_calc::formula::{Axis, adjust_name_references_in, adjust_references_in};
 
 use crate::geometry::{Emu, EmuRect};
 use crate::model::{Presentation, Shape, ShapeId, ShapeKind, Slide, SlideId};
@@ -98,6 +98,14 @@ pub fn move_range(r: CellRange, axis: Axis, at: u32, count: i64) -> Option<CellR
     })
 }
 
+/// Where the cell at `row`, `column` is after rows or columns are put in or taken out (`None`: it was taken out).
+fn move_cell(row: u32, column: u32, axis: Axis, at: u32, count: i64) -> Option<(u32, u32)> {
+    match axis {
+        Axis::Rows => Some((move_index(row, at, count)?, column)),
+        Axis::Columns => Some((row, move_index(column, at, count)?)),
+    }
+}
+
 /// The inner ids of the rows (or columns) follow the change: the ones deleted go, the ones inserted are new (`Sheet::line_id`).
 fn change_line_ids(sheet: &mut Sheet, axis: Axis, at: u32, count: i64) {
     let extent = match axis {
@@ -175,6 +183,15 @@ fn change_sheet(sheet: &mut Sheet, axis: Axis, at: u32, count: i64) {
         sheet.measured_rows.0 = sheet.measured_rows.iter().filter_map(|&r| move_index(r, at, count)).collect();
         sheet.fitted_rows.0 = std::mem::take(&mut sheet.fitted_rows.0).into_iter().filter_map(|(r, h)| Some((move_index(r, at, count)?, h))).collect();
     }
+    // A pivot table goes with its cells (K0382), and with all of them when they are taken out.
+    sheet.pivots.retain_mut(|p| {
+        let place = |(row, column): (u32, u32)| move_cell(row, column, axis, at, count);
+        let Some(location) = move_range(p.location, axis, at, count) else { return false };
+        p.location = location;
+        p.buttons = p.buttons.iter().filter_map(|&b| place(b)).collect();
+        p.corner = p.corner.and_then(place);
+        true
+    });
     for cf in sheet.conditional.iter_mut() {
         cf.ranges = cf.ranges.iter().filter_map(|r| move_range(*r, axis, at, count)).collect();
     }
@@ -183,6 +200,13 @@ fn change_sheet(sheet: &mut Sheet, axis: Axis, at: u32, count: i64) {
         v.ranges = v.ranges.iter().filter_map(|r| move_range(*r, axis, at, count)).collect();
     }
     sheet.validations.retain(|v| !v.ranges.is_empty());
+    for g in sheet.sparklines.iter_mut() {
+        g.sparklines.retain_mut(|s| {
+            let i = if axis == Axis::Rows { &mut s.row } else { &mut s.column };
+            move_index(*i, at, count).map(|n| *i = n).is_some()
+        });
+    }
+    sheet.sparklines.retain(|g| !g.sparklines.is_empty());
     sheet.auto_filter = sheet.auto_filter.take().and_then(|mut f| {
         f.range = move_range(f.range, axis, at, count)?;
         if axis == Axis::Columns {
@@ -376,7 +400,7 @@ fn change_sheet(sheet: &mut Sheet, axis: Axis, at: u32, count: i64) {
 }
 
 /// Finds an unused table column name such as "列1", "列2", etc.
-fn unused_table_column_name(existing: &[String], start: usize) -> String {
+pub(crate) fn unused_table_column_name(existing: &[String], start: usize) -> String {
     let mut k = start;
     loop {
         let name = format!("列{k}");
@@ -391,6 +415,192 @@ fn unused_table_column_name(existing: &[String], start: usize) -> String {
 /// again). Returns the formula cells whose formula changed, as (sheet
 /// index, row, column) after the change.
 pub fn apply_structure(presentation: &mut Presentation, edit: &StructureEdit) -> Vec<(usize, u32, u32)> {
+    apply_structure_cells(presentation, edit)
+}
+
+/// The formula cells (sheet index, row, column) whose value may be another after an edit that moved, took away or put in cells, rows, columns or sheets, or changed
+/// their order: the one place that says so for every such edit (K0429; each edit saying it for itself, a formula that sees the moved cells through a table or a whole
+/// column kept its old value). `slides` and `before` are the workbook before the edit. Those are the formulas
+///  - at a place that had another formula or value,
+///  - that read (as they resolve now) a place whose content is another,
+///  - that use a name or a table that is another now, or an array that has to be laid out again.
+/// A formula that is none of these was worth the same before, at the same place, from the same cells.
+pub(crate) fn formulas_after(presentation: &Presentation, slides: &[crate::model::Slide], before: &crate::sheet::Workbook) -> Vec<(usize, u32, u32)> {
+    let Some(workbook) = presentation.workbook.as_deref() else { return Vec::new() };
+    let mut out = Vec::new();
+    let mut changed = ibis_calc::recalc::ChangedCells::new();
+    for (index, ws) in workbook.sheets.iter().enumerate() {
+        let Some(now) = sheet_of_entry(&presentation.slides, ws) else { continue };
+        let was = entry_before(workbook, before, index).and_then(|ws| sheet_of_entry(slides, ws));
+        if was.is_some_and(|was| std::ptr::eq(was, now)) {
+            continue;
+        }
+        let columns = changed.entry(index).or_default();
+        for (row, column, formula) in cells_that_differ(was, now) {
+            columns.entry(column).or_default().push(row);
+            if formula {
+                out.push((index, row, column));
+            }
+        }
+        if columns.is_empty() {
+            changed.remove(&index);
+            continue;
+        }
+        // An array may have to be laid out again though it reads nothing that changed: another cell stands in its way, or none any more.
+        // (One in its own cell alone has none to stand in; every formula typed is such an array.)
+        out.extend(now.spills.iter().filter(|(_, r)| r.first_row != r.last_row || r.first_column != r.last_column).map(|(&(row, column), _)| (index, row, column)));
+        out.extend(now.cells.iter().filter(|c| c.formula.is_some() && c.value == CellValue::Error(ibis_calc::value::CellError::Spill)).map(|c| (index, c.row, c.column)));
+    }
+    out.extend(definition_dependents(presentation, slides, before));
+    if !changed.is_empty() {
+        out.extend(crate::sheet_calc::BookView::new(presentation).readers(&changed));
+        // (A cell that no formula reads still has the volatile functions calculated again, as an edit of a cell does.)
+        if out.is_empty()
+            && let Some((&sheet, columns)) = changed.iter().next()
+            && let Some((&column, rows)) = columns.iter().next()
+        {
+            out.push((sheet, rows[0], column));
+        }
+    }
+    out.sort_unstable();
+    out.dedup();
+    out
+}
+
+/// The entry in `before` of the sheet at `index` of `workbook`: the one of its name, or, where the edit renamed one sheet, the one whose name is gone. None: the sheet is new.
+fn entry_before<'a>(workbook: &crate::sheet::Workbook, before: &'a crate::sheet::Workbook, index: usize) -> Option<&'a WorkbookSheet> {
+    let has = |w: &crate::sheet::Workbook, name: &str| w.sheets.iter().any(|s| s.name.to_lowercase() == name.to_lowercase());
+    let name = &workbook.sheets[index].name;
+    if let Some(ws) = before.sheets.iter().find(|s| s.name.to_lowercase() == name.to_lowercase()) {
+        return Some(ws);
+    }
+    let gone: Vec<&WorkbookSheet> = before.sheets.iter().filter(|s| !has(workbook, &s.name)).collect();
+    match gone[..] {
+        [one] if workbook.sheets.len() == before.sheets.len() => Some(one),
+        _ => None,
+    }
+}
+
+/// The places whose cell is not the same in `was` and `now` (row by row), and whether there is a formula now. A cell with neither value nor formula is none.
+fn cells_that_differ(was: Option<&Sheet>, now: &Sheet) -> Vec<(u32, u32, bool)> {
+    let filled = |c: &&SheetCell| c.formula.is_some() || !c.value.is_empty();
+    let mut old = was.into_iter().flat_map(|s| s.cells.iter()).filter(filled).peekable();
+    let mut out = Vec::new();
+    for c in now.cells.iter().filter(filled) {
+        while let Some(o) = old.next_if(|o| (o.row, o.column) < (c.row, c.column)) {
+            out.push((o.row, o.column, false));
+        }
+        match old.next_if(|o| (o.row, o.column) == (c.row, c.column)) {
+            Some(o) if o.value == c.value && o.formula == c.formula && o.phonetic == c.phonetic => {}
+            _ => out.push((c.row, c.column, c.formula.is_some())),
+        }
+    }
+    out.extend(old.map(|o| (o.row, o.column, false)));
+    out
+}
+
+/// The formula cells that use a name or a table that is not what it was (K0328), directly or through other names.
+fn definition_dependents(presentation: &Presentation, slides: &[crate::model::Slide], before: &crate::sheet::Workbook) -> Vec<(usize, u32, u32)> {
+    let Some(workbook) = presentation.workbook.as_deref() else { return Vec::new() };
+    let (was, now) = (tables_of(slides, before), tables_of(&presentation.slides, workbook));
+    let mut tables: Vec<String> = was.iter().filter(|(k, v)| now.get(*k) != Some(*v)).map(|(k, _)| k.clone()).collect();
+    tables.extend(now.keys().filter(|k| !was.contains_key(*k)).cloned());
+    let mut out = name_dependents(presentation, &before.names, &tables);
+    if !tables.is_empty() {
+        out.extend(formula_cells(presentation, &|f| {
+            // `[@Amount]` in the table itself names no table.
+            let own = f.match_indices('[').any(|(i, _)| match f[..i].chars().next_back() {
+                Some(c) if c.is_alphanumeric() || matches!(c, '_' | '.' | '\\' | '?') => false,
+                // (`Table1[[#Data],[Amount]:[Tax]]`: inside the brackets of a table that is named.)
+                Some('[' | ',' | ':') => f[i..].starts_with("[@"),
+                _ => true,
+            });
+            own || {
+                let f = f.to_lowercase();
+                tables.iter().any(|t| f.contains(t.as_str()))
+            }
+        }));
+    }
+    out
+}
+
+/// Every table of the workbook by its name (lower case): its range and its columns.
+fn tables_of(slides: &[crate::model::Slide], workbook: &crate::sheet::Workbook) -> std::collections::HashMap<String, (CellRange, Vec<String>)> {
+    let mut out = std::collections::HashMap::new();
+    for ws in &workbook.sheets {
+        if let Some(sheet) = sheet_of_entry(slides, ws) {
+            for t in &sheet.tables {
+                out.insert(t.name.to_lowercase(), (t.range, t.columns.clone()));
+            }
+        }
+    }
+    out
+}
+
+/// The sheet of a workbook's entry: its page's, or its content while it is hidden.
+fn sheet_of_entry<'a>(slides: &'a [crate::model::Slide], ws: &'a WorkbookSheet) -> Option<&'a Sheet> {
+    match ws.slide {
+        Some(id) => slides.iter().find(|s| s.id == id).and_then(|s| s.shapes.iter().find_map(|sh| match &sh.kind {
+            ShapeKind::Sheet(sheet) => Some(sheet.as_ref()),
+            _ => None,
+        })),
+        None => ws.hidden.as_deref(),
+    }
+}
+
+/// The formula cells (sheet index, row, column) whose formula `uses` says yes to.
+fn formula_cells(presentation: &Presentation, uses: &dyn Fn(&str) -> bool) -> Vec<(usize, u32, u32)> {
+    let Some(workbook) = presentation.workbook.as_deref() else { return Vec::new() };
+    let mut out = Vec::new();
+    for (index, ws) in workbook.sheets.iter().enumerate() {
+        for cell in sheet_of_entry(&presentation.slides, ws).into_iter().flat_map(|s| s.cells.iter()) {
+            if cell.formula.as_deref().is_some_and(uses) {
+                out.push((index, cell.row, cell.column));
+            }
+        }
+    }
+    out
+}
+
+/// The formula cells (sheet index, row, column) that use a defined name whose content is not what it was in `before` (changed, taken
+/// away or made), directly or through other names (K0328: a formula that sees a deleted sheet through a name kept its old value).
+fn name_dependents(presentation: &Presentation, before: &[crate::sheet::DefinedName], tables: &[String]) -> Vec<(usize, u32, u32)> {
+    use std::collections::{HashMap, HashSet};
+    let Some(workbook) = presentation.workbook.as_deref() else { return Vec::new() };
+    // A name by its scope (`localSheetId`): the same name of two sheets is two names.
+    let key = |n: &crate::sheet::DefinedName| (n.name.to_lowercase(), n.sheet);
+    let was: HashMap<(String, Option<usize>), &str> = before.iter().map(|n| (key(n), n.formula.as_str())).collect();
+    let now: HashMap<(String, Option<usize>), &str> = workbook.names.iter().map(|n| (key(n), n.formula.as_str())).collect();
+    // The words touched (a name is used by its word, whatever its scope).
+    let mut touched: HashSet<String> = was.iter().filter(|(k, f)| now.get(*k) != Some(*f)).map(|(k, _)| k.0.clone()).collect();
+    touched.extend(now.iter().filter(|(k, f)| was.get(*k) != Some(*f)).map(|(k, _)| k.0.clone()));
+    // Names that see a table whose rows or columns changed (`tables`: their names in lower case).
+    touched.extend(workbook.names.iter().filter(|n| {
+        let f = n.formula.to_lowercase();
+        tables.iter().any(|t| f.contains(t.as_str()))
+    }).map(|n| n.name.to_lowercase()));
+    if touched.is_empty() {
+        return Vec::new();
+    }
+    // Names that see a touched name are touched too: each name's formula read once, into who uses which word.
+    let mut users: HashMap<String, Vec<String>> = HashMap::new();
+    for n in &workbook.names {
+        for (_, word) in ibis_calc::formula::name_candidates(&n.formula) {
+            users.entry(word.to_lowercase()).or_default().push(n.name.to_lowercase());
+        }
+    }
+    let mut todo: Vec<String> = touched.iter().cloned().collect();
+    while let Some(word) = todo.pop() {
+        for user in users.get(&word).into_iter().flatten() {
+            if touched.insert(user.clone()) {
+                todo.push(user.clone());
+            }
+        }
+    }
+    formula_cells(presentation, &|f| ibis_calc::formula::name_candidates(f).iter().any(|(_, w)| touched.contains(&w.to_lowercase())))
+}
+
+fn apply_structure_cells(presentation: &mut Presentation, edit: &StructureEdit) -> Vec<(usize, u32, u32)> {
     match edit {
         StructureEdit::AddSheet { .. } | StructureEdit::DeleteSheet { .. } | StructureEdit::RenameSheet { .. } | StructureEdit::HideSheet { .. } | StructureEdit::MoveSheet { .. } => return apply_sheet_edit(presentation, edit),
         _ => {}
@@ -399,6 +609,7 @@ pub fn apply_structure(presentation: &mut Presentation, edit: &StructureEdit) ->
     let target = edit.sheet();
     let Some(target_name) = workbook.sheets.get(target).map(|s| s.name.clone()) else { return Vec::new() };
     let (axis, at, count) = edit.shift();
+    let sheets: Vec<String> = workbook.sheets.iter().map(|s| s.name.clone()).collect();
     let mut changed = Vec::new();
     for (index, ws) in workbook.sheets.iter().enumerate() {
         let own = ws.name.clone();
@@ -406,10 +617,10 @@ pub fn apply_structure(presentation: &mut Presentation, edit: &StructureEdit) ->
             if index == target {
                 change_sheet(sheet, axis, at, count);
             }
-            rewrite_conditional(sheet, &|f| adjust_references(f, &own, &target_name, axis, at, count));
+            rewrite_rules(sheet, &|f| adjust_references_in(f, &sheets, &own, &target_name, axis, at, count));
             for cell in sheet.cells.iter_mut() {
                 if let Some(f) = &cell.formula {
-                    let new = adjust_references(f, &own, &target_name, axis, at, count);
+                    let new = adjust_references_in(f, &sheets, &own, &target_name, axis, at, count);
                     if new != *f {
                         cell.formula = Some(new);
                         changed.push((index, cell.row, cell.column));
@@ -532,25 +743,78 @@ pub fn apply_structure(presentation: &mut Presentation, edit: &StructureEdit) ->
         let wb = Arc::make_mut(wb);
         for name in wb.names.iter_mut() {
             let own = name.sheet.and_then(|i| workbook.sheets.get(i)).map_or(target_name.as_str(), |s| s.name.as_str()).to_string();
-            name.formula = adjust_references(&name.formula, &own, &target_name, axis, at, count);
+            name.formula = adjust_name_references_in(&name.formula, &sheets, &own, &target_name, axis, at, count);
         }
     }
-    crate::chart_refresh::rewrite_chart_references(presentation, &|f| adjust_references(f, "", &target_name, axis, at, count));
+    crate::chart_refresh::rewrite_chart_references(presentation, &|f| adjust_references_in(f, &sheets, "", &target_name, axis, at, count));
+    rewrite_pivot_sources(presentation, &|f| adjust_references_in(f, &sheets, "", &target_name, axis, at, count));
     changed
 }
 
+/// The formula cells whose text a structural change leaves as it is but whose value may be another (K0332): those with a 3-D reference over the changed sheet
+/// (`Jan:Mar!A2`, which does not move), those that ask which sheet it is or how many there are, and those that named a sheet before there was one. The others are
+/// `formulas_after`'s.
+pub(crate) fn other_values(presentation: &Presentation, before: &crate::sheet::Workbook, edit: &StructureEdit) -> Vec<(usize, u32, u32)> {
+    if matches!(edit, StructureEdit::HideSheet { .. } | StructureEdit::Insert { .. }) {
+        return Vec::new();
+    }
+    // The name of a sheet that was not there.
+    let new = match edit {
+        StructureEdit::AddSheet { name, .. } | StructureEdit::RenameSheet { name, .. } => Some(name.to_lowercase()),
+        _ => None,
+    };
+    let of_sheets = !matches!(edit, StructureEdit::Delete { .. });
+    let place = |name: &str| before.sheets.iter().position(|s| s.name.to_lowercase() == name.to_lowercase());
+    let over = |formula: &str| {
+        let upper = |call: &str| formula.as_bytes().windows(call.len()).any(|w| w.eq_ignore_ascii_case(call.as_bytes()));
+        if of_sheets && (upper("SHEET(") || upper("SHEETS(")) {
+            return true;
+        }
+        if let Some(new) = &new {
+            return formula.contains('!') && formula.to_lowercase().contains(new.as_str());
+        }
+        // (Read only where a sheet's name has a `:` before it or in it: most formulas of a big workbook have none.)
+        if !formula.contains(':') || !formula.contains('!') {
+            return false;
+        }
+        ibis_calc::formula::lexer::tokenize(formula).is_ok_and(|tokens| {
+            tokens.iter().any(|t| match &t.token {
+                ibis_calc::formula::lexer::Token::Sheet { first, last: Some(last), book: None, .. } => match (place(first), place(last)) {
+                    (Some(a), Some(b)) => matches!(edit, StructureEdit::MoveSheet { .. }) || (a.min(b)..=a.max(b)).contains(&edit.sheet()),
+                    _ => false,
+                },
+                _ => false,
+            })
+        })
+    };
+    let view = crate::sheet_calc::BookView::new(presentation);
+    let cells = view.formula_cells();
+    use ibis_calc::eval::Book;
+    cells.into_iter().filter(|&(s, r, c)| view.formula(s, r, c).is_some_and(over)).collect()
+}
+
+/// Where a formula given to [`rewrite_formulas`] is.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) struct Place {
+    /// The sheet's index; a defined name's own sheet, or `usize::MAX` for a name of the whole book and for what a chart or a pivot table reads.
+    pub sheet: usize,
+    /// The cell (row, column), if it is a cell's.
+    pub cell: Option<(u32, u32)>,
+    /// A defined name's formula, whose references without a `$` are seen from the cell that uses it.
+    pub name: bool,
+}
+
 /// Every formula of the workbook (and every defined name) passed through
-/// `f` (given the sheet's index; a defined name's own sheet, or `usize::MAX`
-/// for a name of the whole book); the cells whose formula changed.
-pub(crate) fn rewrite_formulas(presentation: &mut Presentation, f: &dyn Fn(usize, &str) -> String) -> Vec<(usize, u32, u32)> {
+/// `f` (given where it is); the cells whose formula changed.
+pub(crate) fn rewrite_formulas(presentation: &mut Presentation, f: &dyn Fn(Place, &str) -> String) -> Vec<(usize, u32, u32)> {
     let Some(workbook) = presentation.workbook.clone() else { return Vec::new() };
     let mut changed = Vec::new();
     for (index, ws) in workbook.sheets.iter().enumerate() {
         let mut apply = |sheet: &mut Sheet| {
-            rewrite_conditional(sheet, &|text| f(index, text));
+            rewrite_rules(sheet, &|text| f(Place { sheet: index, cell: None, name: false }, text));
             for cell in sheet.cells.iter_mut() {
                 if let Some(text) = &cell.formula {
-                    let new = f(index, text);
+                    let new = f(Place { sheet: index, cell: Some((cell.row, cell.column)), name: false }, text);
                     if new != *text {
                         cell.formula = Some(new);
                         changed.push((index, cell.row, cell.column));
@@ -577,11 +841,48 @@ pub(crate) fn rewrite_formulas(presentation: &mut Presentation, f: &dyn Fn(usize
     }
     if let Some(wb) = presentation.workbook.as_mut() {
         for name in Arc::make_mut(wb).names.iter_mut() {
-            name.formula = f(name.sheet.unwrap_or(usize::MAX), &name.formula);
+            name.formula = f(Place { sheet: name.sheet.unwrap_or(usize::MAX), cell: None, name: true }, &name.formula);
         }
     }
-    crate::chart_refresh::rewrite_chart_references(presentation, &|r| f(usize::MAX, r));
+    let elsewhere = Place { sheet: usize::MAX, cell: None, name: false };
+    crate::chart_refresh::rewrite_chart_references(presentation, &|r| f(elsewhere, r));
+    rewrite_pivot_sources(presentation, &|r| f(elsewhere, r));
     changed
+}
+
+/// The cells every pivot table takes its data from, of the shown and of the hidden sheets, as references passed through `f`.
+fn rewrite_pivot_sources(presentation: &mut Presentation, f: &dyn Fn(&str) -> String) {
+    on_every_sheet(presentation, &|sheet| {
+        let new: Vec<_> = sheet.pivots.iter().map(|p| p.source.followed(f)).collect();
+        new.iter().any(Option::is_some).then_some(new)
+    }, &|sheet, new| {
+        for (pivot, source) in sheet.pivots.iter_mut().zip(new) {
+            if let Some(source) = source {
+                pivot.source = source;
+            }
+        }
+    });
+}
+
+/// `change` made in the sheets, shown and hidden, in which `find` finds something (the others are not copied).
+fn on_every_sheet<T>(presentation: &mut Presentation, find: &dyn Fn(&Sheet) -> Option<T>, change: &dyn Fn(&mut Sheet, T)) {
+    for shape in presentation.slides.iter_mut().flat_map(|s| &mut s.shapes) {
+        if let ShapeKind::Sheet(sheet) = &mut shape.kind
+            && let Some(found) = find(sheet)
+        {
+            change(Arc::make_mut(sheet), found);
+        }
+    }
+    let hidden: Vec<(usize, T)> = presentation.workbook.iter().flat_map(|w| w.sheets.iter().enumerate()).filter_map(|(i, s)| Some((i, find(s.hidden.as_deref()?)?))).collect();
+    if hidden.is_empty() {
+        return;
+    }
+    let Some(workbook) = presentation.workbook.as_mut().map(Arc::make_mut) else { return };
+    for (i, found) in hidden {
+        if let Some(sheet) = workbook.sheets[i].hidden.as_mut() {
+            change(Arc::make_mut(sheet), found);
+        }
+    }
 }
 
 fn apply_sheet_edit(presentation: &mut Presentation, edit: &StructureEdit) -> Vec<(usize, u32, u32)> {
@@ -600,7 +901,7 @@ fn apply_sheet_edit(presentation: &mut Presentation, edit: &StructureEdit) -> Ve
             new.shapes.push(Shape { id: *shape, frame, rotation: 0, flip_h: false, flip_v: false, kind: ShapeKind::Sheet(content.clone()), floating: None });
             presentation.slides.insert(at.min(presentation.slides.len()), new);
             let wb = Arc::make_mut(presentation.workbook.as_mut().unwrap());
-            wb.sheets.insert(*sheet, WorkbookSheet { name: name.clone(), state: Default::default(), slide: Some(*slide), hidden: None, other: false });
+            wb.sheets.insert(*sheet, WorkbookSheet { name: name.clone(), state: Default::default(), slide: Some(*slide), hidden: None, other: false, hidden_shapes: Vec::new() });
             for n in wb.names.iter_mut() {
                 if let Some(i) = n.sheet.as_mut()
                     && *i >= *sheet
@@ -613,6 +914,7 @@ fn apply_sheet_edit(presentation: &mut Presentation, edit: &StructureEdit) -> Ve
         StructureEdit::DeleteSheet { sheet } => {
             let Some(ws) = workbook.sheets.get(*sheet) else { return Vec::new() };
             let name = ws.name.clone();
+            let sheets: Vec<String> = workbook.sheets.iter().map(|s| s.name.clone()).collect();
             if let Some(id) = ws.slide
                 && let Some(i) = presentation.slide_index(id)
             {
@@ -630,7 +932,7 @@ fn apply_sheet_edit(presentation: &mut Presentation, edit: &StructureEdit) -> Ve
                     }
                 }
             }
-            rewrite_formulas(presentation, &|_, f| ibis_calc::formula::remove_sheet(f, &name))
+            rewrite_formulas(presentation, &|_, f| ibis_calc::formula::remove_sheet_in(f, &sheets, &name))
         }
         StructureEdit::MoveSheet { sheet, to } => {
             let (from, to) = (*sheet, *to);
@@ -676,6 +978,8 @@ fn apply_sheet_edit(presentation: &mut Presentation, edit: &StructureEdit) -> Ve
                 let wb = Arc::make_mut(presentation.workbook.as_mut().unwrap());
                 let entry = &mut wb.sheets[*sheet];
                 entry.slide = None;
+                // The page's other shapes go with it and come back when it is shown (K0320).
+                entry.hidden_shapes = removed.shapes.iter().filter(|s| !matches!(s.kind, ShapeKind::Sheet(_))).cloned().collect();
                 entry.hidden = content;
                 entry.state = crate::sheet::SheetState::Hidden;
             } else {
@@ -686,11 +990,13 @@ fn apply_sheet_edit(presentation: &mut Presentation, edit: &StructureEdit) -> Ve
                 let frame = EmuRect::new(0, 0, content.columns.iter().sum(), content.rows.iter().sum());
                 new.size = Some(crate::geometry::EmuSize::new(frame.width.max(1), frame.height.max(1)));
                 new.shapes.push(Shape { id: *shape, frame, rotation: 0, flip_h: false, flip_v: false, kind: ShapeKind::Sheet(content), floating: None });
+                new.shapes.extend(ws.hidden_shapes.iter().cloned());
                 presentation.slides.insert(at.min(presentation.slides.len()), new);
                 let wb = Arc::make_mut(presentation.workbook.as_mut().unwrap());
                 let entry = &mut wb.sheets[*sheet];
                 entry.slide = Some(*slide);
                 entry.hidden = None;
+                entry.hidden_shapes = Vec::new();
                 entry.state = crate::sheet::SheetState::Visible;
             }
             Vec::new()
@@ -698,13 +1004,15 @@ fn apply_sheet_edit(presentation: &mut Presentation, edit: &StructureEdit) -> Ve
         StructureEdit::RenameSheet { sheet, name } => {
             let Some(ws) = workbook.sheets.get(*sheet) else { return Vec::new() };
             let old = ws.name.clone();
+            let sheets: Vec<String> = workbook.sheets.iter().map(|s| s.name.clone()).collect();
             if let Some(id) = ws.slide
                 && let Some(s) = presentation.slide_mut(id)
             {
                 s.name = Some(name.clone());
             }
             Arc::make_mut(presentation.workbook.as_mut().unwrap()).sheets[*sheet].name = name.clone();
-            rewrite_formulas(presentation, &|_, f| ibis_calc::formula::rename_sheet(f, &old, name))
+            crate::chart_refresh::rename_pivot_sources(presentation, &old, name);
+            rewrite_formulas(presentation, &|_, f| ibis_calc::formula::without_joined_quotes(&ibis_calc::formula::rename_sheet_in(f, &sheets, &old, name)))
         }
         _ => Vec::new(),
     }
@@ -778,7 +1086,7 @@ mod tests {
         let mut workbook = crate::sheet::Workbook::default();
         workbook.sheets.clear();
         for name in ["業務管理(2610)", "業務管理(2611)", "Sheet1", "Sheet1 (2)", "Rep(007)"] {
-            workbook.sheets.push(WorkbookSheet { name: name.to_string(), state: Default::default(), slide: None, hidden: None, other: false });
+            workbook.sheets.push(WorkbookSheet { name: name.to_string(), state: Default::default(), slide: None, hidden: None, other: false, hidden_shapes: Vec::new() });
         }
         presentation.workbook = Some(Arc::new(workbook));
         // A taken number is skipped; the text before the parentheses is kept as it is.
@@ -814,7 +1122,29 @@ mod tests {
 }
 
 /// Conditional formulas follow the same structural reference changes as cells.
-fn rewrite_conditional(sheet: &mut Sheet, f: &dyn Fn(&str) -> String) {
+/// The formulas of the sheet's conditional formats and data validations, and the data of its sparklines, passed through `f`. A sparkline whose data is gone goes
+/// (the file keeps it, as `#REF!`).
+fn rewrite_rules(sheet: &mut Sheet, f: &dyn Fn(&str) -> String) {
+    sheet.map_validation_formulas(f);
+    for g in &mut sheet.sparklines {
+        if let Some(text) = &mut g.date_range {
+            *text = f(text);
+        }
+        g.sparklines.retain_mut(|s| {
+            let of = |row: u32, column: u32| format!("{}{}", crate::sheet::cell_name(column, 0).trim_end_matches('1'), row + 1);
+            let prefix = s.sheet.as_ref().map(|n| format!("{}!", ibis_calc::formula::quote_sheet(n))).unwrap_or_default();
+            let text = format!("{prefix}{}:{}", of(s.data.first_row, s.data.first_column), of(s.data.last_row, s.data.last_column));
+            let new = f(&text);
+            if new == text {
+                return true;
+            }
+            let Ok(ibis_calc::formula::Expr::Ref(r)) = ibis_calc::formula::parse(&new) else { return false };
+            s.sheet = r.sheet.map(|x| x.first);
+            s.data = CellRange { first_row: r.start.row, first_column: r.start.column, last_row: r.end.row, last_column: r.end.column };
+            true
+        });
+    }
+    sheet.sparklines.retain(|g| !g.sparklines.is_empty());
     use crate::sheet::{CfKind, CfValue};
     let point = |v: &mut CfValue| { if v.kind == "formula" { if let Some(text) = &mut v.value { *text = f(text); } } };
     for cf in &mut sheet.conditional {

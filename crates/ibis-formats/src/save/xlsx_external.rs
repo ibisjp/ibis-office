@@ -222,7 +222,7 @@ fn remove_links(package: &mut Package, workbook_part: &str, parts: &[Option<Stri
         let doc = package.xml_mut(&name)?;
         let Some(root) = doc.root_element() else { continue };
         for n in doc.descendants(root) {
-            if !matches!(doc.local_name(n), "f" | "formula" | "formula1" | "formula2" | "definedName") {
+            if !matches!(doc.local_name(n), "f" | "formula" | "formula1" | "formula2" | "definedName") || !super::structure::holds_formula(doc, n) {
                 continue;
             }
             let text = doc.text(n);

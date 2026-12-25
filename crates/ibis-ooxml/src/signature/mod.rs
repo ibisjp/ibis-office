@@ -24,7 +24,11 @@
 //! Done from the specifications; not yet compared with signatures made by Office itself (see the tests for what was made by hand).
 
 mod c14n;
+mod timestamp;
 mod x509;
+
+pub use timestamp::TimestampReport;
+pub use x509::{ParsedCrl, parse_crl};
 
 use crate::package::{Package, resolve};
 use crate::xml::{Document, NodeId};
@@ -101,6 +105,8 @@ pub enum Reason {
     TargetMissing,
     /// A transform needs XML and the part is not.
     NotXml,
+    /// A time-stamp token cannot be parsed.
+    BadToken,
 }
 
 /// The overall result of one signature, the most serious of its checks.
@@ -193,6 +199,29 @@ pub struct SignatureReport {
     pub references: Vec<ReferenceReport>,
     /// What the signature reaches in the package (None when the signature is malformed).
     pub scope: Option<Scope>,
+    /// XAdES RFC 3161 signature time-stamps (`SignatureTimeStamp`), in the order written.
+    pub timestamps: Vec<TimestampReport>,
+}
+
+/// Whether a DER X.509 certificate carries the `id-kp-timeStamping` (`1.3.6.1.5.5.7.3.8`) extended key usage.
+/// Returns `None` if `der` is not a readable X.509 certificate.
+pub fn certificate_has_time_stamping_eku(der: &[u8]) -> Option<bool> {
+    x509::parse_certificate(der).map(|c| c.has_time_stamping_eku)
+}
+
+/// All URIs listed in a DER X.509 certificate's `cRLDistributionPoints` (`2.5.29.31`) extension.
+pub fn certificate_crl_urls(der: &[u8]) -> Vec<String> {
+    x509::parse_certificate(der).map_or_default(|c| c.crl_distribution_points)
+}
+
+/// Raw DER of `(issuer, subject)` from a DER X.509 certificate (for chain walking and self-signed detection).
+pub fn certificate_issuer_and_subject(der: &[u8]) -> Option<(Vec<u8>, Vec<u8>)> {
+    x509::parse_certificate(der).map(|c| (c.issuer_der, c.subject_der))
+}
+
+/// Leading-zero-stripped serial number of a DER X.509 certificate.
+pub fn certificate_serial_number(der: &[u8]) -> Option<Vec<u8>> {
+    x509::parse_certificate(der).map(|c| c.serial_number)
 }
 
 /// The parts that no signature of the package lists: those every signature's report calls uncovered (sorted). Empty when a signature's reach could not be checked (`Scope::unchecked`, or a malformed signature),
@@ -306,18 +335,22 @@ pub fn inspect(package: &Package) -> Inspection {
     }
 }
 
+pub(crate) fn check_status(check: &Check) -> Status {
+    match check {
+        Check::Match => Status::Consistent,
+        Check::Uninspectable(_) => Status::Uninspectable,
+        Check::Unsupported(_) => Status::Unsupported,
+        Check::Mismatch | Check::PartMissing => Status::Mismatch,
+    }
+}
+
 fn inspect_signature(package: &Package, part: &str) -> SignatureReport {
     match analyse(package, part) {
-        Err(m) => SignatureReport { part: part.to_string(), status: Status::Malformed, malformed: Some(m), signer: None, certificates: Vec::new(), signing_time: None, signature_value: None, references: Vec::new(), scope: None },
-        Ok((signer, value, references, certificates, signing_time)) => {
+        Err(m) => SignatureReport { part: part.to_string(), status: Status::Malformed, malformed: Some(m), signer: None, certificates: Vec::new(), signing_time: None, signature_value: None, references: Vec::new(), scope: None, timestamps: Vec::new() },
+        Ok((signer, value, references, certificates, signing_time, timestamps)) => {
             let mut status = Status::Consistent;
             for check in std::iter::once(&value).chain(references.iter().map(|r| &r.check)) {
-                status = status.max(match check {
-                    Check::Match => Status::Consistent,
-                    Check::Uninspectable(_) => Status::Uninspectable,
-                    Check::Unsupported(_) => Status::Unsupported,
-                    Check::Mismatch | Check::PartMissing => Status::Mismatch,
-                });
+                status = status.max(check_status(check));
             }
             let scope = scope_of(package, &references);
             // Office's own judgment (T-O3): a relationship added to a signed relationships part, which the signature's selection does not list, is invalid, though the digests agree.
@@ -329,7 +362,7 @@ fn inspect_signature(package: &Package, part: &str) -> SignatureReport {
                 status = status.max(Status::Mismatch);
             }
             let scope = Some(scope);
-            SignatureReport { part: part.to_string(), status, malformed: None, signer, certificates, signing_time, signature_value: Some(value), references, scope }
+            SignatureReport { part: part.to_string(), status, malformed: None, signer, certificates, signing_time, signature_value: Some(value), references, scope, timestamps }
         }
     }
 }
@@ -424,7 +457,7 @@ fn scope_of(package: &Package, references: &[ReferenceReport]) -> Scope {
     Scope { uncovered_parts, content_type_changes, unlisted_relationships, unchecked: false }
 }
 
-fn analyse(package: &Package, part: &str) -> Result<(Option<String>, Check, Vec<ReferenceReport>, Vec<Vec<u8>>, Option<String>), Malformed> {
+fn analyse(package: &Package, part: &str) -> Result<(Option<String>, Check, Vec<ReferenceReport>, Vec<Vec<u8>>, Option<String>, Vec<TimestampReport>), Malformed> {
     let bytes = package.read(part).map_err(|_| Malformed::Unreadable)?;
     let doc = Document::parse(&bytes).map_err(|_| Malformed::Xml)?;
     let root = doc.root_element().ok_or(Malformed::NotSignature)?;
@@ -455,28 +488,22 @@ fn analyse(package: &Package, part: &str) -> Result<(Option<String>, Check, Vec<
             references.push(check_reference(package, &doc, r, true)?);
         }
     }
-    let (signer, value) = check_signature_value(&doc, root, signed_info, &signature_value);
-    let certificates = certificate_ders(&doc, root);
+    let (signer, value, certificates) = check_signature_value(&doc, root, signed_info, &signature_value);
     let signing_time = doc.descendants(root).into_iter().find(|&n| doc.is_element(n) && doc.local_name(n) == "SignatureTime").and_then(|t| doc.child(t, "Value")).map(|v| doc.text(v).trim().to_string()).filter(|t| !t.is_empty());
-    Ok((signer, value, references, certificates, signing_time))
-}
-
-/// The DER of the certificates in `KeyInfo`, in the order written (those that are not base64 are left out).
-fn certificate_ders(doc: &Document, root: NodeId) -> Vec<Vec<u8>> {
-    let Some(key_info) = doc.child(root, "KeyInfo") else { return Vec::new() };
-    doc.descendants(key_info).into_iter().filter(|&n| doc.is_element(n) && doc.local_name(n) == "X509Certificate").filter_map(|n| crate::base64::decode(&doc.text(n))).collect()
+    let timestamps = timestamp::inspect_timestamps(&doc, root, value_element);
+    Ok((signer, value, references, certificates, signing_time, timestamps))
 }
 
 fn find_by_id(doc: &Document, root: NodeId, id: &str) -> Option<NodeId> {
     std::iter::once(root).chain(doc.descendants(root)).find(|&n| doc.is_element(n) && ["Id", "ID", "id"].iter().any(|a| doc.attr(n, a) == Some(id)))
 }
 
-enum Algorithm {
+pub(crate) enum Algorithm {
     Inclusive,
     Exclusive,
 }
 
-fn canonicalization(algorithm: &str) -> Result<Algorithm, Check> {
+pub(crate) fn canonicalization(algorithm: &str) -> Result<Algorithm, Check> {
     match algorithm {
         "http://www.w3.org/TR/2001/REC-xml-c14n-20010315" | "http://www.w3.org/2006/12/xml-c14n11" => Ok(Algorithm::Inclusive),
         "http://www.w3.org/2001/10/xml-exc-c14n#" => Ok(Algorithm::Exclusive),
@@ -661,9 +688,18 @@ fn escape(text: &str) -> String {
     text.replace('&', "&amp;").replace('<', "&lt;").replace('"', "&quot;")
 }
 
-fn check_signature_value(doc: &Document, root: NodeId, signed_info: NodeId, signature: &[u8]) -> (Option<String>, Check) {
-    // The certificates and keys the signature carries.
-    let mut certificates: Vec<x509::Certificate> = Vec::new();
+/// Verify `SignatureValue` over `SignedInfo`, returning `(signer_name, check, certificates)`.
+///
+/// Security invariant (#232 G1 / R31): `KeyInfo` is outside `SignedInfo`, so an attacker can prepend an
+/// unrelated trusted certificate in front of their own. We therefore test parsed `X509Certificate`s first
+/// and move the certificate whose public key actually verified the signature value to `certificates[0]`
+/// (keeping the remaining `KeyInfo` certificates as intermediates). If only a bare `RSAKeyValue` verifies
+/// the signature and no `X509Certificate` matches, `certificates` is returned empty so a decoy certificate
+/// is never handed to the trust engine.
+fn check_signature_value(doc: &Document, root: NodeId, signed_info: NodeId, signature: &[u8]) -> (Option<String>, Check, Vec<Vec<u8>>) {
+    let mut cert_ders: Vec<Vec<u8>> = Vec::new();
+    let mut parsed_certs: Vec<(usize, x509::Certificate)> = Vec::new();
+    let mut bare_keys: Vec<(Vec<u8>, Vec<u8>)> = Vec::new();
     let mut unreadable = false;
     if let Some(key_info) = doc.child(root, "KeyInfo") {
         for n in doc.descendants(key_info) {
@@ -671,14 +707,22 @@ fn check_signature_value(doc: &Document, root: NodeId, signed_info: NodeId, sign
                 continue;
             }
             match doc.local_name(n) {
-                "X509Certificate" => match crate::base64::decode(&doc.text(n)).and_then(|der| x509::parse_certificate(&der)) {
-                    Some(c) => certificates.push(c),
+                "X509Certificate" => match crate::base64::decode(&doc.text(n)) {
+                    Some(der) => {
+                        let idx = cert_ders.len();
+                        let parsed = x509::parse_certificate(&der);
+                        cert_ders.push(der);
+                        match parsed {
+                            Some(c) => parsed_certs.push((idx, c)),
+                            None => unreadable = true,
+                        }
+                    }
                     None => unreadable = true,
                 },
                 "RSAKeyValue" => {
                     let part = |name: &str| doc.child(n, name).and_then(|e| crate::base64::decode(&doc.text(e)));
                     if let (Some(modulus), Some(exponent)) = (part("Modulus"), part("Exponent")) {
-                        certificates.push(x509::Certificate { subject: None, key: x509::PublicKey::Rsa { modulus, exponent } });
+                        bare_keys.push((modulus, exponent));
                     } else {
                         unreadable = true;
                     }
@@ -687,17 +731,16 @@ fn check_signature_value(doc: &Document, root: NodeId, signed_info: NodeId, sign
             }
         }
     }
-    // The name of the first key that has one: a bare key (`RSAKeyValue`, which Microsoft's own code writes before the certificate) has none, and the certificate after it is the signer's.
-    let first_signer = certificates.iter().find_map(|c| c.subject.clone());
+    let first_signer = parsed_certs.iter().find_map(|(_, c)| c.subject.clone());
 
     let method = doc.child(signed_info, "CanonicalizationMethod").and_then(|m| doc.attr(m, "Algorithm")).unwrap_or("");
     let exclusive = match canonicalization(method) {
         Ok(Algorithm::Exclusive) => true,
         Ok(Algorithm::Inclusive) => false,
-        Err(c) => return (first_signer, c),
+        Err(c) => return (first_signer, c, cert_ders),
     };
     if doc.child(signed_info, "CanonicalizationMethod").is_some_and(|m| doc.children_named(m, "InclusiveNamespaces").next().is_some()) {
-        return (first_signer, Check::Unsupported("InclusiveNamespaces".to_string()));
+        return (first_signer, Check::Unsupported("InclusiveNamespaces".to_string()), cert_ders);
     }
     let signature_method = doc.child(signed_info, "SignatureMethod").and_then(|m| doc.attr(m, "Algorithm")).unwrap_or("");
     let hash = match signature_method {
@@ -705,28 +748,40 @@ fn check_signature_value(doc: &Document, root: NodeId, signed_info: NodeId, sign
         "http://www.w3.org/2001/04/xmldsig-more#rsa-sha256" => x509::Hash::Sha256,
         "http://www.w3.org/2001/04/xmldsig-more#rsa-sha384" => x509::Hash::Sha384,
         "http://www.w3.org/2001/04/xmldsig-more#rsa-sha512" => x509::Hash::Sha512,
-        other => return (first_signer, Check::Unsupported(other.to_string())),
+        other => return (first_signer, Check::Unsupported(other.to_string()), cert_ders),
     };
-    if certificates.is_empty() {
-        return (first_signer, Check::Uninspectable(if unreadable { Reason::BadKey } else { Reason::NoKey }));
+    if parsed_certs.is_empty() && bare_keys.is_empty() {
+        return (first_signer, Check::Uninspectable(if unreadable { Reason::BadKey } else { Reason::NoKey }), cert_ders);
     }
     let message = c14n::canonicalize_subtree(doc, signed_info, exclusive);
     let mut other_key = None;
     let mut any_rsa = false;
-    for c in &certificates {
+    // Test X509Certificate keys first so Microsoft Office's leading RSAKeyValue never hides which certificate signed.
+    for (idx, c) in &parsed_certs {
         match &c.key {
             x509::PublicKey::Rsa { modulus, exponent } => {
                 any_rsa = true;
                 if x509::rsa_pkcs1_v15_verify(modulus, exponent, hash, &message, signature) {
-                    return (c.subject.clone().or(first_signer), Check::Match);
+                    if *idx > 0 {
+                        let verifying = cert_ders.remove(*idx);
+                        cert_ders.insert(0, verifying);
+                    }
+                    return (c.subject.clone(), Check::Match, cert_ders);
                 }
             }
             x509::PublicKey::Other(oid) => other_key = Some(oid.clone()),
         }
     }
+    for (modulus, exponent) in &bare_keys {
+        any_rsa = true;
+        if x509::rsa_pkcs1_v15_verify(modulus, exponent, hash, &message, signature) {
+            // Verified only by a bare RSAKeyValue that matches no X509Certificate: do not attribute it to an unrelated certificate.
+            return (None, Check::Match, Vec::new());
+        }
+    }
     if any_rsa {
-        (first_signer, Check::Mismatch)
+        (first_signer, Check::Mismatch, cert_ders)
     } else {
-        (first_signer, Check::Unsupported(format!("public key {}", other_key.unwrap_or_default())))
+        (first_signer, Check::Unsupported(format!("public key {}", other_key.unwrap_or_default())), cert_ders)
     }
 }

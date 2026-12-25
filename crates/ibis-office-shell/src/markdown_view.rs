@@ -75,7 +75,7 @@ pub struct Plan {
     pub blocks: Vec<PlanBlock>,
 }
 
-thread_local! {
+ibis_tls::thread_local! {
     /// A document of the reader's own (its styles: the headings, the lists), made once: the Markdown of a piece of text is read into a copy of it.
     static BASE: RefCell<Option<std::sync::Arc<FlowDocument>>> = const { RefCell::new(None) };
     /// The plans of the last texts (a reply is drawn again every frame, and a streamed one grows by a piece at a time).

@@ -1,5 +1,5 @@
 # ibisOffice UI text (Indonesian): xlsx. Kunci<TAB>teks (shell/i18n.rs).
-xlsx.sort	Urutkan Rentang
+xlsx.sort	Urutkan Naik
 xlsx.delete-row	Hapus Baris
 xlsx.delete-column	Hapus Kolom
 xlsx.delete-cells	Hapus Sel…
@@ -645,6 +645,7 @@ xlsx.sparkline-date-axis-menu	Sumbu Tanggal
 xlsx.sparkline-date-axis-on	Gunakan Sumbu Tanggal
 xlsx.sparkline-date-axis-off	Sumbu Umum (Berjarak Sama)
 xlsx.protect-workbook	Lindungi Buku Kerja…
+xlsx.read-only-recommended	Disarankan Hanya Baca
 xlsx.unprotect-workbook	Batalkan Perlindungan Buku Kerja…
 _xlsx.protect-structure-and-windows	Lindungi struktur dan jendela
 _xlsx.protect	Lindungi
@@ -1142,6 +1143,7 @@ _xlsx.name-solid	{name} (Padat)
 _xlsx.name-reverse	{name} (Terbalik)
 _xlsx.could-not-create-the-folder-e	Tidak dapat membuat folder: {e}
 _xlsx.could-not-save-the-template-e	Tidak dapat menyimpan templat: {e}
+_xlsx.could-not-delete-the-template-e	Templat tidak dapat dihapus: {e}
 _xlsx.template-name-was-saved	Templat “{name}” telah disimpan.
 _xlsx.could-not-load-the-template-e	Tidak dapat memuat templat: {e}
 _xlsx.applied-template-name	Templat “{name}” diterapkan.
@@ -2749,6 +2751,11 @@ xlsx.cf.edit-title	Edit aturan pemformatan bersyarat
 
 
 xlsx.sort-level.edit	Edit kondisi pengurutan
+xlsx.sort-ask.title	Pilih rentang yang akan diurutkan
+xlsx.sort-ask.message	Ada data di sebelah sel yang dipilih. Apa yang ingin Anda urutkan?
+xlsx.sort-ask.expand	Urutkan juga data di sebelahnya
+xlsx.sort-ask.selection	Urutkan hanya sel yang dipilih
+xlsx.sort-merged	Rentang ini tidak dapat diurutkan karena sel gabungannya tidak berukuran sama. Batalkan penggabungan, atau gabungkan semua sel dalam rentang dengan ukuran yang sama.
 
 xlsx.sort.has-header	Gunakan baris pertama sebagai judul
 
@@ -3258,3 +3265,60 @@ xlsx.ods-unkept.pivot-tables	PivotTable
 xlsx.xls-unkept.cells-out-of-range	sel melebihi 65.536 baris atau 256 kolom
 xlsx.xls-unkept.sparklines	sparkline
 xlsx.xls-unkept.tables	tabel
+xlsx.apply-medical-master	Beri Nama Kode Tagihan dari Data Induk…
+xlsx.medical-master.not-receipt	Buku kerja ini bukan tagihan yang dibuka (RECEIPTC.UKE). Nama diberikan pada lembar rincian buku kerja yang dibuka dari tagihan.
+xlsx.medical-master.no-names	Berkas yang dipilih tidak berisi pasangan kode dan nama (pilih CSV atau TSV dengan kode di kolom pertama dan nama di kolom kedua). Tidak ada yang diubah.
+xlsx.medical-master.no-match	Data induk tidak memuat satu pun kode tagihan ini (kecuali yang sudah bernama sama). Tidak ada yang diubah.
+xlsx.medical-master.applied	Baris yang diberi nama dari data induk: {count}
+xlsx.medical-master.read-failed	Berkas tidak dapat dibaca: {error}
+xlsx.medical-data-check	Periksa Kualitas Data Medis…
+xlsx.medical-check.clean	Tidak ditemukan tanggal yang ditulis dengan era Jepang maupun nama yang ditulis dengan karakter varian.
+xlsx.medical-check.found	Sel yang perlu diperiksa: {count}
+xlsx.medical-check.era-heading	Tanggal yang ditulis dengan era Jepang (dalam kalender Masehi, sistem lain dapat membacanya):
+xlsx.medical-check.variant-heading	Nama yang ditulis dengan karakter varian (mungkin orang yang sama):
+xlsx.medical-check.hidden	 (lembar tersembunyi)
+xlsx.medical-check.more	{count} lainnya
+xlsx.vba.runtime-unavailable-title	Runtime VBA Tidak Tersedia
+xlsx.vba.runtime-unavailable	Runtime VBA (ibis_vba) tidak ditemukan atau versinya tidak cocok. Silakan pasang ulang ibisOffice.
+xlsx.infobar.vba.title	Peringatan Keamanan
+xlsx.infobar.vba.message	Makro telah dinonaktifkan. Aktifkan hanya jika Anda memercayai buku kerja ini.
+xlsx.infobar.vba.enable	Aktifkan Makro
+xlsx.infobar.vba-adodb.title	Peringatan Koneksi Data Eksternal
+xlsx.infobar.vba-adodb.message	Makro mencoba terhubung ke basis data di luar folder buku kerja.
+xlsx.infobar.vba-adodb.allow	Izinkan Koneksi Eksternal
+xlsx.open-vba-editor	Editor Visual Basic…
+xlsx.open-vba-macros	Makro…
+xlsx.record-macro	Rekam Makro
+xlsx.stop-recording-macro	Hentikan Perekaman
+xlsx.vba.editor-title	Editor Visual Basic
+xlsx.vba.macros-title	Makro
+xlsx.vba.module	Modul
+xlsx.vba.code	Kode
+xlsx.vba.procedure	Prosedur
+xlsx.vba.run	Jalankan
+xlsx.vba.save-project	Simpan Proyek
+xlsx.vba.add-module	Tambah Modul
+xlsx.vba.delete-module	Hapus Modul
+xlsx.vba.complete	Pelengkapan Kode
+xlsx.vba.module-actions	Tindakan Modul
+xlsx.vba.immediate	Keluaran Langsung
+xlsx.vba.diagnostics	Diagnostik
+xlsx.vba.no-errors	Tidak ada kesalahan sintaks
+xlsx.vba.debug-start	Mulai Debug
+xlsx.vba.debug-step-in	Masuk Langkah
+xlsx.vba.debug-step-over	Lewati Langkah
+xlsx.vba.debug-continue	Lanjutkan
+xlsx.vba.debug-stop	Hentikan
+xlsx.vba.debug-breakpoint	Baris Titik Henti
+xlsx.vba.debug-watch	Evaluasi Ekspresi
+xlsx.vba.debug-eval	Evaluasi
+xlsx.vba.debug-locals	Variabel Lokal
+xlsx.vba.sqlite-db	Basis Data SQLite
+xlsx.vba.record-started	Perekaman makro dimulai
+xlsx.vba.record-stopped	Perekaman makro dihentikan
+xlsx.vba.save-as-xlsm-notice	Simpan sebagai buku kerja berkemampuan makro (.xlsm) untuk menyimpan makro VBA.
+xlsx.vba.project-saved	Proyek VBA disimpan ke buku kerja
+xlsx.vba.read-only-blocked	Tidak dapat mengedit atau menyimpan makro di buku kerja baca-saja.
+xlsx.vba.no-macros	Tidak ada makro yang dapat dijalankan
+xlsx.vba.macros-disabled	Makro tidak dapat dijalankan karena makro dalam buku kerja ini dinonaktifkan. Jika Anda memercayai buku kerja ini, tekan “{enable}” pada bilah peringatan, lalu jalankan lagi.
+xlsx.vba.userform-title	Formulir Pengguna

@@ -375,7 +375,9 @@ impl BaseEditor {
     pub(crate) fn target_filter(&self, target: FilterTarget) -> Option<AutoFilter> {
         let (_, sheet) = self.current_sheet()?;
         match target {
-            FilterTarget::Sheet => sheet.auto_filter.clone(),
+            // K0299: a range of its heading row only (`ref="A2:S2"`) stands for the rows under it, as Excel takes it (measured,
+            // tasks/doc/test-design/K0299-excel-result.md); what the panel sets is written with that range.
+            FilterTarget::Sheet => sheet.auto_filter.clone().map(|f| AutoFilter { range: ibis_doc_model::sheet_command::heading_only_extent(sheet, f.range), ..f }),
             FilterTarget::Table(i) => sheet.tables.get(i)?.filter.clone(),
         }
     }
@@ -712,6 +714,15 @@ impl BaseEditor {
     /// 昇順・降順・色で並べ替え: the filter's rows by the column.
     /// The panel stays open (K0187 D1): the sort is made with OK, or at once with リアルタイム更新.
     pub(crate) fn filter_panel_sort(&mut self, by: SortBy, cx: &mut Context<Self>) {
+        // Refused as every sort command is (K0397): the sheet's protection, a locked cell, merged cells.
+        if self.protection_refuses(super::protection::Guarded::Sort, cx) {
+            return;
+        }
+        let range = self.sheet_state().and_then(|s| s.filter_panel.as_ref()).and_then(|p| self.target_filter(p.target)).map(|f| f.range);
+        if let Some(why) = range.and_then(|range| self.cells_refuse_sort(range, true)) {
+            self.show_toast(crate::shell::i18n::text(why), cx);
+            return;
+        }
         let Some(p) = self.wb_mut().filter_panel.as_mut() else { return };
         p.sorts.push(by);
         self.filter_panel_changed(cx);
@@ -963,11 +974,13 @@ impl BaseEditor {
                     editor.update(cx, |this, cx| this.filter_panel_set_live(on, cx)).ok();
                 })
             })
-            .child(
+            // K0300: with リアルタイム更新 on the sheet already shows what the panel sets, so there is no OK and no キャンセル; Enter keeps it,
+            // Esc takes it back and a click outside keeps it (K0187 D1).
+            .when(!p.live, |d| d.child(
                 crate::shell::chrome::action_bar_host(crate::shell::chrome::action_bar()
                     .action(crate::shell::chrome::ActionDefinition::new("filter-ok", "", crate::shell::chrome::ActionButtonKind::Primary).label("OK").disabled(none_ticked).on_click(cx.listener(|this, _, window, cx| this.finish_filter_panel_in(PanelClose::Ok, window, cx))))
                     .action(crate::shell::chrome::ActionDefinition::new("filter-cancel", "", crate::shell::chrome::ActionButtonKind::Normal).label(crate::shell::i18n::text("_shell.cancel")).on_click(cx.listener(|this, _, window, cx| this.finish_filter_panel_in(PanelClose::Cancel, window, cx))))),
-            )
+            ))
             .into_any_element()
     }
 

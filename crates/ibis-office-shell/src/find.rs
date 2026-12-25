@@ -81,6 +81,7 @@ const PPTX_FIND_HOOKS: crate::find_fields::FindHooks = crate::find_fields::FindH
         cx.notify();
     },
     step: |this, previous, window, cx| this.pptx_find_next(!previous, window, cx),
+    line_breaks: false,
 };
 
 fn text_ranges(text: &str, query: &str, match_case: bool, whole_word: bool) -> Vec<(usize, usize)> {
@@ -202,8 +203,8 @@ impl BaseEditor {
         self.shape_edit.crop_panel = None; self.shape_edit.frame_panel = None; self.shape_edit.header_footer = None;
         if self.uses_shape_edit() { with_format!(self, panel_opening(self, crate::shape_state::ShapePanel::Find)); self.shape_edit.chart_panel = None; }
         if self.uses_shape_edit() && self.shape_edit.find.is_none() {
-            let mut fields = crate::find_fields::FindFields::new("_shell.find-what", "_shell.replace-with", PPTX_FIND_HOOKS, window, cx);
-            fields.match_case = true;
+            // Match case starts off, as PowerPoint's Find (#458 T20: it was on since the switch came, 10-01).
+            let fields = crate::find_fields::FindFields::new("_shell.find-what", "_shell.replace-with", PPTX_FIND_HOOKS, window, cx);
             if self.uses_shape_edit() { self.shape_edit.find = Some(FindState { fields, current: None }); }
         }
         self.promote_right_pane("pptx_find_panel");
@@ -282,7 +283,7 @@ impl BaseEditor {
     pub fn find_panel_context_menu_entries(&self, hit_index: Option<usize>, cx: &App) -> Vec<MenuEntry> {
         let hits = self.pptx_find_matches(cx);
         let has_hits = !hits.is_empty();
-        let (match_case, whole_word) = self.shape_edit.find.as_ref().map_or((true, false), |f| (f.match_case, f.whole_word));
+        let (match_case, whole_word) = self.shape_edit.find.as_ref().map_or((false, false), |f| (f.match_case, f.whole_word));
         let mut entries = Vec::new();
         if let Some(idx) = hit_index.filter(|&i| i < hits.len()) {
             entries.push(

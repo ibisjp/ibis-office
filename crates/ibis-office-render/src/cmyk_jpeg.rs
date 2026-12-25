@@ -201,7 +201,7 @@ fn inks(stored: [u8; 4], ycck: bool) -> [u8; 4] {
 /// The picture as sRGB: through the ICC profile it carries when it carries a CMYK one (PowerPoint does so), else through `converter` (the user's
 /// profile, or the open model); `None` when it is not a four-component JPEG or cannot be decoded.
 pub fn decode(data: &[u8], converter: &dyn CmykConverter) -> Option<RgbaImage> {
-    with_converter(data, converter, |c| decode_with(data, c, None))
+    with_converter(data, converter, |c| decode_with(data, c))
 }
 
 /// `run` with the converter of the picture's own profile, else with `converter`. (The browser's build has no ICC engine: there the
@@ -248,14 +248,9 @@ pub fn as_png(data: &[u8]) -> Option<Vec<u8>> {
 /// before running the ICC profile or `converter` 17-point grid lookup, then shrunk via `ibis_pixels::Shrinker` (#369).
 /// Falls back to `None` when not a four-component JPEG or not smaller than `target`.
 pub fn decode_shrunk(data: &[u8], converter: &dyn CmykConverter, target: (u32, u32)) -> Option<RgbaImage> {
-    #[cfg(not(target_family = "wasm"))]
-    return with_converter(data, converter, |c| decode_shrunk_with(data, c, target));
-    // (`ibis-pixels` has no `jpeg-decoder` in the browser: the planes at their own size, each row turned into colours and shrunk as it is.)
-    #[cfg(target_family = "wasm")]
-    return with_converter(data, converter, |c| decode_with(data, c, Some(target)));
+    with_converter(data, converter, |c| decode_shrunk_with(data, c, target))
 }
 
-#[cfg(not(target_family = "wasm"))]
 fn decode_shrunk_with(data: &[u8], converter: &dyn CmykConverter, target: (u32, u32)) -> Option<RgbaImage> {
     let (scaled_w, scaled_h, inks_buf) = ibis_pixels::decode_cmyk_jpeg_scaled(data, target).ok()?;
     let (src_w, src_h) = (scaled_w as usize, scaled_h as usize);
@@ -274,8 +269,8 @@ fn decode_shrunk_with(data: &[u8], converter: &dyn CmykConverter, target: (u32, 
     Some(shrinker.finish())
 }
 
-/// The picture at its own size, or shrunk to `target` row by row.
-fn decode_with(data: &[u8], converter: &dyn CmykConverter, target: Option<(u32, u32)>) -> Option<RgbaImage> {
+/// The picture at its own size.
+fn decode_with(data: &[u8], converter: &dyn CmykConverter) -> Option<RgbaImage> {
     let mut decoder = JpegDecoder::new_with_options(data, DecoderOptions::default());
     decoder.decode_headers().ok()?;
     let space = decoder.get_input_colorspace()?;
@@ -294,20 +289,6 @@ fn decode_with(data: &[u8], converter: &dyn CmykConverter, target: Option<(u32, 
     }
     let ycck = space == ColorSpace::YCCK;
     let grid = sample(converter);
-    if let Some((w, h)) = target {
-        let (src_w, src_h) = (width as usize, height as usize);
-        let mut shrinker = ibis_pixels::Shrinker::new(src_w, src_h, (w as usize).clamp(1, src_w), (h as usize).clamp(1, src_h));
-        // limit-ok: one line of a picture inside `image_limit` (the callers ask it first)
-        let mut row = vec![0u8; src_w * 4];
-        for source in planes.chunks_exact(src_w * 4).take(src_h) {
-            for (px, stored) in row.chunks_exact_mut(4).zip(source.chunks_exact(4)) {
-                let [r, g, b] = lookup(&grid, inks([stored[0], stored[1], stored[2], stored[3]], ycck));
-                px.copy_from_slice(&[r, g, b, 255]);
-            }
-            shrinker.push_row(&row);
-        }
-        return Some(shrinker.finish());
-    }
     let mut out = RgbaImage::new(width, height);
     for (px, stored) in out.pixels_mut().zip(planes.chunks_exact(4)) {
         let [r, g, b] = lookup(&grid, inks([stored[0], stored[1], stored[2], stored[3]], ycck));

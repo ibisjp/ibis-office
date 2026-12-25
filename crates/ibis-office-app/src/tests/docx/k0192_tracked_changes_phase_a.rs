@@ -120,7 +120,10 @@ fn read_pdf(pdf: &[u8]) -> Vec<PdfPage> {
 }
 
 fn export_pdf_bytes(docx_bytes: &[u8], name: &str, print_markup: bool) -> Vec<PdfPage> {
-    let presentation = ibis_formats::read(docx_bytes).expect("read synthetic docx");
+    export_pdf_of(ibis_formats::read(docx_bytes).expect("read synthetic docx"), name, print_markup)
+}
+
+fn export_pdf_of(presentation: ibis_doc_model::Presentation, name: &str, print_markup: bool) -> Vec<PdfPage> {
     let out_dir = crate::test_support::private_dir(&format!("k0192_tc_{name}_{}", if print_markup { "mk" } else { "clean" }));
     let options = Options {
         format: Format::Pdf,
@@ -977,4 +980,35 @@ fn k0192_tc_t23_word365_probe_pdfs_self_verify() {
     assert!((c2.y0 - c1.y0 - 23.40).abs() <= 1.5);
     assert!((c3.y0 - c2.y0 - 25.44).abs() <= 1.5);
     assert!((cb.y0 - c3.y0 - 21.50).abs() <= 1.5);
+}
+
+/// K0411: the shapes and pictures of a document marked deleted, in a PDF: with its markup each is there, with a bar beside its line and one line through the picture in the line of text;
+/// without, none of them and no mark (Windows Word's PDFs, 2026-12-24).
+#[test]
+fn k0411_deleted_shapes_and_pictures_in_a_pdf() {
+    use ibis_doc_model::{Block, FlowRunKind, Revision, RevisionKind};
+    let file = std::fs::read(concat!(env!("CARGO_MANIFEST_DIR"), "/../../test/fixtures/k0408/alone.docx")).unwrap();
+    let pages = |delete: bool, markup: bool| {
+        let mut presentation = ibis_formats::read(&file).unwrap();
+        let flow = Arc::make_mut(presentation.flow.as_mut().unwrap());
+        let mut n = 0;
+        for block in flow.body.iter_mut() {
+            let Block::Paragraph(p) = block else { continue };
+            for run in p.runs.iter_mut().filter(|r| matches!(r.kind, FlowRunKind::Shape(_) | FlowRunKind::Picture { .. })) {
+                n += 1;
+                run.revision = delete.then(|| Revision { kind: RevisionKind::Delete, author: "Reviewer".into(), date: Default::default(), also: None });
+            }
+        }
+        assert_eq!(n, 4);
+        export_pdf_of(presentation, &format!("k0411_{delete}"), markup)
+    };
+    let red = |page: &PdfPage| page.hlines.iter().filter(|l| color_near(l.rgba, 0xD13438, 3)).count();
+    let marks = |delete: bool, markup: bool| {
+        let pages = pages(delete, markup);
+        (margin_vbars(&pages[0], 85.0).len(), red(&pages[0]), find_word(&pages[0], "Gamma").is_some(), find_word(&pages[0], "In line").is_some())
+    };
+    assert_eq!(marks(false, true), (0, 0, true, true), "nothing deleted");
+    let marked = marks(true, true);
+    assert!(marked.0 >= 1 && (marked.1, marked.2, marked.3) == (1, true, true), "with the markup: {marked:?}");
+    assert_eq!(marks(true, false), (0, 0, false, true), "without the markup");
 }

@@ -8,6 +8,7 @@
 //! Saving writes `tabSelected` on every sheet of the group (`Workbook::selected_tabs`).
 
 use std::borrow::Cow;
+use std::collections::HashSet;
 
 use ibis_doc_model::{Command, Presentation, SheetCommand, SlideId};
 
@@ -15,6 +16,7 @@ use crate::ext::*;
 use crate::shell::chrome::MenuEntry;
 use crate::shell::editor::BaseEditor;
 use crate::shell::i18n::text;
+use crate::shell::menu_layout::{LayoutItem, MenuSpec};
 use gpui_kit::*;
 
 /// Whether `command` can be done on several sheets at once (Excel: 「このコマンドは、複数のシートを選択している場合は使用できません」).
@@ -61,7 +63,7 @@ pub(crate) const GREYED_MENU_IDS: &[&str] = &[
     "xlsx.insert-picture-in-cell",
     "xlsx.insert-picture-over-cells",
     "xlsx.insert-pivot-chart",
-    // The menu bar's Insert submenus of charts and shapes (`menu_layout_data.rs`: `insert.chart`, `insert.shape`).
+    // The menu bar's Insert submenus of charts and shapes (`menu-layout/sheet.tsv`: `insert.chart`, `insert.shape`).
     "insert.chart",
     "insert.shape",
     "xlsx.recommended-charts",
@@ -86,20 +88,48 @@ pub(crate) const GREYED_MENU_IDS: &[&str] = &[
     "xlsx.tab-protect",
 ];
 
-/// Greys the lines of `GREYED_MENU_IDS` in `entries` (every level of the submenus).
-pub(crate) fn grey_for_group(entries: &mut [MenuEntry]) {
+/// `GREYED_MENU_IDS` with the commands the menu bar's layout puts in the submenus of the list: they are registered one by one (K0283), not in a submenu
+/// of their own (`insert.chart` is the layout's, its kinds of charts are the shell's commands).
+pub(crate) fn greyed_ids(menus: &'static [MenuSpec]) -> HashSet<&'static str> {
     // limit-ok: the menu tree is built by this program: a few levels deep
-    fn grey(entries: &mut [MenuEntry], all: bool) {
-        for entry in entries {
-            match entry {
-                MenuEntry::Item(item) if all || GREYED_MENU_IDS.contains(&item.id) => item.disabled = true,
-                // A submenu in the list is greyed whole (its lines can no longer be reached).
-                MenuEntry::Submenu(sub) => grey(&mut sub.items, all || GREYED_MENU_IDS.contains(&sub.id)),
+    fn collect(items: &'static [LayoutItem], all: bool, out: &mut HashSet<&'static str>) {
+        for item in items {
+            match item {
+                LayoutItem::Cmd(id) | LayoutItem::CmdAs { id, .. } | LayoutItem::CmdOrPlanned { id, .. } if all => {
+                    out.insert(id);
+                }
+                LayoutItem::Sub { id, label_key, items, .. } => {
+                    let name = id.unwrap_or(*label_key);
+                    if all {
+                        out.insert(name);
+                    }
+                    collect(items, all || GREYED_MENU_IDS.contains(&name), out);
+                }
                 _ => {}
             }
         }
     }
-    grey(entries, false);
+    let mut out: HashSet<&'static str> = GREYED_MENU_IDS.iter().copied().collect();
+    for menu in menus {
+        collect(menu.items, false, &mut out);
+    }
+    out
+}
+
+/// Greys the lines of `greyed` (`greyed_ids`) in `entries` (every level of the submenus).
+pub(crate) fn grey_for_group(entries: &mut [MenuEntry], greyed: &HashSet<&'static str>) {
+    // limit-ok: the menu tree is built by this program: a few levels deep
+    fn grey(entries: &mut [MenuEntry], greyed: &HashSet<&'static str>, all: bool) {
+        for entry in entries {
+            match entry {
+                MenuEntry::Item(item) if all || greyed.contains(item.id) => item.disabled = true,
+                // A submenu in the list is greyed whole (its lines can no longer be reached).
+                MenuEntry::Submenu(sub) => grey(&mut sub.items, greyed, all || greyed.contains(sub.id)),
+                _ => {}
+            }
+        }
+    }
+    grey(entries, greyed, false);
 }
 
 /// `command` made for the sheet `to`, when it is one that goes to every sheet of the group (typing, formats, sizes, fitting rows and columns to their contents,

@@ -44,7 +44,7 @@ impl BaseEditor {
             for r in &mut selected {
                 if !self.resources.markup_view.showing_markup() && matches!(r.revision.as_ref().map(|v| &v.kind), Some(RevisionKind::Delete)) { continue; }
                 if track && r.revision.is_none() {
-                    r.revision = Some(Revision { kind: RevisionKind::Format(r.format.clone()), author: who.author.clone(), date: who.date.clone() });
+                    r.revision = Some(Revision { kind: RevisionKind::Format(r.format.clone()), author: who.author.clone(), date: who.date.clone(), also: None });
                 }
                 let colour = (r.format.color, r.format.theme_color.clone());
                 update(&mut r.format);
@@ -170,7 +170,7 @@ impl BaseEditor {
             for r in &mut selected {
                 if !self.resources.markup_view.showing_markup() && matches!(r.revision.as_ref().map(|v| &v.kind), Some(RevisionKind::Delete)) { continue; }
                 if track && r.revision.is_none() {
-                    r.revision = Some(Revision { kind: RevisionKind::Format(r.format.clone()), author: who.author.clone(), date: who.date.clone() });
+                    r.revision = Some(Revision { kind: RevisionKind::Format(r.format.clone()), author: who.author.clone(), date: who.date.clone(), also: None });
                 }
                 r.format.overlay(&brush.run);
             }
@@ -179,13 +179,15 @@ impl BaseEditor {
             p.resolve(&styles);
             p.normalize();
             if let Some(para) = &brush.para {
+                let off = p.inherited(&styles).0.counts_off();
+                let counted = |chars: Option<i32>| chars.filter(|n| *n != 0);
                 if let Some(align) = para.align { p.align = align; p.direct.align = Some(align); }
                 if let Some(line) = para.line { p.line = line; p.direct.line = Some(line); }
-                if let Some(before) = para.before { p.space_before = before; p.direct.before = Some(before); p.space_before_lines = None; p.direct.before_lines = None; if p.auto_before { p.auto_before = false; p.direct.auto_before = Some(false); } }
-                if let Some(after) = para.after { p.space_after = after; p.direct.after = Some(after); p.space_after_lines = None; p.direct.after_lines = None; if p.auto_after { p.auto_after = false; p.direct.auto_after = Some(false); } }
-                if let Some(left) = para.left { p.left = left; p.direct.left = Some(left); }
-                if let Some(right) = para.right { p.right = right; p.direct.right = Some(right); }
-                if let Some(first_line) = para.first_line { p.first_line = first_line; p.direct.first_line = Some(first_line); }
+                if let Some(before) = para.before { p.space_before = before; p.direct.before = Some(before); p.space_before_lines = None; p.direct.before_lines = off.before_lines; if p.auto_before { p.auto_before = false; p.direct.auto_before = Some(false); } }
+                if let Some(after) = para.after { p.space_after = after; p.direct.after = Some(after); p.space_after_lines = None; p.direct.after_lines = off.after_lines; if p.auto_after { p.auto_after = false; p.direct.auto_after = Some(false); } }
+                if let Some(left) = para.left { p.left = left; p.direct.left = Some(left); p.left_chars = counted(para.left_chars); p.direct.left_chars = p.left_chars.or(off.left_chars); }
+                if let Some(right) = para.right { p.right = right; p.direct.right = Some(right); p.right_chars = counted(para.right_chars); p.direct.right_chars = p.right_chars.or(off.right_chars); }
+                if let Some(first_line) = para.first_line { p.first_line = first_line; p.direct.first_line = Some(first_line); p.first_line_chars = counted(para.first_line_chars); p.direct.first_line_chars = p.first_line_chars.or(off.first_line_chars); }
             }
         };
         for (i, block) in blocks.iter_mut().enumerate() {

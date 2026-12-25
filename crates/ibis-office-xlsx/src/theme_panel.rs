@@ -6,7 +6,7 @@
 
 use gpui_kit::component::input::InputState;
 use gpui_kit::*;
-use ibis_doc_model::{Command, FontSet, Rgb, ThemeFonts};
+use ibis_doc_model::{Command, Rgb};
 
 use crate::shell::theme_panel::{COLORS, THEME_PALETTES, ThemePanel};
 use crate::shell::chrome::SidebarPanel;
@@ -72,6 +72,7 @@ impl BaseEditor {
     /// Open the workbook theme colors and fonts editing sidebar panel.
     pub fn open_xlsx_theme_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.theme_colors_ui.editing=false;
+        self.theme_colors_ui.fonts_only=false;
         self.commit_cell_edit(cx);
         let have = self.presentation().workbook.as_ref().map(|w| w.theme_colors.clone()).unwrap_or_else(|| self.presentation().theme_colors.clone());
         let fonts = self.presentation().workbook.as_ref().and_then(|w| w.theme_fonts.clone()).or_else(|| self.presentation().theme_fonts.clone()).unwrap_or_default();
@@ -83,13 +84,7 @@ impl BaseEditor {
                 Some((*name, *label, input))
             })
             .collect::<Vec<_>>();
-        let font = |window: &mut Window, cx: &mut Context<Self>, v: &Option<String>| cx.new(|cx| InputState::new(window, cx).default_value(v.clone().unwrap_or_default()));
-        let fonts = [
-            font(window, cx, &fonts.major.latin),
-            font(window, cx, &fonts.major.east_asian),
-            font(window, cx, &fonts.minor.latin),
-            font(window, cx, &fonts.minor.east_asian),
-        ];
+        let fonts = crate::shell::theme_panel::font_inputs(&fonts, window, cx);
         if let Some(s) = self.sheet_state_mut() {
             s.close_settings();
             s.panels.theme = Some(ThemePanel { colors, fonts, error: None });
@@ -121,13 +116,8 @@ impl BaseEditor {
                 colors.push((name.to_string(), rgb));
             }
         }
-        let text = |i: usize| Some(panel.fonts[i].read(cx).value().trim().to_string()).filter(|t| !t.is_empty());
         let old = self.presentation().workbook.as_ref().and_then(|w| w.theme_fonts.clone()).or_else(|| self.presentation().theme_fonts.clone());
-        let fonts = ThemeFonts {
-            major: FontSet { latin: text(0), east_asian: text(1), complex: old.as_ref().and_then(|f| f.major.complex.clone()) },
-            minor: FontSet { latin: text(2), east_asian: text(3), complex: old.as_ref().and_then(|f| f.minor.complex.clone()) },
-        };
-        let fonts = Some(fonts).filter(|f| old.is_some() || *f != ThemeFonts::default());
+        let fonts = crate::shell::theme_panel::fonts_of_inputs(panel, old.as_ref(), cx);
         self.commit_cell_edit(cx);
         self.run_sheet(vec![Command::SetTheme { colors, fonts }], cx);
         if let Some(state) = self.sheet_state_mut() {
@@ -158,18 +148,8 @@ impl BaseEditor {
         let preset_id = if preset_id == "aptos" { "office" } else { preset_id };
         let Some(preset) = THEME_FONTS_PRESETS.iter().find(|p| p.id == preset_id) else { return };
         let colors = self.presentation().workbook.as_ref().map(|w| w.theme_colors.clone()).unwrap_or_else(|| self.presentation().theme_colors.clone());
-        let fonts = ThemeFonts {
-            major: FontSet {
-                latin: Some(preset.major_latin.to_string()),
-                east_asian: Some(preset.major_ea.to_string()),
-                complex: None,
-            },
-            minor: FontSet {
-                latin: Some(preset.minor_latin.to_string()),
-                east_asian: Some(preset.minor_ea.to_string()),
-                complex: None,
-            },
-        };
+        let current = self.presentation().workbook.as_ref().and_then(|w| w.theme_fonts.clone()).or_else(|| self.presentation().theme_fonts.clone());
+        let fonts = preset.fonts(current.as_ref());
         self.commit_cell_edit(cx);
         self.run_sheet(vec![Command::SetTheme { colors, fonts: Some(fonts) }], cx);
         if let Some(state) = self.sheet_state_mut() {
@@ -208,72 +188,8 @@ impl BaseEditor {
     }
 }
 
-pub(crate) struct ThemeFontsPreset {
-    pub(crate) id: &'static str,
-    pub(crate) action_id: &'static str,
-    pub(crate) label: &'static str,
-    pub(crate) major_latin: &'static str,
-    pub(crate) major_ea: &'static str,
-    pub(crate) minor_latin: &'static str,
-    pub(crate) minor_ea: &'static str,
-}
-
-pub(crate) const THEME_FONTS_PRESETS: [ThemeFontsPreset; 6] = [
-    ThemeFontsPreset {
-        id: "office",
-        action_id: "xlsx.theme-fonts.office",
-        label: "Office (Aptos)",
-        major_latin: "Aptos Display",
-        major_ea: "Yu Gothic",
-        minor_latin: "Aptos",
-        minor_ea: "Yu Gothic",
-    },
-    ThemeFontsPreset {
-        id: "calibri",
-        action_id: "xlsx.theme-fonts.calibri",
-        label: "Office 2007-2022 (Calibri)",
-        major_latin: "Calibri Light",
-        major_ea: "Yu Gothic Light",
-        minor_latin: "Calibri",
-        minor_ea: "Yu Gothic",
-    },
-    ThemeFontsPreset {
-        id: "arial",
-        action_id: "xlsx.theme-fonts.arial",
-        label: "Arial",
-        major_latin: "Arial",
-        major_ea: "MS Gothic",
-        minor_latin: "Arial",
-        minor_ea: "MS PGothic",
-    },
-    ThemeFontsPreset {
-        id: "times",
-        action_id: "xlsx.theme-fonts.times",
-        label: "Times New Roman",
-        major_latin: "Times New Roman",
-        major_ea: "MS Mincho",
-        minor_latin: "Times New Roman",
-        minor_ea: "MS PMincho",
-    },
-    ThemeFontsPreset {
-        id: "century-gothic",
-        action_id: "xlsx.theme-fonts.century-gothic",
-        label: "Century Gothic",
-        major_latin: "Century Gothic",
-        major_ea: "Yu Gothic",
-        minor_latin: "Century Gothic",
-        minor_ea: "Yu Gothic",
-    },
-    ThemeFontsPreset {
-        id: "meiryo",
-        action_id: "xlsx.theme-fonts.meiryo",
-        label: "Meiryo",
-        major_latin: "Meiryo UI",
-        major_ea: "Meiryo UI",
-        minor_latin: "Meiryo",
-        minor_ea: "Meiryo",
-    },
-];
+/// The presets of Page Layout → Fonts: the same in every format (`shell::theme_panel::THEME_FONTS_PRESETS`).
+pub(crate) use crate::shell::theme_panel::THEME_FONTS_PRESETS;
 
 pub(crate) fn theme_effect_action_id(id: &str) -> &'static str {
     match id {

@@ -273,21 +273,25 @@ pub fn remember_quota_zero(id: &str, model: &str) {
     }
     let day = today().to_string();
     // Yesterday's are dropped here.
-    let mut list: Vec<String> = crate::settings::get(&field_key(id, "quota-zero-models")).unwrap_or_default().split(',').filter(|e| e.rsplit_once('@').is_some_and(|(_, d)| d == day)).map(str::to_string).collect();
-    list.push(format!("{model}@{day}"));
-    list.truncate(50);
-    crate::settings::set(&field_key(id, "quota-zero-models"), &one_line(&list.join(",")));
+    remember_in(&field_key(id, "quota-zero-models"), format!("{model}@{day}"), move |e| e.rsplit_once('@').is_some_and(|(_, d)| d == day));
 }
 
 /// Remember that the service refused the model for the chat (the next ones are chosen from the rest).
 pub fn remember_unusable(id: &str, model: &str) {
-    let mut list = unusable_models(id);
-    if find(id).is_none() || model.is_empty() || model.contains(',') || list.iter().any(|m| m == model) {
+    if find(id).is_none() || model.is_empty() || model.contains(',') || unusable_models(id).iter().any(|m| m == model) {
         return;
     }
-    list.push(model.to_string());
-    list.truncate(50);
-    crate::settings::set(&field_key(id, "unusable-models"), &one_line(&list.join(",")));
+    remember_in(&field_key(id, "unusable-models"), model.to_string(), |e| !e.is_empty());
+}
+
+/// Add `item` to the list of models kept under `key` (at most 50; those that are not to `keep` are dropped). Two windows that add one each keep both.
+fn remember_in(key: &str, item: String, keep: impl Fn(&str) -> bool + Send + Sync + 'static) {
+    crate::settings::update(key, move |old| {
+        let mut list: Vec<String> = old.unwrap_or_default().split(',').filter(|e| keep(e) && *e != item).map(str::to_string).collect();
+        list.push(item.clone());
+        list.truncate(50);
+        Some(one_line(&list.join(",")))
+    });
 }
 
 /// Whether a connection is told to use Responses: chosen, or learned from the service's answer when it is left to itself.
@@ -747,14 +751,18 @@ pub fn find(id: &str) -> Option<Connection> {
 /// A new id, put in the list at once: the free number is chosen from the list read again under the settings lock, so two windows (or processes) asking at the same time get different ids. An id that is
 /// asked for and never saved stays in the list as a name without settings (`list` and `find` do not show it, and it is not used again).
 pub fn new_id() -> String {
-    let mut chosen = String::new();
-    crate::settings::update(LIST_KEY, |old| {
+    let chosen = std::sync::Arc::new(std::sync::OnceLock::<String>::new());
+    let choice = chosen.clone();
+    crate::settings::update(LIST_KEY, move |old| {
         let mut all = parse_ids(old.as_deref());
-        chosen = (1..).map(|n| format!("c{n}")).find(|id| !all.contains(id)).unwrap_or_default();
-        all.push(chosen.clone());
+        // (Chosen once: a list that could not be written is asked for again later, when the id is in use.)
+        let id = choice.get_or_init(|| (1..).map(|n| format!("c{n}")).find(|id| !all.contains(id)).unwrap_or_default());
+        if !all.contains(id) {
+            all.push(id.clone());
+        }
         Some(all.join(","))
     });
-    chosen
+    chosen.get().cloned().unwrap_or_default()
 }
 
 /// Keep a connection (added at the end of the list when it is new). The key is not here (see [`save_key`]).
@@ -781,12 +789,13 @@ pub fn save(connection: &Connection) {
     }
     set("status", connection.status.id());
     // The list is read again and changed under the settings lock, so two windows (or processes) adding at once keep both.
-    crate::settings::update(LIST_KEY, |old| {
+    let new = id.clone();
+    crate::settings::update(LIST_KEY, move |old| {
         let mut all = parse_ids(old.as_deref());
-        if all.contains(id) {
+        if all.contains(&new) {
             return old;
         }
-        all.push(id.clone());
+        all.push(new.clone());
         Some(all.join(","))
     });
 }
@@ -804,13 +813,13 @@ pub fn delete(id: &str) {
     for field in ["name", "service", "base-url", "model", "last-model", "env", "status", "region", "api-format", "reasoning", "learned-format", "unusable-models", "quota-zero-models"] {
         crate::settings::remove(&field_key(id, field));
     }
-    let mut left: Vec<String> = Vec::new();
-    crate::settings::update(LIST_KEY, |old| {
-        left = parse_ids(old.as_deref()).into_iter().filter(|i| i != id).collect();
+    let gone = id.to_string();
+    crate::settings::update(LIST_KEY, move |old| {
+        let left: Vec<String> = parse_ids(old.as_deref()).into_iter().filter(|i| *i != gone).collect();
         if left.is_empty() { None } else { Some(left.join(",")) }
     });
     if crate::settings::get(SELECTED_KEY).as_deref() == Some(id) {
-        match left.first() {
+        match ids().first() {
             Some(first) => crate::settings::set(SELECTED_KEY, first),
             None => crate::settings::remove(SELECTED_KEY),
         }

@@ -28,33 +28,33 @@ Our aim is simple: a document made in Microsoft Office should look the same when
 <table>
   <tr>
     <td align="center" valign="top">
-      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.13/ibisOffice-0.8.13-Windows.zip">
+      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.14/ibisOffice-0.8.14-Windows.zip">
         <img src="asset/download-windows.svg" alt="Download for Windows" height="54">
       </a><br>
-      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.13/ibisOffice-0.8.13-Windows.zip"><code>ibisOffice-0.8.13-Windows.zip</code></a><br>
+      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.14/ibisOffice-0.8.14-Windows.zip"><code>ibisOffice-0.8.14-Windows.zip</code></a><br>
       <small>Windows 10 / 11 (64-bit)</small><br>
       <small>ARM64: see the link below</small>
     </td>
     <td align="center" valign="top">
-      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.13/ibisOffice-0.8.13-macOS.zip">
+      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.14/ibisOffice-0.8.14-macOS.zip">
         <img src="asset/download-mac.svg" alt="Download for Mac" height="54">
       </a><br>
-      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.13/ibisOffice-0.8.13-macOS.zip"><code>ibisOffice-0.8.13-macOS.zip</code></a><br>
+      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.14/ibisOffice-0.8.14-macOS.zip"><code>ibisOffice-0.8.14-macOS.zip</code></a><br>
       <small>macOS 11 or later (Apple silicon)</small>
     </td>
     <td align="center" valign="top">
-      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.13/ibisOffice-0.8.13-Linux.AppImage">
+      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.14/ibisOffice-0.8.14-Linux.AppImage">
         <img src="asset/download-linux.svg" alt="Download for Linux" height="54">
       </a><br>
-      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.13/ibisOffice-0.8.13-Linux.AppImage"><code>ibisOffice-0.8.13-Linux.AppImage</code></a><br>
+      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.14/ibisOffice-0.8.14-Linux.AppImage"><code>ibisOffice-0.8.14-Linux.AppImage</code></a><br>
       <small>Linux x86_64</small>
     </td>
   </tr>
 </table>
 
-- **Windows**: download and unzip `ibisOffice-0.8.13-Windows.zip`, then run `ibisOffice.exe` in the `ibisOffice` folder. On a Windows on ARM PC (Snapdragon and others), use [`ibisOffice-0.8.10-Windows-arm64.zip`](https://github.com/ibisjp/ibis-office/releases/download/v0.8.10/ibisOffice-0.8.10-Windows-arm64.zip) the same way.
-- **macOS**: download and unzip `ibisOffice-0.8.13-macOS.zip`, then move `ibisOffice.app` to your Applications folder.
-- **Linux**: download `ibisOffice-0.8.13-Linux.AppImage`, allow it to run as a program (`chmod +x`), and double-click. Runs on major desktop Linux distributions (glibc 2.31 or later: Ubuntu, Debian, Fedora, Arch Linux, etc.). No installation or FUSE is needed.
+- **Windows**: download and unzip `ibisOffice-0.8.14-Windows.zip`, then run `ibisOffice.exe` in the `ibisOffice` folder. On a Windows on ARM PC (Snapdragon and others), use [`ibisOffice-0.8.14-Windows-arm64.zip`](https://github.com/ibisjp/ibis-office/releases/download/v0.8.14/ibisOffice-0.8.14-Windows-arm64.zip) the same way.
+- **macOS**: download and unzip `ibisOffice-0.8.14-macOS.zip`, then move `ibisOffice.app` to your Applications folder.
+- **Linux**: download `ibisOffice-0.8.14-Linux.AppImage`, allow it to run as a program (`chmod +x`), and double-click. Runs on major desktop Linux distributions (glibc 2.31 or later: Ubuntu, Debian, Fedora, Arch Linux, etc.). No installation or FUSE is needed.
   On NixOS, see [ibisOffice on NixOS](docs/nixos.md).
 - **Try the web version**: open the [playground](https://ibisjp.github.io/ibis-office/) in your browser — no installation (a browser with WebGPU). Open the sample Word, Excel and PowerPoint documents and try it right away.
 - **Changelog**: see [CHANGELOG.md](CHANGELOG.md) for release notes and recent updates.
@@ -84,7 +84,7 @@ ibisOffice aims to be a world-class open-source office suite.
 - **Documents (.docx)**: paragraphs and styles, bullets and numbering, tables, columns, vertical text, ruby and East Asian typography, footnotes and endnotes, headers and footers, fields (page numbers, tables of contents, indices, cross-references), equations (OMML, LaTeX, UnicodeMath), shapes, images, charts, SmartArt, ink annotations, track changes and comments, mail merge, content controls, document protection, and format conversion (.doc, .rtf, .odt, .html, .txt, .pdf).
 - **Spreadsheets (.xlsx)**: over 500 worksheet functions, dynamic arrays and spilling, `LET` and `LAMBDA`, structured and 3D references, conditional formatting (data bars, color scales, icon sets), number formats (including Japanese era and custom formats), rich text and phonetic guides (furigana) within cells, AutoFilter, multi-column sorting, tables, PivotTables and PivotCharts, slicers and timelines, 2D/3D and Office 2016+ charts (Waterfall, Treemap, Sunburst, Histogram, Pareto, Box & Whisker, Funnel), sparklines, form controls, ink annotations, data validation, Flash Fill, consolidation, subtotals, What-If Analysis (Goal Seek, Data Tables, Scenario Manager, Forecast Sheet, Solver), Power Query data tables, threaded comments and notes, sheet and workbook protection, and format conversion (.xls, .ods, .csv, .tsv, .txt, .html, .dif, .slk, .pdf).
 - **Presentations (.pptx)**: slide masters, layouts, themes and variants, custom slide sizes, sections, headers and footers, speaker notes and handouts; shapes (all 187 ECMA-376 preset geometries, boolean merge operations, vertex editing, 3D rotation, bevel and extrusion), WordArt and text effects, equations, tables, charts, SmartArt, pictures (crop to shape, artistic effects, background removal), 3D models, video and audio (trim, fade, bookmarks, closed captions), ink annotations, action buttons and zoom links; animations (entrance, emphasis, exit, motion paths, triggers, chart/SmartArt build steps), slide transitions (including Morph and sound effects), slide shows and Presenter View (dual-display, teleprompter, laser and pen annotations), custom shows, rehearsal and recording preview, comments, presentation comparison, accessibility checker, password encryption, and format conversion/export (.ppt, .odp, .ppsx, .potx, .pdf, .png, animated .gif).
-- **Macro-enabled files** (.docm, .xlsm, .pptm) open and save too. Macros are never run; they are kept as they are.
+- **Macro-enabled files** (.docm, .xlsm, .pptm) open and save too. On Windows, macOS and Linux, the VBA macros of a workbook run, and can be edited and debugged, after you press **Enable Macros**; until then none runs. This feature is experimental. Macros in documents and presentations, and all macros in the browser and on phones, are kept as they are and not run.
 
 ### Compatibility, measured — not eyeballed
 
@@ -191,7 +191,7 @@ npm install @ibisjp/ibis-office
 
 The package [`@ibisjp/ibis-office`](https://www.npmjs.com/package/@ibisjp/ibis-office) carries the editor and the loader your page imports. `npx ibis-office-copy public/ibisoffice` copies the editor into the folder your server serves, and `npm update` takes the next release. Without npm, use the archive below.
 
-The browser version is a set of static files. Download [`ibisOffice-0.8.13-Web.zip`](https://github.com/ibisjp/ibis-office/releases/download/v0.8.13/ibisOffice-0.8.13-Web.zip) (the browser version of [v0.8.13](https://github.com/ibisjp/ibis-office/releases/tag/v0.8.13)), check it with [its SHA-256](https://github.com/ibisjp/ibis-office/releases/download/v0.8.13/ibisOffice-0.8.13-Web.zip.sha256), and put it on your own web server. Your page loads it in an `iframe` and hands ibisOffice a few functions (list, open and save files); your system keeps the files, the sign-in and the permissions, and the editor runs in the visitor's browser.
+The browser version is a set of static files. Download [`ibisOffice-0.8.14-Web.zip`](https://github.com/ibisjp/ibis-office/releases/download/v0.8.14/ibisOffice-0.8.14-Web.zip) (the browser version of [v0.8.14](https://github.com/ibisjp/ibis-office/releases/tag/v0.8.14)), check it with [its SHA-256](https://github.com/ibisjp/ibis-office/releases/download/v0.8.14/ibisOffice-0.8.14-Web.zip.sha256), and put it on your own web server. Your page loads it in an `iframe` and hands ibisOffice a few functions (list, open and save files); your system keeps the files, the sign-in and the permissions, and the editor runs in the visitor's browser.
 
 [Embedding the browser version](docs/web-embedding.md) has the download and check, the minimal setup (where to put the files, the server settings, the smallest page that opens a document) and every option, function and event.
 

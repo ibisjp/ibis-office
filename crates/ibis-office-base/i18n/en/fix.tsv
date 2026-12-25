@@ -186,6 +186,7 @@ fix.help-panels.sample	SAMPLE
 fix.help-panels.urgent	URGENT
 fix.help-panels.silver	Silver
 docx.style.new	New Style…
+docx.style.menu	Style Menu
 fix.style-new.new-style	New Style
 fix.style-new.paragraph	Paragraph
 fix.style-new.style-based	Style based on
@@ -213,8 +214,11 @@ fix.symbols.circled-numbers-units	Circled Numbers and Units
 fix.symbols.symbols-special-characters	Symbols and Special Characters
 about.version	Version {version}
 about.license	Provided under AGPL-3.0-only or a commercial license.
+about.privacy	Privacy Policy
 about.hwp-spec-credit	HWP import is based on Hancom's published specification.
 about.update-available	A new version is available.
+about.downloaded-licenses	Licenses of downloaded items
+about.licenses	Licenses of Bundled Components
 fix.picture-panel.rotate-flip	Rotate and Flip
 fix.picture-panel.rotate-left-90	Rotate Left 90°
 fix.picture-panel.rotate-right-90	Rotate Right 90°
@@ -475,6 +479,7 @@ fix.update.no	No
 fix.update.failed	ibisOffice could not be updated.
 fix.update.failed.detail	Please download and install it again from the download page: {url}
 fix.update.translocated.detail	Move ibisOffice.app to the Applications folder and open it again, and it can update itself automatically.
+fix.update.not-writable.detail	You do not have write permission. Please ask your administrator.
 fix.update.setting	Check for updates at startup
 fix.update.setting.note	If there is a newer version, ibisOffice downloads it and asks whether to update.
 fix.update.log-path	Update log: {log}

@@ -17,6 +17,32 @@ pub const DRAG_THRESHOLD: f32 = 3.0;
 
 /// Whether the pointer went from `a` to `b` far enough for a drag.
 // limit-ok: not a call of itself: calls the free function of the same name
+/// The key held to drag a copy of the shapes moved: Ctrl on Windows and Linux, Option on a Mac (where ⌃ with the click is the right click), as Office (#478).
+pub fn is_copy_key(m: &Modifiers) -> bool {
+    if crate::app::is_mac() { m.alt } else { m.control }
+}
+
+/// When the copy key decides a move into a copy (#478, measured on Windows): Word reads it when the shape is pressed (pressed in the middle of the drag it
+/// still moves; let go before the release it still copies), Excel and PowerPoint when it is let go.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum CopyKeyRead {
+    AtPress,
+    AtRelease,
+}
+
+/// Whether a move drag ends in copies: the copy key at the time `read` says.
+pub fn drags_a_copy(read: CopyKeyRead, at_press: bool, now: bool) -> bool {
+    match read {
+        CopyKeyRead::AtPress => at_press,
+        CopyKeyRead::AtRelease => now,
+    }
+}
+
+/// The cursor of shapes being moved: the + while the drag will leave copies (`drags_a_copy` as `read` has it now), the four-way arrow otherwise.
+pub fn move_cursor(read: CopyKeyRead, at_press: bool, now: bool) -> CursorStyle {
+    if drags_a_copy(read, at_press, now) { crate::cursor_place::CursorPlace::ShapeCopying.cursor() } else { crate::cursor_place::CursorPlace::Move.cursor() }
+}
+
 pub fn moved(a: Point<Pixels>, b: Point<Pixels>) -> bool {
     (f32::from(a.x - b.x)).abs() >= DRAG_THRESHOLD || (f32::from(a.y - b.y)).abs() >= DRAG_THRESHOLD
 }
@@ -27,7 +53,8 @@ pub enum Gesture {
     /// The shapes carried, each with its frame when the press began.
     Move { origins: Vec<(ShapeId, EmuRect)> },
     /// A resize handle of one shape: its frame and rotation when the press began, and whether a corner keeps the aspect (a picture).
-    Resize { shape: ShapeId, handle: ResizeHandle, origin: EmuRect, rotation: i32, keep_aspect_on_corners: bool },
+    /// `line`: a straight line's flips when the press began (its ends are dragged, `interaction::line_end_dragged`; #478).
+    Resize { shape: ShapeId, handle: ResizeHandle, origin: EmuRect, rotation: i32, keep_aspect_on_corners: bool, line: Option<(bool, bool)> },
     /// The rotation handle of one shape: the rotation it had and its centre (the same unit as the pointer's points).
     Rotate { shape: ShapeId, origin: i32, center: Point<Pixels> },
     /// A handle of a group's box (K0142, `group_box`): the box when the press began and each shape's frame then; every shape is resized by the box's ratios.
@@ -72,7 +99,29 @@ impl ShapeDrag {
     }
 
     pub fn resize(shape: ShapeId, handle: ResizeHandle, origin: EmuRect, rotation: i32, keep_aspect_on_corners: bool, at: Point<Pixels>) -> Self {
-        Self { gesture: Gesture::Resize { shape, handle, origin, rotation, keep_aspect_on_corners }, start: at, current: at, scroll0: None }
+        Self { gesture: Gesture::Resize { shape, handle, origin, rotation, keep_aspect_on_corners, line: None }, start: at, current: at, scroll0: None }
+    }
+
+    /// `of_line` when `shape` is a straight line drawn from its frame's corner (`selection_handles::Outline`; `lineInv` keeps the box's resize).
+    pub fn of_shape(self, shape: &Shape) -> Self {
+        match crate::selection_handles::Outline::of(shape) {
+            crate::selection_handles::Outline::Segment { flip_h, flip_v } if (flip_h, flip_v) == (shape.flip_h, shape.flip_v) => self.of_line(flip_h, flip_v),
+            _ => self,
+        }
+    }
+
+    /// This resize is of a straight line's end (its flips when the press began): the end goes where the pointer is, past the other end too (#478).
+    pub fn of_line(mut self, flip_h: bool, flip_v: bool) -> Self {
+        if let Gesture::Resize { line, rotation: 0, .. } = &mut self.gesture {
+            *line = Some((flip_h, flip_v));
+        }
+        self
+    }
+
+    /// A line's end being dragged: its frame and flips now (`emu_x`, `emu` turn the pointer's travel into EMU; `shift`: the line keeps its angle).
+    pub fn line_end_now(&self, emu_x: &dyn Fn(Pixels) -> i64, emu: &dyn Fn(Pixels) -> i64, shift: bool) -> Option<(EmuRect, bool, bool)> {
+        let Gesture::Resize { handle, origin, line: Some((h, v)), .. } = &self.gesture else { return None };
+        Some(interaction::line_end_dragged(*origin, *h, *v, *handle, emu_x(self.current.x - self.start.x), emu(self.current.y - self.start.y), shift))
     }
 
     pub fn turn(shape: ShapeId, origin: i32, center: Point<Pixels>, at: Point<Pixels>) -> Self {
@@ -166,9 +215,42 @@ impl BaseEditor {
         out
     }
 
+    /// The cursor shapes carried on the sheet or the slide show now (Excel and PowerPoint read the copy key at the release, #478); `None` when none is carried.
+    pub fn shape_move_cursor_now(&self) -> Option<CursorStyle> {
+        let carried = |d: &ShapeDrag| matches!(d.gesture, Gesture::Move { .. }) && d.moved();
+        let sheet = matches!(&self.drag, Some(crate::editor::Drag::Shape(d)) if carried(d));
+        let slide = matches!(&self.shape_edit.drag, Some(crate::shape_state::Drag::Shape(d)) if carried(d));
+        (sheet || slide).then(|| move_cursor(CopyKeyRead::AtRelease, self.shape_edit.copy_at_press, self.shape_edit.copy_key))
+    }
+
+    /// Shapes carried on the sheet or the slide will leave copies: they are drawn where they were, and their outlines where the copies go (#478).
+    pub fn copying_shapes_now(&self) -> bool {
+        self.shape_move_cursor_now() == Some(crate::cursor_place::CursorPlace::ShapeCopying.cursor())
+    }
+
     /// The frame and rotation `shape` is drawn with while `drag` is on: moved (with Shift along one axis, snapped to the grid, to the other shapes or to the guides, a shape over a chart with it),
     /// resized by its handle (to the grid, to a guide) or turned. `emu` turns a distance of the pointer's unit into EMU; `shift` is Shift held.
     pub fn gesture_preview(&self, drag: &ShapeDrag, shape: &Shape, emu: &dyn Fn(Pixels) -> i64, shift: bool) -> (EmuRect, i32) {
+        let (frame, rotation, _) = self.gesture_preview_flips(drag, shape, emu, shift);
+        (frame, rotation)
+    }
+
+    /// `gesture_preview` with the flips the shape is drawn with: a line whose end went past the other end turns over (#478).
+    pub fn gesture_preview_flips(&self, drag: &ShapeDrag, shape: &Shape, emu: &dyn Fn(Pixels) -> i64, shift: bool) -> (EmuRect, i32, (bool, bool)) {
+        let flips = {
+            let following = drag.following(self.workspace_scroll.offset());
+            let turned = self.mirror_span().is_some();
+            let emu_x = |d: Pixels| if turned { -emu(d) } else { emu(d) };
+            match &following.gesture {
+                Gesture::Resize { shape: id, line: Some(_), .. } if *id == shape.id => following.line_end_now(&emu_x, emu, shift).map_or((shape.flip_h, shape.flip_v), |(_, h, v)| (h, v)),
+                _ => (shape.flip_h, shape.flip_v),
+            }
+        };
+        let (frame, rotation) = self.gesture_preview_frame(drag, shape, emu, shift);
+        (frame, rotation, flips)
+    }
+
+    fn gesture_preview_frame(&self, drag: &ShapeDrag, shape: &Shape, emu: &dyn Fn(Pixels) -> i64, shift: bool) -> (EmuRect, i32) {
         let following = drag.following(self.workspace_scroll.offset());
         let drag = &following;
         let (start, current) = (drag.start, drag.current);
@@ -208,7 +290,10 @@ impl BaseEditor {
                 }
                 (shape.frame, shape.rotation)
             }
-            Gesture::Resize { shape: id, handle, origin, rotation, keep_aspect_on_corners } if *id == shape.id => {
+            Gesture::Resize { shape: id, line: Some(_), .. } if *id == shape.id => {
+                (drag.line_end_now(&emu_x, emu, shift).map_or(shape.frame, |(f, _, _)| f), shape.rotation)
+            }
+            Gesture::Resize { shape: id, handle, origin, rotation, keep_aspect_on_corners, line: None } if *id == shape.id => {
                 let mut d_x = emu_x(current.x - start.x) as f64;
                 let mut d_y = emu(current.y - start.y) as f64;
                 if self.is_pptx_snap_to_grid_enabled() {

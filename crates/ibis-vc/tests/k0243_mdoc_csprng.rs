@@ -270,7 +270,7 @@ fn k0243_all_mdoc_issuance_entries_produce_unique_16byte_randoms() {
         state: SheetState::Visible,
         slide: Some(SlideId(1)),
         hidden: None,
-        other: false,
+        other: false, hidden_shapes: Vec::new(),
     });
     wb.names = vec![
         DefinedName { name: "claim.vct".into(), sheet: None, formula: "Sheet1!$B$1".into(), hidden: false },

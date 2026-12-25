@@ -22,6 +22,12 @@ pub struct WindowFile {
     name: String,
 }
 
+/// The size of a cascaded window in a work area `(width, height)`: eight tenths of it, 640 by 480 at the least, and never more than the area (one narrower than the least, K0327).
+fn cascade_size(width: f32, height: f32) -> (f32, f32) {
+    let of = |room: f32, least: f32| (room * 0.8).max(least).min(room);
+    (of(width, 640.0), of(height, 480.0))
+}
+
 impl BaseEditor {
     /// The file this window shows.
     pub fn window_file(&self) -> WindowFile {
@@ -46,6 +52,10 @@ impl BaseEditor {
         only: Option<WindowFile>,
         cx: &mut App,
     ) {
+        // The one window of a phone fills the screen: there is nothing to arrange (the commands are not shown there either).
+        if crate::mobile_os::is_mobile_os() {
+            return;
+        }
         let all_windows = cx.windows();
         if all_windows.is_empty() {
             return;
@@ -117,8 +127,7 @@ impl BaseEditor {
                 (cols, rows, screen_w / cols as f32, screen_h / rows as f32)
             }
             ArrangeKind::Cascade => {
-                let base_w = (screen_w * 0.8).clamp(640.0, screen_w);
-                let base_h = (screen_h * 0.8).clamp(480.0, screen_h);
+                let (base_w, base_h) = cascade_size(screen_w, screen_h);
                 (1, 1, base_w, base_h)
             }
         };
@@ -342,5 +351,18 @@ fn set_macos_window_frames(frames: &[(usize, f32, f32, f32, f32)]) {
                 let _: () = msg_send![win, setFrame: rect display: YES];
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::cascade_size;
+
+    #[test]
+    fn a_cascaded_window_fits_an_area_narrower_than_the_least_size() {
+        assert_eq!(cascade_size(1920.0, 1000.0), (1536.0, 800.0));
+        assert_eq!(cascade_size(700.0, 500.0), (640.0, 480.0));
+        assert_eq!(cascade_size(411.4, 914.3), (411.4, 914.3 * 0.8));
+        assert_eq!(cascade_size(0.0, 0.0), (0.0, 0.0));
     }
 }

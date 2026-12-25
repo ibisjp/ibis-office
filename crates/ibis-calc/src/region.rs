@@ -38,16 +38,33 @@ pub struct Region {
     pub date_separator: char,
     /// The currency sign.
     pub currency: String,
+    /// The order of the sign and the number of a currency amount (Windows' LOCALE_ICURRENCY: 0 `$1`, 1 `1$`, 2 `$ 1`, 3 `1 $`).
+    pub currency_positive: u8,
+    /// The order of the sign, the number and the minus of a negative amount (Windows' LOCALE_INEGCURR, 0 `($1)` to 16 `$- 1`).
+    pub currency_negative: u8,
     legacy: bool,
 }
 
 impl Region {
     /// The reading ibisOffice had before regions (the rules `parse_number_text` and `parse_input` have of their own).
     pub fn legacy() -> Self {
-        Self { name: "legacy".into(), decimal: '.', thousands: ',', grouping: vec![3], list_separator: ',', date_order: DateOrder::Mdy, date_separator: '/', currency: "$".into(), legacy: true }
+        Self {
+            name: "legacy".into(),
+            decimal: '.',
+            thousands: ',',
+            grouping: vec![3],
+            list_separator: ',',
+            date_order: DateOrder::Mdy,
+            date_separator: '/',
+            currency: "$".into(),
+            currency_positive: 0,
+            currency_negative: 1,
+            legacy: true,
+        }
     }
 
-    /// Settings of the system.
+    /// Settings of the system. The order of a currency amount is the table's for a region it has (`data/regions.tsv`), else the sign
+    /// before the number and the minus before both (`$1`, `-$1`); [`Region::with_currency_order`] gives the system's own.
     pub fn from_settings(name: &str, decimal: char, thousands: char, grouping: &str, list_separator: char, date_order: DateOrder, date_separator: char, currency: &str) -> Self {
         let grouping: Vec<usize> = grouping.split(';').filter_map(|g| g.trim().parse::<usize>().ok()).filter(|g| *g > 0).collect();
         Self {
@@ -59,8 +76,19 @@ impl Region {
             date_order,
             date_separator,
             currency: currency.into(),
+            currency_positive: currency_order_of_table(name).map_or(0, |o| o.0),
+            currency_negative: currency_order_of_table(name).map_or(1, |o| o.1),
             legacy: false,
         }
+    }
+
+    /// The order of a currency amount the system says (Windows' LOCALE_ICURRENCY and LOCALE_INEGCURR; values out of their range are ignored).
+    pub fn with_currency_order(mut self, positive: u8, negative: u8) -> Self {
+        if positive <= 3 && negative <= 16 {
+            self.currency_positive = positive;
+            self.currency_negative = negative;
+        }
+        self
     }
 
     /// What Windows had for the region `name` when Excel was measured (`data/regions.tsv`), if the table has it.
@@ -131,6 +159,14 @@ impl Region {
     }
 }
 
+/// The order of a currency amount of the region `name` in the table (`currency_positive`, `currency_negative`).
+fn currency_order_of_table(name: &str) -> Option<(u8, u8)> {
+    include_str!("../data/regions.tsv").lines().filter(|l| !l.starts_with('#')).skip(1).find_map(|line| {
+        let f: Vec<&str> = line.split('\t').collect();
+        (f.len() >= 11 && f[0].eq_ignore_ascii_case(name)).then(|| Some((f[9].parse().ok()?, f[10].parse().ok()?))).flatten()
+    })
+}
+
 fn unescape(s: &str) -> String {
     let mut out = String::new();
     let mut chars = s.chars().peekable();
@@ -150,7 +186,7 @@ fn unescape(s: &str) -> String {
 
 static CURRENT: RwLock<Option<Arc<Region>>> = RwLock::new(None);
 
-thread_local! {
+ibis_tls::thread_local! {
     /// A region this thread reads by whatever the app's is (`with_region`: the tests, which run in many threads of one process).
     static OVERRIDE: std::cell::RefCell<Option<Arc<Region>>> = const { std::cell::RefCell::new(None) };
 }

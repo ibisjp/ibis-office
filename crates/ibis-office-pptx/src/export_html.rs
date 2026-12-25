@@ -58,8 +58,8 @@ impl BaseEditor {
                 // The page with its charts and SmartArt as pictures (`--export html`, #208); without the program, the page as it is made here (their places framed).
                 let job = this.update(cx, |this, _| this.write_html_with_pictures(path.clone(), None)).ok().and_then(Result::ok);
                 let result = match job {
-                    Some(job) => cx.background_executor().spawn(async move { job() }).await.map(|written| crate::shell::i18n::format("pptx.html-exported", &[("path", &written.display())]).to_string()),
-                    None => std::fs::write(&path, html).map(|()| crate::shell::i18n::format("pptx.html-exported", &[("path", &path.display())]).to_string()).map_err(|e| e.to_string()),
+                    Some(job) => cx.background_executor().spawn(async move { job() }).await.map(|written| crate::shell::i18n::format("pptx.html-exported", &[("path", &crate::shell::save::shown_path(&written))]).to_string()),
+                    None => crate::shell::save::write_replacing(&path, html.as_bytes()).map(|()| crate::shell::i18n::format("pptx.html-exported", &[("path", &crate::shell::save::shown_path(&path))]).to_string()).map_err(|e| crate::shell::save::cannot_write(&path, &e)),
                 }
                 .map_err(|e| e.to_string());
                 this.update(cx, |this, cx| this.report_written(result, cx)).ok();
@@ -118,9 +118,9 @@ impl BaseEditor {
             let picked = crate::shell::save::prompt_new_path(cx, &directory, Some(&name), &[]);
             cx.spawn_in(window, async move |this, cx| {
                 let Ok(Ok(Some(path))) = picked.await else { return };
-                let result = std::fs::write(&path, bytes)
-                    .map(|()| crate::shell::i18n::format("pptx.html-exported", &[("path", &path.display())]).to_string())
-                    .map_err(|e| e.to_string());
+                let result = crate::shell::save::write_replacing(&path, &bytes)
+                    .map(|()| crate::shell::i18n::format("pptx.html-exported", &[("path", &crate::shell::save::shown_path(&path))]).to_string())
+                    .map_err(|e| crate::shell::save::cannot_write(&path, &e));
                 this.update(cx, |this, cx| this.report_written(result, cx)).ok();
             })
             .detach();

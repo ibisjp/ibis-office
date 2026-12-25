@@ -347,7 +347,8 @@ fn review_comment_lines() {
 }
 
 /// The lines that show a command under the menu's own words (`tasks/doc/menu-redesign/menu-wording-2.tsv`, keys `menu.as.*`): the menu search
-/// finds each by those words and by the command's own words, both running the same command.
+/// finds each by those words and by the command's own words, both running the same command. Where the two are the same words in the language of the
+/// screen, there is one row of them and no other words to look for.
 fn menu_words_searchable() {
     fn walk(entries: &[MenuEntry], out: &mut Vec<(&'static str, String)>) {
         for entry in entries {
@@ -407,6 +408,7 @@ fn menu_words_searchable() {
             let lost: Vec<_> = want.iter().filter(|k| !have.contains(**k)).collect();
             assert!(lost.is_empty(), "{name}: lines of the layout with the menu's own words that the bar does not show under them: {lost:?}");
             let found = e.command_search_items();
+            let (_, registry) = e.menu_bar_menus_and_registry();
             let mut searched = 0;
             for (id, key) in &lines {
                 let words = crate::shell::i18n::text(key);
@@ -419,7 +421,13 @@ fn menu_words_searchable() {
                 // A grey line (the command cannot run now) is not listed by the search at all; one that runs is one row (the menu's
                 // words and path) that the command's own words find too (its search text), not a second row (2026-11-13, the user).
                 assert_eq!(rows.len(), 1, "{name}: {id} is listed once");
-                assert!(rows[0].search_alt.as_ref().is_some_and(|alt| alt.as_ref() as &str != words.as_ref() as &str), "{name}: the menu search does not find {id} by the command's own words");
+                let Some(MenuEntry::Item(command)) = registry.entry(id) else { panic!("{name}: {id} is not in the table") };
+                let own = crate::shell::chrome::menu_item_display_label(command);
+                if own == words {
+                    assert_eq!(rows[0].search_alt, None, "{name}: {id} has one name, {words}, and is listed with another");
+                } else {
+                    assert_eq!(rows[0].search_alt.as_ref(), Some(&own), "{name}: the menu search does not find {id} by the command's own words");
+                }
             }
             assert!(searched >= 5, "{name}: only {searched} lines with the menu's own words can run now (the check sees too little)");
         });
@@ -496,15 +504,17 @@ fn items_match_old_menus() {
     let Ok(table) = std::fs::read_to_string(crate::shell::scenario::repo_root().join("tasks/doc/menu-redesign/menu-items.tsv")) else {
         return; // The table is not in a checkout without tasks/.
     };
-    fn labels(entries: &[MenuEntry], out: &mut std::collections::HashMap<&'static str, String>) {
+    // `file`: the name of the open file, which the list of windows shows as it is (it is not a key of the tables).
+    fn labels(entries: &[MenuEntry], file: &str, out: &mut std::collections::HashMap<&'static str, String>) {
+        let words = |label: &str| if label == file { label.to_string() } else { ibis_office_base::i18n::text(label).to_string() };
         for entry in entries {
             match entry {
                 MenuEntry::Item(i) => {
-                    out.entry(i.id).or_insert_with(|| i.label.to_string());
+                    out.entry(i.id).or_insert_with(|| words(&i.label));
                 }
                 MenuEntry::Submenu(s) => {
-                    out.entry(s.id).or_insert_with(|| s.label.to_string());
-                    labels(&s.items, out);
+                    out.entry(s.id).or_insert_with(|| words(&s.label));
+                    labels(&s.items, file, out);
                 }
                 _ => {}
             }
@@ -513,12 +523,13 @@ fn items_match_old_menus() {
     let mut failures = Vec::new();
     for ((name, file), screen) in FILES.into_iter().zip(["doc", "sheet", "slide"]) {
         let mut s = Scenario::open(file);
+        let file = file.rsplit('/').next().unwrap_or(file);
         let have = s.with(|e, _| {
             let bar = e.menu_bar_all();
             let mut have = std::collections::HashMap::new();
-            labels(&bar.statics.menus.iter().flat_map(|(_, v)| v.clone()).collect::<Vec<_>>(), &mut have);
+            labels(&bar.statics.menus.iter().flat_map(|(_, v)| v.clone()).collect::<Vec<_>>(), file, &mut have);
             for (_, entries) in &bar.contexts {
-                labels(entries, &mut have);
+                labels(entries, file, &mut have);
             }
             have
         });

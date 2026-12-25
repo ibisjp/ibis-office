@@ -19,7 +19,7 @@ ibisOffice の macOS 版（`ibisOffice.app`）に含まれる、ibisOffice 以�
 | Lucide | アイコン（実行ファイルに埋め込み） | ISC |
 | Material Symbols（Google） | タイトル行・メニュー・ツールバー・サイドバーのアイコン（実行ファイルに埋め込み） | Apache-2.0 |
 
-## Rust の部品（691 件）
+## Rust の部品（689 件）
 
 | 名前 | 版 | ライセンス | 入手先 |
 |---|---|---|---|
@@ -132,7 +132,6 @@ ibisOffice の macOS 版（`ibisOffice.app`）に含まれる、ibisOffice 以�
 | core-graphics2 | 0.5.2 | MIT OR Apache-2.0 | https://github.com/rust-media/apple-media-rs |
 | core-text | 21.0.0 | MIT OR Apache-2.0 | https://github.com/servo/core-foundation-rs |
 | core-video | 0.5.2 | MIT OR Apache-2.0 | https://github.com/rust-media/apple-media-rs |
-| core_detect | 1.0.0 | MIT/Apache-2.0 | https://github.com/thomcc/core_detect |
 | core_maths | 0.1.1 | MIT | https://github.com/robertbastian/core_maths |
 | cpufeatures | 0.2.17 | MIT OR Apache-2.0 | https://github.com/RustCrypto/utils |
 | cpufeatures | 0.3.1 | MIT OR Apache-2.0 | https://github.com/RustCrypto/utils |
@@ -195,7 +194,7 @@ ibisOffice の macOS 版（`ibisOffice.app`）に含まれる、ibisOffice 以�
 | event-listener-strategy | 0.5.4 | Apache-2.0 OR MIT | https://github.com/smol-rs/event-listener-strategy |
 | exr | 1.74.2 | BSD-3-Clause | https://github.com/johannesvollmer/exrs |
 | fallible-iterator | 0.3.0 | MIT/Apache-2.0 | https://github.com/sfackler/rust-fallible-iterator |
-| fancy-regex | 0.17.0 | MIT | https://github.com/fancy-regex/fancy-regex |
+| fancy-regex | 0.20.2 | MIT | https://github.com/fancy-regex/fancy-regex |
 | fastbloom | 0.14.1 | MIT OR Apache-2.0 | https://github.com/tomtomwombat/fastbloom/ |
 | fastrand | 2.5.0 | Apache-2.0 OR MIT | https://github.com/smol-rs/fastrand |
 | fax | 0.2.7 | MIT | https://github.com/pdf-rs/fax |
@@ -307,6 +306,9 @@ ibisOffice の macOS 版（`ibisOffice.app`）に含まれる、ibisOffice 以�
 | ibis-ooxml | 0.8.0 | AGPL-3.0-only | https://crates.io/crates/ibis-ooxml |
 | ibis-pdf | 0.8.0 | AGPL-3.0-only | https://crates.io/crates/ibis-pdf |
 | ibis-pixels | 0.8.0 | AGPL-3.0-only | https://crates.io/crates/ibis-pixels |
+| ibis-vba | 0.8.0 | AGPL-3.0-only | https://crates.io/crates/ibis-vba |
+| ibis-vba-abi | 0.8.0 | AGPL-3.0-only | https://crates.io/crates/ibis-vba-abi |
+| ibis-vba-runtime | 0.8.0 | AGPL-3.0-only | https://crates.io/crates/ibis-vba-runtime |
 | ibis-vc | 0.8.0 | AGPL-3.0-only | https://crates.io/crates/ibis-vc |
 | ibis-vsdx | 0.8.0 | AGPL-3.0-only | https://crates.io/crates/ibis-vsdx |
 | ibis-xdw | 0.8.0 | AGPL-3.0-only | https://crates.io/crates/ibis-xdw |
@@ -405,8 +407,6 @@ ibisOffice の macOS 版（`ibisOffice.app`）に含まれる、ibisOffice 以�
 | mt-core | 1.4.0 | MIT OR Apache-2.0 | https://github.com/ouyangjiahong26/mathtype-rs |
 | mt-mtef | 1.4.0 | MIT OR Apache-2.0 | https://github.com/ouyangjiahong26/mathtype-rs |
 | mt-omml | 1.4.0 | MIT OR Apache-2.0 | https://github.com/ouyangjiahong26/mathtype-rs |
-| multiversion | 0.9.0 | MIT OR Apache-2.0 | https://github.com/calebzulawski/multiversion |
-| multiversion-macros | 0.9.0 | MIT OR Apache-2.0 | https://github.com/calebzulawski/multiversion |
 | multiversion_no_op | 1.0.0 | Apache-2.0 OR MIT | https://github.com/hsivonen/multiversion_no_op |
 | new_debug_unreachable | 1.0.6 | MIT | https://github.com/mbrubeck/rust-debug-unreachable |
 | nohash-hasher | 0.2.0 | Apache-2.0 OR MIT | https://github.com/paritytech/nohash-hasher |
@@ -539,6 +539,7 @@ ibisOffice の macOS 版（`ibisOffice.app`）に含まれる、ibisOffice 以�
 | rust-i18n | 4.2.2 | MIT | https://github.com/longbridge/rust-i18n |
 | rust-i18n-macro | 4.2.2 | MIT | https://github.com/longbridge/rust-i18n |
 | rust-i18n-support | 4.2.2 | MIT | https://github.com/longbridge/rust-i18n |
+| rust_decimal | 1.43.0 | MIT | https://github.com/paupino/rust-decimal |
 | rustc-demangle | 0.1.28 | MIT/Apache-2.0 | https://github.com/rust-lang/rustc-demangle |
 | rustc-hash | 2.1.3 | Apache-2.0 OR MIT | https://github.com/rust-lang/rustc-hash |
 | rustix | 1.1.5 | Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT | https://github.com/bytecodealliance/rustix |
@@ -612,6 +613,7 @@ ibisOffice の macOS 版（`ibisOffice.app`）に含まれる、ibisOffice 以�
 | syn | 2.0.119 | MIT OR Apache-2.0 | https://github.com/dtolnay/syn |
 | syn | 3.0.6 | MIT OR Apache-2.0 | https://github.com/dtolnay/syn |
 | synstructure | 0.14.0 | MIT | https://github.com/mystor/synstructure |
+| sys-locale | 0.3.2 | MIT OR Apache-2.0 | https://github.com/1Password/sys-locale |
 | taffy | 0.13.0 | MIT | https://github.com/DioxusLabs/taffy |
 | tempfile | 3.27.0 | MIT OR Apache-2.0 | https://github.com/Stebalien/tempfile |
 | tendril | 0.4.3 | MIT/Apache-2.0 | https://github.com/servo/tendril |
@@ -680,10 +682,6 @@ ibisOffice の macOS 版（`ibisOffice.app`）に含まれる、ibisOffice 以�
 | walkdir | 2.5.0 | Unlicense/MIT | https://github.com/BurntSushi/walkdir |
 | web-time | 1.1.0 | MIT OR Apache-2.0 | https://github.com/daxpedda/web-time |
 | weezl | 0.1.12 | MIT OR Apache-2.0 | https://github.com/image-rs/weezl |
-| which | 8.0.6 | MIT | https://github.com/harryfei/which-rs.git |
-| winapi-util | 0.1.11 | Unlicense OR MIT | https://github.com/BurntSushi/winapi-util |
-| windows-link | 0.2.1 | MIT OR Apache-2.0 | https://github.com/microsoft/windows-rs |
-| windows-sys | 0.61.2 | MIT OR Apache-2.0 | https://github.com/microsoft/windows-rs |
 | winnow | 0.7.15 | MIT | https://github.com/winnow-rs/winnow |
 | winnow | 1.0.4 | MIT | https://github.com/winnow-rs/winnow |
 | write-fonts | 0.48.1 | MIT OR Apache-2.0 | https://github.com/googlefonts/fontations |
@@ -1380,7 +1378,6 @@ Copyright Google LLC. Apache License 2.0（本文は下の「ライセンス本�
 - **core-graphics2 0.5.2**：copyright notice that is included in or attached to the work / copyright license to reproduce, prepare Derivative Works of, / (c) You must retain, in the Source form of any Derivative Works / Copyright (c) 2024 Zhou Wei
 - **core-text 21.0.0**：copyright notice that is included in or attached to the work / copyright license to reproduce, prepare Derivative Works of, / (c) You must retain, in the Source form of any Derivative Works / Copyright (c) 2012-2013 Mozilla Foundation
 - **core-video 0.5.2**：copyright notice that is included in or attached to the work / copyright license to reproduce, prepare Derivative Works of, / (c) You must retain, in the Source form of any Derivative Works / Copyright (c) 2024 Zhou Wei
-- **core_detect 1.0.0**：copyright notice that is included in or attached to the work / copyright license to reproduce, prepare Derivative Works of, / (c) You must retain, in the Source form of any Derivative Works / Copyright (c) 2017-2020 The Rust Project Developers
 - **core_maths 0.1.1**：Copyright (c) 2024 Robert Bastian
 - **cpufeatures 0.2.17**：copyright notice that is included in or attached to the work / copyright license to reproduce, prepare Derivative Works of, / (c) You must retain, in the Source form of any Derivative Works / Copyright (c) 2020-2025 The RustCrypto Project Developers
 - **cpufeatures 0.3.1**：copyright notice that is included in or attached to the work / copyright license to reproduce, prepare Derivative Works of, / (c) You must retain, in the Source form of any Derivative Works / Copyright (c) 2020-2026 The RustCrypto Project Developers
@@ -1430,7 +1427,7 @@ Copyright Google LLC. Apache License 2.0（本文は下の「ライセンス本�
 - **event-listener-strategy 0.5.4**：copyright notice that is included in or attached to the work / copyright license to reproduce, prepare Derivative Works of, / (c) You must retain, in the Source form of any Derivative Works
 - **exr 1.74.2**：Copyright (c) Contributors to the OpenEXR Project. All rights reserved. / Copyright (c) Contributors to the exrs Project. All rights reserved.
 - **fallible-iterator 0.3.0**：copyright notice that is included in or attached to the work / copyright license to reproduce, prepare Derivative Works of, / (c) You must retain, in the Source form of any Derivative Works / Copyright (c) 2015 The rust-openssl-verify Developers
-- **fancy-regex 0.17.0**：Copyright 2015 The Fancy Regex Authors.
+- **fancy-regex 0.20.2**：Copyright 2015 The Fancy Regex Authors.
 - **fastbloom 0.14.1**：copyright notice that is included in or attached to the work / copyright license to reproduce, prepare Derivative Works of, / (c) You must retain, in the Source form of any Derivative Works / Copyright (c) 2023 Thomas Pendock
 - **fastrand 2.5.0**：copyright notice that is included in or attached to the work / copyright license to reproduce, prepare Derivative Works of, / (c) You must retain, in the Source form of any Derivative Works
 - **fax 0.2.7**：Copyright © 2021 The pdf-rs contributers.
@@ -1601,8 +1598,6 @@ Copyright Google LLC. Apache License 2.0（本文は下の「ライセンス本�
 - **miniz_oxide 0.8.9**：Copyright 2013-2014 RAD Game Tools and Valve Software / Copyright 2010-2014 Rich Geldreich and Tenacious Software LLC / Copyright (c) 2017 Frommi / Copyright (c) 2017-2024 oyvindln / copyright notice that is included in or attached to the work / copyright license to reproduce, prepare Derivative Works of, / (c) You must retain, in the Source form of any Derivative Works / Copyright (c) 2020 Frommi
 - **miniz_oxide 0.9.1**：Copyright 2013-2014 RAD Game Tools and Valve Software / Copyright 2010-2014 Rich Geldreich and Tenacious Software LLC / Copyright (c) 2017 Frommi / Copyright (c) 2017-2024 oyvindln / copyright notice that is included in or attached to the work / copyright license to reproduce, prepare Derivative Works of, / (c) You must retain, in the Source form of any Derivative Works / Copyright (c) 2020 Frommi
 - **moxcms 0.8.1**：copyright notice that is included in or attached to the work / copyright license to reproduce, prepare Derivative Works of, / (c) You must retain, in the Source form of any Derivative Works / Copyright 2024 Radzivon Bartoshyk / Copyright (c) Radzivon Bartoshyk. All rights reserved.
-- **multiversion 0.9.0**：copyright notice that is included in or attached to the work / copyright license to reproduce, prepare Derivative Works of, / (c) You must retain, in the Source form of any Derivative Works / Copyright 2019 Caleb Zulawski
-- **multiversion-macros 0.9.0**：copyright notice that is included in or attached to the work / copyright license to reproduce, prepare Derivative Works of, / (c) You must retain, in the Source form of any Derivative Works / Copyright 2019 Caleb Zulawski
 - **multiversion_no_op 1.0.0**：Copyright Mozilla Foundation / copyright notice that is included in or attached to the work / copyright license to reproduce, prepare Derivative Works of, / (c) You must retain, in the Source form of any Derivative Works
 - **new_debug_unreachable 1.0.6**：Copyright (c) 2015 Jonathan Reem
 - **nohash-hasher 0.2.0**：copyright notice that is included in or attached to the work / copyright license to reproduce, prepare Derivative Works of, / (c) You must retain, in the Source form of any Derivative Works / Copyright 2018 Parity Technologies (UK) Ltd.
@@ -1705,6 +1700,7 @@ Copyright Google LLC. Apache License 2.0（本文は下の「ライセンス本�
 - **rust-embed-impl 8.12.0**：Copyright (c) 2018 pyros2097
 - **rust-embed-utils 8.12.0**：Copyright (c) 2018 pyros2097
 - **rust-i18n 4.2.2**：Copyright (c) 2021 Longbridge
+- **rust_decimal 1.43.0**：Copyright (c) 2016 Paul Mason
 - **rustc-demangle 0.1.28**：copyright notice that is included in or attached to the work / copyright license to reproduce, prepare Derivative Works of, / (c) You must retain, in the Source form of any Derivative Works / Copyright (c) 2014 Alex Crichton
 - **rustc-hash 2.1.3**：copyright notice that is included in or attached to the work / copyright license to reproduce, prepare Derivative Works of, / (c) You must retain, in the Source form of any Derivative Works
 - **rustix 1.1.5**：Copyrights in the `rustix` project are retained by their contributors. / copyright notice that is included in or attached to the work / copyright license to reproduce, prepare Derivative Works of, / (c) You must retain, in the Source form of any Derivative Works
@@ -1776,6 +1772,7 @@ Copyright Google LLC. Apache License 2.0（本文は下の「ライセンス本�
 - **syn 2.0.119**：copyright notice that is included in or attached to the work / copyright license to reproduce, prepare Derivative Works of, / (c) You must retain, in the Source form of any Derivative Works
 - **syn 3.0.6**：copyright notice that is included in or attached to the work / copyright license to reproduce, prepare Derivative Works of, / (c) You must retain, in the Source form of any Derivative Works
 - **synstructure 0.14.0**：Copyright 2016 Nika Layzell
+- **sys-locale 0.3.2**：copyright notice that is included in or attached to the work / copyright license to reproduce, prepare Derivative Works of, / (c) You must retain, in the Source form of any Derivative Works / Copyright (c) 2021 1Password
 - **tempfile 3.27.0**：copyright notice that is included in or attached to the work / copyright license to reproduce, prepare Derivative Works of, / (c) You must retain, in the Source form of any Derivative Works / Copyright (c) 2015 Steven Allen
 - **tendril 0.4.3**：copyright notice that is included in or attached to the work / copyright license to reproduce, prepare Derivative Works of, / (c) You must retain, in the Source form of any Derivative Works / Copyright (c) 2015 Keegan McAllister
 - **thiserror 1.0.69**：copyright notice that is included in or attached to the work / copyright license to reproduce, prepare Derivative Works of, / (c) You must retain, in the Source form of any Derivative Works
@@ -1838,10 +1835,6 @@ Copyright Google LLC. Apache License 2.0（本文は下の「ライセンス本�
 - **walkdir 2.5.0**：Copyright (c) 2015 Andrew Gallant
 - **web-time 1.1.0**：copyright notice that is included in or attached to the work / copyright license to reproduce, prepare Derivative Works of, / (c) You must retain, in the Source form of any Derivative Works / Copyright 2023 dAxpeDDa / Copyright (c) 2023 dAxpeDDa
 - **weezl 0.1.12**：copyright notice that is included in or attached to the work / copyright license to reproduce, prepare Derivative Works of, / (c) You must retain, in the Source form of any Derivative Works / Copyright (c) HeroicKatora 2020
-- **which 8.0.6**：Copyright (c) 2015 fangyuanziti
-- **winapi-util 0.1.11**：Copyright (c) 2017 Andrew Gallant
-- **windows-link 0.2.1**：copyright notice that is included in or attached to the work / copyright license to reproduce, prepare Derivative Works of, / (c) You must retain, in the Source form of any Derivative Works / Copyright (c) Microsoft Corporation.
-- **windows-sys 0.61.2**：copyright notice that is included in or attached to the work / copyright license to reproduce, prepare Derivative Works of, / (c) You must retain, in the Source form of any Derivative Works / Copyright (c) Microsoft Corporation.
 - **write-fonts 0.48.1**：Copyright 2019 Colin Rothfels / Copyright (c) 2019 Colin Rothfels
 - **write16 1.0.0**：Copyright Mozilla Foundation / copyright notice that is included in or attached to the work / copyright license to reproduce, prepare Derivative Works of, / (c) You must retain, in the Source form of any Derivative Works
 - **writeable 0.6.4**：COPYRIGHT AND PERMISSION NOTICE / Copyright © 2020-2024 Unicode, Inc.

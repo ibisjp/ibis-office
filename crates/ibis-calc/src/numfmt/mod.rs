@@ -88,7 +88,7 @@ pub struct Formatted {
 /// A parsed format code, shared.
 pub type Parsed = Rc<Vec<Section>>;
 
-thread_local! {
+ibis_tls::thread_local! {
     static CACHE: RefCell<HashMap<String, Parsed>> = RefCell::new(HashMap::new());
 }
 
@@ -437,9 +437,36 @@ impl Decimal {
     }
 }
 
+/// Whether a thousands separator belongs right before a digit that still has
+/// `remaining` integer digits (including itself) to the right, according to
+/// the region's `grouping` specification (e.g. `[3]` for `3;0`, `[3, 2]` for
+/// Indian `3;2;0` -> `12,34,567`). Shared by cell and chart number formatters (#467).
+pub fn is_group_boundary(remaining: usize, grouping: &[usize]) -> bool {
+    if remaining == 0 || grouping.is_empty() {
+        return false;
+    }
+    let mut rem = remaining;
+    for (i, &g) in grouping.iter().enumerate() {
+        if g == 0 {
+            return false;
+        }
+        if i + 1 == grouping.len() {
+            return rem % g == 0;
+        }
+        if rem == g {
+            return true;
+        }
+        if rem < g {
+            return false;
+        }
+        rem -= g;
+    }
+    false
+}
+
 /// General, in at most `width` characters excluding the minus sign (11 in a cell), as Excel shows
 /// it: plain digits, rounded to fit, or the exponent form for numbers too
-/// large or small.
+/// large or small. Uses the current region's decimal separator (#467).
 pub fn general(v: f64, width: usize) -> String {
     // A whole number of at most `width` digits is its digits, as the rounding below gives (a spill of a million rows is formatted here).
     if v.fract() == 0.0 && v.abs() < 1e15 {
@@ -452,6 +479,7 @@ pub fn general(v: f64, width: usize) -> String {
     if d.is_zero() {
         return "0".into();
     }
+    let dec = crate::region::current().decimal;
     let negative = v < 0.0;
     // ECMA-376 numFmt / General floating-point rule excludes the minus sign.
     // https://learn.microsoft.com/dotnet/api/documentformat.openxml.spreadsheet.numberingformat
@@ -468,7 +496,7 @@ pub fn general(v: f64, width: usize) -> String {
         let int: String = if r.point <= 0 { "0".into() } else { r.integer().iter().map(|x| (b'0' + x) as char).collect() };
         let frac_len = (r.digits.len() as i32 - r.point).max(0) as usize;
         let frac: String = r.fraction(frac_len).iter().map(|x| (b'0' + x) as char).collect();
-        let text = if frac.is_empty() { format!("{sign}{int}") } else { format!("{sign}{int}.{frac}") };
+        let text = if frac.is_empty() { format!("{sign}{int}") } else { format!("{sign}{int}{dec}{frac}") };
         Some((text, r.digits.len()))
     }).flatten();
     // The exponent form: d.ddddE+XX within the width.
@@ -480,7 +508,7 @@ pub fn general(v: f64, width: usize) -> String {
     let (m, e) = if m.point > 1 { (Decimal { digits: vec![1], point: 1 }, exponent + 1) } else { (m, exponent) };
     let first = m.digits.first().copied().unwrap_or(0);
     let rest: String = m.digits.iter().skip(1).map(|x| (b'0' + x) as char).collect();
-    let sci = if rest.is_empty() { format!("{sign}{first}{}", exp_text(e)) } else { format!("{sign}{first}.{rest}{}", exp_text(e)) };
+    let sci = if rest.is_empty() { format!("{sign}{first}{}", exp_text(e)) } else { format!("{sign}{first}{dec}{rest}{}", exp_text(e)) };
     match plain {
         // Plain unless the exponent form shows more of the number.
         Some((text, shown)) if shown >= m.digits.len() => text,
@@ -621,6 +649,8 @@ fn simple_number(value: f64, section: &Section, l: &Layout) -> Option<String> {
     while last_significant > 0 && frac_digit(last_significant - 1) == 0 && l.frac[last_significant - 1] != '0' {
         last_significant -= 1;
     }
+    let region = crate::region::current();
+    let (dec_sep, grp_sep, grp_sizes) = (region.decimal, region.thousands, region.grouping.as_slice());
     let (mut int_i, mut frac_i) = (0usize, 0usize);
     let mut point_seen = false;
     let mut int_written = false;
@@ -639,8 +669,8 @@ fn simple_number(value: f64, section: &Section, l: &Layout) -> Option<String> {
                 let p = int_i;
                 let from_right = n_int - p;
                 let mut push_digit = |text: &mut String, digit: u8| {
-                    if l.grouping && emitted > 0 && (total_int_digits - emitted) % 3 == 0 {
-                        text.push(',');
+                    if l.grouping && emitted > 0 && is_group_boundary(total_int_digits - emitted, grp_sizes) {
+                        text.push(grp_sep);
                     }
                     emitted += 1;
                     text.push((b'0' + digit) as char);
@@ -671,7 +701,7 @@ fn simple_number(value: f64, section: &Section, l: &Layout) -> Option<String> {
                     int_written = true;
                 }
                 point_seen = true;
-                text.push('.');
+                text.push(dec_sep);
             }
             Token::Literal(s) => text.push_str(s),
             Token::Space(_) => text.push(' '),
@@ -771,6 +801,8 @@ fn number_section_with(value: f64, section: &Section, l: Layout, out: &mut Forma
     frac_shown.truncate(frac_shown.len());
     let (exp_plus, exp_places) = l.exponent.clone().unwrap_or((false, Vec::new()));
     let exp_digits: Vec<u8> = exponent.unsigned_abs().to_string().bytes().map(|b| b - b'0').collect();
+    let region = crate::region::current();
+    let (dec_sep, grp_sep, grp_sizes) = (region.decimal, region.thousands, region.grouping.as_slice());
     let mut point_seen = false;
     for t in &section.tokens {
         match t {
@@ -808,8 +840,8 @@ fn number_section_with(value: f64, section: &Section, l: Layout, out: &mut Forma
                 // This placeholder's share of the integer digits.
                 for ch in int_out[int_i].chars() {
                     if ch.is_ascii_digit() {
-                        if l.grouping && emitted_int_digits > 0 && (total_int_digits - emitted_int_digits) % 3 == 0 {
-                            text.push(',');
+                        if l.grouping && emitted_int_digits > 0 && is_group_boundary(total_int_digits - emitted_int_digits, grp_sizes) {
+                            text.push(grp_sep);
                         }
                         emitted_int_digits += 1;
                     }
@@ -827,7 +859,7 @@ fn number_section_with(value: f64, section: &Section, l: Layout, out: &mut Forma
                     int_written = true;
                 }
                 point_seen = true;
-                text.push('.');
+                text.push(dec_sep);
             }
             Token::Exponent(_, lower) => {
                 in_exp = true;
@@ -864,7 +896,8 @@ fn general_section(value: f64, section: &Section, out: &mut Formatted) -> String
         }
         None => general(value.abs(), 11),
     };
-    if value < 0.0 && digits.chars().any(|c| c != '0' && c != '〇' && c != '０' && c != '.') {
+    let dec = crate::region::current().decimal;
+    if value < 0.0 && digits.chars().any(|c| c != '0' && c != '〇' && c != '０' && c != '.' && c != dec) {
         text.push('-');
     }
     for t in &section.tokens {
@@ -1186,7 +1219,7 @@ fn date_section(value: f64, section: &Section, date1904: bool, mut out: Formatte
                     if *n >= 2 { text.push_str(&num(format!("{:02}", s), false)) } else { text.push_str(&num(s.to_string(), false)) }
                 }
                 DatePart::SubSecond(n) => {
-                    text.push('.');
+                    text.push(crate::region::current().decimal);
                     text.push_str(&format!("{:0width$}", sub, width = *n as usize));
                 }
                 DatePart::ElapsedHours(n) => text.push_str(&format!("{:0width$}", total_seconds_all / 3600, width = *n as usize)),
@@ -1260,6 +1293,119 @@ mod tests {
         assert_eq!((days[0], days[6], months[0]), ("niedziela", "sobota", "sty"));
         assert_eq!(short.len(), 7);
         assert!(calendar_names(0x0409).is_none());
+    }
+
+    fn polish_region() -> crate::region::Region {
+        crate::region::Region::from_settings("pl-PL", ',', '\u{00A0}', "3;0", ';', crate::input::DateOrder::Dmy, '.', "zł")
+    }
+
+    /// #467 T01: Polish regional settings (`,` decimal, NBSP thousands).
+    #[test]
+    fn issue467_t01_polish_region_formats_decimal_and_thousands() {
+        crate::region::with_region(polish_region(), || {
+            assert_eq!(format_text_only(&CellValue::Number(1.5), "General", false), "1,5");
+            assert_eq!(format_text_only(&CellValue::Number(2.25), "General", false), "2,25");
+            assert_eq!(format_text_only(&CellValue::Number(1234.5), "#,##0.00", false), "1\u{00A0}234,50");
+            assert_eq!(format_text_only(&CellValue::Number(0.125), "0.0%", false), "12,5%");
+        });
+    }
+
+    /// #467 T02: `de-DE` across all number format kinds (General, fixed, grouped, percent, scientific, thousand-scaled, sub-second).
+    #[test]
+    fn issue467_t02_de_de_all_number_format_kinds() {
+        let de = crate::region::Region::named("de-DE").expect("de-DE");
+        crate::region::with_region(de, || {
+            assert_eq!(format_text_only(&CellValue::Number(1.5), "General", false), "1,5");
+            assert_eq!(format_text_only(&CellValue::Number(1.5), "0.00", false), "1,50");
+            assert_eq!(format_text_only(&CellValue::Number(1234.5), "#,##0.00", false), "1.234,50");
+            assert_eq!(format_text_only(&CellValue::Number(0.125), "0.0%", false), "12,5%");
+            assert_eq!(format_text_only(&CellValue::Number(1234.5), "0.00E+00", false), "1,23E+03");
+            assert_eq!(format_text_only(&CellValue::Number(1_234_567.0), "#,##0,", false), "1.235");
+            // 0.0001446759259259... day = 12.5 seconds -> `ss.000` shows `,500`
+            assert_eq!(format_text_only(&CellValue::Number(12.5 / 86_400.0), "ss.000", false), "12,500");
+        });
+    }
+
+    /// #467 T03: All non-US/JP table regions in `regions.tsv`.
+    #[test]
+    fn issue467_t03_all_table_regions_separators() {
+        let cases = [
+            ("fr-FR", "1\u{202F}234,50"),
+            ("ru-RU", "1\u{00A0}234,50"),
+            ("sv-SE", "1\u{00A0}234,50"),
+            ("de-CH", "1\u{2019}234.50"),
+            ("es-ES", "1.234,50"),
+            ("pt-BR", "1.234,50"),
+            ("en-US", "1,234.50"),
+            ("ja-JP", "1,234.50"),
+        ];
+        for (name, expected) in cases {
+            let r = crate::region::Region::named(name).unwrap_or_else(|| panic!("missing region {name}"));
+            crate::region::with_region(r, || {
+                assert_eq!(format_text_only(&CellValue::Number(1234.5), "#,##0.00", false), expected, "{name}");
+            });
+        }
+    }
+
+    /// #467 T04: Indian `en-IN` grouping (`3;2;0` -> `12,34,567.89`).
+    #[test]
+    fn issue467_t04_indian_grouping_3_2() {
+        let india = crate::region::Region::named("en-IN").expect("en-IN");
+        crate::region::with_region(india, || {
+            assert_eq!(format_text_only(&CellValue::Number(1_234_567.89), "#,##0.00", false), "12,34,567.89");
+            assert_eq!(format_text_only(&CellValue::Number(1000.0), "#,##0.00", false), "1,000.00");
+            assert_eq!(format_text_only(&CellValue::Number(999.0), "#,##0.00", false), "999.00");
+            // Also exercises `number_section_with` (scaled format).
+            assert_eq!(format_text_only(&CellValue::Number(1_234_567_000.0), "#,##0,", false), "12,34,567");
+        });
+    }
+
+    /// #467 T05: Literals, date separators (`yyyy.mm.dd`), and text cells are never altered by regional separators.
+    #[test]
+    fn issue467_t05_literals_dates_and_text_cells_untouched() {
+        for r in [crate::region::Region::named("de-DE").expect("de-DE"), polish_region()] {
+            crate::region::with_region(r.clone(), || {
+                assert_eq!(format_text_only(&CellValue::Number(1.5), r#"0.00"v1.0""#, false), "1,50v1.0", "{}", r.name);
+                let expected_grp = format!("1{}234a,b", r.thousands);
+                assert_eq!(format_text_only(&CellValue::Number(1234.0), r#"#,##0"a,b""#, false), expected_grp, "{}", r.name);
+                // 2026-04-03 serial = 46115
+                assert_eq!(format_text_only(&CellValue::Number(46115.0), "yyyy.mm.dd", false), "2026.04.03", "{}", r.name);
+                assert_eq!(format_text_only(&CellValue::Text("1.5".into()), "General", false), "1.5", "{}", r.name);
+            });
+        }
+    }
+
+    /// #467 T06: Edge numbers (0, -0.0, negatives, 999.99 vs 1000, 1e-10, 1e15, empty cell).
+    #[test]
+    fn issue467_t06_edge_numbers_zero_negative_boundaries() {
+        for r in [crate::region::Region::named("de-DE").expect("de-DE"), polish_region()] {
+            crate::region::with_region(r.clone(), || {
+                assert_eq!(format_text_only(&CellValue::Number(0.0), "General", false), "0");
+                assert_eq!(format_text_only(&CellValue::Number(-0.0), "General", false), "0");
+                assert_eq!(format_text_only(&CellValue::Number(-0.0), "0.00", false), "0,00");
+                assert_eq!(format_text_only(&CellValue::Number(-1234.5), "#,##0.00", false), format!("-1{}234,50", r.thousands));
+                assert_eq!(format_text_only(&CellValue::Number(999.99), "#,##0.00", false), "999,99");
+                assert_eq!(format_text_only(&CellValue::Number(1000.0), "#,##0.00", false), format!("1{}000,00", r.thousands));
+                let tiny = format_text_only(&CellValue::Number(1e-10), "General", false);
+                assert!(tiny.contains("E-10") && !tiny.contains('.'), "tiny={tiny}");
+                let huge = format_text_only(&CellValue::Number(1e15), "General", false);
+                assert!(huge.contains("E+15") && !huge.contains('.'), "huge={huge}");
+                assert_eq!(format_text_only(&CellValue::Empty, "General", false), "");
+            });
+        }
+    }
+
+    /// #467 T16: Thread-local `region::with_region` override does not leak to other threads or after scope exit.
+    #[test]
+    fn issue467_t16_region_override_does_not_leak() {
+        let de = crate::region::Region::named("de-DE").expect("de-DE");
+        let before = format_text_only(&CellValue::Number(1.5), "General", false);
+        crate::region::with_region(de, || {
+            assert_eq!(format_text_only(&CellValue::Number(1.5), "General", false), "1,5");
+            let other_thread = std::thread::spawn(|| format_text_only(&CellValue::Number(1.5), "General", false)).join().unwrap();
+            assert_eq!(other_thread, before, "override must not leak across threads");
+        });
+        assert_eq!(format_text_only(&CellValue::Number(1.5), "General", false), before, "override must restore on drop");
     }
 
     /// The digits by the standard library's formatting, to check `Decimal::of_exact`.
@@ -1617,6 +1763,141 @@ pub fn builtin(id: u32) -> Option<&'static str> {
         49 => "@",
         _ => return None,
     })
+}
+
+/// The built-in format `id` as the region shows it (GitHub #477): the currency formats 5 to 8 (63 to 66) and the accounting formats 42 and
+/// 44 are the region's currency (Excel builds them from the computer's regional settings: a file that names only the number shows `$1,235`
+/// in the United States, `£1,235` in the United Kingdom); the others are [`builtin`].
+pub fn builtin_in(id: u32, region: &crate::region::Region) -> Option<std::borrow::Cow<'static, str>> {
+    use std::borrow::Cow;
+    if japanese_currency(region) {
+        return builtin(id).map(Cow::Borrowed);
+    }
+    Some(Cow::Owned(match id {
+        5 | 63 => currency_format(region, 0, false),
+        6 | 64 => currency_format(region, 0, true),
+        7 | 65 => currency_format(region, 2, false),
+        8 | 66 => currency_format(region, 2, true),
+        42 => accounting_format(region, 0),
+        44 => accounting_format(region, 2),
+        _ => return builtin(id).map(Cow::Borrowed),
+    }))
+}
+
+/// Whether the region keeps the Japanese currency formats ibisOffice has always had (ja-JP: Japanese Excel's own table, `"¥"#,##0;"¥"\-#,##0`;
+/// the legacy reading, no region chosen).
+pub fn japanese_currency(region: &crate::region::Region) -> bool {
+    region.is_legacy() || region.name.eq_ignore_ascii_case("ja-JP")
+}
+
+/// The sign of the region's currency formats (the yen where the Japanese formats are kept).
+pub fn currency_sign(region: &crate::region::Region) -> String {
+    if japanese_currency(region) { "¥".to_string() } else { region.currency.clone() }
+}
+
+/// `#,##0` with `decimals` places.
+fn number_with_places(decimals: usize) -> String {
+    if decimals == 0 { "#,##0".to_string() } else { format!("#,##0.{}", "0".repeat(decimals)) }
+}
+
+/// The currency sign as a literal of a format code.
+fn sign_literal(sign: &str) -> String {
+    format!("\"{}\"", sign.replace('"', "\"\""))
+}
+
+/// Windows' orders of a currency amount (`$` the sign, `n` the number): LOCALE_ICURRENCY 0 to 3 and LOCALE_INEGCURR 0 to 16.
+const CURRENCY_POSITIVE: [&str; 4] = ["$n", "n$", "$ n", "n $"];
+const CURRENCY_NEGATIVE: [&str; 17] =
+    ["($n)", "-$n", "$-n", "$n-", "(n$)", "-n$", "n-$", "n$-", "-n $", "-$ n", "n $-", "$ n-", "$ -n", "n- $", "($ n)", "(n $)", "$- n"];
+
+fn currency_section(template: &str, sign: &str, number: &str) -> String {
+    let mut out = String::new();
+    for c in template.chars() {
+        match c {
+            '$' => out.push_str(&sign_literal(sign)),
+            'n' => out.push_str(number),
+            '-' | '(' | ')' => {
+                out.push('\\');
+                out.push(c);
+            }
+            other => out.push(other),
+        }
+    }
+    out
+}
+
+/// Whether the region writes a negative amount in parentheses.
+fn negative_in_parentheses(region: &crate::region::Region) -> bool {
+    CURRENCY_NEGATIVE.get(region.currency_negative as usize).is_some_and(|t| t.starts_with('('))
+}
+
+/// The currency format of the region with `decimals` places (`red`: the negative in red), in the order of the region's currency amounts
+/// (Windows' LOCALE_ICURRENCY and LOCALE_INEGCURR): en-US `"$"#,##0_);\("$"#,##0\)` (as Excel's built-in 5 of the United States: the
+/// positive section keeps the room of the parenthesis), en-GB `"£"#,##0;\-"£"#,##0`, de-DE `#,##0 "€";\-#,##0 "€"`. ja-JP and the legacy
+/// reading keep the Japanese formats.
+pub fn currency_format(region: &crate::region::Region, decimals: usize, red: bool) -> String {
+    currency_code(region, decimals, red, true)
+}
+
+fn currency_code(region: &crate::region::Region, decimals: usize, red: bool, room_of_parenthesis: bool) -> String {
+    let number = number_with_places(decimals);
+    let red_mark = if red { "[Red]" } else { "" };
+    if japanese_currency(region) {
+        return format!("\"¥\"{number};{red_mark}\"¥\"\\-{number}");
+    }
+    let sign = &region.currency;
+    let positive = currency_section(CURRENCY_POSITIVE.get(region.currency_positive as usize).unwrap_or(&CURRENCY_POSITIVE[0]), sign, &number);
+    let negative = currency_section(CURRENCY_NEGATIVE.get(region.currency_negative as usize).unwrap_or(&CURRENCY_NEGATIVE[1]), sign, &number);
+    let room = if room_of_parenthesis && negative_in_parentheses(region) { "_)" } else { "" };
+    format!("{positive}{room};{red_mark}{negative}")
+}
+
+/// The accounting format of the region with `decimals` places: the sign at the edge of the cell and the number at the other (Excel's built-in
+/// 42 and 44): en-US `_("$"* #,##0.00_);_("$"* \(#,##0.00\);_("$"* "-"??_);_(@_)` (as Excel's built-in 44 of the United States), en-GB
+/// `_-"£"* #,##0.00_-;\-"£"* #,##0.00_-;_-"£"* "-"??_-;_-@_-`, the sign after the number where the region writes it so (de-DE
+/// `_-* #,##0.00 "€"_-;…`). ja-JP and the legacy reading keep the Japanese formats.
+pub fn accounting_format(region: &crate::region::Region, decimals: usize) -> String {
+    let number = number_with_places(decimals);
+    let dash = format!("\"-\"{}", "?".repeat(decimals));
+    if japanese_currency(region) {
+        return format!("_ \"¥\"* {number}_ ;_ \"¥\"* \\-{number}_ ;_ \"¥\"* {dash}_ ;_ @_ ");
+    }
+    let sign = sign_literal(&region.currency);
+    let parentheses = negative_in_parentheses(region);
+    let (l, r) = if parentheses { ("_(", "_)") } else { ("_-", "_-") };
+    let positive = region.currency_positive as usize;
+    if positive == 0 || positive == 2 {
+        let negative = if parentheses { format!("{l}{sign}* \\({number}\\)") } else { format!("\\-{sign}* {number}{r}") };
+        format!("{l}{sign}* {number}{r};{negative};{l}{sign}* {dash}{r};{l}@{r}")
+    } else {
+        let space = if positive == 3 { " " } else { "" };
+        let negative = if parentheses { format!("{l}* \\({number}{space}{sign}\\)") } else { format!("\\-* {number}{space}{sign}{r}") };
+        format!("{l}* {number}{space}{sign}{r};{negative};{l}* {dash}{space}{sign}{r};{l}@{r}")
+    }
+}
+
+/// The currency picture of a Word field (`\# "…"`, the documents' 表の計算式) in the region's currency: ja-JP and the legacy reading
+/// `¥#,##0` (as it has been), others the region's order with 2 places (en-US `$#,##0.00;($#,##0.00)`, Word's own of the United States).
+pub fn word_currency_picture(region: &crate::region::Region) -> String {
+    if japanese_currency(region) {
+        return "¥#,##0".to_string();
+    }
+    let section = |template: &str| template.replace('$', &region.currency.replace('\'', "")).replace('n', "#,##0.00");
+    let positive = section(CURRENCY_POSITIVE.get(region.currency_positive as usize).unwrap_or(&CURRENCY_POSITIVE[0]));
+    let negative = section(CURRENCY_NEGATIVE.get(region.currency_negative as usize).unwrap_or(&CURRENCY_NEGATIVE[1]));
+    format!("{positive};{negative}")
+}
+
+/// DOLLAR's text (Japanese Excel's YEN): `rounded` (the value rounded to `decimals` places) in the currency format of the region in use
+/// (Excel writes it with the computer's currency: `$1,234.57`, `-£1,234.57`, `1.234,57 €`; ja-JP `¥1,235`, `¥-1,235`).
+pub fn dollar_text(rounded: f64, decimals: i32) -> String {
+    let region = crate::region::current();
+    format_text_only(&CellValue::Number(rounded), &currency_code(&region, decimals.max(0) as usize, false, false), false)
+}
+
+/// DOLLAR's places when none are given: 2 (Excel's DOLLAR), 0 where the Japanese formats are kept (Japanese Excel's YEN).
+pub fn dollar_default_places(region: &crate::region::Region) -> i32 {
+    if japanese_currency(region) { 0 } else { 2 }
 }
 
 /// A number in plain digits with 15 significant digits (zeros beyond),

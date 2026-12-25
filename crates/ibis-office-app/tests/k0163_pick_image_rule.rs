@@ -48,8 +48,9 @@ fn only_the_listed_choosers_use_the_picture_filter() {
     // The chooser itself (the shell) is the only place that asks the platform: the OS layers hold no words.
     let shell = source("ibis-office-shell/src/pick_image.rs");
     assert!(shell.contains("shell.pick-image.photos") && shell.contains("shell.pick-image.files"));
-    for native in ["../apps/ios/main.m", "../apps/android/src/jp/ne/ibis/ibisOffice/IbisActivity.java"] {
-        let text = source(native);
+    // The apps' own code (apps/, not in the public tree: skipped there).
+    for native in ["apps/ios/main.m", "apps/android/src/jp/ne/ibis/ibisOffice/IbisActivity.java"] {
+        let Some(text) = ibis_doc_model::test_fixture::app_text(native) else { break };
         assert!(!text.contains("フォト") && !text.contains("Photo Library") && !text.contains("AlertDialog"), "{native}: no chooser words in the OS layer");
     }
     // The picture formats are not listed in the OS layers (the shell calls the two pickers by name; the layers do not guess from a filter).

@@ -423,7 +423,7 @@ impl FormatEditor for PdfDocument {
                 crate::cjk_fallback::set_web_fonts(Arc::new(mincho), Arc::new(gothic));
                 this.update_in(cx, |editor, window, cx| {
                     if let Some(viewer) = viewer_of(editor) {
-                        viewer.lock().expect("pdf viewer lock").release_pictures(window);
+                        viewer.lock().expect("pdf viewer lock").release_pictures(window, cx);
                     }
                     cx.notify();
                 })
@@ -477,22 +477,20 @@ impl FormatEditor for PdfDocument {
         menus.connect("edit.find-replace", |this, window, cx| open_find(this, window, cx));
         // ジャンプ… (the number of a page) is not in the document's Edit menu: it is put after 検索.
         {
-            use ibis_office_shell::chrome::{MenuEntry, MenuId, MenuItem};
-            let entries = menus.items_mut(MenuId::Edit);
-            if !entries.iter().any(|e| matches!(e, MenuEntry::Item(i) if i.id == "edit.go-to")) {
-                let at = entries.iter().position(|e| matches!(e, MenuEntry::Item(i) if i.id == "edit.find-replace")).map_or(entries.len(), |i| i + 1);
-                entries.insert(at, MenuItem::tr("edit.go-to").icon("arrow_forward").on(|this, window, cx| open_go_to(this, window, cx)).into());
+            use ibis_office_shell::chrome::MenuItem;
+            if !menus.has("edit.go-to") {
+                menus.register(MenuItem::tr("edit.go-to").icon("arrow_forward").on(|this, window, cx| open_go_to(this, window, cx)));
             }
         }
         if viewer_of(_editor).is_some_and(|v| v.lock().expect("pdf viewer lock").is_vsdx()) && ibis_office_shell::host::export_allowed("vsdx") {
-            use ibis_office_shell::chrome::{MenuId, MenuItem};
-            menus.items_mut(MenuId::Edit).push(
+            use ibis_office_shell::chrome::MenuItem;
+            menus.register(
                 MenuItem::tr("edit.set-shape-label").icon("edit")
-                    .on(|editor, window, cx| open_label_edit(editor, window, cx)).into()
+                    .on(|editor, window, cx| open_label_edit(editor, window, cx))
             );
-            menus.items_mut(MenuId::Edit).push(
+            menus.register(
                 MenuItem::tr("arrange.move-diagram-shapes").icon("edit")
-                    .on(|editor, window, cx| open_geometry_edit(editor, window, cx)).into()
+                    .on(|editor, window, cx| open_geometry_edit(editor, window, cx))
             );
         }
         // What the password the PDF was opened with does not allow is grey (GitHub issue #352).
@@ -516,13 +514,12 @@ impl FormatEditor for PdfDocument {
             !guard.is_vsdx() && !guard.is_xdw()
         });
         if is_real_pdf {
-            use ibis_office_shell::chrome::{MenuId, MenuItem};
-            menus.items_mut(MenuId::Tools).push(
+            use ibis_office_shell::chrome::MenuItem;
+            menus.register(
                 MenuItem::tr("tools.redact-pdf")
                     .icon("visibility_off")
                     .disabled(!has_pages)
-                    .on(|editor, window, cx| crate::redaction_dialog::open(editor, window, cx))
-                    .into(),
+                    .on(|editor, window, cx| crate::redaction_dialog::open(editor, window, cx)),
             );
         }
     }
@@ -654,7 +651,7 @@ impl FormatEditor for PdfDocument {
         guard
             .signature_status_text()
             .map(|_| ibis_office_shell::infobar::InfoBarKind::DigitalSignature)
-            .or_else(|| state.cjk_missing.get().is_some_and(|(_, missing)| missing).then_some(ibis_office_shell::infobar::InfoBarKind::MissingCjkFont))
+            .or_else(|| state.cjk_missing.get().is_some_and(|(_, missing)| missing && ibis_office_shell::mobile_os::has_online_features()).then_some(ibis_office_shell::infobar::InfoBarKind::MissingCjkFont))
     }
 
     fn infobar_spec(kind: ibis_office_shell::infobar::InfoBarKind) -> Option<ibis_office_shell::infobar::InfoBarSpec> {
@@ -718,7 +715,7 @@ impl FormatEditor for PdfDocument {
             let missing = editor.presentation().pdf_bytes.as_ref().is_some_and(|bytes| crate::cjk_fallback::missing_font(bytes));
             state.cjk_missing.set(Some((generation, missing)));
             if was && !missing {
-                state.viewer.lock().expect("pdf viewer lock").release_pictures(window);
+                state.viewer.lock().expect("pdf viewer lock").release_pictures(window, cx);
             }
         }
         let viewer = state.viewer.clone();
@@ -885,7 +882,7 @@ impl FormatEditor for PdfDocument {
                                             }
                                             y += ph + PAGE_GAP_PX;
                                         }
-                                        guard.end_frame(window);
+                                        guard.end_frame(window, cx);
                                     },
                                 )
                                 .size_full(),
@@ -1195,7 +1192,7 @@ pub fn write_vsdx_copy(original: Option<&std::path::Path>, path: &std::path::Pat
     if !ibis_formats::document_types::path_has_ext(path, ibis_formats::document_types::EXT_VSDX) {
         return Err(text("vsdx.export-extension").to_string());
     }
-    save::write_replacing(path, bytes).map_err(|error| error.to_string())
+    save::write_replacing(path, bytes).map_err(|error| save::cannot_write(path, &error))
 }
 
 struct GeometryEditor {

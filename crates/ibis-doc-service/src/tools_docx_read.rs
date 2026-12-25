@@ -40,7 +40,7 @@ pub(crate) fn tools() -> Vec<Tool> {
         },
         Tool {
             name: "docx_list_revisions",
-            description: "The tracked changes of the body (insertions, deletions, format changes): where they are (paragraph and character offset), who made them, when, and the text; then the table rows inserted or deleted (insert_row, delete_row: the body's table and the row, from 0). A paragraph whose formatting changed is paragraph_format, with the style it had before (style_before); a table, table_format; a section's page setup, page_setup (the section, from 0). Also whether changes are being tracked.",
+            description: "The tracked changes (insertions, deletions, format changes) of the body, and of the headers, footers, footnotes and endnotes (those with `part`, and the paragraph counted in it): where they are (paragraph and character offset), who made them, when, and the text; then the table rows inserted or deleted (insert_row, delete_row: the body's table and the row, from 0). A paragraph whose formatting changed is paragraph_format, with the style it had before (style_before); a table, table_format; a section's page setup, page_setup (the section, from 0). Also whether changes are being tracked.",
             access: Access::Read,
             returns_content: true,
             schema: &|| object(&[document_id(), ("offset", integer("The first change.")), ("limit", integer("The most changes."))], &["document_id"]),
@@ -176,7 +176,7 @@ fn get_page_setup(service: &mut Service, args: &Value) -> Result<Value, ToolErro
 }
 
 /// For each body paragraph, the characters from its start to each run (a non-text run counts for its length).
-fn runs_with_offsets(p: &FlowParagraph) -> impl Iterator<Item = (usize, &ibis_doc_model::flow::FlowRun)> {
+pub(crate) fn runs_with_offsets(p: &FlowParagraph) -> impl Iterator<Item = (usize, &ibis_doc_model::flow::FlowRun)> {
     p.runs.iter().scan(0usize, |at, r| {
         let here = *at;
         *at += r.len();
@@ -246,28 +246,73 @@ fn list_comments(service: &mut Service, args: &Value) -> Result<Value, ToolError
     Ok(result)
 }
 
+/// The paragraphs of `blocks`, those in tables too.
+// limit-ok: tables nest at most MAX_TABLE_NESTING levels in a document that is read or made
+fn paragraphs_of(blocks: &[Block]) -> Vec<&FlowParagraph> {
+    let mut out = Vec::new();
+    for b in blocks {
+        match b {
+            Block::Paragraph(p) => out.push(p),
+            Block::Table(t) => out.extend(t.rows.iter().flat_map(|r| &r.cells).flat_map(|c| paragraphs_of(&c.blocks))),
+        }
+    }
+    out
+}
+
+/// The document's text beside its body: the headers and footers (a section's own with the section's number, from 0) and the notes.
+fn other_parts(flow: &FlowDocument) -> Vec<(String, &[Block])> {
+    /// By `PartKind::index`.
+    const NAMES: [&str; 6] = ["header", "footer", "first page header", "first page footer", "even page header", "even page footer"];
+    let mut out: Vec<(String, &[Block])> = Vec::new();
+    let sections = flow.body.iter().filter_map(|b| if let Block::Paragraph(p) = b { p.section.as_ref() } else { None });
+    for (k, section) in sections.enumerate() {
+        for (n, blocks) in section.parts.iter().enumerate() {
+            if let Some(blocks) = blocks {
+                out.push((format!("section {k} {}", NAMES[n]), blocks.as_slice()));
+            }
+        }
+    }
+    let last = [&flow.header, &flow.footer, &flow.header_first, &flow.footer_first, &flow.header_even, &flow.footer_even];
+    out.extend(NAMES.iter().zip(last).map(|(name, blocks)| (name.to_string(), blocks.as_slice())));
+    out.extend(flow.footnotes.iter().map(|n| (format!("footnote {}", n.id), n.blocks.as_slice())));
+    out.extend(flow.endnotes.iter().map(|n| (format!("endnote {}", n.id), n.blocks.as_slice())));
+    out
+}
+
 fn list_revisions(service: &mut Service, args: &Value) -> Result<Value, ToolError> {
     let open = service.open_document(args.str_arg("document_id")?)?;
     let flow = flow_of(open)?;
     let mut items = Vec::new();
-    for (n, p) in body_paragraphs(flow).iter().enumerate() {
+    // The body, then the headers, footers and notes, each with its `part` (K0351).
+    let parts = other_parts(flow);
+    let body = body_paragraphs(flow).into_iter().enumerate().map(|(n, p)| (None, n, p));
+    let others = parts.iter().flat_map(|(part, blocks)| paragraphs_of(blocks).into_iter().enumerate().map(move |(n, p)| (Some(part.as_str()), n, p)));
+    for (part, n, p) in body.chain(others) {
+        let mut add = |mut item: Value| {
+            if let Some(part) = part {
+                item["part"] = json!(part);
+            }
+            items.push(item);
+        };
         for (offset, r) in runs_with_offsets(p) {
-            let Some(rev) = &r.revision else { continue };
-            let kind = match rev.kind {
-                RevisionKind::Insert => "insert",
-                RevisionKind::Delete => "delete",
-                RevisionKind::Format(_) => "format",
-                _ => "other",
-            };
-            let text = match &r.kind {
-                FlowRunKind::Text(t) => t.clone(),
-                _ => String::new(),
-            };
-            items.push(json!({ "paragraph": n, "offset": offset, "length": r.len(), "kind": kind, "author": rev.author, "date": rev.date, "text": text }));
+            // A text both inserted and deleted has two changes (K0345).
+            for rev in r.revision.iter().flat_map(|r| r.all()) {
+                let kind = match rev.kind {
+                    RevisionKind::Insert => "insert",
+                    RevisionKind::Delete => "delete",
+                    RevisionKind::Format(_) => "format",
+                    _ => "other",
+                };
+                let text = match &r.kind {
+                    FlowRunKind::Text(t) => t.clone(),
+                    _ => String::new(),
+                };
+                add(json!({ "paragraph": n, "offset": offset, "length": r.len(), "kind": kind, "author": rev.author, "date": rev.date, "text": text }));
+            }
         }
         // The paragraph's formatting changed (`w:pPrChange`, #396 S3): the style before.
         if let Some(rev) = &p.format_revision {
-            items.push(json!({ "paragraph": n, "kind": "paragraph_format", "author": rev.author, "date": rev.date, "style_before": rev.style, "text": p.text() }));
+            add(json!({ "paragraph": n, "kind": "paragraph_format", "author": rev.author, "date": rev.date, "style_before": rev.style, "text": p.text() }));
         }
     }
     // Table rows inserted or deleted as tracked changes (#393): the body's table (counted from 0 among its tables) and the row.

@@ -21,10 +21,30 @@ pub fn unix_millis() -> u64 {
     return js_sys::Date::now().max(0.0) as u64;
 }
 
+/// The wall time a test fixed (`fix_wall_clock`), milliseconds since 1970 (UTC); -1: the real clock.
+static FIXED_WALL_MS: std::sync::atomic::AtomicI64 = std::sync::atomic::AtomicI64::new(-1);
+
+/// Fix the time that is put into documents (`local_now`, `calc_clock`, `wall_millis`) at `ms` since 1970 (UTC), or let the real clock go on (`None`): a
+/// test that records what a command wrote (K0283: the date and time a menu line inserts) gets the same record in every run.
+pub fn fix_wall_clock(ms: Option<u64>) {
+    FIXED_WALL_MS.store(ms.map_or(-1, |m| m as i64), std::sync::atomic::Ordering::SeqCst);
+}
+
+/// The wall time for what goes into documents (a date field, a revision's and a comment's time): the fixed one while a test fixes it.
+pub fn wall_millis() -> u64 {
+    let fixed = FIXED_WALL_MS.load(std::sync::atomic::Ordering::Relaxed);
+    if fixed >= 0 { fixed as u64 } else { unix_millis() }
+}
+
 /// The local calendar now (the computer's time zone): what `DATE` and
 /// `TIME` fields show.
 pub fn local_now() -> ibis_doc_model::date_field::LocalTime {
-    let seconds = (unix_millis() / 1000) as i64;
+    let seconds = (wall_millis() / 1000) as i64;
+    ibis_doc_model::date_field::LocalTime::from_seconds(seconds + local_offset(seconds))
+}
+
+/// The local calendar at `seconds` after 1970 (UTC): a file's time as it is shown.
+pub fn local_at(seconds: i64) -> ibis_doc_model::date_field::LocalTime {
     ibis_doc_model::date_field::LocalTime::from_seconds(seconds + local_offset(seconds))
 }
 
@@ -32,7 +52,7 @@ pub fn local_now() -> ibis_doc_model::date_field::LocalTime {
 /// the local time): milliseconds since 1970 (UTC) and the time zone's offset
 /// in seconds.
 pub fn calc_clock() -> (i64, i64) {
-    let millis = unix_millis();
+    let millis = wall_millis();
     (millis as i64, local_offset((millis / 1000) as i64))
 }
 

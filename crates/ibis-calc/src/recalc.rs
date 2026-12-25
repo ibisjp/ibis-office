@@ -37,6 +37,9 @@ pub struct Recalculated {
     pub image: Option<crate::eval::ImageSpec>,
 }
 
+/// Cells that are not what they were: for each sheet, the rows (rising) in each column.
+pub type ChangedCells = std::collections::BTreeMap<usize, std::collections::BTreeMap<u32, Vec<u32>>>;
+
 /// What a formula refers to, for finding what depends on what.
 #[derive(Clone, Debug, Default)]
 pub struct Dependencies {
@@ -64,6 +67,8 @@ fn dependencies(book: &dyn Book, sheet: usize, at: (u32, u32), expr: &Expr, out:
         Expr::Ref(r) => {
             if let Some((a, b)) = resolve(&r.sheet) {
                 out.areas.push((a, b, r.start.row, r.start.column, r.end.row, r.end.column));
+            } else if let Some(range) = r.from_name() {
+                dependencies(book, sheet, at, &range, out, depth);
             }
         }
         Expr::Name { sheet: s, name } => {
@@ -72,7 +77,7 @@ fn dependencies(book: &dyn Book, sheet: usize, at: (u32, u32), expr: &Expr, out:
                 None => Some(sheet),
             };
             match book.defined_name(name, scope) {
-                Some(f) if depth < 32 => match parse(f.trim_start_matches('=')) {
+                Some(f) if depth < 32 => match crate::formula::name_at(&f, at) {
                     Ok(e) => dependencies(book, scope.unwrap_or(sheet), at, &e, out, depth + 1),
                     Err(_) => {}
                 },
@@ -121,7 +126,23 @@ fn dependencies(book: &dyn Book, sheet: usize, at: (u32, u32), expr: &Expr, out:
                 dependencies(book, sheet, at, operand, out, depth);
             }
         }
-        Expr::Range(a, b) | Expr::Intersect(a, b) => {
+        Expr::Range(a, b) => {
+            let from = out.areas.len();
+            dependencies(book, sheet, at, a, out, depth);
+            dependencies(book, sheet, at, b, out, depth);
+            // The cells between the ends are read too (`Data!A2:Data!A6`). Where an end is worked out (a function's result), its place is not known here.
+            if [a, b].iter().all(|e| matches!(***e, Expr::Ref(_) | Expr::Name { .. } | Expr::Range(..))) {
+                if let Some(&(s0, s1, ..)) = out.areas.get(from)
+                    && out.areas[from..].iter().all(|x| (x.0, x.1) == (s0, s1))
+                {
+                    let all = out.areas.drain(from..).fold((s0, s1, u32::MAX, u32::MAX, 0, 0), |m, x| (s0, s1, m.2.min(x.2), m.3.min(x.3), m.4.max(x.4), m.5.max(x.5)));
+                    out.areas.push(all);
+                }
+            } else {
+                out.volatile = true;
+            }
+        }
+        Expr::Intersect(a, b) => {
             dependencies(book, sheet, at, a, out, depth);
             dependencies(book, sheet, at, b, out, depth);
         }
@@ -681,6 +702,20 @@ impl DependencyIndex {
         dirty
     }
 
+    /// The formula cells that refer to a cell of `changed` (themselves, not what depends on them): each formula is asked once for each of its areas, so that a
+    /// change of a whole sheet (rows put in at its top) costs the number of formulas, not the number of cells times the formulas over each.
+    pub fn readers(&self, changed: &ChangedCells) -> Vec<CellId> {
+        let hit = |&(s0, s1, r0, c0, r1, c1): &(usize, usize, u32, u32, u32, u32)| {
+            changed.range(s0..=s1.max(s0)).any(|(_, columns)| {
+                columns.range(c0..=c1.max(c0)).any(|(_, rows)| {
+                    let i = rows.partition_point(|&r| r < r0);
+                    rows.get(i).is_some_and(|&r| r <= r1)
+                })
+            })
+        };
+        self.deps.iter().filter(|(_, d)| d.areas.iter().any(hit)).map(|(&cell, _)| cell).collect()
+    }
+
     /// Calculate again what depends on `changed` cells using the precomputed index.
     pub fn recalculate(&self, book: &dyn Book, changed: &[CellId]) -> Vec<Recalculated> {
         let dirty = self.find_dirty(changed);
@@ -852,6 +887,18 @@ pub fn evaluate(book: &dyn Book, cell: CellId, formula: &str) -> (CellValue, boo
             (value, ctx.unsupported)
         }
         Err(_) => (CellValue::Error(CellError::Name), false),
+    }
+}
+
+/// The one range of cells a formula gives for a cell (`Sheet1!$A$1:$A$3`, `OFFSET(..)`, `INDIRECT(..)`, a defined name of one of
+/// them), as a chart's series or a list reads it. `None` when it gives values, an error, or more than one area.
+pub fn evaluate_area(book: &dyn Book, cell: CellId, formula: &str) -> Option<crate::eval::Area> {
+    let expr = parse(formula).ok()?;
+    let mut ctx = Ctx::new(book, &crate::eval::Stored, cell.0, cell.1, cell.2);
+    let v = ctx.eval(&expr);
+    match &v {
+        crate::eval::Value::Ref(areas) if !ctx.unsupported && !ctx.aborted && areas.len() == 1 && areas[0].sheet == areas[0].last_sheet => Some(areas[0]),
+        _ => None,
     }
 }
 

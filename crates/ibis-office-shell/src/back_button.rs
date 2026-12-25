@@ -6,8 +6,9 @@
 //! 1. the soft keyboard is up: it is closed (nothing else moves);
 //! 2. a menu, a dropdown list or a submenu is open: it is closed (a submenu: the child only, the parent stays for the next press);
 //! 3. a dialog (a confirmation, a message, a settings dialog) is open: it is closed as its cancel (an OK-only message as its OK: the user's answer to Q-2);
-//! 4. a file is open: back to the start window, as the ＜ of the title row does (with edits not saved it asks first);
-//! 5. the start window: the app goes to the back (`moveTaskToBack`: the home screen or the app before, the process stays).
+//! 4. a slide show is on: it is ended, as Escape ends it, and the presentation stays (K0305 A21);
+//! 5. a file is open: back to the start window, as the ＜ of the title row does (with edits not saved it asks first);
+//! 6. the start window: the app goes to the back (`moveTaskToBack`: the home screen or the app before, the process stays).
 //!
 //! [`BaseEditor::handle_back`] decides it from the window's state alone (the OS's layer passes the key `androidback`, `gpui-android` `ImeBridgeEvent::Back`), so the scenarios call it as the key does.
 
@@ -92,6 +93,8 @@ impl BaseEditor {
 
     /// One press of Back (see the module's docs).
     pub fn handle_back(&mut self, window: &mut Window, cx: &mut Context<Self>) -> BackOutcome {
+        // (As the OS has it now: a frame that is not drawn yet, or a screen with no text, leaves an older state behind, K0305 A21.)
+        self.sync_soft_keyboard();
         // 1. The soft keyboard.
         if self.soft_keyboard.visible() && self.soft_keyboard.covered() > 0.0 {
             self.hide_soft_keyboard(window, cx);
@@ -128,12 +131,16 @@ impl BaseEditor {
         if self.back_closes_dialog(window, cx) {
             return BackOutcome::Consumed;
         }
-        // 4. The file.
+        // 4. What the format shows over the file.
+        if self.has_document && with_format!(self, back(self, window, cx)) {
+            return BackOutcome::Consumed;
+        }
+        // 5. The file.
         if self.has_document {
             self.back_to_start(window, cx);
             return if self.has_document { BackOutcome::Consumed } else { BackOutcome::ReturnedToStart };
         }
-        // 5. The start window.
+        // 6. The start window.
         BackOutcome::LeaveApp
     }
 
@@ -155,7 +162,7 @@ impl BaseEditor {
             }
             InteractionLayer::Alert => self.dismiss_alert(cx),
             InteractionLayer::Ask => self.answer_question(false, cx),
-            InteractionLayer::About => self.dismiss_about(cx),
+            InteractionLayer::About => self.dismiss_about_or_child(cx),
             InteractionLayer::Message => self.dismiss_panel_message(cx),
             InteractionLayer::Settings | InteractionLayer::SheetRange | InteractionLayer::Document => {
                 if !self.dialog.active && !with_format!(self, range_pick_active(self)) {

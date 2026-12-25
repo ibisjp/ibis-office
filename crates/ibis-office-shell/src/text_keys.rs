@@ -312,3 +312,32 @@ mod tests {
         assert!(matches("⌃Tab", "ctrl-tab", true));
     }
 }
+
+#[cfg(feature = "scenarios")]
+ibis_tls::thread_local! {
+    static NUMPAD_PLUS_DOWN: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
+
+/// For the scenarios: the numeric keypad's `+` held down, as Windows would say it is (the keystrokes the scenarios send have no key state).
+#[cfg(feature = "scenarios")]
+pub fn set_numpad_plus_down_for_test(down: bool) {
+    NUMPAD_PLUS_DOWN.with(|d| d.set(down));
+}
+
+/// Whether the `+` of the numeric keypad is held down (#470, found on Windows). Windows names both Ctrl+Shift+= and Ctrl with the keypad's `+`
+/// "ctrl-+" (the keyboard layer takes the Shift off a shifted symbol key), and the presentation screen binds "ctrl-+" to 上付き while text is edited
+/// (PowerPoint's Ctrl+Shift+=): the keypad's `+` is the zoom's on every screen, so its press is told apart by the key's own state.
+pub fn numpad_plus_down() -> bool {
+    #[cfg(feature = "scenarios")]
+    if NUMPAD_PLUS_DOWN.with(std::cell::Cell::get) {
+        return true;
+    }
+    #[cfg(windows)]
+    {
+        use windows::Win32::UI::Input::KeyboardAndMouse::{GetKeyState, VK_ADD};
+        // The high bit: the key is down (for the message being handled, as the keyboard state of this thread has it).
+        return unsafe { GetKeyState(i32::from(VK_ADD.0)) } < 0;
+    }
+    #[allow(unreachable_code)]
+    false
+}

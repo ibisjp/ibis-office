@@ -122,7 +122,7 @@ impl BaseEditor {
             })
             .and_then(|r| r.control.as_deref())
             .is_some_and(|c| c.multi_line);
-        let info = ControlInfo { title, tag, lock, multi_line };
+        let info = ControlInfo { title, tag, lock, multi_line, ..Default::default() };
         let info = if info == ControlInfo::default() { None } else { Some(Box::new(info)) };
         let mut cmds = vec![FlowCommand::SetControlInfo { at: FlowPos::new(para, at), info }];
         if let Some((gallery, category)) = gallery_meta {

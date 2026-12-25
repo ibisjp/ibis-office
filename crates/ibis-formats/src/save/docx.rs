@@ -76,6 +76,10 @@ pub struct SourceMap {
     /// table's left edge (the model's [`FlowTable::indent`]); before, to the
     /// first cell's text.
     pub table_indent_to_edge: bool,
+    /// Which of the shapes of its `w:pict` (in the order of `vml_shapes_in`, those that are not read too) each shape read from VML is.
+    pub vml_elements: HashMap<u64, usize>,
+    /// The runs the file has in a paragraph that shows the property its content control is bound to instead (they are older, K0434).
+    pub older_words: HashMap<u32, Vec<ibis_doc_model::FlowRun>>,
 }
 
 // ----- Comparing the models ---------------------------------------------
@@ -112,7 +116,9 @@ fn same_document(a: &FlowDocument, b: &FlowDocument) -> bool {
         genko,
         section_watermarks,
         page_color,
+        page_background_hidden,
         properties,
+        bound,
         mark_as_final,
         no_line_start,
         no_line_end,
@@ -157,8 +163,12 @@ fn same_document(a: &FlowDocument, b: &FlowDocument) -> bool {
         form_design_mode: _,
         compress_punctuation: _,
         compress_kana: _,
+        // Not a .docx setting: the baseline rule of a document read from Ichitaro's files (Word places its own exact lines).
+        exact_line_baseline_em: _,
+        exact_line_grow_mode: _,
         font_table: _,
         balance_single_double_byte_width: _,
+        wp_justification: _,
         ul_trail_space: _,
         adjust_line_height_in_table: _,
         do_not_use_html_paragraph_auto_spacing: _,
@@ -167,8 +177,11 @@ fn same_document(a: &FlowDocument, b: &FlowDocument) -> bool {
         decimal_symbol: _,
         compat_mode: _,
         do_not_shade_form_data: _,
+        do_not_display_page_boundaries: _,
         theme_fonts: _,
         inline_group_extents: _,
+        floating_group_wrap: _,
+        empty_shape_text: _,
     } = a;
     *page == b.page
         && *page_revision == b.page_revision
@@ -194,7 +207,9 @@ fn same_document(a: &FlowDocument, b: &FlowDocument) -> bool {
         && *genko == b.genko
         && *section_watermarks == b.section_watermarks
         && *page_color == b.page_color
+        && *page_background_hidden == b.page_background_hidden
         && *properties == b.properties
+        && bound.values == b.bound.values
         && *mark_as_final == b.mark_as_final
         && *no_line_start == b.no_line_start
         && *no_line_end == b.no_line_end
@@ -244,6 +259,50 @@ fn last_view(d: &FlowDocument) -> SectView {
 
 fn section_view(s: &ibis_doc_model::SectionSetup) -> SectView {
     SectView { page: s.page, restart: s.restart_numbering, format: s.page_number_format.clone(), chapter: s.page_chapter.clone(), title_page: s.title_page, revision: s.page_revision.clone() }
+}
+
+/// `cur` with an empty header of each kind the first section has none of, where a watermark or a 原稿用紙 set since `base` is to be drawn in them; the later sections
+/// take them over. Word makes all three (every page's, the first page's and the even pages') whether or not the document tells the pages apart, in the paragraph
+/// style "header" (measured with the dialog of Word 16.0.20625: scripts/corpus/k0347_word_watermark_win.ps1).
+fn with_page_headers(base: &FlowDocument, cur: &FlowDocument) -> Option<FlowDocument> {
+    let marked = cur.watermark.is_some() && (base.watermark != cur.watermark || base.section_watermarks != cur.section_watermarks);
+    let ruled = cur.genko.is_some() && base.genko != cur.genko;
+    if !marked && !ruled {
+        return None;
+    }
+    let first = cur.body.iter().position(|b| matches!(b, Block::Paragraph(p) if p.section.is_some()));
+    let has = |kind: PartKind| match first.map(|i| &cur.body[i]) {
+        Some(Block::Paragraph(p)) => p.section.as_ref().is_some_and(|s| s.parts[kind.index()].is_some()),
+        _ => !cur.linked[kind.index()],
+    };
+    let missing: Vec<PartKind> = PartKind::ALL.into_iter().filter(|&k| !k.is_footer() && !has(k)).collect();
+    // (The 原稿用紙 command makes the header itself: only a document left without any gets them for it.)
+    if missing.is_empty() || (!marked && missing.len() < 3) {
+        return None;
+    }
+    let mut doc = cur.clone();
+    let style = doc.styles.paragraph_style_named("header").map(str::to_string);
+    let from = doc.new_id();
+    for (id, kind) in (from..).zip(missing) {
+        let mut p = FlowParagraph { id, style: style.clone(), ..FlowParagraph::default() };
+        p.resolve(&doc.styles);
+        let blocks = vec![Block::Paragraph(p)];
+        if let Some(i) = first {
+            if let Block::Paragraph(p) = &mut doc.body[i]
+                && let Some(section) = &mut p.section
+            {
+                std::sync::Arc::make_mut(section).parts[kind.index()] = Some(blocks);
+            }
+            continue;
+        }
+        doc.linked[kind.index()] = false;
+        match kind {
+            PartKind::HeaderFirst => doc.header_first = blocks,
+            PartKind::HeaderEven => doc.header_even = blocks,
+            _ => doc.header = blocks,
+        }
+    }
+    Some(doc)
 }
 
 /// The headers and footers sections have of their own: by the paragraph
@@ -334,6 +393,261 @@ fn w14_effects_xml(fx: &TextEffectsLook) -> String {
     out
 }
 
+/// How a box's text looks, of what is written in its runs.
+#[derive(Clone, PartialEq)]
+struct TextLook {
+    bold: bool,
+    italic: bool,
+    underline: Option<ibis_doc_model::Underline>,
+    half_points: u32,
+    color: u32,
+    scale: Option<u32>,
+    upright: ibis_doc_model::TateChuYoko,
+    effects: TextEffectsLook,
+}
+
+impl TextLook {
+    fn of(style: &ibis_doc_model::RunStyle, body: &ibis_doc_model::TextBody) -> Self {
+        Self {
+            bold: style.bold.unwrap_or(body.style.bold),
+            italic: style.italic.unwrap_or(body.style.italic),
+            underline: style.underline.then_some(style.underline_kind),
+            half_points: (style.font_size.unwrap_or(body.style.font_size) + 25) / 50,
+            color: style.color.unwrap_or(body.style.color).0 & 0xffffff,
+            scale: style.char_scale.filter(|s| *s != 100),
+            upright: style.tate_chu_yoko.unwrap_or_default(),
+            effects: text_effects_look(style),
+        }
+    }
+}
+
+/// A character of a box's model: how it looks (`None`: a line's end), and whether the line it ends goes on in its paragraph.
+type BodyChar<'a> = (char, Option<(&'a ibis_doc_model::RunStyle, TextLook)>, bool);
+
+/// The characters of [`TextBody::text`](ibis_doc_model::TextBody::text).
+fn body_chars(body: &ibis_doc_model::TextBody) -> Vec<BodyChar<'_>> {
+    let mut out = Vec::new();
+    for (i, p) in body.paragraphs.iter().enumerate() {
+        if i > 0 {
+            out.push(('\n', None, p.line_break));
+        }
+        for run in &p.runs {
+            let look = TextLook::of(&run.style, body);
+            out.extend(run.text.chars().map(|c| (c, Some((&run.style, look.clone())), false)));
+        }
+    }
+    out
+}
+
+/// What a character of a box's text is in its file.
+#[derive(Clone, Copy, PartialEq)]
+enum BoxPlaceAt {
+    /// One of a `w:t`.
+    Text(NodeId),
+    /// A `w:tab`, a `w:br`, a `w:sym`, a `w:noBreakHyphen`.
+    Mark(NodeId),
+    /// The start of a paragraph after another.
+    Paragraph,
+    /// What stands for a table's cells and rows.
+    Table,
+}
+
+struct BoxPlace {
+    /// `None`: a symbol, whose character is the reader's.
+    c: Option<char>,
+    at: BoxPlaceAt,
+    /// Its paragraph (of a start: the one that starts).
+    p: NodeId,
+}
+
+/// What is written in the place of a character.
+enum BoxPiece {
+    Text(String),
+    Tab,
+    /// A line's end in the paragraph.
+    Line,
+    /// The paragraph's end.
+    Paragraph,
+    /// The mark that is there.
+    Same,
+}
+
+impl BoxPiece {
+    /// What a new character is written as.
+    fn new(c: &BodyChar) -> Self {
+        match c {
+            ('\n', _, true) => Self::Line,
+            ('\n', ..) => Self::Paragraph,
+            ('\t', ..) => Self::Tab,
+            (c, ..) => Self::Text(c.to_string()),
+        }
+    }
+}
+
+/// The characters of a `w:txbxContent` as the reader gives them (`Reader::txbx_paragraphs`): a table is a line for each row. With them the paragraphs that are lines of their own, in their order (none of a
+/// table). `None`: it has no paragraph.
+fn box_places(doc: &XmlDocument, content: NodeId) -> Option<(Vec<BoxPlace>, Vec<NodeId>)> {
+    /// A line: how it begins, its paragraph, and its characters.
+    type Line = (BoxPlaceAt, NodeId, Vec<BoxPlace>);
+    // limit-ok: the part's element nesting past MAX_ELEMENT_NESTING is refused when the package is read (package.rs)
+    fn runs(doc: &XmlDocument, node: NodeId, out: &mut Vec<NodeId>) {
+        for c in doc.elements(node) {
+            match doc.local_name(c) {
+                "r" => out.push(c),
+                "hyperlink" | "fldSimple" | "sdt" | "sdtContent" | "ins" | "smartTag" | "customXml" | "moveTo" => runs(doc, c, out),
+                _ => {}
+            }
+        }
+    }
+    // limit-ok: as above
+    fn lines(doc: &XmlDocument, container: NodeId, out: &mut Vec<Line>) {
+        for block in doc.elements(container) {
+            match doc.local_name(block) {
+                "p" => {
+                    let p = block;
+                    out.push((BoxPlaceAt::Paragraph, p, Vec::new()));
+                    let mut all = Vec::new();
+                    runs(doc, p, &mut all);
+                    for c in all.into_iter().flat_map(|r| doc.elements(r)) {
+                        let line = &mut out.last_mut().expect("the paragraph's line").2;
+                        match doc.local_name(c) {
+                            "t" => line.extend(doc.text(c).chars().map(|ch| BoxPlace { c: Some(ch), at: BoxPlaceAt::Text(c), p })),
+                            "tab" => line.push(BoxPlace { c: Some('\t'), at: BoxPlaceAt::Mark(c), p }),
+                            "noBreakHyphen" => line.push(BoxPlace { c: Some('-'), at: BoxPlaceAt::Mark(c), p }),
+                            "sym" if doc.attr_local(c, "char").and_then(|v| u32::from_str_radix(v, 16).ok()).and_then(char::from_u32).is_some() => line.push(BoxPlace { c: None, at: BoxPlaceAt::Mark(c), p }),
+                            "br" if doc.attr_local(c, "type").is_none_or(|t| t == "textWrapping") => out.push((BoxPlaceAt::Mark(c), p, Vec::new())),
+                            _ => {}
+                        }
+                    }
+                }
+                "tbl" => {
+                    for row in doc.children_named(block, "tr") {
+                        let mut whole: Option<Line> = None;
+                        for (i, cell) in doc.children_named(row, "tc").enumerate() {
+                            let mut inside = Vec::new();
+                            lines(doc, cell, &mut inside);
+                            let Some(p) = inside.first().map(|l| l.1).or(whole.as_ref().map(|w| w.1)) else { continue };
+                            let line = whole.get_or_insert((BoxPlaceAt::Table, p, Vec::new()));
+                            if i > 0 {
+                                line.2.extend([0, 1].map(|_| BoxPlace { c: Some(' '), at: BoxPlaceAt::Table, p }));
+                            }
+                            line.2.extend(inside.into_iter().flat_map(|l| l.2));
+                        }
+                        out.extend(whole);
+                    }
+                }
+                "sdt" => {
+                    if let Some(content) = doc.child(block, "sdtContent") {
+                        lines(doc, content, out);
+                    }
+                }
+                _ => {}
+            }
+        }
+    }
+    let mut all = Vec::new();
+    lines(doc, content, &mut all);
+    all.first()?;
+    let own = all.iter().filter(|l| l.0 == BoxPlaceAt::Paragraph).map(|l| l.1).collect();
+    let mut out = Vec::new();
+    for (i, (begins, p, line)) in all.into_iter().enumerate() {
+        if i > 0 {
+            out.push(BoxPlace { c: Some('\n'), at: begins, p });
+        }
+        out.extend(line);
+    }
+    Some((out, own))
+}
+
+/// What the model has of the formatting of a paragraph of a box, whose lines (`Paragraph::line_break`) share it.
+#[derive(Clone, PartialEq)]
+struct BoxParagraph {
+    align: ibis_doc_model::TextAlign,
+    right_to_left: bool,
+    line: Option<ibis_doc_model::LineSpacing>,
+    /// Hundredths of a point.
+    before: u32,
+    after: u32,
+    left: i64,
+    first: i64,
+    bullet: Option<ibis_doc_model::text::Bullet>,
+}
+
+impl BoxParagraph {
+    fn of(lines: &[ibis_doc_model::Paragraph], body: &ibis_doc_model::TextBody) -> Self {
+        let (first, last) = (&lines[0], &lines[lines.len() - 1]);
+        Self {
+            align: last.align.unwrap_or(body.style.align),
+            right_to_left: last.right_to_left,
+            line: first.line_spacing,
+            before: first.space_before,
+            // (An edit puts it on the last line, `TextBody::unify_lines`; the reader on each.)
+            after: lines.iter().map(|l| l.space_after).max().unwrap_or(0),
+            left: first.margin_left,
+            first: first.indent,
+            bullet: first.bullet.clone(),
+        }
+    }
+
+    /// One with nothing set but how it runs.
+    fn plain(&self) -> Self {
+        Self { align: self.align, right_to_left: self.right_to_left, line: None, before: 0, after: 0, left: 0, first: 0, bullet: None }
+    }
+}
+
+/// The paragraphs of a box, and the rows of its tables.
+fn box_paragraphs(body: &ibis_doc_model::TextBody) -> (Vec<BoxParagraph>, Vec<BoxParagraph>) {
+    let (rows, paragraphs): (Vec<_>, Vec<_>) = body.paragraphs.chunk_by(|_, next| next.line_break).partition(|lines| lines[0].table_row);
+    let looks = |list: Vec<&[ibis_doc_model::Paragraph]>| list.into_iter().map(|lines| BoxParagraph::of(lines, body)).collect();
+    (looks(paragraphs), looks(rows))
+}
+
+/// Where a paragraph of a box goes among the lists of the document.
+#[derive(Clone, Copy, PartialEq)]
+enum BoxList {
+    /// Where the file has it.
+    Kept,
+    Out,
+    In(ibis_doc_model::ListRef),
+}
+
+/// The number before in a box, and its list.
+type LastNumber = Option<(ibis_doc_model::text::Bullet, ibis_doc_model::ListRef)>;
+
+/// The lists the paragraphs of a box were put in, by their place (whether among the rows of its tables, and the how manieth): the copies of the box in the file (today's and the old one beside it) are in
+/// the same lists.
+type BoxListsMade = HashMap<(bool, usize), ibis_doc_model::ListRef>;
+
+/// The paragraphs of each row of the tables of a box, a row being one line of the model (`Paragraph::table_row`).
+fn box_rows(doc: &XmlDocument, content: NodeId) -> Vec<Vec<NodeId>> {
+    // What the node is in, up to the box: nothing of a box in this one.
+    let within = |n: NodeId, name: &str| std::iter::successors(doc.parent(n), |&q| doc.parent(q)).take_while(|&q| q != content).any(|q| doc.is_element(q) && doc.local_name(q) == name);
+    let named = |top: NodeId, name: &str| doc.descendants(top).into_iter().filter(|&n| doc.is_element(n) && doc.local_name(n) == name && !within(n, "txbxContent")).collect::<Vec<_>>();
+    // (A table in a cell is of the row it is in.)
+    named(content, "tr").into_iter().filter(|&row| !within(row, "tc")).map(|row| named(row, "p")).collect()
+}
+
+/// `w:jc` of an alignment of a box's text, in a paragraph that runs right to left or not.
+fn jc_name(align: ibis_doc_model::TextAlign, right_to_left: bool) -> &'static str {
+    use ibis_doc_model::TextAlign;
+    match align.of_paragraph(right_to_left) {
+        TextAlign::Left => "left",
+        TextAlign::Center => "center",
+        TextAlign::Right => "right",
+        TextAlign::Justify => "both",
+        TextAlign::Distributed => "distribute",
+    }
+}
+
+/// Whether a `w:txbxContent` has something its paragraphs written from the text alone would not: a picture, a link, a field, a recorded change, a table, a content control…
+fn holds_more_than_text(doc: &XmlDocument, content: NodeId) -> bool {
+    // What is in the properties (`w:pPr`, `w:rPr`) is no content of its own.
+    let in_properties = |n: NodeId| std::iter::successors(Some(n), |&q| doc.parent(q)).take_while(|&q| q != content).any(|q| matches!(doc.local_name(q), "pPr" | "rPr"));
+    doc.descendants(content).into_iter().filter(|&n| n != content && doc.is_element(n)).any(|n| {
+        !matches!(doc.local_name(n), "p" | "r" | "t" | "tab" | "br" | "noBreakHyphen" | "softHyphen" | "proofErr" | "lastRenderedPageBreak" | "bookmarkStart" | "bookmarkEnd") && !in_properties(n)
+    })
+}
+
 fn run_looks(body: &ibis_doc_model::TextBody) -> Vec<Vec<RunLook>> {
     body.paragraphs
         .iter()
@@ -359,8 +673,38 @@ fn run_looks(body: &ibis_doc_model::TextBody) -> Vec<Vec<RunLook>> {
         .collect()
 }
 
-fn new_shape_paragraphs_xml(body: &ibis_doc_model::TextBody) -> String {
-    use ibis_doc_model::{LineSpacing, TextAlign};
+/// The `w:pPr` of a paragraph of a new box, in the list `list`. `rtl_by_default`: a paragraph with no style of its own runs right to left in this document; `off`: what
+/// such a paragraph says for its lengths to count (`ParaFormat::counts_off`).
+fn new_box_ppr_xml(body: &ibis_doc_model::TextBody, para: &ibis_doc_model::Paragraph, list: Option<ibis_doc_model::ListRef>, rtl_by_default: bool, off: &ParaFormat) -> String {
+    use ibis_doc_model::LineSpacing;
+    use std::fmt::Write as _;
+    let align = jc_name(para.align.unwrap_or(body.style.align), para.right_to_left);
+    let line = match para.line_spacing {
+        Some(LineSpacing::Percent(p)) => format!(r#" w:line="{}" w:lineRule="auto""#, (u64::from(p) * 240 + 50_000) / 100_000),
+        Some(LineSpacing::Points(p)) => format!(r#" w:line="{}" w:lineRule="exact""#, (u64::from(p) + 2) / 5),
+        None => String::new(),
+    };
+    let count = |name: &str, n: Option<i32>| n.map_or(String::new(), |n| format!(r#" w:{name}="{n}""#));
+    let chars = count("leftChars", off.left_chars) + &count("firstLineChars", off.first_line_chars);
+    let lines = count("beforeLines", off.before_lines) + &count("afterLines", off.after_lines);
+    let first = if para.indent < 0 { "hanging" } else { "firstLine" };
+    let indent = format!(r#"<w:ind w:left="{}" w:{first}="{}"{chars}/>"#, para.margin_left / 635, para.indent.saturating_abs() / 635);
+    let mut out = "<w:pPr>".to_string();
+    if let Some(at) = list {
+        let _ = write!(out, r#"<w:numPr><w:ilvl w:val="{}"/><w:numId w:val="{}"/></w:numPr>"#, at.level, at.num_id);
+    }
+    if let Some(wrap) = para.word_wrap {
+        let _ = write!(out, r#"<w:wordWrap w:val="{}"/>"#, u8::from(wrap));
+    }
+    if para.right_to_left != rtl_by_default {
+        out.push_str(if para.right_to_left { "<w:bidi/>" } else { r#"<w:bidi w:val="0"/>"# });
+    }
+    let _ = write!(out, r#"<w:spacing w:before="{}" w:after="{}"{lines}{line}/>{indent}<w:jc w:val="{align}"/></w:pPr>"#, para.space_before / 5, para.space_after / 5);
+    out
+}
+
+/// The paragraphs of a new box; `ppr` gives the `w:pPr` of each by its place.
+fn new_shape_paragraphs_xml(body: &ibis_doc_model::TextBody, ppr: &dyn Fn(usize) -> String) -> String {
     use std::fmt::Write as _;
     let underline_xml = |on: bool, kind: ibis_doc_model::Underline| {
         if on {
@@ -369,39 +713,19 @@ fn new_shape_paragraphs_xml(body: &ibis_doc_model::TextBody) -> String {
             String::new()
         }
     };
-    if let Some(xml) = tcy_paragraph_xml(body, &xml_escape, &underline_xml) {
+    if let Some(xml) = tcy_paragraph_xml(body, &xml_escape, &underline_xml, ppr) {
         return xml;
     }
     let mut out = String::new();
     let mut open = false;
-    for para in &body.paragraphs {
+    for (i, para) in body.paragraphs.iter().enumerate() {
         if !open || !para.line_break {
             if open {
                 out.push_str("</w:p>");
             }
             open = true;
-            let align = match para.align.unwrap_or(body.style.align) {
-                TextAlign::Left => "left",
-                TextAlign::Center => "center",
-                TextAlign::Right => "right",
-                TextAlign::Justify => "both",
-                TextAlign::Distributed => "distribute",
-            };
-            let line = match para.line_spacing {
-                Some(LineSpacing::Percent(p)) => format!(r#" w:line="{}" w:lineRule="auto""#, (u64::from(p) * 240 + 50_000) / 100_000),
-                Some(LineSpacing::Points(p)) => format!(r#" w:line="{}" w:lineRule="exact""#, (u64::from(p) + 2) / 5),
-                None => String::new(),
-            };
-            let indent = if para.indent < 0 {
-                format!(r#"<w:ind w:left="{}" w:hanging="{}"/>"#, para.margin_left / 635, para.indent.saturating_abs() / 635)
-            } else {
-                format!(r#"<w:ind w:left="{}" w:firstLine="{}"/>"#, para.margin_left / 635, para.indent / 635)
-            };
-            out.push_str("<w:p><w:pPr>");
-            if let Some(wrap) = para.word_wrap {
-                let _ = write!(out, r#"<w:wordWrap w:val="{}"/>"#, u8::from(wrap));
-            }
-            let _ = write!(out, r#"<w:spacing w:before="{}" w:after="{}"{line}/>{indent}<w:jc w:val="{align}"/></w:pPr>"#, para.space_before / 5, para.space_after / 5);
+            out.push_str("<w:p>");
+            out.push_str(&ppr(i));
         } else {
             out.push_str("<w:r><w:br/></w:r>");
         }
@@ -411,11 +735,13 @@ fn new_shape_paragraphs_xml(body: &ibis_doc_model::TextBody) -> String {
             let bold = if style.bold.unwrap_or(body.style.bold) { "<w:b/><w:bCs/>" } else { "" };
             let italic = if style.italic.unwrap_or(body.style.italic) { "<w:i/><w:iCs/>" } else { "" };
             let underline = underline_xml(style.underline, style.underline_kind);
-            let rgb = style.color.unwrap_or(body.style.color).0 & 0xff_ffff;
-            let font = style.font.as_deref().or(body.style.font.as_deref());
-            let fonts = font.map_or_else(String::new, |east| {
-                let latin = xml_escape(style.fallback_font.as_deref().unwrap_or(east));
-                let east = xml_escape(east);
+            // Word's automatic colour is none in the file (K0409: a black written there stays black on a dark fill).
+            let color = if body.color_is_automatic(style) { String::new() } else { format!(r#"<w:color w:val="{:06X}"/>"#, style.color.unwrap_or(body.style.color).0 & 0xff_ffff) };
+            let (font, other) = if style.font.is_some() { (&style.font, &style.fallback_font) } else { (&body.style.font, &body.style.fallback_font) };
+            let fonts = font.as_deref().map_or_else(String::new, |font| {
+                // `font` is the typeface of the script of the run's text, the other one's is `fallback_font` (K0399: a Latin text was written in its East Asian typeface).
+                let (latin, east) = crate::save::pptx_new::typefaces(Some(font), other.as_deref(), &run.text);
+                let (latin, east) = (xml_escape(latin.as_deref().unwrap_or(font)), xml_escape(east.as_deref().unwrap_or(font)));
                 format!(r#"<w:rFonts w:ascii="{latin}" w:hAnsi="{latin}" w:eastAsia="{east}"/>"#)
             });
             let lang = style.lang.as_ref().map_or_else(String::new, |lang| format!(r#"<w:lang w:eastAsia="{}"/>"#, xml_escape(lang)));
@@ -424,7 +750,7 @@ fn new_shape_paragraphs_xml(body: &ibis_doc_model::TextBody) -> String {
             } else { String::new() };
             let scale = style.char_scale.map_or_else(String::new, |s| format!(r#"<w:w w:val="{s}"/>"#));
             let effects = w14_effects_xml(&text_effects_look(style));
-            let _ = write!(out, r#"<w:r><w:rPr>{fonts}{bold}{italic}<w:color w:val="{rgb:06X}"/>{spacing}{scale}<w:sz w:val="{half}"/><w:szCs w:val="{half}"/>{underline}{lang}{effects}</w:rPr>"#);
+            let _ = write!(out, r#"<w:r><w:rPr>{fonts}{bold}{italic}{color}{spacing}{scale}<w:sz w:val="{half}"/><w:szCs w:val="{half}"/>{underline}{lang}{effects}</w:rPr>"#);
             for (i, line) in run.text.split('\n').enumerate() {
                 if i != 0 { out.push_str("<w:br/>"); }
                 for (j, text) in line.split('\t').enumerate() {
@@ -451,7 +777,7 @@ fn tcy_marks(body: &ibis_doc_model::TextBody) -> Vec<Vec<(String, ibis_doc_model
 }
 
 /// The paragraphs of a new text box when some of its text is 縦中横 (`w:eastAsianLayout`, after the size in CT_RPr's order), run by run.
-fn tcy_paragraph_xml(body: &ibis_doc_model::TextBody, esc: &dyn Fn(&str) -> String, u_xml: &dyn Fn(bool, ibis_doc_model::Underline) -> String) -> Option<String> {
+fn tcy_paragraph_xml(body: &ibis_doc_model::TextBody, esc: &dyn Fn(&str) -> String, u_xml: &dyn Fn(bool, ibis_doc_model::Underline) -> String, ppr: &dyn Fn(usize) -> String) -> Option<String> {
     use ibis_doc_model::TateChuYoko;
     let on = |r: &ibis_doc_model::Run| matches!(r.style.tate_chu_yoko, Some(TateChuYoko::Fit | TateChuYoko::Grow));
     if !body.paragraphs.iter().flat_map(|p| &p.runs).any(on) {
@@ -460,7 +786,8 @@ fn tcy_paragraph_xml(body: &ibis_doc_model::TextBody, esc: &dyn Fn(&str) -> Stri
     Some(
         body.paragraphs
             .iter()
-            .map(|p| {
+            .enumerate()
+            .map(|(i, p)| {
                 let runs: String = p
                     .runs
                     .iter()
@@ -484,7 +811,7 @@ fn tcy_paragraph_xml(body: &ibis_doc_model::TextBody, esc: &dyn Fn(&str) -> Stri
                         format!(r#"<w:r><w:rPr>{rpr}</w:rPr><w:t xml:space="preserve">{}</w:t></w:r>"#, esc(&r.text))
                     })
                     .collect();
-                format!("<w:p>{runs}</w:p>")
+                format!("<w:p>{}{runs}</w:p>", ppr(i))
             })
             .collect(),
     )
@@ -535,6 +862,22 @@ enum AtomKey {
 /// the link it is part of.
 type Atom<'a> = (AtomKey, &'a RunFormat, &'a Option<String>, &'a Option<Link>, &'a Option<Revision>);
 
+/// What a content control says of itself; `None`: `key` is no content control.
+fn control_of(key: &AtomKey) -> Option<&Option<Box<ibis_doc_model::ControlInfo>>> {
+    match key {
+        AtomKey::CheckBox(.., c)
+        | AtomKey::DropDownList(.., c)
+        | AtomKey::DatePicker(.., c)
+        | AtomKey::RichText(.., c)
+        | AtomKey::PlainText(.., c)
+        | AtomKey::PictureControl(.., c)
+        | AtomKey::BuildingBlockGallery(.., c)
+        | AtomKey::RepeatingSection(.., c)
+        | AtomKey::Group(.., c) => Some(c),
+        _ => None,
+    }
+}
+
 /// How many positions the save tells apart in `p` (what the reader keeps a source node for each of).
 pub(crate) fn atom_count(p: &FlowParagraph) -> usize {
     atoms(p).len()
@@ -581,6 +924,25 @@ fn atoms(p: &FlowParagraph) -> Vec<Atom<'_>> {
     }
     out
 }
+
+/// The change whose element is around the text's run (`w:ins`, `w:del`, a move): the insertion, for text both inserted and deleted.
+fn scope_change(r: &Option<Revision>) -> Option<Revision> {
+    let r = r.as_ref()?;
+    r.insertion().or_else(|| r.deletion()).map(|r| Revision::new(r.kind.clone(), &r.author, &r.date))
+}
+
+/// The deletion inside an insertion (`w:del` in `w:ins`, K0345).
+fn nested_change(r: &Option<Revision>) -> Option<Revision> {
+    let r = r.as_ref()?;
+    r.insertion()?;
+    r.deletion().map(|r| Revision::new(r.kind.clone(), &r.author, &r.date))
+}
+
+fn deletion_of(r: &Option<Revision>) -> Option<Revision> {
+    r.as_ref()?.deletion().map(|r| Revision::new(r.kind.clone(), &r.author, &r.date))
+}
+
+const SCOPES: [&str; 4] = ["ins", "del", "moveFrom", "moveTo"];
 
 /// For each item of `new`, the item of `old` it is kept from (a longest
 /// common subsequence; beyond a size, only the common start and end).
@@ -656,7 +1018,7 @@ fn block_id(b: &Block) -> u32 {
 }
 
 /// Write theme colors, fonts, and effects to the document's theme part (`word/theme/theme1.xml`).
-fn write_theme(package: &mut Package, main: &str, colors: &[(String, ibis_doc_model::Rgb)], fonts: Option<&ibis_doc_model::ThemeFonts>, effects: Option<&str>) -> Result<(), Error> {
+fn write_theme(package: &mut Package, main: &str, colors: &[(String, ibis_doc_model::Rgb)], fonts: Option<&ibis_doc_model::ThemeFonts>, effects: Option<&str>, script: &str) -> Result<(), Error> {
     let mut parts = Vec::new();
     if let Ok(rels) = package.relationships(main) {
         for rel in rels.into_iter().filter(|r| !r.external && (r.kind == crate::package::REL_THEME || r.kind.ends_with("/theme"))) {
@@ -672,7 +1034,7 @@ fn write_theme(package: &mut Package, main: &str, colors: &[(String, ibis_doc_mo
     }
     for part in parts {
         let doc = package.xml_mut(&part)?;
-        super::pptx_theme::write_theme_elements(doc, colors, fonts);
+        super::pptx_theme::write_theme_elements(doc, colors, fonts, script);
         if let Some(effects) = effects {
             let _ = super::pptx_theme::write_theme_effects(doc, effects);
         }
@@ -681,6 +1043,8 @@ fn write_theme(package: &mut Package, main: &str, colors: &[(String, ibis_doc_mo
 }
 
 pub(crate) fn write_changes(package: &mut Package, map: &SourceMap, baseline: &Presentation, current: &Presentation, new_charts: &HashMap<ibis_doc_model::ShapeId, super::NewChartEntry>, chart_data: &super::pptx_chart_data::ChartDataEdits) -> Result<(), Error> {
+    // The tree the paths of `map` were read from: each setting once (#451).
+    package.set_xml_reader(crate::docx_repeats::once);
     let (base, cur) = match (&baseline.flow, &current.flow) {
         (Some(a), Some(b)) => (a, b),
         (None, None) => return Ok(()),
@@ -690,7 +1054,9 @@ pub(crate) fn write_changes(package: &mut Package, map: &SourceMap, baseline: &P
         || baseline.theme_fonts != current.theme_fonts
         || baseline.theme_effects != current.theme_effects;
     if theme_changed {
-        write_theme(package, &map.body_part, &current.theme_colors, current.theme_fonts.as_ref(), current.theme_effects.as_deref())?;
+        // The East Asian font is the one of the document's East Asian theme font language, else the UI's (`Theme::fonts`, GitHub #491).
+        let script = cur.theme_font_lang.as_ref().and_then(|l| l.east_asia.as_deref()).and_then(crate::theme::east_asian_script).unwrap_or_else(crate::ui_east_asian_script);
+        write_theme(package, &map.body_part, &current.theme_colors, current.theme_fonts.as_ref(), current.theme_effects.as_deref(), script)?;
     }
     if baseline.cmyk != current.cmyk {
         write_cmyk_setting(package, map, &current.cmyk)?;
@@ -714,6 +1080,10 @@ pub(crate) fn write_changes(package: &mut Package, map: &SourceMap, baseline: &P
         base
     };
     if std::sync::Arc::ptr_eq(base, cur) || same_document(base, cur) {
+        // (Unchanged, a file of ibisOffice 0.8.12 is still written in Word's form of 「常に読み取り専用で開く」: #460, `write_read_only_recommended`.)
+        if cur.read_only_recommended && has_old_read_only_recommended(package, map)? {
+            write_read_only_recommended(package, map, true)?;
+        }
         return Ok(());
     }
     if base.styles != cur.styles {
@@ -730,9 +1100,49 @@ pub(crate) fn write_changes(package: &mut Package, map: &SourceMap, baseline: &P
     }
     if base.properties != cur.properties || base.mark_as_final != cur.mark_as_final {
         write_core_properties(package, &cur.properties)?;
-        write_app_properties(package, &cur.properties)?;
+        // (The part has more than these two: it is written again for them only.)
+        if (&base.properties.company, &base.properties.manager) != (&cur.properties.company, &cur.properties.manager) {
+            write_app_properties(package, &cur.properties)?;
+        }
         write_custom_properties(package, &cur.properties.custom, cur.mark_as_final)?;
     }
+    for (was, now) in base.bound.values.iter().zip(&cur.bound.values).filter(|(was, now)| was != now) {
+        if package.contains(&now.part) {
+            crate::data_binding::set_text(package.xml_mut(&now.part)?, &was.xpath, &was.prefixes, &now.text);
+        }
+    }
+    // A paragraph that shows its control's property is as it was read: the words the file has, where the edits are measured from.
+    let (base_as_filed, cur_as_filed);
+    let (base, cur) = if map.older_words.is_empty() {
+        (base, cur)
+    } else {
+        let (mut b, mut c) = ((**base).clone(), (**cur).clone());
+        let mut shown = HashMap::new();
+        ibis_doc_model::bound_controls::change_paragraphs(&mut b, &mut |p| {
+            if let Some(runs) = map.older_words.get(&p.id) {
+                shown.insert(p.id, std::mem::replace(&mut p.runs, runs.clone()));
+                p.resolve(&base.styles);
+            }
+        });
+        ibis_doc_model::bound_controls::change_paragraphs(&mut c, &mut |p| {
+            if shown.get(&p.id) == Some(&p.runs) {
+                p.runs = map.older_words[&p.id].clone();
+                p.resolve(&cur.styles);
+            }
+        });
+        (base_as_filed, cur_as_filed) = (std::sync::Arc::new(b), std::sync::Arc::new(c));
+        (&base_as_filed, &cur_as_filed)
+    };
+    // Word draws the watermark and the 原稿用紙 in the headers: a document without them gets them (K0347).
+    let with_headers;
+    let cur = match with_page_headers(base, cur) {
+        Some(doc) => {
+            with_headers = std::sync::Arc::new(doc);
+            &with_headers
+        }
+        None => cur,
+    };
+    let box_lists = std::cell::RefCell::new(cur.styles.numbering.clone());
     let old_owns = own_parts(base);
     let new_owns = own_parts(cur);
     let mut old_blocks = HashMap::new();
@@ -745,18 +1155,21 @@ pub(crate) fn write_changes(package: &mut Package, map: &SourceMap, baseline: &P
     for (_, blocks) in &new_owns {
         index_blocks(blocks, &mut new_blocks);
     }
-    // Pictures of the file, to copy one pasted elsewhere.
-    let mut pictures: HashMap<MediaId, (u32, usize)> = HashMap::new();
-    for (&id, block) in &old_blocks {
+    // Pictures of the file, to copy one pasted elsewhere: every place of each, in the order they were read (a map's own order is another every time, and so was the
+    // file saved, where a picture is in it twice).
+    let mut pictures: PicturePlaces = HashMap::new();
+    let mut in_order: Vec<(u32, &Block)> = old_blocks.iter().map(|(&id, &block)| (id, block)).collect();
+    in_order.sort_by_key(|(id, _)| *id);
+    for (id, block) in in_order {
         if let Block::Paragraph(p) = block {
             for (i, (key, _, _, _, _)) in atoms(p).into_iter().enumerate() {
                 match key {
                     AtomKey::Picture(media, ..) | AtomKey::PictureControl(media, ..) => {
-                        pictures.entry(media).or_insert((id, i));
+                        pictures.entry(media).or_default().push((id, i));
                     }
                     AtomKey::Shape(shape) => {
                         if let ShapeKind::Picture(pic) = &shape.kind {
-                            pictures.entry(pic.media).or_insert((id, i));
+                            pictures.entry(pic.media).or_default().push((id, i));
                         }
                     }
                     _ => {}
@@ -819,14 +1232,14 @@ pub(crate) fn write_changes(package: &mut Package, map: &SourceMap, baseline: &P
             continue;
         }
         // Pictures new to this part: their media parts and relationships.
-        let mut in_old = HashSet::new();
+        let mut in_old = std::collections::BTreeSet::new();
         pictures_in(old, &mut in_old);
-        let mut in_new = HashSet::new();
+        let mut in_new = std::collections::BTreeSet::new();
         pictures_in(new, &mut in_new);
         let mut added: HashMap<MediaId, String> = HashMap::new();
         let mut svg_media: HashSet<MediaId> = HashSet::new();
         for media in in_new.difference(&in_old) {
-            if pictures.get(media).is_some_and(|(para, _)| map.paragraphs.get(para).is_some_and(|s| s.part == part)) {
+            if pictures.get(media).is_some_and(|places| places.iter().any(|(para, _)| map.paragraphs.get(para).is_some_and(|s| s.part == part))) {
                 continue; // a copy of a picture of this part: its element is copied
             }
             let m = current.media.iter().chain(&baseline.media).find(|m| m.id == *media).ok_or_else(|| unsupported("元の無い画像"))?;
@@ -836,9 +1249,47 @@ pub(crate) fn write_changes(package: &mut Package, map: &SourceMap, baseline: &P
             }
             added.insert(*media, rid);
         }
+        // The pictures that fill the shapes that are written anew (one put in from another file, or of a SmartArt graphic made shapes: its drawing part has a relationship
+        // of its own to the picture). Those that turn out not to be named are taken out again below.
+        let changed: HashSet<ibis_doc_model::ShapeId> = {
+            let (mut was, mut now) = (Vec::new(), Vec::new());
+            shapes_in(old, &mut was);
+            shapes_in(new, &mut now);
+            let was: HashMap<_, _> = was.into_iter().map(|s| (s.id, s)).collect();
+            let now: HashMap<_, _> = now.into_iter().map(|s| (s.id, s)).collect();
+            let mut changed: HashSet<_> = now.iter().filter(|(id, s)| was.get(*id) != Some(*s)).map(|(id, _)| *id).chain(was.keys().filter(|id| !now.contains_key(*id)).copied()).collect();
+            for ids in base.shape_groups.iter().chain(&cur.shape_groups).map(|g| g.leaf_shape_ids()) {
+                if ids.iter().any(|id| changed.contains(id)) {
+                    changed.extend(ids);
+                }
+            }
+            changed
+        };
+        let mut fills = std::collections::BTreeSet::new();
+        let mut filled = Vec::new();
+        shapes_in(new, &mut filled);
+        for shape in filled.iter().filter(|s| changed.contains(&s.id)) {
+            if let ShapeKind::Auto(auto) = &shape.kind {
+                match &auto.fill {
+                    ibis_doc_model::Fill::Image(media) | ibis_doc_model::Fill::TileImage { media, .. } => fills.insert(*media),
+                    ibis_doc_model::Fill::Blip(blip) => fills.insert(blip.media),
+                    _ => false,
+                };
+            }
+        }
+        let mut fill_rels: HashMap<MediaId, String> = HashMap::new();
+        for media in fills {
+            let m = current.media.iter().chain(&baseline.media).find(|m| m.id == media).ok_or_else(|| unsupported("元の無い画像"))?;
+            if m.format == ibis_doc_model::MediaFormat::Svg {
+                svg_media.insert(media);
+            }
+            fill_rels.insert(media, add_media(package, &part, m)?);
+        }
+        super::pptx_new::set_svg_media(svg_media.clone());
+        super::pptx_new::set_media_rels(fill_rels.clone());
         // The links' addresses: the part's relationship to each (made for
         // an address it has none to).
-        let mut urls = HashSet::new();
+        let mut urls = std::collections::BTreeSet::new();
         links_in(new, &mut urls);
         let mut link_rels: HashMap<String, String> = HashMap::new();
         if !urls.is_empty() {
@@ -851,7 +1302,7 @@ pub(crate) fn write_changes(package: &mut Package, map: &SourceMap, baseline: &P
                 link_rels.insert(url, rid);
             }
         }
-        let mut subdoc_targets = HashSet::new();
+        let mut subdoc_targets = std::collections::BTreeSet::new();
         subdocs_in(new, &mut subdoc_targets);
         if !subdoc_targets.is_empty() {
             let rels = package.relationships(&part)?;
@@ -918,7 +1369,7 @@ pub(crate) fn write_changes(package: &mut Package, map: &SourceMap, baseline: &P
         let ole_updates = {
             let doc = package.xml_mut(&part)?;
             let root = doc.root_element();
-            let mut writer = Writer { doc, pristine: &pristine, map, part: &part, old_blocks: &old_blocks, new_blocks: &new_blocks, pictures: &pictures, nodes: HashMap::new(), added: &added, svg_media: &svg_media, empty_parent: if fresh { root } else { None }, link_rels: &link_rels, written: HashMap::new(), shape_nodes: HashMap::new(), shape_olds: HashMap::new(), picture_twins: HashMap::new(), math_ole_twins: HashMap::new(), ole_edits: Vec::new(), ole_error: None, old_shape_groups: &base.shape_groups, new_shape_groups: &cur.shape_groups, ids: ParaIds::default() };
+            let mut writer = Writer { doc, pristine: &pristine, map, part: &part, old_blocks: &old_blocks, new_blocks: &new_blocks, pictures: &pictures, nodes: HashMap::new(), added: &added, svg_media: &svg_media, empty_parent: if fresh { root } else { None }, link_rels: &link_rels, written: HashMap::new(), shape_nodes: HashMap::new(), shape_olds: HashMap::new(), shape_ranks: HashMap::new(), changed_picts: HashMap::new(), picture_twins: HashMap::new(), math_ole_twins: HashMap::new(), gone_controls: None, moved_controls: HashMap::new(), ole_edits: Vec::new(), ole_error: None, old_shape_groups: &base.shape_groups, new_shape_groups: &cur.shape_groups, ids: ParaIds::default(), rtl_by_default: cur.styles.paragraph_base(None, None).0.bidi == Some(true), styles: &cur.styles, box_lists: &box_lists };
             writer.resolve_nodes();
             writer.list(old, new)?;
             if body {
@@ -927,14 +1378,28 @@ pub(crate) fn write_changes(package: &mut Package, map: &SourceMap, baseline: &P
             writer.take_ole_updates()?
         };
         apply_ole_math_updates(package, &part, ole_updates)?;
+        super::pptx_new::set_media_rels(Default::default());
+        super::pptx_new::set_svg_media(Default::default());
+        if !fill_rels.is_empty() {
+            let named: HashSet<String> = {
+                let doc = package.xml(&part)?;
+                let blips = doc.root_element().map(|root| doc.descendants(root)).unwrap_or_default().into_iter().filter(|&n| doc.is_element(n) && doc.local_name(n) == "blip");
+                blips.flat_map(|n| doc.attributes(n).iter().map(|a| a.value.to_string()).collect::<Vec<_>>()).collect()
+            };
+            for rid in fill_rels.values().filter(|rid| !named.contains(*rid)) {
+                let target = package.relationships(&part)?.iter().find(|r| r.id == *rid).and_then(|r| r.target_part(&part));
+                package.remove_relationship(&part, rid)?;
+                if let Some(target) = target {
+                    package.remove_override(&target)?;
+                    package.remove(&target);
+                }
+            }
+        }
     }
     if base.watermark != cur.watermark || base.section_watermarks != cur.section_watermarks {
         let mut parts: Vec<&String> = part_of.iter().filter(|((_, k), _)| !k.is_footer()).map(|(_, p)| p).collect();
         parts.sort();
         parts.dedup();
-        if cur.watermark.is_some() && parts.is_empty() {
-            return Err(unsupported("ヘッダーの無い文書の透かし"));
-        }
         let page = &cur.page;
         let pt = |e: i64| e as f32 / 12_700.0;
         let area = (pt(page.size.width - page.left - page.right - page.gutter), pt(page.size.height - page.top - page.bottom));
@@ -948,9 +1413,6 @@ pub(crate) fn write_changes(package: &mut Package, map: &SourceMap, baseline: &P
         let mut parts: Vec<&String> = part_of.iter().filter(|((_, k), _)| !k.is_footer()).map(|(_, p)| p).collect();
         parts.sort();
         parts.dedup();
-        if cur.genko.is_some() && parts.is_empty() {
-            return Err(unsupported("ヘッダーの無い文書の原稿用紙"));
-        }
         for (i, part) in parts.into_iter().enumerate() {
             write_genko(package, part, cur.genko.as_ref(), &cur.page, i)?;
         }
@@ -989,8 +1451,9 @@ pub(crate) fn write_changes(package: &mut Package, map: &SourceMap, baseline: &P
     if base.page.gutter_at_top != cur.page.gutter_at_top {
         write_setting(package, map, "gutterAtTop", cur.page.gutter_at_top)?;
     }
-    if base.read_only_recommended != cur.read_only_recommended {
-        write_setting(package, map, "readOnlyRecommended", cur.read_only_recommended)?;
+    // (A file of ibisOffice 0.8.12 has it as `w:readOnlyRecommended`, which Word does not read: it is written again in Word's form.)
+    if base.read_only_recommended != cur.read_only_recommended || (cur.read_only_recommended && has_old_read_only_recommended(package, map)?) {
+        write_read_only_recommended(package, map, cur.read_only_recommended)?;
     }
     if base.update_fields != cur.update_fields {
         write_setting(package, map, "updateFields", cur.update_fields)?;
@@ -1024,7 +1487,8 @@ pub(crate) fn write_changes(package: &mut Package, map: &SourceMap, baseline: &P
     if base.doc_variables != cur.doc_variables {
         write_doc_variables(package, map, &cur.doc_variables)?;
     }
-    if base.page_color != cur.page_color {
+    // A page colour set in the session takes the place of a `w:background` the settings did not show (`SetPageColor` clears `page_background_hidden`).
+    if base.page_color != cur.page_color || base.page_background_hidden != cur.page_background_hidden {
         write_page_color(package, map, cur.page_color)?;
     }
     if base.do_not_compress_images != cur.do_not_compress_images {
@@ -1074,7 +1538,7 @@ pub(crate) fn write_changes(package: &mut Package, map: &SourceMap, baseline: &P
         }
         let added = HashMap::new();
         let svg_media = HashSet::new();
-        let mut urls = HashSet::new();
+        let mut urls = std::collections::BTreeSet::new();
         for note in new { links_in(&note.blocks, &mut urls); }
         let mut link_rels = HashMap::new();
         if !urls.is_empty() {
@@ -1092,7 +1556,7 @@ pub(crate) fn write_changes(package: &mut Package, map: &SourceMap, baseline: &P
             let doc = package.xml_mut(&part)?;
             let root = doc.root_element().ok_or_else(|| unsupported("空の脚注のパーツ"))?;
             let element = if endnote { "endnote" } else { "footnote" };
-            let mut writer = Writer { doc, pristine: &pristine, map, part: &part, old_blocks: &old_notes, new_blocks: &new_notes, pictures: &pictures, nodes: HashMap::new(), added: &added, svg_media: &svg_media, empty_parent: None, link_rels: &link_rels, written: HashMap::new(), shape_nodes: HashMap::new(), shape_olds: HashMap::new(), picture_twins: HashMap::new(), math_ole_twins: HashMap::new(), ole_edits: Vec::new(), ole_error: None, old_shape_groups: &[], new_shape_groups: &[], ids: ParaIds::default() };
+            let mut writer = Writer { doc, pristine: &pristine, map, part: &part, old_blocks: &old_notes, new_blocks: &new_notes, pictures: &pictures, nodes: HashMap::new(), added: &added, svg_media: &svg_media, empty_parent: None, link_rels: &link_rels, written: HashMap::new(), shape_nodes: HashMap::new(), shape_olds: HashMap::new(), shape_ranks: HashMap::new(), changed_picts: HashMap::new(), picture_twins: HashMap::new(), math_ole_twins: HashMap::new(), gone_controls: None, moved_controls: HashMap::new(), ole_edits: Vec::new(), ole_error: None, old_shape_groups: &base.shape_groups, new_shape_groups: &cur.shape_groups, ids: ParaIds::default(), rtl_by_default: cur.styles.paragraph_base(None, None).0.bidi == Some(true), styles: &cur.styles, box_lists: &box_lists };
             writer.resolve_nodes();
             let find = |w: &Writer, id: u32| {
                 w.doc.elements(root).find(|&e| {
@@ -1129,17 +1593,22 @@ pub(crate) fn write_changes(package: &mut Package, map: &SourceMap, baseline: &P
         apply_ole_math_updates(package, &part, ole_updates)?;
     }
     if base.comments != cur.comments {
-        write_comments(package, map, &base.comments, &cur.comments, &pictures)?;
+        write_comments(package, map, &base.comments, &cur.comments, &pictures, &cur.styles, &box_lists)?;
+    }
+    let box_lists = box_lists.into_inner();
+    if box_lists != cur.styles.numbering {
+        write_numbering(package, map, &cur.styles.numbering, &box_lists, current)?;
     }
     Ok(())
 }
 
 const W14_NS: &str = "http://schemas.microsoft.com/office/word/2010/wordml";
+const MC_NS: &str = "http://schemas.openxmlformats.org/markup-compatibility/2006";
 const W15_NS: &str = "http://schemas.microsoft.com/office/word/2012/wordml";
 
 /// The comments (`comments.xml`, made if missing) and which answers which
 /// and which are resolved (`commentsExtended.xml`, written again).
-fn write_comments(package: &mut Package, map: &SourceMap, old: &[ibis_doc_model::Comment], new: &[ibis_doc_model::Comment], pictures: &HashMap<MediaId, (u32, usize)>) -> Result<(), Error> {
+fn write_comments(package: &mut Package, map: &SourceMap, old: &[ibis_doc_model::Comment], new: &[ibis_doc_model::Comment], pictures: &PicturePlaces, styles: &ibis_doc_model::FlowStyles, box_lists: &std::cell::RefCell<ibis_doc_model::Numbering>) -> Result<(), Error> {
     let dir = map.body_part.rsplit_once('/').map_or("", |(d, _)| d);
     let in_dir = |name: &str| if dir.is_empty() { name.to_string() } else { format!("{dir}/{name}") };
     let part = match &map.comments_part {
@@ -1177,7 +1646,7 @@ fn write_comments(package: &mut Package, map: &SourceMap, old: &[ibis_doc_model:
             doc.set_attr(root, "xmlns:w14", W14_NS);
         }
         let w14 = doc.lookup_prefix(root, W14_NS).unwrap_or_else(|| "w14".into());
-        let mut writer = Writer { doc, pristine: &pristine, map, part: &part, old_blocks: &old_blocks, new_blocks: &new_blocks, pictures, nodes: HashMap::new(), added: &added, svg_media: &svg_media, empty_parent: None, link_rels: &link_rels, written: HashMap::new(), shape_nodes: HashMap::new(), shape_olds: HashMap::new(), picture_twins: HashMap::new(), math_ole_twins: HashMap::new(), ole_edits: Vec::new(), ole_error: None, old_shape_groups: &[], new_shape_groups: &[], ids: ParaIds::default() };
+        let mut writer = Writer { doc, pristine: &pristine, map, part: &part, old_blocks: &old_blocks, new_blocks: &new_blocks, pictures, nodes: HashMap::new(), added: &added, svg_media: &svg_media, empty_parent: None, link_rels: &link_rels, written: HashMap::new(), shape_nodes: HashMap::new(), shape_olds: HashMap::new(), shape_ranks: HashMap::new(), changed_picts: HashMap::new(), picture_twins: HashMap::new(), math_ole_twins: HashMap::new(), gone_controls: None, moved_controls: HashMap::new(), ole_edits: Vec::new(), ole_error: None, old_shape_groups: &[], new_shape_groups: &[], ids: ParaIds::default(), rtl_by_default: false, styles, box_lists };
         writer.resolve_nodes();
         let find = |w: &Writer, id: u32| w.doc.elements(root).find(|&e| w.doc.local_name(e) == "comment" && w.doc.attr_local(e, "id") == Some(id.to_string().as_str()));
         for c in old {
@@ -1352,6 +1821,47 @@ fn write_cmyk_setting(package: &mut Package, map: &SourceMap, mode: &ibis_doc_mo
 }
 
 /// Set an on/off setting of `settings.xml` (`w:evenAndOddHeaders`).
+/// 「常に読み取り専用で開く」 (#460) where Word writes and reads it: `<w:writeProtection w:recommended="1"/>` (ECMA-376 Part 1, 17.15.1.93; measured with
+/// `Document.ReadOnlyRecommended`, Microsoft 365, 2026-12-19: Word does not read `w:readOnlyRecommended`, the form ibisOffice 0.8.12 wrote, which goes).
+/// Off, the attribute goes, and `w:writeProtection` with it when it holds nothing else: a password to modify (its hash) stays. (Word asks for a password
+/// to modify for a `w:writeProtection` with no hash, `w:recommended="0"` too: the element is not left empty.)
+/// Whether the settings have ibisOffice 0.8.12's `w:readOnlyRecommended` (read as the setting, written in Word's form: `write_read_only_recommended`).
+fn has_old_read_only_recommended(package: &mut Package, map: &SourceMap) -> Result<bool, Error> {
+    let main = map.body_part.clone();
+    let part = settings_part(package, &main)?;
+    Ok(package.read(&part).is_ok_and(|bytes| bytes.windows(b":readOnlyRecommended".len()).any(|w| w == b":readOnlyRecommended")))
+}
+
+fn write_read_only_recommended(package: &mut Package, map: &SourceMap, on: bool) -> Result<(), Error> {
+    let main = map.body_part.clone();
+    let part = settings_part(package, &main)?;
+    let doc = package.xml_mut(&part)?;
+    let root = doc.root_element().ok_or_else(|| unsupported("空の settings.xml"))?;
+    let old = doc.elements(root).find(|&c| doc.local_name(c) == "readOnlyRecommended");
+    if let Some(old) = old {
+        doc.detach(old);
+    }
+    let existing = doc.elements(root).find(|&c| doc.local_name(c) == "writeProtection");
+    match existing {
+        Some(e) if on => doc.set_attr(e, "w:recommended", "1"),
+        Some(e) => {
+            doc.remove_attr(e, "w:recommended");
+            if doc.attributes(e).is_empty() {
+                doc.detach(e);
+            }
+        }
+        None if on => {
+            // The first of CT_Settings.
+            let e = doc.append_element(root, "w:writeProtection");
+            doc.detach(e);
+            doc.set_attr(e, "w:recommended", "1");
+            doc.insert(root, 0, e);
+        }
+        None => {}
+    }
+    Ok(())
+}
+
 fn write_setting(package: &mut Package, map: &SourceMap, name: &str, on: bool) -> Result<(), Error> {
     let main = map.body_part.clone();
     let part = settings_part(package, &main)?;
@@ -2102,6 +2612,9 @@ fn write_compatibility(
     Ok(())
 }
 
+/// The places (paragraph and position in it) of each picture of the file, in the order they were read.
+type PicturePlaces = HashMap<MediaId, Vec<(u32, usize)>>;
+
 struct Writer<'a> {
     doc: &'a mut XmlDocument,
     pristine: &'a XmlDocument,
@@ -2109,7 +2622,7 @@ struct Writer<'a> {
     part: &'a str,
     old_blocks: &'a HashMap<u32, &'a Block>,
     new_blocks: &'a HashMap<u32, &'a Block>,
-    pictures: &'a HashMap<MediaId, (u32, usize)>,
+    pictures: &'a PicturePlaces,
     /// The elements of the part's paragraphs and tables, by id, found
     /// before anything changed.
     nodes: HashMap<u32, NodeId>,
@@ -2129,20 +2642,34 @@ struct Writer<'a> {
     shape_nodes: HashMap<u64, NodeId>,
     /// The old shapes of those, by shape id (to see what was changed).
     shape_olds: HashMap<u64, Box<Shape>>,
+    /// The place of an old shape among those of its element (`shape_nodes`): the members of a group are read from one element, in order.
+    shape_ranks: HashMap<u64, usize>,
+    /// The old drawings (`w:pict`) of the paragraph that are written, as they are now.
+    changed_picts: HashMap<NodeId, ChangedPict>,
     /// The paragraph's pictures changed in place (made bigger, turned…): the old element of each, by the new atom's index. Its own element is written
-    /// again (a `w:object` stays an OLE object, #402), not the first picture of the file with the same media.
-    picture_twins: HashMap<usize, NodeId>,
+    /// again (a `w:object` stays an OLE object, #402), not the first picture of the file with the same media. With its rank among the shapes read from the element.
+    picture_twins: HashMap<usize, (NodeId, usize)>,
     /// MathType OLE equations (`w:object`, #403) edited in place within the paragraph: maps new atom index to its original `<w:object>` node.
     math_ole_twins: HashMap<usize, NodeId>,
+    /// The content controls of the part that are not in their paragraph any more (found when one is looked for), each with its paragraph and its place in it.
+    gone_controls: Option<Vec<(AtomKey, u32, usize)>>,
+    /// The controls that came to the paragraph being written from another (joined, divided, cut and pasted): a copy of the element of each, by the new atom's index.
+    moved_controls: HashMap<usize, NodeId>,
     /// Pending MathType OLE part updates (`oleObject*.bin` + preview PNG) collected while writing this XML part, applied to the package afterward.
     ole_edits: Vec<OleMathEdit>,
-    /// Deferred error from shape/text-box MathType OLE edits where the caller returns `()`.
+    /// Deferred error from a shape's or a text box's edit (a MathType OLE's, its text's) where the caller returns `()`.
     ole_error: Option<Error>,
     /// The group hierarchies (`wpg:wgp`) in the baseline and current documents.
     old_shape_groups: &'a [ibis_doc_model::ShapeGroup],
     new_shape_groups: &'a [ibis_doc_model::ShapeGroup],
     /// The `w14:paraId` values in use in the part (for the ones new paragraphs get).
     ids: ParaIds,
+    /// Whether a paragraph with no style of its own runs right to left in the document (`w:bidi` of its defaults or of its default style).
+    rtl_by_default: bool,
+    /// The styles and the lists of the document.
+    styles: &'a ibis_doc_model::FlowStyles,
+    /// The lists of the document with those its boxes' paragraphs are put in (K0473): the model has the marks of these, no list.
+    box_lists: &'a std::cell::RefCell<ibis_doc_model::Numbering>,
 }
 
 /// Cached per-part unique IDs (`w14:paraId` and `w:bookmarkStart/@w:id`), loaded lazily once.
@@ -2405,100 +2932,26 @@ impl Writer<'_> {
             self.doc.set_attr(holder, "layoutInCell", if f.layout_in_cell { "1" } else { "0" });
             self.doc.set_attr(holder, "allowOverlap", if f.allow_overlap { "1" } else { "0" });
 
-            // Look for existing elements: simplePos, positionH, positionV, extent, effectExtent, wrap...
-            let extent = self.doc.children(holder).iter().copied().find(|&n| self.doc.is_element(n) && self.doc.local_name(n) == "extent");
-
-            // 1. simplePos
-            let simple_pos = self.doc.children(holder).iter().copied().find(|&n| self.doc.is_element(n) && self.doc.local_name(n) == "simplePos");
-            let sp_node = match simple_pos {
+            // CT_Anchor starts with simplePos, positionH and positionV: Word does not open a file with them in another order, or with one twice.
+            let simple_pos = match self.doc.child(holder, "simplePos") {
                 Some(n) => n,
                 None => {
                     let name = self.wp("simplePos");
-                    let n = self.doc.append_element(holder, &name);
-                    self.doc.detach(n);
-                    if let Some(ext) = extent {
-                        self.doc.insert_before(ext, n);
-                    } else {
-                        self.doc.insert(holder, 0, n);
-                    }
-                    n
+                    self.doc.append_element(holder, &name)
                 }
             };
-            self.doc.set_attr(sp_node, "x", "0");
-            self.doc.set_attr(sp_node, "y", "0");
-
-            // 2. positionH
-            let pos_h = self.doc.children(holder).iter().copied().find(|&n| self.doc.is_element(n) && self.doc.local_name(n) == "positionH");
-            let ph_node = match pos_h {
-                Some(n) => n,
-                None => {
-                    let name = self.wp("positionH");
-                    let n = self.doc.append_element(holder, &name);
-                    self.doc.detach(n);
-                    if let Some(ext) = extent {
-                        self.doc.insert_before(ext, n);
-                    } else {
-                        let end = self.doc.children(holder).len();
-                        self.doc.insert(holder, end, n);
-                    }
-                    n
-                }
-            };
-            let rel_h = if f.relative_h.is_empty() { "column" } else { f.relative_h.as_str() };
-            self.doc.set_attr(ph_node, "relativeFrom", rel_h);
-            for child in self.doc.children(ph_node).to_vec() {
-                self.doc.detach(child);
-            }
-            if let Some(align) = &f.align_h {
-                let name = self.wp("align");
-                let el = self.doc.append_element(ph_node, &name);
-                self.doc.set_text(el, align);
-            } else {
-                let name = self.wp("posOffset");
-                let el = self.doc.append_element(ph_node, &name);
-                self.doc.set_text(el, &f.offset_x.to_string());
-            }
-
-            // 3. positionV
-            let pos_v = self.doc.children(holder).iter().copied().find(|&n| self.doc.is_element(n) && self.doc.local_name(n) == "positionV");
-            let pv_node = match pos_v {
-                Some(n) => n,
-                None => {
-                    let name = self.wp("positionV");
-                    let n = self.doc.append_element(holder, &name);
-                    self.doc.detach(n);
-                    if let Some(ext) = extent {
-                        self.doc.insert_before(ext, n);
-                    } else {
-                        let end = self.doc.children(holder).len();
-                        self.doc.insert(holder, end, n);
-                    }
-                    n
-                }
-            };
-            let rel_v = if f.relative_v.is_empty() { "paragraph" } else { f.relative_v.as_str() };
-            self.doc.set_attr(pv_node, "relativeFrom", rel_v);
-            for child in self.doc.children(pv_node).to_vec() {
-                self.doc.detach(child);
-            }
-            if let Some(align) = &f.align_v {
-                let name = self.wp("align");
-                let el = self.doc.append_element(pv_node, &name);
-                self.doc.set_text(el, align);
-            } else {
-                let name = self.wp("posOffset");
-                let el = self.doc.append_element(pv_node, &name);
-                self.doc.set_text(el, &f.offset_y.to_string());
-            }
-
-            // Ensure order: simplePos, positionH, positionV appear before extent
-            if let Some(ext) = extent {
-                self.doc.detach(sp_node);
-                self.doc.detach(ph_node);
-                self.doc.detach(pv_node);
-                self.doc.insert_before(ext, sp_node);
-                self.doc.insert_before(ext, ph_node);
-                self.doc.insert_before(ext, pv_node);
+            self.doc.detach(simple_pos);
+            self.doc.insert(holder, 0, simple_pos);
+            self.doc.set_attr(simple_pos, "x", "0");
+            self.doc.set_attr(simple_pos, "y", "0");
+            let across = AnchorPlace { relative: if f.relative_h.is_empty() { "column".to_string() } else { f.relative_h.clone() }, align: f.align_h.clone(), offset: f.offset_x };
+            let down = AnchorPlace { relative: if f.relative_v.is_empty() { "paragraph".to_string() } else { f.relative_v.clone() }, align: f.align_v.clone(), offset: f.offset_y };
+            let places = [("positionH", across), ("positionV", down)];
+            // Moved on one axis, both are written as they are drawn: a place in percent, which is not drawn, would take the other elsewhere.
+            let moved = places.iter().any(|(name, place)| Self::anchor_place_slot(self.doc, holder, name).is_some_and(|slot| AnchorPlace::of(self.doc, slot, name) != *place));
+            let mut after = simple_pos;
+            for (name, place) in &places {
+                after = self.set_anchor_place(holder, name, after, place, !moved);
             }
 
             // 4. wrap element
@@ -2567,12 +3020,55 @@ impl Writer<'_> {
                 self.doc.remove_attr(holder, attr);
             }
             // Detach anchor-specific children
+            for name in ["positionH", "positionV"] {
+                if let Some(slot) = Self::anchor_place_slot(self.doc, holder, name) {
+                    self.doc.detach(slot);
+                }
+            }
             for child in self.doc.children(holder).to_vec() {
-                if self.doc.is_element(child) && matches!(self.doc.local_name(child), "simplePos" | "positionH" | "positionV" | "wrapSquare" | "wrapTight" | "wrapThrough" | "wrapTopAndBottom" | "wrapNone") {
+                if self.doc.is_element(child) && matches!(self.doc.local_name(child), "simplePos" | "wrapSquare" | "wrapTight" | "wrapThrough" | "wrapTopAndBottom" | "wrapNone" | "sizeRelH" | "sizeRelV") {
                     self.doc.detach(child);
                 }
             }
         }
+    }
+
+    /// The child of an anchor its `name` (`wp:positionH`, `wp:positionV`) is in: the element itself, or the `mc:AlternateContent` Word puts a place in percent
+    /// (`wp14:pctPosHOffset`) in.
+    fn anchor_place_slot(doc: &XmlDocument, holder: NodeId, name: &str) -> Option<NodeId> {
+        doc.child(holder, name).or_else(|| doc.children_named(holder, "AlternateContent").find(|&n| doc.elements(n).any(|branch| doc.child(branch, name).is_some())))
+    }
+
+    /// Whether `slot` (`anchor_place_slot`) is a place in percent, in an `mc:AlternateContent` or not.
+    fn is_percent_place(&self, slot: NodeId) -> bool {
+        self.doc.descendants(slot).into_iter().any(|n| self.doc.is_element(n) && matches!(self.doc.local_name(n), "pctPosHOffset" | "pctPosVOffset"))
+    }
+
+    /// `place` written as the `name` (`positionH`, `positionV`) of an anchor, after its child `after`; the child it is in is returned. One that says `place` already is
+    /// kept as it is; any other is replaced, and with `keep_percent` off one in percent too.
+    fn set_anchor_place(&mut self, holder: NodeId, name: &str, after: NodeId, place: &AnchorPlace, keep_percent: bool) -> NodeId {
+        let slot = match Self::anchor_place_slot(self.doc, holder, name) {
+            Some(slot) if AnchorPlace::of(self.doc, slot, name) == *place && (keep_percent || !self.is_percent_place(slot)) => slot,
+            old => {
+                if let Some(slot) = old {
+                    self.doc.detach(slot);
+                }
+                let position = self.wp(name);
+                let position = self.doc.append_element(holder, &position);
+                self.doc.set_attr(position, "relativeFrom", &place.relative);
+                let (child, text) = match &place.align {
+                    Some(align) => ("align", align.clone()),
+                    None => ("posOffset", place.offset.to_string()),
+                };
+                let child = self.wp(child);
+                let child = self.doc.append_element(position, &child);
+                self.doc.set_text(child, &text);
+                position
+            }
+        };
+        self.doc.detach(slot);
+        self.doc.insert_after(after, slot);
+        slot
     }
 
     fn append_wrap_polygon(&mut self, wrap_elem: NodeId, polygon: Option<&ibis_doc_model::WrapPolygon>) {
@@ -2594,16 +3090,26 @@ impl Writer<'_> {
     }
 
     fn resolve_nodes(&mut self) {
+        let Some(root) = self.doc.root_element() else { return };
+        let mut elem_children: HashMap<NodeId, Vec<NodeId>> = HashMap::new();
+        let mut lookup = |path: &[u32]| -> Option<NodeId> {
+            let mut at = root;
+            for &index in path {
+                let list = elem_children.entry(at).or_insert_with(|| self.doc.elements(at).collect());
+                at = *list.get(index as usize)?;
+            }
+            Some(at)
+        };
         for (id, source) in &self.map.paragraphs {
             if source.part == self.part
-                && let Some(node) = self.doc.by_path(&source.path)
+                && let Some(node) = lookup(&source.path)
             {
                 self.nodes.insert(*id, node);
             }
         }
         for (id, source) in &self.map.tables {
             if source.part == self.part
-                && let Some(node) = self.doc.by_path(&source.path)
+                && let Some(node) = lookup(&source.path)
             {
                 self.nodes.insert(*id, node);
             }
@@ -3031,6 +3537,13 @@ impl Writer<'_> {
                     self.doc.detach(c);
                 }
             }
+            // A format written by a pattern stays while the format is not the change, and goes with it: one left would be what Word shows (K0360).
+            let mut alternates = number_format_alternates(self.doc, e);
+            if x.format != y.format {
+                for a in alternates.drain(..) {
+                    self.doc.detach(a);
+                }
+            }
             let pos = match y.position {
                 ibis_doc_model::NotePosition::PageBottom => "pageBottom",
                 ibis_doc_model::NotePosition::BeneathText => "beneathText",
@@ -3044,6 +3557,9 @@ impl Writer<'_> {
             };
             let values = [("pos", pos.to_string()), ("numFmt", y.format.ooxml().to_string()), ("numStart", y.start.to_string()), ("numRestart", restart.to_string())];
             for (i, (child, value)) in values.iter().enumerate() {
+                if *child == "numFmt" && !alternates.is_empty() {
+                    continue;
+                }
                 let c = self.doc.insert_element(e, i, &format!("w:{child}"));
                 self.doc.set_attr(c, "w:val", value);
             }
@@ -3342,7 +3858,26 @@ impl Writer<'_> {
         }
         let kept: Vec<usize> = t.rows.iter().filter_map(|r| old_rows.get(&r.id).copied()).collect();
         if kept.windows(2).any(|w| w[0] >= w[1]) {
-            return Err(unsupported("表の行の並べ替え"));
+            // The rows in another order (K0423): each `w:tr` goes, as it is, to a place a kept row was in; what stands between the rows (`w:bookmarkStart` ...) stays there.
+            let mut places = kept.clone();
+            places.sort_unstable();
+            if places.windows(2).any(|w| w[0] == w[1]) {
+                return Err(unsupported("表の行の複製"));
+            }
+            let marks: Vec<NodeId> = places
+                .iter()
+                .map(|&r| {
+                    let index = self.doc.children(node).iter().position(|&n| n == rows[r].0).unwrap_or_default();
+                    self.doc.insert_element(node, index, "w:tr")
+                })
+                .collect();
+            for &r in &kept {
+                self.doc.detach(rows[r].0);
+            }
+            for (&mark, &r) in marks.iter().zip(&kept) {
+                self.doc.insert_before(mark, rows[r].0);
+                self.doc.detach(mark);
+            }
         }
         let mut previous: Option<NodeId> = None;
         for (i, row) in t.rows.iter().enumerate() {
@@ -3365,7 +3900,7 @@ impl Writer<'_> {
                     match previous {
                         Some(prev) => self.doc.insert_after(prev, tr),
                         None => {
-                            let first = rows.iter().find(|(n, _)| self.doc.parent(*n).is_some()).map(|(n, _)| *n).ok_or_else(|| unsupported("表の行の追加"))?;
+                            let first = kept.first().map(|&r| rows[r].0).ok_or_else(|| unsupported("表の行の追加"))?;
                             self.doc.insert_before(first, tr);
                         }
                     }
@@ -4400,15 +4935,40 @@ impl Writer<'_> {
         doc.set_attr(tblp, "w:bottomFromText", &(f.distance[3] / 635).to_string());
     }
 
+    /// A size in percent of the page (`wp14:sizeRelH`, `wp14:sizeRelV`) is what Word draws, whatever `wp:extent` says: a side that gets another length loses it.
+    fn drop_percent_size(&mut self, drawing: NodeId, cx: i64, cy: i64) {
+        let Some(anchor) = self.doc.child(drawing, "anchor") else { return };
+        let Some(extent) = self.doc.child(anchor, "extent") else { return };
+        // A side of no length is read from the shape's own (`Reader::shape`).
+        let own = self.doc.descendants(anchor).into_iter().find(|&n| self.doc.is_element(n) && self.doc.local_name(n) == "ext" && self.doc.parent(n).is_some_and(|p| self.doc.local_name(p) == "xfrm"));
+        for (side, length, name) in [("cx", cx, "sizeRelH"), ("cy", cy, "sizeRelV")] {
+            let read = |n: NodeId| self.doc.attr(n, side).and_then(|v| v.parse::<i64>().ok()).filter(|&v| v != 0);
+            if read(extent).or_else(|| own.and_then(read)).unwrap_or(0) != length {
+                self.remove_child(anchor, name);
+            }
+        }
+    }
+
+    /// The elements of `drawing` but those in the drawing: the shapes of a canvas or a group, and the text of a box with the pictures in it, have sizes of their own.
+    fn own_elements(&self, drawing: NodeId) -> Vec<NodeId> {
+        let mut out = Vec::new();
+        let mut stack = vec![drawing];
+        while let Some(n) = stack.pop() {
+            out.push(n);
+            if !matches!(self.doc.local_name(n), "wpc" | "wgp" | "txbxContent") {
+                stack.extend(self.doc.elements(n).collect::<Vec<_>>().into_iter().rev());
+            }
+        }
+        out
+    }
+
     /// A picture's size set in its drawing (`wp:extent`, and the picture's
     /// `a:ext`), when it is not that already.
     fn set_picture_size(&mut self, drawing: NodeId, cx: i64, cy: i64) {
         let emu = (cx, cy);
+        self.drop_percent_size(drawing, cx, cy);
         let (cx, cy) = (cx.to_string(), cy.to_string());
-        for n in self.doc.descendants(drawing) {
-            if !self.doc.is_element(n) {
-                continue;
-            }
+        for n in self.own_elements(drawing) {
             let local = self.doc.local_name(n).to_string();
             // A VML picture (`w:pict`) or an embedded object's preview (`w:object`, #402): the shape's `style` width and height, in points, where they changed.
             if local == "shape"
@@ -4703,40 +5263,76 @@ impl Writer<'_> {
                     self.doc.set_attr(se, "rad", &rad.to_string());
                 }
             }
-            // 図形に合わせてトリミング (a:prstGeom in spPr)
-            let target_prst = look.geometry.as_ref().and_then(|g| g.preset_name()).unwrap_or("rect");
-            let existing_prst = self.doc.child(sp_pr, "prstGeom");
-            let prst_node = match existing_prst {
-                Some(g) => {
-                    self.doc.set_attr(g, "prst", target_prst);
-                    g
-                }
-                None => {
-                    let at = self.doc.children(sp_pr).iter().position(|&n| {
-                        self.doc.is_element(n) && matches!(self.doc.local_name(n), "noFill" | "solidFill" | "gradFill" | "blipFill" | "pattFill" | "grpFill" | "ln" | "effectLst" | "effectDag" | "scene3d" | "sp3d" | "extLst")
-                    }).unwrap_or_else(|| self.doc.children(sp_pr).len());
-                    let g = self.doc.insert_element(sp_pr, at, "a:prstGeom");
-                    self.doc.set_attr(g, "prst", target_prst);
-                    g
-                }
-            };
-            let av_lst = match self.doc.child(prst_node, "avLst") {
-                Some(av) => av,
-                None => self.doc.append_element(prst_node, "a:avLst"),
-            };
-            if let Some(ibis_doc_model::Geometry::RoundRect { radius }) = &look.geometry {
-                let gd = match self.doc.child(av_lst, "gd") {
-                    Some(gd) => gd,
-                    None => self.doc.append_element(av_lst, "a:gd"),
-                };
-                self.doc.set_attr(gd, "name", "adj");
-                self.doc.set_attr(gd, "fmla", &format!("val {radius}"));
-            } else {
-                for c in self.doc.children(av_lst).to_vec() {
-                    self.doc.detach(c);
-                }
+            // 図形に合わせてトリミング: the shape it is cut to. The file's own stays when it says the same (its adjust values, and what is not read of a drawn shape).
+            let was = self.doc.elements(sp_pr).find(|&n| matches!(self.doc.local_name(n), "prstGeom" | "custGeom"));
+            let new = look.geometry.clone().unwrap_or(ibis_doc_model::Geometry::Rect);
+            if was.is_none_or(|n| Self::geometry_of(self.doc, n) != new) {
+                self.set_picture_geometry(sp_pr, &new);
             }
         }
+    }
+
+    /// The shape a `prstGeom` or a `custGeom` of the file says, as the reader reads it.
+    fn geometry_of(doc: &XmlDocument, node: NodeId) -> ibis_doc_model::Geometry {
+        let declared = match doc.prefix(node) {
+            Some(prefix) => format!("xmlns:{prefix}"),
+            None => "xmlns".to_string(),
+        };
+        let holder = format!(r#"<holder {declared}="http://schemas.openxmlformats.org/drawingml/2006/main"/>"#);
+        let mut alone = XmlDocument::parse(holder.as_bytes()).expect("the holder's XML");
+        let root = alone.root_element().expect("the holder");
+        let copy = alone.import(doc, node);
+        alone.insert(root, 0, copy);
+        let bytes = alone.to_bytes();
+        let text = String::from_utf8_lossy(&bytes);
+        let read = roxmltree::Document::parse(&text).ok();
+        crate::geometry::geometry(read.as_ref().and_then(|d| d.root_element().first_element_child()))
+    }
+
+    /// The shape a picture is cut to, in place of the one `sp_pr` has: as a picture of the file says it, if one says the same (a picture put in another's place is an element of its own, and the
+    /// model does not have all the file says: the list of the adjust values of a drawn shape, a value past its limit).
+    fn set_picture_geometry(&mut self, sp_pr: NodeId, geometry: &ibis_doc_model::Geometry) {
+        let old = self.pristine;
+        let said = old
+            .descendants(XmlDocument::ROOT)
+            .into_iter()
+            .filter(|&n| old.is_element(n) && matches!(old.local_name(n), "prstGeom" | "custGeom"))
+            .filter(|&n| old.parent(n).and_then(|p| old.parent(p)).is_some_and(|p| old.local_name(p) == "pic"))
+            .find(|&n| Self::geometry_of(old, n) == *geometry);
+        self.set_geometry(sp_pr, geometry);
+        let written = self.doc.elements(sp_pr).find(|&n| matches!(self.doc.local_name(n), "prstGeom" | "custGeom"));
+        // (Its prefix has to mean the same here.)
+        if let (Some(said), Some(written)) = (said, written)
+            && old.prefix(said) == self.doc.prefix(written)
+        {
+            let copy = self.doc.import(old, said);
+            self.doc.insert_before(written, copy);
+            self.doc.detach(written);
+        }
+    }
+
+    /// `geometry` in place of the one `sp_pr` has.
+    fn set_geometry(&mut self, sp_pr: NodeId, geometry: &ibis_doc_model::Geometry) {
+        let Ok(xml) = crate::save::pptx_new::geometry_xml(&drawing_prefixes(), geometry) else { return };
+        for c in self.doc.children(sp_pr).to_vec() {
+            if self.doc.is_element(c) && matches!(self.doc.local_name(c), "custGeom" | "prstGeom") {
+                self.doc.detach(c);
+            }
+        }
+        let element = self.drawing_fragment(&xml);
+        let at = self.doc.children(sp_pr).iter().rposition(|&c| self.doc.is_element(c) && self.doc.local_name(c) == "xfrm").map_or(0, |i| i + 1);
+        self.doc.insert(sp_pr, at, element);
+    }
+
+    /// The element of `xml` (of the prefix `a`), to be put in the document.
+    fn drawing_fragment(&mut self, xml: &str) -> NodeId {
+        let xml = format!(r#"<w:holder xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">{xml}</w:holder>"#);
+        let parsed = XmlDocument::parse(xml.as_bytes()).expect("the element's XML");
+        let holder = parsed.root_element().expect("the holder");
+        let imported = self.doc.import(&parsed, holder);
+        let inner = self.doc.children(imported).iter().copied().find(|&c| self.doc.is_element(c)).expect("the element");
+        self.doc.detach(inner);
+        inner
     }
 
     /// A new inline picture (`w:drawing`) of the media related as `rid`.
@@ -4784,14 +5380,11 @@ impl Writer<'_> {
         if body.paragraphs.iter().flat_map(|p| &p.runs).any(|r| text_effects_look(&r.style) != TextEffectsLook::default()) {
             self.ensure_w14_ignorable();
         }
-        let paragraphs = new_shape_paragraphs_xml(body);
+        let lists = self.new_box_lists(body);
+        let off = self.styles.paragraph_base(None, None).0.counts_off();
+        let paragraphs = new_shape_paragraphs_xml(body, &|i| new_box_ppr_xml(body, &body.paragraphs[i], lists[i], self.rtl_by_default, &off));
         let wrap = if body.wrap { "square" } else { "none" };
-        let vertical = match body.sideways.rem_euclid(21_600_000) {
-            5_400_000 => "vert",
-            16_200_000 => "vert270",
-            _ if body.vertical => body.vertical_kind.ooxml(),
-            _ => "horz",
-        };
+        let vertical = body_vertical(body);
         let i = body.insets;
         let anchor_val = match text.map(|b| b.anchor).unwrap_or(ibis_doc_model::VerticalAnchor::Top) {
             ibis_doc_model::VerticalAnchor::Top => "t",
@@ -4880,14 +5473,11 @@ impl Writer<'_> {
         if body.paragraphs.iter().flat_map(|p| &p.runs).any(|r| text_effects_look(&r.style) != TextEffectsLook::default()) {
             self.ensure_w14_ignorable();
         }
-        let paragraphs = new_shape_paragraphs_xml(body);
+        let lists = self.new_box_lists(body);
+        let off = self.styles.paragraph_base(None, None).0.counts_off();
+        let paragraphs = new_shape_paragraphs_xml(body, &|i| new_box_ppr_xml(body, &body.paragraphs[i], lists[i], self.rtl_by_default, &off));
         let wrap = if body.wrap { "square" } else { "none" };
-        let vertical = match body.sideways.rem_euclid(21_600_000) {
-            5_400_000 => "vert",
-            16_200_000 => "vert270",
-            _ if body.vertical => body.vertical_kind.ooxml(),
-            _ => "horz",
-        };
+        let vertical = body_vertical(body);
         let i = body.insets;
         let anchor_val = match text.map(|b| b.anchor).unwrap_or(ibis_doc_model::VerticalAnchor::Top) {
             ibis_doc_model::VerticalAnchor::Top => "t",
@@ -4926,24 +5516,8 @@ impl Writer<'_> {
         )
     }
 
-    /// A new group shape (`<wpg:wgp>` inside `<mc:AlternateContent>`), containing `shapes`.
-    fn group_picture_xml(&self, shape: &Shape, pic: &ibis_doc_model::Picture, id: u64, x: i64, y: i64) -> Option<String> {
-        let rid = self.added.get(&pic.media)?;
-        let (cx, cy) = (shape.frame.width, shape.frame.height);
-        let (rot, fh, fv) = (shape.rotation, u8::from(shape.flip_h), u8::from(shape.flip_v));
-        let name = crate::picture_name(id);
-        // The picture's colour effects (the one writer of them, `blip_effects`): a picture in a group kept none.
-        let effects = crate::save::blip_effects::xml(&drawing_prefixes(), &crate::save::blip_effects::PictureColour { effects: pic.effects, clear: pic.clear, duotone: pic.duotone, luminance: pic.luminance });
-        Some(format!(concat!(
-            r#"<pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">"#,
-            r#"<pic:nvPicPr><pic:cNvPr id="{id}" name="{name}"/><pic:cNvPicPr/></pic:nvPicPr>"#,
-            r#"<pic:blipFill><a:blip r:embed="{rid}">{effects}</a:blip><a:stretch><a:fillRect/></a:stretch></pic:blipFill>"#,
-            r#"<pic:spPr><a:xfrm rot="{rot}" flipH="{fh}" flipV="{fv}"><a:off x="{x}" y="{y}"/>"#,
-            r#"<a:ext cx="{cx}" cy="{cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic>"#
-        ), id=id, name=name, rid=rid, effects=effects, rot=rot, fh=fh, fv=fv, x=x, y=y, cx=cx, cy=cy))
-    }
-
-    fn new_group_shape(&mut self, group: &ibis_doc_model::ShapeGroup, shapes: &[&Shape]) -> NodeId {
+    /// A new group shape (`<wpg:wgp>` inside `<mc:AlternateContent>`), containing `shapes`. One with a member that cannot be written is refused, not saved without it.
+    fn new_group_shape(&mut self, group: &ibis_doc_model::ShapeGroup, shapes: &[&Shape]) -> Result<NodeId, Error> {
         let root = self.doc.root_element().unwrap_or(XmlDocument::ROOT);
         let mut used_ids: std::collections::HashSet<u64> = self
             .doc
@@ -4979,6 +5553,7 @@ impl Writer<'_> {
         };
 
         let mut leaves = std::collections::HashMap::new();
+        let mut copied: Vec<NodeId> = Vec::new();
         for s in shapes {
             let child_id = if s.id.0 > 0 && !used_ids.contains(&s.id.0) {
                 s.id.0
@@ -4990,12 +5565,35 @@ impl Writer<'_> {
             let off_x = sx - min_x;
             let off_y = sy - min_y;
             let xml = match &s.kind {
-                ShapeKind::Picture(pic) => self.group_picture_xml(s, pic, child_id, off_x, off_y),
-                _ => Some(self.wsp_xml(s, shape_body(s), child_id, off_x, off_y, true)),
+                ShapeKind::Picture(pic) => {
+                    // The place of the element, which is put in below.
+                    let picture = self.picture_element(s, pic)?;
+                    self.set_member_frame(picture, Some((off_x, off_y)), Some((s.frame.width, s.frame.height)));
+                    self.set_picture_look(picture, &picture_shape_look(s, pic));
+                    if let Some(nv) = self.doc.path(picture, &["nvPicPr", "cNvPr"]) {
+                        self.doc.set_attr(nv, "id", &child_id.to_string());
+                    }
+                    copied.push(picture);
+                    format!(r#"<wpg:copied at="{}"/>"#, copied.len() - 1)
+                }
+                ShapeKind::Chart(_) => return Err(unsupported("グラフのグループ化")),
+                _ if let Some(member) = self.copied_shape(s)? => {
+                    self.set_member_frame(member, Some((off_x, off_y)), Some((s.frame.width, s.frame.height)));
+                    match self.doc.child(member, "cNvPr") {
+                        Some(nv) => self.doc.set_attr(nv, "id", &child_id.to_string()),
+                        None => {
+                            let name = self.doc.name(member).replace(self.doc.local_name(member), "cNvPr");
+                            let nv = self.doc.insert_element(member, 0, &name);
+                            self.doc.set_attr(nv, "id", &child_id.to_string());
+                            self.doc.set_attr(nv, "name", &format!("Shape {child_id}"));
+                        }
+                    }
+                    copied.push(member);
+                    format!(r#"<wpg:copied at="{}"/>"#, copied.len() - 1)
+                }
+                _ => self.wsp_xml(s, shape_body(s), child_id, off_x, off_y, true),
             };
-            if let Some(xml) = xml {
-                leaves.insert(s.id, xml);
-            }
+            leaves.insert(s.id, xml);
         }
 
         // Imported leaves are already in document coordinates. The nested
@@ -5060,6 +5658,15 @@ impl Writer<'_> {
         let parsed = XmlDocument::parse(xml.as_bytes()).expect("the group shape's XML");
         let alt = parsed.root_element().expect("the group shape");
         let node = self.doc.import(&parsed, alt);
+        for place in self.doc.descendants(node) {
+            if self.doc.is_element(place)
+                && self.doc.name(place) == "wpg:copied"
+                && let Some(&member) = self.doc.attr(place, "at").and_then(|v| v.parse::<usize>().ok()).and_then(|i| copied.get(i))
+            {
+                self.doc.insert_before(place, member);
+                self.doc.detach(place);
+            }
+        }
         for (holder, prefix, ns) in [(node, "mc", "http://schemas.openxmlformats.org/markup-compatibility/2006")] {
             if self.doc.lookup_prefix(root, ns).as_deref() == Some(prefix) {
                 self.doc.remove_attr(holder, &format!("xmlns:{prefix}"));
@@ -5089,7 +5696,766 @@ impl Writer<'_> {
             }
             self.configure_drawing_anchor(drawing, Some(&group_anchor));
         }
-        node
+        Ok(node)
+    }
+
+    /// An old drawing (`w:pict`) after its paragraph's edit: as the file has it, with what changed in its shapes written in their own elements. A shape with a change VML does not say
+    /// here (effects, a gradient, one made to float) is taken out of it, to be a drawing of its own.
+    fn changed_pict(&mut self, pict: NodeId, para: &FlowParagraph) -> ChangedPict {
+        let mut read: Vec<(usize, Box<Shape>)> = self.shape_nodes.iter().filter(|&(_, &n)| n == pict).filter_map(|(id, _)| Some((*self.shape_ranks.get(id)?, self.shape_olds.get(id)?.clone()))).collect();
+        read.sort_by_key(|(rank, _)| *rank);
+        let left: HashMap<u64, &Shape> = para.runs.iter().filter_map(|r| if let FlowRunKind::Shape(s) = &r.kind { Some((s.id.0, s.as_ref())) } else { None }).collect();
+        let node = self.doc.deep_clone(pict);
+        let mut plan = ChangedPict { node, first: None, apart: HashMap::new(), rest: false };
+        let members = vml_shapes_in(self.doc, node);
+        for (_, old) in read {
+            let new = left.get(&old.id.0).copied();
+            if let Some(member) = self.map.vml_elements.get(&old.id.0).and_then(|&n| members.get(n)) {
+                if new.is_some_and(|new| *new == *old) {
+                    plan.first.get_or_insert(old.id);
+                    continue;
+                }
+                let copy = VmlShapeAt { node: self.doc.deep_clone(member.node), scale: member.scale };
+                if new.is_some_and(|new| self.update_vml(&copy, new, &old).is_some()) {
+                    self.doc.insert_before(member.node, copy.node);
+                    self.doc.detach(member.node);
+                    plan.first.get_or_insert(old.id);
+                    continue;
+                }
+                if new.is_some() {
+                    plan.apart.insert(old.id, Some(self.doc.deep_clone(member.node)));
+                }
+                self.take_out_vml(member.node, node);
+            } else if new.is_some() {
+                plan.apart.insert(old.id, None);
+            }
+        }
+        plan.rest = plan.first.is_none() && !vml_shapes_in(self.doc, node).is_empty();
+        plan
+    }
+
+    /// Takes a shape out of an old drawing, with the groups it leaves empty.
+    fn take_out_vml(&mut self, member: NodeId, pict: NodeId) {
+        let mut gone = member;
+        while let Some(parent) = self.doc.parent(gone) {
+            self.doc.detach(gone);
+            if parent == pict || self.doc.local_name(parent) != "group" || self.doc.elements(parent).any(|n| matches!(self.doc.local_name(n), "group" | "rect" | "roundrect" | "oval" | "line" | "polyline" | "shape")) {
+                break;
+            }
+            gone = parent;
+        }
+    }
+
+    /// A shape of an old drawing (`own`: its element) as a drawing of its own of today's kind, with all it has in its box, or its picture.
+    fn vml_as_drawing(&mut self, shape: &Shape, own: Option<NodeId>) -> Result<NodeId, Error> {
+        if let ShapeKind::Picture(pic) = &shape.kind {
+            let data = own.and_then(|n| self.doc.child(n, "imagedata"));
+            let rid = data.and_then(|n| self.doc.attributes(n).iter().find(|a| matches!(a.name.rsplit(':').next(), Some("id" | "relid"))).map(|a| a.value.clone()));
+            let rid = rid.or_else(|| self.added.get(&pic.media).cloned()).ok_or_else(|| unsupported("画像の挿入"))?;
+            let (cx, cy) = (shape.frame.width, shape.frame.height);
+            let node = self.new_picture(&rid, cx, cy, self.svg_media.contains(&pic.media));
+            self.configure_drawing_anchor(node, shape.floating.as_ref());
+            self.set_picture_size(node, cx, cy);
+            self.set_picture_look(node, &picture_shape_look(shape, pic));
+            return Ok(node);
+        }
+        let node = self.new_shape(shape, shape_body(shape));
+        let content = |doc: &XmlDocument, node: NodeId| doc.descendants(node).into_iter().find(|&n| doc.is_element(n) && doc.local_name(n) == "txbxContent");
+        // What its box holds is moved as it is: a table or a picture in it is not in the text of the model.
+        if let (Some(from), Some(to)) = (own.and_then(|n| content(self.doc, n)), content(self.doc, node)) {
+            let from = self.doc.deep_clone(from);
+            self.doc.insert_before(to, from);
+            self.doc.detach(to);
+            let old = self.shape_olds.get(&shape.id.0).cloned();
+            if let (Some(now), Some(was)) = (shape_body(shape), old.as_deref().and_then(shape_body)) && now.paragraphs != was.paragraphs {
+                self.update_box_text(node, now, Some(was));
+            }
+        }
+        Ok(node)
+    }
+
+    /// What changed in a shape of an old drawing, written in its element.
+    /// `None` where VML does not say it here (`member` may then have some of it).
+    fn update_vml(&mut self, member: &VmlShapeAt, shape: &Shape, old: &Shape) -> Option<()> {
+        if shape == old {
+            return Some(());
+        }
+        let node = member.node;
+        // What is written here, put in the old shape: with anything else changed it is not all written, so not here.
+        let mut written = old.clone();
+        (written.frame, written.rotation, written.flip_h, written.flip_v) = (shape.frame, shape.rotation, shape.flip_h, shape.flip_v);
+        match (&mut written.floating, &shape.floating) {
+            (Some(was), Some(now)) => {
+                (was.offset_x, was.offset_y) = (now.offset_x, now.offset_y);
+                if now.align_h.is_none() && now.align_v.is_none() {
+                    (was.align_h, was.align_v) = (None, None);
+                }
+                if member.scale.is_none() {
+                    (was.wrap, was.behind_doc) = (now.wrap.clone(), now.behind_doc);
+                }
+            }
+            (None, None) => {}
+            _ => return None,
+        }
+        let stroke_written = |now: &Option<ibis_doc_model::Stroke>, was: &Option<ibis_doc_model::Stroke>| match (now, was) {
+            (Some(now), Some(was)) => *now == ibis_doc_model::Stroke { color: now.color, width: now.width, ..was.clone() } && now.color.alpha == was.color.alpha,
+            (None, _) => true,
+            // Written as a plain line.
+            (Some(now), None) => now.dash == ibis_doc_model::LineDash::Solid && now.head == Default::default() && now.tail == Default::default() && now.compound == Default::default() && now.fill.is_none(),
+        };
+        match (&mut written.kind, &shape.kind) {
+            (ShapeKind::Auto(was), ShapeKind::Auto(now)) => {
+                if now.fill != was.fill && !matches!(now.fill, ibis_doc_model::Fill::None | ibis_doc_model::Fill::Solid(_)) || !stroke_written(&now.stroke, &was.stroke) {
+                    return None;
+                }
+                (was.fill, was.stroke) = (now.fill.clone(), now.stroke.clone());
+                if let (Some(was), Some(now)) = (&mut was.text, &now.text) {
+                    was.paragraphs = now.paragraphs.clone();
+                }
+            }
+            (ShapeKind::Line(was), ShapeKind::Line(now)) => {
+                if !stroke_written(&Some(now.clone()), &Some(was.clone())) || (shape.frame.width, shape.frame.height) != (old.frame.width, old.frame.height) || shape.frame != old.frame {
+                    return None;
+                }
+                *was = now.clone();
+            }
+            _ => {}
+        }
+        if written != *shape {
+            return None;
+        }
+        let hex = |c: ibis_doc_model::Color| format!("#{:06x}", c.rgb.0);
+        if let (ShapeKind::Auto(now), ShapeKind::Auto(was)) = (&shape.kind, &old.kind)
+            && now.fill != was.fill
+        {
+            // What the shape's `v:fill` says of its colours (a gradient, a picture) goes with the old fill.
+            if let Some(fill) = self.doc.child(node, "fill") {
+                self.doc.detach(fill);
+            }
+            if let ibis_doc_model::Fill::Solid(color) = now.fill {
+                self.doc.set_attr(node, "fillcolor", &hex(color));
+                self.doc.set_attr(node, "filled", "t");
+                if color.alpha != ibis_doc_model::Alpha::OPAQUE {
+                    let name = self.doc.name(node).replace(self.doc.local_name(node), "fill");
+                    let fill = self.doc.insert_element(node, 0, &name);
+                    self.doc.set_attr(fill, "opacity", &format!("{}f", (i64::from(color.alpha.ooxml()) * 65_536 + 50_000) / 100_000));
+                }
+            } else {
+                self.doc.set_attr(node, "filled", "f");
+            }
+        }
+        let stroke = |kind: &ShapeKind| match kind {
+            ShapeKind::Auto(a) => a.stroke.clone(),
+            ShapeKind::Line(s) => Some(s.clone()),
+            _ => None,
+        };
+        let (now, was) = (stroke(&shape.kind), stroke(&old.kind));
+        if now != was {
+            let element = self.doc.child(node, "stroke");
+            if let Some(stroke) = element {
+                for name in ["on", "color", "weight"] {
+                    self.doc.remove_attr(stroke, name);
+                }
+            }
+            match now {
+                Some(s) => {
+                    self.doc.set_attr(node, "stroked", "t");
+                    self.doc.set_attr(node, "strokecolor", &hex(s.color));
+                    self.doc.set_attr(node, "strokeweight", &vml_points(s.width));
+                }
+                None => self.doc.set_attr(node, "stroked", "f"),
+            }
+        }
+        if let (Some(now), Some(was)) = (shape_body(shape), shape_body(old))
+            && now.paragraphs != was.paragraphs
+        {
+            self.update_box_text(node, now, Some(was));
+        }
+        self.update_vml_place(member, shape, old)
+    }
+
+    /// The size, the place, the turn and the wrap of a shape of an old drawing, in its `style`. `None` where they are not said there.
+    fn update_vml_place(&mut self, member: &VmlShapeAt, shape: &Shape, old: &Shape) -> Option<()> {
+        let node = member.node;
+        let mut style: Vec<(String, String)> = self.doc.attr(node, "style").unwrap_or("").split(';').filter_map(|p| p.split_once(':')).map(|(k, v)| (k.trim().to_string(), v.trim().to_string())).collect();
+        let before = style.clone();
+        fn at<'a>(style: &'a mut [(String, String)], key: &str) -> Option<&'a mut String> {
+            style.iter_mut().find(|(k, _)| k.eq_ignore_ascii_case(key)).map(|(_, v)| v)
+        }
+        fn set(style: &mut Vec<(String, String)>, key: &str, value: Option<String>) {
+            match (at(style, key), value) {
+                (Some(old), Some(value)) => *old = value,
+                (None, Some(value)) => style.push((key.to_string(), value)),
+                (_, None) => style.retain(|(k, _)| !k.eq_ignore_ascii_case(key)),
+            }
+        }
+        let unitless = |v: &str| v.trim().parse::<f64>().is_ok();
+        // A length in its group's units, or in points.
+        let length = |emu: i64, scale: Option<f64>, was: Option<&str>| match scale {
+            Some(scale) if was.is_none_or(unitless) => ((emu as f64 / scale).round() as i64).to_string(),
+            _ => vml_points(emu),
+        };
+        for (key, now, was, scale) in [("width", shape.frame.width, old.frame.width, member.scale.map(|s| s.0)), ("height", shape.frame.height, old.frame.height, member.scale.map(|s| s.1))] {
+            if now != was {
+                let value = at(&mut style, key)?;
+                *value = length(now, scale, Some(value));
+            }
+        }
+        if let (Some(now), Some(was)) = (&shape.floating, &old.floating) {
+            let aligned = (was.align_h.is_some() || was.align_v.is_some()) && now.align_h.is_none() && now.align_v.is_none();
+            for (keys, align, now, was, scale) in [
+                (["margin-left", "left"], "mso-position-horizontal", now.offset_x, was.offset_x, member.scale.map(|s| s.0)),
+                (["margin-top", "top"], "mso-position-vertical", now.offset_y, was.offset_y, member.scale.map(|s| s.1)),
+            ] {
+                if aligned {
+                    set(&mut style, align, None);
+                }
+                if now == was {
+                    continue;
+                }
+                // As it is read: `left` first in a group, `margin-left` first by itself.
+                let keys = if scale.is_some() { [keys[1], keys[0]] } else { keys };
+                let key = if at(&mut style, keys[0]).is_none() && at(&mut style, keys[1]).is_some() { keys[1] } else { keys[0] };
+                let value = at(&mut style, key).map(|v| v.clone()).unwrap_or_else(|| "0".to_string());
+                let value = match scale {
+                    Some(scale) if unitless(&value) => ((value.trim().parse::<f64>().ok()? + (now - was) as f64 / scale).round() as i64).to_string(),
+                    _ => vml_points(crate::docx::vml_length(&value)? + now - was),
+                };
+                set(&mut style, key, Some(value));
+            }
+            if now.behind_doc != was.behind_doc {
+                let index = at(&mut style, "z-index").and_then(|v| v.trim().parse::<i64>().ok()).unwrap_or(1).abs().max(1);
+                set(&mut style, "z-index", Some(if now.behind_doc { -index } else { index }.to_string()));
+            }
+            if now.wrap != was.wrap {
+                let kind = match now.wrap.as_str() {
+                    "square" => Some("square"),
+                    "tight" => Some("tight"),
+                    "through" => Some("through"),
+                    "topAndBottom" => Some("topAndBottom"),
+                    "none" => None,
+                    _ => return None,
+                };
+                match (self.doc.child(node, "wrap"), kind) {
+                    (Some(wrap), Some(kind)) => self.doc.set_attr(wrap, "type", kind),
+                    (None, Some(kind)) => {
+                        let wrap = self.doc.append_element(node, "w10:wrap");
+                        self.doc.set_attr(wrap, "xmlns:w10", "urn:schemas-microsoft-com:office:word");
+                        self.doc.set_attr(wrap, "type", kind);
+                    }
+                    (Some(wrap), None) => self.doc.remove_attr(wrap, "type"),
+                    (None, None) => {}
+                }
+            }
+        }
+        if shape.rotation != old.rotation {
+            let turned = shape.rotation.rem_euclid(21_600_000);
+            set(&mut style, "rotation", (turned != 0).then(|| (turned as f64 / 60_000.0).to_string()));
+        }
+        if (shape.flip_h, shape.flip_v) != (old.flip_h, old.flip_v) {
+            let flips = format!("{}{}", if shape.flip_h { "x" } else { "" }, if shape.flip_v { "y" } else { "" });
+            set(&mut style, "flip", (!flips.is_empty()).then_some(flips));
+        }
+        if style != before {
+            self.doc.set_attr(node, "style", &style.iter().map(|(k, v)| format!("{k}:{v}")).collect::<Vec<_>>().join(";"));
+        }
+        Some(())
+    }
+
+    /// The place of a picture (floating, or in the line of text) put in the element it is written as. In an `mc:AlternateContent` (a drawing canvas of ink
+    /// alone, read as the picture of it: K0391) only that of one that `changed`, with everything in the drawing kept; the old form in it, which says the place it had, goes.
+    fn place_picture(&mut self, node: NodeId, anchor: Option<&ibis_doc_model::FloatingAnchor>, changed: bool) {
+        if self.doc.local_name(node) == "drawing" {
+            self.configure_drawing_anchor(node, anchor);
+        } else if changed && let Some((drawing, holder)) = Self::drawing_holder(self.doc, node) {
+            self.configure_drawing_anchor(drawing, anchor);
+            self.drop_stale_fallback(holder);
+        }
+    }
+
+    /// The drawing in `node` and its `wp:inline` or `wp:anchor`.
+    fn drawing_holder(doc: &XmlDocument, node: NodeId) -> Option<(NodeId, NodeId)> {
+        let drawing = doc.descendants(node).into_iter().find(|&n| doc.is_element(n) && doc.local_name(n) == "drawing")?;
+        let holder = doc.elements(drawing).find(|&n| matches!(doc.local_name(n), "inline" | "anchor"))?;
+        Some((drawing, holder))
+    }
+
+    /// The group (`wpg:wgp`), the drawing canvas (`wpc:wpc`) or the SmartArt graphic (`dgm:relIds`) the drawing in `node` is read as (`Reader::drawings`).
+    fn group_in(doc: &XmlDocument, node: NodeId) -> Option<NodeId> {
+        let (_, holder) = Self::drawing_holder(doc, node)?;
+        let group = doc.descendants(holder).into_iter().find(|&n| doc.is_element(n) && matches!(doc.local_name(n), "wgp" | "wpc" | "relIds"))?;
+        // A canvas with nothing in it that is read is not read as a group.
+        let mut members = Vec::new();
+        if doc.local_name(group) == "wpc" {
+            Self::walk_members(doc, group, crate::docx::GroupSpace { dest: [0; 4], child: [0; 4] }, 0, &mut members);
+        }
+        (doc.local_name(group) != "wpc" || !members.is_empty()).then_some(group)
+    }
+
+    /// The members of `group`, and of the groups in it, as `Reader::group_members` reads them.
+    // limit-ok: groups nest at most 16 deep, as they are read
+    fn walk_members(doc: &XmlDocument, group: NodeId, space: crate::docx::GroupSpace, depth: u32, out: &mut Vec<GroupMemberAt>) {
+        let number = |n: Option<NodeId>, name: &str| n.and_then(|n| doc.attr(n, name)).and_then(|v| v.parse::<i64>().ok());
+        for node in doc.elements(group) {
+            match doc.local_name(node) {
+                "wsp" | "sp" | "cxnSp" => out.push(GroupMemberAt { node, space }),
+                // One whose picture is not in the file is not read.
+                "pic" => {
+                    if doc.path(node, &["blipFill", "blip"]).is_some_and(|blip| doc.descendants(blip).into_iter().any(|n| doc.attr_local(n, "embed").is_some())) {
+                        out.push(GroupMemberAt { node, space });
+                    }
+                }
+                "grpSp" | "wgp" if depth < 16 => {
+                    let part = |name: &str| doc.path(node, &["grpSpPr", "xfrm", name]);
+                    let (off, ext, ch_off, ch_ext) = (part("off"), part("ext"), part("chOff"), part("chExt"));
+                    let off = [number(off, "x").unwrap_or(space.child[0]), number(off, "y").unwrap_or(space.child[1])];
+                    let ext = [number(ext, "cx").unwrap_or(0), number(ext, "cy").unwrap_or(0)];
+                    let child = [
+                        number(ch_off, "x").unwrap_or(off[0]),
+                        number(ch_off, "y").unwrap_or(off[1]),
+                        number(ch_ext, "cx").unwrap_or(ext[0]),
+                        number(ch_ext, "cy").unwrap_or(ext[1]),
+                    ];
+                    Self::walk_members(doc, node, crate::docx::GroupSpace { dest: space.place([off[0], off[1], ext[0], ext[1]]), child }, depth + 1, out);
+                }
+                _ => {}
+            }
+        }
+    }
+
+    /// The members of the group (`wpg:wgp`) or the canvas (`wpc:wpc`) in `node`, in the order they are read in (`Reader::group_members`), and the space of the group itself.
+    fn group_members_in(doc: &XmlDocument, node: NodeId) -> Option<(NodeId, crate::docx::GroupSpace, Vec<GroupMemberAt>)> {
+        let group = Self::group_in(doc, node).filter(|&n| doc.local_name(n) != "relIds")?;
+        let (_, holder) = Self::drawing_holder(doc, node)?;
+        let number = |n: Option<NodeId>, name: &str| n.and_then(|n| doc.attr(n, name)).and_then(|v| v.parse::<i64>().ok());
+        let extent = doc.child(holder, "extent");
+        let xfrm = doc.path(group, &["grpSpPr", "xfrm"]);
+        let part = |name: &str| xfrm.and_then(|x| doc.child(x, name));
+        let side = |name: &str| number(extent, name).filter(|&v| v > 0).or_else(|| number(part("ext"), name)).unwrap_or(0);
+        let (cx, cy) = (side("cx"), side("cy"));
+        let at = |name: &str| Self::anchor_place_slot(doc, holder, name).map_or(0, |slot| AnchorPlace::of(doc, slot, name).offset);
+        let space = crate::docx::GroupSpace {
+            dest: [at("positionH"), at("positionV"), cx, cy],
+            child: [
+                number(part("chOff"), "x").unwrap_or(0),
+                number(part("chOff"), "y").unwrap_or(0),
+                number(part("chExt"), "cx").unwrap_or(cx),
+                number(part("chExt"), "cy").unwrap_or(cy),
+            ],
+        };
+        let mut members = Vec::new();
+        Self::walk_members(doc, group, space, 0, &mut members);
+        Some((group, space, members))
+    }
+
+    /// `node` of the file (`pristine`: as it was read), copied for another place: the prefixes it uses are declared on the copy, as they may be above `node` only.
+    fn copied_out(&mut self, node: NodeId, pristine: bool) -> NodeId {
+        let source: &XmlDocument = if pristine { self.pristine } else { self.doc };
+        let mut declared: Vec<(String, String)> = Vec::new();
+        let mut add = |name: &str| {
+            if let Some((prefix, _)) = name.split_once(':')
+                && prefix != "xmlns"
+                && prefix != "xml"
+                && !declared.iter().any(|(p, _)| p == prefix)
+                && let Some(namespace) = source.resolve_prefix(node, Some(prefix))
+            {
+                declared.push((prefix.to_string(), namespace.to_string()));
+            }
+        };
+        add("a:");
+        for n in source.descendants(node) {
+            if source.is_element(n) {
+                add(source.name(n));
+                source.attributes(n).iter().for_each(|a| add(&a.name));
+            }
+        }
+        let copy = if pristine { self.doc.import(self.pristine, node) } else { self.doc.deep_clone(node) };
+        for (prefix, namespace) in declared {
+            self.doc.set_attr(copy, &format!("xmlns:{prefix}"), &namespace);
+        }
+        copy
+    }
+
+    /// The `pic:pic` of the `rank`th of the `read` shapes read from `node`: a picture's drawing, or a group with one in it. `None` where the group has more or fewer
+    /// members than were read from it, so which is which is not known.
+    fn picture_in(doc: &XmlDocument, node: NodeId, rank: usize, read: usize) -> Option<NodeId> {
+        if Self::group_in(doc, node).is_some() {
+            let (_, _, members) = Self::group_members_in(doc, node).filter(|(_, _, members)| members.len() == read)?;
+            return members.get(rank).map(|m| m.node).filter(|&n| doc.local_name(n) == "pic");
+        }
+        doc.descendants(node).into_iter().find(|&n| doc.is_element(n) && doc.local_name(n) == "pic")
+    }
+
+    /// The element (in `pristine`) the picture `media` of the file is read from, its rank among the shapes read from it, and how many they are.
+    fn picture_source(&self, media: MediaId) -> Result<(NodeId, usize, usize), Error> {
+        let missing = || unsupported("画像の挿入");
+        let places = self.pictures.get(&media).ok_or_else(missing)?;
+        // Those of this part: one with a drawing of its own before one of a group.
+        let mut found = None;
+        for &(para, index) in places {
+            let Some(source) = self.map.paragraphs.get(&para).filter(|source| source.part == self.part) else { continue };
+            let Some(AtomSource::InRun { run, node }) = source.atoms.get(index) else { continue };
+            let Some(at) = self.pristine.by_path(&source.path).and_then(|p| node.iter().try_fold(p, |at, &i| self.pristine.elements(at).nth(i as usize))) else { continue };
+            let grouped = Self::group_in(self.pristine, at).is_some();
+            if !grouped || found.is_none() {
+                found = Some((source, index, run, node, at));
+            }
+            if !grouped {
+                break;
+            }
+        }
+        let Some((source, index, run, node, at)) = found else { return Err(unsupported("ほかのパーツからの画像の貼り付け")) };
+        let of_it = |atoms: &[AtomSource]| atoms.iter().filter(|a| matches!(a, AtomSource::InRun { run: r, node: n } if r == run && n == node)).count();
+        Ok((at, of_it(&source.atoms[..index]), of_it(&source.atoms)))
+    }
+
+    /// The drawing of a picture of the file, copied: its `own` (the element it was read from and its rank in it), else, for one put here from elsewhere, the first the
+    /// part has of the picture. A picture of a group gets a drawing around its element.
+    fn copied_picture(&mut self, media: MediaId, cx: i64, cy: i64, own: Option<(NodeId, usize)>) -> Result<NodeId, Error> {
+        let picture = match own {
+            Some((node, _)) if Self::group_in(self.doc, node).is_none() => return Ok(self.doc.deep_clone(node)),
+            Some((node, rank)) => {
+                let picture = Self::picture_in(self.doc, node, rank, self.read_from(node)).ok_or_else(|| unsupported("画像の挿入"))?;
+                self.copied_out(picture, false)
+            }
+            None => {
+                let (at, rank, read) = self.picture_source(media)?;
+                if Self::group_in(self.pristine, at).is_none() {
+                    return Ok(self.doc.import(self.pristine, at));
+                }
+                let picture = Self::picture_in(self.pristine, at, rank, read).ok_or_else(|| unsupported("画像の挿入"))?;
+                self.copied_out(picture, true)
+            }
+        };
+        let node = self.new_picture("", cx, cy, false);
+        if let Some(place) = Self::picture_in(self.doc, node, 0, 1) {
+            self.doc.insert_before(place, picture);
+            self.doc.detach(place);
+        }
+        self.set_member_frame(picture, Some((0, 0)), Some((cx, cy)));
+        Ok(node)
+    }
+
+    /// How many shapes of the old paragraph were read from `node`.
+    fn read_from(&self, node: NodeId) -> usize {
+        self.shape_nodes.values().filter(|&&n| n == node).count()
+    }
+
+    /// The old element of the shape `id` and its rank in it, when it was a picture of `media`.
+    fn own_picture(&self, id: ibis_doc_model::ShapeId, media: MediaId) -> Option<(NodeId, usize)> {
+        let old = self.shape_olds.get(&id.0)?;
+        matches!(&old.kind, ShapeKind::Picture(p) if p.media == media).then_some(())?;
+        Some((*self.shape_nodes.get(&id.0)?, *self.shape_ranks.get(&id.0)?))
+    }
+
+    /// The `pic:pic` of `shape`, for a group: a copy of its own, a new one of a picture put in, or a copy of the one the file has of the picture.
+    fn picture_element(&mut self, shape: &Shape, pic: &ibis_doc_model::Picture) -> Result<NodeId, Error> {
+        if let Some(own) = self.own_picture(shape.id, pic.media).and_then(|(node, rank)| Self::picture_in(self.doc, node, rank, self.read_from(node))) {
+            return Ok(self.copied_out(own, false));
+        }
+        if let Some(rid) = self.added.get(&pic.media).cloned() {
+            let drawing = self.new_picture(&rid, shape.frame.width, shape.frame.height, self.svg_media.contains(&pic.media));
+            let picture = Self::picture_in(self.doc, drawing, 0, 1).ok_or_else(|| unsupported("画像の挿入"))?;
+            self.doc.detach(picture);
+            return Ok(picture);
+        }
+        let (at, rank, read) = self.picture_source(pic.media)?;
+        let picture = Self::picture_in(self.pristine, at, rank, read).ok_or_else(|| unsupported("画像の挿入"))?;
+        Ok(self.copied_out(picture, true))
+    }
+
+    /// The element (`wps:wsp`) of a shape of the file, copied, with what changed in it. `None` for a new shape.
+    fn copied_shape(&mut self, shape: &Shape) -> Result<Option<NodeId>, Error> {
+        let (Some(old), Some(&node), Some(&rank)) = (self.shape_olds.get(&shape.id.0).cloned(), self.shape_nodes.get(&shape.id.0), self.shape_ranks.get(&shape.id.0)) else { return Ok(None) };
+        let is_shape = |doc: &XmlDocument, n: NodeId| doc.is_element(n) && matches!(doc.local_name(n), "wsp" | "sp" | "cxnSp");
+        let own = if Self::group_in(self.doc, node).is_some() {
+            Self::group_members_in(self.doc, node).filter(|(_, _, members)| members.len() == self.read_from(node)).and_then(|(_, _, members)| members.get(rank).map(|m| m.node))
+        } else {
+            Self::drawing_holder(self.doc, node).and_then(|(_, holder)| self.doc.path(holder, &["graphic", "graphicData"])).and_then(|data| self.doc.elements(data).next())
+        };
+        let Some(own) = own.filter(|&n| is_shape(self.doc, n)) else { return Ok(None) };
+        let member = self.copied_out(own, false);
+        let space = crate::docx::GroupSpace { dest: [0; 4], child: [0; 4] };
+        self.update_member(&GroupMemberAt { node: member, space }, shape, &old, false)?;
+        Ok(Some(member))
+    }
+
+    /// The `a:off` and `a:ext` of a member of a group (`wps:wsp`, `pic:pic`), those given.
+    fn set_member_frame(&mut self, member: NodeId, off: Option<(i64, i64)>, ext: Option<(i64, i64)>) {
+        let Some(sp_pr) = self.doc.child(member, "spPr") else { return };
+        let xfrm = self.doc.child(sp_pr, "xfrm").unwrap_or_else(|| self.doc.insert_element(sp_pr, 0, "a:xfrm"));
+        for (name, names, values, at) in [("off", ["x", "y"], off, 0), ("ext", ["cx", "cy"], ext, 1)] {
+            let Some((a, b)) = values else { continue };
+            let element = match self.doc.child(xfrm, name) {
+                Some(n) => n,
+                None => {
+                    let at = at.min(self.doc.children(xfrm).len());
+                    self.doc.insert_element(xfrm, at, &format!("a:{name}"))
+                }
+            };
+            self.doc.set_attr(element, names[0], &a.to_string());
+            self.doc.set_attr(element, names[1], &b.to_string());
+        }
+    }
+
+    /// `group` as the file has it, with what changed in `members` (those left) written in their own elements: the rest of the group, its place and its size stay. `None`
+    /// where the group is not the one that was read (made, or grouped otherwise): it is written anew.
+    fn changed_group(&mut self, group: &ibis_doc_model::ShapeGroup, members: &[&Shape]) -> Result<Option<NodeId>, Error> {
+        let ids = group.leaf_shape_ids();
+        let Some(&first) = members.first() else { return Ok(None) };
+        let Some(&source) = self.shape_nodes.get(&first.id.0) else { return Ok(None) };
+        if Self::shape_group_of(self.old_shape_groups, first.id) != Some(group) || ids.iter().any(|id| self.shape_nodes.get(&id.0) != Some(&source)) {
+            return Ok(None);
+        }
+        let pairs: Vec<(Box<Shape>, Option<&Shape>)> = ids.iter().filter_map(|id| Some((self.shape_olds.get(&id.0)?.clone(), members.iter().copied().find(|s| s.id == *id)))).collect();
+        if pairs.len() == ids.len() && Self::group_in(self.doc, source).is_some_and(|n| self.doc.local_name(n) == "relIds") {
+            return self.changed_diagram(source, group, &pairs).map(Some);
+        }
+        if pairs.len() != ids.len() {
+            return Ok(None);
+        }
+        let node = self.doc.deep_clone(source);
+        let Some((drawing, holder)) = Self::drawing_holder(self.doc, node) else { return Ok(None) };
+        let Some((wgp, space, places)) = Self::group_members_in(self.doc, node) else { return Ok(None) };
+        if places.len() != pairs.len() {
+            return Ok(None);
+        }
+        let place_of = |s: &Shape| {
+            let (x, y) = s.floating.as_ref().map_or((s.frame.x, s.frame.y), |f| (f.offset_x, f.offset_y));
+            [x, y, s.frame.width, s.frame.height]
+        };
+        // A group in the line of text made to float, or the other way (one member is told so): it is the group that does, its members where they are in it.
+        if let Some(&(_, Some(told))) = pairs.iter().find(|(old, new)| new.is_some_and(|new| old.floating.is_some() != new.floating.is_some())) {
+            self.drop_stale_fallback(holder);
+            for ((old, new), place) in pairs.iter().zip(&places) {
+                match new {
+                    None => self.take_out_member(place.node, wgp),
+                    Some(new) => self.update_member(place, new, old, false)?,
+                }
+            }
+            self.configure_drawing_anchor(drawing, told.floating.as_ref());
+            return Ok(Some(node));
+        }
+        // Moved as a whole: only the anchor says so.
+        let moves: Vec<Option<(i64, i64)>> = pairs
+            .iter()
+            .map(|(old, new)| {
+                let (old, new) = (place_of(old), place_of((*new)?));
+                (old[2..] == new[2..]).then_some((new[0] - old[0], new[1] - old[1]))
+            })
+            .collect();
+        let whole = moves[0].filter(|_| moves.iter().all(|m| *m == moves[0]));
+        let mut by = whole.unwrap_or_default();
+        if whole.is_none() {
+            // The group's box grows and shrinks with what is in it (not a canvas: that has a size of its own).
+            let in_canvas = std::iter::successors(Some(wgp), |&n| self.doc.parent(n)).any(|n| self.doc.is_element(n) && self.doc.local_name(n) == "wpc");
+            let bounds = |all: &mut dyn Iterator<Item = [i64; 4]>| all.map(|[x, y, w, h]| [x, y, x + w, y + h]).reduce(|a, b| [a[0].min(b[0]), a[1].min(b[1]), a[2].max(b[2]), a[3].max(b[3])]);
+            let was = bounds(&mut pairs.iter().map(|(old, _)| place_of(old)));
+            let now = bounds(&mut pairs.iter().filter_map(|(_, new)| new.map(place_of)));
+            if let (Some(was), Some(now)) = (was, now)
+                && was != now
+                && !in_canvas
+            {
+                by = (now[0] - was[0], now[1] - was[1]);
+                let size = [(space.dest[2] + now[2] - was[2] - by.0).max(1), (space.dest[3] + now[3] - was[3] - by.1).max(1)];
+                let child = space.unplace([space.dest[0] + by.0, space.dest[1] + by.1, size[0], size[1]]);
+                if !self.set_group_box(drawing, holder, wgp, size, child) {
+                    return Ok(None);
+                }
+            }
+        }
+        self.drop_stale_fallback(holder);
+        for ((old, new), place) in pairs.iter().zip(&places) {
+            match new {
+                None => self.take_out_member(place.node, wgp),
+                Some(new) => self.update_member(place, new, old, whole.is_none() && place_of(old) != place_of(new))?,
+            }
+        }
+        self.move_group(drawing, holder, &pairs, by);
+        Ok(Some(node))
+    }
+
+    /// A SmartArt graphic (`source`) after `pairs`: its frame, and the shapes of its drawing. Moved, or its frame given another size or wrap, it is still one; with one of
+    /// its shapes changed it is a group of them (as 図形に変換 makes) in the same place.
+    fn changed_diagram(&mut self, source: NodeId, group: &ibis_doc_model::ShapeGroup, pairs: &[(Box<Shape>, Option<&Shape>)]) -> Result<NodeId, Error> {
+        let place_of = |s: &Shape| s.floating.as_ref().map_or((s.frame.x, s.frame.y), |f| (f.offset_x, f.offset_y));
+        let moved = |(old, new): &(Box<Shape>, Option<&Shape>)| new.map(|new| (place_of(new).0 - place_of(old).0, place_of(new).1 - place_of(old).1));
+        let (frame, shapes) = pairs.split_first().ok_or_else(|| unsupported("SmartArt の変更"))?;
+        let by = moved(frame).filter(|by| *by != (0, 0));
+        let shapes_moved = shapes.first().and_then(moved);
+        let still = shapes.iter().all(|pair| {
+            let (old, Some(new)) = pair else { return false };
+            let placed = Shape { frame: ibis_doc_model::EmuRect::new(old.frame.x, old.frame.y, new.frame.width, new.frame.height), floating: old.floating.clone(), ..(*new).clone() };
+            placed == **old && moved(pair) == shapes_moved
+        });
+        let node = self.doc.deep_clone(source);
+        let (drawing, holder) = Self::drawing_holder(self.doc, node).ok_or_else(|| unsupported("SmartArt の変更"))?;
+        let kept = still && frame.1.is_some();
+        let by = by.or(shapes_moved.filter(|_| kept)).unwrap_or_default();
+        let now = frame.1.unwrap_or(&frame.0);
+        let (cx, cy) = (now.frame.width, now.frame.height);
+        if (cx, cy) != (frame.0.frame.width, frame.0.frame.height)
+            && let Some(extent) = self.doc.child(holder, "extent")
+        {
+            self.drop_percent_size(drawing, cx, cy);
+            self.doc.set_attr(extent, "cx", &cx.to_string());
+            self.doc.set_attr(extent, "cy", &cy.to_string());
+        }
+        self.drop_stale_fallback(holder);
+        match (&frame.0.floating, now.floating.as_ref()) {
+            // Taken out of the line of text, or put in it.
+            (old, new) if old.is_some() != new.is_some() => self.configure_drawing_anchor(drawing, new),
+            _ => self.move_group(drawing, holder, pairs, by),
+        }
+        let left: Vec<&Shape> = shapes.iter().filter_map(|(_, new)| *new).collect();
+        if kept || left.is_empty() {
+            return Ok(node);
+        }
+        // The group is made of the shapes left, its space from their corner; its box is the graphic's.
+        let made = self.new_group_shape(group, &left)?;
+        let corner = left.iter().map(|s| place_of(s)).reduce(|a, b| (a.0.min(b.0), a.1.min(b.1))).unwrap_or_default();
+        let base = place_of(now);
+        let wgp = Self::group_in(self.doc, made).ok_or_else(|| unsupported("SmartArt の変更"))?;
+        if let Some(xfrm) = self.doc.path(wgp, &["grpSpPr", "xfrm"]) {
+            for (name, names, values) in [("ext", ["cx", "cy"], (cx, cy)), ("chOff", ["x", "y"], (base.0 - corner.0, base.1 - corner.1)), ("chExt", ["cx", "cy"], (cx, cy))] {
+                if let Some(n) = self.doc.child(xfrm, name) {
+                    self.doc.set_attr(n, names[0], &values.0.to_string());
+                    self.doc.set_attr(n, names[1], &values.1.to_string());
+                }
+            }
+        }
+        let graphic_of = |doc: &XmlDocument, node: NodeId| Self::drawing_holder(doc, node).and_then(|(_, holder)| doc.child(holder, "graphic"));
+        let (Some(from), Some(to)) = (graphic_of(self.doc, made), graphic_of(self.doc, node)) else { return Err(unsupported("SmartArt の変更")) };
+        let graphic = self.copied_out(from, false);
+        self.doc.insert_before(to, graphic);
+        self.doc.detach(to);
+        // In the `mc:AlternateContent` of the new group, whose choice asks for groups.
+        let (Some((made_drawing, _)), Some((drawing, _))) = (Self::drawing_holder(self.doc, made), Self::drawing_holder(self.doc, node)) else { return Err(unsupported("SmartArt の変更")) };
+        let drawing = if node == drawing { drawing } else { self.copied_out(drawing, false) };
+        self.doc.insert_before(made_drawing, drawing);
+        self.doc.detach(made_drawing);
+        Ok(made)
+    }
+
+    /// The size of a group in its anchor's space (`wp:extent`) and its child space (`a:chOff`, `a:chExt`). `false` where the group has no such box of its own.
+    fn set_group_box(&mut self, drawing: NodeId, holder: NodeId, wgp: NodeId, size: [i64; 2], child: [i64; 4]) -> bool {
+        let Some(extent) = self.doc.child(holder, "extent") else { return false };
+        let Some(xfrm) = self.doc.path(wgp, &["grpSpPr", "xfrm"]) else { return false };
+        let (Some(ch_off), Some(ch_ext)) = (self.doc.child(xfrm, "chOff"), self.doc.child(xfrm, "chExt")) else { return false };
+        self.drop_percent_size(drawing, size[0], size[1]);
+        let own = self.doc.child(xfrm, "ext");
+        for (node, names, values) in [(Some(extent), ["cx", "cy"], size), (own, ["cx", "cy"], size), (Some(ch_off), ["x", "y"], [child[0], child[1]]), (Some(ch_ext), ["cx", "cy"], [child[2].max(1), child[3].max(1)])] {
+            let Some(node) = node else { continue };
+            for (name, value) in names.into_iter().zip(values) {
+                self.doc.set_attr(node, name, &value.to_string());
+            }
+        }
+        true
+    }
+
+    /// A member of a group deleted, and the groups in the group (up to `wgp`) it leaves empty.
+    fn take_out_member(&mut self, member: NodeId, wgp: NodeId) {
+        let mut gone = member;
+        loop {
+            let parent = self.doc.parent(gone);
+            self.doc.detach(gone);
+            match parent {
+                Some(p) if p != wgp && matches!(self.doc.local_name(p), "grpSp" | "wgp") && self.doc.elements(p).all(|n| matches!(self.doc.local_name(n), "cNvPr" | "cNvGrpSpPr" | "grpSpPr" | "extLst")) => gone = p,
+                _ => return,
+            }
+        }
+    }
+
+    /// What changed in a member of a group, written in its own element; its place too when it was `reframed`.
+    fn update_member(&mut self, place: &GroupMemberAt, shape: &Shape, old: &Shape, reframed: bool) -> Result<(), Error> {
+        if shape == old {
+            return Ok(());
+        }
+        let mut node = place.node;
+        if let ShapeKind::Picture(pic) = &shape.kind {
+            // Another picture in its place.
+            if !matches!(&old.kind, ShapeKind::Picture(was) if was.media == pic.media) {
+                let picture = self.picture_element(shape, pic)?;
+                if let (Some(from), Some(to)) = (self.doc.child(node, "nvPicPr"), self.doc.child(picture, "nvPicPr")) {
+                    let own = self.doc.deep_clone(from);
+                    self.doc.insert_before(to, own);
+                    self.doc.detach(to);
+                }
+                if let (Some(from), Some(to)) = (self.doc.path(node, &["spPr", "xfrm"]), self.doc.path(picture, &["spPr", "xfrm"])) {
+                    let own = self.doc.deep_clone(from);
+                    self.doc.insert_before(to, own);
+                    self.doc.detach(to);
+                }
+                self.doc.insert_before(node, picture);
+                self.doc.detach(node);
+                node = picture;
+            }
+        }
+        if reframed {
+            let (x, y) = shape.floating.as_ref().map_or((shape.frame.x, shape.frame.y), |f| (f.offset_x, f.offset_y));
+            let [x, y, cx, cy] = place.space.unplace([x, y, shape.frame.width, shape.frame.height]);
+            let resized = (shape.frame.width, shape.frame.height) != (old.frame.width, old.frame.height);
+            self.set_member_frame(node, Some((x, y)), resized.then_some((cx, cy)));
+        }
+        if let ShapeKind::Picture(pic) = &shape.kind {
+            self.set_picture_look(node, &picture_shape_look(shape, pic));
+            if let (Some(nv), ShapeKind::Picture(was)) = (self.doc.path(node, &["nvPicPr", "cNvPr"]), &old.kind) {
+                for (name, value, was) in [("name", &pic.name, &was.name), ("title", &pic.alt_text.title, &was.alt_text.title), ("descr", &pic.alt_text.description, &was.alt_text.description)] {
+                    if value != was {
+                        self.doc.set_attr(nv, name, value);
+                    }
+                }
+            }
+            return Ok(());
+        }
+        self.update_shape_rotation(node, shape, Some(old));
+        self.update_shape_look(node, shape, Some(old));
+        if let Some(xfrm) = self.doc.path(node, &["spPr", "xfrm"]) {
+            for (name, on, was) in [("flipH", shape.flip_h, old.flip_h), ("flipV", shape.flip_v, old.flip_v)] {
+                if on && !was {
+                    self.doc.set_attr(xfrm, name, "1");
+                } else if was && !on {
+                    self.doc.remove_attr(xfrm, name);
+                }
+            }
+        }
+        if let Some(body) = shape_body(shape) {
+            self.update_txbx_ole_math(node, body);
+            self.update_box_text(node, body, shape_body(old));
+        }
+        self.sync_connector(node, shape);
+        Ok(())
+    }
+
+    /// The anchor of a group of the file moved by `by`: its place, unless nothing of it changed, and how the text goes round it, as the first of the members given
+    /// another says.
+    fn move_group(&mut self, drawing: NodeId, holder: NodeId, pairs: &[(Box<Shape>, Option<&Shape>)], by: (i64, i64)) {
+        if self.doc.local_name(holder) != "anchor" {
+            return;
+        }
+        let anchors: Vec<(&ibis_doc_model::FloatingAnchor, &ibis_doc_model::FloatingAnchor)> = pairs.iter().filter_map(|(old, new)| Some((old.floating.as_ref()?, (*new)?.floating.as_ref()?))).collect();
+        // All but the place and what the anchor does not say.
+        let rest = |f: &ibis_doc_model::FloatingAnchor| ibis_doc_model::FloatingAnchor { offset_x: 0, offset_y: 0, align_h: None, align_v: None, glue: Default::default(), frame_size: None, ..f.clone() };
+        let given = |(old, new): &(&ibis_doc_model::FloatingAnchor, &ibis_doc_model::FloatingAnchor)| {
+            rest(old) != rest(new) || (new.align_h.is_some() && old.align_h != new.align_h) || (new.align_v.is_some() && old.align_v != new.align_v)
+        };
+        let lost = anchors.iter().all(|(old, new)| (old.align_h.is_some() || old.align_v.is_some()) && new.align_h.is_none() && new.align_v.is_none());
+        let changed = anchors.iter().find(|pair| given(pair));
+        let Some(&(old, new)) = changed.or(anchors.first()) else { return };
+        if changed.is_none() && by == (0, 0) && !lost {
+            return;
+        }
+        let mut anchor = new.clone();
+        for (name, by, align, was, offset) in [("positionH", by.0, &mut anchor.align_h, &old.align_h, &mut anchor.offset_x), ("positionV", by.1, &mut anchor.align_v, &old.align_v, &mut anchor.offset_y)] {
+            let Some(place) = Self::anchor_place_slot(self.doc, holder, name).map(|slot| AnchorPlace::of(self.doc, slot, name)) else { continue };
+            *offset = place.offset + by;
+            if lost {
+                *align = None;
+            } else if align.is_none() || *align == *was {
+                *align = place.align;
+            }
+        }
+        self.configure_drawing_anchor(drawing, Some(&anchor));
     }
 
     /// An edited text box: `node` (a copy of its old element) gets the size
@@ -5114,7 +6480,7 @@ impl Writer<'_> {
             return;
         }
         let Some(xfrm) = self.doc.descendants(node).into_iter().find(|&n| {
-            self.doc.is_element(n) && self.doc.local_name(n) == "xfrm" && self.doc.parent(n).is_some_and(|p| self.doc.local_name(p) == "spPr" && self.doc.parent(p).is_some_and(|g| matches!(self.doc.local_name(g), "wsp" | "sp")))
+            self.doc.is_element(n) && self.doc.local_name(n) == "xfrm" && self.doc.parent(n).is_some_and(|p| self.doc.local_name(p) == "spPr" && self.doc.parent(p).is_some_and(|g| matches!(self.doc.local_name(g), "wsp" | "sp" | "cxnSp")))
         }) else { return };
         if shape.rotation == 0 {
             self.doc.remove_attr(xfrm, "rot");
@@ -5193,6 +6559,7 @@ impl Writer<'_> {
         while old.len() < groups.len() {
             let copy = self.doc.deep_clone(last);
             self.renew_para_ids(copy);
+            self.forget_mark_revision(copy);
             let end = self.doc.children(content).len();
             self.doc.insert(content, end, copy);
             old.push(copy);
@@ -5216,6 +6583,25 @@ impl Writer<'_> {
         }
     }
 
+    /// A copy of `mark`, the properties of a paragraph's mark, for a run of letters: how it looks, without its tracked changes, which are the mark's own (letters typed in a paragraph
+    /// whose mark is recorded as deleted are not deleted, K0438). Whatever gives a run the look of a mark copies it here.
+    fn look_of_mark(&mut self, mark: NodeId) -> NodeId {
+        let rpr = self.doc.deep_clone(mark);
+        for name in SCOPES.iter().chain(&["rPrChange"]) {
+            self.remove_child(rpr, name);
+        }
+        rpr
+    }
+
+    /// The mark of the paragraph `p` is a new one: no tracked change is recorded of it.
+    fn forget_mark_revision(&mut self, p: NodeId) {
+        if let Some(rpr) = self.doc.child(p, "pPr").and_then(|ppr| self.doc.child(ppr, "rPr")) {
+            for name in SCOPES {
+                self.remove_child(rpr, name);
+            }
+        }
+    }
+
     fn write_model_runs(&mut self, p: NodeId, model: &ibis_doc_model::Paragraph, body: &ibis_doc_model::TextBody, template: Option<NodeId>) {
         {
             for run in model.runs.iter().filter(|r| !r.text.is_empty()) {
@@ -5228,48 +6614,617 @@ impl Writer<'_> {
                     }
                     None => self.doc.append_element(r, &self.w("rPr")),
                 };
-                let o = RPR_ORDER;
-                self.toggle(rpr, &["b", "bCs"], Some(run.style.bold.unwrap_or(body.style.bold)), o);
-                self.toggle(rpr, &["i", "iCs"], Some(run.style.italic.unwrap_or(body.style.italic)), o);
-                if run.style.underline {
-                    self.val(rpr, "u", Some(ibis_doc_model::UnderlineStyle::from_drawing_underline(run.style.underline_kind).name()), o);
-                } else if self.doc.child(rpr, "u").is_some() {
-                    self.val(rpr, "u", Some("none"), o);
-                }
-                let half = ((run.style.font_size.unwrap_or(body.style.font_size) + 25) / 50).to_string();
-                self.val(rpr, "sz", Some(&half), o);
-                self.val(rpr, "szCs", Some(&half), o);
-                let color = run.style.color.unwrap_or(body.style.color);
-                if color != ibis_doc_model::TextStyle::default().color || self.doc.child(rpr, "color").is_some() {
-                    self.val(rpr, "color", Some(&format!("{:06X}", color.0 & 0xffffff)), o);
-                }
-                // 文字の拡大縮小 (`w:w`): what 縦中横's 行の幅に合わせる shrinks the run by (`w:vertCompress` shrinks nothing of itself).
-                self.val(rpr, "w", run.style.char_scale.filter(|s| *s != 100).map(|s| s.to_string()).as_deref(), o);
-                // 縦中横 (`w:eastAsianLayout`): 行の幅に合わせる is `w:vertCompress`.
-                match run.style.tate_chu_yoko {
-                    Some(mode @ (ibis_doc_model::TateChuYoko::Fit | ibis_doc_model::TateChuYoko::Grow)) => {
-                        let e = self.ensure(rpr, "eastAsianLayout", o);
-                        self.doc.set_attr(e, "w:vert", "1");
-                        if mode == ibis_doc_model::TateChuYoko::Fit {
-                            self.doc.set_attr(e, "w:vertCompress", "1");
-                        } else {
-                            self.doc.remove_attr(e, "w:vertCompress");
-                        }
-                    }
-                    _ => {
-                        if let Some(e) = self.doc.child(rpr, "eastAsianLayout") {
-                            self.doc.remove_attr(e, "w:vert");
-                            self.doc.remove_attr(e, "w:vertCompress");
-                        }
-                    }
-                }
-                self.write_w14_text_effects(rpr, &run.style);
+                self.write_text_look(rpr, &TextLook::of(&run.style, body), &run.style, None);
                 let t = self.doc.append_element(r, &self.w("t"));
                 if needs_space_preserve(&run.text) {
                     self.doc.set_attr(t, "xml:space", "preserve");
                 }
                 self.doc.set_text(t, &run.text);
             }
+        }
+    }
+
+    /// A run's `w:rPr` with the look a box's model gives its text. `was`: the look the properties have now, of which only what is another is written; `None`: all of it.
+    fn write_text_look(&mut self, rpr: NodeId, look: &TextLook, style: &ibis_doc_model::RunStyle, was: Option<&TextLook>) {
+        let o = RPR_ORDER;
+        if was.is_none_or(|w| w.bold != look.bold) {
+            self.toggle(rpr, &["b", "bCs"], Some(look.bold), o);
+        }
+        if was.is_none_or(|w| w.italic != look.italic) {
+            self.toggle(rpr, &["i", "iCs"], Some(look.italic), o);
+        }
+        if was.is_none_or(|w| w.underline != look.underline) {
+            if let Some(kind) = look.underline {
+                self.val(rpr, "u", Some(ibis_doc_model::UnderlineStyle::from_drawing_underline(kind).name()), o);
+            } else if was.is_some() || self.doc.child(rpr, "u").is_some() {
+                self.val(rpr, "u", Some("none"), o);
+            }
+        }
+        if was.is_none_or(|w| w.half_points != look.half_points) {
+            let half = look.half_points.to_string();
+            self.val(rpr, "sz", Some(&half), o);
+            self.val(rpr, "szCs", Some(&half), o);
+        }
+        // (A black of the run's own is written: without a colour it would be the automatic one, white on a dark fill, K0409.)
+        if was.map_or_else(|| look.color != ibis_doc_model::TextStyle::default().color.0 & 0xffffff || style.color.is_some() || self.doc.child(rpr, "color").is_some(), |w| w.color != look.color) {
+            self.val(rpr, "color", Some(&format!("{:06X}", look.color)), o);
+            // (The theme's colour goes before the one written.)
+            if was.is_some() && let Some(color) = self.doc.child(rpr, "color") {
+                let theme: Vec<String> = self.doc.attributes(color).iter().filter(|a| a.name.rsplit(':').next().is_some_and(|n| n.starts_with("theme"))).map(|a| a.name.clone()).collect();
+                for name in theme {
+                    self.doc.remove_attr(color, &name);
+                }
+            }
+        }
+        // 文字の拡大縮小 (`w:w`): what 縦中横's 行の幅に合わせる shrinks the run by (`w:vertCompress` shrinks nothing of itself).
+        if was.is_none_or(|w| w.scale != look.scale) {
+            self.val(rpr, "w", look.scale.map(|s| s.to_string()).as_deref(), o);
+        }
+        // 縦中横 (`w:eastAsianLayout`): 行の幅に合わせる is `w:vertCompress`.
+        if was.is_none_or(|w| w.upright != look.upright) {
+            match look.upright {
+                mode @ (ibis_doc_model::TateChuYoko::Fit | ibis_doc_model::TateChuYoko::Grow) => {
+                    let e = self.ensure(rpr, "eastAsianLayout", o);
+                    self.doc.set_attr(e, "w:vert", "1");
+                    if mode == ibis_doc_model::TateChuYoko::Fit {
+                        self.doc.set_attr(e, "w:vertCompress", "1");
+                    } else {
+                        self.doc.remove_attr(e, "w:vertCompress");
+                    }
+                }
+                _ => {
+                    if let Some(e) = self.doc.child(rpr, "eastAsianLayout") {
+                        self.doc.remove_attr(e, "w:vert");
+                        self.doc.remove_attr(e, "w:vertCompress");
+                    }
+                }
+            }
+        }
+        if was.is_none_or(|w| w.effects != look.effects) {
+            self.write_w14_text_effects(rpr, style);
+        }
+    }
+
+    /// The text of one `w:txbxContent` made that of `body` (it is `old`'s) where it is: only the characters that are others are changed, so the pictures, the links, the fields and
+    /// the tables of the box stay, and so do the properties of the runs that the model does not have. `false`, with nothing changed: the text of the file is not that of `old`.
+    fn patch_box_text(&mut self, content: NodeId, body: &ibis_doc_model::TextBody, old: &ibis_doc_model::TextBody, made: &mut BoxListsMade) -> bool {
+        let was = body_chars(old);
+        let Some((places, own)) = box_places(self.doc, content) else { return false };
+        // (A symbol is what the reader made of its number: taken as the character the model has there.)
+        if places.len() != was.len() || places.iter().zip(&was).any(|(place, (c, ..))| place.c.is_some_and(|p| p != *c)) {
+            return false;
+        }
+        let own_before = own.clone();
+        let now = body_chars(body);
+        let keys = |chars: &[BodyChar]| chars.iter().map(|(c, ..)| *c).collect::<Vec<char>>();
+        let kept = matching(&keys(&was), &keys(&now));
+        // limit-ok: sized by what is already in memory (the text of the box)
+        let mut kept_as: Vec<Option<usize>> = vec![None; was.len()];
+        for (j, i) in kept.iter().enumerate() {
+            if let Some(i) = i {
+                kept_as[*i] = Some(j);
+            }
+        }
+        // Where what is new goes: before or after a character of the file, or into a paragraph with none.
+        let in_run = |i: usize| matches!(places[i].at, BoxPlaceAt::Text(_) | BoxPlaceAt::Mark(_));
+        let mut before: HashMap<usize, Vec<usize>> = HashMap::new();
+        let mut after: HashMap<usize, Vec<usize>> = HashMap::new();
+        // (The paragraph, what is new, and whether it goes before what the paragraph has: typed inside the space between two cells, at the start of the second.)
+        let mut alone: Vec<(NodeId, Vec<usize>, bool)> = Vec::new();
+        let mut j = 0;
+        while j < now.len() {
+            if kept[j].is_some() {
+                j += 1;
+                continue;
+            }
+            let end = (j..now.len()).find(|&k| kept[k].is_some()).unwrap_or(now.len());
+            let new: Vec<usize> = (j..end).collect();
+            let next = j.checked_sub(1).and_then(|k| kept[k]).map_or(0, |i| i + 1);
+            // In the place of what is taken away; else after the character before it, in its paragraph; else before the one after it.
+            if next < was.len() && kept_as[next].is_none() && in_run(next) {
+                before.entry(next).or_default().extend(new);
+            } else if next > 0 && in_run(next - 1) {
+                after.entry(next - 1).or_default().extend(new);
+            } else if next < was.len() && in_run(next) {
+                before.entry(next).or_default().extend(new);
+            } else {
+                let p = if next > 0 { places[next - 1].p } else { self.doc.descendants(content).into_iter().find(|&n| self.doc.is_element(n) && self.doc.local_name(n) == "p").expect("a box has a paragraph") };
+                alone.push((p, new, next > 0 && places[next - 1].at == BoxPlaceAt::Table));
+            }
+            j = end;
+        }
+        let mut touched: Vec<NodeId> = Vec::new();
+        let mut breaks: Vec<NodeId> = Vec::new();
+        let mut i = 0;
+        while i < places.len() {
+            let node = match places[i].at {
+                BoxPlaceAt::Text(node) | BoxPlaceAt::Mark(node) => node,
+                _ => {
+                    i += 1;
+                    continue;
+                }
+            };
+            let end = (i..places.len()).find(|&k| !matches!(places[k].at, BoxPlaceAt::Text(n) | BoxPlaceAt::Mark(n) if n == node)).unwrap_or(places.len());
+            let look = was[i].1.as_ref().map(|l| &l.1);
+            // What is in the node's place now, in pieces of one look (`None`: the run's own).
+            let mut pieces: Vec<(Option<usize>, Vec<BoxPiece>)> = Vec::new();
+            let mut changed = false;
+            let mut put = |j: usize, piece: BoxPiece, changed: &mut bool| {
+                let own = now[j].1.as_ref().is_none_or(|l| Some(&l.1) == look);
+                *changed |= !own;
+                let style = (!own).then_some(j);
+                let same = |k: Option<usize>| match (k, style) {
+                    (None, None) => true,
+                    (Some(k), Some(j)) => now[k].1.as_ref().map(|l| &l.1) == now[j].1.as_ref().map(|l| &l.1),
+                    _ => false,
+                };
+                if !pieces.last().is_some_and(|(k, _)| same(*k)) {
+                    pieces.push((style, Vec::new()));
+                }
+                let list = &mut pieces.last_mut().expect("a piece").1;
+                match (list.last_mut(), piece) {
+                    (Some(BoxPiece::Text(text)), BoxPiece::Text(more)) => text.push_str(&more),
+                    (_, piece) => list.push(piece),
+                }
+            };
+            for k in i..end {
+                for &j in before.get(&k).into_iter().flatten() {
+                    put(j, BoxPiece::new(&now[j]), &mut changed);
+                    changed = true;
+                }
+                match kept_as[k] {
+                    Some(j) if matches!(places[k].at, BoxPlaceAt::Mark(_)) => put(j, BoxPiece::Same, &mut changed),
+                    Some(j) => put(j, BoxPiece::Text(was[k].0.to_string()), &mut changed),
+                    None => changed = true,
+                }
+                for &j in after.get(&k).into_iter().flatten() {
+                    put(j, BoxPiece::new(&now[j]), &mut changed);
+                    changed = true;
+                }
+            }
+            if changed {
+                touched.push(places[i].p);
+                self.write_box_pieces(node, pieces, look, &now, &mut breaks);
+            }
+            i = end;
+        }
+        // Text where there was none: a run at the paragraph's end (or its start), as its first run or its mark looks.
+        for (p, new, at_start) in alone {
+            let head = if at_start { self.doc.elements(p).find(|&c| self.doc.local_name(c) != "pPr") } else { None };
+            let first = self.doc.descendants(p).into_iter().find(|&n| self.doc.is_element(n) && self.doc.local_name(n) == "r").and_then(|r| self.doc.child(r, "rPr"));
+            let template = first.or_else(|| self.doc.child(p, "pPr").and_then(|q| self.doc.child(q, "rPr"))).map(|n| self.look_of_mark(n));
+            let mut list: Vec<(usize, BoxPiece)> = Vec::new();
+            for j in new {
+                match (list.last_mut(), BoxPiece::new(&now[j])) {
+                    (Some((k, BoxPiece::Text(text))), BoxPiece::Text(more)) if now[*k].1.as_ref().map(|l| &l.1) == now[j].1.as_ref().map(|l| &l.1) => text.push_str(&more),
+                    (_, piece) => list.push((j, piece)),
+                }
+            }
+            for (j, piece) in list {
+                let r = self.doc.append_element(p, &self.w("r"));
+                if let Some(head) = head {
+                    self.doc.detach(r);
+                    self.doc.insert_before(head, r);
+                }
+                if let Some(template) = template {
+                    let copy = self.doc.deep_clone(template);
+                    self.doc.insert(r, 0, copy);
+                }
+                if let Some((style, look)) = &now[j].1 {
+                    let rpr = self.run_properties(r);
+                    self.write_text_look(rpr, look, style, None);
+                }
+                for node in self.box_piece_nodes(r, piece, None, &mut breaks) {
+                    let end = self.doc.children(r).len();
+                    self.doc.insert(r, end, node);
+                }
+            }
+        }
+        // The paragraphs whose mark is taken away go on in the one before them.
+        for (i, place) in places.iter().enumerate().rev() {
+            if kept_as[i].is_none() && place.at == BoxPlaceAt::Paragraph && let Some(parent) = self.doc.parent(place.p) {
+                // (The paragraph before it may be in a content control, or this one the last in its own.)
+                let Some(before) = own.iter().position(|&n| n == place.p).and_then(|k| k.checked_sub(1)).map(|k| own[k]) else { continue };
+                for c in self.doc.children(place.p).to_vec() {
+                    if !(self.doc.is_element(c) && self.doc.local_name(c) == "pPr") {
+                        let end = self.doc.children(before).len();
+                        self.doc.insert(before, end, c);
+                    }
+                }
+                self.doc.detach(place.p);
+                if self.doc.local_name(parent) == "sdtContent" && self.doc.elements(parent).next().is_none() && let Some(control) = self.doc.parent(parent) {
+                    self.doc.detach(control);
+                }
+            }
+        }
+        for mark in breaks {
+            self.split_box_paragraph(mark);
+        }
+        for p in touched {
+            if self.doc.parent(p).is_some() {
+                self.prune_wrappers(p);
+            }
+        }
+        self.write_box_paragraphs(content, body, &own_before, old, made);
+        true
+    }
+
+    /// The formatting of a box's paragraphs written where it is not the one the file gives them. `before`: the paragraphs the box had, which were read as those of `old`.
+    fn write_box_paragraphs(&mut self, content: NodeId, body: &ibis_doc_model::TextBody, before: &[NodeId], old: &ibis_doc_model::TextBody, made: &mut BoxListsMade) {
+        let Some((_, own)) = box_places(self.doc, content) else { return };
+        let ((lines, now), (old_lines, was)) = (box_paragraphs(body), box_paragraphs(old));
+        let rows = box_rows(self.doc, content);
+        if rows.len() == now.len() && rows.len() == was.len() {
+            let mut last: LastNumber = None;
+            for (n, ((row, now), was)) in rows.into_iter().zip(now).zip(was).enumerate() {
+                // The row is one line on the screen: all its cells, but for its bullet and its indents, which are those of its first paragraph.
+                for (i, p) in row.into_iter().enumerate() {
+                    // (The row was read as its first paragraph; another may say its own direction.)
+                    let direction = self.doc.child(p, "pPr").and_then(|ppr| self.doc.child(ppr, "bidi")).map(|n| !matches!(self.doc.attr_local(n, "val"), Some("0" | "false" | "off")));
+                    let right_to_left = direction.unwrap_or(was.right_to_left);
+                    if i == 0 {
+                        let list = self.box_list(p, was.bullet.as_ref(), &now, true, &mut last, made, (true, n));
+                        self.write_box_format(p, &was, &now, right_to_left, list);
+                    } else {
+                        let now = BoxParagraph { left: was.left, first: was.first, ..now.clone() };
+                        self.write_box_format(p, &was, &now, right_to_left, BoxList::Kept);
+                    }
+                }
+            }
+        }
+        if own.len() != lines.len() || before.len() != old_lines.len() {
+            return;
+        }
+        // The line the paragraph was read as; a paragraph split off has the properties of the one before it.
+        let mut read_as: Option<usize> = None;
+        let mut last: LastNumber = None;
+        for (n, (p, now)) in own.into_iter().zip(lines).enumerate() {
+            let itself = before.iter().position(|&n| n == p);
+            read_as = itself.or(read_as);
+            let Some(was) = read_as.map(|i| &old_lines[i]) else { continue };
+            let list = self.box_list(p, was.bullet.as_ref(), &now, itself.is_some(), &mut last, made, (false, n));
+            self.write_box_format(p, was, &now, was.right_to_left, list);
+        }
+    }
+
+    /// What `now` has otherwise than `was` written in the paragraph `p` of a box, as a paragraph of the document's is written.
+    fn write_box_format(&mut self, p: NodeId, was: &BoxParagraph, now: &BoxParagraph, right_to_left: bool, list: BoxList) {
+        use ibis_doc_model::LineSpacing;
+        let style = self.doc.child(p, "pPr").and_then(|ppr| self.doc.child(ppr, "pStyle")).and_then(|n| self.doc.attr_local(n, "val").map(str::to_string));
+        let base = self.styles.paragraph_base(style.as_deref(), None).0;
+        let (mut a, mut b) = (ParaFormat::default(), ParaFormat::default());
+        let emu = |hundredths: u32| Some(i64::from(hundredths) * 127);
+        if was.align != now.align {
+            b.align = Some(now.align.of_paragraph(right_to_left).into());
+        }
+        // (A space its style leaves to Word is Word's until the paragraph says it is not.)
+        if was.before != now.before {
+            (b.before, b.auto_before) = (emu(now.before), (base.auto_before == Some(true)).then_some(false));
+        }
+        if was.after != now.after {
+            (b.after, b.auto_after) = (emu(now.after), (base.auto_after == Some(true)).then_some(false));
+        }
+        if was.line != now.line {
+            b.line = Some(match now.line {
+                Some(LineSpacing::Percent(p)) => LineHeight::Auto(((u64::from(p) * 240 + 50_000) / 100_000) as u32),
+                Some(LineSpacing::Points(p)) => LineHeight::Exact(i64::from(p) * 127),
+                None => LineHeight::Auto(240),
+            });
+        }
+        // Out of its list, the paragraph has not its indents either.
+        if was.left != now.left || list != BoxList::Kept {
+            b.left = Some(now.left);
+        }
+        if was.first != now.first || list != BoxList::Kept {
+            b.first_line = Some(now.first);
+        }
+        match list {
+            BoxList::Kept => {}
+            BoxList::In(at) => (b.num_id, b.level) = (Some(at.num_id), Some(at.level)),
+            // One its style puts in a list is taken out by the list 0, as in the document.
+            BoxList::Out if base.num_id.is_some_and(|n| n != 0) => b.num_id = Some(0),
+            BoxList::Out => a.num_id = Some(0),
+        }
+        if a != b {
+            // A length given is over the characters and the lines its style or its list counts in, as in the document (`ParaChange`).
+            let listed = match list {
+                BoxList::Kept => self.box_list_in_file(p),
+                BoxList::Out => None,
+                BoxList::In(at) => Some(at),
+            };
+            let mut inherited = base;
+            if let Some(level) = listed.and_then(|at| self.box_lists.borrow().level(at.num_id, at.level).map(|l| l.para.clone())) {
+                inherited.overlay(&level);
+            }
+            // (The two indents together where Word reckons them so.)
+            let ind = self.doc.child(p, "pPr").and_then(|ppr| self.doc.child(ppr, "ind"));
+            let own = |name: &str| ind.and_then(|n| self.doc.attr_local(n, name)).and_then(|v| v.trim().parse::<i32>().ok());
+            let before = ParaFormat {
+                left: Some(was.left),
+                first_line: Some(was.first),
+                left_chars: own("startChars").or_else(|| own("leftChars")).or(inherited.left_chars),
+                first_line_chars: own("hangingChars").map(|n| -n).or_else(|| own("firstLineChars")).or(inherited.first_line_chars),
+                ..ParaFormat::default()
+            };
+            (b.left, b.first_line) = before.indents_as_lengths(b.left, b.first_line);
+            let off = inherited.counts_off();
+            b.left_chars = b.left.and(off.left_chars);
+            b.first_line_chars = b.first_line.and(off.first_line_chars);
+            b.before_lines = b.before.and(off.before_lines);
+            b.after_lines = b.after.and(off.after_lines);
+            let ppr = self.box_paragraph_properties(p);
+            self.write_para_format(ppr, &a, &b);
+        }
+    }
+
+    /// Where the paragraph `p` of a box goes among the lists. `was`: the mark it was read with, or the paragraph it is split off (then it is not `itself` in the file); `last`: the number before it; `made`: the
+    /// lists of this box's paragraphs so far, this one's `place` among them.
+    #[allow(clippy::too_many_arguments)]
+    fn box_list(&self, p: NodeId, was: Option<&ibis_doc_model::text::Bullet>, now: &BoxParagraph, itself: bool, last: &mut LastNumber, made: &mut BoxListsMade, place: (bool, usize)) -> BoxList {
+        let Some(bullet) = &now.bullet else {
+            return if was.is_some() { BoxList::Out } else { BoxList::Kept };
+        };
+        // In the list the file has it in, with the number it has there.
+        let same = was.is_some_and(|w| crate::docx_box::same_kind(w, bullet) && (!itself || w.text == bullet.text));
+        let in_file = self.box_list_in_file(p);
+        let at = match in_file.filter(|_| same).or_else(|| made.get(&place).copied()) {
+            Some(at) => {
+                if bullet.auto.is_some() {
+                    *last = Some((bullet.clone(), at));
+                }
+                at
+            }
+            None => self.new_box_list(bullet, now.left, now.first, last, !itself),
+        };
+        made.insert(place, at);
+        // (One that goes on from the number before may be in that list already, one before it being gone.)
+        if in_file == Some(at) { BoxList::Kept } else { BoxList::In(at) }
+    }
+
+    /// The list the file has the paragraph `p` of a box in, by itself or by its style.
+    fn box_list_in_file(&self, p: NodeId) -> Option<ibis_doc_model::ListRef> {
+        let val = |parent: NodeId, name: &str| self.doc.child(parent, name).and_then(|n| self.doc.attr_local(n, "val"));
+        let ppr = self.doc.child(p, "pPr");
+        let base = self.styles.paragraph_base(ppr.and_then(|q| val(q, "pStyle")), None).0;
+        let num = ppr.and_then(|q| self.doc.child(q, "numPr"));
+        let own = |name: &str| num.and_then(|n| val(n, name)).and_then(|v| v.trim().parse().ok());
+        let direct = ParaFormat { num_id: own("numId"), level: own("ilvl"), ..ParaFormat::default() };
+        self.styles.numbering.level_of(&direct, &base).map(|(at, _)| at)
+    }
+
+    /// The list of a paragraph of a box given the mark `bullet`, `left` and `first` being its indents: that of the number before it where it goes on from there (`docx_box::goes_on`, `divided`), one that has
+    /// the bullet, else a new one, which goes into the numbering part when the parts are written (`write_changes`).
+    fn new_box_list(&self, bullet: &ibis_doc_model::text::Bullet, left: i64, first: i64, last: &mut LastNumber, divided: bool) -> ibis_doc_model::ListRef {
+        let level = crate::docx_box::level(bullet, left, first);
+        let mut lists = self.box_lists.borrow_mut();
+        let found = if bullet.auto.is_some() {
+            last.as_ref().filter(|(before, _)| crate::docx_box::goes_on(before, bullet, divided)).map(|(_, at)| *at)
+        } else {
+            let has = |own: &ibis_doc_model::ListLevel| match bullet.picture {
+                Some(media) => own.para == level.para && own.pic_bullet.and_then(|id| lists.pic_bullets.get(&id)).is_some_and(|(picture, _)| *picture == media),
+                None => *own == level,
+            };
+            lists.nums.keys().find(|&&num_id| lists.level(num_id, 0).is_some_and(has)).map(|&num_id| ibis_doc_model::ListRef { num_id, level: 0 })
+        };
+        let at = found.unwrap_or_else(|| {
+            let (mut with, num_id) = match bullet.picture {
+                Some(media) if bullet.auto.is_none() => lists.with_new_picture_list(media, None),
+                _ => lists.with_new_list(bullet.auto.is_none()),
+            };
+            let abstract_id = with.nums[&num_id].abstract_id;
+            if let Some(own) = with.abstracts.get_mut(&abstract_id).and_then(|a| a.levels.first_mut()) {
+                if own.pic_bullet.is_some() {
+                    own.para = level.para;
+                } else {
+                    *own = level;
+                }
+            }
+            *lists = with;
+            ibis_doc_model::ListRef { num_id, level: 0 }
+        });
+        if bullet.auto.is_some() {
+            *last = Some((bullet.clone(), at));
+        }
+        at
+    }
+
+    /// The list of each paragraph of a new box.
+    fn new_box_lists(&self, body: &ibis_doc_model::TextBody) -> Vec<Option<ibis_doc_model::ListRef>> {
+        let mut last: LastNumber = None;
+        // Whether the paragraph before is a number: only one next to it may be its other half.
+        let mut next_to = false;
+        let list = |p: &ibis_doc_model::Paragraph| {
+            if p.line_break {
+                return None;
+            }
+            let at = p.bullet.as_ref().map(|bullet| self.new_box_list(bullet, p.margin_left, p.indent, &mut last, next_to));
+            next_to = p.bullet.as_ref().is_some_and(|b| b.auto.is_some());
+            at
+        };
+        body.paragraphs.iter().map(list).collect()
+    }
+
+    /// The paragraphs of `body` in a box that had none, with their formatting; their text is written after.
+    fn new_box_paragraphs(&mut self, content: NodeId, body: &ibis_doc_model::TextBody) {
+        let mut last: LastNumber = None;
+        let mut next_to = false;
+        for line in box_paragraphs(body).0 {
+            let p = self.doc.append_element(content, &self.w("p"));
+            let ppr = self.box_paragraph_properties(p);
+            if line.right_to_left != self.rtl_by_default {
+                self.toggle(ppr, &["bidi"], Some(line.right_to_left), PPR_ORDER);
+            }
+            self.val(ppr, "jc", Some(jc_name(line.align, line.right_to_left)), PPR_ORDER);
+            let list = line.bullet.as_ref().map_or(BoxList::Kept, |bullet| BoxList::In(self.new_box_list(bullet, line.left, line.first, &mut last, next_to)));
+            next_to = line.bullet.as_ref().is_some_and(|b| b.auto.is_some());
+            self.write_box_format(p, &line.plain(), &line, line.right_to_left, list);
+        }
+    }
+
+    /// A paragraph's `w:pPr`, made where it has none.
+    fn box_paragraph_properties(&mut self, p: NodeId) -> NodeId {
+        match self.doc.child(p, "pPr") {
+            Some(ppr) => ppr,
+            None => {
+                let name = self.w("pPr");
+                self.doc.insert_element(p, 0, &name)
+            }
+        }
+    }
+
+    /// `pieces` in the place of `node`, a `w:t` or a mark (`w:tab`, `w:br`…) of a run whose look is `look`: in its run, or in runs of their own where one looks otherwise.
+    fn write_box_pieces(&mut self, node: NodeId, pieces: Vec<(Option<usize>, Vec<BoxPiece>)>, look: Option<&TextLook>, now: &[BodyChar], breaks: &mut Vec<NodeId>) {
+        let Some(run) = self.doc.parent(node) else { return };
+        if pieces.iter().all(|(style, _)| style.is_none()) {
+            for (_, list) in pieces {
+                for piece in list {
+                    for made in self.box_piece_nodes(run, piece, Some(node), breaks) {
+                        self.doc.insert_before(node, made);
+                    }
+                }
+            }
+            self.doc.detach(node);
+        } else {
+            // The run is cut before and after the node.
+            let tail = self.run_cut(run, node);
+            for (style, list) in pieces {
+                let r = self.run_shell(run);
+                self.doc.insert_before(tail, r);
+                if let Some((style, new)) = style.and_then(|j| now[j].1.as_ref()) {
+                    let rpr = self.run_properties(r);
+                    self.write_text_look(rpr, new, style, look);
+                }
+                for piece in list {
+                    for made in self.box_piece_nodes(r, piece, Some(node), breaks) {
+                        let end = self.doc.children(r).len();
+                        self.doc.insert(r, end, made);
+                    }
+                }
+            }
+            self.doc.detach(node);
+            self.drop_empty_run(tail);
+        }
+        self.drop_empty_run(run);
+    }
+
+    /// A run's `w:rPr`, made where it has none.
+    fn run_properties(&mut self, run: NodeId) -> NodeId {
+        match self.doc.child(run, "rPr") {
+            Some(rpr) => rpr,
+            None => {
+                let name = self.w("rPr");
+                self.doc.insert_element(run, 0, &name)
+            }
+        }
+    }
+
+    /// A run with the attributes and the properties of `run` and nothing in it, detached.
+    fn run_shell(&mut self, run: NodeId) -> NodeId {
+        let shell = self.element_shell(run);
+        if let Some(rpr) = self.doc.child(run, "rPr") {
+            let copy = self.doc.deep_clone(rpr);
+            self.doc.insert(shell, 0, copy);
+        }
+        shell
+    }
+
+    /// An element of the name and the attributes of `node`, detached.
+    fn element_shell(&mut self, node: NodeId) -> NodeId {
+        let name = self.doc.name(node).to_string();
+        let attributes: Vec<(String, String)> = self.doc.attributes(node).iter().map(|a| (a.name.to_string(), a.value.to_string())).collect();
+        let parent = self.doc.parent(node).unwrap_or(node);
+        let shell = self.doc.append_element(parent, &name);
+        self.doc.detach(shell);
+        for (name, value) in attributes {
+            self.doc.set_attr(shell, &name, &value);
+        }
+        shell
+    }
+
+    /// What comes after `node` in `run` put in a run after it (with `node`).
+    fn run_cut(&mut self, run: NodeId, node: NodeId) -> NodeId {
+        let tail = self.run_shell(run);
+        self.doc.insert_after(run, tail);
+        let at = self.doc.children(run).iter().position(|&c| c == node).unwrap_or(0);
+        for c in self.doc.children(run)[at..].to_vec() {
+            let end = self.doc.children(tail).len();
+            self.doc.insert(tail, end, c);
+        }
+        tail
+    }
+
+    fn drop_empty_run(&mut self, run: NodeId) {
+        if !self.doc.elements(run).any(|c| self.doc.local_name(c) != "rPr") {
+            self.doc.detach(run);
+        }
+    }
+
+    /// The elements of a piece, detached. A paragraph's end is a mark put in `breaks`, for [`split_box_paragraph`](Self::split_box_paragraph).
+    fn box_piece_nodes(&mut self, run: NodeId, piece: BoxPiece, same: Option<NodeId>, breaks: &mut Vec<NodeId>) -> Vec<NodeId> {
+        let element = |w: &mut Self, name: &str| {
+            let e = w.doc.append_element(run, &w.w(name));
+            w.doc.detach(e);
+            e
+        };
+        match piece {
+            BoxPiece::Same => same.map(|n| self.doc.deep_clone(n)).into_iter().collect(),
+            BoxPiece::Tab => vec![element(self, "tab")],
+            BoxPiece::Line => vec![element(self, "br")],
+            BoxPiece::Paragraph => {
+                let mark = element(self, "br");
+                breaks.push(mark);
+                vec![mark]
+            }
+            BoxPiece::Text(text) => {
+                let t = element(self, "t");
+                if needs_space_preserve(&text) {
+                    self.doc.set_attr(t, "xml:space", "preserve");
+                }
+                self.doc.set_text(t, &text);
+                vec![t]
+            }
+        }
+    }
+
+    /// The paragraph of `mark` cut in two at it, and the mark taken away: the second has the properties of the first. A field or a content control is not cut: the paragraph is, after it.
+    fn split_box_paragraph(&mut self, mark: NodeId) {
+        let (mut at, mut left) = (mark, None);
+        while let Some(parent) = self.doc.parent(at) {
+            let name = self.doc.local_name(parent).to_string();
+            if matches!(name.as_str(), "fldSimple" | "sdtContent" | "sdt" | "smartTag" | "customXml") {
+                (at, left) = (parent, None);
+                continue;
+            }
+            let shell = if name == "r" { self.run_shell(parent) } else { self.element_shell(parent) };
+            if name == "p" {
+                self.renew_para_ids(shell);
+                if let Some(ppr) = self.doc.child(parent, "pPr") {
+                    let copy = self.doc.deep_clone(ppr);
+                    self.doc.insert(shell, 0, copy);
+                }
+                // The mark there was is the second's; the first's is new.
+                self.forget_mark_revision(parent);
+            } else if matches!(name.as_str(), "ins" | "del" | "moveFrom" | "moveTo") {
+                let id = self.next_revision_id().to_string();
+                self.doc.set_attr(shell, "w:id", &id);
+            }
+            let next = self.doc.children(parent).iter().position(|&c| c == at).map_or(0, |i| i + 1);
+            let rest = self.doc.children(parent)[next..].to_vec();
+            for c in left.into_iter().chain(rest) {
+                let end = self.doc.children(shell).len();
+                self.doc.insert(shell, end, c);
+            }
+            if name == "p" {
+                self.doc.insert_after(parent, shell);
+                break;
+            }
+            left = self.doc.elements(shell).any(|c| self.doc.local_name(c) != "rPr").then_some(shell);
+            at = parent;
+        }
+        let run = self.doc.parent(mark);
+        self.doc.detach(mark);
+        if let Some(run) = run {
+            self.drop_empty_run(run);
         }
     }
 
@@ -5291,30 +7246,12 @@ impl Writer<'_> {
         if new_fill == old_fill && new_stroke == old_stroke && !effects_changed && !geometry_changed {
             return;
         }
-        let Some(sp_pr) = self.doc.descendants(node).into_iter().find(|&n| self.doc.is_element(n) && self.doc.local_name(n) == "spPr" && self.doc.parent(n).is_some_and(|p| matches!(self.doc.local_name(p), "wsp" | "sp"))) else { return };
+        let Some(sp_pr) = self.doc.descendants(node).into_iter().find(|&n| self.doc.is_element(n) && self.doc.local_name(n) == "spPr" && self.doc.parent(n).is_some_and(|p| matches!(self.doc.local_name(p), "wsp" | "sp" | "cxnSp"))) else { return };
         self.drop_stale_fallback(sp_pr);
-        let fragment = |w: &mut Self, xml: String| -> NodeId {
-            let xml = format!(r#"<w:holder xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">{xml}</w:holder>"#);
-            let parsed = XmlDocument::parse(xml.as_bytes()).expect("the fill's XML");
-            let holder = parsed.root_element().expect("the holder");
-            let imported = w.doc.import(&parsed, holder);
-            let inner = w.doc.children(imported).iter().copied().find(|&c| w.doc.is_element(c)).expect("the element");
-            w.doc.detach(inner);
-            inner
-        };
         // After the geometry: the fill, then the line, then the effects (CT_ShapeProperties).
         let position = |w: &Self, anchors: &[&str]| w.doc.children(sp_pr).iter().rposition(|&c| w.doc.is_element(c) && anchors.contains(&w.doc.local_name(c))).map_or(0, |i| i + 1);
         if geometry_changed && let Some(auto) = new_auto {
-            for c in self.doc.children(sp_pr).to_vec() {
-                if self.doc.is_element(c) && matches!(self.doc.local_name(c), "custGeom" | "prstGeom") {
-                    self.doc.detach(c);
-                }
-            }
-            if let Ok(xml) = crate::save::pptx_new::geometry_xml(&drawing_prefixes(), &auto.geometry) {
-                let element = fragment(self, xml);
-                let at = position(self, &["xfrm"]);
-                self.doc.insert(sp_pr, at, element);
-            }
+            self.set_geometry(sp_pr, &auto.geometry);
         }
         if new_fill != old_fill {
             for c in self.doc.children(sp_pr).to_vec() {
@@ -5326,7 +7263,7 @@ impl Writer<'_> {
                 Some(fill) => crate::save::pptx_new::fill_xml(&drawing_prefixes(), fill).unwrap_or_else(|_| "<a:noFill/>".to_string()),
                 None => "<a:noFill/>".to_string(),
             };
-            let element = fragment(self, xml);
+            let element = self.drawing_fragment(&xml);
             let at = position(self, &["xfrm", "custGeom", "prstGeom"]);
             self.doc.insert(sp_pr, at, element);
         }
@@ -5337,7 +7274,7 @@ impl Writer<'_> {
                 }
             }
             let xml = crate::save::pptx_new::line_xml(&drawing_prefixes(), new_stroke);
-            let element = fragment(self, xml);
+            let element = self.drawing_fragment(&xml);
             let at = position(self, &["xfrm", "custGeom", "prstGeom", "noFill", "solidFill", "gradFill", "blipFill", "pattFill", "grpFill"]);
             self.doc.insert(sp_pr, at, element);
         }
@@ -5350,7 +7287,7 @@ impl Writer<'_> {
             if let Ok(xml) = crate::save::pptx_new::auto_effects_xml(&drawing_prefixes(), auto)
                 && !xml.is_empty()
             {
-                let element = fragment(self, xml);
+                let element = self.drawing_fragment(&xml);
                 let at = position(self, &["xfrm", "custGeom", "prstGeom", "noFill", "solidFill", "gradFill", "blipFill", "pattFill", "grpFill", "ln"]);
                 self.doc.insert(sp_pr, at, element);
             }
@@ -5386,15 +7323,89 @@ impl Writer<'_> {
                 self.configure_drawing_anchor(drawing, shape.floating.as_ref());
             }
         }
+        self.update_box_text(node, body, old_body);
+    }
+
+    /// The text of the shape in `node`: `body`, where it is not `old_body`.
+    fn update_box_text(&mut self, node: NodeId, body: &ibis_doc_model::TextBody, old_body: Option<&ibis_doc_model::TextBody>) {
         if let Some(body_pr) = self.doc.descendants(node).into_iter().find(|&n| self.doc.is_element(n) && self.doc.local_name(n) == "bodyPr") {
             let anchor_val = match body.anchor {
                 ibis_doc_model::VerticalAnchor::Top => "t",
                 ibis_doc_model::VerticalAnchor::Middle => "ctr",
                 ibis_doc_model::VerticalAnchor::Bottom => "b",
             };
-            self.doc.set_attr(body_pr, "anchor", anchor_val);
+            // (Only where it is another: `just` and `dist` are read as the top.)
+            if old_body.is_none_or(|old| old.anchor != body.anchor) {
+                self.doc.set_attr(body_pr, "anchor", anchor_val);
+            }
+            if let Some(old) = old_body {
+                let (i, was) = (body.insets, old.insets);
+                for (name, value, was) in [("lIns", i.left, was.left), ("tIns", i.top, was.top), ("rIns", i.right, was.right), ("bIns", i.bottom, was.bottom)] {
+                    if value != was {
+                        self.doc.set_attr(body_pr, name, &value.to_string());
+                    }
+                }
+                if body.wrap != old.wrap {
+                    self.doc.set_attr(body_pr, "wrap", if body.wrap { "square" } else { "none" });
+                }
+                if body_vertical(body) != body_vertical(old) {
+                    self.doc.set_attr(body_pr, "vert", body_vertical(body));
+                }
+            }
         }
         let text = body.text();
+        // In its place, in each of the box's contents (today's and the old one beside it; not those of a box in this one).
+        if let Some(old) = old_body
+            && {
+                let looks = |b: &ibis_doc_model::TextBody| body_chars(b).into_iter().map(|(c, look, _)| (c, look.map(|l| l.1))).collect::<Vec<_>>();
+                looks(old) != looks(body) || box_paragraphs(old) != box_paragraphs(body)
+            }
+        {
+            let contents: Vec<NodeId> = self
+                .doc
+                .descendants(node)
+                .into_iter()
+                .filter(|&n| self.doc.is_element(n) && self.doc.local_name(n) == "txbxContent")
+                .filter(|&n| std::iter::successors(self.doc.parent(n), |&q| self.doc.parent(q)).take_while(|&q| q != node).all(|q| self.doc.local_name(q) != "txbxContent"))
+                .collect();
+            let mut done = false;
+            let mut made = BoxListsMade::new();
+            for content in contents {
+                if self.patch_box_text(content, body, old, &mut made) {
+                    done = true;
+                } else if !done {
+                    // Today's content is not as the model was read: neither is the old one written.
+                    break;
+                } else {
+                    // The old copy beside it says something else: a reader that takes it would show the old text.
+                    let fallback = std::iter::successors(self.doc.parent(content), |&q| self.doc.parent(q)).take_while(|&q| q != node).find(|&q| self.doc.local_name(q) == "Fallback");
+                    if let Some(fallback) = fallback {
+                        self.doc.detach(fallback);
+                    }
+                }
+            }
+            // A box with no text has the formatting of its paragraph now; what else is changed of it (its letters, for what is typed next) is written below.
+            let empty = old.is_empty() && old.text() == text;
+            if done && !empty {
+                return;
+            }
+            // The file's text is not what the model was read as (no file known is so: the two take the same elements). Written from the text alone, what else the box has would be
+            // gone without a word: that is not done.
+            let lost = !empty && self.doc.descendants(node).into_iter().filter(|&n| self.doc.is_element(n) && self.doc.local_name(n) == "txbxContent").any(|n| holds_more_than_text(self.doc, n));
+            if lost {
+                // Which box, by how its text begins, and the way out.
+                let whole = old.text();
+                let first = whole.lines().find(|l| !l.trim().is_empty()).unwrap_or("").trim();
+                let mut begins: String = first.chars().take(20).collect();
+                if first.chars().count() > 20 {
+                    begins.push('…');
+                }
+                self.ole_error.get_or_insert_with(|| {
+                    Error::refusal(format!("テキスト ボックス「{begins}」の文字の変更は、中の画像やリンクなどが失われるため保存できません。この変更を元に戻すと、保存できます"))
+                });
+                return;
+            }
+        }
         // Whether the text is the one the box was read with: the model is compared with the model (not with the XML's `w:t`
         // texts, which leave out a `w:br`, a table or a content control, so the same text would look changed and the paragraphs
         // be written again, losing their runs).
@@ -5459,17 +7470,26 @@ impl Writer<'_> {
             }
         }
         // A shape drawn without text that got some (DOCX-IMAGE-011): its `wps:txbx` is made before `wps:bodyPr`.
-        if !text.is_empty() && !self.doc.descendants(node).into_iter().any(|n| self.doc.is_element(n) && self.doc.local_name(n) == "txbxContent") {
+        // One with no text whose alignment (or the spacing, the indents, a bullet) was chosen has it too, for what is typed in it next (K0455, K0473).
+        let look = |b: &ibis_doc_model::TextBody| box_paragraphs(b).0.into_iter().next();
+        let chosen = look(body) != old_body.map_or_else(|| look(&ibis_doc_model::TextBody::in_a_shape()), look);
+        if (!text.is_empty() || chosen) && !self.doc.descendants(node).into_iter().any(|n| self.doc.is_element(n) && self.doc.local_name(n) == "txbxContent") {
             let wsp = self.doc.descendants(node).into_iter().find(|&n| self.doc.is_element(n) && self.doc.local_name(n) == "wsp");
             if let Some(wsp) = wsp {
                 let at = self.doc.children(wsp).iter().position(|&c| self.doc.is_element(c) && self.doc.local_name(c) == "bodyPr").unwrap_or(self.doc.children(wsp).len());
-                let txbx = self.doc.append_element(wsp, "wps:txbx");
+                // By the prefix the shape has: a Strict document has no `wps`.
+                let name = self.doc.name(wsp).replace("wsp", "txbx");
+                let txbx = self.doc.append_element(wsp, &name);
                 self.doc.detach(txbx);
                 self.doc.insert(wsp, at, txbx);
                 let content = self.doc.append_element(txbx, &self.w("txbxContent"));
-                let p = self.doc.append_element(content, &self.w("p"));
-                let r = self.doc.append_element(p, &self.w("r"));
-                self.doc.append_element(r, &self.w("t"));
+                self.new_box_paragraphs(content, body);
+            }
+            // An old shape's `v:textbox` with nothing in it, but its margins (K0392). (One with no `v:textbox` is written as a shape of today's kind, `update_vml`.)
+            let empty: Vec<NodeId> = self.doc.descendants(node).into_iter().filter(|&n| self.doc.is_element(n) && self.doc.local_name(n) == "textbox" && self.doc.elements(n).next().is_none()).collect();
+            for textbox in empty {
+                let content = self.doc.append_element(textbox, &self.w("txbxContent"));
+                self.new_box_paragraphs(content, body);
             }
         }
         // The text is the same but a part of it is formatted differently (bold words, another size…): the paragraphs are written
@@ -5844,12 +7864,7 @@ impl Writer<'_> {
                 let run = self.doc.append_element(p, &r_tag);
                 self.doc.detach(run);
                 if let Some(mark) = mark_rpr {
-                    let rpr = self.doc.deep_clone(mark);
-                    for child in self.doc.children(rpr).to_vec() {
-                        if self.doc.is_element(child) && matches!(self.doc.local_name(child), "ins" | "del" | "moveFrom" | "moveTo" | "rPrChange") {
-                            self.doc.detach(child);
-                        }
-                    }
+                    let rpr = self.look_of_mark(mark);
                     self.doc.insert(run, 0, rpr);
                 }
                 self.run_props(run, &old.mark_format, &None, &r.format, &r.char_style, false);
@@ -5983,33 +7998,40 @@ impl Writer<'_> {
         }
         self.shape_nodes.clear();
         self.shape_olds.clear();
+        self.shape_ranks.clear();
+        self.changed_picts.clear();
         for (i, a) in old_atoms.iter().enumerate() {
             if let (AtomKey::Shape(shape), Some(n)) = (&a.0, node_of[i]) {
                 self.shape_nodes.insert(shape.id.0, n);
                 self.shape_olds.insert(shape.id.0, shape.clone());
+                self.shape_ranks.insert(shape.id.0, node_of[..i].iter().filter(|&&o| o == Some(n)).count());
             }
         }
         let old_kept: HashSet<usize> = kept.iter().flatten().copied().collect();
         // A picture not kept as it was, with an old one of the same media not kept either: in order, each is the other changed.
         self.picture_twins.clear();
         let picture_media = |key: &AtomKey| match key {
-            AtomKey::Picture(media, ..) => Some(*media),
+            AtomKey::Picture(media, ..) => Some((*media, None)),
+            AtomKey::Shape(shape) => if let ShapeKind::Picture(pic) = &shape.kind { Some((pic.media, Some(shape.id))) } else { None },
             _ => None,
         };
+        // A floating picture is known by its number: one that is there still is no other's old self (one put in the line of text, or made to float, is another atom).
+        let still_there: HashSet<ibis_doc_model::ShapeId> = new_atoms.iter().filter_map(|a| if let AtomKey::Shape(shape) = &a.0 { Some(shape.id) } else { None }).collect();
         let mut twin_taken: HashSet<usize> = HashSet::new();
         for (j, (key, ..)) in new_atoms.iter().enumerate() {
-            let Some(media) = picture_media(key).filter(|_| kept[j].is_none()) else { continue };
+            let Some((media, _)) = picture_media(key).filter(|(media, id)| kept[j].is_none() && !id.is_some_and(|id| self.own_picture(id, *media).is_some())) else { continue };
             let twin = old_atoms.iter().enumerate().position(|(i, (old, ..))| {
-                !old_kept.contains(&i) && !twin_taken.contains(&i) && picture_media(old) == Some(media) && node_of[i].is_some()
+                !old_kept.contains(&i) && !twin_taken.contains(&i) && picture_media(old).is_some_and(|(was, id)| was == media && !id.is_some_and(|id| still_there.contains(&id))) && node_of[i].is_some()
             });
             if let Some(i) = twin
                 && let Some(node) = node_of[i]
             {
                 twin_taken.insert(i);
-                self.picture_twins.insert(j, node);
+                self.picture_twins.insert(j, (node, node_of[..i].iter().filter(|&&o| o == Some(node)).count()));
             }
         }
         // MathType OLE equations edited in place (#403): match each edited Math run to its original `<w:object>` by `source_key`.
+        self.find_moved_controls(&kept, &new_atoms);
         self.math_ole_twins.clear();
         fn math_ole_key(key: &AtomKey) -> Option<&str> {
             match key {
@@ -6091,6 +8113,14 @@ impl Writer<'_> {
             let h = *link_owners.get(&run_of[i]?)?;
             supported_links.contains(&h).then_some(h)
         }).collect();
+        // The tracked changes with a link inside them: a link made again is another element than the one they had.
+        let holds_links: HashSet<NodeId> = if links_changed {
+            self.doc.descendants(p).into_iter().filter(|&h| {
+                self.doc.is_element(h) && matches!(self.doc.local_name(h), "ins" | "del" | "moveFrom" | "moveTo") && self.doc.descendants(h).into_iter().any(|n| self.doc.is_element(n) && self.doc.local_name(n) == "hyperlink")
+            }).collect()
+        } else {
+            HashSet::new()
+        };
         if links_changed {
             for h in self.doc.descendants(p) {
                 if self.doc.is_element(h) && self.doc.local_name(h) == "hyperlink" && self.doc.parent(h).is_some() {
@@ -6120,6 +8150,23 @@ impl Writer<'_> {
         // limit-ok: sized by what is already in memory (a length of something read, not a number the file declares)
         let mut original_revision_at = vec![None; new_atoms.len()];
         let mut original_revisions: HashMap<NodeId, (NodeId, Vec<NodeId>, bool)> = HashMap::new();
+        // The runs of a scope that hold something without a position (a field's characters and code...), by what becomes of them (K0333): they are never
+        // lost, and a scope they cannot be put back into refuses the save.
+        let mut unseen_kept: HashMap<NodeId, Vec<NodeId>> = HashMap::new();
+        let mut unseen_dropped: Vec<NodeId> = Vec::new();
+        let mut emptied: Vec<NodeId> = Vec::new();
+        let mut unseen_changed: Vec<(NodeId, Option<Revision>)> = Vec::new();
+        let mut unseen_before_a_position: HashSet<NodeId> = HashSet::new();
+        // The elements inside a scope that hold its runs (a simple field, a content control, a smart tag...), and the scope.
+        let mut holders: HashMap<NodeId, NodeId> = HashMap::new();
+        // The changes nested in a scope (`w:del` in `w:ins`), and the scope of each; the positions still in one; what of it has no position.
+        let mut nest_parent: HashMap<NodeId, NodeId> = HashMap::new();
+        let mut inner_at: Vec<Option<NodeId>> = vec![None; new_atoms.len()];
+        let mut nested_unseen: HashMap<NodeId, NodeId> = HashMap::new();
+        let mut nested_holders: HashMap<NodeId, NodeId> = HashMap::new();
+        // The runs of a field's characters and code that go into a deletion with the field's result (K0337).
+        let code_deletions = if revisions_changed { self.code_deletions(p, &run_of, &field_elements, &kept, &old_atoms, &new_atoms) } else { Vec::new() };
+        let mut code_deleted: Vec<(NodeId, Revision)> = Vec::new();
         // A link edit elsewhere in this paragraph does not invalidate a
         // direct run-only scope: complete atoms (including links) must still
         // match below before its original XML can be restored.
@@ -6131,38 +8178,160 @@ impl Writer<'_> {
                 let Some(parent) = self.doc.parent(h) else { continue };
                 if parent != p && !(self.doc.local_name(parent) == "hyperlink" && self.doc.parent(parent) == Some(p)) { continue; }
                 let descendants = self.doc.descendants(h);
-                // Nested wrappers can place segment nodes under different
-                // parents. Direct complex fields qualify only as an opaque,
-                // unchanged XML unit, with every field run owned by this scope.
-                if self.doc.elements(h).any(|n| self.doc.local_name(n) != "r") { continue; }
+                let is_scope = |n: NodeId| self.doc.is_element(n) && SCOPES.contains(&self.doc.local_name(n)) && self.doc.parent(n).is_some_and(|q| !self.doc.local_name(q).ends_with("Pr"));
+                let nested: Vec<NodeId> = descendants.iter().copied().filter(|&n| n != h && is_scope(n)).collect();
+                // Only a deletion inside an insertion is a pair the model has; another is written by its own revision, below.
+                if !nested.is_empty()
+                    && (!matches!(self.doc.local_name(h), "ins" | "moveTo") || nested.iter().any(|&n| !matches!(self.doc.local_name(n), "del" | "moveFrom") || self.doc.descendants(n).into_iter().any(|m| m != n && is_scope(m))))
+                {
+                    continue;
+                }
                 let field_scope = descendants.iter().any(|&n| matches!(self.doc.local_name(n), "fldChar" | "instrText"));
                 let indices: Vec<_> = run_of.iter().enumerate().filter_map(|(i,r)| {
                     (r.is_some_and(|r| descendants.contains(&r)) || field_elements[i].iter().any(|n| descendants.contains(n))).then_some(i)
                 }).collect();
-                if indices.is_empty() { continue; }
-                let positions: Vec<_> = kept.iter().enumerate()
+                // What no position stands for: runs with a field's characters or code, whole elements, and marks (a bookmark's, a checker's), which mean nothing by
+                // themselves; and the elements that hold runs.
+                let (mut unseen, mut marks, mut inside): (Vec<NodeId>, Vec<NodeId>, Vec<NodeId>) = Default::default();
+                let mut to_read = vec![(h, None)];
+                while let Some((holder, nest)) = to_read.pop() {
+                    for e in self.doc.elements(holder).collect::<Vec<_>>() {
+                        let name = self.doc.local_name(e);
+                        if name.ends_with("Pr") || field_elements.iter().flatten().any(|&n| n == e) { continue; }
+                        if nested.contains(&e) {
+                            to_read.push((e, Some(e)));
+                            continue;
+                        }
+                        if let Some(n) = nest { nested_unseen.insert(e, n); }
+                        if name == "r" {
+                            let (mut found, mut before) = (false, false);
+                            for c in self.doc.elements(e) {
+                                if node_of.contains(&Some(c)) {
+                                    before |= found;
+                                } else {
+                                    found |= match self.doc.local_name(c) {
+                                        "rPr" | "lastRenderedPageBreak" => false,
+                                        "t" | "delText" => !self.doc.text(c).is_empty(),
+                                        _ => true,
+                                    };
+                                }
+                            }
+                            if found { unseen.push(e); }
+                            if before { unseen_before_a_position.insert(e); }
+                            continue;
+                        }
+                        let below = self.doc.descendants(e);
+                        if run_of.iter().flatten().chain(field_elements.iter().flatten()).any(|n| below.contains(n)) {
+                            inside.push(e);
+                            to_read.push((e, nest));
+                        } else if below.iter().any(|&n| self.doc.is_element(n) && self.doc.local_name(n) == "r") {
+                            unseen.push(e);
+                        } else {
+                            marks.push(e);
+                        }
+                    }
+                }
+                let plain = unseen.is_empty() && marks.is_empty() && inside.is_empty() && nested.is_empty();
+                // A field's characters and code that go into a deletion with its result: out of the deletion they are in, or inside the insertion.
+                for (run, deletion) in &code_deletions {
+                    let Some(at) = unseen.iter().position(|n| n == run).filter(|_| !nested_unseen.contains_key(run)) else { continue };
+                    if matches!(self.doc.local_name(h), "del" | "moveFrom") {
+                        unseen.remove(at);
+                        unseen_changed.push((*run, Some(deletion.clone())));
+                    } else {
+                        code_deleted.push((*run, deletion.clone()));
+                    }
+                }
+                if indices.is_empty() {
+                    // Nothing of it can have changed: a scope around a part of a field stays around it.
+                    if !unseen.is_empty() || !marks.is_empty() {
+                        let copy = self.doc.deep_clone(h);
+                        original_revisions.insert(h, (copy, self.doc.children(h).to_vec(), false));
+                        unseen.extend(marks);
+                        unseen_kept.insert(h, unseen);
+                    }
+                    continue;
+                }
+                if links_changed && !unseen.is_empty() && descendants.iter().any(|run| link_owners.contains_key(run)) {
+                    return Err(unsupported("元の変更履歴内の複雑なフィールドを含む編集"));
+                }
+                let mut positions: Vec<_> = kept.iter().enumerate()
                     .filter_map(|(j, i)| i.filter(|i| indices.contains(i)).map(|i| (j, i))).collect();
                 let complete = positions.len() == indices.len();
-                if positions.is_empty()
-                    || positions.iter().any(|&(j, i)| new_atoms[j].0 != old_atoms[i].0 || new_atoms[j].3 != old_atoms[i].3 || new_atoms[j].4 != old_atoms[i].4)
-                { continue; }
+                let same = |&(j, i): &(usize, usize)| new_atoms[j].0 == old_atoms[i].0 && new_atoms[j].3 == old_atoms[i].3 && scope_change(new_atoms[j].4) == scope_change(old_atoms[i].4);
+                // What becomes of each deletion inside the insertion.
+                for &n in &nested {
+                    let below = self.doc.descendants(n);
+                    let of = |i: usize| run_of[i].is_some_and(|r| below.contains(&r)) || field_elements[i].iter().any(|e| below.contains(e));
+                    nest_parent.insert(n, h);
+                    let still: Vec<(usize, usize)> = positions.iter().copied().filter(|&(_, i)| of(i)).collect();
+                    let deleted = |&(j, i): &(usize, usize)| nested_change(new_atoms[j].4) == nested_change(old_atoms[i].4) && nested_change(new_atoms[j].4).is_some();
+                    for &(j, _) in still.iter().filter(|at| deleted(at) && same(at)) { inner_at[j] = Some(n); }
+                    let codes: Vec<NodeId> = unseen.iter().copied().filter(|e| nested_unseen.get(e) == Some(&n)).collect();
+                    if codes.is_empty() || !still.is_empty() && still.iter().all(deleted) { continue; }
+                    let whole = {
+                        let ends = |kind: &str| codes.iter().flat_map(|&run| self.doc.elements(run)).filter(|&c| self.doc.local_name(c) == "fldChar" && self.doc.attr_local(c, "fldCharType") == Some(kind)).count();
+                        ends("begin") == ends("end") && codes.iter().all(|&run| self.doc.elements(run).all(|c| matches!(self.doc.local_name(c), "rPr" | "lastRenderedPageBreak" | "t" | "delText" | "fldChar" | "instrText" | "delInstrText")))
+                    };
+                    if still.is_empty() && whole {
+                        unseen.retain(|e| !codes.contains(e));
+                        unseen_dropped.extend(codes);
+                    } else if !still.is_empty() && still.iter().all(|&(j, _)| nested_change(new_atoms[j].4).is_none()) {
+                        for run in codes {
+                            nested_unseen.remove(&run);
+                            self.field_code_in(run, false);
+                        }
+                    } else {
+                        return Err(unsupported("元の変更履歴内の複雑なフィールドを含む編集"));
+                    }
+                }
+                let same = |&(j, i): &(usize, usize)| new_atoms[j].0 == old_atoms[i].0 && new_atoms[j].3 == old_atoms[i].3 && scope_change(new_atoms[j].4) == scope_change(old_atoms[i].4);
+                if plain {
+                    if positions.is_empty() || !positions.iter().all(same) { continue; }
+                } else if !positions.iter().any(same) {
+                    // None of its positions is as it was: what has none goes with them, when they all went the same way.
+                    if positions.is_empty() { emptied.extend(inside); }
+                    if unseen.is_empty() { continue; }
+                    let codes_only = unseen.iter().all(|&run| self.doc.elements(run).all(|c| node_of.contains(&Some(c)) || matches!(self.doc.local_name(c), "rPr" | "lastRenderedPageBreak" | "t" | "delText" | "fldChar" | "instrText" | "delInstrText")));
+                    let ends = |kind: &str| unseen.iter().flat_map(|&run| self.doc.elements(run)).filter(|&c| self.doc.local_name(c) == "fldChar" && self.doc.attr_local(c, "fldCharType") == Some(kind)).count();
+                    match positions.first() {
+                        // All taken out: a whole field goes too.
+                        None if codes_only && ends("begin") == ends("end") => unseen_dropped.extend(unseen),
+                        Some(&(first, _)) if positions.iter().all(|&(j, _)| scope_change(new_atoms[j].4) == scope_change(new_atoms[first].4) && nested_change(new_atoms[j].4).is_none()) => {
+                            unseen_changed.extend(unseen.into_iter().map(|run| (run, scope_change(new_atoms[first].4))));
+                        }
+                        _ => return Err(unsupported("元の変更履歴内の複雑なフィールドを含む編集")),
+                    }
+                    continue;
+                } else {
+                    positions.retain(same);
+                }
                 let contiguous = positions.windows(2).all(|pair| pair[1].0 == pair[0].0 + 1);
                 // A simple source insertion can survive in several pieces
                 // around replacement text. Each piece keeps source attributes;
                 // only the first uses its original ID. New text never inherits
                 // that source identity. Other revision kinds remain excluded.
-                if (!complete || !contiguous) && !matches!(self.doc.local_name(h), "ins" | "moveTo") { continue; }
-                let exact = complete && contiguous && positions.iter().all(|&(j,i)| new_atoms[j] == old_atoms[i]);
-                if field_scope && (!exact || indices.iter().any(|&i| field_elements[i].iter().any(|&n| self.doc.parent(n) != Some(h)))) {
+                if plain && (!complete || !contiguous) && !matches!(self.doc.local_name(h), "ins" | "moveTo") { continue; }
+                let exact = !holds_links.contains(&h) && positions.len() == indices.len() && complete && contiguous && positions.iter().all(|&(j,i)| new_atoms[j] == old_atoms[i]);
+                // A field that is one position is one unit of the scope: not one that only a part of is inside it.
+                if field_scope && (indices.iter().any(|&i| field_elements[i].iter().any(|n| !descendants.contains(n)))) {
                     return Err(unsupported("元の変更履歴内の複雑なフィールドを含む編集"));
                 }
-                // For a format-only edit, retain the wrapper metadata while
-                // using newly formatted runs. Restrict this to simple run
-                // children; unmodeled content cannot be safely rebuilt here.
-                if !exact && self.doc.elements(h).any(|r| self.doc.children(r).iter().any(|&c| !self.doc.is_element(c) || !matches!(self.doc.local_name(c), "rPr" | "t" | "delText"))) { return Err(unsupported("元の変更履歴内の未対応内容を含む書式変更")); }
+                // The rest is put back in its place inside the scope's own element at the end: the positions are written from their own elements
+                // (`content`), and `unseen` stays where it is.
+                if !exact {
+                    nested_holders.extend(inside.iter().filter_map(|e| nested_unseen.get(e).map(|&n| (*e, n))));
+                    holders.extend(inside.into_iter().map(|e| (e, h)));
+                    unseen.extend(marks);
+                    unseen_kept.insert(h, unseen);
+                }
                 let copy = self.doc.deep_clone(h);
-                original_revisions.insert(h, (copy, self.doc.children(h).to_vec(), exact));
+                let children: Vec<NodeId> = self.doc.children(h).iter().copied().chain(nested.iter().flat_map(|&n| self.doc.children(n).iter().copied())).collect();
+                original_revisions.insert(h, (copy, children, exact));
                 for (j, _) in positions { original_revision_at[j] = Some(h); }
+            }
+            for (run, deletion) in code_deletions {
+                if !code_deleted.iter().any(|(n, _)| *n == run) && !unseen_changed.iter().any(|(n, _)| *n == run) { code_deleted.push((run, deletion)); }
             }
         }
         if revisions_changed {
@@ -6170,6 +8339,8 @@ impl Writer<'_> {
                 if self.doc.is_element(h)
                     && matches!(self.doc.local_name(h), "ins" | "del" | "moveFrom" | "moveTo")
                     && self.doc.parent(h).is_some_and(|q| !matches!(self.doc.local_name(q), "rPr" | "pPr" | "trPr" | "tcPr"))
+                    // (Not those of the paragraphs of a box in this one: only this paragraph's are written again.)
+                    && std::iter::successors(self.doc.parent(h), |&q| self.doc.parent(q)).take_while(|&q| q != p).all(|q| self.doc.local_name(q) != "txbxContent")
                 {
                     for c in self.doc.children(h).to_vec() {
                         self.doc.insert_before(h, c);
@@ -6258,6 +8429,9 @@ impl Writer<'_> {
                     }
                     for r in runs {
                         self.run_props(r, f0, c0, f1, c1, false);
+                        if self.doc.local_name(r) == "r" && old_atoms[i].4.as_ref().and_then(|r| r.formatting()) != new_atoms[j].4.as_ref().and_then(|r| r.formatting()) {
+                            self.revision_format(r, new_atoms[j].4);
+                        }
                     }
                 }
             }
@@ -6283,6 +8457,10 @@ impl Writer<'_> {
                 }
             }
         }
+        // What such a run holds without a position stays after its text, which is only its place when it came last.
+        if dirty.iter().any(|r| unseen_before_a_position.contains(r)) {
+            return Err(unsupported("元の変更履歴内の未対応内容を含む書式変更"));
+        }
         // The old formatting of each run.
         let mut run_format: HashMap<NodeId, (&RunFormat, &Option<String>)> = HashMap::new();
         for (i, r) in run_of.iter().enumerate() {
@@ -6295,7 +8473,7 @@ impl Writer<'_> {
         let mut segments: Vec<(Host, Vec<usize>)> = Vec::new();
         for (j, host) in hosts.iter().enumerate() {
             match segments.last_mut() {
-                Some((h, list)) if h == host && !matches!(host, Host::Field(_)) && original_revision_at[list[0]] == original_revision_at[j] && original_link_at[list[0]] == original_link_at[j] && (new_atoms[list[0]].1, new_atoms[list[0]].2, new_atoms[list[0]].3, new_atoms[list[0]].4) == (new_atoms[j].1, new_atoms[j].2, new_atoms[j].3, new_atoms[j].4) => list.push(j),
+                Some((h, list)) if h == host && !matches!(host, Host::Field(_)) && original_revision_at[list[0]] == original_revision_at[j] && inner_at[list[0]] == inner_at[j] && original_link_at[list[0]] == original_link_at[j] && (new_atoms[list[0]].1, new_atoms[list[0]].2, new_atoms[list[0]].3, new_atoms[list[0]].4) == (new_atoms[j].1, new_atoms[j].2, new_atoms[j].3, new_atoms[j].4) => list.push(j),
                 _ => segments.push((*host, vec![j])),
             }
         }
@@ -6307,11 +8485,12 @@ impl Writer<'_> {
         let mut last_of: HashMap<NodeId, NodeId> = HashMap::new();
         for (s_index, (host, list)) in segments.iter().enumerate() {
             if let Host::Field(i) = host {
-                // Include preserved field runs so the whole original scope
-                // forms one group and its XML copy is restored exactly once.
-                if original_revision_at[list[0]].is_some() {
-                    segment_nodes.insert(s_index, field_elements[*i].clone());
-                }
+                // A field, a control...: in the tracked change and the link of its position like a run, so that it is deleted (K0346) and stays between
+                // the runs beside it (K0341) with them.
+                let (was, is) = (deletion_of(old_atoms[*i].4).is_some(), deletion_of(new_atoms[list[0]].4).is_some());
+                let nodes = if was == is { field_elements[*i].clone() } else { self.field_deleted(&field_elements[*i], is) };
+                used.extend(nodes.iter().flat_map(|&n| self.doc.descendants(n)));
+                segment_nodes.insert(s_index, nodes);
                 continue;
             }
             let Host::Run(r) = host else { continue };
@@ -6338,6 +8517,7 @@ impl Writer<'_> {
             let mut nodes = vec![copy];
             for extra in made {
                 self.doc.insert_after(last, extra);
+                self.own_change_ids(extra);
                 last = extra;
                 nodes.push(extra);
             }
@@ -6401,12 +8581,7 @@ impl Writer<'_> {
             if let Some(ppr) = self.doc.child(p, "pPr")
                 && let Some(mark) = self.doc.child(ppr, "rPr")
             {
-                let rpr = self.doc.deep_clone(mark);
-                for child in self.doc.children(rpr).to_vec() {
-                    if self.doc.is_element(child) && matches!(self.doc.local_name(child), "ins" | "del" | "moveFrom" | "moveTo" | "rPrChange") {
-                        self.doc.detach(child);
-                    }
-                }
+                let rpr = self.look_of_mark(mark);
                 self.doc.insert(run, 0, rpr);
             }
             let (_, f1, c1, _, _) = new_atoms[list[0]];
@@ -6421,6 +8596,7 @@ impl Writer<'_> {
             let mut all = vec![run];
             all.extend(made);
             segment_nodes.insert(s, all.clone());
+            let written = all.clone();
             match (next, prev) {
                 (Some(next), _) => {
                     for n in all {
@@ -6440,6 +8616,28 @@ impl Writer<'_> {
                         self.doc.insert(p, end, n);
                     }
                 }
+            }
+            for n in written.into_iter().skip(1) { self.own_change_ids(n); }
+        }
+        // What new text borrowed a run of may be behind a field that is between them now: in the paragraph's order (K0342).
+        // (Compared inside the nearest element that holds both: a content control or a link may be around one of them.)
+        let mut before: Option<NodeId> = None;
+        for s in 0..segments.len() {
+            for &n in segment_nodes.get(&s).into_iter().flatten() {
+                if self.doc.parent(n).is_none() { continue; }
+                if let Some(b) = before && self.doc.element_path(n) < self.doc.element_path(b) {
+                    // Beside what holds the one before, when it is not in the same element.
+                    let parent = self.doc.parent(n);
+                    let mut at = b;
+                    while let Some(q) = self.doc.parent(at).filter(|&q| Some(q) != parent && at != p) {
+                        at = q;
+                    }
+                    if at != p {
+                        self.doc.detach(n);
+                        self.doc.insert_after(at, n);
+                    }
+                }
+                before = Some(n);
             }
         }
         if links_changed {
@@ -6486,52 +8684,136 @@ impl Writer<'_> {
             }
         }
         if revisions_changed {
+            // The scopes that changed inside but are still there (K0333): their runs are in the paragraph's order where the scope was taken apart, and each
+            // row of them goes back into the scope's element, the first with its id and the ones new text cut off with one of their own.
+            let mut scope_of: HashMap<NodeId, NodeId> = HashMap::new();
+            // First the deletions inside insertions (K0345): new ones, a row of one deletion in one element.
+            let mut open: Option<(Revision, Option<NodeId>, NodeId)> = None;
+            let mut nested: HashSet<NodeId> = HashSet::new();
+            for (s_index, (_, list)) in segments.iter().enumerate() {
+                let j = list[0];
+                let exact = original_revision_at[j].is_some_and(|h| original_revisions[&h].2);
+                let Some(deletion) = nested_change(new_atoms[j].4).filter(|_| !exact && inner_at[j].is_none()) else { open = None; continue };
+                let nodes = segment_nodes.get(&s_index).cloned().unwrap_or_default();
+                let Some(&first) = nodes.first() else { continue };
+                let element = match &open {
+                    Some((d, h, element)) if *d == deletion && *h == original_revision_at[j] && self.beside(*element, first) => *element,
+                    _ => {
+                        let Some(element) = self.change_before(first, &deletion) else { continue };
+                        segment_nodes.insert(s_index, vec![element]);
+                        open = Some((deletion, original_revision_at[j], element));
+                        element
+                    }
+                };
+                if segment_nodes.get(&s_index) != Some(&vec![element]) { segment_nodes.insert(s_index, Vec::new()); }
+                for n in nodes {
+                    self.doc.detach(n);
+                    let end = self.doc.children(element).len();
+                    self.doc.insert(element, end, n);
+                    nested.insert(n);
+                }
+                used.extend(self.doc.descendants(element));
+            }
+            for (run, deletion) in code_deleted {
+                self.field_code_in(run, true);
+                let Some(element) = self.change_before(run, &deletion) else { continue };
+                self.doc.detach(run);
+                self.doc.insert(element, 0, run);
+                nested.insert(run);
+                used.extend(self.doc.descendants(element));
+                for runs in unseen_kept.values_mut() {
+                    for n in runs.iter_mut().filter(|n| **n == run) { *n = element; }
+                }
+            }
+            for (s_index, (_, list)) in segments.iter().enumerate() {
+                if let Some(h) = original_revision_at[list[0]].filter(|h| !original_revisions[h].2) {
+                    scope_of.extend(segment_nodes.get(&s_index).into_iter().flatten().map(|&n| (n, h)));
+                }
+            }
+            for (h, runs) in &unseen_kept {
+                scope_of.extend(runs.iter().map(|&n| (n, *h)));
+            }
+            // Then those that were there, each in its own element.
+            let mut nest_of: HashMap<NodeId, NodeId> = HashMap::new();
+            for (s_index, (_, list)) in segments.iter().enumerate() {
+                if let Some(n) = inner_at[list[0]] {
+                    nest_of.extend(segment_nodes.get(&s_index).into_iter().flatten().filter(|n| scope_of.contains_key(n)).map(|&node| (node, n)));
+                }
+            }
+            nest_of.extend(nested_unseen.iter().filter(|(n, _)| scope_of.contains_key(n)).map(|(&e, &n)| (e, n)));
+            let written: HashSet<NodeId> = segment_nodes.values().flatten().copied().collect();
+            for (_, children, exact) in original_revisions.values() {
+                for &c in children {
+                    if !exact && !scope_of.contains_key(&c) && !holders.contains_key(&c) && !written.contains(&c) && !nested.contains(&c) { self.doc.detach(c); }
+                }
+            }
+            let nest_elements: HashMap<NodeId, NodeId> = nest_parent.keys().map(|&n| (n, self.doc.deep_clone(n))).collect();
+            for node in nest_of.keys() {
+                scope_of.remove(node);
+                holders.remove(node);
+            }
+            let in_nest: HashSet<NodeId> = nested_holders.keys().copied().collect();
+            for (e, n) in self.into_scopes(nest_of, &mut nested_holders, &nest_elements, &mut used) {
+                scope_of.insert(e, nest_parent[&n]);
+            }
+            holders.retain(|e, _| !in_nest.contains(e) || nested_holders.contains_key(e));
+            let elements: HashMap<NodeId, NodeId> = original_revisions.iter().map(|(&h, (copy, _, _))| (h, *copy)).collect();
+            self.into_scopes(scope_of, &mut holders, &elements, &mut used);
+            for run in unseen_dropped { self.doc.detach(run); }
+            for e in emptied {
+                // (Not where new text went into it.)
+                if !self.doc.descendants(e).iter().any(|&n| self.doc.is_element(n) && self.doc.local_name(n) == "r") { self.doc.detach(e); }
+            }
+            for (run, revision) in unseen_changed {
+                if self.doc.parent(run).is_none() { continue; }
+                let tag = match revision.as_ref().map(|r| &r.kind) {
+                    Some(RevisionKind::Insert) => Some("ins"),
+                    Some(RevisionKind::Delete) => Some("del"),
+                    Some(RevisionKind::MoveTo) => Some("moveTo"),
+                    Some(RevisionKind::MoveFrom) => Some("moveFrom"),
+                    _ => None,
+                };
+                self.field_code_in(run, tag == Some("del"));
+                if let (Some(tag), Some(revision)) = (tag, revision) {
+                    let name = self.w(tag);
+                    let element = self.doc.append_element(p, &name);
+                    self.doc.detach(element);
+                    self.doc.insert_before(run, element);
+                    let id = self.next_revision_id();
+                    self.doc.set_attr(element, "w:id", &id.to_string());
+                    self.doc.set_attr(element, "w:author", &revision.author);
+                    self.doc.set_attr(element, "w:date", &revision.date);
+                    self.doc.detach(run);
+                    self.doc.insert(element, 0, run);
+                    used.insert(element);
+                }
+                used.extend(self.doc.descendants(run));
+            }
             // Consecutive runs of one insertion or deletion (by one author,
             // at one time) go into one `w:ins` or `w:del`.
             let mut groups: Vec<(Option<Revision>, Option<NodeId>, Vec<NodeId>)> = Vec::new();
             for (s_index, (_, list)) in segments.iter().enumerate() {
-                let revision = new_atoms[list[0]].4.clone().filter(|r| matches!(r.kind, RevisionKind::Insert | RevisionKind::Delete | RevisionKind::MoveFrom | RevisionKind::MoveTo));
+                let revision = scope_change(new_atoms[list[0]].4);
                 let nodes = segment_nodes.get(&s_index).cloned().unwrap_or_default();
                 match groups.last_mut() {
                     Some((g, original, ns)) if revision.is_some() && *g == revision && *original == original_revision_at[list[0]] && ns.last().and_then(|&n| self.doc.parent(n)) == nodes.first().and_then(|&n| self.doc.parent(n)) => ns.extend(nodes),
                     _ => groups.push((revision, original_revision_at[list[0]], nodes)),
                 }
             }
-            let mut retained_original_nodes: HashMap<NodeId, HashSet<NodeId>> = HashMap::new();
-            for (_, original, nodes) in &groups {
-                if let Some(original) = original { retained_original_nodes.entry(*original).or_default().extend(nodes.iter().copied()); }
-            }
-            let mut restored_originals = HashSet::new();
+            let mut restored: HashSet<NodeId> = HashSet::new();
             for (revision, original, nodes) in groups {
                 let (Some(revision), Some(&first)) = (revision, nodes.first()) else { continue };
                 if let Some(original) = original {
+                    // One that did not change: its element as it was. (The others are back already, above.)
                     let (template, children, exact) = &original_revisions[&original];
-                    let mut split_id = None;
-                    let copy = if restored_originals.insert(original) { *template } else {
-                        // The unwrapped source retains its attributes but no
-                        // children. Clone those for later pieces, with a fresh
-                        // ID and no duplicate source comment/content.
-                        split_id = Some(self.next_revision_id());
-                        self.doc.deep_clone(original)
-                    };
-                    self.doc.insert_before(first, copy);
-                    if let Some(id) = split_id {
-                        // Resolve after attachment, including ancestor bindings;
-                        // update the existing qualified name without duplicating it.
-                        let name = word_attr_name(self.doc, copy, "id").unwrap_or("w:id").to_string();
-                        self.doc.set_attr(copy, &name, &id.to_string());
-                    }
-                    if *exact {
+                    // (Its positions may be in more than one group: some in a link, in a control.)
+                    if *exact && restored.insert(original) {
+                        // Beside its own first child: its first position may be deeper, in a content control.
+                        let place = children.iter().copied().find(|&c| self.doc.parent(c).is_some() && self.doc.is_element(c)).unwrap_or(first);
+                        self.doc.insert_before(place, *template);
                         for &node in nodes.iter().chain(children) { self.doc.detach(node); }
-                    } else {
-                        for r in self.doc.elements(copy).collect::<Vec<_>>() { self.doc.detach(r); }
-                        for &node in &nodes {
-                            let end = self.doc.children(copy).len();
-                            self.doc.insert(copy,end,node);
-                        }
-                        for &node in children { if !retained_original_nodes[&original].contains(&node) { self.doc.detach(node); } }
+                        used.extend(self.doc.descendants(*template));
                     }
-                    used.extend(self.doc.descendants(copy));
                     continue;
                 }
                 let Some(parent) = self.doc.parent(first) else { continue };
@@ -6561,6 +8843,222 @@ impl Writer<'_> {
         Ok(used)
     }
 
+    /// The runs of `scope_of` (the scope each is of) put into their scopes' own elements, where they are: the first of a scope with the element
+    /// of `elements`, a further one, that new text cut off, with an id of its own. An element that holds only what is a scope's goes into the scope
+    /// whole (`holders`); one with new text of its own in it has the scope's element inside it. The elements made, and the scope of each.
+    fn into_scopes(&mut self, mut scope_of: HashMap<NodeId, NodeId>, holders: &mut HashMap<NodeId, NodeId>, elements: &HashMap<NodeId, NodeId>, used: &mut HashSet<NodeId>) -> Vec<(NodeId, NodeId)> {
+        loop {
+            let whole: Vec<(NodeId, NodeId)> = holders.iter().map(|(&e, &h)| (e, h)).filter(|&(e, h)| {
+                let mut content = self.doc.elements(e).filter(|&c| !self.doc.local_name(c).ends_with("Pr")).peekable();
+                self.doc.parent(e).is_some() && content.peek().is_some() && content.all(|c| scope_of.get(&c) == Some(&h))
+            }).collect();
+            if whole.is_empty() { break; }
+            for (e, h) in whole {
+                holders.remove(&e);
+                for c in self.doc.elements(e).collect::<Vec<_>>() { scope_of.remove(&c); }
+                scope_of.insert(e, h);
+            }
+        }
+        let mut parents: Vec<NodeId> = Vec::new();
+        for &n in scope_of.keys() {
+            if let Some(parent) = self.doc.parent(n) && !parents.contains(&parent) { parents.push(parent); }
+        }
+        // In the document's order, so that the ids do not depend on the map's.
+        parents.sort_by_key(|&n| self.doc.element_path(n));
+        let mut begun: HashSet<NodeId> = HashSet::new();
+        let mut made = Vec::new();
+        for parent in parents {
+            let mut open: Option<(NodeId, NodeId)> = None;
+            for n in self.doc.children(parent).to_vec() {
+                if !self.doc.is_element(n) { continue; }
+                let Some(&h) = scope_of.get(&n) else { open = None; continue };
+                let element = match open {
+                    Some((scope, element)) if scope == h => element,
+                    _ => {
+                        let first = begun.insert(h);
+                        let element = if first { elements[&h] } else { self.doc.deep_clone(h) };
+                        for r in self.doc.elements(element).collect::<Vec<_>>() { self.doc.detach(r); }
+                        self.doc.insert_before(n, element);
+                        if !first {
+                            let id = self.next_revision_id();
+                            let name = word_attr_name(self.doc, element, "id").unwrap_or("w:id").to_string();
+                            self.doc.set_attr(element, &name, &id.to_string());
+                        }
+                        open = Some((h, element));
+                        made.push((element, h));
+                        element
+                    }
+                };
+                self.doc.detach(n);
+                let end = self.doc.children(element).len();
+                self.doc.insert(element, end, n);
+                used.extend(self.doc.descendants(element));
+            }
+        }
+        made
+    }
+
+    /// The formatting changes in `n`, a run made as a copy of another, each with an id of its own.
+    fn own_change_ids(&mut self, n: NodeId) {
+        for c in self.doc.descendants(n) {
+            if self.doc.is_element(c) && self.doc.local_name(c) == "rPrChange" {
+                let id = self.next_revision_id();
+                let name = word_attr_name(self.doc, c, "id").unwrap_or("w:id").to_string();
+                self.doc.set_attr(c, &name, &id.to_string());
+            }
+        }
+    }
+
+    /// Whether `n` is the element right after `before`.
+    fn beside(&self, before: NodeId, n: NodeId) -> bool {
+        let Some(parent) = self.doc.parent(n).filter(|&q| self.doc.parent(before) == Some(q)) else { return false };
+        let row: Vec<NodeId> = self.doc.elements(parent).collect();
+        row.windows(2).any(|w| w == [before, n])
+    }
+
+    /// A new, empty element of the tracked change before `n`.
+    fn change_before(&mut self, n: NodeId, change: &Revision) -> Option<NodeId> {
+        let parent = self.doc.parent(n)?;
+        let name = self.w(match change.kind {
+            RevisionKind::Delete => "del",
+            RevisionKind::MoveFrom => "moveFrom",
+            RevisionKind::MoveTo => "moveTo",
+            _ => "ins",
+        });
+        let element = self.doc.append_element(parent, &name);
+        self.doc.detach(element);
+        self.doc.insert_before(n, element);
+        let id = self.next_revision_id();
+        self.doc.set_attr(element, "w:id", &id.to_string());
+        self.doc.set_attr(element, "w:author", &change.author);
+        self.doc.set_attr(element, "w:date", &change.date);
+        Some(element)
+    }
+
+    /// The code of a field in `n` (a run, or what holds runs) as it is in a deletion (`w:delInstrText`), or outside one.
+    fn field_code_in(&mut self, n: NodeId, deleted: bool) {
+        let (from, to) = if deleted { ("instrText", "delInstrText") } else { ("delInstrText", "instrText") };
+        for c in self.doc.descendants(n) {
+            if self.doc.is_element(c) && self.doc.local_name(c) == from {
+                let name = self.w(to);
+                self.doc.rename(c, &name);
+            }
+        }
+    }
+
+    /// The elements of a field, a control or another one of a position's own, as they are in a deletion or outside one. A simple field cannot be in
+    /// a deletion (`w:del` holds runs): it becomes the runs it stands for, as Word writes it.
+    fn field_deleted(&mut self, elements: &[NodeId], deleted: bool) -> Vec<NodeId> {
+        let mut out = Vec::new();
+        for &e in elements {
+            if self.doc.local_name(e) != "fldSimple" || !deleted {
+                out.push(e);
+                continue;
+            }
+            let Some(parent) = self.doc.parent(e) else { continue };
+            let code = word_attr_name(self.doc, e, "instr").and_then(|name| self.doc.attr(e, name)).unwrap_or("").to_string();
+            let locked = self.doc.attr_local(e, "fldLock").map(str::to_string);
+            let results: Vec<NodeId> = self.doc.elements(e).collect();
+            let rpr = results.iter().copied().find(|&r| self.doc.local_name(r) == "r").and_then(|r| self.doc.child(r, "rPr"));
+            let mut part = |this: &mut Self, name: &str, kind: Option<&str>| {
+                let tag = this.w("r");
+                let run = this.doc.append_element(parent, &tag);
+                this.doc.detach(run);
+                if let Some(rpr) = rpr {
+                    let copy = this.doc.deep_clone(rpr);
+                    this.doc.insert(run, 0, copy);
+                }
+                let tag = this.w(name);
+                let c = this.doc.append_element(run, &tag);
+                match kind {
+                    Some(kind) => {
+                        this.doc.set_attr(c, "w:fldCharType", kind);
+                        if let Some(locked) = locked.as_deref().filter(|_| kind == "begin") { this.doc.set_attr(c, "w:fldLock", locked); }
+                    }
+                    None => {
+                        this.doc.set_attr(c, "xml:space", "preserve");
+                        this.doc.set_text(c, &code);
+                    }
+                }
+                this.doc.insert_before(e, run);
+                out.push(run);
+            };
+            part(self, "fldChar", Some("begin"));
+            part(self, "delInstrText", None);
+            part(self, "fldChar", Some("separate"));
+            for r in results {
+                self.doc.detach(r);
+                self.doc.insert_before(e, r);
+                out.push(r);
+            }
+            let tag = self.w("r");
+            let run = self.doc.append_element(parent, &tag);
+            self.doc.detach(run);
+            let tag = self.w("fldChar");
+            let c = self.doc.append_element(run, &tag);
+            self.doc.set_attr(c, "w:fldCharType", "end");
+            self.doc.insert_before(e, run);
+            out.push(run);
+            self.doc.detach(e);
+        }
+        for &e in &out {
+            self.field_code_in(e, deleted);
+            let (from, to) = if deleted { ("t", "delText") } else { ("delText", "t") };
+            for c in self.doc.descendants(e) {
+                if self.doc.is_element(c) && self.doc.local_name(c) == from && self.doc.namespace(c) == Some(W_NS) {
+                    let name = self.w(to);
+                    self.doc.rename(c, &name);
+                }
+            }
+        }
+        out
+    }
+
+    /// The runs that hold a field's characters or code without a position, where the field's whole result became deleted: the deletion they go into
+    /// with it, as in Word. (A field with no position of its own goes with the text on both sides.)
+    fn code_deletions(&self, p: NodeId, run_of: &[Option<NodeId>], field_elements: &[Vec<NodeId>], kept: &[Option<usize>], old_atoms: &[Atom], new_atoms: &[Atom]) -> Vec<(NodeId, Revision)> {
+        let mut new_of: Vec<Option<usize>> = vec![None; old_atoms.len()];
+        for (j, k) in kept.iter().enumerate() {
+            if let Some(i) = k { new_of[*i] = Some(j); }
+        }
+        // What the text of an old position is deleted by now, when it was not (or not by that).
+        let deleted = |i: usize| new_of[i].and_then(|j| deletion_of(new_atoms[j].4)).filter(|d| deletion_of(old_atoms[i].4).as_ref() != Some(d));
+        let owned: HashSet<NodeId> = field_elements.iter().flatten().flat_map(|&e| self.doc.descendants(e)).collect();
+        let runs: Vec<NodeId> = self.doc.descendants(p).into_iter().filter(|&n| self.doc.is_element(n) && self.doc.local_name(n) == "r" && self.doc.namespace(n) == Some(W_NS) && !owned.contains(&n)).collect();
+        // (The run each position is in, in the paragraph's order; the positions come in it too.)
+        let place: HashMap<NodeId, usize> = runs.iter().enumerate().map(|(at, &r)| (r, at)).collect();
+        let positions: Vec<(usize, usize)> = run_of.iter().enumerate().filter_map(|(i, r)| Some((*place.get(&(*r)?)?, i))).collect();
+        let mut out = Vec::new();
+        let (mut depth, mut start) = (0usize, 0usize);
+        for (at, &run) in runs.iter().enumerate() {
+            for c in self.doc.elements(run) {
+                if self.doc.local_name(c) != "fldChar" { continue; }
+                match self.doc.attr_local(c, "fldCharType") {
+                    Some("begin") => {
+                        if depth == 0 { start = at; }
+                        depth += 1;
+                    }
+                    Some("end") if depth > 0 => {
+                        depth -= 1;
+                        if depth > 0 { continue; }
+                        let inside: Vec<usize> = positions.iter().filter(|(q, _)| *q > start && *q < at).map(|(_, i)| *i).collect();
+                        let judged = if inside.is_empty() {
+                            [positions.iter().rfind(|(q, _)| *q <= start), positions.iter().find(|(q, _)| *q >= at)].into_iter().flatten().map(|(_, i)| *i).collect()
+                        } else {
+                            inside
+                        };
+                        let Some(d) = judged.first().and_then(|&i| deleted(i)) else { continue };
+                        if !judged.iter().all(|&i| deleted(i).as_ref() == Some(&d)) { continue; }
+                        // (A run that holds a position too is written again with it.)
+                        out.extend(runs[start..=at].iter().filter(|&&r| !positions.iter().any(|(q, _)| runs[*q] == r)).map(|&r| (r, d.clone())));
+                    }
+                    _ => {}
+                }
+            }
+        }
+        out
+    }
+
     /// An id for a new tracked change: after the largest in the part.
     fn next_revision_id(&self) -> u64 {
         [ &*self.doc, self.pristine ].into_iter()
@@ -6578,8 +9076,8 @@ impl Writer<'_> {
     /// as its revision says, or none.
     fn revision_format(&mut self, run: NodeId, revision: &Option<Revision>) {
         let existing = self.doc.child(run, "rPr").and_then(|rpr| self.doc.child(rpr, "rPrChange"));
-        match revision {
-            Some(Revision { kind: RevisionKind::Format(old), author, date }) => {
+        match revision.as_ref().and_then(|r| r.formatting()) {
+            Some(Revision { kind: RevisionKind::Format(old), author, date, .. }) => {
                 if let Some(e) = existing {
                     self.doc.detach(e);
                 }
@@ -6619,6 +9117,59 @@ impl Writer<'_> {
         }
     }
 
+    /// Fill `moved_controls` for the paragraph of `new_atoms`: a control that left its paragraph for this one is the same control, with its number, its binding and all that the model does not have.
+    fn find_moved_controls(&mut self, kept: &[Option<usize>], new_atoms: &[Atom<'_>]) {
+        self.moved_controls.clear();
+        for j in (0..new_atoms.len()).filter(|&j| kept[j].is_none()) {
+            let key = &new_atoms[j].0;
+            let Some(info) = control_of(key) else { continue };
+            let (map, part, old_blocks, new_blocks) = (self.map, self.part, self.old_blocks, self.new_blocks);
+            let gone = self.gone_controls.get_or_insert_with(|| {
+                let mut gone = Vec::new();
+                for (id, block) in old_blocks {
+                    let Block::Paragraph(old) = block else { continue };
+                    if !old.runs.iter().any(|r| r.is_content_control()) || map.paragraphs.get(id).is_none_or(|s| s.part != part) {
+                        continue;
+                    }
+                    let mut still: Vec<AtomKey> = match new_blocks.get(id) {
+                        Some(Block::Paragraph(new)) => atoms(new).into_iter().map(|a| a.0).filter(|k| control_of(k).is_some()).collect(),
+                        _ => Vec::new(),
+                    };
+                    for (i, (key, ..)) in atoms(old).into_iter().enumerate().filter(|(_, a)| control_of(&a.0).is_some()) {
+                        match still.iter().position(|k| *k == key) {
+                            Some(at) => {
+                                still.remove(at);
+                            }
+                            None => gone.push((key, *id, i)),
+                        }
+                    }
+                }
+                gone.sort_by_key(|(_, id, i)| (*id, *i));
+                gone
+            });
+            let same = gone.iter().position(|(k, ..)| k == key);
+            // (Its words changed too: known by its title, its tag, its binding.)
+            let same = same.or_else(|| gone.iter().position(|(k, ..)| info.is_some() && std::mem::discriminant(k) == std::mem::discriminant(key) && control_of(k) == Some(info)));
+            let Some((_, para, index)) = same.map(|at| gone.remove(at)) else { continue };
+            let Some(source) = map.paragraphs.get(&para) else { continue };
+            let Some(AtomSource::Field { nodes }) = source.atoms.get(index) else { continue };
+            let pristine = self.pristine;
+            let element = pristine.by_path(&source.path).zip(nodes.first()).and_then(|(p, path)| path.iter().try_fold(p, |at, &i| pristine.elements(at).nth(i as usize)));
+            if let Some(element) = element {
+                let copy = self.doc.import(pristine, element);
+                self.moved_controls.insert(j, copy);
+            }
+        }
+    }
+
+    /// The control of the file which the one at `j` is another state of (checked, another item chosen, another text): the first that stands nowhere now, the second for the
+    /// second... One that is still there is not borrowed: a new control beside it would have its format, its list and its number.
+    fn other_self(&self, j: usize, kept: &[Option<usize>], node_of: &[Option<NodeId>], new_atoms: &[Atom<'_>], fits: impl Fn(NodeId) -> bool) -> Option<NodeId> {
+        let kind = std::mem::discriminant(&new_atoms[j].0);
+        let rank = new_atoms[..j].iter().zip(kept).filter(|(a, k)| k.is_none() && std::mem::discriminant(&a.0) == kind).count();
+        node_of.iter().enumerate().filter(|(i, _)| !kept.contains(&Some(*i))).filter_map(|(_, n)| *n).filter(|&n| fits(n)).nth(rank).or_else(|| self.moved_controls.get(&j).copied().filter(|&n| fits(n)))
+    }
+
     /// Fill `run` with the positions `list` of the new paragraph. Returns
     /// further runs made after it (a new field's).
     fn content(&mut self, first_run: NodeId, list: &[usize], kept: &[Option<usize>], node_of: &[Option<NodeId>], new_atoms: &[Atom<'_>], para: &FlowParagraph) -> Result<Vec<NodeId>, Error> {
@@ -6646,6 +9197,20 @@ impl Writer<'_> {
                 AtomKey::Char(ibis_doc_model::OPTIONAL_HYPHEN) => {
                     flush(self, run, &mut text);
                     self.doc.append_element(run, &self.w("softHyphen"));
+                }
+                // A symbol or a hyphen that does not break kept: its own element, not the character it is shown as (K0333).
+                AtomKey::Char(_) if original.is_some_and(|n| match self.doc.local_name(n) {
+                    "noBreakHyphen" => true,
+                    // (Not when it was given another typeface: the element names its own.)
+                    "sym" => self.doc.attr_local(n, "font").is_none_or(|f| new_atoms[j].1.font.as_deref().is_none_or(|new| new == f.trim())),
+                    _ => false,
+                }) => {
+                    flush(self, run, &mut text);
+                    if let Some(n) = original {
+                        let c = self.doc.deep_clone(n);
+                        let end = self.doc.children(run).len();
+                        self.doc.insert(run, end, c);
+                    }
                 }
                 AtomKey::Char(c) => text.push(*c),
                 AtomKey::Tab => {
@@ -6753,7 +9318,7 @@ impl Writer<'_> {
                                         }
                                     }
                                 }
-                                let t = self.doc.append_element(r, &self.w("t"));
+                                let t = self.doc.append_element(r, &self.w(if deleted { "delText" } else { "t" }));
                                 self.doc.set_text(t, content);
                             }
                             e
@@ -6795,9 +9360,9 @@ impl Writer<'_> {
                     let candidate = original.filter(|&n| {
                         self.doc.local_name(n) == "sdt" && self.doc.child(n, "sdtPr").and_then(|pr| self.doc.child(pr, "checkbox")).is_some()
                     }).or_else(|| {
-                        node_of.iter().flatten().find(|&&n| {
+                        self.other_self(j, kept, node_of, new_atoms, |n| {
                             self.doc.local_name(n) == "sdt" && self.doc.child(n, "sdtPr").and_then(|pr| self.doc.child(pr, "checkbox")).is_some()
-                        }).copied()
+                        })
                     });
 
                     let node = match candidate {
@@ -6870,11 +9435,11 @@ impl Writer<'_> {
                             self.doc.child(pr, "dropDownList").is_some() || self.doc.child(pr, "comboBox").is_some()
                         }).unwrap_or(false)
                     }).or_else(|| {
-                        node_of.iter().flatten().find(|&&n| {
+                        self.other_self(j, kept, node_of, new_atoms, |n| {
                             self.doc.local_name(n) == "sdt" && self.doc.child(n, "sdtPr").map(|pr| {
                                 self.doc.child(pr, "dropDownList").is_some() || self.doc.child(pr, "comboBox").is_some()
                             }).unwrap_or(false)
-                        }).copied()
+                        })
                     });
 
                     let node = match candidate {
@@ -6957,11 +9522,11 @@ impl Writer<'_> {
                             self.doc.child(pr, "date").is_some()
                         }).unwrap_or(false)
                     }).or_else(|| {
-                        node_of.iter().flatten().find(|&&n| {
+                        self.other_self(j, kept, node_of, new_atoms, |n| {
                             self.doc.local_name(n) == "sdt" && self.doc.child(n, "sdtPr").map(|pr| {
                                 self.doc.child(pr, "date").is_some()
                             }).unwrap_or(false)
-                        }).copied()
+                        })
                     });
 
                     let node = match candidate {
@@ -7036,7 +9601,7 @@ impl Writer<'_> {
                                 && self.doc.child(pr, "group").is_none()
                         }).unwrap_or(false)
                     }).or_else(|| {
-                        node_of.iter().flatten().find(|&&n| {
+                        self.other_self(j, kept, node_of, new_atoms, |n| {
                             self.doc.local_name(n) == "sdt" && self.doc.child(n, "sdtPr").map(|pr| {
                                 self.doc.child(pr, "checkbox").is_none()
                                     && self.doc.child(pr, "dropDownList").is_none()
@@ -7045,7 +9610,7 @@ impl Writer<'_> {
                                     && self.doc.child(pr, "text").is_none()
                                     && self.doc.child(pr, "group").is_none()
                             }).unwrap_or(false)
-                        }).copied()
+                        })
                     });
 
                     let node = match candidate {
@@ -7097,11 +9662,11 @@ impl Writer<'_> {
                             self.doc.child(pr, "text").is_some()
                         }).unwrap_or(false)
                     }).or_else(|| {
-                        node_of.iter().flatten().find(|&&n| {
+                        self.other_self(j, kept, node_of, new_atoms, |n| {
                             self.doc.local_name(n) == "sdt" && self.doc.child(n, "sdtPr").map(|pr| {
                                 self.doc.child(pr, "text").is_some()
                             }).unwrap_or(false)
-                        }).copied()
+                        })
                     });
 
                     let node = match candidate {
@@ -7158,11 +9723,11 @@ impl Writer<'_> {
                             self.doc.child(pr, "picture").is_some()
                         }).unwrap_or(false)
                     }).or_else(|| {
-                        node_of.iter().flatten().find(|&&n| {
+                        self.other_self(j, kept, node_of, new_atoms, |n| {
                             self.doc.local_name(n) == "sdt" && self.doc.child(n, "sdtPr").map(|pr| {
                                 self.doc.child(pr, "picture").is_some()
                             }).unwrap_or(false)
-                        }).copied()
+                        })
                     });
 
                     let node = match candidate {
@@ -7193,21 +9758,8 @@ impl Writer<'_> {
                                 }
                                 let d = if let Some(rid) = self.added.get(media) {
                                     self.new_picture(rid, *cx, *cy, self.svg_media.contains(media))
-                                } else if let Some(&(para, index)) = self.pictures.get(media) {
-                                    let source = &self.map.paragraphs[&para];
-                                    if source.part != self.part {
-                                        return Err(unsupported("ほかのパーツからの画像の貼り付け"));
-                                    }
-                                    let AtomSource::InRun { node, .. } = &source.atoms[index] else {
-                                        return Err(unsupported("画像の挿入"));
-                                    };
-                                    let mut at = self.pristine.by_path(&source.path).ok_or_else(|| unsupported("画像の挿入"))?;
-                                    for &i in node {
-                                        at = self.pristine.elements(at).nth(i as usize).ok_or_else(|| unsupported("画像の挿入"))?;
-                                    }
-                                    self.doc.import(self.pristine, at)
                                 } else {
-                                    return Err(unsupported("画像コントロールの描画"));
+                                    self.copied_picture(*media, *cx, *cy, None)?
                                 };
                                 let r = match self.doc.child(content, "r") {
                                     Some(r) => r,
@@ -7248,21 +9800,8 @@ impl Writer<'_> {
                             }
                             let drawing = if let Some(rid) = self.added.get(media) {
                                 self.new_picture(rid, *cx, *cy, self.svg_media.contains(media))
-                            } else if let Some(&(para, index)) = self.pictures.get(media) {
-                                let source = &self.map.paragraphs[&para];
-                                if source.part != self.part {
-                                    return Err(unsupported("ほかのパーツからの画像の貼り付け"));
-                                }
-                                let AtomSource::InRun { node, .. } = &source.atoms[index] else {
-                                    return Err(unsupported("画像の挿入"));
-                                };
-                                let mut at = self.pristine.by_path(&source.path).ok_or_else(|| unsupported("画像の挿入"))?;
-                                for &i in node {
-                                    at = self.pristine.elements(at).nth(i as usize).ok_or_else(|| unsupported("画像の挿入"))?;
-                                }
-                                self.doc.import(self.pristine, at)
                             } else {
-                                return Err(unsupported("画像コントロールの描画"));
+                                self.copied_picture(*media, *cx, *cy, None)?
                             };
                             self.configure_drawing_anchor(drawing, None);
                             self.set_picture_size(drawing, *cx, *cy);
@@ -7290,11 +9829,11 @@ impl Writer<'_> {
                             self.doc.child(pr, "docPartList").is_some() || self.doc.child(pr, "docPartObj").is_some()
                         }).unwrap_or(false)
                     }).or_else(|| {
-                        node_of.iter().flatten().find(|&&n| {
+                        self.other_self(j, kept, node_of, new_atoms, |n| {
                             self.doc.local_name(n) == "sdt" && self.doc.child(n, "sdtPr").map(|pr| {
                                 self.doc.child(pr, "docPartList").is_some() || self.doc.child(pr, "docPartObj").is_some()
                             }).unwrap_or(false)
-                        }).copied()
+                        })
                     });
 
                     let node = match candidate {
@@ -7370,11 +9909,11 @@ impl Writer<'_> {
                             self.doc.child(pr, "repeatingSection").is_some()
                         }).unwrap_or(false)
                     }).or_else(|| {
-                        node_of.iter().flatten().find(|&&n| {
+                        self.other_self(j, kept, node_of, new_atoms, |n| {
                             self.doc.local_name(n) == "sdt" && self.doc.child(n, "sdtPr").map(|pr| {
                                 self.doc.child(pr, "repeatingSection").is_some()
                             }).unwrap_or(false)
-                        }).copied()
+                        })
                     });
 
                     let node = match candidate {
@@ -7470,11 +10009,11 @@ impl Writer<'_> {
                             self.doc.child(pr, "group").is_some()
                         }).unwrap_or(false)
                     }).or_else(|| {
-                        node_of.iter().flatten().find(|&&n| {
+                        self.other_self(j, kept, node_of, new_atoms, |n| {
                             self.doc.local_name(n) == "sdt" && self.doc.child(n, "sdtPr").map(|pr| {
                                 self.doc.child(pr, "group").is_some()
                             }).unwrap_or(false)
-                        }).copied()
+                        })
                     });
 
                     let node = match candidate {
@@ -7522,24 +10061,13 @@ impl Writer<'_> {
                 }
                 AtomKey::Picture(media, cx, cy, look) => {
                     flush(self, run, &mut text);
-                    let node = match original.or_else(|| self.picture_twins.get(&j).copied()) {
+                    let own = self.picture_twins.get(&j).copied();
+                    let node = match original {
                         Some(n) => self.doc.deep_clone(n),
-                        None if self.added.contains_key(media) => self.new_picture(&self.added[media].clone(), *cx, *cy, self.svg_media.contains(media)),
-                        None => {
-                            let &(para, index) = self.pictures.get(media).ok_or_else(|| unsupported("画像の挿入"))?;
-                            let source = &self.map.paragraphs[&para];
-                            if source.part != self.part {
-                                return Err(unsupported("ほかのパーツからの画像の貼り付け"));
-                            }
-                            let AtomSource::InRun { node, .. } = &source.atoms[index] else { return Err(unsupported("画像の挿入")) };
-                            let mut at = self.pristine.by_path(&source.path).ok_or_else(|| unsupported("画像の挿入"))?;
-                            for &i in node {
-                                at = self.pristine.elements(at).nth(i as usize).ok_or_else(|| unsupported("画像の挿入"))?;
-                            }
-                            self.doc.import(self.pristine, at)
-                        }
+                        None if own.is_none() && self.added.contains_key(media) => self.new_picture(&self.added[media].clone(), *cx, *cy, self.svg_media.contains(media)),
+                        None => self.copied_picture(*media, *cx, *cy, own)?,
                     };
-                    self.configure_drawing_anchor(node, None);
+                    self.place_picture(node, None, original.is_none());
                     self.set_picture_size(node, *cx, *cy);
                     self.set_picture_look(node, look);
                     let end = self.doc.children(run).len();
@@ -7547,24 +10075,45 @@ impl Writer<'_> {
                 }
                 AtomKey::Shape(shape) => {
                     flush(self, run, &mut text);
-                    if let Some(group) = Self::shape_group_of(self.new_shape_groups, shape.id) {
-                        let leaves = group.leaf_shape_ids();
-                        if leaves.first().copied() == Some(shape.id) {
-                            let node = if let Some(n) = original.filter(|&n| {
-                                self.doc.descendants(n).into_iter().any(|d| self.doc.is_element(d) && matches!(self.doc.local_name(d), "wgp" | "relIds"))
-                            }) {
-                                self.doc.deep_clone(n)
-                            } else {
-                                let group_shapes: Vec<&Shape> = leaves
-                                    .iter()
-                                    .filter_map(|&id| {
-                                        para.runs.iter().find_map(|r| match &r.kind {
-                                            FlowRunKind::Shape(s) if s.id == id => Some(s.as_ref()),
-                                            _ => None,
-                                        })
-                                    })
-                                    .collect();
-                                self.new_group_shape(group, &group_shapes)
+                    if let Some(pict) = self.shape_nodes.get(&shape.id.0).copied().filter(|&n| self.doc.local_name(n) == "pict") {
+                        // An old drawing (VML): written once, where the first of its shapes left is.
+                        if !self.changed_picts.contains_key(&pict) {
+                            let plan = self.changed_pict(pict, para);
+                            self.changed_picts.insert(pict, plan);
+                        }
+                        if let Some(plan) = self.changed_picts.get_mut(&pict) && std::mem::take(&mut plan.rest) {
+                            let (node, end) = (plan.node, self.doc.children(run).len());
+                            self.doc.insert(run, end, node);
+                        }
+                        let plan = &self.changed_picts[&pict];
+                        let (node, own) = (plan.node, plan.apart.get(&shape.id).copied());
+                        let node = match own {
+                            Some(own) => Some(self.vml_as_drawing(shape, own)?),
+                            None => (plan.first == Some(shape.id)).then_some(node),
+                        };
+                        if let Some(node) = node {
+                            let end = self.doc.children(run).len();
+                            self.doc.insert(run, end, node);
+                        }
+                    } else if let Some(group) = Self::shape_group_of(self.new_shape_groups, shape.id) {
+                        let members: Vec<&Shape> = group
+                            .leaf_shape_ids()
+                            .iter()
+                            .filter_map(|&id| {
+                                para.runs.iter().find_map(|r| match &r.kind {
+                                    FlowRunKind::Shape(s) if s.id == id => Some(s.as_ref()),
+                                    _ => None,
+                                })
+                            })
+                            .collect();
+                        // The group is written once, where the first of its members left is.
+                        if members.first().is_some_and(|s| s.id == shape.id) {
+                            let node = match original.filter(|&n| Self::group_in(self.doc, n).is_some()) {
+                                Some(n) => self.doc.deep_clone(n),
+                                None => match self.changed_group(group, &members)? {
+                                    Some(node) => node,
+                                    None => self.new_group_shape(group, &members)?,
+                                },
                             };
                             let end = self.doc.children(run).len();
                             self.doc.insert(run, end, node);
@@ -7573,44 +10122,14 @@ impl Writer<'_> {
                         let media = &pic.media;
                         let cx = shape.frame.width;
                         let cy = shape.frame.height;
-                        let look = ibis_doc_model::PictureLook {
-                            rotation: shape.rotation,
-                            flip_h: shape.flip_h,
-                            flip_v: shape.flip_v,
-                            crop: pic.crop,
-                            stroke: pic.stroke.clone(),
-                            luminance: pic.luminance,
-                            duotone: pic.duotone,
-                            alt_text: pic.alt_text.clone(),
-                            decorative: pic.decorative,
-                            name: pic.name.clone(),
-                            linked_file: None,
-                            soft_edge: pic.soft_edge,
-                            shadow: pic.shadow,
-                            reflection: pic.reflection.clone(),
-                            clear: pic.clear,
-                            effects: pic.effects,
-                            geometry: pic.geometry.clone(),
-                            effect_extent: [0; 4],
-                        };
+                        let look = picture_shape_look(shape, pic);
+                        let own = self.own_picture(shape.id, *media).or_else(|| self.picture_twins.get(&j).copied());
                         let node = match original {
                             Some(n) => self.doc.deep_clone(n),
-                            None if self.added.contains_key(media) => self.new_picture(&self.added[media].clone(), cx, cy, self.svg_media.contains(media)),
-                            None => {
-                                let &(para, index) = self.pictures.get(media).ok_or_else(|| unsupported("画像の挿入"))?;
-                                let source = &self.map.paragraphs[&para];
-                                if source.part != self.part {
-                                    return Err(unsupported("ほかのパーツからの画像の貼り付け"));
-                                }
-                                let AtomSource::InRun { node, .. } = &source.atoms[index] else { return Err(unsupported("画像の挿入")) };
-                                let mut at = self.pristine.by_path(&source.path).ok_or_else(|| unsupported("画像の挿入"))?;
-                                for &i in node {
-                                    at = self.pristine.elements(at).nth(i as usize).ok_or_else(|| unsupported("画像の挿入"))?;
-                                }
-                                self.doc.import(self.pristine, at)
-                            }
+                            None if own.is_none() && self.added.contains_key(media) => self.new_picture(&self.added[media].clone(), cx, cy, self.svg_media.contains(media)),
+                            None => self.copied_picture(*media, cx, cy, own)?,
                         };
-                        self.configure_drawing_anchor(node, shape.floating.as_ref());
+                        self.place_picture(node, shape.floating.as_ref(), original.is_none());
                         self.set_picture_size(node, cx, cy);
                         self.set_picture_look(node, &look);
                         let end = self.doc.children(run).len();
@@ -7620,8 +10139,9 @@ impl Writer<'_> {
                         let end = self.doc.children(run).len();
                         self.doc.insert(run, end, node);
                     } else if let (ShapeKind::Chart(_), Some(n)) = (&shape.kind, self.shape_nodes.get(&shape.id.0).copied()) {
-                        // A chart of the file, changed: its drawing as it was (the chart part is written apart).
+                        // A chart of the file, changed: its drawing with the chart's size and place (the chart part is written apart).
                         let node = self.doc.deep_clone(n);
+                        self.update_shape_frame(node, shape);
                         let end = self.doc.children(run).len();
                         self.doc.insert(run, end, node);
                     } else if let ShapeKind::Chart(_) = &shape.kind {
@@ -7636,7 +10156,7 @@ impl Writer<'_> {
                         // written whole.
                         let body = shape_body(shape);
                         let existing_wsp = self.shape_nodes.get(&shape.id.0).copied().filter(|&n| {
-                            !self.doc.descendants(n).into_iter().any(|d| self.doc.is_element(d) && self.doc.local_name(d) == "wgp")
+                            !self.doc.descendants(n).into_iter().any(|d| self.doc.is_element(d) && matches!(self.doc.local_name(d), "wgp" | "wpc"))
                         });
                         let node = match existing_wsp {
                             Some(n) => {
@@ -7645,7 +10165,18 @@ impl Writer<'_> {
                                 self.update_shape(node, shape, body, old.as_deref());
                                 node
                             }
-                            None => self.new_shape(shape, body),
+                            // One taken out of a group: its own element in a drawing of its own.
+                            None => {
+                                let node = self.new_shape(shape, body);
+                                if let Some(own) = self.copied_shape(shape)?
+                                    && let Some(place) = self.doc.descendants(node).into_iter().find(|&n| self.doc.is_element(n) && self.doc.local_name(n) == "wsp")
+                                {
+                                    self.set_member_frame(own, Some((0, 0)), Some((shape.frame.width, shape.frame.height)));
+                                    self.doc.insert_before(place, own);
+                                    self.doc.detach(place);
+                                }
+                                node
+                            }
                         };
                         let end = self.doc.children(run).len();
                         self.doc.insert(run, end, node);
@@ -8003,7 +10534,6 @@ impl Writer<'_> {
 
     /// Make `w14` an ignorable namespace of the part (`mc:Ignorable`), so a reader that does not know Word 2010's extensions skips them.
     fn ensure_w14_ignorable(&mut self) {
-        const MC_NS: &str = "http://schemas.openxmlformats.org/markup-compatibility/2006";
         let w14 = self.w14_prefix();
         let root = self.doc.root_element().unwrap_or(XmlDocument::ROOT);
         if self.doc.lookup_prefix(root, MC_NS).is_none() {
@@ -8221,11 +10751,13 @@ impl Writer<'_> {
         if f0.imprint != f1.imprint {
             self.toggle(rpr, &["imprint"], f1.imprint, o);
         }
-        if f0.color != f1.color || f0.theme_color != f1.theme_color {
+        if f0.color != f1.color || f0.color_auto != f1.color_auto || f0.theme_color != f1.theme_color {
             match f1.color {
                 Some(c) => {
                     let e = self.ensure(rpr, "color", o);
-                    self.doc.set_attr(e, "w:val", &format!("{:06X}", c.0));
+                    // Word's automatic colour is written as `auto` (GitHub #473), not as the black it is on a light page.
+                    let val = if f1.color_auto && f1.theme_color.is_none() { "auto".to_string() } else { format!("{:06X}", c.0) };
+                    self.doc.set_attr(e, "w:val", &val);
                     if let Some(tc) = &f1.theme_color {
                         self.doc.set_attr(e, "w:themeColor", &tc.name);
                         if let Some(tint) = &tc.tint {
@@ -8466,57 +10998,9 @@ impl Writer<'_> {
         }
     }
 
-    /// Write the paragraph's own formatting (`w:pPr`).
-    fn paragraph_props(&mut self, p: NodeId, old: &FlowParagraph, new: &FlowParagraph) -> Result<(), Error> {
-        if old.bookmarks != new.bookmarks || old.field_start != new.field_start || old.field_end != new.field_end {
-            self.paragraph_marks(p, old, new)?;
-        }
-        if old.subdoc != new.subdoc {
-            self.remove_child(p, "subDoc");
-            if let Some(sub) = &new.subdoc && !sub.target.is_empty() {
-                if let Some(rid) = self.link_rels.get(&format!("subdoc:{}", sub.target)) {
-                    let name = self.w("subDoc");
-                    let sd = self.doc.append_element(p, &name);
-                    let r = match lookup_rel_prefix(self.doc, p) {
-                        Some(prefix) => prefix,
-                        None => {
-                            if let Some(root) = self.doc.root_element() {
-                                self.doc.set_attr(root, "xmlns:r", R_NS);
-                            }
-                            "r".into()
-                        }
-                    };
-                    self.doc.set_attr(sd, &format!("{r}:id"), rid);
-                    if !sub.title.is_empty() && sub.title != sub.target {
-                        self.doc.set_attr(sd, "w:title", &sub.title);
-                    }
-                    if sub.locked {
-                        self.doc.set_attr(sd, "w:locked", "1");
-                    }
-                    if sub.expanded {
-                        self.doc.set_attr(sd, "w:expanded", "1");
-                    }
-                    for (idx, line) in sub.content_paragraphs.iter().take(64).enumerate() {
-                        self.doc.set_attr(sd, &format!("w:subPara{idx}"), line);
-                    }
-                }
-            }
-        }
-        if old.style == new.style && old.direct == new.direct && old.mark_format == new.mark_format && old.mark_revision == new.mark_revision && old.section_break == new.section_break && old.format_revision == new.format_revision {
-            return Ok(());
-        }
+    /// What `b` says otherwise than `a` of a paragraph's formatting, written in its `w:pPr`: the one way for a paragraph of the document and one of a text box (K0473).
+    fn write_para_format(&mut self, ppr: NodeId, a: &ParaFormat, b: &ParaFormat) {
         let o = PPR_ORDER;
-        let ppr = match self.doc.child(p, "pPr") {
-            Some(ppr) => ppr,
-            None => {
-                let name = self.w("pPr");
-                self.doc.insert_element(p, 0, &name)
-            }
-        };
-        if old.style != new.style {
-            self.val(ppr, "pStyle", new.style.as_deref(), o);
-        }
-        let (a, b): (&ParaFormat, &ParaFormat) = (&old.direct, &new.direct);
         if a.shading != b.shading {
             match b.shading {
                 None => self.remove_child(ppr,"shd"),
@@ -8672,10 +11156,13 @@ impl Writer<'_> {
                 }
             }
         }
-        if a.before != b.before || a.after != b.after || a.auto_before != b.auto_before || a.auto_after != b.auto_after || a.line != b.line {
+        if a.before != b.before || a.after != b.after || a.before_lines != b.before_lines || a.after_lines != b.after_lines || a.auto_before != b.auto_before || a.auto_after != b.auto_after || a.line != b.line {
             let sp = self.ensure(ppr, "spacing", o);
-            if a.before != b.before {
-                self.doc.remove_attr(sp, "w:beforeLines");
+            if a.before != b.before || a.before_lines != b.before_lines {
+                match b.before_lines {
+                    Some(n) => self.doc.set_attr(sp, "w:beforeLines", &n.to_string()),
+                    None => self.doc.remove_attr(sp, "w:beforeLines"),
+                }
                 match b.before {
                     Some(v) => self.doc.set_attr(sp, "w:before", &(v / 635).to_string()),
                     None => self.doc.remove_attr(sp, "w:before"),
@@ -8688,8 +11175,11 @@ impl Writer<'_> {
                     None => self.doc.remove_attr(sp, "w:beforeAutospacing"),
                 }
             }
-            if a.after != b.after {
-                self.doc.remove_attr(sp, "w:afterLines");
+            if a.after != b.after || a.after_lines != b.after_lines {
+                match b.after_lines {
+                    Some(n) => self.doc.set_attr(sp, "w:afterLines", &n.to_string()),
+                    None => self.doc.remove_attr(sp, "w:afterLines"),
+                }
                 match b.after {
                     Some(v) => self.doc.set_attr(sp, "w:after", &(v / 635).to_string()),
                     None => self.doc.remove_attr(sp, "w:after"),
@@ -8759,21 +11249,75 @@ impl Writer<'_> {
                 }
                 match b.first_line {
                     Some(v) if v < 0 => self.doc.set_attr(ind, "w:hanging", &(-v / 635).to_string()),
-                    Some(v) if v > 0 => self.doc.set_attr(ind, "w:firstLine", &(v / 635).to_string()),
-                    _ => {}
+                    // (0 too: its style or its list may have another.)
+                    Some(v) => self.doc.set_attr(ind, "w:firstLine", &(v / 635).to_string()),
+                    None => {}
                 }
                 match b.first_line_chars {
                     Some(v) if v < 0 => self.doc.set_attr(ind, "w:hangingChars", &(-v).to_string()),
-                    Some(v) if v > 0 => self.doc.set_attr(ind, "w:firstLineChars", &v.to_string()),
-                    _ => {}
+                    Some(v) => self.doc.set_attr(ind, "w:firstLineChars", &v.to_string()),
+                    None => {}
                 }
             }
             if self.doc.attributes(ind).is_empty() {
                 self.doc.detach(ind);
             }
         }
-        if old.mark_format != new.mark_format {
-            self.run_props(ppr, &old.mark_format, &None, &new.mark_format, &None, true);
+    }
+
+    /// Write the paragraph's own formatting (`w:pPr`).
+    fn paragraph_props(&mut self, p: NodeId, old: &FlowParagraph, new: &FlowParagraph) -> Result<(), Error> {
+        if old.bookmarks != new.bookmarks || old.field_start != new.field_start || old.field_end != new.field_end {
+            self.paragraph_marks(p, old, new)?;
+        }
+        if old.subdoc != new.subdoc {
+            self.remove_child(p, "subDoc");
+            if let Some(sub) = &new.subdoc && !sub.target.is_empty() {
+                if let Some(rid) = self.link_rels.get(&format!("subdoc:{}", sub.target)) {
+                    let name = self.w("subDoc");
+                    let sd = self.doc.append_element(p, &name);
+                    let r = match lookup_rel_prefix(self.doc, p) {
+                        Some(prefix) => prefix,
+                        None => {
+                            if let Some(root) = self.doc.root_element() {
+                                self.doc.set_attr(root, "xmlns:r", R_NS);
+                            }
+                            "r".into()
+                        }
+                    };
+                    self.doc.set_attr(sd, &format!("{r}:id"), rid);
+                    if !sub.title.is_empty() && sub.title != sub.target {
+                        self.doc.set_attr(sd, "w:title", &sub.title);
+                    }
+                    if sub.locked {
+                        self.doc.set_attr(sd, "w:locked", "1");
+                    }
+                    if sub.expanded {
+                        self.doc.set_attr(sd, "w:expanded", "1");
+                    }
+                    for (idx, line) in sub.content_paragraphs.iter().take(64).enumerate() {
+                        self.doc.set_attr(sd, &format!("w:subPara{idx}"), line);
+                    }
+                }
+            }
+        }
+        if old.style == new.style && old.direct == new.direct && old.mark_format == new.mark_format && old.mark_char_style == new.mark_char_style && old.mark_revision == new.mark_revision && old.section_break == new.section_break && old.format_revision == new.format_revision {
+            return Ok(());
+        }
+        let o = PPR_ORDER;
+        let ppr = match self.doc.child(p, "pPr") {
+            Some(ppr) => ppr,
+            None => {
+                let name = self.w("pPr");
+                self.doc.insert_element(p, 0, &name)
+            }
+        };
+        if old.style != new.style {
+            self.val(ppr, "pStyle", new.style.as_deref(), o);
+        }
+        self.write_para_format(ppr, &old.direct, &new.direct);
+        if old.mark_format != new.mark_format || old.mark_char_style != new.mark_char_style {
+            self.run_props(ppr, &old.mark_format, &old.mark_char_style, &new.mark_format, &new.mark_char_style, true);
         }
         // A paragraph mark deleted, inserted or moved (`w:pPr/w:rPr/w:del`, `w:ins`, `w:moveFrom`, `w:moveTo`: the first child of the mark's
         // properties; #123, #396 S2).
@@ -8972,20 +11516,28 @@ fn write_styles(package: &mut Package, map: &SourceMap, old: &ibis_doc_model::Fl
     let none_added = HashMap::new();
     let none_svg = HashSet::new();
     let none_links = HashMap::new();
-    let mut writer = Writer { doc, pristine: &pristine, map, part: &part, old_blocks: &none_blocks, new_blocks: &none_blocks, pictures: &none_pictures, nodes: HashMap::new(), added: &none_added, svg_media: &none_svg, empty_parent: None, link_rels: &none_links, written: HashMap::new(), shape_nodes: HashMap::new(), shape_olds: HashMap::new(), picture_twins: HashMap::new(), math_ole_twins: HashMap::new(), ole_edits: Vec::new(), ole_error: None, old_shape_groups: &[], new_shape_groups: &[], ids: ParaIds::default() };
+    let mut writer = Writer { doc, pristine: &pristine, map, part: &part, old_blocks: &none_blocks, new_blocks: &none_blocks, pictures: &none_pictures, nodes: HashMap::new(), added: &none_added, svg_media: &none_svg, empty_parent: None, link_rels: &none_links, written: HashMap::new(), shape_nodes: HashMap::new(), shape_olds: HashMap::new(), shape_ranks: HashMap::new(), changed_picts: HashMap::new(), picture_twins: HashMap::new(), math_ole_twins: HashMap::new(), gone_controls: None, moved_controls: HashMap::new(), ole_edits: Vec::new(), ole_error: None, old_shape_groups: &[], new_shape_groups: &[], ids: ParaIds::default(), rtl_by_default: false, styles: new, box_lists: &std::cell::RefCell::default() };
     if old_defaults_run != new.defaults_run {
         let defaults = writer.ensure(root, "docDefaults", &["docDefaults", "latentStyles", "style"]);
         let run_default = writer.ensure(defaults, "rPrDefault", &["rPrDefault", "pPrDefault"]);
         writer.run_props(run_default, &old_defaults_run, &None, &new.defaults_run, &None, false);
+    }
+    // With a `w:docDefaults` that has no `w:pPrDefault`, the paragraphs' defaults are the Word's that opens it: the ones shown are written, an empty one where they are the specification's.
+    if created {
+        let defaults = writer.ensure(root, "docDefaults", &["docDefaults", "latentStyles", "style"]);
+        let paragraph_default = writer.ensure(defaults, "pPrDefault", &["rPrDefault", "pPrDefault"]);
+        if new.defaults_para != ibis_doc_model::ParaFormat::default() {
+            writer.ensure(paragraph_default, "pPr", &["pPr"]);
+            let shown = FlowParagraph { direct: new.defaults_para.clone(), ..FlowParagraph::default() };
+            writer.paragraph_props(paragraph_default, &FlowParagraph::default(), &shown)?;
+        }
     }
     let element_of = |doc: &XmlDocument, id: &str| doc.children_named(root, "style").find(|&e| doc.attr(e, "w:styleId") == Some(id));
-    if old_defaults_run != new.defaults_run {
-        let defaults = writer.ensure(root, "docDefaults", &["docDefaults", "latentStyles", "style"]);
-        let run_default = writer.ensure(defaults, "rPrDefault", &["rPrDefault", "pPrDefault"]);
-        writer.run_props(run_default, &old_defaults_run, &None, &new.defaults_run, &None, false);
-    }
+    // A part made here has none of the styles yet: each is written, the ones the document had as read too (Word's own Normal of a document without a styles part, `read`).
+    let empty_styles = std::collections::BTreeMap::new();
+    let old_styles = if created { &empty_styles } else { &old.styles };
     for (id, style) in &new.styles {
-        let was = old.styles.get(id);
+        let was = old_styles.get(id);
         if was == Some(style) {
             continue;
         }
@@ -9024,6 +11576,10 @@ fn write_styles(package: &mut Package, map: &SourceMap, old: &ibis_doc_model::Fl
                     StyleKind::Numbering => "numbering",
                 };
                 writer.doc.set_attr(e, "w:type", kind);
+                // The default paragraph style (Normal): without one Word turns widow control off for the whole document (`widow_control_default_off`).
+                if style.kind == StyleKind::Paragraph && new.default_paragraph.as_deref() == Some(id.as_str()) {
+                    writer.doc.set_attr(e, "w:default", "1");
+                }
                 writer.doc.set_attr(e, "w:styleId", id);
                 writer.val(e, "name", Some(&style.name), STYLE_ORDER);
                 writer.val(e, "basedOn", style.based_on.as_deref(), STYLE_ORDER);
@@ -9066,6 +11622,56 @@ fn write_styles(package: &mut Package, map: &SourceMap, old: &ibis_doc_model::Fl
         }
     }
     Ok(())
+}
+
+/// The `mc:AlternateContent`s in `parent` (a list level, a section's notes) with a `w:numFmt` in them: a format Word writes by a pattern (001, 002…).
+fn number_format_alternates(doc: &XmlDocument, parent: NodeId) -> Vec<NodeId> {
+    doc.children_named(parent, "AlternateContent")
+        .filter(|&a| doc.descendants(a).into_iter().any(|n| doc.is_element(n) && doc.local_name(n) == "numFmt"))
+        .collect()
+}
+
+/// A list level's `w:numFmt`, in its place (after `w:start`). A custom format (`001, 002…`) is written as Word writes it: in an `mc:AlternateContent` with a plain number
+/// beside it. What the level had, in one or not, goes: one left would be what Word shows (K0360).
+fn write_number_format(doc: &mut XmlDocument, lvl: NodeId, format: &str) {
+    let pattern = format.strip_prefix(ibis_doc_model::flow::CUSTOM_NUMBER_FORMAT);
+    for old in number_format_alternates(doc, lvl) {
+        doc.detach(old);
+    }
+    let own = doc.children_named(lvl, "numFmt").next();
+    if let (Some(own), None) = (own, pattern) {
+        doc.remove_attr(own, "w:format");
+        doc.set_attr(own, "w:val", format);
+        return;
+    }
+    if let Some(own) = own {
+        doc.detach(own);
+    }
+    let new = if let Some(pattern) = pattern {
+        let new = doc.append_element(lvl, "mc:AlternateContent");
+        doc.set_attr(new, "xmlns:mc", MC_NS);
+        let choice = doc.append_element(new, "mc:Choice");
+        // `Requires` names a prefix, which is declared where it is used.
+        doc.set_attr(choice, "xmlns:w14", W14_NS);
+        doc.set_attr(choice, "Requires", "w14");
+        let custom = doc.append_element(choice, "w:numFmt");
+        doc.set_attr(custom, "w:val", "custom");
+        doc.set_attr(custom, "w:format", pattern);
+        let fallback = doc.append_element(new, "mc:Fallback");
+        let plain = doc.append_element(fallback, "w:numFmt");
+        doc.set_attr(plain, "w:val", "decimal");
+        new
+    } else {
+        let new = doc.append_element(lvl, "w:numFmt");
+        doc.set_attr(new, "w:val", format);
+        new
+    };
+    doc.detach(new);
+    let start = doc.children_named(lvl, "start").last();
+    match start {
+        Some(start) => doc.insert_after(start, new),
+        None => doc.insert(lvl, 0, new),
+    }
 }
 
 fn write_numbering(package: &mut Package, map: &SourceMap, old: &ibis_doc_model::Numbering, new: &ibis_doc_model::Numbering, current: &Presentation) -> Result<(), Error> {
@@ -9196,7 +11802,7 @@ fn write_numbering(package: &mut Package, map: &SourceMap, old: &ibis_doc_model:
                 }
             };
             if x.format != y.format {
-                set(doc, "numFmt", Some(&y.format), &["start"]);
+                write_number_format(doc, lvl, &y.format);
             }
             if x.lvl_restart != y.lvl_restart {
                 let v = y.lvl_restart.map(|n| n.to_string());
@@ -9261,10 +11867,9 @@ fn write_numbering(package: &mut Package, map: &SourceMap, old: &ibis_doc_model:
     let write_lvl = |doc: &mut XmlDocument, parent: NodeId, ilvl: u32, level: &ibis_doc_model::ListLevel| {
         let lvl = doc.append_element(parent, &w("lvl"));
         doc.set_attr(lvl, "w:ilvl", &ilvl.to_string());
-        for (name, value) in [("start", level.start.to_string()), ("numFmt", level.format.clone())] {
-            let e = doc.append_element(lvl, &w(name));
-            doc.set_attr(e, "w:val", &value);
-        }
+        let start = doc.append_element(lvl, &w("start"));
+        doc.set_attr(start, "w:val", &level.start.to_string());
+        write_number_format(doc, lvl, &level.format);
         if let Some(restart) = level.lvl_restart {
             let e = doc.append_element(lvl, &w("lvlRestart"));
             doc.set_attr(e, "w:val", &restart.to_string());
@@ -9372,7 +11977,7 @@ fn write_numbering(package: &mut Package, map: &SourceMap, old: &ibis_doc_model:
     Ok(())
 }
 
-thread_local! {
+ibis_tls::thread_local! {
     /// The relationships of the new charts' parts (by shape id), for the part being written.
     static NEW_CHART_RELS: std::cell::RefCell<HashMap<u64, String>> = std::cell::RefCell::new(HashMap::new());
 }
@@ -9438,7 +12043,7 @@ pub(crate) fn chart_part_by_ordinal(package: &Package, map: &SourceMap, flow: &i
 
 /// The media of the pictures in `blocks` (tables' too).
 // limit-ok: walks the document model, whose tables nest at most `MAX_TABLE_NESTING` (readers and commands keep to it)
-fn pictures_in(blocks: &[Block], out: &mut HashSet<MediaId>) {
+fn pictures_in(blocks: &[Block], out: &mut std::collections::BTreeSet<MediaId>) {
     for b in blocks {
         match b {
             Block::Paragraph(p) => {
@@ -9472,13 +12077,27 @@ fn pictures_in(blocks: &[Block], out: &mut HashSet<MediaId>) {
     }
 }
 
+/// Every shape in `blocks` (tables' too).
+// limit-ok: walks the document model, whose tables nest at most `MAX_TABLE_NESTING` (readers and commands keep to it)
+fn shapes_in<'a>(blocks: &'a [Block], out: &mut Vec<&'a Shape>) {
+    for b in blocks {
+        match b {
+            Block::Paragraph(p) => out.extend(p.runs.iter().filter_map(|r| if let FlowRunKind::Shape(shape) = &r.kind { Some(shape.as_ref()) } else { None })),
+            Block::Table(t) => t.rows.iter().flat_map(|r| &r.cells).for_each(|c| shapes_in(&c.blocks, out)),
+        }
+    }
+}
+
 const IMAGE_REL: &str = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/image";
 
 /// A new media part (`word/media/imageN.ext`) with `media`'s bytes, related
-/// from `part`; its relationship's id.
+/// from `part`; its relationship's id. A WebP picture is written as PNG (Office reads no WebP); one of a kind that is not known, as the bytes it is: a document with one
+/// can be saved, and loses nothing.
 fn add_media(package: &mut Package, part: &str, media: &ibis_doc_model::Media) -> Result<String, Error> {
     use ibis_doc_model::MediaFormat::*;
+    let png = (media.format == Webp).then(|| crate::epub::webp_as_png(&media.data)).flatten();
     let (ext, content_type) = match media.format {
+        _ if png.is_some() => ("png", "image/png"),
         Png => ("png", "image/png"),
         Jpeg => ("jpeg", "image/jpeg"),
         Gif => ("gif", "image/gif"),
@@ -9487,13 +12106,17 @@ fn add_media(package: &mut Package, part: &str, media: &ibis_doc_model::Media) -
         Emf => ("emf", "image/x-emf"),
         Wmf => ("wmf", "image/x-wmf"),
         Svg => ("svg", "image/svg+xml"),
-        _ => return Err(unsupported("この形式の画像の挿入")),
+        Webp => ("webp", "image/webp"),
+        _ => ("bin", "application/octet-stream"),
     };
     let dir = part.rsplit_once('/').map_or("", |(d, _)| d);
     let prefix = if dir.is_empty() { String::new() } else { format!("{dir}/") };
     let n = (1..).find(|n| !package.contains(&format!("{prefix}media/image{n}.{ext}"))).expect("a free name");
     let name = format!("{prefix}media/image{n}.{ext}");
-    package.set_bytes(&name, media.data.clone());
+    match png {
+        Some(png) => package.set_bytes(&name, png),
+        None => package.set_bytes(&name, media.data.clone()),
+    }
     package.set_override(&name, content_type)?;
     Ok(package.add_relationship(part, IMAGE_REL, &format!("media/image{n}.{ext}"), false)?)
 }
@@ -9503,7 +12126,7 @@ const SUBDOC_REL: &str = "http://schemas.openxmlformats.org/officeDocument/2006/
 
 /// The targets of the subdocuments (`w:subDoc`) in `blocks`.
 // limit-ok: walks the document model, whose tables nest at most `MAX_TABLE_NESTING` (readers and commands keep to it)
-fn subdocs_in(blocks: &[Block], out: &mut HashSet<String>) {
+fn subdocs_in(blocks: &[Block], out: &mut std::collections::BTreeSet<String>) {
     for b in blocks {
         match b {
             Block::Paragraph(p) => {
@@ -9524,7 +12147,7 @@ fn subdocs_in(blocks: &[Block], out: &mut HashSet<String>) {
 
 /// The addresses of the links in `blocks` (tables' too).
 // limit-ok: walks the document model, whose tables nest at most `MAX_TABLE_NESTING` (readers and commands keep to it)
-fn links_in(blocks: &[Block], out: &mut HashSet<String>) {
+fn links_in(blocks: &[Block], out: &mut std::collections::BTreeSet<String>) {
     for b in blocks {
         match b {
             Block::Paragraph(p) => {
@@ -9640,6 +12263,125 @@ pub fn genko_xml(g: &ibis_doc_model::GenkoPaper, page: &ibis_doc_model::PageSetu
     )
 }
 
+/// The way the text of a shape runs (`wps:bodyPr/@vert`).
+fn body_vertical(body: &ibis_doc_model::TextBody) -> &'static str {
+    match body.sideways.rem_euclid(21_600_000) {
+        5_400_000 => "vert",
+        16_200_000 => "vert270",
+        _ if body.vertical => body.vertical_kind.ooxml(),
+        _ => "horz",
+    }
+}
+
+/// The look of a floating picture, or of one in a group.
+fn picture_shape_look(shape: &Shape, pic: &ibis_doc_model::Picture) -> ibis_doc_model::PictureLook {
+    ibis_doc_model::PictureLook {
+        rotation: shape.rotation,
+        flip_h: shape.flip_h,
+        flip_v: shape.flip_v,
+        crop: pic.crop,
+        stroke: pic.stroke.clone(),
+        luminance: pic.luminance,
+        duotone: pic.duotone,
+        alt_text: pic.alt_text.clone(),
+        decorative: pic.decorative,
+        name: pic.name.clone(),
+        linked_file: None,
+        soft_edge: pic.soft_edge,
+        shadow: pic.shadow,
+        reflection: pic.reflection.clone(),
+        clear: pic.clear,
+        effects: pic.effects,
+        geometry: pic.cut_to(),
+        effect_extent: [0; 4],
+    }
+}
+
+/// A length in points, as Word writes them in VML.
+fn vml_points(emu: i64) -> String {
+    let v = format!("{:.2}", emu as f64 / 12_700.0);
+    format!("{}pt", v.trim_end_matches('0').trim_end_matches('.'))
+}
+
+/// What an old drawing (`w:pict`) is after an edit (`Writer::changed_pict`).
+struct ChangedPict {
+    node: NodeId,
+    /// The first of its shapes that is still in it, where it is written; `None`: nothing of it is.
+    first: Option<ibis_doc_model::ShapeId>,
+    /// None of the shapes read is in it, but some that are not read are: it is written before the first that is a drawing of its own.
+    rest: bool,
+    /// The shapes that are drawings of their own now, with their old elements.
+    apart: HashMap<ibis_doc_model::ShapeId, Option<NodeId>>,
+}
+
+/// A shape of an old drawing (`w:pict`): its element, and how many EMU a unit of the group it is in is (across, down).
+struct VmlShapeAt {
+    node: NodeId,
+    scale: Option<(f64, f64)>,
+}
+
+/// The shapes of an old drawing in the order they are read in (`Reader::vml_collect_elements`).
+fn vml_shapes_in(doc: &XmlDocument, pict: NodeId) -> Vec<VmlShapeAt> {
+    // limit-ok: groups nest at most 16 deep, as they are read
+    fn walk(doc: &XmlDocument, container: NodeId, scale: Option<(f64, f64)>, depth: usize, out: &mut Vec<VmlShapeAt>) {
+        if depth >= 16 {
+            return;
+        }
+        for node in doc.elements(container) {
+            match doc.local_name(node) {
+                "group" => {
+                    let style = crate::docx::vml_style(doc.attr(node, "style").unwrap_or(""));
+                    let side = |key: &str, scale: Option<f64>| match scale {
+                        Some(scale) => crate::docx::vml_group_extent(style.get(key).map(String::as_str), scale),
+                        None => style.get(key).and_then(|v| crate::docx::vml_length(v)).map(|v| v as f64),
+                    };
+                    let (Some(width), Some(height)) = (side("width", scale.map(|s| s.0)).filter(|&v| v > 0.0), side("height", scale.map(|s| s.1)).filter(|&v| v > 0.0)) else { continue };
+                    let (across, down) = match doc.attr(node, "coordsize") {
+                        Some(raw) => match crate::docx::vml_pair_f64(Some(raw)) {
+                            Some((x, y)) if x > 0.0 && y > 0.0 => (x, y),
+                            _ => continue,
+                        },
+                        None => (1000.0, 1000.0),
+                    };
+                    walk(doc, node, Some((width / across, height / down)), depth + 1, out);
+                }
+                "rect" | "roundrect" | "oval" | "line" | "polyline" | "shape" => out.push(VmlShapeAt { node, scale }),
+                _ => {}
+            }
+        }
+    }
+    let mut out = Vec::new();
+    walk(doc, pict, None, 0, &mut out);
+    out
+}
+
+/// A member of a group of the file (`wpg:wgp`): its element, and the space its `a:xfrm` is in.
+struct GroupMemberAt {
+    node: NodeId,
+    space: crate::docx::GroupSpace,
+}
+
+/// Where an anchor puts a drawing on one axis, as the reader reads it (`parse_floating_anchor`).
+#[derive(PartialEq)]
+struct AnchorPlace {
+    relative: String,
+    align: Option<String>,
+    offset: i64,
+}
+
+impl AnchorPlace {
+    /// The place `slot` (`Writer::anchor_place_slot` of `name`) says. The reader does not read one in an `mc:AlternateContent`: the start of the column or of the paragraph.
+    fn of(doc: &XmlDocument, slot: NodeId, name: &str) -> Self {
+        let position = Some(slot).filter(|&n| doc.local_name(n) == name);
+        let text = |child: &str| position.and_then(|p| doc.child(p, child)).map(|c| doc.text(c).trim().to_string());
+        Self {
+            relative: position.and_then(|p| doc.attr(p, "relativeFrom")).unwrap_or(if name == "positionH" { "column" } else { "paragraph" }).to_string(),
+            align: text("align"),
+            offset: text("posOffset").and_then(|t| t.parse().ok()).unwrap_or(0),
+        }
+    }
+}
+
 /// The watermark in header `part`: Word's own (a run of a `v:shape`
 /// `PowerPlusWaterMarkObject…`) taken out, `watermark` (if any) put at the
 /// end of the header's first paragraph, as Word writes one (a WordArt
@@ -9744,6 +12486,9 @@ pub(crate) fn write_core_properties(package: &mut Package, props: &ibis_doc_mode
     }
     if let Some(c) = &props.category {
         xml.push_str(&format!("<cp:category>{}</cp:category>", xml_escape(c)));
+    }
+    if let Some(s) = &props.content_status {
+        xml.push_str(&format!("<cp:contentStatus>{}</cp:contentStatus>", xml_escape(s)));
     }
     if let Some(created) = &props.created {
         xml.push_str(&format!(r#"<dcterms:created xsi:type="dcterms:W3CDTF">{}</dcterms:created>"#, xml_escape(created)));
@@ -9940,17 +12685,12 @@ fn vml_style_with_size(style: &str, cx: i64, cy: i64) -> Option<String> {
     if crate::docx::vml_length(width) == Some(cx) && crate::docx::vml_length(height) == Some(cy) {
         return None;
     }
-    let pt = |emu: i64| {
-        let v = format!("{:.2}", emu as f64 / 12_700.0);
-        let v = v.trim_end_matches('0').trim_end_matches('.').to_string();
-        format!("{v}pt")
-    };
     Some(
         parts
             .iter()
             .map(|p| match p.split_once(':') {
-                Some((k, _)) if k.trim() == "width" => format!("{}:{}", k, pt(cx)),
-                Some((k, _)) if k.trim() == "height" => format!("{}:{}", k, pt(cy)),
+                Some((k, _)) if k.trim() == "width" => format!("{}:{}", k, vml_points(cx)),
+                Some((k, _)) if k.trim() == "height" => format!("{}:{}", k, vml_points(cy)),
                 _ => p.to_string(),
             })
             .collect::<Vec<_>>()

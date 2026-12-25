@@ -121,8 +121,9 @@ impl LocaleDefaults {
         docx_margins_twips: (1985, 1701, 1701, 1701),
         docx_hf_twips: (851, 992),
         xlsx_font: "游ゴシック", // i18n-ok（日本語 Excel 既定の書体名）
-        xlsx_size_pt: 12,
-        xlsx_row_height: "20",
+        // K0418: what Excel for Windows makes of a new book (`scripts/corpus/k0418_excel_new_book_win.ps1`: 16.0, ja-JP).
+        xlsx_size_pt: 11,
+        xlsx_row_height: "18.75",
         xlsx_charset: 128,
         xlsx_normal_style_name: "標準", // i18n-ok（日本語 Excel 既定のセルスタイル名）
         pptx_major_latin: "Aptos Display",
@@ -841,8 +842,8 @@ mod tests {
         let xlsx = blank_file_for_locale(Kind::Workbook, "ja").unwrap();
         let x_styles = read_part(&xlsx, "xl/styles.xml");
         let x_sheet = read_part(&xlsx, "xl/worksheets/sheet1.xml");
-        assert!(x_styles.contains(r#"<name val="游ゴシック"/>"#) && x_styles.contains(r#"<sz val="12"/>"#)); // i18n-ok
-        assert!(x_sheet.contains(r#"defaultRowHeight="20""#));
+        assert!(x_styles.contains(r#"<name val="游ゴシック"/>"#) && x_styles.contains(r#"<sz val="11"/>"#)); // i18n-ok
+        assert!(x_sheet.contains(r#"defaultRowHeight="18.75""#));
 
         let pptx = blank_file_for_locale(Kind::Presentation, "ja").unwrap();
         let p_pres = read_part(&pptx, "ppt/presentation.xml");

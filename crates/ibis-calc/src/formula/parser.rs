@@ -60,6 +60,14 @@ impl AreaRef {
         self.start.row == self.end.row && self.start.column == self.end.column && !self.whole_columns && !self.whole_rows
     }
 
+    /// `Top:Data!A9` read as the sheets Top to Data, as the range from the name `Top` it is when there is no such sheet (whoever knows the sheets asks for it).
+    pub(crate) fn from_name(&self) -> Option<Expr> {
+        let sheet = self.sheet.as_ref().filter(|s| s.book.is_none())?;
+        let last = SheetRef { first: sheet.last.clone()?, last: None, book: None, path: None };
+        let end = AreaRef { sheet: Some(last), ..self.clone() };
+        Some(Expr::Range(Box::new(Expr::Name { sheet: None, name: sheet.first.clone() }), Box::new(Expr::Ref(end))))
+    }
+
     /// The sheets of a 3-D reference as they are written, `First:Last`. (The same text is one sheet's name when an OpenDocument sheet has a `:` in it: whoever knows the sheets tells them apart.)
     pub(super) fn sheet_range(&self) -> Option<String> {
         let sheet = self.sheet.as_ref()?;
@@ -492,13 +500,37 @@ impl Parser {
             self.i += 1;
             let before = self.trim_spans.len();
             let at = self.i;
-            let right = self.trim_range()?;
+            let mut right = self.trim_range()?;
+            // `Data!A3:Data!A5:B8` is `Data!A3:(Data!A5:B8)`: the cell after a sheet's cell is on that sheet (K0332, measured with Excel).
+            let on_sheet = match &right {
+                Expr::Ref(r) => r.sheet.is_some() && r.is_cell(),
+                e => marker(e).is_some_and(|(sheet, ..)| sheet.is_some()),
+            };
+            if on_sheet && self.peek() == Some(&Token::Op(Op::Range)) && matches!(self.tokens.get(self.i + 1).map(|t| &t.token), Some(Token::Word(_) | Token::Number(_))) {
+                let back = (self.i, self.marks.len());
+                self.i += 1;
+                let corner = self.primary()?;
+                match combine_range(right.clone(), corner) {
+                    area @ Expr::Ref(_) => right = area,
+                    _ => {
+                        self.i = back.0;
+                        self.marks.truncate(back.1);
+                    }
+                }
+            }
             // Measured with Excel: `A1:A10.:.B10` (a cell, then a trimmed range) is refused when typed; `A:B.:.C` and `A.:.A:B` are not.
             if self.trim_spans.len() > before && matches!(&left, Expr::Ref(r) if r.is_cell()) {
                 self.i = at;
                 return Err(self.error("セルの参照の後にトリム参照は続けられません"));
             }
+            // Excel takes a sheet before the first of two columns or rows only: `Data!3:Data!4` and `Data!$A:Data!A` are refused when typed, and a file with
+            // them does not open (`Data!A:Data!B` is two names it does not know).
+            let line = is_line_only(&left) || is_line_only(&right);
             left = combine_range(left, right);
+            if line && matches!(left, Expr::Range(..)) {
+                self.i = at;
+                return Err(self.error("列全体・行全体の範囲のシート名は、左側だけに付けます"));
+            }
         }
         Ok(left)
     }
@@ -524,7 +556,7 @@ impl Parser {
             }
             self.i += 1;
             let right = self.postfix()?;
-            if !is_trim_end(&right) {
+            if !is_trim_end(&right) || matches!(&right, Expr::Ref(AreaRef { sheet: Some(_), .. }) | Expr::Name { sheet: Some(_), .. }) {
                 self.i -= 1;
                 return Err(self.error("トリム参照演算子の端にできるのはセル・列・行の参照だけです"));
             }
@@ -649,6 +681,10 @@ impl Parser {
                     Some(Token::Word(w)) => Ok(word_on_sheet(&w, Some(sheet), self)),
                     Some(Token::Number(n)) => {
                         let e = number_or_rows(n, self);
+                        if matches!(e, Expr::Number(_)) {
+                            self.i -= 1;
+                            return Err(self.error("シート名の後に参照がありません"));
+                        }
                         Ok(with_sheet(e, sheet))
                     }
                     Some(Token::Error(e)) => Ok(Expr::Error(e)),
@@ -839,6 +875,11 @@ fn marker(e: &Expr) -> Option<(Option<SheetRef>, bool, u32, bool)> {
 /// A cell, a whole column or a whole row: what a trim operator takes at an end.
 fn is_trim_end(e: &Expr) -> bool {
     matches!(e, Expr::Ref(r) if r.is_cell()) || marker(e).is_some()
+}
+
+/// A row, or a column with `$`, on a sheet or with `$`: nothing but an end of a range of rows or columns (`A` alone may be a name, `3` a number).
+fn is_line_only(e: &Expr) -> bool {
+    marker(e).is_some_and(|(sheet, column, _, fixed)| fixed || (!column && sheet.is_some()))
 }
 
 /// `left:right`.

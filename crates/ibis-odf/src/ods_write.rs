@@ -153,6 +153,8 @@ pub(crate) fn formula_to_odf_with_sheets(formula: &str, sheet_names: &[String]) 
     let mut out = String::from("of:=");
     let mut i = 0;
     let mut array_depth = 0usize;
+    // Of each open parenthesis, whether it holds the arguments of a function.
+    let mut calls: Vec<bool> = Vec::new();
     while i < chars.len() {
         let c = chars[i];
         let prev_word = i > 0 && (chars[i - 1].is_alphanumeric() || chars[i - 1] == '_' || chars[i - 1] == '.');
@@ -186,8 +188,19 @@ pub(crate) fn formula_to_odf_with_sheets(formula: &str, sheet_names: &[String]) 
             i += 1;
             continue;
         }
+        if c == '(' || c == ')' {
+            if c == '(' {
+                calls.push(prev_word || (i > 0 && chars[i - 1] == ')'));
+            } else {
+                calls.pop();
+            }
+            out.push(c);
+            i += 1;
+            continue;
+        }
         if c == ',' {
-            out.push(';');
+            // Between references and not arguments it joins them (`Sheet1!A1,Sheet1!B2` as a name, `AREAS((A1,B2))`): `~`, ODF 1.3 part 4 6.4.13.
+            out.push(if array_depth > 0 || calls.last() == Some(&true) { ';' } else { '~' });
             i += 1;
             continue;
         }
@@ -240,7 +253,8 @@ pub(crate) fn formula_to_odf_with_sheets(formula: &str, sheet_names: &[String]) 
             if chars.get(j) == Some(&'!') {
                 sheet = Some((chars[i..j].iter().collect(), None));
                 start = j + 1;
-            } else if chars.get(j) == Some(&':') {
+            } else if chars.get(j) == Some(&':') && ibis_calc::formula::parser::parse_cell(&chars[i..j].iter().collect::<String>()).is_none() {
+                // (`A2:Data!A6` is a range from the cell A2, not the sheets A2 to Data: K0332.)
                 let mut k = j + 1;
                 while k < chars.len() && (chars[k].is_alphanumeric() || chars[k] == '_' || chars[k] == '.') {
                     k += 1;
@@ -1121,7 +1135,7 @@ fn print_titles_odf_expression(formula: &str) -> Option<String> {
     for raw in formula.split(',') {
         let part = raw.trim();
         let (sheet, range) = part.rsplit_once('!')?;
-        let sheet_name = sheet.trim().trim_matches('\'').replace("''", "'");
+        let sheet_name = ibis_calc::formula::unquote_sheet(sheet);
         let qsheet = if !sheet_name.is_empty() && sheet_name.chars().all(|c| c.is_alphanumeric() || c == '_') {
             format!("'{sheet_name}'")
         } else {
@@ -1137,21 +1151,25 @@ fn print_titles_odf_expression(formula: &str) -> Option<String> {
     (!parts.is_empty()).then(|| format!("of:={}", parts.join("~")))
 }
 
+/// Whether `text`, what is before the last `!` of a reference, is the name of one sheet: quoted, or of the letters a name has without quotes (`[1]Sheet1` is of another workbook). `Sheet1!$A$1,Sheet1` of
+/// two references is not (K0422).
+fn is_one_sheet(text: &str) -> bool {
+    match text.strip_prefix('\'') {
+        Some(rest) => rest.strip_suffix('\'').is_some_and(|name| !name.replace("''", "").contains('\'')),
+        None => text.chars().all(|c| c.is_alphanumeric() || matches!(c, '_' | '.' | '[' | ']')),
+    }
+}
+
 /// Emit `<table:named-range>` for a pure single-sheet cell/range reference, or `<table:named-expression>`
 /// for constants, formulas, 3D references, and full-row/col references (ODF-S3).
 fn named_item_xml(n: &ibis_doc_model::DefinedName, default_sheet: &str, sheet_names: &[String]) -> String {
     let f = n.formula.trim();
     if let Some((sheet, range)) = f.rsplit_once('!')
         && !sheet.contains(':')
-        && !sheet.contains('(')
-        && !sheet.contains('+')
-        && !sheet.contains('-')
-        && !sheet.contains('*')
-        && !sheet.contains('/')
+        && is_one_sheet(sheet)
     {
-        let sheet_clean = sheet.trim().trim_matches('\'').replace("''", "'");
-        let range_clean = range.trim().replace('$', "");
-        let cells: Vec<&str> = range_clean.split(':').collect();
+        let sheet_clean = ibis_calc::formula::unquote_sheet(sheet);
+        let cells: Vec<&str> = range.trim().split(':').collect();
         if !cells.is_empty()
             && cells.len() <= 2
             && cells.iter().all(|c| cell_at(&c.chars().collect::<Vec<_>>(), 0) == Some(c.len()))
@@ -1161,11 +1179,11 @@ fn named_item_xml(n: &ibis_doc_model::DefinedName, default_sheet: &str, sheet_na
             } else {
                 format!("{0}.{1}", sheet_part(&sheet_clean), cells[0])
             };
+            // (With its `$`, K0422. A part without one is, in Excel's file, as it is seen from A1.)
             return format!(
-                "<table:named-range table:name=\"{}\" table:base-cell-address=\"{}.{}\" table:cell-range-address=\"{}\"/>",
+                "<table:named-range table:name=\"{}\" table:base-cell-address=\"{}.$A$1\" table:cell-range-address=\"{}\"/>",
                 esc(&n.name),
                 sheet_part(&sheet_clean),
-                cells[0],
                 address
             );
         }
@@ -1851,12 +1869,16 @@ mod tests {
         assert_eq!(formula_to_odf("IF(A1>0,\"a,b\",\"c\")"), "of:=IF([.A1]>0;\"a,b\";\"c\")");
         assert_eq!(formula_to_odf("SUM('My Sheet'!A1:B2)"), "of:=SUM([$'My Sheet'.A1:.B2])");
         assert_eq!(formula_to_odf("LOG10($A$1)"), "of:=LOG10([.$A$1])");
+        assert_eq!(formula_to_odf("SUM(Data!A2:Data!A6)+SUM(A2:Data!A6)"), "of:=SUM([$Data.A2]:[$Data.A6])+SUM([.A2]:[$Data.A6])");
         assert_eq!(formula_to_odf("LEN(@A1:A3)"), "of:=LEN(COM.MICROSOFT.SINGLE([.A1:.A3]))");
         assert_eq!(formula_to_odf("@A1:A3*2"), "of:=COM.MICROSOFT.SINGLE([.A1:.A3])*2");
         assert_eq!(formula_to_odf("SUM(Sheet1:Sheet3!A1)"), "of:=SUM([$Sheet1.A1:$Sheet3.A1])");
         assert_eq!(formula_to_odf("SUM(A:A)"), "of:=SUM([.A:.A])");
         assert_eq!(formula_to_odf("SUM(1:3)"), "of:=SUM([.1:.3])");
         assert_eq!(formula_to_odf("SUM({1,2;3,4})"), "of:=SUM({1;2|3;4})");
+        assert_eq!(formula_to_odf("Data!A1,Data!B2:C3"), "of:=[$Data.A1]~[$Data.B2:.C3]");
+        assert_eq!(formula_to_odf("AREAS((A1,B2))+SUM((A1+1),2)"), "of:=AREAS(([.A1]~[.B2]))+SUM(([.A1]+1);2)");
+        assert_eq!(formula_to_odf("LAMBDA(x,y,x+y)(1,2)"), "of:=LAMBDA(x;y;x+y)(1;2)");
         assert_eq!(formula_to_odf("'Q1:Q2'!A1+1"), "of:=[$'Q1:Q2'.A1]+1");
         assert_eq!(column_letters(27), "AB");
     }

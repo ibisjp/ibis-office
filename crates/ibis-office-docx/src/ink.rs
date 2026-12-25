@@ -148,6 +148,7 @@ pub(crate) fn build_ink_geometry(points_pt: &[(f32, f32)]) -> Option<((i64, i64)
         guides: Vec::new(),
         paths: vec![path],
         text_rect: None,
+        ..Default::default()
     };
     let geom = Geometry::Formula(FormulaGeometry {
         preset: None,

@@ -15,7 +15,7 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
 }
 
 /// Word 365's PDF of `docx-reflection-309-{box,body}.docx` (`scripts/corpus/gen_reflection_309.py`, `office_truth_win.ps1`, 300 dpi), row by
-/// row: the baseline (points from the page's top), and in the band 0.5 to 16 pt below it (x 63 to 126 pt: the characters, not the caret and the paragraph marks at their left or the one at their right) the mean darkness (0 white, 1
+/// row: the baseline (points from the page's top), and in the band 0.5 to 16 pt below it (x 63 to 126 pt: the characters, not the caret at their left; the formatting marks are not shown) the mean darkness (0 white, 1
 /// black, of the grey `0.299 r + 0.587 g + 0.114 b`) and the last row with ink (darkness above 8 of 255, points below the baseline). The
 /// rows: the reporter's preset (a purple gradient, `sy` −90 %, `stA` 53 %, `endPos` 35.5 %), the same in a solid blue, `sy` −100 % with
 /// `endPos` 90 %, and 游ゴシック with `endPos` 55 %.
@@ -53,6 +53,12 @@ fn page_pixels(s: &mut Scenario, (x, y, w, h): (f32, f32, f32, f32)) -> (usize, 
 /// line above the baseline times `endPos` and `|sy|`, `text_reflection`).
 fn reflection_rows(path: &str, word: &[(f32, f32, f32)]) {
     let mut s = Scenario::open(path);
+    // Word's PDF has no formatting marks. The marks of the paragraphs the boxes are anchored in reach into the first row's band where the page's lines are lower than on Windows (macOS).
+    s.update(|e, _, cx| {
+        e.edit_marks(|open, options| (*open, *options) = (false, crate::prefs::FormattingMarksOptions::NONE));
+        cx.notify();
+    });
+    assert!(!s.with(|e, _| { let (open, options) = e.marks_state(); options.any_visible(open) }), "no formatting mark is shown");
     let mut failures = Vec::new();
     for (row, &(base, word_mean, word_last)) in word.iter().enumerate() {
         let (top, height) = (base - 42.0, 60.0);

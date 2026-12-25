@@ -32,14 +32,18 @@ docx.list.suffix-none	なし
 docx.bookmark	ブックマーク…
 docx.watermark	透かし…
 docx.style.new	新しいスタイル…
+docx.style.menu	スタイルメニュー
 docx.cstyle	文字スタイル
 docx.cstyle.clear	文字スタイルの解除
 app.settings	設定…
 app.file.print	印刷…
 about.version	バージョン {version}
 about.license	AGPL-3.0-only または商用ライセンスで提供しています。
+about.privacy	プライバシーポリシー
 about.hwp-spec-credit	HWP の取り込みは、Hancom の公開仕様に基づいています。
 about.update-available	新しいバージョンがあります。
+about.downloaded-licenses	ダウンロードしたもののライセンス
+about.licenses	同梱の部品のライセンス
 xlsx.print-options	印刷オプション
 xlsx.print.gridlines	枠線
 xlsx.print.headings	行列見出し
@@ -479,6 +483,7 @@ fix.update.no	いいえ
 fix.update.failed	更新できませんでした。
 fix.update.failed.detail	ダウンロードのページから入れ直してください。{url}
 fix.update.translocated.detail	ibisOffice.appをアプリケーションフォルダへ移して開き直すと自動で更新できます。
+fix.update.not-writable.detail	書き込み権限がありません。管理者に依頼してください。
 fix.update.setting	起動時に更新を確かめる
 fix.update.setting.note	新しいバージョンがあれば、ダウンロードして更新するかどうかを聞きます。
 fix.update.log-path	更新のログ：{log}

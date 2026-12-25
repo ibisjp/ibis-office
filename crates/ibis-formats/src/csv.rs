@@ -415,6 +415,13 @@ pub fn blank_workbook_for_locale(locale: &str) -> Result<Vec<u8>, Error> {
     )
 }
 
+/// The empty workbook another kind of file (DPC, UKE, the review of an SBOM) is read into. As a text file's, in 游ゴシック 12 pt: how such a file looks does not follow the size of new
+/// workbooks (K0418).
+pub(crate) fn workbook_for_import() -> Result<Vec<u8>, Error> {
+    let theme = crate::new_file::theme_365_for_locale(&crate::LocaleDefaults::for_locale("ja"));
+    workbook_build("", &crate::sheet_name(1), ',', None, None, Some(theme), false, ibis_calc::input::CsvTyping::EXCEL)
+}
+
 fn workbook_build(
     text: &str,
     name: &str,
@@ -472,17 +479,19 @@ fn workbook_build(
             format!("{}", (f.size_pt as f64 * 20.0 / 12.0 * 4.0).ceil() / 4.0),
             "標準", // i18n-ok（日本語 Excel 既定のセルスタイル名）
         ),
-        (None, Some(d)) if !d.is_japanese => (
+        (None, Some(d)) => (
             format!(
-                r#"<font><sz val="{}"/><color theme="1"/><name val="{}"/><family val="2"/><charset val="{}"/></font>"#,
+                r#"<font><sz val="{}"/><color theme="1"/><name val="{}"/><family val="2"/><charset val="{}"/>{}</font>"#,
                 d.xlsx_size_pt,
                 escape(d.xlsx_font),
                 d.xlsx_charset,
+                if d.is_japanese { r#"<scheme val="minor"/>"# } else { "" },
             ),
             d.xlsx_row_height.to_string(),
             d.xlsx_normal_style_name,
         ),
-        (None, _) => (
+        // A text file, and what is read into a workbook of ours: 12 pt, not the 11 pt of a new workbook (K0418).
+        (None, None) => (
             r#"<font><sz val="12"/><color theme="1"/><name val="游ゴシック"/><family val="2"/><charset val="128"/><scheme val="minor"/></font>"#.to_string(),
             "20".to_string(),
             "標準", // i18n-ok（日本語 Excel 既定のセルスタイル名）
@@ -493,9 +502,11 @@ fn workbook_build(
         if formats.is_empty() { String::new() } else { format!(r#"<numFmts count="{}">{num_fmts}</numFmts>"#, formats.len()) },
         formats.len() + 1
     );
+    // K0418: a new Japanese workbook says no width of its columns, as Excel's: the width is worked out from the typeface's digit (`xlsx::base_column_width`, 72 px).
+    let base_columns = if locale.is_some_and(|d| d.is_japanese) { "" } else { "baseColWidth=\"10\" " };
     let right_to_left_attr = if right_to_left { "rightToLeft=\"1\" " } else { "" };
     let sheet = format!(
-        r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><dimension ref="A1"/><sheetViews><sheetView {right_to_left_attr}tabSelected="1" workbookViewId="0"/></sheetViews><sheetFormatPr baseColWidth="10" defaultRowHeight="{row_height}" customHeight="1"/><sheetData>{rows}</sheetData><pageMargins left="0.7" right="0.7" top="0.75" bottom="0.75" header="0.3" footer="0.3"/></worksheet>"#
+        r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><dimension ref="A1"/><sheetViews><sheetView {right_to_left_attr}tabSelected="1" workbookViewId="0"/></sheetViews><sheetFormatPr {base_columns}defaultRowHeight="{row_height}" customHeight="1"/><sheetData>{rows}</sheetData><pageMargins left="0.7" right="0.7" top="0.75" bottom="0.75" header="0.3" footer="0.3"/></worksheet>"#
     );
     let mut parts: Vec<(&str, String)> = vec![
         ("[Content_Types].xml", r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>"#.to_string()),
@@ -688,6 +699,34 @@ q\"
     fn records() {
         assert_eq!(parse("a,b\r\n\"c,d\",\"e\"\"f\"\n"), vec![vec!["a", "b"], vec!["c,d", "e\"f"]]);
         assert_eq!(parse("1,,3"), vec![vec!["1", "", "3"]]);
+    }
+
+    /// K0418: a new Japanese workbook has the size, the rows and the columns Microsoft Excel 365 (Windows, ja-JP) makes one with (`scripts/corpus/k0418_excel_new_book_win.ps1`: 11 pt, 18.75 pt,
+    /// 72 px); a text file and the other files read into a workbook of ours look as before, and so do the new workbooks of the other languages.
+    #[test]
+    fn a_new_japanese_workbook_is_as_excels_and_what_is_opened_is_as_before() {
+        let look = |bytes: Vec<u8>| {
+            let package = ibis_ooxml::Package::open(bytes.clone()).unwrap();
+            let format = String::from_utf8(package.read("xl/worksheets/sheet1.xml").unwrap().to_vec()).unwrap();
+            let format = format.split("<sheetFormatPr ").nth(1).unwrap().split("/>").next().unwrap().to_string();
+            let presentation = crate::save::open(bytes).unwrap().presentation;
+            let sheet = sheet_of(&presentation);
+            (presentation.workbook.as_ref().unwrap().default_style.as_ref().unwrap().font_size, sheet.default_row as f64 / 12_700.0, (sheet.default_column as f64 / 9525.0).round(), format)
+        };
+        let new = look(blank_workbook_for_locale("ja").unwrap());
+        assert_eq!((new.0, new.3.as_str()), (1100, r#"defaultRowHeight="18.75" customHeight="1""#));
+        assert_eq!(new, look(blank_workbook().unwrap()));
+        #[cfg(windows)]
+        assert_eq!((new.1, new.2), (18.75, 72.0));
+        let before = r#"baseColWidth="10" defaultRowHeight="20" customHeight="1""#;
+        for (what, bytes) in [("a text file", workbook_from("a,b\n1,2\n", "test").unwrap()), ("another file", workbook_for_import().unwrap())] {
+            let made = look(bytes);
+            assert_eq!((made.0, made.3.as_str()), (1200, before), "{what}");
+        }
+        for locale in ["en", "ko", "zh-Hans", "zh-Hant", "ar", "vi"] {
+            let made = look(blank_workbook_for_locale(locale).unwrap());
+            assert_eq!((made.0, made.3.as_str()), (1100, r#"baseColWidth="10" defaultRowHeight="15" customHeight="1""#), "{locale}");
+        }
     }
 
     /// #243: a text file opened with a chosen font is shown in it (the cells' style, and a row as high as the size needs); without

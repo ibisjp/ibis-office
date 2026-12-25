@@ -15,6 +15,33 @@
 /// (set by the app; Japanese by default).
 static ENGLISH_NAMES: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
+/// The ISO 15924 script of the East Asian language the UI shows (GitHub #491): `0` Jpan (Japanese, and the UI languages that are not East Asian, as
+/// before), `1` Hans, `2` Hant, `3` Hang. Excel picks the theme's East Asian face by the language of Office (a workbook says no language of its text),
+/// and Word by it when the document's `w:themeFontLang` names no East Asian language: ibisOffice takes the UI's language for Office's.
+static UI_EAST_ASIAN_SCRIPT: std::sync::atomic::AtomicU8 = std::sync::atomic::AtomicU8::new(0);
+
+/// Tell the reader the language of the UI (a BCP 47 tag, `zh-CN`): the theme's East Asian face of a workbook, and of a document whose language says
+/// none, follows it (GitHub #491).
+pub fn set_ui_language(tag: &str) {
+    let code = match theme::east_asian_script(tag) {
+        Some("Hans") => 1,
+        Some("Hant") => 2,
+        Some("Hang") => 3,
+        _ => 0,
+    };
+    UI_EAST_ASIAN_SCRIPT.store(code, std::sync::atomic::Ordering::Relaxed);
+}
+
+/// The script of the UI's East Asian language (see [`set_ui_language`]).
+pub fn ui_east_asian_script() -> &'static str {
+    match UI_EAST_ASIAN_SCRIPT.load(std::sync::atomic::Ordering::Relaxed) {
+        1 => "Hans",
+        2 => "Hant",
+        3 => "Hang",
+        _ => "Jpan",
+    }
+}
+
 /// Give the names made in documents in English (`true`) or Japanese, as the
 /// UI shows.
 pub fn set_english_names(english: bool) {
@@ -87,6 +114,8 @@ mod comments;
 pub mod art_borders;
 mod blank;
 pub mod builtin_styles;
+mod normal_template;
+pub use normal_template::with_word_language;
 mod cfb;
 mod cell_style;
 mod clip_poster;
@@ -94,6 +123,7 @@ pub use clip_poster::{clip_poster, screenshot_snapshot};
 mod chart;
 mod chart_ex;
 pub mod csv;
+mod data_binding;
 pub mod dicom;
 pub mod eml;
 pub mod eml_fetch;
@@ -108,11 +138,14 @@ pub mod dpc;
 pub mod fhir;
 pub mod xml_preview;
 pub mod okf;
+pub mod photo;
 pub mod pii_preflight;
 pub mod uke;
 pub mod words;
 pub mod progress;
 mod docx;
+mod docx_box;
+mod docx_repeats;
 pub use docx::parse_universal_measure_emu;
 pub mod docx_convert;
 pub mod lawtext;
@@ -139,6 +172,7 @@ pub mod test_files;
 pub mod svg_convert;
 pub mod theme_effects;
 pub mod theme_colors;
+pub mod theme_fonts;
 mod theme;
 mod drawing_props;
 mod xlsb;
@@ -260,21 +294,35 @@ pub use svg_convert::convert_svg_to_shapes;
 
 /// Why a file could not be read. The message is for the user.
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub struct Error(String);
+pub struct Error {
+    message: String,
+    /// The writer does not write this change of the model (nothing went wrong in the writing): [`Error::is_refusal`].
+    refusal: bool,
+}
 
 impl Error {
     pub fn new(message: impl Into<String>) -> Self {
-        Self(message.into())
+        Self { message: message.into(), refusal: false }
+    }
+
+    /// The error of a change the writer does not write.
+    pub fn refusal(message: impl Into<String>) -> Self {
+        Self { message: message.into(), refusal: true }
+    }
+
+    /// Whether a change of the model is refused, not a failure of the reading or the writing (K0321: the windows say so in their own language).
+    pub fn is_refusal(&self) -> bool {
+        self.refusal
     }
 
     pub fn xml(part: &str, err: roxmltree::Error) -> Self {
-        Self(format!("{part} を読めません: {err}"))
+        Self::new(format!("{part} を読めません: {err}"))
     }
 }
 
 impl std::fmt::Display for Error {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.write_str(&self.0)
+        f.write_str(&self.message)
     }
 }
 
@@ -525,7 +573,7 @@ pub fn blank(kind: Kind) -> Presentation {
                     state: ibis_doc_model::SheetState::Visible,
                     slide: Some(slide_id),
                     hidden: None,
-                    other: false,
+                    other: false, hidden_shapes: Vec::new(),
                 }],
                 ..Default::default()
             };

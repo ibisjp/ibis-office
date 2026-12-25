@@ -287,7 +287,12 @@ fn leak_format(format: String) -> &'static str {
 /// date cannot show (negative, 1900/1/0, past 9999/12/31) stays a number.
 pub fn number_edit_text(n: f64, code: &str, date1904: bool) -> String {
     use crate::numfmt::{DatePart as D, Token};
-    let plain = || crate::eval::number_to_text(n);
+    let dec = crate::region::current().decimal;
+    let format_num = |v: f64| {
+        let s = crate::eval::number_to_text(v);
+        if dec == '.' { s } else { s.replace('.', &dec.to_string()) }
+    };
+    let plain = || format_num(n);
     let parsed = crate::numfmt::parsed(code);
     let Some(section) = parsed.first() else { return plain() };
     if section.invalid || !n.is_finite() {
@@ -318,7 +323,7 @@ pub fn number_edit_text(n: f64, code: &str, date1904: bool) -> String {
         };
     }
     if section.tokens.iter().any(|t| matches!(t, Token::Percent)) {
-        return format!("{}%", crate::eval::number_to_text(n * 100.0));
+        return format!("{}%", format_num(n * 100.0));
     }
     plain()
 }
@@ -571,6 +576,31 @@ mod tests {
         }
     }
 
+    /// #467 T11 (D1 plan A): edit text for numbers & percentages follows the region's decimal separator
+    /// so F2 -> Enter roundtrips cleanly as a number instead of turning into text.
+    #[test]
+    fn issue467_t11_number_edit_text_follows_region() {
+        let pl = crate::region::Region::from_settings("pl-PL", ',', '\u{00A0}', "3;0", ';', DateOrder::Dmy, '.', "zł");
+        let de = crate::region::Region::named("de-DE").expect("de-DE");
+        for region in [pl, de] {
+            crate::region::with_region(region.clone(), || {
+                for (n, code, want) in [
+                    (1.5, "General", "1,5"),
+                    (1234.5, "#,##0.00", "1234,5"),
+                    (0.125, "0.0%", "12,5%"),
+                    (12.0, "General", "12"),
+                ] {
+                    let got = number_edit_text(n, code, false);
+                    assert_eq!(got, want, "{}: {n} {code}", region.name);
+                    match parse_input(&got, false) {
+                        Typed::Value(CellValue::Number(back), _) => assert!((back - n).abs() < 1e-9, "{}: {got} -> {back}", region.name),
+                        other => panic!("{}: {got} parsed as {other:?}", region.name),
+                    }
+                }
+            });
+        }
+    }
+
     #[test]
     fn signed_formula_entry_preserves_typed_literals() {
         for text in ["+A1", "-A1", "+SUM(A1:A3)", "-2^2", "+1+2"] {
@@ -607,7 +637,7 @@ mod tests {
 /// asked each time a text file is read. With none given (a library, a tool, a test: nobody asked) the answer is yes, as it always was; the application's setting is off until the user turns it on.
 static CSV_EXCEL_COMPAT_SOURCE: std::sync::OnceLock<fn() -> bool> = std::sync::OnceLock::new();
 
-thread_local! {
+ibis_tls::thread_local! {
     /// What a test (`with_csv_excel_compat`) chose for the thread, ahead of the application's setting.
     static CSV_EXCEL_COMPAT_OVERRIDE: std::cell::Cell<Option<bool>> = const { std::cell::Cell::new(None) };
 }

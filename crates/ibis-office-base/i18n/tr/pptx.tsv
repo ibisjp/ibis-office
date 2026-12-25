@@ -871,6 +871,7 @@ pptx.timing-panel.transition-timing-slide-index	Slayt {index} geçiş zamanlamas
 pptx.copy-slide	Slaytı Kopyala
 pptx.cut-slide	Slaytı Kes
 pptx.paste-slide	Slaytı Yapıştır
+pptx.paste-picture	Resim
 xlsx.new-note	Yeni Not
 xlsx.note-edit	Notu Düzenle
 xlsx.note-delete	Notu Sil
@@ -1036,6 +1037,16 @@ pptx.theme-panel.heading-font-latin	Başlık Yazı Tipi (Latin)
 pptx.theme-panel.heading-font-east-asian	Başlık Yazı Tipi (Doğu Asya)
 pptx.theme-panel.body-font-latin	Gövde Yazı Tipi (Latin)
 pptx.theme-panel.body-font-east-asian	Gövde Yazı Tipi (Doğu Asya)
+pptx.theme-panel.heading-font-complex	Başlık Yazı Tipi (Karmaşık Betik)
+pptx.theme-panel.body-font-complex	Gövde Yazı Tipi (Karmaşık Betik)
+pptx.theme-fonts	Tema Yazı Tipleri
+pptx.theme-fonts.office	Office (Aptos)
+pptx.theme-fonts.calibri	Office 2007-2022 (Calibri)
+pptx.theme-fonts.arial	Arial
+pptx.theme-fonts.times	Times New Roman
+pptx.theme-fonts.century-gothic	Century Gothic
+pptx.theme-fonts.meiryo	Meiryo
+pptx.theme-fonts.customize	Yazı Tiplerini Özelleştir…
 pptx.theme-panel.theme-colors-fonts	Tema Renkleri ve Yazı Tipleri
 chart.type.column	Kümelenmiş Sütun
 chart.type.column-stacked	Yığılmış Sütun
@@ -1258,9 +1269,6 @@ pptx.infobar.final.edit-anyway	Yine de Düzenle
 pptx.infobar.legacy.title	[Uyumluluk Modu] (PowerPoint 97-2003)
 pptx.infobar.legacy.message	Bu sunu eski biçimde (Uyumluluk Modu) açıldı. Tüm yeni özellikleri kullanmak için geçerli biçime dönüştürün.
 pptx.infobar.legacy.convert	En Son Biçime Dönüştür
-pptx.infobar.readonly.title	Salt Okunur Önerilir
-pptx.infobar.readonly.message	Değişiklik yapmanız gerekmiyorsa yazar bu sunuyu salt okunur olarak açmanızı öneriyor.
-pptx.infobar.readonly.enable-editing	Düzenlemeyi Etkinleştir
 pptx.properties-panel.presentation-properties	Sunu Özellikleri
 pptx.properties-panel.slides	Slaytlar
 pptx.properties-panel.shapes	Şekiller

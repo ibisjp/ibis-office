@@ -663,6 +663,17 @@ file.cannot-write	Impossibile scrivere in {path}: {error}
 file.save-failed	Impossibile salvare: {error}
 file.save-failed-dialog	Salvataggio del file non riuscito.
 file.save-failed-detail	Dettagli: {error}
+file.change-not-saved-yet	Questo documento contiene un elemento che non può ancora essere salvato. ({error})
+file.change-not-saved-yet.undo	Questa modifica non può ancora essere salvata. Annullarla per salvare il documento. ({error})
+file.original.lost	La posizione del file originale non è più nota. Salvalo con un altro nome.
+file.original.missing	Impossibile trovare il file originale. Salvalo con un altro nome.
+file.original.denied	Manca l'autorizzazione a scrivere nel file originale (può venire meno anche quando il file viene spostato o eliminato). Salvalo con un altro nome.
+file.original.full	Lo spazio libero nella posizione di salvataggio non è sufficiente.
+file.original.incomplete	Non è stato possibile scrivere il file fino alla fine.
+file.original.restored	Il contenuto precedente del file originale è stato ripristinato.
+file.original.damaged	Il file originale potrebbe essere vuoto o incompleto. Salvalo con un altro nome.
+file.partly-written	{written} è stato esportato, ma {path} no: {error}
+file.only-one-file	Su questo dispositivo ogni esportazione può salvare un solo file.
 file.export-failed	Impossibile esportare: {error}
 file.new-failed	Impossibile creare un nuovo file: {error}
 file.copy-name	{name} copia.{ext}
@@ -779,6 +790,14 @@ shell.autorecover.deleted	Eliminato
 shell.autorecover.open-failed	Impossibile aprire
 shell.autorecover.opened	Aperto il file di salvataggio automatico. Salvalo con un nome
 shell.autorecover.recovered-name	[Recuperato] {file_name}
+shell.kept-file.not-saved	La modifica non è ancora stata salvata. Verrà riprovato automaticamente.
+shell.kept-file.in-use	Un'altra app sta usando il file oppure non si dispone dell'autorizzazione di scrittura.
+shell.kept-file.read-only	Il file è di sola lettura.
+shell.kept-file.disk-full	Il disco è pieno.
+shell.kept-file.broken	Una parte del file è danneggiata e non è stato possibile leggerla. Il resto continua a essere usato.
+shell.kept-file.emptied	Il file era vuoto, quindi vengono usati i valori predefiniti.
+shell.kept-file.keys-lost	Il file che protegge le chiavi era danneggiato ed è stato ricreato. Inserire di nuovo le chiavi API delle altre connessioni.
+shell.kept-file.lost-at-quit	Non è stato possibile salvare l'ultima modifica alla chiusura precedente.
 file.without-macros-done	Esportato senza macro: {path}
 settings.save	Salvataggio
 settings.trust	Centro protezione
@@ -798,6 +817,7 @@ settings.trust.links-warning	Mostra una barra di avviso quando apro una cartella
 settings.trust.links-note	I valori dei collegamenti restano quelli dell'ultimo salvataggio. Aggiornali con la barra o con Dati > Collegamenti a cartelle di lavoro.
 settings.trust.macros	Macro
 settings.trust.macros-note	Le macro VBA non vengono eseguite. Un file con macro (.xlsm e simili) viene salvato con le sue macro così come sono.
+settings.trust.macros-note-desktop	L’apertura di una cartella di lavoro non ne esegue le macro VBA. Vengono eseguite solo le macro di una cartella di lavoro per cui si è premuto “{enable}” nella barra di avviso. Le macro di documenti e presentazioni non vengono eseguite. Ogni file viene salvato con le sue macro così come sono.
 settings.qat.note	Scegli i comandi da mettere nella riga del titolo sopra la barra degli strumenti, accanto ad Annulla e Ripristina. Vale per i tre formati; un comando che un documento non ha non viene mostrato in esso.
 settings.qat.order	Comandi selezionati (ordine)
 settings.qat.add	Aggiungi
@@ -868,6 +888,8 @@ file.save-format.odp	Presentazione OpenDocument (.odp)
 file.print-opened-pdf	PDF aperto nell'app predefinita
 menu.window	Finestra
 window.open-in-word	Apri in Word
+window.open-in-ichitaro	Apri in Ichitaro
+window.open-in-ichitaro.name	Ichitaro
 window.open-in-excel	Apri in Excel
 window.open-in-powerpoint	Apri in PowerPoint
 window.open-in-office.confirm-title	Conferma
@@ -901,6 +923,7 @@ hyperlink.remove	Rimuovi collegamento
 autocorrect.tab.settings	Impostazioni
 autocorrect.tab.dictionary	Dizionario di sostituzione
 theme.custom-editor	Modifica colori personalizzati
+theme.customize-fonts	Personalizza caratteri
 theme.palette-list	Combinazioni di colori
 math.editor.title	Equazione
 math.editor.hint	Inserisci un'equazione in UnicodeMath o LaTeX
@@ -961,6 +984,7 @@ shell.comments.save-hint-other	Ctrl+Invio per salvare
 shell.menu-search.history	Cronologia
 shell.menu-search.commands	Comandi
 file.modify-locked-no-overwrite	Per modificare questo file serve la password, quindi non può essere sovrascritto. Usa Salva con nome
+file.reading-again-no-overwrite	Il file è stato modificato in un'altra app e viene ricaricato. Salva di nuovo al termine del caricamento
 start.update	Aggiorna ibisOffice
 start.version	ver.{version}
 shell.open-failed.title	Impossibile aprire il file
@@ -1287,6 +1311,8 @@ shell.host-file.error-rename	Impossibile rinominare il file.
 shell.host-file.error-path-title	Impossibile ottenere il percorso
 shell.host-file.error-path	Impossibile ottenere il percorso.
 shell.infobar.host.readonly.title	Sola lettura
+shell.infobar.read-only-recommended.message	Questo file è impostato per essere aperto in sola lettura.
+shell.infobar.read-only-recommended.edit	Modifica
 shell.infobar.host.readonly.message	Questo documento è di sola lettura.
 shell.infobar.host.save-as	Salva con nome
 shell.infobar.host.notice.title	Avviso
@@ -1300,6 +1326,8 @@ shell.web-pdf.print-opened	Il PDF è stato aperto in una nuova scheda. Stampalo 
 shell.web-pdf.pictures-skipped	Nella versione per browser le impostazioni di stampa di colore, cornice, documenti per il pubblico, note e struttura non si applicano al PDF. Le pagine sono state create così come sono
 shell.web-pdf.missing-glyphs#one	Impossibile ottenere i dati del carattere, quindi nel PDF manca {count} carattere
 shell.web-pdf.missing-glyphs#other	Impossibile ottenere i dati del carattere, quindi nel PDF mancano {count} caratteri
+shell.web-pdf.missing-pictures#one	Impossibile leggere {count} immagine, che manca nel PDF
+shell.web-pdf.missing-pictures#other	Impossibile leggere {count} immagini, che mancano nel PDF
 shell.host.export-not-allowed	L'esportazione in questo formato è disattivata.
 shell.host.local-save-refused	Il file non è stato salvato su questo computer.
 shell.infobar.signature.title	Firma digitale
@@ -1315,6 +1343,10 @@ shell.signature.report.head	Firma {n} ({part}): {result}
 shell.signature.report.signer	  Firmatario (nome indicato nel certificato): {name}
 shell.signature.report.value	  Valore della firma: {state}
 shell.signature.report.trust	  Certificato: {state}
+shell.signature.report.timestamp	  Marca temporale: {time} ({state})
+shell.signature.report.timestamp-no-time	  Marca temporale: {state}
+shell.signature.report.timestamp-none	  Marca temporale: nessuna
+shell.signature.report.timestamp-tsa-trust	  Certificato TSA: {state}
 shell.signature.trust.checking	verifica in corso...
 shell.signature.trust.trusted	attendibile (verificato con l'archivio di attendibilità del sistema; nessun problema con la catena, la revoca o il periodo di validità)
 shell.signature.trust.revocation-unknown	la catena è attendibile, ma non è stato possibile verificare la revoca
@@ -1333,12 +1365,13 @@ shell.signature.report.content-type-changed	  Parti il cui tipo di contenuto non
 shell.signature.report.unlisted-relationships	  Relazioni aggiunte dopo la firma: {count} (Microsoft Office considera non valido un file del genere)
 shell.signature.report.duplicate-names	  Il file contiene due parti i cui nomi differiscono solo per maiuscole/minuscole (non valido in un pacchetto): non si verifica quale delle due sia firmata
 shell.signature.report.uncovered-by-all	Parti che nessuna firma del file elenca: {count}
-shell.signature.report.notice	Cosa è stato verificato: il valore della firma, le impronte delle parti coperte dalla firma e l'attendibilità del certificato del firmatario (catena, revoca e periodo di validità, valutati con l'archivio di attendibilità del sistema). Non sono stati verificati i marcatori temporali né se la firma copre l'intero documento, quindi non si tratta di un giudizio di validità della firma. Per verificare il documento dopo una modifica, salvalo e riapri il file salvato.
+shell.signature.report.notice	Cosa è stato verificato: il valore della firma, i digest delle parti coperte dalla firma, l'attendibilità del certificato del firmatario (catena, revoca e periodo di validità, giudicati dall'archivio attendibile del sistema) ed eventuali marche temporali. Non si tratta di un giudizio legale sulla validità della firma. Per verificare il documento dopo la modifica, salvalo e riapri il file salvato.
 shell.signature.result.consistent	il valore della firma e le impronte corrispondono
 shell.signature.result.mismatch	qualcosa non corrisponde (il file potrebbe essere stato modificato dopo la firma)
 shell.signature.result.unsupported	un algoritmo o una trasformazione non è supportato, quindi alcune parti non sono state verificate
 shell.signature.result.uninspectable	alcune parti non sono state verificate
 shell.signature.result.malformed	la firma è malformata ({reason})
+shell.signature.timestamp.malformed	formato non valido
 shell.signature.check.match	corrisponde
 shell.signature.check.mismatch	non corrisponde
 shell.signature.check.part-missing	la parte è mancante
@@ -1349,6 +1382,7 @@ shell.signature.reason.no-key	la firma non ha certificato né chiave
 shell.signature.reason.bad-key	il certificato non può essere letto
 shell.signature.reason.target-missing	la destinazione non esiste
 shell.signature.reason.not-xml	non è XML
+shell.signature.reason.bad-token	impossibile leggere il token di marca temporale
 shell.signature.malformed.relationships	una parte di relazioni non può essere letta
 shell.signature.malformed.origin-missing	ci sono parti di firma ma nessuna relazione con l'origine della firma
 shell.signature.malformed.origin-part-missing	manca la parte di origine della firma
@@ -1595,6 +1629,10 @@ xdw.error.unsupported-drawing	La pagina contiene un disegno non supportato.
 xdw.error.limit	Questo documento DocuWorks supera i limiti di lettura.
 settings.document.marks	Segni di formattazione
 settings.document.marks-note	Scegli i segni di formattazione che la finestra di un documento mostra sempre. Il pulsante ¶ li mostra tutti, anche quelli non scelti qui.
+settings.document.dark-page.off	Disattivato
+settings.document.dark-page.follow-appearance	Segui aspetto
+settings.document.dark-page.always	Sempre attivo
+settings.document.dark-page-note	Comportamento predefinito di "Modalità scura (pagina)" all'apertura dei documenti. La stampa e l'esportazione PDF rimangono sempre su carta bianca.
 settings.spreadsheet.sheet-list	Elenco dei fogli
 settings.spreadsheet.sheet-list-search-min	Mostra la casella di ricerca a partire da questo numero di fogli
 settings.spreadsheet.sheet-list-search-min-unit	fogli
@@ -2115,6 +2153,9 @@ settings.multiple-files	Più file
 settings.multiple-files.tab	Schede
 settings.multiple-files.window	Finestre separate
 settings.multiple-files.note	Scegli se aprire più file come schede nella stessa finestra o in finestre separate. Le modifiche si applicano ai file aperti successivamente.
+settings.startup-window-size	Dimensione finestra all’avvio
+settings.startup-window-size.start-fixed	Finestra iniziale fissa, ricorda finestre di modifica
+settings.startup-window-size.remember-all	Ricorda tutto
 tab.new	Nuova scheda
 tab.new-menu	Nuova scheda per tipo
 tab.close	Chiudi scheda
@@ -2232,4 +2273,15 @@ a11y.target.slide	Diapositiva {n}
 a11y.target.picture	Immagine
 a11y.target.shape	Forma
 a11y.target.chart	Grafico
-quicklook.table-preview-limit	L’anteprima mostra al massimo 1000 righe.
+quicklook.table-preview-head#one	L’anteprima mostra la prima {n} riga.
+quicklook.table-preview-head#other	L’anteprima mostra le prime {n} righe.
+dicom.profile.load	Carica profilo…
+dicom.profile.bad	Il file scelto non può essere letto come profilo di anonimizzazione (un oggetto JSON). Le impostazioni non sono state cambiate.
+dicom.profile.unreadable-tags	Questi tag del profilo non sono leggibili e non verranno rimossi: {tags}
+dicom.profile.outside	{count} aree del profilo sono fuori dall’immagine e non sono state aggiunte.
+dicom.profile.loaded	Profilo caricato: {name}
+settings.trust.vba-trusted	Cartelle di lavoro con macro attendibili
+settings.trust.vba-clear-all	Cancella tutte le macro attendibili
+settings.trust.vba-cleared	Tutti i record delle macro attendibili sono stati cancellati.
+view.show-markdown-source	Mostra sorgente Markdown
+shell.host.read-only	Impossibile modificare un documento aperto in sola lettura

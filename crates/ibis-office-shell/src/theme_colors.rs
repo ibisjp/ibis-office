@@ -11,12 +11,44 @@ use ibis_doc_model::Rgb;
 #[derive(Default)]
 pub struct ThemeColorsUi {
     pub editing: bool,
+    /// The panel shows the theme's fonts only (Theme Fonts → Customize Fonts…, GitHub #491), not its colours.
+    pub fonts_only: bool,
     /// The list of palettes (#456: the shared table).
     pub table: crate::chrome::virtual_table::TableState,
 }
 /// The label column of the custom colour editor is 1.6 times the usual width (2026-11-04 user).
 const COLOR_LABEL_SCALE:f32=1.6;
+/// The rows of Customize Fonts… (GitHub #491): the input of `ThemePanel::fonts` each shows and its words, heading then body, as Word's Create New Theme
+/// Fonts lists them (Latin, East Asian, complex script).
+const FONT_ROWS:[(usize,&str,&str);6]=[
+    (0,"theme-font-heading-latin","pptx.theme-panel.heading-font-latin"),
+    (1,"theme-font-heading-east-asian","pptx.theme-panel.heading-font-east-asian"),
+    (4,"theme-font-heading-complex","pptx.theme-panel.heading-font-complex"),
+    (2,"theme-font-body-latin","pptx.theme-panel.body-font-latin"),
+    (3,"theme-font-body-east-asian","pptx.theme-panel.body-font-east-asian"),
+    (5,"theme-font-body-complex","pptx.theme-panel.body-font-complex"),
+];
 impl BaseEditor {
+    /// Customize Fonts… (GitHub #491): the theme's six fonts, OK applies them (the format's apply, which keeps the colours), Cancel closes.
+    fn theme_fonts_panel(&mut self,cx:&mut Context<Self>)->Option<chrome::SidebarPanel> {
+        let inputs=with_format!(self, theme_panel(self))?.fonts.clone();
+        let mut body=chrome::panel_form();
+        for (index,id,label) in FONT_ROWS {
+            body=body.child(chrome::font_dropdown_row(text(label),id,&inputs[index],cx,|_,_,_,cx|cx.notify()));
+        }
+        let error=with_format!(self, theme_panel(self))?.error.clone();
+        if let Some(error)=error {body=body.child(div().text_color(crate::palette::rgb(0xb3261e)).child(error));}
+        let actions=chrome::ActionBar::ok_cancel(
+            "theme-fonts",
+            cx.listener(|e,_,w,cx|{
+                with_format!(e, theme_panel_apply(e, w, cx));
+                if with_format!(e, theme_panel(e)).is_none() {e.theme_colors_ui.fonts_only=false;}
+            }),
+            cx.listener(|e,_,w,cx|{e.theme_colors_ui.fonts_only=false;e.close_dialog(w,cx);}),
+        )
+        .ok_id("theme-fonts-apply");
+        Some(chrome::SidebarPanel::with_footer(text("theme.customize-fonts"),body.into_any_element(),actions))
+    }
     fn reopen_theme_colors(&mut self, w:&mut Window,cx:&mut Context<Self>) {
         with_format!(self, theme_panel_open(self, w, cx));
     }
@@ -28,6 +60,9 @@ impl BaseEditor {
         cx.notify();
     }
     pub fn shared_theme_colors_panel(&mut self,cx:&mut Context<Self>)->Option<chrome::SidebarPanel> {
+        if self.theme_colors_ui.fonts_only {
+            return self.theme_fonts_panel(cx);
+        }
         let fields=with_format!(self, theme_panel(self))?.colors.clone();
         if self.theme_colors_ui.editing {
             let mut body=chrome::panel_form();

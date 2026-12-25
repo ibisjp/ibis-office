@@ -7,17 +7,29 @@ licences require: www/license.md for the browser version,
 crates/ibis-office-app/macos/license.md for the desktop app (copied into
 ibisOffice.app by scripts/bundle-macos.sh), and
 crates/ibis-office-app/linux/license.md for the Linux AppImage (copied into
-it by scripts/bundle-linux.sh).
+it by scripts/bundle-linux.sh), and crates/ibis-office-app/android/license.md
+for the Android app (compiled into it), and
+crates/ibis-office-app/windows/license.md for the Windows zip and msi (x64 and
+ARM64, copied into them by scripts/bundle-windows.ps1).
 
     scripts/gen-web-licenses.py          # all
     scripts/gen-web-licenses.py web      # www/license.md only
     scripts/gen-web-licenses.py macos    # the macOS app's only
     scripts/gen-web-licenses.py linux    # the Linux AppImage's only
+    scripts/gen-web-licenses.py android  # the Android app's only
+    scripts/gen-web-licenses.py windows  # the Windows zip's and msi's only (x64 and ARM64)
+    scripts/gen-web-licenses.py --official macos    # the official edition's (K0277), to crates/ibis-office-app/official/license-macos.md
+    scripts/gen-web-licenses.py --official windows  # the official edition's msi, to crates/ibis-office-app/official/license-windows.md
+    scripts/gen-web-licenses.py --check windows [--official] [TARGET]  # stop (exit 1) when a crate linked is not in the list (bundle-windows.ps1)
+    scripts/gen-web-licenses.py --self-test
 
 Rust crates are those linked into each build (cargo tree for
-wasm32-unknown-unknown, aarch64-apple-darwin and x86_64-unknown-linux-gnu,
-with the AppImage's runtime for Linux); their copyright lines are taken from
-each crate's own licence files. Run it again after changing dependencies.
+wasm32-unknown-unknown, aarch64-apple-darwin, x86_64-unknown-linux-gnu and
+the two Android targets, with the AppImage's runtime for Linux); their
+copyright lines are taken from each crate's own licence files. The official
+edition's list leaves out ibis inc.'s own crates (`own_crates`): they are not
+third-party parts, and that edition is not under the AGPL. Run it again after
+changing dependencies.
 """
 import json
 import os
@@ -26,39 +38,99 @@ import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-# Output, cargo target and name of each build.
+# Output, cargo targets and name of each build.
 BUILDS = {
-    "web": (os.path.join(ROOT, "www", "license.md"), "wasm32-unknown-unknown", "Web 版"),
-    "macos": (os.path.join(ROOT, "crates", "ibis-office-app", "macos", "license.md"), "aarch64-apple-darwin", "macOS 版"),
-    "linux": (os.path.join(ROOT, "crates", "ibis-office-app", "linux", "license.md"), "x86_64-unknown-linux-gnu", "Linux 版"),
+    "web": (os.path.join(ROOT, "www", "license.md"), ("wasm32-unknown-unknown",), "Web 版"),
+    "macos": (os.path.join(ROOT, "crates", "ibis-office-app", "macos", "license.md"), ("aarch64-apple-darwin",), "macOS 版"),
+    "linux": (os.path.join(ROOT, "crates", "ibis-office-app", "linux", "license.md"), ("x86_64-unknown-linux-gnu",), "Linux 版"),
+    # Both CPUs are in the one .aab.
+    "android": (os.path.join(ROOT, "crates", "ibis-office-app", "android", "license.md"), ("aarch64-linux-android", "x86_64-linux-android"), "Android 版"),
+    # One list for both CPUs (the zip and the msi of each copy it).
+    "windows": (os.path.join(ROOT, "crates", "ibis-office-app", "windows", "license.md"), ("x86_64-pc-windows-msvc", "aarch64-pc-windows-msvc"), "Windows 版"),
 }
+# The cargo flags a build has besides the target (scripts/build-android.sh).
+CARGO_FLAGS = {"android": ["--no-default-features"]}
 # What each build ships besides the app: the AppImage's runtime is in the Linux one.
-EXTRA_PACKAGES = {"linux": ["ibis-appimage"]}
-OWN = {"ibis-office-app", "ibis-office-shell", "ibis-office-pptx", "ibis-office-docx", "ibis-office-xlsx", "ibis-office-render", "ibis-office-base", "ibis-doc-model", "ibis-formats", "ibis-emf", "ibis-eot", "ibis-imgdiff", "ibis-appimage"}
+# The Windows zip and msi carry the updater, the MCP server, the Explorer handlers, the VBA runtime and the COM server (scripts/bundle-windows.ps1's
+# cargo build); the AppImage carries the VBA runtime (scripts/bundle-linux.sh).
+EXTRA_PACKAGES = {"macos": ["ibis-office-updater", "ibis-vba-runtime"], "linux": ["ibis-appimage", "ibis-vba-runtime"], "windows": ["ibis-office-updater", "ibis-mcp", "ibis-office-shellext", "ibis-vba-runtime", "ibis-office-com"]}
+OWN = {"ibis-office-app", "ibis-office-shell", "ibis-office-pptx", "ibis-office-docx", "ibis-office-xlsx", "ibis-office-render", "ibis-office-base", "ibis-doc-model", "ibis-formats", "ibis-emf", "ibis-eot", "ibis-imgdiff", "ibis-appimage", "ibis-tls"}
 
 
 def run(*args):
     return subprocess.run(args, cwd=ROOT, check=True, capture_output=True, text=True).stdout
 
 
-def crates(target, extra=()):
-    tree = ""
-    for package in ["ibis-office-app", *extra]:
-        tree += run("cargo", "tree", "--locked", "-p", package, "--target", target,
-                    "-e", "normal", "--prefix", "none", "-f", "{p}")
-    names = set()
+def own_crates(meta):
+    """ibis inc.'s own packages, by id: the members of this workspace under its own licence. The forks (GPUI, gpui-component) are no members, and a member
+    under another licence would be somebody else's."""
+    members = set(meta["workspace_members"])
+    return {p["id"] for p in meta["packages"] if p["id"] in members and p.get("license") == "AGPL-3.0-only"}
+
+
+def for_a_platform_only(meta):
+    """(crate, dependency) by (name, version) and name, of the dependencies a crate has on some platforms only (`[target.'cfg(..)'.dependencies]`)."""
+    always, some = set(), set()
+    for p in meta["packages"]:
+        for d in p["dependencies"]:
+            if d["kind"] is None:
+                (some if d["target"] else always).add(((p["name"], p["version"]), d["name"]))
+    return some - always
+
+
+def parts_of_tree(tree, platform_only):
+    """The (name, version) of every crate of a `cargo tree --prefix depth`. A procedural macro runs in the compiler, on the computer that builds, so cargo chooses what is under it by that
+    computer's platform, not by the target's: what the crates under it have on some platforms only is left out, or the list would be another on Windows than on a Mac. It is in no program; what
+    of it is linked into the program too stands in the tree at that place as well."""
+    # The dependencies of each crate, apart for the crate as the program has it and as a macro has it: cargo prints those of each of the two once, and `(*)` after that.
+    children, above, roots = {}, [], set()
     for line in tree.splitlines():
-        m = re.match(r"(\S+) v(\S+)", line.strip())
-        if m:
-            names.add((m.group(1), m.group(2)))
+        m = re.match(r"(\d+)(\S+) v(\S+)(.*)", line.strip())
+        if not m:
+            continue
+        depth, crate = int(m.group(1)), (m.group(2), m.group(3))
+        del above[depth:]
+        node = (crate, "(proc-macro)" in m.group(4) or bool(above and above[-1][1]))
+        if above:
+            children.setdefault(above[-1], set()).add(node)
+        else:
+            roots.add(node)
+        above.append(node)
+    seen, todo = set(), list(roots)
+    while todo:
+        node = todo.pop()
+        if node in seen:
+            continue
+        seen.add(node)
+        crate, in_macro = node
+        todo += [c for c in children.get(node, ()) if not (in_macro and (crate, c[0][0]) in platform_only)]
+    return {crate for crate, _ in seen}
+
+
+def linked(build, targets=None):
+    """The (name, version) of every crate linked into `build` (into its `targets`, by default all of them), the same on every computer."""
+    platform_only = for_a_platform_only(json.loads(run("cargo", "metadata", "--locked", "--format-version", "1")))
+    names = set()
+    for target in targets or BUILDS[build][1]:
+        for package in ["ibis-office-app", *EXTRA_PACKAGES.get(build, ())]:
+            flags = CARGO_FLAGS.get(build, []) if package == "ibis-office-app" else []
+            tree = run("cargo", "tree", "--locked", "-p", package, *flags, "--target", target,
+                       "-e", "normal", "--prefix", "depth", "-f", "{p}")
+            names |= parts_of_tree(tree, platform_only)
+    return names
+
+
+def crates(build, official=False, targets=None):
+    names = linked(build, targets)
     meta = json.loads(run("cargo", "metadata", "--locked", "--format-version", "1"))
     by_id = {(p["name"], p["version"]): p for p in meta["packages"]}
+    own = own_crates(meta) if official else set()
     out = []
     for name, version in sorted(names):
         if name in OWN:
             continue
         p = by_id.get((name, version))
-        if p is None:
+        if p is None or p["id"] in own:
             continue
         out.append(p)
     return out
@@ -103,11 +175,81 @@ def find_license_file(package, pattern):
 
 
 def main():
-    builds = sys.argv[1:] or list(BUILDS)
+    args = sys.argv[1:]
+    if args == ["--self-test"]:
+        return self_test()
+    official = "--official" in args
+    if "--check" in args:
+        rest = [a for a in args if a not in ("--check", "--official")]
+        return check(rest[0], official, rest[1:] or None)
+    builds = [a for a in args if a != "--official"] or ([] if official else list(BUILDS))
+    if not builds:
+        sys.exit("--official needs the build: macos, windows or android")
     for build in builds:
         if build not in BUILDS:
             sys.exit(f"unknown build {build}: one of {', '.join(BUILDS)}")
-        write(build)
+        write(build, official)
+
+
+def check(build, official=False, targets=None):
+    """Before a build is packed: every crate linked into it (for `targets`, by default all of the build's) is in its list as written, or exit 1."""
+    path = os.path.join(ROOT, "crates", "ibis-office-app", "official", f"license-{build}.md") if official else BUILDS[build][0]
+    have = listed(open(path, encoding="utf-8").read())
+    want = {(p["name"], p["version"]) for p in crates(build, official, targets)}
+    missing = sorted(want - have)
+    if missing:
+        print(f"{os.path.relpath(path, ROOT)} lacks {len(missing)} crates linked into the build: " + ", ".join(f"{n} {v}" for n, v in missing), file=sys.stderr)
+        print(f"run: python3 scripts/gen-web-licenses.py {'--official ' if official else ''}{build}", file=sys.stderr)
+        return 1
+    print(f"{os.path.relpath(path, ROOT)}: all {len(want)} crates linked are listed")
+    return 0
+
+
+def listed(text):
+    """The (name, version) rows of a list's Rust table."""
+    table = text.split("## Rust の部品（", 1)[1].split("\n## ", 1)[0]
+    return set(re.findall(r"(?m)^\| (\S+) \| (\d\S*) \|", table))
+
+
+def self_test():
+    """The official edition's list is the open-source one without ibis inc.'s own crates and nothing else, and Android's has every part of the app."""
+    meta = json.loads(run("cargo", "metadata", "--locked", "--format-version", "1"))
+    own = {(p["name"], p["version"]) for p in meta["packages"] if p["id"] in own_crates(meta)}
+    forks = {(p["name"], p["version"]) for p in meta["packages"] if os.path.join(ROOT, "forks") + os.sep in p["manifest_path"]}
+    assert forks and not own & forks, f"a fork is not ours: {own & forks}"
+    for build in BUILDS:
+        parts = linked(build)
+        plain, official = render(build)[0], render(build, official=True)[0]
+        gone = listed(plain) - listed(official)
+        assert gone and gone <= own, f"{build}: only our own crates go: {gone - own}"
+        assert listed(official) <= listed(plain), f"{build}: nothing new"
+        assert listed(official) == parts - own, f"{build}: every other part linked is listed: {(parts - own) ^ listed(official)}"
+        assert forks & parts <= listed(official), f"{build}: the forks stay"
+        assert "AGPL" not in official, f"{build}: no AGPL in the official edition's list"
+        # The rest is the same text: the bundled data, fonts and icons, the notices and the licences.
+        names = {name for name, _ in own}
+
+        def rest(text):
+            lines = re.sub(r"(?m)^## Rust の部品（\d+ 件）$", "", text).splitlines()
+            mine = re.compile(r"^(\| (?P<row>\S+) \| \d|- \*\*(?P<notice>\S+) \d)")
+            return [l for l in lines if not ((m := mine.match(l)) and (m["row"] or m["notice"]) in names)]
+
+        assert rest(plain) == rest(official), f"{build}: the rest of the list is not the same"
+    android = listed(render("android")[0])
+    assert {"wgpu", "cosmic-text", "jni", "ndk", "gpui-pre-wgpu"} <= {name for name, _ in android}, "Android's own parts"
+    # The same list whichever computer writes it: what a procedural macro has on the computer that builds is in no list for that alone (on Windows, `which` of gpui-pre-util-macros).
+    tree = "0app v1.0.0\n1macros v1.0.0 (proc-macro)\n2which v1.0.0\n3winapi-util v1.0.0\n4windows-sys v1.0.0\n3either v1.0.0\n1walkdir v1.0.0\n2winapi-util v1.0.0 (*)\n1winapi-util v1.0.0\n2windows-link v1.0.0\n"
+    v = "1.0.0"
+    gated = {(("which", v), "winapi-util"), (("walkdir", v), "winapi-util"), (("winapi-util", v), "windows-sys")}
+    program = "0app v1.0.0\n1macros v1.0.0 (proc-macro)\n2which v1.0.0\n3winapi-util v1.0.0\n4windows-sys v1.0.0\n3either v1.0.0\n"
+    assert parts_of_tree(program, gated) == {(n, v) for n in ("app", "macros", "which", "either")}, "a macro's part for the computer that builds"
+    assert parts_of_tree(tree, gated) == {(n, v) for n in ("app", "macros", "which", "either", "walkdir", "winapi-util", "windows-link")}, "what the program has too stays"
+    windows = {name for name, _ in android} & {"winapi-util", "windows-link", "windows-sys", "windows-targets", "windows-core"}
+    assert not windows, f"Windows' parts in Android's list: {windows}"
+    # The app reads its list from the program itself (K0305 A22): the file in the repository has every crate of the build.
+    assert check("android") == 0, "crates/ibis-office-app/android/license.md is old"
+    print("gen-web-licenses self-test: OK")
+    return 0
 
 
 # The data, fonts and icons bundled (name, use, the licence as the disclosure writes it, its SPDX expression or None), for a build: web,
@@ -143,9 +285,10 @@ def bundled_parts(build):
     return parts
 
 
-def write(build):
-    out_path, target, label = BUILDS[build]
-    packages = crates(target, EXTRA_PACKAGES.get(build, ()))
+def render(build, official=False):
+    """The list's text, and the numbers of crates and of licence texts."""
+    label = BUILDS[build][2]
+    packages = crates(build, official)
     licences = {}
     rows = []
     notices = []
@@ -236,7 +379,7 @@ def write(build):
     lucide = open(os.path.join(lucide_dir, "LICENSE-LUCIDE"), encoding="utf-8").read().strip()
 
     bundled = [(name, use, lic) for name, use, lic, _ in bundled_parts(build)]
-    if build != "macos":
+    if build not in ("macos", "windows"):
         noto = {name: open(os.path.join(ROOT, "crates", "ibis-office-app", "fonts", "noto", name.lower(), "OFL.txt"), encoding="utf-8").read().strip() for name in ("Devanagari", "Thai", "Arabic", "Hebrew")}
     material_readme = open(os.path.join(ROOT, "crates", "ibis-office-shell", "icons", "material", "README.md"), encoding="utf-8").read()
     material_source = next((l[2:] for l in material_readme.splitlines() if l.startswith("- 出典")), "")
@@ -244,11 +387,12 @@ def write(build):
     vc_notice = open(os.path.join(vc_dir, "NOTICE.md"), encoding="utf-8").read().strip()
     vc_licenses = [(n, open(os.path.join(vc_dir, f"LICENSE-{n}.txt"), encoding="utf-8").read().strip()) for n in ("Mozc", "NIJL", "OpenCC", "Unicode")]
     ne_license = open(os.path.join(ROOT, "crates", "ibis-doc-model", "data", "geo", "LICENSE"), encoding="utf-8").read().strip()
-    where = {"web": " Web 版（`www/`）", "macos": " macOS 版（`ibisOffice.app`）", "linux": " Linux 版（AppImage）"}[build]
+    where = {"web": " Web 版（`www/`）", "macos": " macOS 版（`ibisOffice.app`）", "linux": " Linux 版（AppImage）", "android": " Android 版", "windows": " Windows 版（x64・ARM64 の zip と msi）"}[build]
     md = [f"# サードパーティのライセンス（{label}）",
           "",
           f"ibisOffice の{where}に含まれる、ibisOffice 以外の部品と、そのライセンスが求める表示です。"
-          "このファイルは `scripts/gen-web-licenses.py` で生成しています。",
+          # (The Android app shows the list in itself: how the file is made is nothing to its reader.)
+          + ("" if build == "android" else "このファイルは `scripts/gen-web-licenses.py` で生成しています。"),
           "",
           "## 同梱しているデータ・フォント・アイコン",
           "",
@@ -278,7 +422,7 @@ def write(build):
           *(["### 画面切り替えの音（Kenney・OpenGameArt の作者の CC0 の音）", "",
              "Sounds of Kenney Vleugels (https://www.kenney.nl) and of qubodup and Cassie-OrbitGames on OpenGameArt, released as CC0 1.0 Universal (public domain dedication); changed only by "
              "cutting, fading, normalising and encoding as Ogg Vorbis. Sources, files and licence text: `crates/ibis-formats/sounds/`.", ""] if build != "web" else []),
-          *([line for name, text in noto.items() for line in (f"### Noto Sans {name}", "", "```text", text, "```", "")] if build != "macos" else []),
+          *([line for name, text in noto.items() for line in (f"### Noto Sans {name}", "", "```text", text, "```", "")] if build not in ("macos", "windows") else []),
           "### Hancom（한글과컴퓨터）の HWP 5.0・HWPX 公開仕様",
           "",
           "HWP・HWPX の取り込みは、Hancom の公開文書（https://www.hancom.com/support/downloadCenter/hwpOwpml）を参考にして開発しています。",
@@ -322,9 +466,17 @@ def write(build):
     md += ["", "## ライセンス本文", "", "複数のライセンスから選べる部品は、MIT または Apache-2.0 を選んでいます。", ""]
     for ident, text in texts:
         md += [f"### {ident}", "", "```text", text, "```", ""]
-    with open(out_path, "w", encoding="utf-8") as f:
-        f.write("\n".join(md) + "\n")
-    print(f"wrote {os.path.relpath(out_path, ROOT)}: {len(rows)} crates, {len(texts)} licence texts")
+    return "\n".join(md) + "\n", len(rows), len(texts)
+
+
+def write(build, official=False):
+    out_path = os.path.join(ROOT, "crates", "ibis-office-app", "official", f"license-{build}.md") if official else BUILDS[build][0]
+    text, rows, texts = render(build, official)
+    os.makedirs(os.path.dirname(out_path), exist_ok=True)
+    # newline: the lists are LF on every OS (Windows would write CRLF).
+    with open(out_path, "w", encoding="utf-8", newline="\n") as f:
+        f.write(text)
+    print(f"wrote {os.path.relpath(out_path, ROOT)}: {rows} crates, {texts} licence texts")
 
 
 if __name__ == "__main__":

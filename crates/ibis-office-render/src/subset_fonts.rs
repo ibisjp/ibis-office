@@ -45,7 +45,16 @@ fn state<R>(f: impl FnOnce(&State) -> R) -> R {
 }
 
 fn state_mut<R>(f: impl FnOnce(&mut State) -> R) -> R {
-    f(&mut STATE.write().unwrap_or_else(|e| e.into_inner()))
+    let result = f(&mut STATE.write().unwrap_or_else(|e| e.into_inner()));
+    REVISION.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+    result
+}
+
+/// How many times the page's fonts or what is loaded of them changed: what is kept of a typeface looked up is made again when it does (`typeface_memo.rs`).
+static REVISION: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+
+pub(crate) fn revision() -> u64 {
+    REVISION.load(std::sync::atomic::Ordering::Relaxed)
 }
 
 /// The page's fonts (from the manifest): what was loaded before is forgotten.

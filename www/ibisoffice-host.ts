@@ -355,6 +355,48 @@ export type IbisOfficeEvent =
   | { type: 'download'; name: string; bytes: ArrayBuffer } // the download button (existing)
   | { type: 'error'; message: string }; // a failure to start or load
 
+// ---------- Command bridge types (K0295, host -> ibisOffice) ----------
+
+/** A tool of the catalog: the same name, description and JSON Schema as an MCP `tools/list` entry. */
+export interface HostTool {
+  name: string;
+  description: string;
+  inputSchema: Record<string, unknown>;
+  /** true: the tool does not modify the document. */
+  readOnly: boolean;
+  /** true: the result carries the document's text (treat as data, not instructions). */
+  returnsContent: boolean;
+}
+
+/** A category of tools returned by `listCommandCategories`. */
+export interface HostToolCategory {
+  id: string;
+  title: string;
+  description: string;
+  count: number;
+}
+
+/** Structured error returned by `runCommand` and high-level editing calls so an AI agent can recover. */
+export interface HostToolError {
+  code: string;
+  message: string;
+  line?: number;
+  /** On `timeout` / `aborted`: whether partial modifications may remain in the document. */
+  partialChanges?: boolean;
+}
+
+/** The result of `runCommand` and high-level editing calls. */
+export type HostToolResult =
+  | { ok: true; value: unknown }
+  | { ok: false; error: HostToolError };
+
+/** The kinds of document of this protocol: the one list of them here. */
+// ext-list-ok: the names of the protocol's kinds, not extensions of files (Rust checks them with `document_types`)
+export type HostDocKind = 'docx' | 'xlsx' | 'pptx' | 'pdf';
+/** The kinds a new document can be made of. */
+export type HostNewDocKind = Exclude<HostDocKind, 'pdf'>;
+export type HostCellValue = string | number | boolean | null;
+
 // ---------- What ibisOffice offers (host -> ibisOffice) ----------
 
 export interface IbisOfficeHandle {
@@ -368,6 +410,30 @@ export interface IbisOfficeHandle {
   snapshot(): Promise<{ name: string; bytes: ArrayBuffer }>;
   /** Clean up (call before removing the iframe). */
   destroy(): void;
+  /** List the catalog tool categories available in the browser version (with tool counts). */
+  listCommandCategories(): Promise<HostToolCategory[]>;
+  /** List the catalog tools available in the browser version (excluding local-path tools); pass a category id to filter. */
+  listCommands(category?: string): Promise<HostTool[]>;
+  /** Execute a catalog tool by name (default timeoutMs: 60000). */
+  runCommand(name: string, args?: Record<string, unknown>, options?: { signal?: AbortSignal; timeoutMs?: number }): Promise<HostToolResult>;
+  /** Create a new blank docx, xlsx or pptx document in the editor. */
+  newDocument(kind: HostNewDocKind, name?: string): Promise<void>;
+  /** Open a csv, tsv, xlsx, xlsm, docx, pptx or pdf file from raw bytes (UTF-8 / CP932 auto-detected for CSV/TSV). */
+  openBytes(name: string, bytes: ArrayBuffer): Promise<void>;
+  /** Write values or formulas (`=...`) to an A1 range on `sheet`. */
+  setRange(sheet: string, ref: string, values: HostCellValue[][]): Promise<HostToolResult>;
+  /** Read computed cell values (`format: 'value'`, default; dates as ISO) or formatted display text (`format: 'display'`) as TSV. */
+  getRangeTsv(sheet: string, ref: string, options?: { format?: 'value' | 'display' }): Promise<string>;
+  /** Read computed cell values (`format: 'value'`, default) or formatted display text (`format: 'display'`) as a JSON 2D array. */
+  getRange(sheet: string, ref: string, options?: { format?: 'value' | 'display' }): Promise<HostCellValue[][]>;
+  /** Insert a chart in the active xlsx, pptx or docx document. */
+  insertChart(args: Record<string, unknown>): Promise<HostToolResult>;
+  /** Append a slide to the active presentation (optionally setting layout, title and body). */
+  addSlide(args?: { layout?: string; title?: string; body?: string }): Promise<HostToolResult>;
+  /** Insert a PNG/JPEG picture with EXIF orientation applied; `slideIndex` is 1-based (default: current slide). */
+  insertPicture(bytes: ArrayBuffer, args?: { fit?: 'slide' | 'page' | 'none'; slideIndex?: number }): Promise<HostToolResult>;
+  /** Export the active document as docx, xlsx, pptx (macros stripped) or pdf. */
+  exportBytes(kind: HostDocKind): Promise<{ name: string; bytes: ArrayBuffer }>;
 }
 
 /** What `aiStreamChat` is given (`tool` turns carry the result of a tool the AI called; `args` is JSON text). */
@@ -623,12 +689,26 @@ async function attachSameOrigin(iframe: HTMLIFrameElement, init: AttachIframeIni
     wait.cancel();
   }
   const { host, print } = prepareHost(init.host, init.options);
-  return loader.connect({
+  const rawHandle = await loader.connect({
     options: init.options,
     host,
     onEvent: init.onEvent,
     bridge: { printBegin: () => print.begin(), printCancel: () => print.cancel() },
   });
+  // An ArrayBuffer allocated inside the iframe's JS realm fails `buf instanceof ArrayBuffer` in the host's realm:
+  // adopt returned buffers into the host realm so callers (and structured checks) see a host ArrayBuffer.
+  const adoptBuffer = (buf: ArrayBuffer): ArrayBuffer => (buf instanceof ArrayBuffer ? buf : new Uint8Array(buf).slice().buffer);
+  return {
+    ...rawHandle,
+    snapshot: async () => {
+      const res = await rawHandle.snapshot();
+      return { name: res.name, bytes: adoptBuffer(res.bytes) };
+    },
+    exportBytes: async (kind) => {
+      const res = await rawHandle.exportBytes(kind);
+      return { name: res.name, bytes: adoptBuffer(res.bytes) };
+    },
+  };
 }
 
 interface PortRequest {
@@ -807,6 +887,78 @@ async function attachCrossOrigin(iframe: HTMLIFrameElement, init: AttachIframeIn
     setReadOnly: (readOnly, message) => void request('setReadOnly', { readOnly, message }).catch(console.error),
     notify: (notice) => void request('notify', { notice }).catch(console.error),
     snapshot: () => request('snapshot', {}, [], 600000),
+    listCommandCategories: () => request<HostToolCategory[]>('listCommandCategories', {}, [], 60000),
+    listCommands: (category) => request<HostTool[]>('listCommands', category === undefined ? {} : { category }, [], 60000),
+    runCommand: (name, args, options) => {
+      if (destroyed) {
+        return Promise.reject(new Error('ibisOffice: destroyed'));
+      }
+      const timeoutMs = typeof options?.timeoutMs === 'number' && options.timeoutMs > 0 ? options.timeoutMs : 60000;
+      const signal = options?.signal;
+      if (signal?.aborted) {
+        return Promise.resolve({ ok: false, error: { code: 'aborted', message: 'The command was aborted', partialChanges: false } });
+      }
+      return new Promise<HostToolResult>((resolve, reject) => {
+        const id = nextId++;
+        let settled = false;
+        const finish = (result: HostToolResult): void => {
+          if (settled) {
+            return;
+          }
+          settled = true;
+          pending.delete(id);
+          clearTimeout(timer);
+          signal?.removeEventListener('abort', onAbort);
+          resolve(result);
+        };
+        const onAbort = (): void => {
+          try {
+            port.postMessage({ abortCommand: id });
+          } catch {
+            // Closed port.
+          }
+          finish({ ok: false, error: { code: 'aborted', message: 'The command was aborted', partialChanges: false } });
+        };
+        const timer = setTimeout(() => {
+          try {
+            port.postMessage({ abortCommand: id });
+          } catch {
+            // Closed port.
+          }
+          finish({ ok: false, error: { code: 'timeout', message: `The command timed out after ${timeoutMs} ms`, partialChanges: false } });
+        }, timeoutMs);
+        signal?.addEventListener('abort', onAbort, { once: true });
+        pending.set(id, {
+          resolve: (value) => {
+            if (!settled) {
+              settled = true;
+              clearTimeout(timer);
+              signal?.removeEventListener('abort', onAbort);
+              resolve(value as HostToolResult);
+            }
+          },
+          reject: (err) => {
+            if (!settled) {
+              settled = true;
+              clearTimeout(timer);
+              signal?.removeEventListener('abort', onAbort);
+              reject(err);
+            }
+          },
+          timer,
+        });
+        port.postMessage({ id, method: 'runCommand', params: { name, args: args ?? {}, timeoutMs } });
+      });
+    },
+    newDocument: (kind, name) => request<void>('newDocument', { kind, name }, [], 120000),
+    openBytes: (name, bytes) => request<void>('openBytes', { name, bytes }, [bytes], 600000),
+    setRange: (sheet, ref, values) => request<HostToolResult>('setRange', { sheet, ref, values }, [], 120000),
+    getRangeTsv: (sheet, ref, options) => request<string>('getRangeTsv', { sheet, ref, format: options?.format }, [], 120000),
+    getRange: (sheet, ref, options) => request<HostCellValue[][]>('getRange', { sheet, ref, format: options?.format }, [], 120000),
+    insertChart: (args) => request<HostToolResult>('insertChart', { args }, [], 120000),
+    addSlide: (args) => request<HostToolResult>('addSlide', { args: args ?? {} }, [], 120000),
+    insertPicture: (bytes, args) => request<HostToolResult>('insertPicture', { bytes, args: args ?? {} }, [bytes], 120000),
+    exportBytes: (kind) => request<{ name: string; bytes: ArrayBuffer }>('exportBytes', { kind }, [], 600000),
     destroy: () => {
       if (destroyed) {
         return;

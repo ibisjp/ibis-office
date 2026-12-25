@@ -545,13 +545,13 @@ pub fn save_redacted_copy_to_path(
         return Err(text("pdf.redact.extension").to_string());
     }
     let (bytes, audit_json) = build_redacted_copy(editor)?;
-    save::write_replacing(dest_pdf, &bytes).map_err(|e| e.to_string())?;
+    save::write_replacing(dest_pdf, &bytes).map_err(|e| save::cannot_write(dest_pdf, &e))?;
     if let Some(json) = audit_json {
         let audit_path = match dest_audit {
             Some(p) => p.to_path_buf(),
             None => default_audit_path_for(dest_pdf),
         };
-        save::write_replacing(&audit_path, json.as_bytes()).map_err(|e| e.to_string())?;
+        save::write_beside(Some(dest_pdf), &audit_path, json.as_bytes())?;
     }
     close(editor, window, cx);
     editor.report_written(Ok(text("pdf.redact.saved").to_string()), cx);
@@ -667,13 +667,13 @@ fn save_redacted_copy(editor: &mut BaseEditor, window: &mut Window, cx: &mut Con
                     return;
                 }
                 if let Err(err) = save::write_replacing(&path, &bytes) {
-                    editor.report_written(Err(err.to_string()), cx);
+                    editor.report_written(Err(save::cannot_write(&path, &err)), cx);
                     return;
                 }
                 if let Some(json) = audit_json {
                     let audit_path = default_audit_path_for(&path);
-                    if let Err(err) = save::write_replacing(&audit_path, json.as_bytes()) {
-                        editor.report_written(Err(err.to_string()), cx);
+                    if let Err(err) = save::write_beside(Some(&path), &audit_path, json.as_bytes()) {
+                        editor.report_written(Err(err), cx);
                         return;
                     }
                 }

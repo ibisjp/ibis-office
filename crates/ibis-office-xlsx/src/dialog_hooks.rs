@@ -66,6 +66,7 @@ impl BaseEditor {
             "import_text_panel" => { state.panels.import_text = None; }
             "queries_panel" => { state.panels.queries = None; }
             "cells_dialog_panel" => { state.panels.cells_dialog = None; }
+            "sort_ask_panel" => { state.panels.sort_ask = None; }
             "external_links_panel" => { state.panels.external_links = None; }
             "table_dialog" => { state.table_dialog = None; }
             "goto_dialog" => { state.jump.goto_open = false; }
@@ -123,6 +124,9 @@ impl BaseEditor {
             "phonetic_panel" => { state.panels.phonetic = None; }
             "row_col_size_panel" => { state.panels.row_col_size = None; }
             "paste_special_panel" => { state.panels.paste_special_dialog = None; }
+            "vba_editor_panel" => { state.panels.vba_editor = None; }
+            "vba_macros_panel" => { state.panels.vba_macros = None; }
+            "vba_userform_panel" => { state.panels.vba_userform = None; }
             _ => {}
         }
     }

@@ -90,7 +90,7 @@ pub(crate) fn round_grow(points: &[(f32, f32)], grow: f32) -> Vec<Polygons> {
     out
 }
 
-thread_local! {
+ibis_tls::thread_local! {
     /// The pictures of blurred shadows, in the shared picture cache (one total and one limit for all the pictures: #323).
     static PICTURES: RefCell<crate::picture_cache::PictureCache<u64, Arc<RenderImage>>> = RefCell::new(Default::default());
 }

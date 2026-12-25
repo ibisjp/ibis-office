@@ -6,7 +6,7 @@
 //! the table of the typefaces Office ships or those of an invented name of the same kind. Run on each OS: the names the PC has are left out, and the test says which it looked at.
 
 use crate::docx::ext::*;
-use crate::render::font_metrics::{WinRowMetrics, office_decoration_metrics, office_font_face, office_metrics};
+use crate::render::font_metrics::{WinRowMetrics, office_decoration_metrics, office_face_decoration_metrics, office_font_face, office_metrics};
 use crate::render::metafile_fonts;
 use crate::shell::scenario::{Scenario, repo_root, write_input};
 use ibis_doc_model::TextStyle;
@@ -64,6 +64,8 @@ const NEW_NAMES: &[(&str, &str)] = &[
     ("Century Schoolbook", "Zzqx Foo"),
     ("New Century Schoolbook", "Zzqx Foo"),
     ("Georgia", "Zzqx Foo"),
+    // #400 (771dd3c25e): Lucida Sans Unicode in macOS' Lucida Grande, the same design (measured by the table of Office's typefaces, as Segoe UI).
+    ("Lucida Sans Unicode", "Zzqx Foo"),
     // An old name whose row 0.8.12 did not follow further: Hiragino Sans, and from it now Yu Gothic.
     ("ヒラギノ角ゴシック", "ヒラギノ角ゴシック Zzqx"), // i18n-ok（フォント名）
 ];
@@ -76,6 +78,25 @@ const OFFICE_PC: &[&str] = &["Segoe UI", "Microsoft YaHei", "Microsoft JhengHei"
 
 /// The other names a typeface is listed under.
 const SAME: &[(&str, &str)] = &[("Microsoft YaHei", "微软雅黑"), ("Microsoft JhengHei", "微軟正黑體"), ("ヒラギノ角ゴシック", "Hiragino Sans"), ("Hiragino Sans", "ヒラギノ角ゴシック")]; // i18n-ok（フォント名）
+
+/// Whether Word draws `name` in a typeface of its own choosing (`data/word-name-stand-ins.tsv`, read by `typeface_lookup::word_name_stand_in`: Windows Word's PDFs of
+/// #400's bench, 1e47e82a85, after 0.8.12): Helvetica Neue in Arial, Palatino in Palatino Linotype. A document draws and measures such a name as that typeface, as Word
+/// does, not as any missing typeface: not a row of the alias tables, so not what this test keeps as 0.8.12 had it.
+fn word_names_a_stand_in(name: &str) -> bool {
+    static NAMES: std::sync::OnceLock<Vec<(String, String, String)>> = std::sync::OnceLock::new();
+    let rows = NAMES.get_or_init(|| {
+        std::fs::read_to_string(repo_root().join("crates/ibis-office-render/data/word-name-stand-ins.tsv"))
+            .expect("word-name-stand-ins.tsv")
+            .lines()
+            .filter(|l| !l.starts_with('#') && !l.trim().is_empty())
+            .filter_map(|l| {
+                let mut f = l.split('\t');
+                Some((f.next()?.to_string(), f.next()?.to_string(), f.next()?.to_string()))
+            })
+            .collect()
+    });
+    rows.iter().any(|(n, windows, mac)| n.eq_ignore_ascii_case(name) && if cfg!(target_os = "macos") { mac != "itself" } else { !windows.is_empty() })
+}
 
 /// The names of `NEW_NAMES` this PC lacks.
 fn missing(s: &mut Scenario) -> Vec<(&'static str, &'static str)> {
@@ -281,7 +302,9 @@ fn t02_metrics() {
                     wrong.push(format!("{kind}: {name}: Excel's row by {row:?}, Office's table {table:?}"));
                 }
                 for bold in [false, true] {
-                    let (got, want) = (res.decoration_metrics(name, bold), office_decoration_metrics(name, bold));
+                    // (Word for Mac draws a document's typeface the Mac lacks with its own copy of an Office typeface: any face of the table, #400 item 5.)
+                    let table = if kind == DOCX && cfg!(target_os = "macos") { office_face_decoration_metrics(name, bold).or_else(|| office_decoration_metrics(name, bold)) } else { office_decoration_metrics(name, bold) };
+                    let (got, want) = (res.decoration_metrics(name, bold), table);
                     if format!("{got:?}") != format!("{want:?}") {
                         wrong.push(format!("{kind}: {name} (bold {bold}): the underline of {got:?}, wanted {want:?}"));
                     }
@@ -328,7 +351,7 @@ fn t04_rise() {
     let names = missing(&mut Scenario::open(&document("Zzqx Foo", 21, "superscript")));
     let mut wrong = Vec::new();
     for (half_points, vert) in [(21, "superscript"), (48, "superscript"), (48, "subscript")] {
-        for (name, like) in &names {
+        for (name, like) in names.iter().filter(|(n, _)| !word_names_a_stand_in(n)) {
             let (_, size, up) = document_measures(&document(word_like(like), half_points, vert));
             let (_, got_size, got_up) = document_measures(&document(name, half_points, vert));
             let (want_size, want_up) = match (*name, half_points, vert) {
@@ -353,7 +376,7 @@ fn t05_pitch() {
     let mut wrong = Vec::new();
     for half_points in [21, 48] {
         let size = half_points as f32 / 2.0;
-        for (name, like) in names.iter().filter(|(n, _)| !n.starts_with("Microsoft") && (!ISSUE_446.contains(n) || office_font_face(n, false, false).is_some())) {
+        for (name, like) in names.iter().filter(|(n, _)| !n.starts_with("Microsoft") && !word_names_a_stand_in(n) && (!ISSUE_446.contains(n) || office_font_face(n, false, false).is_some())) {
             let (got, ..) = document_measures(&document(name, half_points, "superscript"));
             let (pitch, ..) = document_measures(&document(word_like(like), half_points, "superscript"));
             let table = if WORD_LACKS.contains(name) { "Cambria" } else { name };
@@ -398,7 +421,7 @@ fn t07_drawn() {
         wrong.extend(s.with(move |e, _| {
             let res = &e.resources;
             let mut wrong = Vec::new();
-            for (name, like) in names.into_iter().filter(|(n, _)| !ISSUE_446.contains(n) && !(word && OFFICE_PC.contains(n))) {
+            for (name, like) in names.into_iter().filter(|(n, _)| !ISSUE_446.contains(n) && !(word && (OFFICE_PC.contains(n) || word_names_a_stand_in(n)))) {
                 let like = if word { word_like(like) } else { like };
                 let font = |n: &str, bold: bool, italic: bool| res.font(&TextStyle { font: Some(n.into()), font_size: 1100, bold, italic, ..TextStyle::default() });
                 for (bold, italic) in [(false, false), (true, false), (false, true)] {

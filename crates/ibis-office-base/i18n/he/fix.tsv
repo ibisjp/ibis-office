@@ -190,6 +190,7 @@ fix.help-panels.sample	דוגמה
 fix.help-panels.urgent	דחוף מאוד
 fix.help-panels.silver	כסף
 docx.style.new	סגנון חדש…
+docx.style.menu	תפריט סגנונות
 fix.style-new.new-style	סגנון חדש
 fix.style-new.paragraph	פסקה
 fix.style-new.style-based	סגנון המבוסס על
@@ -217,8 +218,11 @@ fix.symbols.circled-numbers-units	מספרים ויחידות בעיגול
 fix.symbols.symbols-special-characters	סמלים ותווים מיוחדים
 about.version	גרסה {version}
 about.license	מסופק לפי AGPL-3.0-only או רישיון מסחרי.
+about.privacy	מדיניות פרטיות
 about.hwp-spec-credit	ייבוא HWP מבוסס על המפרט שפורסם על ידי Hancom.
 about.update-available	גרסה חדשה זמינה.
+about.downloaded-licenses	רישיונות של פריטים שהורדו
+about.licenses	רישיונות של הרכיבים הכלולים
 fix.picture-panel.rotate-flip	סיבוב והיפוך
 fix.picture-panel.rotate-left-90	סובב שמאלה ב-90°
 fix.picture-panel.rotate-right-90	סובב ימינה ב-90°
@@ -479,6 +483,7 @@ fix.update.no	לא
 fix.update.failed	לא ניתן לעדכן את ibisOffice.
 fix.update.failed.detail	הורד והתקן מחדש מדף ההורדה: {url}
 fix.update.translocated.detail	העבר את ibisOffice.app לתיקיית היישומים ופתח אותו מחדש, והוא יוכל להתעדכן באופן אוטומטי.
+fix.update.not-writable.detail	אין לך הרשאת כתיבה. פנה אל מנהל המערכת.
 fix.update.setting	בדוק עדכונים בעת ההפעלה
 fix.update.setting.note	אם קיימת גרסה חדשה יותר, ibisOffice מוריד אותה ושואל אם לעדכן.
 fix.update.log-path	יומן עדכונים: {log}

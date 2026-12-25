@@ -1,17 +1,17 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) ibis inc. and masanork (contributed under the ibisOffice CLA, https://github.com/ibisjp/ibis-office/issues/247)
 // Additional terms under AGPL-3.0 section 7(b): see NOTICE.
+use crate::main_queue::MainQueue;
 use android_activity::AndroidAppWaker;
 use gpui::{PlatformDispatcher, Priority, RunnableVariant};
 use parking_lot::Mutex;
-use std::collections::VecDeque;
 use std::sync::{Arc, mpsc};
 use std::thread::{self, ThreadId};
 use std::time::Duration;
 
 pub struct AndroidDispatcher {
     main_thread_id: ThreadId,
-    main_queue: Arc<Mutex<VecDeque<RunnableVariant>>>,
+    main_queue: Arc<MainQueue<RunnableVariant>>,
     waker: AndroidAppWaker,
     background_tx: mpsc::Sender<RunnableVariant>,
 }
@@ -45,27 +45,15 @@ impl AndroidDispatcher {
 
         Self {
             main_thread_id: thread::current().id(),
-            main_queue: Arc::new(Mutex::new(VecDeque::new())),
+            main_queue: Arc::default(),
             waker,
             background_tx,
         }
     }
 
-    pub fn drain_main_tasks(&self) {
-        loop {
-            let next = {
-                let mut queue = self.main_queue.lock();
-                queue.pop_front()
-            };
-            let Some(runnable) = next else {
-                break;
-            };
-            runnable.run();
-        }
-    }
-
-    pub fn has_pending_main_tasks(&self) -> bool {
-        !self.main_queue.lock().is_empty()
+    /// The work waiting for the window's thread, which the loop of `platform.rs` runs a turn at a time.
+    pub fn main_queue(&self) -> &MainQueue<RunnableVariant> {
+        &self.main_queue
     }
 }
 
@@ -81,7 +69,7 @@ impl PlatformDispatcher for AndroidDispatcher {
     }
 
     fn dispatch_on_main_thread(&self, runnable: RunnableVariant, _priority: Priority) {
-        self.main_queue.lock().push_back(runnable);
+        self.main_queue.push(runnable);
         self.waker.wake();
     }
 
@@ -90,7 +78,7 @@ impl PlatformDispatcher for AndroidDispatcher {
         let waker = self.waker.clone();
         thread::spawn(move || {
             thread::sleep(duration);
-            main_queue.lock().push_back(runnable);
+            main_queue.push(runnable);
             waker.wake();
         });
     }

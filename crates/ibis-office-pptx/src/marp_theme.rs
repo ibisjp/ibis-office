@@ -9,7 +9,7 @@ use gpui_kit::component::v_flex;
 use gpui_kit::*;
 
 use crate::ext::*;
-use crate::shell::chrome::{MenuEntry, MenuId, MenuItem, Menus, SidebarPanel};
+use crate::shell::chrome::{MenuEntry, MenuItem, Menus, SidebarPanel};
 use crate::shell::editor::BaseEditor;
 use crate::shell::i18n::text;
 
@@ -73,5 +73,5 @@ pub(crate) fn append_menus(editor: &BaseEditor, menus: &mut Menus) {
     if editor.presentation().marp.is_none() {
         return;
     }
-    menus.items_mut(MenuId::Design).push(MenuItem::tr("pptx.marp-theme").icon("palette").on(|this, _, cx| this.open_marp_theme_pane(cx)).into());
+    menus.register(MenuItem::tr("pptx.marp-theme").icon("palette").on(|this, _, cx| this.open_marp_theme_pane(cx)));
 }

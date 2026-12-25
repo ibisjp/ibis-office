@@ -866,674 +866,676 @@ This document lists all features implemented in ibisOffice across Word (.docx), 
 | 303 | xlsx: Export to PDF, CSV, and legacy XLS | Completed |
 | 304 | xlsx: Accessibility Checker | Completed |
 | 305 | xlsx: Alternative text for images and objects | Completed |
-| 306 | xlsx: Form controls | Completed |
-| 307 | xlsx: Audit differences between official alphabetical list and function IDs | Completed |
-| 308 | xlsx: Audit function tracking by name to prevent omissions from categories | Completed |
-| 309 | xlsx: Cross-check 526 tested functions against 521 officially listed functions | Completed |
-| 310 | xlsx: Track new, retired, and compatibility function updates | Completed |
-| 311 | xlsx: Expand function specifications (arguments, optional params, arrays, errors, precision, version differences) | Completed |
-| 312 | xlsx: Cross-reference all enum values for number formats, conditional formatting, and chart sub-types | Completed |
-| 313 | xlsx: Record platform differences across Windows, Mac, and Web (rendering, editing, save, calc, refresh) | Completed |
-| 314 | xlsx: Map OOXML standard and extensions to existing coverage tests | Completed |
-| 315 | xlsx: ABS | Completed |
-| 316 | xlsx: ACCRINT | Completed |
-| 317 | xlsx: ACCRINTM | Completed |
-| 318 | xlsx: ACOS | Completed |
-| 319 | xlsx: ACOSH | Completed |
-| 320 | xlsx: ACOT | Completed |
-| 321 | xlsx: ACOTH | Completed |
-| 322 | xlsx: ADDRESS | Completed |
-| 323 | xlsx: AGGREGATE | Completed |
-| 324 | xlsx: AMORDEGRC | Completed |
-| 325 | xlsx: AMORLINC | Completed |
-| 326 | xlsx: AND | Completed |
-| 327 | xlsx: ARABIC | Completed |
-| 328 | xlsx: AREAS | Completed |
-| 329 | xlsx: ARRAYTOTEXT | Completed |
-| 330 | xlsx: ASC | Completed |
-| 331 | xlsx: ASIN | Completed |
-| 332 | xlsx: ASINH | Completed |
-| 333 | xlsx: ATAN | Completed |
-| 334 | xlsx: ATAN2 | Completed |
-| 335 | xlsx: ATANH | Completed |
-| 336 | xlsx: AVEDEV | Completed |
-| 337 | xlsx: AVERAGE | Completed |
-| 338 | xlsx: AVERAGEA | Completed |
-| 339 | xlsx: AVERAGEIF | Completed |
-| 340 | xlsx: AVERAGEIFS | Completed |
-| 341 | xlsx: BAHTTEXT | Completed |
-| 342 | xlsx: BASE | Completed |
-| 343 | xlsx: BESSELI | Completed |
-| 344 | xlsx: BESSELJ | Completed |
-| 345 | xlsx: BESSELK | Completed |
-| 346 | xlsx: BESSELY | Completed |
-| 347 | xlsx: BETA.DIST | Completed |
-| 348 | xlsx: BETA.INV | Completed |
-| 349 | xlsx: BETADIST | Completed |
-| 350 | xlsx: BETAINV | Completed |
-| 351 | xlsx: BIN2DEC | Completed |
-| 352 | xlsx: BIN2HEX | Completed |
-| 353 | xlsx: BIN2OCT | Completed |
-| 354 | xlsx: BINOM.DIST | Completed |
-| 355 | xlsx: BINOM.DIST.RANGE | Completed |
-| 356 | xlsx: BINOM.INV | Completed |
-| 357 | xlsx: BINOMDIST | Completed |
-| 358 | xlsx: BITAND | Completed |
-| 359 | xlsx: BITLSHIFT | Completed |
-| 360 | xlsx: BITOR | Completed |
-| 361 | xlsx: BITRSHIFT | Completed |
-| 362 | xlsx: BITXOR | Completed |
-| 363 | xlsx: BYCOL | Completed |
-| 364 | xlsx: BYROW | Completed |
-| 365 | xlsx: CEILING | Completed |
-| 366 | xlsx: CEILING.MATH | Completed |
-| 367 | xlsx: CEILING.PRECISE | Completed |
-| 368 | xlsx: CELL | Completed |
-| 369 | xlsx: CHAR | Completed |
-| 370 | xlsx: CHIDIST | Completed |
-| 371 | xlsx: CHIINV | Completed |
-| 372 | xlsx: CHISQ.DIST | Completed |
-| 373 | xlsx: CHISQ.DIST.RT | Completed |
-| 374 | xlsx: CHISQ.INV | Completed |
-| 375 | xlsx: CHISQ.INV.RT | Completed |
-| 376 | xlsx: CHISQ.TEST | Completed |
-| 377 | xlsx: CHITEST | Completed |
-| 378 | xlsx: CHOOSE | Completed |
-| 379 | xlsx: CHOOSECOLS | Completed |
-| 380 | xlsx: CHOOSEROWS | Completed |
-| 381 | xlsx: CLEAN | Completed |
-| 382 | xlsx: CODE | Completed |
-| 383 | xlsx: COLUMN | Completed |
-| 384 | xlsx: COLUMNS | Completed |
-| 385 | xlsx: COMBIN | Completed |
-| 386 | xlsx: COMBINA | Completed |
-| 387 | xlsx: COMPLEX | Completed |
-| 388 | xlsx: CONCAT | Completed |
-| 389 | xlsx: CONCATENATE | Completed |
-| 390 | xlsx: CONFIDENCE | Completed |
-| 391 | xlsx: CONFIDENCE.NORM | Completed |
-| 392 | xlsx: CONFIDENCE.T | Completed |
-| 393 | xlsx: CONVERT | Completed |
-| 394 | xlsx: CORREL | Completed |
-| 395 | xlsx: COS | Completed |
-| 396 | xlsx: COSH | Completed |
-| 397 | xlsx: COT | Completed |
-| 398 | xlsx: COTH | Completed |
-| 399 | xlsx: COUNT | Completed |
-| 400 | xlsx: COUNTA | Completed |
-| 401 | xlsx: COUNTBLANK | Completed |
-| 402 | xlsx: COUNTIF | Completed |
-| 403 | xlsx: COUNTIFS | Completed |
-| 404 | xlsx: COUPDAYBS | Completed |
-| 405 | xlsx: COUPDAYS | Completed |
-| 406 | xlsx: COUPDAYSNC | Completed |
-| 407 | xlsx: COUPNCD | Completed |
-| 408 | xlsx: COUPNUM | Completed |
-| 409 | xlsx: COUPPCD | Completed |
-| 410 | xlsx: COVAR | Completed |
-| 411 | xlsx: COVARIANCE.P | Completed |
-| 412 | xlsx: COVARIANCE.S | Completed |
-| 413 | xlsx: CRITBINOM | Completed |
-| 414 | xlsx: CSC | Completed |
-| 415 | xlsx: CSCH | Completed |
-| 416 | xlsx: CUMIPMT | Completed |
-| 417 | xlsx: CUMPRINC | Completed |
-| 418 | xlsx: DATE | Completed |
-| 419 | xlsx: DATEDIF | Completed |
-| 420 | xlsx: DATEVALUE | Completed |
-| 421 | xlsx: DAVERAGE | Completed |
-| 422 | xlsx: DAY | Completed |
-| 423 | xlsx: DAYS | Completed |
-| 424 | xlsx: DAYS360 | Completed |
-| 425 | xlsx: DB | Completed |
-| 426 | xlsx: DBCS | Completed |
-| 427 | xlsx: DCOUNT | Completed |
-| 428 | xlsx: DCOUNTA | Completed |
-| 429 | xlsx: DDB | Completed |
-| 430 | xlsx: DEC2BIN | Completed |
-| 431 | xlsx: DEC2HEX | Completed |
-| 432 | xlsx: DEC2OCT | Completed |
-| 433 | xlsx: DECIMAL | Completed |
-| 434 | xlsx: DEGREES | Completed |
-| 435 | xlsx: DELTA | Completed |
-| 436 | xlsx: DEVSQ | Completed |
-| 437 | xlsx: DGET | Completed |
-| 438 | xlsx: DISC | Completed |
-| 439 | xlsx: DMAX | Completed |
-| 440 | xlsx: DMIN | Completed |
-| 441 | xlsx: DOLLAR | Completed |
-| 442 | xlsx: DOLLARDE | Completed |
-| 443 | xlsx: DOLLARFR | Completed |
-| 444 | xlsx: DPRODUCT | Completed |
-| 445 | xlsx: DROP | Completed |
-| 446 | xlsx: DSTDEV | Completed |
-| 447 | xlsx: DSTDEVP | Completed |
-| 448 | xlsx: DSUM | Completed |
-| 449 | xlsx: DURATION | Completed |
-| 450 | xlsx: DVAR | Completed |
-| 451 | xlsx: DVARP | Completed |
-| 452 | xlsx: EDATE | Completed |
-| 453 | xlsx: EFFECT | Completed |
-| 454 | xlsx: ENCODEURL | Completed |
-| 455 | xlsx: EOMONTH | Completed |
-| 456 | xlsx: ERF | Completed |
-| 457 | xlsx: ERF.PRECISE | Completed |
-| 458 | xlsx: ERFC | Completed |
-| 459 | xlsx: ERFC.PRECISE | Completed |
-| 460 | xlsx: ERROR.TYPE | Completed |
-| 461 | xlsx: EVEN | Completed |
-| 462 | xlsx: EXACT | Completed |
-| 463 | xlsx: EXP | Completed |
-| 464 | xlsx: EXPAND | Completed |
-| 465 | xlsx: EXPON.DIST | Completed |
-| 466 | xlsx: EXPONDIST | Completed |
-| 467 | xlsx: F.DIST | Completed |
-| 468 | xlsx: F.DIST.RT | Completed |
-| 469 | xlsx: F.INV | Completed |
-| 470 | xlsx: F.INV.RT | Completed |
-| 471 | xlsx: F.TEST | Completed |
-| 472 | xlsx: FACT | Completed |
-| 473 | xlsx: FACTDOUBLE | Completed |
-| 474 | xlsx: FALSE | Completed |
-| 475 | xlsx: FDIST | Completed |
-| 476 | xlsx: FILTER | Completed |
-| 477 | xlsx: FILTERXML | Completed |
-| 478 | xlsx: FIND | Completed |
-| 479 | xlsx: FINDB | Completed |
-| 480 | xlsx: FINV | Completed |
-| 481 | xlsx: FISHER | Completed |
-| 482 | xlsx: FISHERINV | Completed |
-| 483 | xlsx: FIXED | Completed |
-| 484 | xlsx: FLOOR | Completed |
-| 485 | xlsx: FLOOR.MATH | Completed |
-| 486 | xlsx: FLOOR.PRECISE | Completed |
-| 487 | xlsx: FORECAST | Completed |
-| 488 | xlsx: FORECAST.ETS | Completed |
-| 489 | xlsx: FORECAST.ETS.CONFINT | Completed |
-| 490 | xlsx: FORECAST.ETS.SEASONALITY | Completed |
-| 491 | xlsx: FORECAST.ETS.STAT | Completed |
-| 492 | xlsx: FORECAST.LINEAR | Completed |
-| 493 | xlsx: FORMULATEXT | Completed |
-| 494 | xlsx: FREQUENCY | Completed |
-| 495 | xlsx: FTEST | Completed |
-| 496 | xlsx: FV | Completed |
-| 497 | xlsx: FVSCHEDULE | Completed |
-| 498 | xlsx: GAMMA | Completed |
-| 499 | xlsx: GAMMA.DIST | Completed |
-| 500 | xlsx: GAMMA.INV | Completed |
-| 501 | xlsx: GAMMADIST | Completed |
-| 502 | xlsx: GAMMAINV | Completed |
-| 503 | xlsx: GAMMALN | Completed |
-| 504 | xlsx: GAMMALN.PRECISE | Completed |
-| 505 | xlsx: GAUSS | Completed |
-| 506 | xlsx: GCD | Completed |
-| 507 | xlsx: GEOMEAN | Completed |
-| 508 | xlsx: GESTEP | Completed |
-| 509 | xlsx: GETPIVOTDATA | Completed |
-| 510 | xlsx: GROUPBY | Completed |
-| 511 | xlsx: GROWTH | Completed |
-| 512 | xlsx: HARMEAN | Completed |
-| 513 | xlsx: HEX2BIN | Completed |
-| 514 | xlsx: HEX2DEC | Completed |
-| 515 | xlsx: HEX2OCT | Completed |
-| 516 | xlsx: HLOOKUP | Completed |
-| 517 | xlsx: HOUR | Completed |
-| 518 | xlsx: HSTACK | Completed |
-| 519 | xlsx: HYPERLINK | Completed |
-| 520 | xlsx: HYPGEOM.DIST | Completed |
-| 521 | xlsx: HYPGEOMDIST | Completed |
-| 522 | xlsx: IF | Completed |
-| 523 | xlsx: IFERROR | Completed |
-| 524 | xlsx: IFNA | Completed |
-| 525 | xlsx: IFS | Completed |
-| 526 | xlsx: IMABS | Completed |
-| 527 | xlsx: IMAGE | Completed |
-| 528 | xlsx: IMAGINARY | Completed |
-| 529 | xlsx: IMARGUMENT | Completed |
-| 530 | xlsx: IMCONJUGATE | Completed |
-| 531 | xlsx: IMCOS | Completed |
-| 532 | xlsx: IMCOSH | Completed |
-| 533 | xlsx: IMCOT | Completed |
-| 534 | xlsx: IMCSC | Completed |
-| 535 | xlsx: IMCSCH | Completed |
-| 536 | xlsx: IMDIV | Completed |
-| 537 | xlsx: IMEXP | Completed |
-| 538 | xlsx: IMLN | Completed |
-| 539 | xlsx: IMLOG10 | Completed |
-| 540 | xlsx: IMLOG2 | Completed |
-| 541 | xlsx: IMPOWER | Completed |
-| 542 | xlsx: IMPRODUCT | Completed |
-| 543 | xlsx: IMREAL | Completed |
-| 544 | xlsx: IMSEC | Completed |
-| 545 | xlsx: IMSECH | Completed |
-| 546 | xlsx: IMSIN | Completed |
-| 547 | xlsx: IMSINH | Completed |
-| 548 | xlsx: IMSQRT | Completed |
-| 549 | xlsx: IMSUB | Completed |
-| 550 | xlsx: IMSUM | Completed |
-| 551 | xlsx: IMTAN | Completed |
-| 552 | xlsx: INDEX | Completed |
-| 553 | xlsx: INDIRECT | Completed |
-| 554 | xlsx: INFO | Completed |
-| 555 | xlsx: INT | Completed |
-| 556 | xlsx: INTERCEPT | Completed |
-| 557 | xlsx: INTRATE | Completed |
-| 558 | xlsx: IPMT | Completed |
-| 559 | xlsx: IRR | Completed |
-| 560 | xlsx: ISBLANK | Completed |
-| 561 | xlsx: ISERR | Completed |
-| 562 | xlsx: ISERROR | Completed |
-| 563 | xlsx: ISEVEN | Completed |
-| 564 | xlsx: ISFORMULA | Completed |
-| 565 | xlsx: ISLOGICAL | Completed |
-| 566 | xlsx: ISNA | Completed |
-| 567 | xlsx: ISNONTEXT | Completed |
-| 568 | xlsx: ISNUMBER | Completed |
-| 569 | xlsx: ISO.CEILING | Completed |
-| 570 | xlsx: ISODD | Completed |
-| 571 | xlsx: ISOMITTED | Completed |
-| 572 | xlsx: ISOWEEKNUM | Completed |
-| 573 | xlsx: ISPMT | Completed |
-| 574 | xlsx: ISREF | Completed |
-| 575 | xlsx: ISTEXT | Completed |
-| 576 | xlsx: JIS | Completed |
-| 577 | xlsx: KURT | Completed |
-| 578 | xlsx: LAMBDA | Completed |
-| 579 | xlsx: LARGE | Completed |
-| 580 | xlsx: LCM | Completed |
-| 581 | xlsx: LEFT | Completed |
-| 582 | xlsx: LEFTB | Completed |
-| 583 | xlsx: LEN | Completed |
-| 584 | xlsx: LENB | Completed |
-| 585 | xlsx: LET | Completed |
-| 586 | xlsx: LINEST | Completed |
-| 587 | xlsx: LN | Completed |
-| 588 | xlsx: LOG | Completed |
-| 589 | xlsx: LOG10 | Completed |
-| 590 | xlsx: LOGEST | Completed |
-| 591 | xlsx: LOGINV | Completed |
-| 592 | xlsx: LOGNORM.DIST | Completed |
-| 593 | xlsx: LOGNORM.INV | Completed |
-| 594 | xlsx: LOGNORMDIST | Completed |
-| 595 | xlsx: LOOKUP | Completed |
-| 596 | xlsx: LOWER | Completed |
-| 597 | xlsx: MAKEARRAY | Completed |
-| 598 | xlsx: MAP | Completed |
-| 599 | xlsx: MATCH | Completed |
-| 600 | xlsx: MAX | Completed |
-| 601 | xlsx: MAXA | Completed |
-| 602 | xlsx: MAXIFS | Completed |
-| 603 | xlsx: MDETERM | Completed |
-| 604 | xlsx: MDURATION | Completed |
-| 605 | xlsx: MEDIAN | Completed |
-| 606 | xlsx: MID | Completed |
-| 607 | xlsx: MIDB | Completed |
-| 608 | xlsx: MIN | Completed |
-| 609 | xlsx: MINA | Completed |
-| 610 | xlsx: MINIFS | Completed |
-| 611 | xlsx: MINUTE | Completed |
-| 612 | xlsx: MINVERSE | Completed |
-| 613 | xlsx: MIRR | Completed |
-| 614 | xlsx: MMULT | Completed |
-| 615 | xlsx: MOD | Completed |
-| 616 | xlsx: MODE | Completed |
-| 617 | xlsx: MODE.MULT | Completed |
-| 618 | xlsx: MODE.SNGL | Completed |
-| 619 | xlsx: MONTH | Completed |
-| 620 | xlsx: MROUND | Completed |
-| 621 | xlsx: MULTINOMIAL | Completed |
-| 622 | xlsx: MUNIT | Completed |
-| 623 | xlsx: N | Completed |
-| 624 | xlsx: NA | Completed |
-| 625 | xlsx: NEGBINOM.DIST | Completed |
-| 626 | xlsx: NEGBINOMDIST | Completed |
-| 627 | xlsx: NETWORKDAYS | Completed |
-| 628 | xlsx: NETWORKDAYS.INTL | Completed |
-| 629 | xlsx: NOMINAL | Completed |
-| 630 | xlsx: NORM.DIST | Completed |
-| 631 | xlsx: NORM.INV | Completed |
-| 632 | xlsx: NORM.S.DIST | Completed |
-| 633 | xlsx: NORM.S.INV | Completed |
-| 634 | xlsx: NORMDIST | Completed |
-| 635 | xlsx: NORMINV | Completed |
-| 636 | xlsx: NORMSDIST | Completed |
-| 637 | xlsx: NORMSINV | Completed |
-| 638 | xlsx: NOT | Completed |
-| 639 | xlsx: NOW | Completed |
-| 640 | xlsx: NPER | Completed |
-| 641 | xlsx: NPV | Completed |
-| 642 | xlsx: NUMBERVALUE | Completed |
-| 643 | xlsx: OCT2BIN | Completed |
-| 644 | xlsx: OCT2DEC | Completed |
-| 645 | xlsx: OCT2HEX | Completed |
-| 646 | xlsx: ODD | Completed |
-| 647 | xlsx: ODDFPRICE | Completed |
-| 648 | xlsx: ODDFYIELD | Completed |
-| 649 | xlsx: ODDLPRICE | Completed |
-| 650 | xlsx: ODDLYIELD | Completed |
-| 651 | xlsx: OFFSET | Completed |
-| 652 | xlsx: OR | Completed |
-| 653 | xlsx: PDURATION | Completed |
-| 654 | xlsx: PEARSON | Completed |
-| 655 | xlsx: PERCENTILE | Completed |
-| 656 | xlsx: PERCENTILE.EXC | Completed |
-| 657 | xlsx: PERCENTILE.INC | Completed |
-| 658 | xlsx: PERCENTOF | Completed |
-| 659 | xlsx: PERCENTRANK | Completed |
-| 660 | xlsx: PERCENTRANK.EXC | Completed |
-| 661 | xlsx: PERCENTRANK.INC | Completed |
-| 662 | xlsx: PERMUT | Completed |
-| 663 | xlsx: PERMUTATIONA | Completed |
-| 664 | xlsx: PHI | Completed |
-| 665 | xlsx: PHONETIC | Completed |
-| 666 | xlsx: PI | Completed |
-| 667 | xlsx: PIVOTBY | Completed |
-| 668 | xlsx: PMT | Completed |
-| 669 | xlsx: POISSON | Completed |
-| 670 | xlsx: POISSON.DIST | Completed |
-| 671 | xlsx: POWER | Completed |
-| 672 | xlsx: PPMT | Completed |
-| 673 | xlsx: PRICE | Completed |
-| 674 | xlsx: PRICEDISC | Completed |
-| 675 | xlsx: PRICEMAT | Completed |
-| 676 | xlsx: PROB | Completed |
-| 677 | xlsx: PRODUCT | Completed |
-| 678 | xlsx: PROPER | Completed |
-| 679 | xlsx: PV | Completed |
-| 680 | xlsx: QUARTILE | Completed |
-| 681 | xlsx: QUARTILE.EXC | Completed |
-| 682 | xlsx: QUARTILE.INC | Completed |
-| 683 | xlsx: QUOTIENT | Completed |
-| 684 | xlsx: RADIANS | Completed |
-| 685 | xlsx: RAND | Completed |
-| 686 | xlsx: RANDARRAY | Completed |
-| 687 | xlsx: RANDBETWEEN | Completed |
-| 688 | xlsx: RANK | Completed |
-| 689 | xlsx: RANK.AVG | Completed |
-| 690 | xlsx: RANK.EQ | Completed |
-| 691 | xlsx: RATE | Completed |
-| 692 | xlsx: RECEIVED | Completed |
-| 693 | xlsx: REDUCE | Completed |
-| 694 | xlsx: REGEXEXTRACT | Completed |
-| 695 | xlsx: REGEXREPLACE | Completed |
-| 696 | xlsx: REGEXTEST | Completed |
-| 697 | xlsx: REPLACE | Completed |
-| 698 | xlsx: REPLACEB | Completed |
-| 699 | xlsx: REPT | Completed |
-| 700 | xlsx: RIGHT | Completed |
-| 701 | xlsx: RIGHTB | Completed |
-| 702 | xlsx: ROMAN | Completed |
-| 703 | xlsx: ROUND | Completed |
-| 704 | xlsx: ROUNDDOWN | Completed |
-| 705 | xlsx: ROUNDUP | Completed |
-| 706 | xlsx: ROW | Completed |
-| 707 | xlsx: ROWS | Completed |
-| 708 | xlsx: RRI | Completed |
-| 709 | xlsx: RSQ | Completed |
-| 710 | xlsx: SCAN | Completed |
-| 711 | xlsx: SEARCH | Completed |
-| 712 | xlsx: SEARCHB | Completed |
-| 713 | xlsx: SEC | Completed |
-| 714 | xlsx: SECH | Completed |
-| 715 | xlsx: SECOND | Completed |
-| 716 | xlsx: SEQUENCE | Completed |
-| 717 | xlsx: SERIESSUM | Completed |
-| 718 | xlsx: SHEET | Completed |
-| 719 | xlsx: SHEETS | Completed |
-| 720 | xlsx: SIGN | Completed |
-| 721 | xlsx: SIN | Completed |
-| 722 | xlsx: SINH | Completed |
-| 723 | xlsx: SKEW | Completed |
-| 724 | xlsx: SKEW.P | Completed |
-| 725 | xlsx: SLN | Completed |
-| 726 | xlsx: SLOPE | Completed |
-| 727 | xlsx: SMALL | Completed |
-| 728 | xlsx: SORT | Completed |
-| 729 | xlsx: SORTBY | Completed |
-| 730 | xlsx: SQRT | Completed |
-| 731 | xlsx: SQRTPI | Completed |
-| 732 | xlsx: STANDARDIZE | Completed |
-| 733 | xlsx: STDEV | Completed |
-| 734 | xlsx: STDEV.P | Completed |
-| 735 | xlsx: STDEV.S | Completed |
-| 736 | xlsx: STDEVA | Completed |
-| 737 | xlsx: STDEVP | Completed |
-| 738 | xlsx: STDEVPA | Completed |
-| 739 | xlsx: STEYX | Completed |
-| 740 | xlsx: SUBSTITUTE | Completed |
-| 741 | xlsx: SUBTOTAL | Completed |
-| 742 | xlsx: SUM | Completed |
-| 743 | xlsx: SUMIF | Completed |
-| 744 | xlsx: SUMIFS | Completed |
-| 745 | xlsx: SUMPRODUCT | Completed |
-| 746 | xlsx: SUMSQ | Completed |
-| 747 | xlsx: SUMX2MY2 | Completed |
-| 748 | xlsx: SUMX2PY2 | Completed |
-| 749 | xlsx: SUMXMY2 | Completed |
-| 750 | xlsx: SWITCH | Completed |
-| 751 | xlsx: SYD | Completed |
-| 752 | xlsx: T | Completed |
-| 753 | xlsx: T.DIST | Completed |
-| 754 | xlsx: T.DIST.2T | Completed |
-| 755 | xlsx: T.DIST.RT | Completed |
-| 756 | xlsx: T.INV | Completed |
-| 757 | xlsx: T.INV.2T | Completed |
-| 758 | xlsx: T.TEST | Completed |
-| 759 | xlsx: TAKE | Completed |
-| 760 | xlsx: TAN | Completed |
-| 761 | xlsx: TANH | Completed |
-| 762 | xlsx: TBILLEQ | Completed |
-| 763 | xlsx: TBILLPRICE | Completed |
-| 764 | xlsx: TBILLYIELD | Completed |
-| 765 | xlsx: TDIST | Completed |
-| 766 | xlsx: TEXT | Completed |
-| 767 | xlsx: TEXTAFTER | Completed |
-| 768 | xlsx: TEXTBEFORE | Completed |
-| 769 | xlsx: TEXTJOIN | Completed |
-| 770 | xlsx: TEXTSPLIT | Completed |
-| 771 | xlsx: TIME | Completed |
-| 772 | xlsx: TIMEVALUE | Completed |
-| 773 | xlsx: TINV | Completed |
-| 774 | xlsx: TOCOL | Completed |
-| 775 | xlsx: TODAY | Completed |
-| 776 | xlsx: TOROW | Completed |
-| 777 | xlsx: TRANSPOSE | Completed |
-| 778 | xlsx: TREND | Completed |
-| 779 | xlsx: TRIM | Completed |
-| 780 | xlsx: TRIMMEAN | Completed |
-| 781 | xlsx: TRIMRANGE | Completed |
-| 782 | xlsx: TRUE | Completed |
-| 783 | xlsx: TRUNC | Completed |
-| 784 | xlsx: TTEST | Completed |
-| 785 | xlsx: TYPE | Completed |
-| 786 | xlsx: UNICHAR | Completed |
-| 787 | xlsx: UNICODE | Completed |
-| 788 | xlsx: UNIQUE | Completed |
-| 789 | xlsx: UPPER | Completed |
-| 790 | xlsx: VALUE | Completed |
-| 791 | xlsx: VALUETOTEXT | Completed |
-| 792 | xlsx: VAR | Completed |
-| 793 | xlsx: VAR.P | Completed |
-| 794 | xlsx: VAR.S | Completed |
-| 795 | xlsx: VARA | Completed |
-| 796 | xlsx: VARP | Completed |
-| 797 | xlsx: VARPA | Completed |
-| 798 | xlsx: VDB | Completed |
-| 799 | xlsx: VLOOKUP | Completed |
-| 800 | xlsx: VSTACK | Completed |
-| 801 | xlsx: WEBSERVICE | Completed |
-| 802 | xlsx: WEEKDAY | Completed |
-| 803 | xlsx: WEEKNUM | Completed |
-| 804 | xlsx: WEIBULL | Completed |
-| 805 | xlsx: WEIBULL.DIST | Completed |
-| 806 | xlsx: WORKDAY | Completed |
-| 807 | xlsx: WORKDAY.INTL | Completed |
-| 808 | xlsx: WRAPCOLS | Completed |
-| 809 | xlsx: WRAPROWS | Completed |
-| 810 | xlsx: XIRR | Completed |
-| 811 | xlsx: XLOOKUP | Completed |
-| 812 | xlsx: XMATCH | Completed |
-| 813 | xlsx: XNPV | Completed |
-| 814 | xlsx: XOR | Completed |
-| 815 | xlsx: YEAR | Completed |
-| 816 | xlsx: YEARFRAC | Completed |
-| 817 | xlsx: YIELD | Completed |
-| 818 | xlsx: YIELDDISC | Completed |
-| 819 | xlsx: YIELDMAT | Completed |
-| 820 | xlsx: Z.TEST | Completed |
-| 821 | xlsx: ZTEST | Completed |
-| 822 | xlsx: Insert basic shapes, lines, and connectors | Completed |
-| 823 | xlsx: Change shape and edit shape points | Completed |
-| 824 | xlsx: Shape fill, outline, shadow, and 3D effects | Completed |
-| 825 | xlsx: Shape position, size, and rotation | Completed |
-| 826 | xlsx: Bring to front / send to back z-order | Completed |
-| 827 | xlsx: Align and distribute objects | Completed |
-| 828 | xlsx: Group and ungroup | Completed |
-| 829 | xlsx: Move and size with cells positioning | Completed |
-| 830 | xlsx: Print object property | Completed |
-| 831 | xlsx: Text box | Completed |
-| 832 | xlsx: Character and paragraph formatting in text box | Completed |
-| 833 | xlsx: Text direction, vertical alignment, and margins | Completed |
-| 834 | xlsx: Link text box to cell contents | Completed |
-| 835 | xlsx: WordArt | Completed |
-| 836 | xlsx: SmartArt structure and layout | Completed |
-| 837 | xlsx: SmartArt colors and styles | Completed |
-| 838 | xlsx: Insert floating images over cells | Completed |
-| 839 | xlsx: Place pictures in cells | Completed |
-| 840 | xlsx: Insert multiple pictures into cells in sequence | Completed |
-| 841 | xlsx: Paste picture in cell | Completed |
-| 842 | xlsx: Convert floating picture to picture in cell | Completed |
-| 843 | xlsx: Convert picture in cell to floating picture | Completed |
-| 844 | xlsx: Picture in cell sizing and row/column operations | Completed |
-| 845 | xlsx: Sort and filter pictures in cells | Completed |
-| 846 | xlsx: IMAGE function URL, sizing, and alt text | Completed |
-| 847 | xlsx: IMAGE function errors and security | Completed |
-| 848 | xlsx: Image size, aspect ratio, and rotation | Completed |
-| 849 | xlsx: Crop picture | Completed |
-| 850 | xlsx: Picture corrections, color, and transparency | Completed |
-| 851 | xlsx: Picture effects and picture border | Completed |
-| 852 | xlsx: Remove background | Completed |
-| 853 | xlsx: Insert SVG and recolor graphic | Completed |
-| 854 | xlsx: Picture alternative text | Completed |
-| 855 | xlsx: Linked picture and Camera tool | Completed |
-| 856 | xlsx: Pen and highlighter drawing | Completed |
-| 857 | xlsx: Pen color, thickness, and effects | Completed |
-| 858 | xlsx: Erase ink strokes | Completed |
-| 859 | xlsx: Select and move ink | Completed |
-| 860 | xlsx: Mouse and touch drawing toggle | Completed |
-| 861 | xlsx: Convert ink to shapes | Completed |
-| 862 | xlsx: Hide ink | Completed |
-| 863 | xlsx: Normal view | Completed |
-| 864 | xlsx: Page Layout view | Completed |
-| 865 | xlsx: Page Break Preview | Completed |
-| 866 | xlsx: Zoom percentage | Completed |
-| 867 | xlsx: Zoom to selection | Completed |
-| 868 | xlsx: Formula bar and status bar | Completed |
-| 869 | xlsx: Gridlines and headings | Completed |
-| 870 | xlsx: Ruler display conditions | Completed |
-| 871 | xlsx: Freeze panes (top row, first column, or custom) | Completed |
-| 872 | xlsx: Split window | Completed |
-| 873 | xlsx: New window for the same workbook | Completed |
-| 874 | xlsx: Arrange windows | Completed |
-| 875 | xlsx: View workbooks side by side | Completed |
-| 876 | xlsx: Synchronous scrolling | Completed |
-| 877 | xlsx: Hide and unhide window | Completed |
-| 878 | xlsx: Create Custom View | Completed |
-| 879 | xlsx: Show and delete Custom Views | Completed |
-| 880 | xlsx: Custom Views exclusivity with Excel tables | Completed |
-| 881 | xlsx: Display zero values | Completed |
-| 882 | xlsx: Create new blank workbook | Completed |
-| 883 | xlsx: Open existing workbook | Completed |
-| 884 | xlsx: Recent workbooks | Completed |
-| 885 | xlsx: Create new presentation from template | Completed |
-| 886 | xlsx: Save and Save As | Completed |
-| 887 | xlsx: Save a copy | Completed |
-| 888 | xlsx: Save as Excel template (.xltx) | Completed |
-| 889 | xlsx: xltm macro-enabled template | Completed |
-| 890 | xlsx: Save xlsm as xlsx and macro loss | Completed |
-| 891 | xlsx: Conversion with xlsb and legacy xls | Completed |
-| 892 | xlsx: CSV character encoding and delimiter options | Completed |
-| 893 | xlsx: ODF format conversion | Completed |
-| 894 | xlsx: Compatibility checker | Completed |
-| 895 | xlsx: AutoRecover settings | Completed |
-| 896 | xlsx: Save recovered workbooks | Completed |
-| 897 | xlsx: Recover unsaved workbooks | Completed |
-| 898 | xlsx: Properties (title, author, etc.) | Completed |
-| 899 | xlsx: Custom properties | Completed |
-| 900 | xlsx: Repair Damaged Workbook | Completed |
-| 901 | xlsx: Line sparkline | Completed |
-| 902 | xlsx: Column sparkline | Completed |
-| 903 | xlsx: Win/Loss sparkline | Completed |
-| 904 | xlsx: Data range and location cell for sparklines | Completed |
-| 905 | xlsx: Edit source data range for single sparkline | Completed |
-| 906 | xlsx: Group and ungroup sparklines | Completed |
-| 907 | xlsx: Group formatting for sparklines | Completed |
-| 908 | xlsx: Sparkline styles and line color | Completed |
-| 909 | xlsx: Sparkline line weight | Completed |
-| 910 | xlsx: Sparkline markers | Completed |
-| 911 | xlsx: High point and low point markers | Completed |
-| 912 | xlsx: First point and last point markers | Completed |
-| 913 | xlsx: Negative points highlight color | Completed |
-| 914 | xlsx: Sparkline marker color customization | Completed |
-| 915 | xlsx: General and Date axis types for sparklines | Completed |
-| 916 | xlsx: Show horizontal axis on sparklines | Completed |
-| 917 | xlsx: Plot data right-to-left in sparklines | Completed |
-| 918 | xlsx: Automatic minimum and maximum for each sparkline | Completed |
-| 919 | xlsx: Same for all sparklines in group vertical axis | Completed |
-| 920 | xlsx: Custom vertical axis minimum and maximum values | Completed |
-| 921 | xlsx: Hidden and empty cells handling (gaps, zero, connect) | Completed |
-| 922 | xlsx: Show data in hidden rows and columns | Completed |
-| 923 | xlsx: Clear selected sparklines | Completed |
-| 924 | xlsx: Verify ribbon tabs (Home, Insert, Draw, Page Layout, Formulas, Data, Review, View, Developer) | Completed |
-| 925 | xlsx: Audit contextual tabs for tables, charts, shapes, pictures, pivot tables, and sparklines | Completed |
-| 926 | xlsx: Format Cells (⌘1) | Completed |
-| 927 | xlsx: Verify context menus for cells, rows/columns, sheets, and objects | Completed |
-| 928 | xlsx: Customize the ribbon and Quick Access Toolbar | Completed |
-| 929 | xlsx: Typing aids and AutoCorrect | Completed |
-| 930 | xlsx: Verify calculation options and formula error checking settings | Completed |
-| 931 | xlsx: Save, language and trust settings | Completed |
-| 932 | xlsx: Document differences between Mac preferences and Windows options | Completed |
-| 933 | xlsx: Audit data types, XML maps, and external link management | Completed |
-| 934 | xlsx: Sort pane with level copy and reorder, sorting by color or icon, and real-time update | Completed |
-| 935 | xlsx: Header and footer editing in a side pane | Completed |
-| 936 | xlsx: Modeless Watch Window that keeps the sheet editable | Completed |
-| 937 | xlsx: Close button in the Scenario Manager | Completed |
-| 938 | xlsx: Formula entry assistance: function name completion, arrow key reference picking, reference colors and dragging reference ranges | Completed |
-| 939 | xlsx: Long formula wrapping and formula bar keyboard navigation | Completed |
-| 940 | xlsx: Entries that start with a sign are read as formulas | Completed |
-| 941 | xlsx: Automatic column widening when a number is entered | Completed |
-| 942 | xlsx: Pasting shapes copied from Microsoft Office | Completed |
-| 943 | xlsx: Chart background color and series name from the first cell | Completed |
-| 944 | xlsx: Remove an entry from the recent files list with the ... menu | Completed |
-| 945 | xlsx: Color picker dialog (hue wheel) | Completed |
-| 946 | xlsx: Number field up/down arrows that keep the unit | Completed |
-| 947 | xlsx: Color scheme "Office" (Microsoft 365 defaults), Office 2013 - 2022 color schemes, and palettes that follow the file's theme | Completed |
-| 948 | xlsx: MCP versioned reads and expanded editing tools (revision, state, expected_revision) | Completed |
-| 949 | xlsx: Review > Check for leftover personal information (removes notes, comments and hidden content) | Completed |
-| 950 | xlsx: Touch screens: one finger selects, two fingers scroll, with inertia and edge bounce | Completed |
-| 951 | xlsx: Touch screens: long press opens the right-click menu | Completed |
-| 952 | xlsx: Toolbar above the soft keyboard (buttons by the place being edited) | Completed |
-| 953 | xlsx: In a narrow touch window, the menu bar and toolbar go to the bottom | Completed |
-| 954 | xlsx: Japanese marked text and emoji input with the iOS soft keyboard | Completed |
-| 955 | xlsx: Add rows to the bottom of a table (Tab in the bottom-right cell, resize handle, paste) | Completed |
-| 956 | xlsx: Grouping (outline): eight nested levels, saved collapsed state, summary row position and button sizes | Completed |
-| 957 | xlsx: List validation: ignore blank, keep the old value on a rejected entry, relative references over several cells | Completed |
-| 958 | xlsx: Hide formulas on a protected sheet (editing, copying and MCP) | Completed |
-| 959 | xlsx: Greyed Insert menu lines and column and row fitting with sheets selected together | Completed |
-| 960 | xlsx: Date entry: two-digit years (1930 to 2029) and month and year (10/2032) | Completed |
-| 961 | xlsx: Locale formats [$-locale] (ko-KR, ar-SA, th-TH and others) and Power Query dates and datetimezone | Completed |
-| 962 | xlsx: Regular expression functions (REGEXTEST, REGEXEXTRACT, REGEXREPLACE) with lookahead, lookbehind and backreferences | Completed |
-| 963 | xlsx: IBIS.FIELDMATCH and IBIS.RECORDMATCH (matching names, addresses, birth dates and numbers) | Completed |
-| 964 | xlsx: Limited grid (xlsx.grid.limited) | Completed |
-| 965 | xlsx: Import CSV, TSV, JSON, JSON Lines, Parquet, Arrow, Avro and SQLite as queries and refresh them | Completed |
-| 966 | xlsx: Drawing and printing of rotated text (Microsoft Excel's box, margins and baseline) | Partial |
-| 967 | xlsx: Print position of shapes and pictures (from the top-left to the bottom-right cell of a twoCellAnchor) | Partial |
-| 968 | xlsx: Cell editing that treats an emoji sequence as one | Completed |
-| 969 | xlsx: Formula bar at the bottom of the screen (mobile) | Completed |
-| 970 | xlsx: Reorder sheet tabs by long press (iOS) | Partial |
-| 971 | xlsx: OpenDocument Spreadsheet (.ods) import (groups, number formats, charts, shapes) | Partial |
-| 972 | xlsx: Open UKE and DPC receipt files as sheets | Partial |
-| 973 | xlsx: Drawing speed (cached sheet texts and headers) | Completed |
+| 306 | xlsx: Record and run macros (VBA, experimental) | Partial |
+| 307 | xlsx: VBA standard modules (experimental) | Partial |
+| 308 | xlsx: Form controls | Completed |
+| 309 | xlsx: Audit differences between official alphabetical list and function IDs | Completed |
+| 310 | xlsx: Audit function tracking by name to prevent omissions from categories | Completed |
+| 311 | xlsx: Cross-check 526 tested functions against 521 officially listed functions | Completed |
+| 312 | xlsx: Track new, retired, and compatibility function updates | Completed |
+| 313 | xlsx: Expand function specifications (arguments, optional params, arrays, errors, precision, version differences) | Completed |
+| 314 | xlsx: Cross-reference all enum values for number formats, conditional formatting, and chart sub-types | Completed |
+| 315 | xlsx: Record platform differences across Windows, Mac, and Web (rendering, editing, save, calc, refresh) | Completed |
+| 316 | xlsx: Map OOXML standard and extensions to existing coverage tests | Completed |
+| 317 | xlsx: ABS | Completed |
+| 318 | xlsx: ACCRINT | Completed |
+| 319 | xlsx: ACCRINTM | Completed |
+| 320 | xlsx: ACOS | Completed |
+| 321 | xlsx: ACOSH | Completed |
+| 322 | xlsx: ACOT | Completed |
+| 323 | xlsx: ACOTH | Completed |
+| 324 | xlsx: ADDRESS | Completed |
+| 325 | xlsx: AGGREGATE | Completed |
+| 326 | xlsx: AMORDEGRC | Completed |
+| 327 | xlsx: AMORLINC | Completed |
+| 328 | xlsx: AND | Completed |
+| 329 | xlsx: ARABIC | Completed |
+| 330 | xlsx: AREAS | Completed |
+| 331 | xlsx: ARRAYTOTEXT | Completed |
+| 332 | xlsx: ASC | Completed |
+| 333 | xlsx: ASIN | Completed |
+| 334 | xlsx: ASINH | Completed |
+| 335 | xlsx: ATAN | Completed |
+| 336 | xlsx: ATAN2 | Completed |
+| 337 | xlsx: ATANH | Completed |
+| 338 | xlsx: AVEDEV | Completed |
+| 339 | xlsx: AVERAGE | Completed |
+| 340 | xlsx: AVERAGEA | Completed |
+| 341 | xlsx: AVERAGEIF | Completed |
+| 342 | xlsx: AVERAGEIFS | Completed |
+| 343 | xlsx: BAHTTEXT | Completed |
+| 344 | xlsx: BASE | Completed |
+| 345 | xlsx: BESSELI | Completed |
+| 346 | xlsx: BESSELJ | Completed |
+| 347 | xlsx: BESSELK | Completed |
+| 348 | xlsx: BESSELY | Completed |
+| 349 | xlsx: BETA.DIST | Completed |
+| 350 | xlsx: BETA.INV | Completed |
+| 351 | xlsx: BETADIST | Completed |
+| 352 | xlsx: BETAINV | Completed |
+| 353 | xlsx: BIN2DEC | Completed |
+| 354 | xlsx: BIN2HEX | Completed |
+| 355 | xlsx: BIN2OCT | Completed |
+| 356 | xlsx: BINOM.DIST | Completed |
+| 357 | xlsx: BINOM.DIST.RANGE | Completed |
+| 358 | xlsx: BINOM.INV | Completed |
+| 359 | xlsx: BINOMDIST | Completed |
+| 360 | xlsx: BITAND | Completed |
+| 361 | xlsx: BITLSHIFT | Completed |
+| 362 | xlsx: BITOR | Completed |
+| 363 | xlsx: BITRSHIFT | Completed |
+| 364 | xlsx: BITXOR | Completed |
+| 365 | xlsx: BYCOL | Completed |
+| 366 | xlsx: BYROW | Completed |
+| 367 | xlsx: CEILING | Completed |
+| 368 | xlsx: CEILING.MATH | Completed |
+| 369 | xlsx: CEILING.PRECISE | Completed |
+| 370 | xlsx: CELL | Completed |
+| 371 | xlsx: CHAR | Completed |
+| 372 | xlsx: CHIDIST | Completed |
+| 373 | xlsx: CHIINV | Completed |
+| 374 | xlsx: CHISQ.DIST | Completed |
+| 375 | xlsx: CHISQ.DIST.RT | Completed |
+| 376 | xlsx: CHISQ.INV | Completed |
+| 377 | xlsx: CHISQ.INV.RT | Completed |
+| 378 | xlsx: CHISQ.TEST | Completed |
+| 379 | xlsx: CHITEST | Completed |
+| 380 | xlsx: CHOOSE | Completed |
+| 381 | xlsx: CHOOSECOLS | Completed |
+| 382 | xlsx: CHOOSEROWS | Completed |
+| 383 | xlsx: CLEAN | Completed |
+| 384 | xlsx: CODE | Completed |
+| 385 | xlsx: COLUMN | Completed |
+| 386 | xlsx: COLUMNS | Completed |
+| 387 | xlsx: COMBIN | Completed |
+| 388 | xlsx: COMBINA | Completed |
+| 389 | xlsx: COMPLEX | Completed |
+| 390 | xlsx: CONCAT | Completed |
+| 391 | xlsx: CONCATENATE | Completed |
+| 392 | xlsx: CONFIDENCE | Completed |
+| 393 | xlsx: CONFIDENCE.NORM | Completed |
+| 394 | xlsx: CONFIDENCE.T | Completed |
+| 395 | xlsx: CONVERT | Completed |
+| 396 | xlsx: CORREL | Completed |
+| 397 | xlsx: COS | Completed |
+| 398 | xlsx: COSH | Completed |
+| 399 | xlsx: COT | Completed |
+| 400 | xlsx: COTH | Completed |
+| 401 | xlsx: COUNT | Completed |
+| 402 | xlsx: COUNTA | Completed |
+| 403 | xlsx: COUNTBLANK | Completed |
+| 404 | xlsx: COUNTIF | Completed |
+| 405 | xlsx: COUNTIFS | Completed |
+| 406 | xlsx: COUPDAYBS | Completed |
+| 407 | xlsx: COUPDAYS | Completed |
+| 408 | xlsx: COUPDAYSNC | Completed |
+| 409 | xlsx: COUPNCD | Completed |
+| 410 | xlsx: COUPNUM | Completed |
+| 411 | xlsx: COUPPCD | Completed |
+| 412 | xlsx: COVAR | Completed |
+| 413 | xlsx: COVARIANCE.P | Completed |
+| 414 | xlsx: COVARIANCE.S | Completed |
+| 415 | xlsx: CRITBINOM | Completed |
+| 416 | xlsx: CSC | Completed |
+| 417 | xlsx: CSCH | Completed |
+| 418 | xlsx: CUMIPMT | Completed |
+| 419 | xlsx: CUMPRINC | Completed |
+| 420 | xlsx: DATE | Completed |
+| 421 | xlsx: DATEDIF | Completed |
+| 422 | xlsx: DATEVALUE | Completed |
+| 423 | xlsx: DAVERAGE | Completed |
+| 424 | xlsx: DAY | Completed |
+| 425 | xlsx: DAYS | Completed |
+| 426 | xlsx: DAYS360 | Completed |
+| 427 | xlsx: DB | Completed |
+| 428 | xlsx: DBCS | Completed |
+| 429 | xlsx: DCOUNT | Completed |
+| 430 | xlsx: DCOUNTA | Completed |
+| 431 | xlsx: DDB | Completed |
+| 432 | xlsx: DEC2BIN | Completed |
+| 433 | xlsx: DEC2HEX | Completed |
+| 434 | xlsx: DEC2OCT | Completed |
+| 435 | xlsx: DECIMAL | Completed |
+| 436 | xlsx: DEGREES | Completed |
+| 437 | xlsx: DELTA | Completed |
+| 438 | xlsx: DEVSQ | Completed |
+| 439 | xlsx: DGET | Completed |
+| 440 | xlsx: DISC | Completed |
+| 441 | xlsx: DMAX | Completed |
+| 442 | xlsx: DMIN | Completed |
+| 443 | xlsx: DOLLAR | Completed |
+| 444 | xlsx: DOLLARDE | Completed |
+| 445 | xlsx: DOLLARFR | Completed |
+| 446 | xlsx: DPRODUCT | Completed |
+| 447 | xlsx: DROP | Completed |
+| 448 | xlsx: DSTDEV | Completed |
+| 449 | xlsx: DSTDEVP | Completed |
+| 450 | xlsx: DSUM | Completed |
+| 451 | xlsx: DURATION | Completed |
+| 452 | xlsx: DVAR | Completed |
+| 453 | xlsx: DVARP | Completed |
+| 454 | xlsx: EDATE | Completed |
+| 455 | xlsx: EFFECT | Completed |
+| 456 | xlsx: ENCODEURL | Completed |
+| 457 | xlsx: EOMONTH | Completed |
+| 458 | xlsx: ERF | Completed |
+| 459 | xlsx: ERF.PRECISE | Completed |
+| 460 | xlsx: ERFC | Completed |
+| 461 | xlsx: ERFC.PRECISE | Completed |
+| 462 | xlsx: ERROR.TYPE | Completed |
+| 463 | xlsx: EVEN | Completed |
+| 464 | xlsx: EXACT | Completed |
+| 465 | xlsx: EXP | Completed |
+| 466 | xlsx: EXPAND | Completed |
+| 467 | xlsx: EXPON.DIST | Completed |
+| 468 | xlsx: EXPONDIST | Completed |
+| 469 | xlsx: F.DIST | Completed |
+| 470 | xlsx: F.DIST.RT | Completed |
+| 471 | xlsx: F.INV | Completed |
+| 472 | xlsx: F.INV.RT | Completed |
+| 473 | xlsx: F.TEST | Completed |
+| 474 | xlsx: FACT | Completed |
+| 475 | xlsx: FACTDOUBLE | Completed |
+| 476 | xlsx: FALSE | Completed |
+| 477 | xlsx: FDIST | Completed |
+| 478 | xlsx: FILTER | Completed |
+| 479 | xlsx: FILTERXML | Completed |
+| 480 | xlsx: FIND | Completed |
+| 481 | xlsx: FINDB | Completed |
+| 482 | xlsx: FINV | Completed |
+| 483 | xlsx: FISHER | Completed |
+| 484 | xlsx: FISHERINV | Completed |
+| 485 | xlsx: FIXED | Completed |
+| 486 | xlsx: FLOOR | Completed |
+| 487 | xlsx: FLOOR.MATH | Completed |
+| 488 | xlsx: FLOOR.PRECISE | Completed |
+| 489 | xlsx: FORECAST | Completed |
+| 490 | xlsx: FORECAST.ETS | Completed |
+| 491 | xlsx: FORECAST.ETS.CONFINT | Completed |
+| 492 | xlsx: FORECAST.ETS.SEASONALITY | Completed |
+| 493 | xlsx: FORECAST.ETS.STAT | Completed |
+| 494 | xlsx: FORECAST.LINEAR | Completed |
+| 495 | xlsx: FORMULATEXT | Completed |
+| 496 | xlsx: FREQUENCY | Completed |
+| 497 | xlsx: FTEST | Completed |
+| 498 | xlsx: FV | Completed |
+| 499 | xlsx: FVSCHEDULE | Completed |
+| 500 | xlsx: GAMMA | Completed |
+| 501 | xlsx: GAMMA.DIST | Completed |
+| 502 | xlsx: GAMMA.INV | Completed |
+| 503 | xlsx: GAMMADIST | Completed |
+| 504 | xlsx: GAMMAINV | Completed |
+| 505 | xlsx: GAMMALN | Completed |
+| 506 | xlsx: GAMMALN.PRECISE | Completed |
+| 507 | xlsx: GAUSS | Completed |
+| 508 | xlsx: GCD | Completed |
+| 509 | xlsx: GEOMEAN | Completed |
+| 510 | xlsx: GESTEP | Completed |
+| 511 | xlsx: GETPIVOTDATA | Completed |
+| 512 | xlsx: GROUPBY | Completed |
+| 513 | xlsx: GROWTH | Completed |
+| 514 | xlsx: HARMEAN | Completed |
+| 515 | xlsx: HEX2BIN | Completed |
+| 516 | xlsx: HEX2DEC | Completed |
+| 517 | xlsx: HEX2OCT | Completed |
+| 518 | xlsx: HLOOKUP | Completed |
+| 519 | xlsx: HOUR | Completed |
+| 520 | xlsx: HSTACK | Completed |
+| 521 | xlsx: HYPERLINK | Completed |
+| 522 | xlsx: HYPGEOM.DIST | Completed |
+| 523 | xlsx: HYPGEOMDIST | Completed |
+| 524 | xlsx: IF | Completed |
+| 525 | xlsx: IFERROR | Completed |
+| 526 | xlsx: IFNA | Completed |
+| 527 | xlsx: IFS | Completed |
+| 528 | xlsx: IMABS | Completed |
+| 529 | xlsx: IMAGE | Completed |
+| 530 | xlsx: IMAGINARY | Completed |
+| 531 | xlsx: IMARGUMENT | Completed |
+| 532 | xlsx: IMCONJUGATE | Completed |
+| 533 | xlsx: IMCOS | Completed |
+| 534 | xlsx: IMCOSH | Completed |
+| 535 | xlsx: IMCOT | Completed |
+| 536 | xlsx: IMCSC | Completed |
+| 537 | xlsx: IMCSCH | Completed |
+| 538 | xlsx: IMDIV | Completed |
+| 539 | xlsx: IMEXP | Completed |
+| 540 | xlsx: IMLN | Completed |
+| 541 | xlsx: IMLOG10 | Completed |
+| 542 | xlsx: IMLOG2 | Completed |
+| 543 | xlsx: IMPOWER | Completed |
+| 544 | xlsx: IMPRODUCT | Completed |
+| 545 | xlsx: IMREAL | Completed |
+| 546 | xlsx: IMSEC | Completed |
+| 547 | xlsx: IMSECH | Completed |
+| 548 | xlsx: IMSIN | Completed |
+| 549 | xlsx: IMSINH | Completed |
+| 550 | xlsx: IMSQRT | Completed |
+| 551 | xlsx: IMSUB | Completed |
+| 552 | xlsx: IMSUM | Completed |
+| 553 | xlsx: IMTAN | Completed |
+| 554 | xlsx: INDEX | Completed |
+| 555 | xlsx: INDIRECT | Completed |
+| 556 | xlsx: INFO | Completed |
+| 557 | xlsx: INT | Completed |
+| 558 | xlsx: INTERCEPT | Completed |
+| 559 | xlsx: INTRATE | Completed |
+| 560 | xlsx: IPMT | Completed |
+| 561 | xlsx: IRR | Completed |
+| 562 | xlsx: ISBLANK | Completed |
+| 563 | xlsx: ISERR | Completed |
+| 564 | xlsx: ISERROR | Completed |
+| 565 | xlsx: ISEVEN | Completed |
+| 566 | xlsx: ISFORMULA | Completed |
+| 567 | xlsx: ISLOGICAL | Completed |
+| 568 | xlsx: ISNA | Completed |
+| 569 | xlsx: ISNONTEXT | Completed |
+| 570 | xlsx: ISNUMBER | Completed |
+| 571 | xlsx: ISO.CEILING | Completed |
+| 572 | xlsx: ISODD | Completed |
+| 573 | xlsx: ISOMITTED | Completed |
+| 574 | xlsx: ISOWEEKNUM | Completed |
+| 575 | xlsx: ISPMT | Completed |
+| 576 | xlsx: ISREF | Completed |
+| 577 | xlsx: ISTEXT | Completed |
+| 578 | xlsx: JIS | Completed |
+| 579 | xlsx: KURT | Completed |
+| 580 | xlsx: LAMBDA | Completed |
+| 581 | xlsx: LARGE | Completed |
+| 582 | xlsx: LCM | Completed |
+| 583 | xlsx: LEFT | Completed |
+| 584 | xlsx: LEFTB | Completed |
+| 585 | xlsx: LEN | Completed |
+| 586 | xlsx: LENB | Completed |
+| 587 | xlsx: LET | Completed |
+| 588 | xlsx: LINEST | Completed |
+| 589 | xlsx: LN | Completed |
+| 590 | xlsx: LOG | Completed |
+| 591 | xlsx: LOG10 | Completed |
+| 592 | xlsx: LOGEST | Completed |
+| 593 | xlsx: LOGINV | Completed |
+| 594 | xlsx: LOGNORM.DIST | Completed |
+| 595 | xlsx: LOGNORM.INV | Completed |
+| 596 | xlsx: LOGNORMDIST | Completed |
+| 597 | xlsx: LOOKUP | Completed |
+| 598 | xlsx: LOWER | Completed |
+| 599 | xlsx: MAKEARRAY | Completed |
+| 600 | xlsx: MAP | Completed |
+| 601 | xlsx: MATCH | Completed |
+| 602 | xlsx: MAX | Completed |
+| 603 | xlsx: MAXA | Completed |
+| 604 | xlsx: MAXIFS | Completed |
+| 605 | xlsx: MDETERM | Completed |
+| 606 | xlsx: MDURATION | Completed |
+| 607 | xlsx: MEDIAN | Completed |
+| 608 | xlsx: MID | Completed |
+| 609 | xlsx: MIDB | Completed |
+| 610 | xlsx: MIN | Completed |
+| 611 | xlsx: MINA | Completed |
+| 612 | xlsx: MINIFS | Completed |
+| 613 | xlsx: MINUTE | Completed |
+| 614 | xlsx: MINVERSE | Completed |
+| 615 | xlsx: MIRR | Completed |
+| 616 | xlsx: MMULT | Completed |
+| 617 | xlsx: MOD | Completed |
+| 618 | xlsx: MODE | Completed |
+| 619 | xlsx: MODE.MULT | Completed |
+| 620 | xlsx: MODE.SNGL | Completed |
+| 621 | xlsx: MONTH | Completed |
+| 622 | xlsx: MROUND | Completed |
+| 623 | xlsx: MULTINOMIAL | Completed |
+| 624 | xlsx: MUNIT | Completed |
+| 625 | xlsx: N | Completed |
+| 626 | xlsx: NA | Completed |
+| 627 | xlsx: NEGBINOM.DIST | Completed |
+| 628 | xlsx: NEGBINOMDIST | Completed |
+| 629 | xlsx: NETWORKDAYS | Completed |
+| 630 | xlsx: NETWORKDAYS.INTL | Completed |
+| 631 | xlsx: NOMINAL | Completed |
+| 632 | xlsx: NORM.DIST | Completed |
+| 633 | xlsx: NORM.INV | Completed |
+| 634 | xlsx: NORM.S.DIST | Completed |
+| 635 | xlsx: NORM.S.INV | Completed |
+| 636 | xlsx: NORMDIST | Completed |
+| 637 | xlsx: NORMINV | Completed |
+| 638 | xlsx: NORMSDIST | Completed |
+| 639 | xlsx: NORMSINV | Completed |
+| 640 | xlsx: NOT | Completed |
+| 641 | xlsx: NOW | Completed |
+| 642 | xlsx: NPER | Completed |
+| 643 | xlsx: NPV | Completed |
+| 644 | xlsx: NUMBERVALUE | Completed |
+| 645 | xlsx: OCT2BIN | Completed |
+| 646 | xlsx: OCT2DEC | Completed |
+| 647 | xlsx: OCT2HEX | Completed |
+| 648 | xlsx: ODD | Completed |
+| 649 | xlsx: ODDFPRICE | Completed |
+| 650 | xlsx: ODDFYIELD | Completed |
+| 651 | xlsx: ODDLPRICE | Completed |
+| 652 | xlsx: ODDLYIELD | Completed |
+| 653 | xlsx: OFFSET | Completed |
+| 654 | xlsx: OR | Completed |
+| 655 | xlsx: PDURATION | Completed |
+| 656 | xlsx: PEARSON | Completed |
+| 657 | xlsx: PERCENTILE | Completed |
+| 658 | xlsx: PERCENTILE.EXC | Completed |
+| 659 | xlsx: PERCENTILE.INC | Completed |
+| 660 | xlsx: PERCENTOF | Completed |
+| 661 | xlsx: PERCENTRANK | Completed |
+| 662 | xlsx: PERCENTRANK.EXC | Completed |
+| 663 | xlsx: PERCENTRANK.INC | Completed |
+| 664 | xlsx: PERMUT | Completed |
+| 665 | xlsx: PERMUTATIONA | Completed |
+| 666 | xlsx: PHI | Completed |
+| 667 | xlsx: PHONETIC | Completed |
+| 668 | xlsx: PI | Completed |
+| 669 | xlsx: PIVOTBY | Completed |
+| 670 | xlsx: PMT | Completed |
+| 671 | xlsx: POISSON | Completed |
+| 672 | xlsx: POISSON.DIST | Completed |
+| 673 | xlsx: POWER | Completed |
+| 674 | xlsx: PPMT | Completed |
+| 675 | xlsx: PRICE | Completed |
+| 676 | xlsx: PRICEDISC | Completed |
+| 677 | xlsx: PRICEMAT | Completed |
+| 678 | xlsx: PROB | Completed |
+| 679 | xlsx: PRODUCT | Completed |
+| 680 | xlsx: PROPER | Completed |
+| 681 | xlsx: PV | Completed |
+| 682 | xlsx: QUARTILE | Completed |
+| 683 | xlsx: QUARTILE.EXC | Completed |
+| 684 | xlsx: QUARTILE.INC | Completed |
+| 685 | xlsx: QUOTIENT | Completed |
+| 686 | xlsx: RADIANS | Completed |
+| 687 | xlsx: RAND | Completed |
+| 688 | xlsx: RANDARRAY | Completed |
+| 689 | xlsx: RANDBETWEEN | Completed |
+| 690 | xlsx: RANK | Completed |
+| 691 | xlsx: RANK.AVG | Completed |
+| 692 | xlsx: RANK.EQ | Completed |
+| 693 | xlsx: RATE | Completed |
+| 694 | xlsx: RECEIVED | Completed |
+| 695 | xlsx: REDUCE | Completed |
+| 696 | xlsx: REGEXEXTRACT | Completed |
+| 697 | xlsx: REGEXREPLACE | Completed |
+| 698 | xlsx: REGEXTEST | Completed |
+| 699 | xlsx: REPLACE | Completed |
+| 700 | xlsx: REPLACEB | Completed |
+| 701 | xlsx: REPT | Completed |
+| 702 | xlsx: RIGHT | Completed |
+| 703 | xlsx: RIGHTB | Completed |
+| 704 | xlsx: ROMAN | Completed |
+| 705 | xlsx: ROUND | Completed |
+| 706 | xlsx: ROUNDDOWN | Completed |
+| 707 | xlsx: ROUNDUP | Completed |
+| 708 | xlsx: ROW | Completed |
+| 709 | xlsx: ROWS | Completed |
+| 710 | xlsx: RRI | Completed |
+| 711 | xlsx: RSQ | Completed |
+| 712 | xlsx: SCAN | Completed |
+| 713 | xlsx: SEARCH | Completed |
+| 714 | xlsx: SEARCHB | Completed |
+| 715 | xlsx: SEC | Completed |
+| 716 | xlsx: SECH | Completed |
+| 717 | xlsx: SECOND | Completed |
+| 718 | xlsx: SEQUENCE | Completed |
+| 719 | xlsx: SERIESSUM | Completed |
+| 720 | xlsx: SHEET | Completed |
+| 721 | xlsx: SHEETS | Completed |
+| 722 | xlsx: SIGN | Completed |
+| 723 | xlsx: SIN | Completed |
+| 724 | xlsx: SINH | Completed |
+| 725 | xlsx: SKEW | Completed |
+| 726 | xlsx: SKEW.P | Completed |
+| 727 | xlsx: SLN | Completed |
+| 728 | xlsx: SLOPE | Completed |
+| 729 | xlsx: SMALL | Completed |
+| 730 | xlsx: SORT | Completed |
+| 731 | xlsx: SORTBY | Completed |
+| 732 | xlsx: SQRT | Completed |
+| 733 | xlsx: SQRTPI | Completed |
+| 734 | xlsx: STANDARDIZE | Completed |
+| 735 | xlsx: STDEV | Completed |
+| 736 | xlsx: STDEV.P | Completed |
+| 737 | xlsx: STDEV.S | Completed |
+| 738 | xlsx: STDEVA | Completed |
+| 739 | xlsx: STDEVP | Completed |
+| 740 | xlsx: STDEVPA | Completed |
+| 741 | xlsx: STEYX | Completed |
+| 742 | xlsx: SUBSTITUTE | Completed |
+| 743 | xlsx: SUBTOTAL | Completed |
+| 744 | xlsx: SUM | Completed |
+| 745 | xlsx: SUMIF | Completed |
+| 746 | xlsx: SUMIFS | Completed |
+| 747 | xlsx: SUMPRODUCT | Completed |
+| 748 | xlsx: SUMSQ | Completed |
+| 749 | xlsx: SUMX2MY2 | Completed |
+| 750 | xlsx: SUMX2PY2 | Completed |
+| 751 | xlsx: SUMXMY2 | Completed |
+| 752 | xlsx: SWITCH | Completed |
+| 753 | xlsx: SYD | Completed |
+| 754 | xlsx: T | Completed |
+| 755 | xlsx: T.DIST | Completed |
+| 756 | xlsx: T.DIST.2T | Completed |
+| 757 | xlsx: T.DIST.RT | Completed |
+| 758 | xlsx: T.INV | Completed |
+| 759 | xlsx: T.INV.2T | Completed |
+| 760 | xlsx: T.TEST | Completed |
+| 761 | xlsx: TAKE | Completed |
+| 762 | xlsx: TAN | Completed |
+| 763 | xlsx: TANH | Completed |
+| 764 | xlsx: TBILLEQ | Completed |
+| 765 | xlsx: TBILLPRICE | Completed |
+| 766 | xlsx: TBILLYIELD | Completed |
+| 767 | xlsx: TDIST | Completed |
+| 768 | xlsx: TEXT | Completed |
+| 769 | xlsx: TEXTAFTER | Completed |
+| 770 | xlsx: TEXTBEFORE | Completed |
+| 771 | xlsx: TEXTJOIN | Completed |
+| 772 | xlsx: TEXTSPLIT | Completed |
+| 773 | xlsx: TIME | Completed |
+| 774 | xlsx: TIMEVALUE | Completed |
+| 775 | xlsx: TINV | Completed |
+| 776 | xlsx: TOCOL | Completed |
+| 777 | xlsx: TODAY | Completed |
+| 778 | xlsx: TOROW | Completed |
+| 779 | xlsx: TRANSPOSE | Completed |
+| 780 | xlsx: TREND | Completed |
+| 781 | xlsx: TRIM | Completed |
+| 782 | xlsx: TRIMMEAN | Completed |
+| 783 | xlsx: TRIMRANGE | Completed |
+| 784 | xlsx: TRUE | Completed |
+| 785 | xlsx: TRUNC | Completed |
+| 786 | xlsx: TTEST | Completed |
+| 787 | xlsx: TYPE | Completed |
+| 788 | xlsx: UNICHAR | Completed |
+| 789 | xlsx: UNICODE | Completed |
+| 790 | xlsx: UNIQUE | Completed |
+| 791 | xlsx: UPPER | Completed |
+| 792 | xlsx: VALUE | Completed |
+| 793 | xlsx: VALUETOTEXT | Completed |
+| 794 | xlsx: VAR | Completed |
+| 795 | xlsx: VAR.P | Completed |
+| 796 | xlsx: VAR.S | Completed |
+| 797 | xlsx: VARA | Completed |
+| 798 | xlsx: VARP | Completed |
+| 799 | xlsx: VARPA | Completed |
+| 800 | xlsx: VDB | Completed |
+| 801 | xlsx: VLOOKUP | Completed |
+| 802 | xlsx: VSTACK | Completed |
+| 803 | xlsx: WEBSERVICE | Completed |
+| 804 | xlsx: WEEKDAY | Completed |
+| 805 | xlsx: WEEKNUM | Completed |
+| 806 | xlsx: WEIBULL | Completed |
+| 807 | xlsx: WEIBULL.DIST | Completed |
+| 808 | xlsx: WORKDAY | Completed |
+| 809 | xlsx: WORKDAY.INTL | Completed |
+| 810 | xlsx: WRAPCOLS | Completed |
+| 811 | xlsx: WRAPROWS | Completed |
+| 812 | xlsx: XIRR | Completed |
+| 813 | xlsx: XLOOKUP | Completed |
+| 814 | xlsx: XMATCH | Completed |
+| 815 | xlsx: XNPV | Completed |
+| 816 | xlsx: XOR | Completed |
+| 817 | xlsx: YEAR | Completed |
+| 818 | xlsx: YEARFRAC | Completed |
+| 819 | xlsx: YIELD | Completed |
+| 820 | xlsx: YIELDDISC | Completed |
+| 821 | xlsx: YIELDMAT | Completed |
+| 822 | xlsx: Z.TEST | Completed |
+| 823 | xlsx: ZTEST | Completed |
+| 824 | xlsx: Insert basic shapes, lines, and connectors | Completed |
+| 825 | xlsx: Change shape and edit shape points | Completed |
+| 826 | xlsx: Shape fill, outline, shadow, and 3D effects | Completed |
+| 827 | xlsx: Shape position, size, and rotation | Completed |
+| 828 | xlsx: Bring to front / send to back z-order | Completed |
+| 829 | xlsx: Align and distribute objects | Completed |
+| 830 | xlsx: Group and ungroup | Completed |
+| 831 | xlsx: Move and size with cells positioning | Completed |
+| 832 | xlsx: Print object property | Completed |
+| 833 | xlsx: Text box | Completed |
+| 834 | xlsx: Character and paragraph formatting in text box | Completed |
+| 835 | xlsx: Text direction, vertical alignment, and margins | Completed |
+| 836 | xlsx: Link text box to cell contents | Completed |
+| 837 | xlsx: WordArt | Completed |
+| 838 | xlsx: SmartArt structure and layout | Completed |
+| 839 | xlsx: SmartArt colors and styles | Completed |
+| 840 | xlsx: Insert floating images over cells | Completed |
+| 841 | xlsx: Place pictures in cells | Completed |
+| 842 | xlsx: Insert multiple pictures into cells in sequence | Completed |
+| 843 | xlsx: Paste picture in cell | Completed |
+| 844 | xlsx: Convert floating picture to picture in cell | Completed |
+| 845 | xlsx: Convert picture in cell to floating picture | Completed |
+| 846 | xlsx: Picture in cell sizing and row/column operations | Completed |
+| 847 | xlsx: Sort and filter pictures in cells | Completed |
+| 848 | xlsx: IMAGE function URL, sizing, and alt text | Completed |
+| 849 | xlsx: IMAGE function errors and security | Completed |
+| 850 | xlsx: Image size, aspect ratio, and rotation | Completed |
+| 851 | xlsx: Crop picture | Completed |
+| 852 | xlsx: Picture corrections, color, and transparency | Completed |
+| 853 | xlsx: Picture effects and picture border | Completed |
+| 854 | xlsx: Remove background | Completed |
+| 855 | xlsx: Insert SVG and recolor graphic | Completed |
+| 856 | xlsx: Picture alternative text | Completed |
+| 857 | xlsx: Linked picture and Camera tool | Completed |
+| 858 | xlsx: Pen and highlighter drawing | Completed |
+| 859 | xlsx: Pen color, thickness, and effects | Completed |
+| 860 | xlsx: Erase ink strokes | Completed |
+| 861 | xlsx: Select and move ink | Completed |
+| 862 | xlsx: Mouse and touch drawing toggle | Completed |
+| 863 | xlsx: Convert ink to shapes | Completed |
+| 864 | xlsx: Hide ink | Completed |
+| 865 | xlsx: Normal view | Completed |
+| 866 | xlsx: Page Layout view | Completed |
+| 867 | xlsx: Page Break Preview | Completed |
+| 868 | xlsx: Zoom percentage | Completed |
+| 869 | xlsx: Zoom to selection | Completed |
+| 870 | xlsx: Formula bar and status bar | Completed |
+| 871 | xlsx: Gridlines and headings | Completed |
+| 872 | xlsx: Ruler display conditions | Completed |
+| 873 | xlsx: Freeze panes (top row, first column, or custom) | Completed |
+| 874 | xlsx: Split window | Completed |
+| 875 | xlsx: New window for the same workbook | Completed |
+| 876 | xlsx: Arrange windows | Completed |
+| 877 | xlsx: View workbooks side by side | Completed |
+| 878 | xlsx: Synchronous scrolling | Completed |
+| 879 | xlsx: Hide and unhide window | Completed |
+| 880 | xlsx: Create Custom View | Completed |
+| 881 | xlsx: Show and delete Custom Views | Completed |
+| 882 | xlsx: Custom Views exclusivity with Excel tables | Completed |
+| 883 | xlsx: Display zero values | Completed |
+| 884 | xlsx: Create new blank workbook | Completed |
+| 885 | xlsx: Open existing workbook | Completed |
+| 886 | xlsx: Recent workbooks | Completed |
+| 887 | xlsx: Create new presentation from template | Completed |
+| 888 | xlsx: Save and Save As | Completed |
+| 889 | xlsx: Save a copy | Completed |
+| 890 | xlsx: Save as Excel template (.xltx) | Completed |
+| 891 | xlsx: xltm macro-enabled template | Completed |
+| 892 | xlsx: Save xlsm as xlsx and macro loss | Completed |
+| 893 | xlsx: Conversion with xlsb and legacy xls | Completed |
+| 894 | xlsx: CSV character encoding and delimiter options | Completed |
+| 895 | xlsx: ODF format conversion | Completed |
+| 896 | xlsx: Compatibility checker | Completed |
+| 897 | xlsx: AutoRecover settings | Completed |
+| 898 | xlsx: Save recovered workbooks | Completed |
+| 899 | xlsx: Recover unsaved workbooks | Completed |
+| 900 | xlsx: Properties (title, author, etc.) | Completed |
+| 901 | xlsx: Custom properties | Completed |
+| 902 | xlsx: Repair Damaged Workbook | Completed |
+| 903 | xlsx: Line sparkline | Completed |
+| 904 | xlsx: Column sparkline | Completed |
+| 905 | xlsx: Win/Loss sparkline | Completed |
+| 906 | xlsx: Data range and location cell for sparklines | Completed |
+| 907 | xlsx: Edit source data range for single sparkline | Completed |
+| 908 | xlsx: Group and ungroup sparklines | Completed |
+| 909 | xlsx: Group formatting for sparklines | Completed |
+| 910 | xlsx: Sparkline styles and line color | Completed |
+| 911 | xlsx: Sparkline line weight | Completed |
+| 912 | xlsx: Sparkline markers | Completed |
+| 913 | xlsx: High point and low point markers | Completed |
+| 914 | xlsx: First point and last point markers | Completed |
+| 915 | xlsx: Negative points highlight color | Completed |
+| 916 | xlsx: Sparkline marker color customization | Completed |
+| 917 | xlsx: General and Date axis types for sparklines | Completed |
+| 918 | xlsx: Show horizontal axis on sparklines | Completed |
+| 919 | xlsx: Plot data right-to-left in sparklines | Completed |
+| 920 | xlsx: Automatic minimum and maximum for each sparkline | Completed |
+| 921 | xlsx: Same for all sparklines in group vertical axis | Completed |
+| 922 | xlsx: Custom vertical axis minimum and maximum values | Completed |
+| 923 | xlsx: Hidden and empty cells handling (gaps, zero, connect) | Completed |
+| 924 | xlsx: Show data in hidden rows and columns | Completed |
+| 925 | xlsx: Clear selected sparklines | Completed |
+| 926 | xlsx: Verify ribbon tabs (Home, Insert, Draw, Page Layout, Formulas, Data, Review, View, Developer) | Completed |
+| 927 | xlsx: Audit contextual tabs for tables, charts, shapes, pictures, pivot tables, and sparklines | Completed |
+| 928 | xlsx: Format Cells (⌘1) | Completed |
+| 929 | xlsx: Verify context menus for cells, rows/columns, sheets, and objects | Completed |
+| 930 | xlsx: Customize the ribbon and Quick Access Toolbar | Completed |
+| 931 | xlsx: Typing aids and AutoCorrect | Completed |
+| 932 | xlsx: Verify calculation options and formula error checking settings | Completed |
+| 933 | xlsx: Save, language and trust settings | Completed |
+| 934 | xlsx: Document differences between Mac preferences and Windows options | Completed |
+| 935 | xlsx: Audit data types, XML maps, and external link management | Completed |
+| 936 | xlsx: Sort pane with level copy and reorder, sorting by color or icon, and real-time update | Completed |
+| 937 | xlsx: Header and footer editing in a side pane | Completed |
+| 938 | xlsx: Modeless Watch Window that keeps the sheet editable | Completed |
+| 939 | xlsx: Close button in the Scenario Manager | Completed |
+| 940 | xlsx: Formula entry assistance: function name completion, arrow key reference picking, reference colors and dragging reference ranges | Completed |
+| 941 | xlsx: Long formula wrapping and formula bar keyboard navigation | Completed |
+| 942 | xlsx: Entries that start with a sign are read as formulas | Completed |
+| 943 | xlsx: Automatic column widening when a number is entered | Completed |
+| 944 | xlsx: Pasting shapes copied from Microsoft Office | Completed |
+| 945 | xlsx: Chart background color and series name from the first cell | Completed |
+| 946 | xlsx: Remove an entry from the recent files list with the ... menu | Completed |
+| 947 | xlsx: Color picker dialog (hue wheel) | Completed |
+| 948 | xlsx: Number field up/down arrows that keep the unit | Completed |
+| 949 | xlsx: Color scheme "Office" (Microsoft 365 defaults), Office 2013 - 2022 color schemes, and palettes that follow the file's theme | Completed |
+| 950 | xlsx: MCP versioned reads and expanded editing tools (revision, state, expected_revision) | Completed |
+| 951 | xlsx: Review > Check for leftover personal information (removes notes, comments and hidden content) | Completed |
+| 952 | xlsx: Touch screens: one finger selects, two fingers scroll, with inertia and edge bounce | Completed |
+| 953 | xlsx: Touch screens: long press opens the right-click menu | Completed |
+| 954 | xlsx: Toolbar above the soft keyboard (buttons by the place being edited) | Completed |
+| 955 | xlsx: In a narrow touch window, the menu bar and toolbar go to the bottom | Completed |
+| 956 | xlsx: Japanese marked text and emoji input with the iOS soft keyboard | Completed |
+| 957 | xlsx: Add rows to the bottom of a table (Tab in the bottom-right cell, resize handle, paste) | Completed |
+| 958 | xlsx: Grouping (outline): eight nested levels, saved collapsed state, summary row position and button sizes | Completed |
+| 959 | xlsx: List validation: ignore blank, keep the old value on a rejected entry, relative references over several cells | Completed |
+| 960 | xlsx: Hide formulas on a protected sheet (editing, copying and MCP) | Completed |
+| 961 | xlsx: Greyed Insert menu lines and column and row fitting with sheets selected together | Completed |
+| 962 | xlsx: Date entry: two-digit years (1930 to 2029) and month and year (10/2032) | Completed |
+| 963 | xlsx: Locale formats [$-locale] (ko-KR, ar-SA, th-TH and others) and Power Query dates and datetimezone | Completed |
+| 964 | xlsx: Regular expression functions (REGEXTEST, REGEXEXTRACT, REGEXREPLACE) with lookahead, lookbehind and backreferences | Completed |
+| 965 | xlsx: IBIS.FIELDMATCH and IBIS.RECORDMATCH (matching names, addresses, birth dates and numbers) | Completed |
+| 966 | xlsx: Limited grid (xlsx.grid.limited) | Completed |
+| 967 | xlsx: Import CSV, TSV, JSON, JSON Lines, Parquet, Arrow, Avro and SQLite as queries and refresh them | Completed |
+| 968 | xlsx: Drawing and printing of rotated text (Microsoft Excel's box, margins and baseline) | Partial |
+| 969 | xlsx: Print position of shapes and pictures (from the top-left to the bottom-right cell of a twoCellAnchor) | Partial |
+| 970 | xlsx: Cell editing that treats an emoji sequence as one | Completed |
+| 971 | xlsx: Formula bar at the bottom of the screen (mobile) | Completed |
+| 972 | xlsx: Reorder sheet tabs by long press (iOS) | Partial |
+| 973 | xlsx: OpenDocument Spreadsheet (.ods) import (groups, number formats, charts, shapes) | Partial |
+| 974 | xlsx: Open UKE and DPC receipt files as sheets | Partial |
+| 975 | xlsx: Drawing speed (cached sheet texts and headers) | Completed |
 
 ### pptx
 

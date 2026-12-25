@@ -8,7 +8,6 @@
 //! column widths of a destination bigger than the copy. Copies are made here and again from cells that only the clipboard holds.
 //! `IBIS_PASTE_MORE_OUT=<file>` writes the table (Markdown); `IBIS_PASTE_MORE_FILTER=<text>` runs only the keys that contain it.
 
-use super::SheetSteps;
 use super::paste_special_matrix::{differences, range, setup_deco, snapshot_all, truth_of};
 use crate::clipboard::{PasteOp, PasteSpecialOptions, PasteType};
 use ibis_doc_model::CellRange;
@@ -87,7 +86,10 @@ pub(super) fn more() {
     let filter = std::env::var("IBIS_PASTE_MORE_FILTER").unwrap_or_default();
     // IBIS_PASTE_MORE_PART=<i>/<n>: run the i-th of n slices of the keys (a run of all of them in one process takes too much memory).
     let part: Option<(usize, usize)> = std::env::var("IBIS_PASTE_MORE_PART").ok().and_then(|p| p.split_once('/').map(|(i, n)| (i.parse().unwrap(), n.parse().unwrap())));
-    let mut slot = Some(super::new_sheet());
+    let mut s = crate::shell::scenario::Scenario::new_document(ibis_formats::Kind::Workbook);
+    let blank_workbook = s.with(|e, _| e.presentation().clone());
+    // Cache each unique (preset, deco) starting sheet and its baseline snapshot once instead of rebuilding and settling 12 column widths + inserting a new sheet on every case.
+    let mut prepared: std::collections::HashMap<(String, String), (ibis_doc_model::Presentation, std::collections::BTreeMap<String, super::paste_special_matrix::Snap>, Vec<i64>)> = std::collections::HashMap::new();
     crate::native_shape_clipboard::simulate_html(None);
     crate::native_shape_clipboard::simulate_embed_source(None);
     let mut rows: Vec<(String, String, Vec<String>, &'static str)> = Vec::new();
@@ -105,62 +107,84 @@ pub(super) fn more() {
             // Excel's own result of a transposed paste into several areas that are a column's height (a one-column copy: A1:A2): it
             // puts the first cell in every cell of the areas; nothing explains it, so it is not copied.
             let known = src == "col" && dst.contains('+') && transpose && method != "widths";
-            // A fresh workbook every so often: each case adds a sheet, and a thousand of them in one workbook take gigabytes.
-            if rows.len() % 40 == 39 {
-                drop(slot.take());
-                slot = Some(super::new_sheet());
+            let cache_key = (preset.to_string(), deco.to_string());
+            if !prepared.contains_key(&cache_key) {
+                let fresh = blank_workbook.clone();
+                s.update_without_settle(move |e, _, _| {
+                    e.document = ibis_doc_model::Document::new(fresh);
+                    e.current_slide = e.document.presentation().slides[0].id;
+                    if let Some(state) = e.sheet_state_mut() {
+                        state.clip = None;
+                        state.copy_outline = false;
+                        state.cells.clear();
+                        state.cell_ends.clear();
+                        state.panels.extra_ranges = None;
+                    }
+                });
+                setup_deco(&mut s, preset, deco);
+                let pres = s.with(|e, _| e.presentation().clone());
+                let (base_snap, base_w) = snapshot_all(&mut s);
+                prepared.insert(cache_key.clone(), (pres, base_snap, base_w));
             }
-            let s = slot.as_mut().unwrap();
-            s.menu("xlsx.insert-sheet");
-            setup_deco(s, preset, deco);
-            let (baseline, base_widths) = snapshot_all(s);
+            let (cached_pres, baseline, base_widths) = &prepared[&cache_key];
+            let pres_for_case = cached_pres.clone();
             let areas: Vec<CellRange> = dst.split('+').map(area_of).collect();
-            s.click_cell("A1");
             if kind == "merge" {
                 let first = areas[0];
-                s.update(move |e, _, _| e.set_selected_ranges(&[first]));
-                if method == "across" {
-                    s.update(|e, _, cx| e.merge_across(cx));
-                } else {
-                    s.update(|e, _, cx| e.merge_cells(false, cx));
-                }
+                s.update_without_settle(move |e, _, cx| {
+                    e.document = ibis_doc_model::Document::new(pres_for_case);
+                    e.current_slide = e.document.presentation().slides[0].id;
+                    if let Some(state) = e.sheet_state_mut() {
+                        state.clip = None;
+                        state.copy_outline = false;
+                    }
+                    e.set_selected_ranges(&[first]);
+                    if method == "across" {
+                        e.merge_across(cx);
+                    } else {
+                        e.merge_cells(false, cx);
+                    }
+                });
             } else {
                 let copied = source_of(src);
-                s.update(move |e, _, _| e.set_selected_ranges(&[copied]));
                 let cut = kind == "cut";
-                s.update(move |e, _, cx| e.copy_cells(cut, cx));
-                if external {
-                    s.update(|e, _, _| {
-                        if let Some(state) = e.sheet_state_mut() {
-                            state.clip = None;
-                        }
-                    });
-                }
-                s.click_cell("E5");
                 let areas2 = areas.clone();
-                s.update(move |e, _, _| e.set_selected_ranges(&areas2));
                 let options = PasteSpecialOptions { paste_type: type_of(method), operation: op_of(op), skip_blanks: false, transpose };
                 let plain = method == "paste";
-                s.update(move |e, _, cx| {
+                s.update_without_settle(move |e, _, cx| {
+                    e.document = ibis_doc_model::Document::new(pres_for_case);
+                    e.current_slide = e.document.presentation().slides[0].id;
+                    if let Some(state) = e.sheet_state_mut() {
+                        state.clip = None;
+                        state.copy_outline = false;
+                    }
+                    e.set_selected_ranges(&[copied]);
+                    e.copy_cells(cut, cx);
+                    if external
+                        && let Some(state) = e.sheet_state_mut()
+                    {
+                        state.clip = None;
+                    }
+                    e.set_selected_ranges(&areas2);
                     if plain {
-                        e.paste_cells(false, cx)
+                        e.paste_cells(false, cx);
                     } else {
-                        e.apply_paste_special_options(options, cx)
+                        e.apply_paste_special_options(options, cx);
                     }
                 });
             }
-            let (got, widths) = snapshot_all(s);
+            let (got, widths) = snapshot_all(&mut s);
             let mut diffs = differences(want, &got);
             let (want_w, got_w) = (&expected_widths[key], widths_of(&widths));
             // Widths that went through a file (another program's copy) are rounded by the file's unit.
             let width_diff: Vec<String> = (0..want_w.len()).filter(|&i| (got_w[i] - want_w[i]).abs() as f64 > if external { 0.02 * want_w[i] as f64 + 0.5 } else { 0.0 }).map(|i| format!("column {} width {} -> {}", (b'A' + i as u8) as char, want_w[i], got_w[i])).collect();
             diffs.extend(width_diff);
-            if refused.contains(key) && got != baseline && diffs.is_empty() {
+            if refused.contains(key) && &got != baseline && diffs.is_empty() {
                 diffs.push("Excel refuses, the sheet changed".to_string());
             }
-            s.key("cmd-z");
-            let (after_undo, w2) = snapshot_all(s);
-            if (got != baseline || widths != base_widths) && (after_undo != baseline || w2 != base_widths) {
+            s.key_without_settle("cmd-z");
+            let (after_undo, w2) = snapshot_all(&mut s);
+            if (&got != baseline || &widths != base_widths) && (&after_undo != baseline || &w2 != base_widths) {
                 diffs.push("undo does not restore the sheet".to_string());
             }
             if known && !diffs.is_empty() {

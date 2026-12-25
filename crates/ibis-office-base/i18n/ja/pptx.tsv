@@ -649,6 +649,7 @@ fill.path.shape	中心青→白・図形
 pptx.copy-slide	スライドのコピー
 pptx.cut-slide	スライドの切り取り
 pptx.paste-slide	スライドの貼り付け
+pptx.paste-picture	図形
 xlsx.new-note	新しいメモ
 xlsx.note-edit	メモの編集
 xlsx.note-delete	メモの削除
@@ -957,9 +958,6 @@ pptx.infobar.final.edit-anyway	それでも編集する
 pptx.infobar.legacy.title	[互換モード] (PowerPoint 97-2003)
 pptx.infobar.legacy.message	このプレゼンテーションは旧形式の互換モードで開かれています。最新の機能を使用するには現行形式に変換してください。
 pptx.infobar.legacy.convert	最新の形式に変換
-pptx.infobar.readonly.title	読み取り専用の推奨
-pptx.infobar.readonly.message	作成者は、変更する必要がない限り、このプレゼンテーションを読み取り専用で開くことを推奨しています。
-pptx.infobar.readonly.enable-editing	編集を有効にする
 pptx.properties-panel.presentation-properties	プレゼンテーションのプロパティ
 pptx.properties-panel.slides	スライド数
 pptx.properties-panel.shapes	図形数
@@ -1615,6 +1613,16 @@ pptx.theme-panel.heading-font-latin	見出しのフォント（英数字）
 pptx.theme-panel.heading-font-east-asian	見出しのフォント（日本語）
 pptx.theme-panel.body-font-latin	本文のフォント（英数字）
 pptx.theme-panel.body-font-east-asian	本文のフォント（日本語）
+pptx.theme-panel.heading-font-complex	見出しのフォント（コンプレックス スクリプト）
+pptx.theme-panel.body-font-complex	本文のフォント（コンプレックス スクリプト）
+pptx.theme-fonts	テーマのフォント
+pptx.theme-fonts.office	Office (Aptos)
+pptx.theme-fonts.calibri	Office 2007-2022 (Calibri)
+pptx.theme-fonts.arial	Arial
+pptx.theme-fonts.times	Times New Roman
+pptx.theme-fonts.century-gothic	Century Gothic
+pptx.theme-fonts.meiryo	Meiryo
+pptx.theme-fonts.customize	フォントのカスタマイズ…
 pptx.theme-panel.theme-colors-fonts	テーマの色とフォント
 pptx.chrome.chart-type	グラフの種類
 pptx.chrome.change-chart-type	グラフの種類の変更

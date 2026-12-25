@@ -31,7 +31,13 @@ For issues in components we depend on (such as GPUI), please also notify their a
 
 ## About macros
 
-ibisOffice never runs macros in macro-enabled files (.docm, .xlsm, .pptm). It only keeps them as they are when opening and saving.
+Opening a file never runs its macros. What happens after that depends on the file and the platform:
+
+- **Workbooks (.xlsm) on Windows, macOS and Linux** (experimental): the VBA macros of a workbook run only after you press **Enable Macros** on the bar above that workbook. Enabling them also runs the workbook's own start macros (`Workbook_Open`, `Auto_Open`). Enable macros only in workbooks you trust: a macro can change the workbook, and it can read any text file (such as .csv) that you can read, in any folder, shared network folders included.
+- The engine that runs macros is our own. It does not start other programs (`Shell`). `CreateObject` makes only a few kinds of object, all of them ibisOffice's own, and `Declare` reaches only a few read-only functions of Windows' kernel32. Files are read and written only directly in the folder of the workbook, not in its subfolders, except the text files that `Workbooks.Open` and `Workbooks.OpenText` read. The engine itself has no function that connects to an outside database or a website.
+- **Documents and presentations** (.docm, .pptm), and every file in the browser and on phones: macros are never run. They are kept as they are when the file is saved.
+
+A way to run a macro before **Enable Macros** is pressed, or to get past these limits, is a security issue: please report it as described above.
 
 ---
 
@@ -66,4 +72,10 @@ ibisOffice のセキュリティの問題（脆弱性）を見つけたときは
 
 ## マクロについて
 
-ibisOffice は、マクロ付きのファイル（.docm・.xlsm・.pptm）のマクロを実行しません。開いて保存するときに、マクロをそのまま残すだけです。
+ファイルを開いただけでは、マクロは動きません。その後は、ファイルと環境で違います。
+
+- **Windows・macOS・Linux のブック（.xlsm）**（試験的な機能）：ブックの上に出るバーの **マクロを有効にする** を押した後だけ、そのブックの VBA マクロが動きます。有効にすると、ブックの開始時のマクロ（`Workbook_Open`・`Auto_Open`）も動きます。信頼できるブックだけで有効にしてください。マクロは、ブックを変えられます。また、あなたが読めるテキスト ファイル（.csv など）を、ネットワークの共有フォルダーも含めて、どのフォルダーからでも読めます。
+- マクロを動かすエンジンは、ibisOffice 自身のものです。ほかのプログラムの起動（`Shell`）はできません。`CreateObject` で作れるのは、ibisOffice が自分で用意した数種類だけです。`Declare` で呼べるのは、Windows の kernel32 の、読み取りだけの一部の関数だけです。ファイルの読み書きは、ブックと同じフォルダーの直下だけで、その下のフォルダーは含みません。例外は、`Workbooks.Open` と `Workbooks.OpenText` で読むテキスト ファイルです。エンジンには、外部のデータベースやウェブサイトに接続する機能がありません。
+- **文書とプレゼンテーション**（.docm・.pptm）と、ブラウザーとスマートフォンでのすべてのファイル：マクロは実行しません。保存するときに、そのまま残します。
+
+**マクロを有効にする** を押す前にマクロが動く方法や、これらの制限を越える方法は、セキュリティの問題です。上の方法で知らせてください。

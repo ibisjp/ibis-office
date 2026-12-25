@@ -33,19 +33,20 @@ pub fn is_narrow(window: &Window) -> bool {
     f32::from(window.viewport_size().width) < NARROW_LAYOUT_WIDTH
 }
 
-/// Whether the menu bar and the toolbar (and the formula bar and the status bar with them) are at the bottom of the window: it is narrow **and the machine has a touch input** (K0131, the
-/// user's decision of 2026-12-01). The machine, not what is in use now: a phone with a mouse or a precise stylus keeps its bars, and a swipe or a hover cannot move them (the answer does not
-/// look at `touch_mode::now`, nor at the mouse or finger a window has seen); a desktop window dragged narrow with a mouse alone keeps its bars on top (the pointer is at the top). The machine
-/// has touch (`touch_mode::device_has_touch`): iOS and Android always; Windows by `GetSystemMetrics(SM_DIGITIZER)`; macOS never; Linux by its input devices; the browser by
-/// `navigator.maxTouchPoints`. The setting `app.input.touch-mode` = `touch` also says so (the user's own word that this machine is used with fingers; `mouse` or `auto` leave it to the machine).
-/// `editor` is kept for the callers' sake.
+/// Whether the menu bar and the toolbar (and the formula bar and the status bar with them) are at the bottom of the window: it is narrow **and the machine is one used by touch**
+/// (K0131, the user's decision of 2026-12-01; #459, the user's decision of 2026-12-19). The machine, not what is in use now: a phone with a mouse or a precise stylus keeps its bars,
+/// and a swipe or a hover cannot move them (the answer does not look at `touch_mode::now`, nor at the mouse or finger a window has seen). A machine used by touch is iOS and Android.
+/// The desktop versions (Windows, macOS, Linux) never are, even with a touch screen or the setting `app.input.touch-mode` = `touch` (#459: "Windows と Mac、Linux ではタッチデバイスでも
+/// タッチとみなさない"): a narrow desktop window keeps its bars on top. The browser is left as it was (K0131): `navigator.maxTouchPoints` (`touch_mode::device_has_touch`) or the
+/// setting `touch`. `editor` is kept for the callers' sake.
 pub fn bars_at_bottom(_editor: &BaseEditor, window: &Window) -> bool {
     is_narrow(window) && has_touch_input()
 }
 
-/// Whether the machine has a touch input, for the bars (see [`bars_at_bottom`]).
+/// Whether the machine is one used by touch, for the bars (see [`bars_at_bottom`]).
 fn has_touch_input() -> bool {
-    crate::mobile_os::is_mobile_os() || ibis_office_base::touch_mode::setting() == ibis_office_base::touch_mode::Setting::Touch || ibis_office_base::touch_mode::device_has_touch()
+    crate::mobile_os::is_mobile_os()
+        || (cfg!(target_arch = "wasm32") && (ibis_office_base::touch_mode::setting() == ibis_office_base::touch_mode::Setting::Touch || ibis_office_base::touch_mode::device_has_touch()))
 }
 
 /// The slide show's button when it is round (its play icon alone, no ▾): its height is its width (`title_buttons.rs` of the presentation).
@@ -154,9 +155,69 @@ impl BaseEditor {
         }
     }
 
-    /// Whether the menu bar and the toolbar scroll sideways in place of folding: a narrow window of a touch device.
+    /// Whether the menu bar and the toolbar scroll sideways in place of folding: a narrow window of a touch device, on a machine used by touch
+    /// (`has_touch_input`). On Windows, macOS and Linux they fold into the ︙ and the ▾ (#459: the setting `touch` makes the buttons large there,
+    /// and a bar that scrolled was cut at the window's right edge with nothing to swipe it by).
     pub(crate) fn bars_scroll(&self, window: &Window) -> bool {
-        is_narrow(window) && self.is_touch_device()
+        is_narrow(window) && self.is_touch_device() && has_touch_input()
+    }
+}
+
+/// The least height the body is to have while the soft keyboard is up: under it the bars give theirs. A choice of this app (about five lines of a document's text at 100%; the slide keeps as much over
+/// its notes): a phone on its side has some 200 points over the keyboard, and the bars alone take as many.
+pub const LEAST_TYPING_ROOM: f32 = 120.0;
+
+/// The height left for the body over a soft keyboard, and whether the bars are taken away for it. `over_keyboard` is what is left between the safe area's top and the keyboard's toolbar, `bars` the height of
+/// the bars that would be shown.
+pub fn typing_room(over_keyboard: f32, bars: f32) -> (f32, bool) {
+    if over_keyboard - bars < LEAST_TYPING_ROOM && bars > 0.0 {
+        (over_keyboard.max(0.0), true)
+    } else {
+        ((over_keyboard - bars).max(0.0), false)
+    }
+}
+
+impl BaseEditor {
+    /// Works out `typing_room` and `bars_away` for this frame. The bars stay while something of theirs is in use (a menu, a list, a field in them has the focus) and under a modal dialog, which is
+    /// what is typed into then; nothing is kept of it once the keyboard is gone.
+    pub(crate) fn settle_typing_room(&mut self, at_bottom: bool, compact: bool, hidden: bool, window: &Window, cx: &App) {
+        use ibis_office_base::touch_mode;
+        let covered = if self.keyboard_toolbar_shown() { self.soft_keyboard.covered() } else { 0.0 };
+        // The toolbar's size of the font is not one of the registered fields. (Its list hangs from it: open, it is the field's still.)
+        let size = self.font_size_edit.input.read(cx).focus_handle(cx).is_focused(window);
+        let in_use = self.open_menu.is_some() || self.toolbar_search_open.is_some() || self.zoom_menu_open || (self.font_size_menu_open && !size) || self.dialog_is_modal();
+        if covered <= 0.0 && self.typing_room.is_none() {
+            // (Not in the frame the keyboard goes: the body's size read here is the frame's before.)
+            self.fit_without_keyboard = self.workspace_bounds.filter(|_| self.zoom.is_none()).and_then(|b| Some((f32::from(b.size.width), self.workspace_content()?.scale)));
+        }
+        if covered <= 0.0 || in_use {
+            self.typing_room = None;
+            self.bars_away = false;
+            self.toolbar_kept = false;
+            return;
+        }
+        let safe = crate::safe_area::current();
+        let title = if compact || hidden { 0.0 } else { crate::chrome::title_row_height() };
+        let (mut menus, mut tools, mut status) = (0.0, 0.0, 0.0);
+        if !at_bottom && !hidden {
+            menus = if self.show_menu_bar && !compact { crate::menu_bar::menu_bar_height() } else { 0.0 };
+            tools = if self.show_toolbar { crate::chrome::toolbar_row_height() } else { 0.0 };
+            status = touch_mode::bar_height(crate::status_bar::STATUS_BAR_HEIGHT);
+        }
+        let over = f32::from(window.viewport_size().height) - safe[1] - safe[3] - covered - crate::keyboard_toolbar::keyboard_toolbar_height();
+        let (room, away) = typing_room(over, title + menus + tools + status);
+        // A field of the toolbar is typed in: the toolbar stays, alone (with the title row and the menu bar over it, it would be under the keyboard itself). While the bars are away no field that is
+        // where they were can be theirs.
+        let bars_bottom = safe[1] + title + menus + tools;
+        let field = (!self.bars_away || self.toolbar_kept) && crate::text_field_registry::focused_input_bounds(window, cx).is_some_and(|b| f32::from(b.bottom()) <= bars_bottom + 0.5);
+        self.toolbar_kept = away && tools > 0.0 && (size || field);
+        self.bars_away = away;
+        self.typing_room = Some(if self.toolbar_kept { (room - tools).max(0.0) } else { room });
+    }
+
+    /// Whether the body has fewer lines over the soft keyboard than it should, even with the bars away: what is not typed into (the rulers, the sheet tabs, the notices) is left out too.
+    pub fn typing_room_is_low(&self) -> bool {
+        self.typing_room.is_some_and(|room| self.bars_away || room < LEAST_TYPING_ROOM)
     }
 }
 
@@ -213,5 +274,20 @@ mod k0131_k10_tests {
                 assert!(!code.contains(word), "{name} reads {word}: the bars' place must not depend on the input in use");
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod typing_room_tests {
+    use super::{LEAST_TYPING_ROOM, typing_room};
+
+    #[test]
+    fn the_bars_give_their_height_only_when_the_body_is_low() {
+        // Upright: they stay. On its side: they go, and all of the height is the body's. No bar shown: nothing goes.
+        assert_eq!(typing_room(500., 152.), (348., false));
+        assert_eq!(typing_room(152. + LEAST_TYPING_ROOM, 152.), (LEAST_TYPING_ROOM, false));
+        assert_eq!(typing_room(81., 152.), (81., true));
+        assert_eq!(typing_room(81., 0.), (81., false));
+        assert_eq!(typing_room(-5., 36.), (0., true));
     }
 }

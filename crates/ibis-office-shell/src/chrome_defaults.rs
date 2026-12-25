@@ -69,7 +69,7 @@ pub(crate) fn menus(editor: &BaseEditor) -> Menus {
             ],
             MenuId::Window => window_menu(editor),
             // The tabs of the redesigned bar (`menu_layout.rs`) have no section of their own in the commands' source.
-            MenuId::Design | MenuId::Layout | MenuId::References | MenuId::Mailings | MenuId::Review | MenuId::PageLayout | MenuId::Formulas | MenuId::Transitions | MenuId::Animations | MenuId::SlideShow => Vec::new(),
+            MenuId::Design | MenuId::Layout | MenuId::References | MenuId::Mailings | MenuId::Review | MenuId::PageLayout | MenuId::Formulas | MenuId::Transitions | MenuId::Animations | MenuId::SlideShow | MenuId::Commands => Vec::new(),
             MenuId::Help => {
                 let mut entries: Vec<MenuEntry> = vec![
                     item("help.search", "search").shortcut("⌥/").on(|this, window, cx| this.open_toolbar_menu_search(window, cx)).into(),
@@ -78,13 +78,12 @@ pub(crate) fn menus(editor: &BaseEditor) -> Menus {
                     SEP,
                 ];
                 // The update's check and log (no update in the browser).
-                // No check on iOS and Android (K0087: the stores update the app); the log stays.
+                // Neither on iOS and Android (K0087: the stores update the app, so there is no log to show; K0305 A7).
                 #[cfg(not(target_family = "wasm"))]
                 if !crate::mobile_os::is_mobile_os() {
                     entries.push(item("help.check-update", "download").on(|_, _, cx| crate::update::check_now(cx)).into());
+                    entries.push(item("help.update-log", "description").on(|_, _, cx| crate::update::reveal_log(cx)).into());
                 }
-                #[cfg(not(target_family = "wasm"))]
-                entries.push(item("help.update-log", "description").on(|_, _, cx| crate::update::reveal_log(cx)).into());
                 // Linux's AppImage: ask again about the list of apps (without its entry the dock shows no icon).
                 if crate::linux_desktop::is_appimage() {
                     entries.push(item("help.register-desktop", "download").on(|_, _, cx| crate::linux_desktop::register_again(cx)).into());
@@ -174,7 +173,7 @@ fn file_menu(editor: &BaseEditor) -> Vec<MenuEntry> {
     let mut items: Vec<crate::chrome::MenuEntry> = Vec::new();
     // A host with no start window (`ui.startWindow` off: ibisWorks) has neither this line nor the separator after it (K0037).
     if cfg!(not(target_arch = "wasm32")) && !(crate::host::is_connected() && !crate::host::options().start_window) {
-        items.push(item("file.start-window", "grid_view").on(|_, _, cx| crate::app::open_editor(None, None, cx)).into());
+        items.push(item("file.start-window", "grid_view").on(|_, _, cx| crate::app::show_start_window(cx)).into());
         items.push(SEP);
     }
     items.extend(vec![
@@ -282,6 +281,15 @@ pub fn view_menu(editor: &BaseEditor) -> Vec<MenuEntry> {
         }
         entries.push(SEP);
     }
+    if editor.is_markdown_document() {
+        entries.push(
+            MenuItem::tr("view.show-markdown-source")
+                .icon("code")
+                .checked(editor.is_markdown_split_open())
+                .on(|this, window, cx| this.toggle_markdown_split(window, cx))
+                .into(),
+        );
+    }
     entries.extend([
         MenuItem::tr("view.sidebar")
             .checked(editor.right_pane.shown)
@@ -337,14 +345,19 @@ fn window_menu(editor: &BaseEditor) -> Vec<MenuEntry> {
     #[cfg(not(target_family = "wasm"))]
     {
         let (next_key, prev_key) = if cfg!(target_os = "macos") { ("⌘`", "⌘⇧`") } else { ("⌃F6", "⌃⇧F6") };
+        // On a Mac a workbook's ⌘` is 数式の表示, as in Excel for Mac (measured 12-19: ⌘` and ⌃` both show the formulas), so 次のウィンドウ
+        // shows no key there.
+        let next_key = (!(cfg!(target_os = "macos") && editor.kind() == ibis_formats::Kind::Workbook)).then_some(next_key);
         entries.push(item("window.list", "list").shortcut("⌃Tab").on(|this, window, cx| this.open_window_switcher(false, window, cx)).into());
-        entries.push(item("window.next", "arrow_forward").disabled(editor.open_documents.len() < 2).shortcut(next_key).on(|this, window, cx| this.step_window(true, window, cx)).into());
+        let next = item("window.next", "arrow_forward").disabled(editor.open_documents.len() < 2);
+        let next = match next_key { Some(key) => next.shortcut(key), None => next };
+        entries.push(next.on(|this, window, cx| this.step_window(true, window, cx)).into());
         entries.push(item("window.previous", "arrow_back").disabled(editor.open_documents.len() < 2).shortcut(prev_key).on(|this, window, cx| this.step_window(false, window, cx)).into());
         entries.push(SEP);
     }
     #[cfg(any(target_os = "macos", target_os = "windows"))]
     {
-        let label_key = editor.format_info().office.open_key;
+        let label_key = editor.active_office_app().open_key;
         let can_open_in_office = editor.has_file_on_disk();
         entries.push(
             MenuItem::new("window.open-in-office", crate::i18n::text(label_key))

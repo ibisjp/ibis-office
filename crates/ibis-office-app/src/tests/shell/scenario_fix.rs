@@ -86,6 +86,8 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
         ("shell::help_check_update_item", help_check_update_item),
         ("shell::update_manual_alert", update_manual_alert),
         ("shell::update_manual_kinds", update_manual_kinds),
+        ("shell::k0292_t05_startup_alert_once_per_process_and_not_counted", k0292_t05_startup_alert_once_per_process_and_not_counted),
+        ("shell::k0292_t06_start_window_button_shows_not_writable", k0292_t06_start_window_button_shows_not_writable),
         ("shell::start_view_version_line", start_view_version_line),
         ("shell::start_view_new_and_select", start_view_new_and_select),
         ("shell::fix_docx_image_look", fix_docx_image_look),
@@ -337,7 +339,8 @@ fn fix10_settings_dialog_centered_and_app_menu() {
 /// opened for the first time shows the 書式設定 tab.
 fn fix_xlsx_new_menu_and_first_right_pane() {
     let mut s = Scenario::open("test/editing/xlsx-sales.xlsx");
-    let last = s.with(|e, _| match e.menus().find_entry("file.new") {
+    // The menu bar's 新規 (K0283: the format registers the template line and the table places it, so the code's own submenu has not it).
+    let last = s.with(|e, _| match e.menu_bar_menus().find_entry("file.new") {
         Some(crate::shell::chrome::MenuEntry::Submenu(sub)) => sub.items.last().and_then(|i| match i {
             crate::shell::chrome::MenuEntry::Item(item) => Some(item.id),
             _ => None,
@@ -486,7 +489,8 @@ fn fix11_right_pane_tabs() {
     });
     assert_eq!(fill, Some(0xFF0000));
     // A click on a cell: the cell format again.
-    let far = s.with(|e, _| e.cell_center(8, 20)).expect("the cell on screen");
+    // (G2: off the table and the text box, and in view beside the pane at 96 pixels an inch too.)
+    let far = s.with(|e, _| e.cell_center(6, 1)).expect("the cell on screen");
     s.click((f32::from(far.x), f32::from(far.y)));
     s.settle();
     assert_eq!(state(&mut s), (true, false, false), "back to the cells");
@@ -6023,16 +6027,17 @@ fn fix31_sheet_100_percent_is_a_point_a_pixel() {
         let width_px = (line.0 - mid.0) * 2.0;
         let width_pt = s.size_pt(name);
         eprintln!("column {name}: {width_pt} pt, {width_px} px at 100%");
-        assert!((width_px / width_pt - 1.0).abs() < 0.03, "column {name}: {width_pt} pt drawn {width_px} px at 100%");
+        // 100% is the system's: 96 pixels an inch on Windows, Linux and the Web, 72 on a Mac (#431).
+        assert!((width_px / width_pt / (crate::shell::editor::SHEET_PX_PER_INCH_AT_100 / 72.0) - 1.0).abs() < 0.03, "column {name}: {width_pt} pt drawn {width_px} px at 100%");
     }
-    // A presentation's slide: 72 px an inch at 100% too (1 pt a pixel, as PowerPoint for Mac; todo-fix #41).
+    // A presentation's slide: the same pixels an inch at 100% (PowerPoint's on each system: #431).
     drop(s);
     let mut p = Scenario::new_document(ibis_formats::Kind::Presentation);
     p.update(|e, window, cx| e.set_zoom(Some(1.0), window, cx));
     p.settle();
     let ratio = p.with(|e, _| e.slide_layout().map(|l| l.scale * ibis_doc_model::EMU_PER_POINT as f32));
     eprintln!("a slide at 100%: {ratio:?} px a point");
-    assert!((ratio.unwrap() - 1.0).abs() < 0.01);
+    assert!((ratio.unwrap() / (crate::shell::editor::PX_PER_INCH_AT_100 / 72.0) - 1.0).abs() < 0.01);
 }
 
 /// #33: a formula with no cached value in the file (written by a program that does not
@@ -9014,8 +9019,13 @@ fn k0036_help_source_code_opens_the_project_page() {
     }
     assert_eq!(crate::shell::about::PROJECT_URL, "https://github.com/ibisjp/ibis-office");
     // Just above ibisOffice について in the redesigned bar of the three screens.
-    let data = std::fs::read_to_string(crate::shell::scenario::repo_root().join("crates/ibis-office-shell/src/menu_layout_data.rs")).expect("read menu_layout_data.rs");
-    assert_eq!(data.matches("LayoutItem::Cmd(\"help.source-code\"),\n        LayoutItem::Cmd(\"help.about\"),").count(), 3, "above About in the three screens");
+    // The menu layout's tables (`menu-layout/<screen>.tsv`, K0283): the line of help.source-code, then the line of help.about.
+    for screen in ["doc", "sheet", "slide"] {
+        let data = std::fs::read_to_string(crate::shell::scenario::repo_root().join(format!("crates/ibis-office-shell/menu-layout/{screen}.tsv"))).expect("read the menu layout");
+        let ids: Vec<&str> = data.lines().filter(|l| !l.starts_with('#')).filter_map(|l| l.split('\t').nth(3)).collect();
+        let at = ids.iter().position(|id| *id == "help.source-code").unwrap_or_else(|| panic!("{screen}: help.source-code"));
+        assert_eq!(ids.get(at + 1), Some(&"help.about"), "{screen}: above About");
+    }
 }
 
 /// Web `view=1` read-only mode and `menuBar=1` / `toolBar=1` defaults and overrides.
@@ -10478,7 +10488,7 @@ fn fix127_149_toolbar_font_and_font_size_combo_filter_reset_and_keys() {
 /// #136: Long submenu (`BaseEditor::submenu_room`) scrollbar / up-down scroll arrows (`▲`/`▼`)
 /// and background click-through prevention (`occlude` + `stop_propagation`).
 fn fix136_long_submenu_scrollbar_arrows_and_click_occlusion() {
-    use crate::shell::chrome::{MenuEntry, MenuId};
+    use crate::shell::chrome::MenuEntry;
     use crate::shell::menu_bar::visible;
     use crate::shell::editor::BaseEditor;
 
@@ -10489,16 +10499,11 @@ fn fix136_long_submenu_scrollbar_arrows_and_click_occlusion() {
     // and verify that `BaseEditor::submenu_room(window)` cuts it (`cut == true`) and scrolling reaches the final item (`docx.track.change-user-name`).
     let sub_info = s.update(|e, window, _| {
         let menus = e.menus();
-        let (_, tools_entries) = menus
-            .menus
-            .iter()
-            .find(|(id, _)| *id == MenuId::Tools)?;
-        let track_sub = tools_entries
-            .iter()
-            .find_map(|entry| match entry {
-                MenuEntry::Submenu(sub) if sub.id == "docx.track" => Some(sub),
-                _ => None,
-            })?;
+        // K0283: the code registers the submenu (in no menu: the table places its lines); it is the long submenu this measures.
+        let track_sub = menus.menus.iter().flat_map(|(_, entries)| entries.iter()).find_map(|entry| match entry {
+            MenuEntry::Submenu(sub) if sub.id == "docx.track" => Some(sub),
+            _ => None,
+        })?;
         let room = BaseEditor::submenu_room(window);
         let top_view = visible(&track_sub.items, 0, room);
         let bottom_view = visible(&track_sub.items, track_sub.items.len(), room);
@@ -10517,7 +10522,7 @@ fn fix136_long_submenu_scrollbar_arrows_and_click_occlusion() {
         ))
     });
     let (sub_len, cut_at_top, end_at_top, cut_at_bottom, start_at_bottom, end_at_bottom, last_id) =
-        sub_info.expect("docx.track submenu exists under Tools");
+        sub_info.expect("the code has the docx.track submenu");
     assert!(sub_len >= 20, "track-changes submenu has {sub_len} entries (>= 20)");
     assert!(cut_at_top && end_at_top < sub_len, "submenu is cut at top in normal window height (end={end_at_top} < {sub_len})");
     assert!(
@@ -10842,7 +10847,7 @@ fn update_manual_kinds() {
     assert_eq!(update::unusable_kind_for_test("99.0.0", "a build run from the source tree"), Some(ManualKind::Source));
     assert_eq!(update::unusable_kind_for_test("99.0.0", "a build run without its AppImage (APPIMAGE is not set)"), Some(ManualKind::Source));
     assert_eq!(update::unusable_kind_for_test("99.0.0", "running from macOS's App Translocation (move ibisOffice.app to Applications and open it from there)"), Some(ManualKind::Translocated));
-    assert_eq!(update::unusable_kind_for_test("99.0.0", "/Applications is not writable"), Some(ManualKind::Other));
+    assert_eq!(update::unusable_kind_for_test("99.0.0", "/Applications is not writable"), Some(ManualKind::NotWritable));
     // The Flatpak detection can be replaced from the environment.
     unsafe { std::env::set_var("IBIS_FLATPAK", "1") };
     assert!(update::is_flatpak_for_test());
@@ -10857,7 +10862,7 @@ fn update_manual_kinds() {
     assert!(detail.contains(&command), "the detail names the command: {detail}");
     let (title, detail, none) = update::alert_words_for_test(ManualKind::Source, "9.9.9");
     assert!(title.contains("9.9.9") && detail.contains("https://") && none.is_none(), "{title} / {detail}");
-    for kind in [ManualKind::Flatpak, ManualKind::Source] {
+    for kind in [ManualKind::Flatpak, ManualKind::Source, ManualKind::NotWritable] {
         // Start-up: once in a process, again in a new one; not an attempt.
         update::set_available_for_test(None);
         let before = update::alerts_for_test().len();
@@ -10878,6 +10883,44 @@ fn update_manual_kinds() {
         assert_eq!(update::alerts_for_test()[at], kind, "{kind:?}: the same kind of alert");
         update::set_available_for_test(None);
     }
+}
+
+/// K0292 T05: `ManualKind::NotWritable` startup alert fires once per process, repeats in a new process, and does not count attempts.
+fn k0292_t05_startup_alert_once_per_process_and_not_counted() {
+    use crate::shell::update::{self, ManualKind};
+    update::set_available_for_test(None);
+    let before = update::alerts_for_test().len();
+    update::startup_manual_for_test(ManualKind::NotWritable, true);
+    update::startup_manual_for_test(ManualKind::NotWritable, false);
+    assert_eq!(update::alerts_for_test().len(), before + 1, "NotWritable alerts once per process");
+    assert_eq!(update::alerts_for_test()[before], ManualKind::NotWritable);
+    update::startup_manual_for_test(ManualKind::NotWritable, true);
+    assert_eq!(update::alerts_for_test().len(), before + 2, "a new process alerts again");
+    assert_eq!(update::alerts_for_test()[before + 1], ManualKind::NotWritable);
+    assert_eq!(update::attempts_for_test("99.0.0"), 0, "NotWritable must not increment update attempts");
+}
+
+/// K0292 T06: start window update button displays and opens `ManualKind::NotWritable` with dedicated wording.
+fn k0292_t06_start_window_button_shows_not_writable() {
+    use crate::shell::i18n::{self, Language};
+    use crate::shell::update::{self, ManualKind};
+    let prev = i18n::language();
+    i18n::show(Language::Japanese);
+    let (title, detail, command) = update::alert_words_for_test(ManualKind::NotWritable, "99.0.0");
+    assert_eq!(title, i18n::text("fix.update.failed").as_ref());
+    assert!(detail.contains("書き込み権限がありません。管理者に依頼してください。"), "{detail}"); // i18n-ok: K0292 check
+    assert!(command.is_none());
+    i18n::show(prev);
+
+    let mut s = Scenario::start_view();
+    update::set_manual_for_test("99.0.0", ManualKind::NotWritable);
+    assert_eq!(update::available_version().as_deref(), Some("99.0.0"));
+    s.update(|_, _, cx| cx.notify());
+    s.settle();
+    let at = update::alerts_for_test().len();
+    assert_eq!(click_update_button(&mut s), 1, "clicking update button shows NotWritable alert");
+    assert_eq!(update::alerts_for_test()[at], ManualKind::NotWritable);
+    update::set_available_for_test(None);
 }
 
 /// K0026: a text box inserted on the sheet screen has 11 pt text (Excel's drawing default), not the presentation's 18 pt.

@@ -203,11 +203,11 @@ fn issue420_t03_migrate_docx_extracts_images_to_assets() {
 fn tracked_sample_presentation() -> ibis_doc_model::Presentation {
     let mut opened = ibis_formats::open(ibis_formats::blank_file(Kind::Document).unwrap()).unwrap();
     let del = |t: &str| FlowRun {
-        revision: Some(Revision { kind: RevisionKind::Delete, author: "A".into(), date: "2026-12-12T00:00:00Z".into() }),
+        revision: Some(Revision { kind: RevisionKind::Delete, author: "A".into(), date: "2026-12-12T00:00:00Z".into(), also: None }),
         ..FlowRun::new(FlowRunKind::Text(t.into()), FlowRunStyle::default())
     };
     let ins = |t: &str| FlowRun {
-        revision: Some(Revision { kind: RevisionKind::Insert, author: "A".into(), date: "2026-12-12T00:00:00Z".into() }),
+        revision: Some(Revision { kind: RevisionKind::Insert, author: "A".into(), date: "2026-12-12T00:00:00Z".into(), also: None }),
         ..FlowRun::new(FlowRunKind::Text(t.into()), FlowRunStyle::default())
     };
     let plain = |t: &str| FlowRun::new(FlowRunKind::Text(t.into()), FlowRunStyle::default());

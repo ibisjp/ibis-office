@@ -6,13 +6,16 @@
 //! Support/ibisOffice/settings.txt` on macOS, `%APPDATA%\ibisOffice` on
 //! Windows), beside the recent files; in the browser, its localStorage
 //! (`ibisOffice.<key>`). `IBIS_SETTINGS_DIR` puts the file elsewhere (the
-//! scenario tests). A missing or unreadable file is no settings; a failed
-//! write is logged.
+//! scenario tests). A missing file is no settings. One that cannot be read or
+//! written just now is not: what was read and changed before holds, and is
+//! written later (`kept_file`).
 
 #[cfg(not(target_family = "wasm"))]
 mod store {
     use std::path::{Path, PathBuf};
     use std::sync::Mutex;
+
+    use crate::kept_file;
 
     /// The file's path, its stamp (modified time and size) when read, and its entries. The stamp is looked at on every call
     /// (a stat, not a read) so that a change made from outside (another window, another process, an editor) is read again.
@@ -82,13 +85,25 @@ mod store {
         path()?.parent().map(Path::to_path_buf)
     }
 
-    fn read_disk(path: &Path) -> Vec<(String, String)> {
-        std::fs::read_to_string(path)
-            .unwrap_or_default()
-            .lines()
-            .filter_map(|line| line.split_once('='))
-            .map(|(k, v)| (k.trim().to_string(), v.trim().to_string()))
-            .collect()
+    /// The entries of the file's lines (a value that could not be a line is coded: `kept_file::part`).
+    fn parse(text: &str) -> Vec<(String, String)> {
+        text.lines().filter_map(|line| line.split_once('=')).map(|(k, v)| (k.trim().to_string(), kept_file::whole(v.trim()))).collect()
+    }
+
+    /// The lines with the one of `key` set to `value` (`None`: taken away). The others stay, also those that are no settings (another version's, a person's notes).
+    fn with_line(text: &str, key: &str, value: Option<&str>) -> Option<String> {
+        let mut out = String::new();
+        let mut line = value.map(|v| format!("{key}={}\n", kept_file::part(v, &[])));
+        for old in text.lines() {
+            if old.split_once('=').is_some_and(|(k, _)| k.trim() == key) {
+                out.push_str(&line.take().unwrap_or_default());
+            } else {
+                out.push_str(old);
+                out.push('\n');
+            }
+        }
+        out.push_str(&line.unwrap_or_default());
+        (out != text).then_some(out)
     }
 
     fn with_entries<R>(path: &Path, force: bool, f: impl FnOnce(&mut Vec<(String, String)>) -> R) -> R {
@@ -97,8 +112,17 @@ mod store {
         if !fresh {
             let now = stamp(path);
             if guard.as_ref().is_none_or(|(cached_path, seen, _, _)| cached_path != path || *seen != now) {
-                let entries = read_disk(path);
-                *guard = Some((path.to_path_buf(), now, crate::clock::Instant::now(), entries));
+                // What was read before stays when the file cannot be read just now; it is tried again after the recheck time. (The first reading has nothing to keep, so it waits.)
+                let known = guard.take().filter(|(cached_path, ..)| cached_path == path);
+                // (With something known, a drawing does not wait for the file.)
+                let read = if known.is_some() { kept_file::read_text_at_once(path) } else { kept_file::read_text(path) };
+                *guard = Some(match (read, known) {
+                    (Ok(text), _) => (path.to_path_buf(), now, crate::clock::Instant::now(), parse(&text.unwrap_or_default())),
+                    (Err(_), known) => {
+                        let (seen, entries) = known.map_or((None, Vec::new()), |(_, seen, _, entries)| (seen, entries));
+                        (path.to_path_buf(), seen, crate::clock::Instant::now(), entries)
+                    }
+                });
             } else if let Some((_, _, checked, _)) = guard.as_mut() {
                 *checked = crate::clock::Instant::now();
             }
@@ -114,98 +138,30 @@ mod store {
         })
     }
 
-    /// Held while the file is changed: other processes (and this one's other threads, through the cache's lock) wait, so that two writers' changes both stay. An exclusive lock on a file next to the settings file
-    /// (`settings.lock`); where the lock cannot be had (a folder that cannot be written, a file system without locks) the change goes on without it, as before.
-    struct FileLock(Option<std::fs::File>);
-
-    impl FileLock {
-        fn take(path: &Path) -> Self {
-            if let Some(dir) = path.parent() {
-                let _ = std::fs::create_dir_all(dir);
-            }
-            let file = std::fs::OpenOptions::new().create(true).truncate(false).write(true).open(path.with_extension("lock")).ok();
-            if let Some(file) = &file {
-                let _ = file.lock();
-            }
-            Self(file)
-        }
-    }
-
-    impl Drop for FileLock {
-        fn drop(&mut self) {
-            if let Some(file) = &self.0 {
-                let _ = file.unlock();
-            }
-        }
-    }
-
-    /// The file written whole and put in its place by a rename (a reader sees the old file or the new one, never half of one); written in place when the rename cannot be done.
-    fn write_file(path: &Path, text: &str) -> std::io::Result<()> {
-        if let Some(dir) = path.parent() {
-            std::fs::create_dir_all(dir)?;
-        }
-        let temporary = path.with_extension(format!("{}.tmp", std::process::id()));
-        if std::fs::write(&temporary, text).is_ok() && std::fs::rename(&temporary, path).is_ok() {
-            return Ok(());
-        }
-        let _ = std::fs::remove_file(&temporary);
-        std::fs::write(path, text)
-    }
-
-    /// Change the entries and write the file: under the file's lock (another process) and the cache's lock (another thread), the entries read from the file again just before (what another writer left is in them), and the
-    /// file written before either lock is let go. Two writers that each read, change and write whole used to lose one of the changes when the second one wrote before the first (the cache's lock was let go
-    /// before the writing). `f` returns the text to write, or `None` when nothing is to be written.
-    fn change(path: &Path, f: impl FnOnce(&mut Vec<(String, String)>) -> Option<String>) {
-        let _file_lock = FileLock::take(path);
+    /// Change the line of `key` by `f` (from the value the file has just now to the new one, `None`: no line; `kept_file::change`), with the cache's lock held until the cache has it. What could not be written holds
+    /// in this process and is written later, when `f` is asked again.
+    pub(super) fn update(key: &str, f: impl Fn(Option<String>) -> Option<String> + Send + Sync + 'static) {
+        let Some(path) = path() else { return };
         let mut guard = CACHE.lock().unwrap_or_else(|e| e.into_inner());
-        let now = stamp(path);
-        *guard = Some((path.to_path_buf(), now, crate::clock::Instant::now(), read_disk(path)));
-        let (_, seen, checked, entries) = guard.as_mut().expect("settings cache initialized");
-        let Some(text) = f(entries) else { return };
-        if let Err(err) = write_file(path, &text) {
-            log::warn!("{}: {err}", path.display());
-        }
-        *seen = stamp(path);
-        *checked = crate::clock::Instant::now();
+        let name = key.to_string();
+        let _ = kept_file::change(&path, move |text| {
+            let old = parse(text).into_iter().find(|(k, _)| *k == name).map(|(_, v)| v);
+            let new = f(old.clone());
+            if new == old { None } else { with_line(text, &name, new.as_deref()) }
+        });
+        let entries = parse(&kept_file::held(&path).unwrap_or_default());
+        let stamp = stamp(&path);
+        *guard = Some((path, stamp, crate::clock::Instant::now(), entries));
     }
 
     pub(super) fn set(key: &str, value: &str) {
-        let Some(path) = path() else { return };
-        change(&path, |all| {
-            all.retain(|(k, _)| k != key);
-            all.push((key.to_string(), value.to_string()));
-            Some(all.iter().map(|(k, v)| format!("{k}={v}
-")).collect())
-        });
-    }
-
-    /// The value of `key` changed by `f` (from what the file has just now to the new value, `None`: taken away), as one change under the locks: a list that two writers each add to keeps both.
-    pub(super) fn update(key: &str, f: impl FnOnce(Option<String>) -> Option<String>) {
-        let Some(path) = path() else { return };
-        change(&path, |all| {
-            let old = all.iter().find(|(k, _)| k == key).map(|(_, v)| v.clone());
-            let new = f(old.clone());
-            if new == old {
-                return None;
-            }
-            all.retain(|(k, _)| k != key);
-            if let Some(value) = new {
-                all.push((key.to_string(), value));
-            }
-            Some(all.iter().map(|(k, v)| format!("{k}={v}
-")).collect())
-        });
+        let value = value.to_string();
+        update(key, move |_| Some(value.clone()));
     }
 
     /// The line of `key` taken out of the file (nothing is written when it is not there).
     pub(super) fn remove(key: &str) {
-        let Some(path) = path() else { return };
-        change(&path, |all| {
-            let before = all.len();
-            all.retain(|(k, _)| k != key);
-            (all.len() != before).then(|| all.iter().map(|(k, v)| format!("{k}={v}
-")).collect())
-        });
+        update(key, |_| None);
     }
 }
 
@@ -215,7 +171,7 @@ mod store {
     use std::collections::HashMap;
     use wasm_bindgen::JsValue;
 
-    thread_local! {
+    ibis_tls::thread_local! {
         static CACHE: RefCell<HashMap<String, Option<String>>> = RefCell::new(HashMap::new());
     }
 
@@ -245,7 +201,11 @@ mod store {
     }
 
     pub(super) fn set(key: &str, value: &str) {
-        call("setItem", &[&format!("ibisOffice.{key}"), value]);
+        // (It throws when the browser's storage is full or refused: the value holds until the page is closed.)
+        if call("setItem", &[&format!("ibisOffice.{key}"), value]).is_none() {
+            // host-lint-allow: diagnostic label only; not called when a host embeds the editor (`use_memory_only`).
+            crate::kept_file::tell_not_saved("localStorage", crate::kept_file::Reason::Other);
+        }
         CACHE.with(|c| {
             c.borrow_mut().insert(key.to_string(), Some(value.to_string()));
         });
@@ -381,8 +341,8 @@ pub fn set(key: &str, value: &str) {
 }
 
 /// Change the setting `key` from what it is now: `f` gets the value (`None` when it is not set) and gives the new one (`None`: taken away). One change that two writers cannot interleave: a list that each of two
-/// threads or processes adds an item to keeps both items (`get` then `set` would lose one of them).
-pub fn update(key: &str, f: impl FnOnce(Option<String>) -> Option<String>) {
+/// threads or processes adds an item to keeps both items (`get` then `set` would lose one of them). `f` is asked again later when the file cannot be written now.
+pub fn update(key: &str, f: impl Fn(Option<String>) -> Option<String> + Send + Sync + 'static) {
     CHANGES.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
     if let Some(mut memory) = memory() {
         let old = memory.iter().find(|(k, _)| k == key).map(|(_, v)| v.clone());
@@ -394,6 +354,16 @@ pub fn update(key: &str, f: impl FnOnce(Option<String>) -> Option<String>) {
         return;
     }
     store::update(key, f)
+}
+
+/// Change the list kept in the setting `key` (its items apart by `separator`) from `old`, as it was when this window read it, to `new`: what another writer has added or taken away since stays so.
+pub fn update_list(key: &str, separator: char, old: &[String], new: &[String]) {
+    let (old, new) = (old.to_vec(), new.to_vec());
+    update(key, move |now| {
+        // (Never set: the list this window had was the default one.)
+        let now: Vec<String> = now.map_or_else(|| old.clone(), |v| v.split(separator).filter(|i| !i.trim().is_empty()).map(str::to_string).collect());
+        Some(crate::kept_file::merged(&old, &new, &now).join(&separator.to_string()))
+    });
 }
 
 /// Take the setting `key` away (it is as if it had never been set; modified by ibis inc.: added for the formula bar font's default).
@@ -411,7 +381,7 @@ pub fn remove(key: &str) {
 
 /// The tests that point `IBIS_SETTINGS_DIR` somewhere take this, one at a time.
 #[cfg(all(test, not(target_family = "wasm")))]
-fn tests_env_lock() -> std::sync::MutexGuard<'static, ()> {
+pub(crate) fn tests_env_lock() -> std::sync::MutexGuard<'static, ()> {
     static LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
     LOCK.lock().unwrap_or_else(|e| e.into_inner())
 }
@@ -511,7 +481,7 @@ mod legacy_key_tests {
                 std::thread::spawn(move || {
                     for i in 0..30 {
                         super::set(&format!("test.race.k{n}-{i}"), "v");
-                        super::update("test.race.list", |old| Some(match old { Some(l) => format!("{l},{n}-{i}"), None => format!("{n}-{i}") }));
+                        super::update("test.race.list", move |old| Some(match old { Some(l) => format!("{l},{n}-{i}"), None => format!("{n}-{i}") }));
                     }
                 })
             })
@@ -534,8 +504,11 @@ mod legacy_key_tests {
             // The child: write, then end.
             for i in 0..30 {
                 super::set(&format!("test.proc.k{role}-{i}"), "v");
-                super::update("test.proc.list", |old| Some(match old { Some(l) => format!("{l},{role}-{i}"), None => format!("{role}-{i}") }));
+                let role = role.clone();
+                super::update("test.proc.list", move |old| Some(match old { Some(l) => format!("{l},{role}-{i}"), None => format!("{role}-{i}") }));
             }
+            // (What the app does when it quits: a change that met the holder each time waits.)
+            crate::kept_file::finish();
             return;
         }
         let _env = super::tests_env_lock();
@@ -558,6 +531,15 @@ mod legacy_key_tests {
             })
             .collect();
         for mut child in children {
+            // Another program holds the file for a moment again and again meanwhile (a virus checker does).
+            #[cfg(windows)]
+            while child.try_wait().unwrap().is_none() {
+                use std::os::windows::fs::OpenOptionsExt as _;
+                let held = std::fs::OpenOptions::new().read(true).share_mode(0).open(dir.join("settings.txt"));
+                std::thread::sleep(std::time::Duration::from_millis(15));
+                drop(held);
+                std::thread::sleep(std::time::Duration::from_millis(15));
+            }
             assert!(child.wait().unwrap().success(), "a writer process ended well");
         }
         let text = std::fs::read_to_string(dir.join("settings.txt")).unwrap();
@@ -566,6 +548,73 @@ mod legacy_key_tests {
         let list = text.lines().find_map(|l| l.strip_prefix("test.proc.list=")).unwrap();
         assert_eq!(list.split(',').count(), 60, "both processes' items are in the list: {list}");
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// A folder of its own for the settings while `act` runs with the settings file's path.
+    #[cfg(not(target_family = "wasm"))]
+    fn with_settings_folder(name: &str, act: impl FnOnce(&std::path::Path)) {
+        let _env = super::tests_env_lock();
+        let dir = std::env::temp_dir().join(format!("ibis-settings-{name}-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        unsafe { std::env::set_var("IBIS_SETTINGS_DIR", &dir) };
+        act(&dir.join("settings.txt"));
+        unsafe { std::env::remove_var("IBIS_SETTINGS_DIR") };
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    /// Another program (a virus checker, a backup) holds the file for a moment, with nobody else let in: the change that comes meanwhile is kept, and so is what was in the file.
+    #[cfg(windows)]
+    #[test]
+    fn a_file_held_for_a_moment_loses_no_change() {
+        use std::os::windows::fs::OpenOptionsExt as _;
+        with_settings_folder("held", |file| {
+            super::set("test.before", "1");
+            for i in 0..5 {
+                let held = std::fs::OpenOptions::new().read(true).share_mode(0).open(file).unwrap();
+                let letting_go = std::thread::spawn(move || {
+                    std::thread::sleep(std::time::Duration::from_millis(40));
+                    drop(held);
+                });
+                super::set(&format!("test.held{i}"), "2");
+                letting_go.join().unwrap();
+            }
+            let text = std::fs::read_to_string(file).unwrap();
+            assert!(text.contains("test.before=1"), "{text}");
+            assert_eq!(text.lines().filter(|l| l.starts_with("test.held")).count(), 5, "{text}");
+        });
+    }
+
+    /// A file that cannot be read at all is not "no settings": nothing is written over it, and what was read before is still answered.
+    #[cfg(windows)]
+    #[test]
+    fn a_file_that_cannot_be_read_is_not_written_over() {
+        use std::os::windows::fs::OpenOptionsExt as _;
+        with_settings_folder("unreadable", |file| {
+            super::set("test.before", "1");
+            let held = std::fs::OpenOptions::new().read(true).share_mode(0).open(file).unwrap();
+            super::set("test.after", "2");
+            std::thread::sleep(std::time::Duration::from_millis(250));
+            assert_eq!(super::get("test.before").as_deref(), Some("1"));
+            assert_eq!(super::get("test.after").as_deref(), Some("2"), "it holds before it is written");
+            drop(held);
+            super::set("test.last", "3");
+            let text = std::fs::read_to_string(file).unwrap();
+            assert!(["test.before=1", "test.after=2", "test.last=3"].iter().all(|l| text.lines().any(|t| t == *l)), "{text}");
+        });
+    }
+
+    /// A byte that is not UTF-8 (an editor that saved in another encoding) spoils its own line only: the other settings are read, and stay when one is changed.
+    #[cfg(not(target_family = "wasm"))]
+    #[test]
+    fn a_byte_that_is_not_utf8_does_not_take_the_settings_away() {
+        with_settings_folder("bytes", |file| {
+            std::fs::write(file, b"test.a=1\ntest.name=\x83\x65\ntest.b=2\n").unwrap();
+            assert_eq!(super::get("test.a").as_deref(), Some("1"));
+            super::set("test.c", "3");
+            let text = std::fs::read_to_string(file).unwrap();
+            assert!(["test.a=1", "test.b=2", "test.c=3"].iter().all(|l| text.lines().any(|t| t == *l)), "{text}");
+        });
     }
 
     #[cfg(not(target_family = "wasm"))]

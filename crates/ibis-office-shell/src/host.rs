@@ -596,7 +596,7 @@ struct Connected {
     options: HostOptions,
 }
 
-thread_local! {
+ibis_tls::thread_local! {
     static HOST: RefCell<Option<Rc<Connected>>> = const { RefCell::new(None) };
 }
 
@@ -632,7 +632,7 @@ pub fn capabilities() -> HostCapabilities {
     connected().map(|c| c.caps).unwrap_or_default()
 }
 
-thread_local! {
+ibis_tls::thread_local! {
     static RECENT: RefCell<Vec<RecentFile>> = const { RefCell::new(Vec::new()) };
     static AI_STATUS: RefCell<Option<AiStatus>> = const { RefCell::new(None) };
 }

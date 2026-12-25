@@ -1839,7 +1839,7 @@ impl crate::xls_chart::Cells for SheetCells<'_> {
     }
 
     fn format_code(&self, index: u16) -> Option<String> {
-        self.book.formats.get(&index).cloned().or_else(|| crate::xlsx::builtin_format(index as i64).map(str::to_string))
+        self.book.formats.get(&index).cloned().or_else(|| crate::xlsx::builtin_format_in_region(index as i64))
     }
 
     fn range_format(&self, r: &crate::xls_chart::Ref) -> Option<String> {

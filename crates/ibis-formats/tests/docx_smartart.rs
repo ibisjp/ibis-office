@@ -150,6 +150,64 @@ fn a_smartart_shapes_text_is_in_the_themes_minor_font() {
     assert_eq!(run.style.font.as_deref(), Some("Yu Mincho"));
 }
 
+/// K0399: a shape's text changed, the shapes are written as shapes, each text in the typefaces of its scripts: the theme's Latin and East Asian ones, told apart here. (Every Latin text was
+/// written in the East Asian typeface, those not touched too, and a text made Latin was shown in it.)
+#[test]
+fn a_changed_smartart_text_keeps_its_typefaces() {
+    if !fixtures_present() { return; }
+    let mut package = ibis_ooxml::Package::open(ibis_formats::test_files::docx_with_smartart(&base())).unwrap();
+    let theme = String::from_utf8(package.read("word/theme/theme1.xml").unwrap()).unwrap();
+    package.set_bytes("word/theme/theme1.xml", theme.replace(r#"<a:latin typeface="Yu Mincho""#, r#"<a:latin typeface="Century""#).into_bytes());
+    let drawing = String::from_utf8(package.read("word/diagrams/drawing1.xml").unwrap()).unwrap();
+    package.set_bytes("word/diagrams/drawing1.xml", drawing.replace("設計", "Plan").into_bytes());
+    let opened = ibis_formats::open(package.save(ibis_ooxml::SaveOptions::default()).unwrap()).unwrap();
+    // The text of each shape with its typefaces, the Latin one first.
+    let read = |p: &ibis_doc_model::Presentation| -> Vec<(String, [Option<String>; 2])> {
+        let runs: Vec<_> = shapes_of(p.flow.as_ref().unwrap()).iter().filter_map(|s| s.text_body()).flat_map(|t| &t.paragraphs).flat_map(|p| p.runs.clone()).filter(|r| r.style.fallback_font.is_some()).collect();
+        runs.into_iter()
+            .map(|r| {
+                let (font, other) = (r.style.font, r.style.fallback_font);
+                (r.text.clone(), if r.text.chars().any(ibis_doc_model::is_east_asian) { [other, font] } else { [font, other] })
+            })
+            .collect()
+    };
+    let fonts = [Some("Century".to_string()), Some("Yu Mincho".to_string())];
+    let expected = |texts: [&str; 3]| texts.map(|t| (t.to_string(), fonts.clone())).to_vec();
+    assert_eq!(read(&opened.presentation), expected(["計画", "Plan", "実装"]));
+    for (nth, text) in [(0, "企画"), (0, "Goal"), (0, "企画A"), (0, "計画 2"), (1, "企画"), (1, "Plans"), (1, "")] {
+        let mut document = ibis_doc_model::Document::new(opened.presentation.clone());
+        let at = {
+            let mut found = Vec::new();
+            for b in &document.presentation().flow.as_ref().unwrap().body {
+                let Block::Paragraph(p) = b else { continue };
+                let mut offset = 0;
+                for r in &p.runs {
+                    if let FlowRunKind::Shape(s) = &r.kind && s.text_body().is_some_and(|t| t.paragraphs.iter().flat_map(|p| &p.runs).any(|r| r.style.fallback_font.is_some())) {
+                        found.push(ibis_doc_model::FlowPos::new(p.id, offset));
+                    }
+                    offset += r.len();
+                }
+            }
+            found[nth]
+        };
+        document.execute(vec![ibis_doc_model::Command::Flow(ibis_doc_model::FlowCommand::SetShapeText { at, text: text.into() })]).unwrap();
+        let mut texts = ["計画", "Plan", "実装"];
+        texts[nth] = text;
+        if text.is_empty() {
+            // Emptied and written in again.
+            document.execute(vec![ibis_doc_model::Command::Flow(ibis_doc_model::FlowCommand::ReplaceShapeTextRange { at, start: 0, remove: 0, insert: "再び".into() })]).unwrap();
+            texts[nth] = "再び";
+        }
+        assert_eq!(read(document.presentation()), expected(texts), "{text:?}: shown");
+        let saved = opened.source.save(document.presentation(), ibis_formats::SaveOptions::default()).unwrap();
+        let xml = String::from_utf8(ibis_ooxml::Package::open(saved).unwrap().read("word/document.xml").unwrap()).unwrap();
+        for t in texts {
+            let run = xml.split("<w:r>").find(|r| r.contains(&format!(">{t}</w:t>"))).unwrap_or_else(|| panic!("{t} is saved"));
+            assert!(run.contains(r#"<w:rFonts w:ascii="Century" w:hAnsi="Century" w:eastAsia="Yu Mincho"/>"#), "{text:?}, {t}: {run}");
+        }
+    }
+}
+
 /// #208: a graphic placed by `wp:align` (centred on the page's column, from the paragraph's top) has its shapes follow it: they keep the frame's alignment and size and their
 /// offsets are from its corner.
 #[test]
@@ -176,6 +234,173 @@ fn the_shapes_of_a_smartart_graphic_placed_by_an_alignment_follow_its_frame() {
     assert_eq!(at.frame_size, Some((4_320_000, 2_160_000)));
     assert_eq!(at.offset_x, 1_584_000, "from the frame's corner");
     assert_eq!(at.align_v, None);
+}
+
+/// What the first drawing of a document is: its holder and all the holder says before the graphic, and what the graphic is.
+fn first_drawing(bytes: &[u8]) -> (String, &'static str) {
+    let xml = String::from_utf8(ibis_ooxml::Package::open(bytes.to_vec()).unwrap().read("word/document.xml").unwrap()).unwrap();
+    ibis_ooxml::XmlDocument::parse(xml.as_bytes()).expect("the part is read");
+    let drawing = &xml[xml.find("<w:drawing").unwrap()..xml.find("</w:drawing>").unwrap()];
+    let head = &drawing[drawing.find("<wp:").unwrap()..drawing.find("<a:graphic").unwrap()];
+    (head.to_string(), if drawing.contains("relIds") { "a graphic" } else if drawing.contains("<wpg:wgp") { "a group" } else { "nothing" })
+}
+
+/// A SmartArt graphic of Word (in the line, square, centred) with an edit: it stays where it is and as large. It is SmartArt until a shape of it is changed; then its shapes are
+/// a group, where they were.
+#[test]
+fn a_changed_smartart_graphic_keeps_its_place() {
+    if !fixtures_present() { return; }
+    use ibis_doc_model::{Color, Command, Document, EmuSize, FlowCommand, FlowPos, Rgb};
+    for name in ["inline", "square", "align"] {
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join(format!("../../test/editing/docx-smartart-word-{name}.docx"));
+        let bytes = std::fs::read(path).unwrap();
+        let (head, _) = first_drawing(&bytes);
+        let opened = ibis_formats::open(bytes.clone()).unwrap();
+        let doc = opened.presentation.flow.clone().unwrap();
+        // The positions of the first graphic's frame and shapes.
+        let (para, count) = doc.body.iter().find_map(|b| if let Block::Paragraph(p) = b { let n = p.runs.iter().filter(|r| matches!(r.kind, FlowRunKind::Shape(_))).count(); (n > 0).then_some((p, n)) } else { None }).unwrap();
+        let first = para.runs.iter().take_while(|r| !matches!(r.kind, FlowRunKind::Shape(_))).map(|r| r.len()).sum::<usize>();
+        let at = |i: usize| FlowPos { para: para.id, offset: first + i };
+        let saved = |commands: Vec<FlowCommand>| {
+            let mut document = Document::new(opened.presentation.clone());
+            document.execute(commands.into_iter().map(Command::Flow).collect()).unwrap();
+            let saved = opened.source.save(document.presentation(), ibis_formats::SaveOptions::default()).unwrap();
+            while document.can_undo() {
+                document.undo();
+            }
+            assert!(opened.source.save(document.presentation(), ibis_formats::SaveOptions::default()).unwrap() == bytes);
+            saved
+        };
+        let was = shapes_of(&doc);
+        let frame = was[0].frame;
+        // The frame another size: SmartArt still.
+        let sized = saved(vec![FlowCommand::SetShapeGeometry { at: at(0), size: Some(EmuSize::new(frame.width / 2, frame.height)), offset: None }]);
+        assert_eq!(first_drawing(&sized), (head.replace(&format!(r#"cx="{}""#, frame.width), &format!(r#"cx="{}""#, frame.width / 2)), "a graphic"), "{name}");
+        // A shape filled, or its text another: a group in the same place.
+        for command in [FlowCommand::SetShapeStyle { at: at(1), fill: Some(Some(Color::opaque(Rgb(0xFF0000)))), line: None }, FlowCommand::SetShapeText { at: at(1), text: "new".into() }] {
+            let changed = saved(vec![command]);
+            assert_eq!(first_drawing(&changed), (head.clone(), "a group"), "{name}");
+            let now = shapes_of(&ibis_formats::open(changed).unwrap().presentation.flow.clone().unwrap());
+            for (was, now) in was[1..count].iter().zip(&now) {
+                assert_eq!((was.frame.width, was.frame.height), (now.frame.width, now.frame.height));
+                let place = |s: &Shape| s.floating.as_ref().map_or((s.frame.x, s.frame.y), |f| (f.offset_x, f.offset_y));
+                assert_eq!(place(was), place(now), "{name}");
+            }
+        }
+        // All of it moved, as a drag does.
+        if name == "square" {
+            let moves = (0..count)
+                .map(|i| {
+                    let f = was[i].floating.as_ref().unwrap();
+                    FlowCommand::SetShapeGeometry { at: at(i), size: None, offset: Some((f.offset_x + 11, f.offset_y + 13)) }
+                })
+                .collect();
+            let f = was[0].floating.as_ref().unwrap();
+            let place = |n: i64| format!("<wp:posOffset>{n}</wp:posOffset>");
+            let expected = head.replace(&place(f.offset_x), &place(f.offset_x + 11)).replace(&place(f.offset_y), &place(f.offset_y + 13));
+            assert_eq!(first_drawing(&saved(moves)), (expected, "a graphic"));
+        }
+    }
+}
+
+/// A SmartArt graphic with a picture (its drawing part has a relationship of its own to it): another of its shapes changed, it is a group with the picture. Moved only, nothing is
+/// put in the file.
+#[test]
+fn the_picture_of_a_changed_smartart_graphic_is_kept() {
+    if !fixtures_present() { return; }
+    use ibis_doc_model::{Color, Command, Document, EmuSize, Fill, FlowCommand, FlowPos, Rgb, ShapeKind};
+    const PNG: &[u8] = b"\x89PNG\r\n\x1a\n\0\0\0\rIHDR\0\0\0\x01\0\0\0\x01\x08\x06\0\0\0\x1f\x15\xc4\x89\0\0\0\rIDATx\x9cc\xf8\xcf\xc0\xf0\x1f\0\x05\0\x01\xff\x89\x99=\x1d\0\0\0\0IEND\xaeB`\x82";
+    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../test/editing/docx-smartart-word-inline.docx");
+    let mut package = ibis_ooxml::Package::open(std::fs::read(path).unwrap()).unwrap();
+    let part = "word/diagrams/drawing1.xml";
+    let xml = String::from_utf8(package.read(part).unwrap()).unwrap();
+    let start = xml.find("<a:solidFill>").unwrap();
+    let end = start + xml[start..].find("</a:solidFill>").unwrap() + "</a:solidFill>".len();
+    let blip = r#"<a:blipFill><a:blip xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" r:embed="rId1"/><a:stretch><a:fillRect/></a:stretch></a:blipFill>"#;
+    package.set_bytes(part, format!("{}{blip}{}", &xml[..start], &xml[end..]).into_bytes());
+    package.set_bytes("word/media/photo.png", PNG.to_vec());
+    package.set_override("word/media/photo.png", "image/png").unwrap();
+    package.add_relationship(part, "http://schemas.openxmlformats.org/officeDocument/2006/relationships/image", "../media/photo.png", false).unwrap();
+    let bytes = package.save(ibis_ooxml::SaveOptions::default()).unwrap();
+
+    let opened = ibis_formats::open(bytes.clone()).unwrap();
+    let doc = opened.presentation.flow.clone().unwrap();
+    let was = shapes_of(&doc);
+    let filled = |s: &Shape| matches!(&s.kind, ShapeKind::Auto(a) if matches!(a.fill, Fill::Image(_) | Fill::Blip(_)));
+    assert!(filled(&was[1]) && !filled(&was[2]), "the first shape has the picture");
+    let para = doc.body.iter().find_map(|b| if let Block::Paragraph(p) = b { p.runs.iter().any(|r| matches!(r.kind, FlowRunKind::Shape(_))).then_some(p) } else { None }).unwrap();
+    let first = para.runs.iter().take_while(|r| !matches!(r.kind, FlowRunKind::Shape(_))).map(|r| r.len()).sum::<usize>();
+    let at = |i: usize| FlowPos { para: para.id, offset: first + i };
+    let saved = |command: FlowCommand| {
+        let mut document = Document::new(opened.presentation.clone());
+        document.execute(vec![Command::Flow(command)]).unwrap();
+        opened.source.save(document.presentation(), ibis_formats::SaveOptions::default()).unwrap()
+    };
+    let media = |bytes: &[u8]| ibis_ooxml::Package::open(bytes.to_vec()).unwrap().names().into_iter().filter(|n| n.starts_with("word/media/")).count();
+    for command in [
+        FlowCommand::SetShapeStyle { at: at(2), fill: Some(Some(Color::opaque(Rgb(0xFF0000)))), line: None },
+        FlowCommand::SetShapeText { at: at(2), text: "new".into() },
+        FlowCommand::SetShapeText { at: at(1), text: "new".into() },
+    ] {
+        let changed = saved(command);
+        assert_eq!(first_drawing(&changed).1, "a group");
+        let again = ibis_formats::open(changed).unwrap().presentation;
+        let now = shapes_of(again.flow.as_deref().unwrap());
+        let ShapeKind::Auto(auto) = &now[0].kind else { panic!("the shape") };
+        let id = match &auto.fill { Fill::Image(m) => *m, Fill::Blip(b) => b.media, other => panic!("no picture: {other:?}") };
+        assert_eq!(&again.media.iter().find(|m| m.id == id).unwrap().data[..], PNG);
+    }
+    // The picture's own shape filled, or the frame sized: no file of a picture is added.
+    let red = saved(FlowCommand::SetShapeStyle { at: at(1), fill: Some(Some(Color::opaque(Rgb(0xFF0000)))), line: None });
+    assert_eq!(media(&red), media(&bytes));
+    let sized = saved(FlowCommand::SetShapeGeometry { at: at(0), size: Some(EmuSize::new(was[0].frame.width / 2, was[0].frame.height)), offset: None });
+    assert_eq!((first_drawing(&sized).1, media(&sized)), ("a graphic", media(&bytes)));
+}
+
+/// A graphic whose number is one the reader gives its shapes (a document's first drawings are 1, 2, 3...) was saved twice when something was typed by it: its first shape was taken
+/// for its frame. The same with two graphics of one number.
+#[test]
+fn a_smartart_graphic_with_a_small_number_is_saved_once() {
+    if !fixtures_present() { return; }
+    use ibis_doc_model::{Command, Document, FlowCommand, FlowPos, RunChange};
+    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../test/editing/docx-smartart-word-inline.docx");
+    let made = std::fs::read(path).unwrap();
+    let part = "word/document.xml";
+    let xml = String::from_utf8(ibis_ooxml::Package::open(made.clone()).unwrap().read(part).unwrap()).unwrap();
+    let numbered = |ids: [u32; 3]| {
+        let mut xml = xml.clone();
+        for (was, id) in ["401521969", "143780139", "219422149"].iter().zip(ids) {
+            assert!(xml.contains(was));
+            xml = xml.replace(was, &id.to_string());
+        }
+        let mut package = ibis_ooxml::Package::open(made.clone()).unwrap();
+        package.set_bytes(part, xml.into_bytes());
+        package.save(ibis_ooxml::SaveOptions::default()).unwrap()
+    };
+    let cases = (1..=24).map(|id| [id, id + 100, id + 200]).chain([[1, 2, 3], [7, 7, 7]]);
+    for ids in cases {
+        let bytes = numbered(ids);
+        let opened = ibis_formats::open(bytes).unwrap();
+        let flow = opened.presentation.flow.clone().unwrap();
+        let shapes = shapes_of(&flow);
+        assert_eq!(shapes.iter().map(|s| s.id).collect::<std::collections::HashSet<_>>().len(), shapes.len(), "{ids:?}: every shape has a number of its own");
+        for b in &flow.body {
+            let Block::Paragraph(p) = b else { continue };
+            let count = p.runs.iter().filter(|r| matches!(r.kind, FlowRunKind::Shape(_))).count();
+            if count == 0 { continue; }
+            let bold = RunChange::Bold(true);
+            for command in [
+                FlowCommand::InsertText { at: FlowPos::new(p.id, count), text: "Z".into(), format: None },
+                FlowCommand::SetRunFormat { from: FlowPos::new(p.id, 0), to: FlowPos::new(p.id, count), change: bold },
+            ] {
+                let mut document = Document::new(opened.presentation.clone());
+                document.execute(vec![Command::Flow(command)]).unwrap();
+                let saved = opened.source.save(document.presentation(), ibis_formats::SaveOptions::default()).unwrap();
+                let xml = String::from_utf8(ibis_ooxml::Package::open(saved).unwrap().read(part).unwrap()).unwrap();
+                assert_eq!((xml.matches("relIds").count(), xml.matches("<w:drawing").count()), (3, 3), "{ids:?}");
+            }
+        }
+    }
 }
 
 /// The company's own test files this file reads (`test/<folder>`): in a tree that has none of them the tests say so and end (`ibis_doc_model::test_fixture`, GitHub issue #348).

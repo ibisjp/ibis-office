@@ -1040,6 +1040,8 @@ pub trait ChartExSource: Send + Sync {
     fn with_options(&self, options: &ChartExOptions) -> Option<ExSourceRef>;
     /// The part's XML.
     fn xml(&self) -> String;
+    /// The cells the part's data and names are read from (`cx:f`), in the part's order.
+    fn references(&self) -> Vec<String>;
     /// The same source with its formula references rewritten by `f`, or `None` if none changed.
     fn rewrite_references(&self, f: &dyn Fn(&str) -> String) -> Option<ExSourceRef> {
         let _ = f;
@@ -1053,7 +1055,7 @@ pub struct ExSourceRef(pub std::sync::Arc<dyn ChartExSource>, pub bool);
 
 impl PartialEq for ExSourceRef {
     fn eq(&self, other: &Self) -> bool {
-        self.1 == other.1 && (std::sync::Arc::ptr_eq(&self.0, &other.0) || self.0.options() == other.0.options())
+        self.1 == other.1 && (std::sync::Arc::ptr_eq(&self.0, &other.0) || (self.0.options() == other.0.options() && self.0.references() == other.0.references()))
     }
 }
 
@@ -1369,7 +1371,9 @@ fn format_general(value: f64) -> String {
         return format!("{}", value as i64);
     }
     let s = format!("{:.10}", value);
-    s.trim_end_matches('0').trim_end_matches('.').to_string()
+    let trimmed = s.trim_end_matches('0').trim_end_matches('.');
+    let dec = ibis_calc::region::current().decimal;
+    if dec == '.' { trimmed.to_string() } else { trimmed.replace('.', &dec.to_string()) }
 }
 
 fn format_section(value: f64, section: &str) -> String {
@@ -1430,24 +1434,27 @@ fn format_section(value: f64, section: &str) -> String {
     // limit-ok: sized by what is already in memory (a table, a sheet, the commands given), not by a number a file declares
     let mut number = String::with_capacity(int_digits.len() + int_digits.len() / 3 + frac_digits.len() + p.before.len() + p.after.len() + 4);
     number.push_str(&p.before);
-    // Zeros up to the placeholders' count, then the digits, grouped by three.
+    let region = ibis_calc::region::current();
+    let grp_sep = p.group_char.unwrap_or(region.thousands);
+    let dec_sep = region.decimal;
+    // Zeros up to the placeholders' count, then the digits, grouped by the region's grouping.
     let int_len = int_digits.len().max(p.min_int_digits);
     let padded = std::iter::repeat_n('0', int_len - int_digits.len()).chain(int_digits.chars());
     for (i, c) in padded.enumerate() {
-        if p.grouping && i > 0 && (int_len - i) % 3 == 0 {
-            number.push(p.group_char.unwrap_or(','));
+        if p.grouping && i > 0 && ibis_calc::numfmt::is_group_boundary(int_len - i, &region.grouping) {
+            number.push(grp_sep);
         }
         number.push(c);
     }
     if !frac_digits.is_empty() {
-        number.push('.');
+        number.push(dec_sep);
         number.push_str(frac_digits);
     }
     number.push_str(&p.after);
     number
 }
 
-thread_local! {
+ibis_tls::thread_local! {
     /// Number format sections split up, by the section.
     static PARSED_SECTIONS: std::cell::RefCell<std::collections::HashMap<String, std::rc::Rc<ParsedSection>>> = std::cell::RefCell::new(std::collections::HashMap::new());
 }
@@ -1753,5 +1760,30 @@ mod tests {
         assert_eq!(format_number(45078.0, "yyyy/mm/dd"), "2023/06/01");
         assert_eq!(format_number(1.0, "yyyy/m/d"), "1900/1/1");
         assert_eq!(format_number(61.0, "yyyy/m/d"), "1900/3/1");
+    }
+
+    /// #467 T10: Chart axis and data label formatting follows the current region's separators and grouping.
+    #[test]
+    fn issue467_t10_chart_labels_follow_region() {
+        let pl = ibis_calc::region::Region::from_settings("pl-PL", ',', '\u{00A0}', "3;0", ';', ibis_calc::input::DateOrder::Dmy, '.', "zł");
+        ibis_calc::region::with_region(pl, || {
+            assert_eq!(format_number(0.5, "General"), "0,5");
+            assert_eq!(format_number(1.5, "0.0"), "1,5");
+            assert_eq!(format_number(1234.5, "#,##0.00"), "1\u{00A0}234,50");
+            assert_eq!(format_number(0.125, "0.0%"), "12,5%");
+        });
+        let de = ibis_calc::region::Region::named("de-DE").expect("de-DE");
+        ibis_calc::region::with_region(de, || {
+            assert_eq!(format_number(1234.5, "#,##0.00"), "1.234,50");
+            assert_eq!(format_number(2.25, "General"), "2,25");
+        });
+        let ch = ibis_calc::region::Region::named("de-CH").expect("de-CH");
+        ibis_calc::region::with_region(ch, || {
+            assert_eq!(format_number(1234.5, "#,##0.00"), "1\u{2019}234.50");
+        });
+        let india = ibis_calc::region::Region::named("en-IN").expect("en-IN");
+        ibis_calc::region::with_region(india, || {
+            assert_eq!(format_number(1_234_567.89, "#,##0.00"), "12,34,567.89");
+        });
     }
 }

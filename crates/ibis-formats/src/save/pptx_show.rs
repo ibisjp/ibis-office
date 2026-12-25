@@ -15,7 +15,8 @@ use crate::Error;
 const REL_PRES_PROPS: &str = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/presProps";
 const CT_PRES_PROPS: &str = "application/vnd.openxmlformats-officedocument.presentationml.presProps+xml";
 
-pub(crate) fn write(package: &mut Package, presentation: &str, show: &ShowProperties, custom_shows: &[ibis_doc_model::CustomShow]) -> Result<(), Error> {
+/// The presentation's properties part (`ppt/presProps.xml`), made when it has none.
+pub(crate) fn pres_props_part(package: &mut Package, presentation: &str) -> Result<String, Error> {
     let pres_props_part = package.relationships(presentation)?
         .into_iter()
         .find(|r| r.kind == REL_PRES_PROPS && !r.external)
@@ -28,6 +29,11 @@ pub(crate) fn write(package: &mut Package, presentation: &str, show: &ShowProper
         package.set_override(&pres_props_part, CT_PRES_PROPS)?;
         package.add_relationship(presentation, REL_PRES_PROPS, &relative(presentation, &pres_props_part), false)?;
     }
+    Ok(pres_props_part)
+}
+
+pub(crate) fn write(package: &mut Package, presentation: &str, show: &ShowProperties, custom_shows: &[ibis_doc_model::CustomShow]) -> Result<(), Error> {
+    let pres_props_part = pres_props_part(package, presentation)?;
 
     let doc = package.xml_mut(&pres_props_part)?;
     let root = doc.root_element().ok_or_else(|| Error::new("presProps.xml が空です"))?;

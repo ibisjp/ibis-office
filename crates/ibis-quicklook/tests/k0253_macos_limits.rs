@@ -290,18 +290,21 @@ fn k0253_t5_ios_limits_memory_guard_and_untouched_contracts_preserved() {
     assert!(lib_src.contains("#[cfg(target_os = \"ios\")]"), "iOS cfg guards must remain in ibis-quicklook/src/lib.rs");
     assert!(lib_src.contains("bound_memory(EXTENSION_LIMIT)"), "iOS bound_memory(EXTENSION_LIMIT) must remain intact");
 
-    // 3) iOS Objective-C extension keeps its memory protection and default (0, 0) limit handoff untouched.
-    let ios_common = std::fs::read_to_string(root().join("apps/ios/quicklook/IbisQLCommon.m")).expect("read ios IbisQLCommon.m");
-    assert!(ios_common.contains("60ull << 20"), "iOS kNeededBytes (60 MiB) must remain untouched");
-    assert!(ios_common.contains("ibis_ql_memory_ok(kNeededBytes)"), "iOS memory_ok check must remain untouched");
-    assert!(ios_common.contains("ibis_ql_render_pdf(file.fileSystemRepresentation, out.fileSystemRepresentation, 0, 0, maxPages)"), "iOS must keep using its own (0, 0) default limits");
-    let ios_header = std::fs::read_to_string(root().join("apps/ios/quicklook/IbisQLCommon.h")).expect("read ios IbisQLCommon.h");
-    assert!(ios_header.contains("#define kIbisQLPreviewPages 5u"), "iOS preview page cap must remain untouched");
+    // 3) and 4) read the extensions' code in apps/, which the public tree leaves out: skipped there (the rest is checked).
+    if ibis_doc_model::test_fixture::apps_present("apps/ios/quicklook, apps/macos/quicklook") {
+        // 3) iOS Objective-C extension keeps its memory protection and default (0, 0) limit handoff untouched.
+        let ios_common = ibis_doc_model::test_fixture::app_text("apps/ios/quicklook/IbisQLCommon.m").expect("apps/ is here");
+        assert!(ios_common.contains("60ull << 20"), "iOS kNeededBytes (60 MiB) must remain untouched");
+        assert!(ios_common.contains("ibis_ql_memory_ok(kNeededBytes)"), "iOS memory_ok check must remain untouched");
+        assert!(ios_common.contains("ibis_ql_render_pdf(file.fileSystemRepresentation, out.fileSystemRepresentation, 0, 0, maxPages)"), "iOS must keep using its own (0, 0) default limits");
+        let ios_header = ibis_doc_model::test_fixture::app_text("apps/ios/quicklook/IbisQLCommon.h").expect("apps/ is here");
+        assert!(ios_header.contains("#define kIbisQLPreviewPages 5u"), "iOS preview page cap must remain untouched");
 
-    // 4) macOS Objective-C TooLarge card messages remain intact (over-limit files still show the user message).
-    let mac_common = std::fs::read_to_string(root().join("apps/macos/quicklook/IbisQLCommon.m")).expect("read macos IbisQLCommon.m");
-    assert!(mac_common.contains("ファイルが大きいため、プレビューを作りません。"), "macOS Japanese TooLarge message intact");
-    assert!(mac_common.contains("The file is too large to preview."), "macOS English TooLarge message intact");
+        // 4) macOS Objective-C TooLarge card messages remain intact (over-limit files still show the user message).
+        let mac_common = ibis_doc_model::test_fixture::app_text("apps/macos/quicklook/IbisQLCommon.m").expect("apps/ is here");
+        assert!(mac_common.contains("ファイルが大きいため、プレビューを作りません。"), "macOS Japanese TooLarge message intact");
+        assert!(mac_common.contains("The file is too large to preview."), "macOS English TooLarge message intact");
+    }
 
     // 5) Explicit iOS limits (1 MiB text / 20 MiB binary) continue to cut/reject identically.
     let ios_limits = Limits { text: 1 << 20, binary: 20 << 20 };

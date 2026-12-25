@@ -15,6 +15,9 @@ use gpui_kit::*;
 use crate::editor::{MAX_ZOOM, MIN_ZOOM, BaseEditor, Tool, zoom_levels};
 use crate::format::with_format;
 
+/// The status bar's height with a mouse (`touch_mode::bar_height` gives a finger's).
+pub(crate) const STATUS_BAR_HEIGHT: f32 = 26.0;
+
 impl BaseEditor {
     /// The status bar's texts, left to right: the page, the format's items,
     /// the hint (the zoom is not among them). For the scenario tests too.
@@ -105,8 +108,12 @@ impl BaseEditor {
         let pressed = theme.tokens.button_active;
         h_flex()
             .relative()
-            .h(px(ibis_office_base::touch_mode::bar_height(26.)))
+            .h(px(ibis_office_base::touch_mode::bar_height(STATUS_BAR_HEIGHT)))
             .flex_shrink_0()
+            // #470 (found on Windows): a press on the status bar (its zoom buttons, its texts) leaves the keys where they were. The window's root
+            // tracks a focus of its own (`window_focus`), so a press on a part that takes no focus would give it to the root, and what is typed after
+            // the zoom's + or - would not reach the page or the shape's text. (Its fields and the slider take the focus they need themselves.)
+            .on_mouse_down(MouseButton::Left, |_, window, _| window.prevent_default())
             .map(|d| {
                 #[cfg(any(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)), all(feature = "web-test", target_family = "wasm")))]
                 let d = d.child(crate::scenario::button_probe::probe_child("status-bar"));
@@ -147,7 +154,17 @@ impl BaseEditor {
                 let page = page.child(probe("status-page"));
                 page.into_any_element()
             }))
-            .child(div().flex_1().child(hint))
+            .child(div().relative().flex_1().child(hint).child(crate::editor::bounds_observer({
+                let fold = self.status_zoom_fold.clone();
+                move |bounds, window, _| {
+                    let mut now = fold.get();
+                    now.slack = f32::from(bounds.size.width);
+                    if now.settle() {
+                        window.refresh();
+                    }
+                    fold.set(now);
+                }
+            })))
             .child(
                 h_flex()
                     .relative()
@@ -155,13 +172,23 @@ impl BaseEditor {
                     .items_center()
                     // Where the right-aligned summary + zoom controls begin:
                     // the sheet tabs' scrollbar ends before it.
-                    .child(crate::editor::bounds_observer(move |bounds, window, _| {
-                        let mut now = right_layout.get();
-                        let was = now[2];
-                        now[2] = f32::from(bounds.left());
-                        right_layout.set(now);
-                        if (was - now[2]).abs() > 0.5 {
-                            window.refresh();
+                    .child(crate::editor::bounds_observer({
+                        let fold = self.status_zoom_fold.clone();
+                        move |bounds, window, _| {
+                            let mut now = right_layout.get();
+                            let was = now[2];
+                            now[2] = f32::from(bounds.left());
+                            right_layout.set(now);
+                            // (#459) How far the zoom runs past the bar's inner right edge (its padding `px_3`, 12).
+                            let mut folded = fold.get();
+                            if now[1] > now[0] {
+                                folded.overflow = f32::from(bounds.right()) - (now[1] - 12.0);
+                            }
+                            let changed = folded.settle();
+                            fold.set(folded);
+                            if (was - now[2]).abs() > 0.5 || changed {
+                                window.refresh();
+                            }
                         }
                     }))
                     .children(right_texts)
@@ -178,6 +205,8 @@ impl BaseEditor {
         // A little slack, so a zoom rounded onto a limit still counts as there.
         let (at_min, at_max) = (zoom <= MIN_ZOOM * 1.001, zoom >= MAX_ZOOM * 0.999);
         let bounds = self.zoom_controls_bounds.clone();
+        let level = self.status_zoom_fold.get().level;
+        let (with_slider, with_steps) = (level < 1, level < 2);
         if narrow_touch {
             // Nothing of the zoom is drawn, so nothing of it is kept as where it was (the sheet tabs' scroll bar and the dialogs read these).
             self.zoom_controls_bounds.set(None);
@@ -189,18 +218,18 @@ impl BaseEditor {
             .gap_1()
             .items_center()
             .when(!narrow_touch, |d| {
-                let out = zoom_step_button("zoom-out", IconName::Minus, "view.zoom-out", at_min, pressed)
-                    .when(!at_min, |d| d.on_click(cx.listener(|this, _, window, cx| this.step_zoom(false, window, cx))));
+                let out = with_steps.then(|| zoom_step_button("zoom-out", IconName::Minus, "view.zoom-out", at_min, pressed)
+                    .when(!at_min, |d| d.on_click(cx.listener(|this, _, window, cx| this.step_zoom(false, window, cx)))));
                 #[cfg(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)))]
-                let out = out.child(probe("status-zoom-out"));
-                let slider = div().relative().w(px(120.)).h(px(ibis_office_base::touch_mode::control_height(24.))).flex().items_center().child(crate::chrome::slider("zoom-slider", &self.zoom_slider).aria_label(crate::i18n::text("view.zoom")));
+                let out = out.map(|out| out.child(probe("status-zoom-out")));
+                let slider = with_slider.then(|| div().relative().w(px(ZOOM_SLIDER_WIDTH)).h(px(ibis_office_base::touch_mode::control_height(24.))).flex().items_center().child(crate::chrome::slider("zoom-slider", &self.zoom_slider).aria_label(crate::i18n::text("view.zoom"))));
                 #[cfg(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)))]
-                let slider = slider.child(probe("status-zoom-slider"));
-                let plus = zoom_step_button("zoom-in", IconName::Plus, "view.zoom-in", at_max, pressed)
-                    .when(!at_max, |d| d.on_click(cx.listener(|this, _, window, cx| this.step_zoom(true, window, cx))));
+                let slider = slider.map(|slider| slider.child(probe("status-zoom-slider")));
+                let plus = with_steps.then(|| zoom_step_button("zoom-in", IconName::Plus, "view.zoom-in", at_max, pressed)
+                    .when(!at_max, |d| d.on_click(cx.listener(|this, _, window, cx| this.step_zoom(true, window, cx)))));
                 #[cfg(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)))]
-                let plus = plus.child(probe("status-zoom-in"));
-                d.child(out).child(slider).child(plus).child(self.render_zoom_menu(cx))
+                let plus = plus.map(|plus| plus.child(probe("status-zoom-in")));
+                d.children(out).children(slider).children(plus).child(self.render_zoom_menu(cx))
             })
             .when(with_format!(self, can_fit()), |d| {
                 let fit = zoom_fit_button(self.zoom.is_none(), crate::i18n::text(with_format!(self, fit_tooltip())), pressed)
@@ -494,4 +523,74 @@ impl ScrollbarHandle for TabsScroll {
 #[cfg(any(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)), all(feature = "web-test", target_family = "wasm")))]
 fn probe(id: &'static str) -> impl IntoElement {
     canvas(|_, _, _| (), move |bounds, _, _, _| crate::scenario::button_probe::record_bounds(id, bounds)).absolute().inset_0()
+}
+
+/// The zoom slider's width in the status bar.
+const ZOOM_SLIDER_WIDTH: f32 = 120.0;
+
+/// How much of the status bar's zoom is folded away when the bar has no room for it (#459: a narrow desktop window with the setting `touch`,
+/// whose buttons are the large ones, ran the zoom past the window's right edge). One status bar for the three screens, so they fold alike.
+/// Level 0 is everything; 1 leaves out the slider; 2 also − and +, keeping the percentage (its list has every zoom) and fitting.
+/// Decided from what was drawn: the zoom running past the bar's inner right edge folds one more level; the free room (the stretching space
+/// before the zoom) as wide as the last part folded unfolds it, so a fold never makes room for itself to come back the next frame.
+#[derive(Clone, Copy, Default, Debug)]
+pub(crate) struct ZoomFold {
+    pub level: u8,
+    /// How far the zoom runs past the bar's inner right edge (px; under 0, inside).
+    pub overflow: f32,
+    /// The width of the stretching space before the zoom (px).
+    pub slack: f32,
+}
+
+impl ZoomFold {
+    /// The width the parts of `level` take (each with the group's gap, `gap_1`).
+    fn width_of(level: u8) -> f32 {
+        const GAP: f32 = 4.0;
+        match level {
+            1 => ZOOM_SLIDER_WIDTH + GAP,
+            2 => 2.0 * (ibis_office_base::touch_mode::control_height(22.) + GAP),
+            _ => 0.0,
+        }
+    }
+
+    /// One step towards the level the measures ask for; whether the level changed.
+    pub fn settle(&mut self) -> bool {
+        if self.overflow > 0.5 && self.level < 2 {
+            self.level += 1;
+            // The next frame measures again.
+            (self.overflow, self.slack) = (0.0, 0.0);
+            return true;
+        }
+        if self.level > 0 && self.overflow <= 0.5 && self.slack >= Self::width_of(self.level) {
+            self.level -= 1;
+            (self.overflow, self.slack) = (0.0, 0.0);
+            return true;
+        }
+        false
+    }
+}
+
+#[cfg(test)]
+mod zoom_fold_tests {
+    use super::ZoomFold;
+
+    #[test]
+    fn folds_while_it_runs_over_and_unfolds_only_with_room() {
+        let mut f = ZoomFold { overflow: 30.0, ..Default::default() };
+        assert!(f.settle());
+        assert_eq!(f.level, 1);
+        // Room smaller than the slider: stays folded.
+        f.slack = ZoomFold::width_of(1) - 1.0;
+        assert!(!f.settle());
+        f.slack = ZoomFold::width_of(1);
+        assert!(f.settle());
+        assert_eq!(f.level, 0);
+        f.overflow = 1.0;
+        f.settle();
+        f.overflow = 1.0;
+        f.settle();
+        f.overflow = 1.0;
+        assert!(!f.settle(), "two levels at most");
+        assert_eq!(f.level, 2);
+    }
 }

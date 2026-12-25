@@ -14,6 +14,7 @@ name = "ibisOffice"
 path = "src/main.rs"
 
 [dependencies]
+ibis-tls.workspace = true
 # The AIアシスタント's tools (the catalog of the MCP server), in the browser too (K0110).
 ibis-doc-service.workspace = true
 serde_json = "1"
@@ -125,6 +126,11 @@ default = ["export"]
 web-test = ["ibis-office-shell/web-test", "ibis-office-xlsx/web-test", "ibis-office-vsdx/web-test"]
 # The settings window's 「スクロール感」 section and the use of the values saved from it (K0153 item 4): off in the default build, which scrolls by the defaults (0.996 and the rest); on to tune the feel on a phone.
 momentum-tuning = ["ibis-office-shell/momentum-tuning"]
+# Android's way of keeping thread-local values (ibis-tls: one pthread key for all) on this system too, to run the scenarios on a Mac with it.
+# Not in any distributed build.
+one-key-tls = ["ibis-tls/one-key"]
+# Android only: counts the pthread keys left when a test asks (`src/tls_probe.rs`; scripts/build-android.sh --tls-probe). Not in any distributed build.
+tls-probe = []
 # iOS only: the PDF of a file's first page for the Quick Look extension (ibis-quicklook; build.rs sets `cfg(quicklook_export)`).
 quicklook-export = ["dep:krilla", "dep:subsetter", "dep:miniz_oxide", "dep:skrifa", "dep:image", "dep:gpui-pre"]
 # The scenario tests' driver (ibis-office-shell's `scenario.rs`) and their list (`src/scenario_list.rs`), for tests/scenarios.rs;
@@ -146,6 +152,14 @@ gpui-pre-wgpu = { version = "=0.3.6", features = ["test-support"] }
 
 [target.'cfg(target_os = "android")'.dependencies]
 gpui-android = { path = "../gpui-android" }
+# The PDF made in the app (K0305 A13): the export's writer, as in the browser version, with the app's text system and no renderer.
+krilla = { version = "=0.8.2", default-features = false, features = ["raster-images", "rayon"] }
+subsetter = "=0.2.6"
+miniz_oxide = "0.8"
+skrifa = "=0.42.1"
+image = { version = "0.25", default-features = false, features = ["png", "gif", "jpeg", "tiff"] }
+gpui-pre = { version = "=0.3.6", features = ["headless-app"] }
+libc = "0.2"
 
 [target.'cfg(target_os = "ios")'.dependencies]
 gpui-ios = { path = "../gpui-ios" }
@@ -181,6 +195,7 @@ console_error_panic_hook = "0.1"
 # This crate's tests build it with the scenario driver.
 [dev-dependencies]
 gpui-base = "=0.6.6"
+ibis-vba-abi.workspace = true
 ibis-office-shell.workspace = true
 ibis-ofd.workspace = true
 ibis-pdf = { path = "../ibis-pdf" }

@@ -74,14 +74,17 @@ pub(crate) fn function_label_id(function: &str) -> &'static str {
     }
 }
 
-const NUMBER_FORMATS: &[(&str, Option<&str>)] = &[
-    ("_xlsx.general", None),
-    ("_xlsx.number", Some("#,##0")),
-    ("_xlsx.number-2-decimals", Some("#,##0.00")),
-    ("_xlsx.currency", Some("\"¥\"#,##0;\"¥\"\\-#,##0")),
-    ("_xlsx.percentage", Some("0.0%")),
-    ("_xlsx.percentage-2-decimals", Some("0.00%")),
-];
+/// The number formats of a value field: 通貨 in the currency of the region in use (GitHub #477).
+fn number_formats() -> Vec<(&'static str, Option<String>)> {
+    vec![
+        ("_xlsx.general", None),
+        ("_xlsx.number", Some("#,##0".into())),
+        ("_xlsx.number-2-decimals", Some("#,##0.00".into())),
+        ("_xlsx.currency", Some(ibis_calc::numfmt::currency_format(&ibis_calc::region::current(), 0, false))),
+        ("_xlsx.percentage", Some("0.0%".into())),
+        ("_xlsx.percentage-2-decimals", Some("0.00%".into())),
+    ]
+}
 
 const SHOW_AS: &[(&str, Option<&str>)] = &[
     ("_xlsx.no-calculation", None),
@@ -597,11 +600,11 @@ impl BaseEditor {
             body = body
                 .child(chrome::dropdown_row(text("xlsx.pivot-value.summarize-by"), Dropdown::new("pivot-value-function", text(function_label_id(&draft.function)), items, &owner).fill_width()))
                 .child(muted(text("xlsx.pivot-value.summarize-help")));
-            let current = NUMBER_FORMATS.iter().find(|(_, c)| c.map(str::to_string) == draft.number_format).map(|(l, _)| *l).unwrap_or("_xlsx.number-format-custom");
-            let items: Vec<DropdownItem> = NUMBER_FORMATS
-                .iter()
+            let formats = number_formats();
+            let current = formats.iter().find(|(_, c)| *c == draft.number_format).map(|(l, _)| *l).unwrap_or("_xlsx.number-format-custom");
+            let items: Vec<DropdownItem> = formats
+                .into_iter()
                 .map(|(label, code)| {
-                    let code = code.map(str::to_string);
                     DropdownItem::new(text(label)).checked(draft.number_format == code).on_select(Rc::new(move |e: &mut BaseEditor, _, cx| {
                         let code = code.clone();
                         e.set_draft(|d| d.number_format = code);

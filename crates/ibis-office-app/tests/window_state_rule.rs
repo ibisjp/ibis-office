@@ -16,6 +16,7 @@ use std::path::{Path, PathBuf};
 
 /// (file under src/, static, why it is not per-window UI state)
 const ALLOWED: &[(&str, &str, &str)] = &[
+    ("shell/working_copy.rs", "FORCED", "scenarios only: what a phone answers about the originals of the working copies (K0305), given by a scenario; never set in the app"),
     ("shell/embed.rs", "LOAD_NOTICES", "scenarios only (cfg(feature = \"scenarios\")): the last 64 load notices (#418), kept for the scenarios to read back (`take_load_notices`); the app keeps none"),
     ("shell/embed.rs", "OPEN_FAILURES", "tests only (#[cfg(test)]): the open failures told to the embedding page, collected for the assertions"),
     ("shell/access_key.rs", "DUPLICATES", "scenarios only: the count of duplicate access keys found while assigning"),
@@ -29,6 +30,7 @@ const ALLOWED: &[(&str, &str, &str)] = &[
     ("shell/web_probe.rs", "BOUNDS", "the browser test build only (`web-test`, wasm): the bounds the parts were last drawn in, for `window.ibisOfficeControlHeights()`; a test page has one editor"),
     ("shell/safe_area.rs", "KEYBOARD_COVER", "the OS's soft keyboard is the process's (one keyboard for every window): the height it covers, written by the window drawn last, read by the menus and lists that keep above it (K0133 item 10)"),
     ("shell/caret.rs", "HELD", "scenarios only (cfg(feature = \"scenarios\")): the caret drawn in every frame or in none while a scenario takes pictures (`caret::hold`); not in the app"),
+    ("shell/text_keys.rs", "NUMPAD_PLUS_DOWN", "scenarios only (cfg(feature = \"scenarios\")): stands for the numeric keypad's + held down, which the keyboard (one for the process) reports to every window alike; the scenarios' keystrokes carry no key state (#470)"),
     ("shell/scenario.rs", "WINDOW_SCALE", "scenarios only: the display scale the scenarios' windows open at (`with_window_scale`); a test thread's own, not a window's state"),
     ("shell/chrome.rs", "FORCED_SIDEBAR", "scenarios only: the panel a scenario forces"),
     ("shell/mobile_os.rs", "FORCED", "scenarios only (set by ForcedMobileOs): stands for the build's OS (iOS or Android), which is the process's and the same for every window (K0076)"),
@@ -40,6 +42,7 @@ const ALLOWED: &[(&str, &str, &str)] = &[
     ("shell/chrome.rs", "DRAWN_DIALOG_CHAIN", "scenarios only (cfg(feature = \"scenarios\")): the keys of the dialogs drawn in the last frame that had a dialog over another, read back by the scenarios (K0134)"),
     ("shell/ai/models.rs", "LISTS", "a cache by connection id of the models a service lists (when it was read and what came): the connection is the user's, the same for every window, and the list is the service's; the panel (a window's) only reads it (K0138)"),
     ("shell/chrome.rs", "DROPDOWN_LAYOUT", "scenarios only: measurements read back by the scenarios"),
+    ("shell/chrome/dropdown_list.rs", "UI_FONT", "the theme's font family, which is the app's and the same for every window (the menus are measured in it before a window draws)"),
     ("shell/chrome.rs", "DROPDOWN_ROW_HEIGHTS", "a measurement cache by dropdown id (the same id has the same row height in every window)"),
     ("shell/chrome.rs", "DROPDOWN_BUTTON_WIDTHS", "a measurement cache by dropdown id (the same id has the same width in every window)"),
     ("shell/chrome.rs", "DROPDOWN_BUTTON_BOTTOMS", "a table keyed by the window's id and the dropdown id (the button's bottom edge differs per window, so two windows do not disturb each other)"),
@@ -67,8 +70,8 @@ const ALLOWED: &[(&str, &str, &str)] = &[
     ("shell/native_shape_clipboard.rs", "SIMULATED_EMBED", "scenarios only: the scenario's fake clipboard's embedded worksheet (the system's clipboard, the same for every window; moved here from the app's root with the shell's crate)"),
     ("shell/native_shape_clipboard.rs", "WRITTEN_VECTOR", "scenarios only: what a scenario's copy as a picture wrote (the system's clipboard, the same for every window; moved here from the app's root with the shell's crate)"),
     ("shell/native_shape_clipboard.rs", "SIMULATED_VECTOR", "scenarios only: the scenario's fake clipboard's vector picture (the system's clipboard, the same for every window; moved here from the app's root with the shell's crate)"),
+    ("shell/native_shape_clipboard.rs", "CELL_PICTURE", "the app's own clipboard side table of the last spreadsheet cell copy (#480: vector picture snapshot paired with its plain-text clipboard stamp, cleared when the clipboard changes); the clipboard's, the same for every window"),
     ("shell/spelling.rs", "LEARNED", "tests and scenarios only: the words learned (the user's dictionary, the same for every window; moved here from the app's root with the shell's crate)"),
-    ("shell/qat.rs", "CACHE", "the quick access toolbar's items (data of the settings file, the same for every window)"),
     ("shell/scenario.rs", "CURRENT", "scenarios only"),
     ("shell/default_app.rs", "FORCED_PLATFORM", "scenarios only (set by ForcedOs): the OS the default-app page is drawn for, the process's and the same for every window"),
     ("shell/default_app.rs", "EXTRA_ROWS", "scenarios only (set by ForcedOs): decoration rows a scenario adds to find a button by its id; no window state"),
@@ -116,6 +119,7 @@ const ALLOWED_DOCX: &[(&str, &str, &str)] = &[
     ("docx/flow_layout.rs", "FONTS_SEEN", "the fonts' generation the layout caches (PIECES) were made for: the fonts are the process's, so a change clears the caches of every window"),
     ("docx/flow_layout.rs", "PIECES", "a cache of laid-out blocks, keyed by the block's content and by the window's `MarkupView`"),
     ("docx/flow_layout.rs", "PAGINATIONS", "a cache of paginations, keyed by the document and by the window's `MarkupView`"),
+    ("docx/layout_turns.rs", "TURN", "the turn of the thread that is laying out a file being opened, set only while `Opening::turn` runs and taken away before it returns: nothing of it outlives the call (K0426)"),
     ("docx/page_view.rs", "CLUSTER_SHAPES", "a cache of shaped text, keyed by the content (text system, text, font, size): any window asking for the same text gets the same shape (#299)"),
     ("docx/editing.rs", "FLOW_LINES", "a cache of the lines of a pagination, keyed by the pagination instance it holds (the lines are a pure function of it; no window state, #299)"),
     ("docx/clipboard.rs", "TEXT_CLIPBOARD", "the app's own clipboard (shared by every window, as the system's is)"),
@@ -246,6 +250,8 @@ fn every_allowed_entry_still_exists() {
 fn the_search_finds_them() {
     let text = "thread_local! {\n    /// doc\n    static A: Cell<bool> = const { Cell::new(false) };\n    static B: u8 = 0;\n}\nthread_local! {static C: u8 = 1;}";
     assert_eq!(thread_local_statics(text), vec!["A", "B", "C"]);
+    // As the app writes it (tests/tls_key_rule.rs).
+    assert_eq!(thread_local_statics(&text.replace("thread_local!", "ibis_tls::thread_local!")), vec!["A", "B", "C"]);
 }
 
 /// The document screen's sources (crates/ibis-office-docx/src), named `docx/<path>` in `ALLOWED_DOCX` as when they were `src/docx/` of

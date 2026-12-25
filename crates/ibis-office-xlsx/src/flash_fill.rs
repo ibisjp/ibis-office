@@ -501,7 +501,7 @@ mod tests {
 
 type PreviewKey = (usize, u64, u32, u32, String);
 type PreviewCache = Option<(PreviewKey, Vec<(u32, String)>)>;
-thread_local! {
+ibis_tls::thread_local! {
     /// The current region of the cell being typed into: (sheet, column, row) and the region.
     static REGION_CACHE: std::cell::RefCell<Option<((usize, u32, u32), ibis_doc_model::CellRange)>> = const { std::cell::RefCell::new(None) };
     static FLASH_FILL_CACHE: std::cell::RefCell<PreviewCache> = const { std::cell::RefCell::new(None) };

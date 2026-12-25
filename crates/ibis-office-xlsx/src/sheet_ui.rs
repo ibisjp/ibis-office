@@ -118,6 +118,8 @@ actions!(
         /// 次を検索・前を検索 (macOS の ⌘G・⇧⌘G).
         SheetFindNext,
         SheetFindPrevious,
+        /// A line break in the find or replace field (Ctrl+J, as in Excel: #458).
+        SheetFindLineBreak,
         /// F4: cycle the reference while typing a formula.
         CycleReference,
         /// Enter: finish the entry and go down (to where the Tabs began, after Tabs).
@@ -396,6 +398,7 @@ impl BaseEditor {
         }
         if let Some(edit) = self.cell_edit_mut() {
             let func_call = format!("{name}(");
+            edit.before_change(super::cell_edit_history::Change::Other);
             if edit.text.is_empty() {
                 edit.text = format!("={func_call}");
             } else if !edit.text.starts_with('=') {
@@ -1495,6 +1498,8 @@ impl BaseEditor {
                 });
             };
 
+            #[cfg(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)))]
+            crate::shell::scenario::ui_text_probe::record_column_headings(Bounds::from_corners(point(o.x + room_left, col_top), point(o.x + bounds.size.width - room_right, col_top + col_h)));
             // Column headers: the frozen ones unscrolled, then the others
             // scrolled and clipped to the right of them.
             // K0172: when limited grid is on, header bands and divider lines stop at the grid's last column/row;
@@ -1651,9 +1656,11 @@ impl BaseEditor {
                 let strip_x = o.x + px(direction.span_left(0.0, f32::from(gw), f32::from(bounds.size.width)));
                 window.paint_quad(fill(Bounds::new(point(strip_x, o.y + gh), size(gw, (bounds.size.height - gh).max(px(0.)))), white()));
                 let flipped = direction.is_right_to_left().then(|| f32::from(bounds.size.width));
-                let (buttons, lines) = super::outline_gutter::paint(window, cx, sheet, o, (outline_w, outline_h), (f32::from(head_w), f32::from(head_h)), &rows, &columns, &label, flipped);
-                geometry.borrow_mut().outline_buttons = buttons;
-                geometry.borrow_mut().outline_lines = lines;
+                let painted = super::outline_gutter::paint(window, cx, sheet, o, (outline_w, outline_h), (f32::from(head_w), f32::from(head_h)), &rows, &columns, &label, flipped);
+                let mut g = geometry.borrow_mut();
+                g.outline_buttons = painted.buttons;
+                g.outline_line_hits = painted.line_hits;
+                g.outline_lines = painted.lines;
             }
 
             // A line being dragged: where the column or row will end, across the sheet.
@@ -1668,7 +1675,7 @@ impl BaseEditor {
             }
         };
         // The header's menu, open at the pointer.
-        let popup = self.wb().header_popup.as_ref().map(|p| deferred(anchored().position(p.position).snap_to_window_with_margin(px(8.)).child(p.menu.clone())).with_priority(2));
+        let popup = self.wb().header_popup.as_ref().map(|p| deferred(anchored().position(p.position).snap_to_window_with_margin(ibis_office_shell::menu_bar::popup_margins()).child(p.menu.clone())).with_priority(2));
         // The resize pointer while a line is dragged or the pointer is on one.
         let on_line = |axis: Axis| self.wb().header_drag.is_some_and(|d| d.axis == axis) || self.wb().header_hover == Some(axis);
         let (drag_columns, drag_rows) = (on_line(Axis::Columns), on_line(Axis::Rows));
@@ -1837,7 +1844,7 @@ impl BaseEditor {
                 .children(self.pivot_buttons(cx))
                 .children(self.pivot_drill_buttons(cx))
                 .children(popup)
-                .children(self.wb().list_popup.as_ref().map(|p| deferred(anchored().anchor(p.anchor).position(p.position).snap_to_window_with_margin(px(8.)).child(p.menu.clone())).with_priority(2)))
+                .children(self.wb().list_popup.as_ref().map(|p| deferred(anchored().anchor(p.anchor).position(p.position).snap_to_window_with_margin(ibis_office_shell::menu_bar::popup_margins()).child(p.menu.clone())).with_priority(2)))
                 .children(self.render_validation_choices(cx))
                 .children(self.render_filter_panel(cx))
                 .children(self.render_pivot_popup(cx))
@@ -3165,7 +3172,7 @@ impl BaseEditor {
         // (Microsoft 365, page break preview, 2026-12-02, #104): the label "1 ページ" is as wide as 0.279 to 0.288 of the page's width for A3, A4, A5, Letter, Legal, margins of 0.7 and
         // 1.5 inch and zoom 50, 70 and 100 %, and for the narrow second page of a sheet cut at the right edge (122 px of 432). Legal and Letter, equal in width, have the same number.
         // The label's font is not the cell's (Arial, Times New Roman, Normal 20 pt: the same number) and is MS Gothic-like: its ink is 4.0 em wide, so the em is NUMBER_EM_OF_PAGE_WIDTH.
-        // Why Excel sizes it so is not known: a measured value the user allowed as an exception (2026-12-07, board d-104 answer A; docs/rule/implimentationRule.md
+        // Why Excel sizes it so is not known: a measured value the user allowed as an exception (2026-12-07, board d-104 answer A; docs/rule/measuredConstantsRule.md
         // "測った係数を使ってよい例外"). Only here; replace it when the rule is found.
         const NUMBER_EM_OF_PAGE_WIDTH: f32 = 0.0702;
         let numbers: Vec<Div> = pages.iter().enumerate().filter(|_| lines_layer).filter_map(|(i, page)| {
@@ -3569,6 +3576,62 @@ impl BaseEditor {
     /// Scroll the workspace so the selected cell is in view, clear of the headers.
     pub(crate) fn scroll_cell_into_view(&mut self) {
         self.scroll_range_into_view(false);
+    }
+
+    /// Workspace-relative anchor for non-pointer zoom on a worksheet (`#470`, Excel 365 C1-C4/F1-F2):
+    /// anchors each unfrozen axis on the active cell when it is currently inside the visible
+    /// unfrozen cell area, and leaves frozen axes at the workspace center so zooming with a
+    /// frozen active cell does not disturb the unfrozen scroll position.
+    pub(crate) fn sheet_zoom_anchor(&self, ws: Bounds<Pixels>) -> Option<Point<Pixels>> {
+        let (col, row) = self.current_cell()?;
+        let (_, sheet) = self.current_sheet()?;
+        let (frozen_cols, frozen_rows) = sheet.frozen.unwrap_or((0, 0));
+        let cell_pt = self.cell_center(col, row)?;
+        let (ws_l, ws_t) = (f32::from(ws.origin.x), f32::from(ws.origin.y));
+        let (ws_w, ws_h) = (f32::from(ws.size.width), f32::from(ws.size.height));
+        let (head_w, room_right) = crate::shell::sheet_metrics::row_header_room(sheet);
+        let head_h = if sheet.headings { crate::shell::sheet_metrics::column_header_height(sheet) } else { 0.0 };
+        let (split_x, split_y) = self.workspace_content().and_then(|c| self.frozen_split(c)).unwrap_or((None, None));
+        let (vis_l, vis_r) = if sheet.right_to_left {
+            (head_w, split_x.unwrap_or(ws_w - room_right))
+        } else {
+            (split_x.unwrap_or(head_w), ws_w - room_right)
+        };
+        let vis_t = split_y.unwrap_or(head_h);
+        let vis_b = ws_h;
+
+        let cx = f32::from(cell_pt.x) - ws_l;
+        let cy = f32::from(cell_pt.y) - ws_t;
+        let use_x = col >= frozen_cols && !sheet.right_to_left && cx >= vis_l && cx <= vis_r;
+        let use_y = row >= frozen_rows && cy >= vis_t && cy <= vis_b;
+        if !use_x && !use_y {
+            return None;
+        }
+        Some(point(
+            px(if use_x { cx } else { ws_w * 0.5 }),
+            px(if use_y { cy } else { ws_h * 0.5 }),
+        ))
+    }
+
+    /// After a non-pointer zoom on a worksheet (`#470`), guarantee the active cell (or its
+    /// merged range) is inside the visible cell area on every unfrozen axis, without moving
+    /// unfrozen scroll when the active cell sits in a frozen pane (Excel 365 C2/C3/F1/F2).
+    pub(crate) fn ensure_active_cell_visible_after_zoom(&mut self) {
+        let Some((col, row)) = self.current_cell() else { return };
+        let Some((_, sheet)) = self.current_sheet() else { return };
+        let (frozen_cols, frozen_rows) = sheet.frozen.unwrap_or((0, 0));
+        let scroll_x = col >= frozen_cols;
+        let scroll_y = row >= frozen_rows;
+        if !scroll_x && !scroll_y {
+            return;
+        }
+        let range = sheet.merge_at(row, col).unwrap_or(CellRange {
+            first_row: row,
+            last_row: row,
+            first_column: col,
+            last_column: col,
+        });
+        self.scroll_given_range_into_view_axes(range, false, scroll_x, scroll_y);
     }
 
     /// The window's zoom was set: the sheet shown keeps it (the file's `sheetView/@zoomScale`; 100% is not written).
@@ -5045,7 +5108,7 @@ mod tests {
         });
         p.slides.push(slide);
         p.workbook = Some(Arc::new(Workbook {
-            sheets: vec![WorkbookSheet { name: "Sheet1".into(), state: Default::default(), slide: Some(slide_id), hidden: None, other: false }],
+            sheets: vec![WorkbookSheet { name: "Sheet1".into(), state: Default::default(), slide: Some(slide_id), hidden: None, other: false, hidden_shapes: Vec::new() }],
             ..Default::default()
         }));
         let mut doc = Document::new(p);
@@ -5155,7 +5218,7 @@ type HeaderCacheVal = (
     std::sync::Arc<Vec<bool>>,
 );
 
-thread_local! {
+ibis_tls::thread_local! {
     static HEADER_CACHE: std::cell::RefCell<Option<(std::sync::Weak<ibis_doc_model::Sheet>, HeaderCacheKey, HeaderCacheVal)>> =
         const { std::cell::RefCell::new(None) };
     static HEADER_SHAPES: std::cell::RefCell<std::collections::HashMap<u64, std::rc::Rc<ShapedLine>>> =

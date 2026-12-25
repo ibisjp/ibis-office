@@ -52,6 +52,8 @@ mod pptx_zoom;
 mod pptx_theme;
 mod pptx_chart_type;
 pub(crate) mod chart_topology;
+mod left_behind;
+mod text_only_controls;
 pub(crate) mod pptx_chart_data;
 pub use pptx_foreign::ForeignSlide;
 pub(crate) mod pptx_new_chart;
@@ -143,6 +145,34 @@ pub struct Source {
     chart_data: Arc<std::sync::Mutex<pptx_chart_data::ChartDataEdits>>,
     /// Cached check of whether a chart's embedded workbook can be opened (`Source::chart_data_editable` / `doc_chart_data_editable`).
     chart_workbook_ok: Arc<std::sync::Mutex<std::collections::HashMap<ibis_doc_model::ShapeId, bool>>>,
+    /// The content controls the last save made rich text ones ([`Source::controls_made_rich`]).
+    made_rich: Arc<std::sync::Mutex<Vec<String>>>,
+    /// SHA-256 digest of the raw package bytes as opened (used by VBA trust store verification, #252).
+    source_sha256: [u8; 32],
+    /// Exact original UTF-8 Markdown source when opened from a `.md`/`.markdown` or Marp file (K0282).
+    raw_markdown: Option<Arc<str>>,
+}
+
+pub(crate) fn sha256_bytes(data: &[u8]) -> [u8; 32] {
+    use sha2::{Digest, Sha256};
+    Sha256::digest(data).into()
+}
+
+#[cfg(not(target_family = "wasm"))]
+fn sha256_file(path: &std::path::Path) -> Result<[u8; 32], Error> {
+    use sha2::{Digest, Sha256};
+    use std::io::Read;
+    let mut file = std::fs::File::open(path).map_err(|e| Error::new(format!("failed to hash {}: {e}", path.display())))?;
+    let mut hasher = Sha256::new();
+    let mut buf = [0u8; 64 * 1024];
+    loop {
+        let n = file.read(&mut buf).map_err(|e| Error::new(format!("failed to read {}: {e}", path.display())))?;
+        if n == 0 {
+            break;
+        }
+        hasher.update(&buf[..n]);
+    }
+    Ok(hasher.finalize().into())
 }
 
 /// A file read for editing: its model, and what saving it needs.
@@ -422,7 +452,7 @@ fn open_progressive_impl(
         let (presentation, map) = crate::reader::read_with_sources(&data)?;
         (Kind::Presentation, presentation, SourceMap::Presentation(map))
     };
-    let source = Source { kind, package, from_text: csv_baseline.is_some(), baseline: csv_baseline.unwrap_or_else(|| presentation.clone()), map, new_slides: Default::default(), new_charts: Default::default(), chart_data: Default::default(), chart_workbook_ok: Default::default() };
+    let source = Source { kind, package, from_text: csv_baseline.is_some(), baseline: csv_baseline.unwrap_or_else(|| presentation.clone()), map, new_slides: Default::default(), new_charts: Default::default(), chart_data: Default::default(), chart_workbook_ok: Default::default(), made_rich: Default::default(), source_sha256: sha256_bytes(&data), raw_markdown: None };
     crate::progress::fraction(1.0);
     #[cfg(not(target_family = "wasm"))]
     std::thread::spawn(move || drop(csv_records));
@@ -449,7 +479,8 @@ pub fn open_package_file(path: &std::path::Path) -> Result<Opened, Error> {
         let (presentation, map) = crate::reader::read_with_package(&reader)?;
         (Kind::Presentation, presentation, SourceMap::Presentation(map))
     };
-    let source = Source { kind, package, from_text: false, baseline: presentation.clone(), map, new_slides: Default::default(), new_charts: Default::default(), chart_data: Default::default(), chart_workbook_ok: Default::default() };
+    let source_sha256 = sha256_file(path)?;
+    let source = Source { kind, package, from_text: false, baseline: presentation.clone(), map, new_slides: Default::default(), new_charts: Default::default(), chart_data: Default::default(), chart_workbook_ok: Default::default(), made_rich: Default::default(), source_sha256, raw_markdown: None };
     crate::progress::fraction(1.0);
     Ok(Opened { presentation, source })
 }
@@ -494,6 +525,21 @@ impl Source {
 
     pub fn kind(&self) -> Kind {
         self.kind
+    }
+
+    /// Exact original UTF-8 Markdown source when opened from a `.md` / `.markdown` or Marp file (K0282).
+    pub fn raw_markdown(&self) -> Option<&str> {
+        self.raw_markdown.as_deref()
+    }
+
+    pub(crate) fn set_raw_markdown(&mut self, text: impl Into<Arc<str>>) {
+        self.raw_markdown = Some(text.into());
+    }
+
+    /// Return a copy of this source with updated raw Markdown text (used after saving an edited Markdown source, K0282).
+    pub fn with_raw_markdown(mut self: Arc<Self>, text: impl Into<Arc<str>>) -> Arc<Self> {
+        Arc::make_mut(&mut self).raw_markdown = Some(text.into());
+        self
     }
 
     /// Whether this source is the blank document of the application (`blank_file` / `blank_file_for_locale`): a document made from another kind of file (Markdown, text...) has no package of its own, and what
@@ -561,7 +607,7 @@ impl Source {
                 || current.theme_fonts != self.baseline.theme_fonts
                 || current.theme_effects != self.baseline.theme_effects)
         {
-            let themed = self.themed(&current.theme_colors, current.theme_fonts.as_ref(), current.theme_effects.as_deref())?;
+            let themed = self.themed(current)?;
             return themed.save_as_is(current, options);
         }
         self.save_as_is(current, options)
@@ -660,7 +706,7 @@ impl Source {
 
         let theme_xml = if let Some(part) = theme_part {
             let mut doc = self.package.xml(&part)?.clone();
-            pptx_theme::write_theme_elements(&mut doc, &current.theme_colors, current.theme_fonts.as_ref());
+            pptx_theme::write_theme_elements(&mut doc, &current.theme_colors, current.theme_fonts.as_ref(), crate::ui_east_asian_script());
             pptx_theme::write_object_defaults(&mut doc, &current.object_defaults)?;
             if let Some(effects) = current.theme_effects.as_deref() {
                 pptx_theme::write_theme_effects(&mut doc, effects)?;
@@ -790,6 +836,85 @@ impl Source {
         s.save(current, options)
     }
 
+    /// SHA-256 digest of the exact package bytes as opened (GitHub issue #252 trust store).
+    pub fn source_sha256(&self) -> [u8; 32] {
+        self.source_sha256
+    }
+
+    /// OOXML relationship type for embedded workbook `vbaProject.bin`.
+    const VBA_PROJECT_REL: &'static str =
+        "http://schemas.microsoft.com/office/2006/relationships/vbaProject";
+
+    /// Path of the workbook's `vbaProject.bin` part if present via the OOXML `vbaProject` relationship.
+    pub fn workbook_vba_part(&self) -> Result<Option<String>, Error> {
+        let SourceMap::Workbook(map) = &self.map else {
+            return Ok(None);
+        };
+        let mut projects = self
+            .package
+            .relationships(&map.workbook)?
+            .into_iter()
+            .filter(|rel| rel.kind == Self::VBA_PROJECT_REL);
+        let Some(project) = projects.next() else {
+            return Ok(None);
+        };
+        if projects.next().is_some() {
+            return Err(Error::new("Workbook has more than one VBA project relationship"));
+        }
+        let part = project
+            .target_part(&map.workbook)
+            .ok_or_else(|| Error::new("Workbook VBA project has an external target"))?;
+        Ok(Some(part))
+    }
+
+    /// Whether this workbook package contains an embedded `vbaProject.bin` part.
+    /// Fails closed (`true`) if the workbook has malformed/duplicate `vbaProject` relationships so
+    /// the disabled-by-default macro warning is never silently suppressed.
+    pub fn has_vba_project(&self) -> bool {
+        match self.workbook_vba_part() {
+            Ok(Some(part)) => self.package.contains(&part),
+            Ok(None) => false,
+            Err(_) => true,
+        }
+    }
+
+    /// Read the raw `vbaProject.bin` CFB bytes if this workbook contains a VBA project.
+    pub fn vba_project_bytes(&self) -> Result<Option<Vec<u8>>, Error> {
+        let Some(part) = self.workbook_vba_part()? else {
+            return Ok(None);
+        };
+        if !self.package.contains(&part) {
+            return Ok(None);
+        }
+        Ok(Some(self.package.read(&part)?))
+    }
+
+    /// Return a cloned `Source` with `vbaProject.bin` installed or updated and macro-enabled content type set.
+    pub fn with_vba_project(&self, vba_bytes: Vec<u8>) -> Result<Source, Error> {
+        const VBA_TYPE: &str = "application/vnd.ms-office.vbaProject";
+        const XLSM_TYPE: &str = "application/vnd.ms-excel.sheet.macroEnabled.main+xml";
+        let SourceMap::Workbook(map) = &self.map else {
+            return Err(Error::new("VBA project is only supported on workbooks"));
+        };
+        let mut next = self.clone();
+        let part = match next.workbook_vba_part()? {
+            Some(existing) => existing,
+            None => {
+                let target_part = map.workbook.rsplit_once('/').map_or_else(
+                    || "vbaProject.bin".to_owned(),
+                    |(parent, _)| format!("{parent}/vbaProject.bin"),
+                );
+                next.package
+                    .add_relationship(&map.workbook, Self::VBA_PROJECT_REL, "vbaProject.bin", false)?;
+                target_part
+            }
+        };
+        next.package.set_bytes(&part, vba_bytes);
+        next.package.set_override(&part, VBA_TYPE)?;
+        next.package.set_override(&map.workbook, XLSM_TYPE)?;
+        Ok(next)
+    }
+
     /// The file as read, with the theme `colors`, `fonts`, and optional `effects` written in.
     fn themed_bytes(&self, colors: &[(String, ibis_doc_model::Rgb)], fonts: Option<&ibis_doc_model::ThemeFonts>, effects: Option<&str>) -> Result<Vec<u8>, Error> {
         let SourceMap::Presentation(map) = &self.map else { return Err(unsupported("テーマ")) };
@@ -801,17 +926,42 @@ impl Source {
         Ok(package.save(SaveOptions::default())?)
     }
 
-    /// The source for the file with the theme `colors` and `fonts`: the
-    /// themes written, the baseline read back; the new slides and charts
-    /// stay.
-    fn themed(&self, colors: &[(String, ibis_doc_model::Rgb)], fonts: Option<&ibis_doc_model::ThemeFonts>, effects: Option<&str>) -> Result<Source, Error> {
-        let data = self.themed_bytes(colors, fonts, effects)?;
+    /// The source for the file with the theme of `current`: the themes written, the baseline read back; the new slides and charts stay.
+    fn themed(&self, current: &Presentation) -> Result<Source, Error> {
+        let data = self.themed_bytes(&current.theme_colors, current.theme_fonts.as_ref(), current.theme_effects.as_deref())?;
         let opened = open(data)?;
         let mut source = opened.source;
         source.new_slides = self.new_slides.clone();
-        source.new_charts = self.new_charts.clone();
-        source.chart_data = self.chart_data.clone();
+        let (new_charts, chart_data) = self.charts_in_theme(current);
+        source.new_charts = Arc::new(std::sync::Mutex::new(new_charts));
+        source.chart_data = Arc::new(std::sync::Mutex::new(chart_data));
         Ok(source)
+    }
+
+    /// The charts made and the chart data edited since the file was read, as they look in the theme of `current`: what a chart is compared with to see what was changed in it
+    /// (else its colours that follow the theme count as changes to the chart: K0347). A chart that `current` holds in the look it was recorded in (one a Marp deck makes) is
+    /// compared in that look.
+    fn charts_in_theme(&self, current: &Presentation) -> (std::collections::HashMap<ibis_doc_model::ShapeId, NewChartEntry>, pptx_chart_data::ChartDataEdits) {
+        let retheme = |chart: &mut ibis_doc_model::Chart| {
+            chart.retheme(&current.theme_colors);
+            chart.retheme_fonts(current.theme_fonts.as_ref());
+        };
+        let mut new_charts = self.new_charts.lock().unwrap_or_else(|e| e.into_inner()).clone();
+        let mut chart_data = self.chart_data.lock().unwrap_or_else(|e| e.into_inner()).clone();
+        for shape in current.slides.iter().flat_map(|s| &s.shapes) {
+            let ibis_doc_model::ShapeKind::Chart(now) = &shape.kind else { continue };
+            if !new_charts.contains_key(&shape.id) && !chart_data.contains_key(&shape.id) {
+                continue;
+            }
+            let mut themed = (**now).clone();
+            retheme(&mut themed);
+            if themed != **now {
+                continue;
+            }
+            new_charts.get_mut(&shape.id).and_then(|e| e.template.as_mut()).into_iter().for_each(retheme);
+            chart_data.get_mut(&shape.id).into_iter().flatten().for_each(|(chart, _)| retheme(chart));
+        }
+        (new_charts, chart_data)
     }
 
     /// テーマの色・フォント: the commands that give `current` the theme
@@ -917,6 +1067,16 @@ impl Source {
     }
 
 
+    /// The content controls for text only that the last save wrote as rich text ones, by name: what was put in them (a link, a field...) is something Word does not open in one for text (K0433).
+    pub fn controls_made_rich(&self) -> Vec<String> {
+        self.made_rich.lock().unwrap_or_else(|e| e.into_inner()).clone()
+    }
+
+    /// A save begins, of any format (one of text has no controls to say anything about).
+    pub fn forget_controls_made_rich(&self) {
+        self.made_rich.lock().unwrap_or_else(|e| e.into_inner()).clear();
+    }
+
     fn save_as_is(&self, current: &Presentation, options: SaveOptions) -> Result<Vec<u8>, Error> {
         let mut package = self.package.clone();
         self.write_changes_into(&mut package, current)?;
@@ -941,8 +1101,18 @@ impl Source {
         Ok(Some(package.save_streaming(options, stream)?))
     }
 
-    /// The changes from the baseline to `current` written into `package` (a copy of the one that was read).
+    /// The changes from the baseline to `current` written into `package` (a copy of the one that was read), and nothing kept of what they took out (K0372, K0374): a text that was replaced
+    /// or a picture that was deleted is not to be found in the saved file.
     fn write_changes_into(&self, package: &mut Package, current: &Presentation) -> Result<(), Error> {
+        self.write_edits_into(package, current)?;
+        if let SourceMap::Document(_) = &self.map {
+            let made = text_only_controls::make_rich(package, &self.package)?;
+            *self.made_rich.lock().unwrap_or_else(|e| e.into_inner()) = made;
+        }
+        left_behind::take_out(package, &self.package, &self.map, current)
+    }
+
+    fn write_edits_into(&self, package: &mut Package, current: &Presentation) -> Result<(), Error> {
         match &self.map {
             SourceMap::Presentation(map) => {
                 let new_slides = self.new_slides.lock().unwrap_or_else(|e| e.into_inner());
@@ -954,6 +1124,10 @@ impl Source {
                 let chart_data = self.chart_data.lock().unwrap_or_else(|e| e.into_inner());
                 let new_charts = self.new_charts.lock().unwrap_or_else(|e| e.into_inner());
                 xlsx::write_changes(package, map, &self.baseline, current, &chart_data, &new_charts)?
+            }
+            SourceMap::Document(map) if current.theme_colors != self.baseline.theme_colors || current.theme_fonts != self.baseline.theme_fonts => {
+                let (new_charts, chart_data) = self.charts_in_theme(current);
+                docx::write_changes(package, map, &self.baseline, current, &new_charts, &chart_data)?
             }
             SourceMap::Document(map) => {
                 let chart_data = self.chart_data.lock().unwrap_or_else(|e| e.into_inner());
@@ -1412,10 +1586,14 @@ impl Source {
         }
         // Everything as read back (the new layout and master give text its
         // format, and colours their theme), under the model's ids.
+        // A chart that was added or whose data was edited stays the chart it was recorded as: the save finds its workbook by it (K0347).
+        let recorded = |id: ibis_doc_model::ShapeId| self.new_charts.lock().unwrap_or_else(|e| e.into_inner()).contains_key(&id) || self.chart_data.lock().unwrap_or_else(|e| e.into_inner()).contains_key(&id);
         for (shape, read) in new.shapes.iter_mut().zip(&again.shapes) {
-            let id = shape.id;
-            *shape = read.clone();
-            shape.id = id;
+            let before = std::mem::replace(shape, read.clone());
+            shape.id = before.id;
+            if matches!(before.kind, ibis_doc_model::ShapeKind::Chart(_)) && recorded(before.id) {
+                shape.kind = before.kind;
+            }
         }
         new.background = again.background.clone();
         Ok(new)
@@ -1652,13 +1830,13 @@ pub fn table_change(source: Option<&Source>, current: &Presentation, slide: ibis
 
 /// An error for a change the writer cannot save yet.
 pub(crate) fn unsupported(what: impl std::fmt::Display) -> Error {
-    Error::new(format!("{what}はまだ保存できません"))
+    Error::refusal(format!("{what}はまだ保存できません"))
 }
 
 /// Slide `slide` as slide `id`, its shapes' ids changed by `ids` wherever
 /// they are named (placeholders, attached shapes, groups, animations,
 /// comments).
-fn renumbered(slide: &ibis_doc_model::Slide, id: ibis_doc_model::SlideId, ids: &std::collections::HashMap<ibis_doc_model::ShapeId, ibis_doc_model::ShapeId>) -> ibis_doc_model::Slide {
+pub(crate) fn renumbered(slide: &ibis_doc_model::Slide, id: ibis_doc_model::SlideId, ids: &std::collections::HashMap<ibis_doc_model::ShapeId, ibis_doc_model::ShapeId>) -> ibis_doc_model::Slide {
     use ibis_doc_model::{GroupMember, ShapeGroup};
     let map = |s: ibis_doc_model::ShapeId| ids.get(&s).copied().unwrap_or(s);
     // limit-ok: walks the document model, whose groups and tables nest at most `MAX_PARSE_DEPTH` / `MAX_TABLE_NESTING` (readers and commands keep to it)

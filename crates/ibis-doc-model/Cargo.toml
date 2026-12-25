@@ -7,6 +7,7 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
+ibis-tls.workspace = true
 ibis-calc.workspace = true
 ibis-m-lang.workspace = true
 unicode-segmentation = "1.13"

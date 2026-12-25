@@ -28,33 +28,33 @@ ibisOffice คือชุดโปรแกรมสำนักงานสำ
 <table>
   <tr>
     <td align="center" valign="top">
-      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.13/ibisOffice-0.8.13-Windows.zip">
+      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.14/ibisOffice-0.8.14-Windows.zip">
         <img src="../asset/download-windows.svg" alt="ดาวน์โหลดสำหรับ Windows" height="54">
       </a><br>
-      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.13/ibisOffice-0.8.13-Windows.zip"><code>ibisOffice-0.8.13-Windows.zip</code></a><br>
+      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.14/ibisOffice-0.8.14-Windows.zip"><code>ibisOffice-0.8.14-Windows.zip</code></a><br>
       <small>Windows 10 / 11 (64 บิต)</small><br>
       <small>ARM64: ดูลิงก์ด้านล่าง</small>
     </td>
     <td align="center" valign="top">
-      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.13/ibisOffice-0.8.13-macOS.zip">
+      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.14/ibisOffice-0.8.14-macOS.zip">
         <img src="../asset/download-mac.svg" alt="ดาวน์โหลดสำหรับ Mac" height="54">
       </a><br>
-      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.13/ibisOffice-0.8.13-macOS.zip"><code>ibisOffice-0.8.13-macOS.zip</code></a><br>
+      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.14/ibisOffice-0.8.14-macOS.zip"><code>ibisOffice-0.8.14-macOS.zip</code></a><br>
       <small>macOS 11 ขึ้นไป (Apple silicon)</small>
     </td>
     <td align="center" valign="top">
-      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.13/ibisOffice-0.8.13-Linux.AppImage">
+      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.14/ibisOffice-0.8.14-Linux.AppImage">
         <img src="../asset/download-linux.svg" alt="ดาวน์โหลดสำหรับ Linux" height="54">
       </a><br>
-      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.13/ibisOffice-0.8.13-Linux.AppImage"><code>ibisOffice-0.8.13-Linux.AppImage</code></a><br>
+      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.14/ibisOffice-0.8.14-Linux.AppImage"><code>ibisOffice-0.8.14-Linux.AppImage</code></a><br>
       <small>Linux x86_64</small>
     </td>
   </tr>
 </table>
 
-- **Windows**: ดาวน์โหลดแล้วแตกไฟล์ `ibisOffice-0.8.13-Windows.zip` จากนั้นเรียกใช้ `ibisOffice.exe` ในโฟลเดอร์ `ibisOffice` บนพีซี Windows on ARM (Snapdragon และอื่น ๆ) ให้ใช้ [`ibisOffice-0.8.10-Windows-arm64.zip`](https://github.com/ibisjp/ibis-office/releases/download/v0.8.10/ibisOffice-0.8.10-Windows-arm64.zip) ด้วยวิธีเดียวกัน
-- **macOS**: ดาวน์โหลดแล้วแตกไฟล์ `ibisOffice-0.8.13-macOS.zip` จากนั้นย้าย `ibisOffice.app` ไปยังโฟลเดอร์ Applications
-- **Linux**: ดาวน์โหลด `ibisOffice-0.8.13-Linux.AppImage` อนุญาตให้ไฟล์นี้ทำงานเป็นโปรแกรม (`chmod +x`) แล้วดับเบิลคลิก ใช้งานได้บนดิสโทรหลักของ Linux สำหรับเดสก์ท็อป (glibc 2.31 ขึ้นไป: Ubuntu, Debian, Fedora, Arch Linux ฯลฯ) ไม่ต้องติดตั้งหรือใช้ FUSE
+- **Windows**: ดาวน์โหลดแล้วแตกไฟล์ `ibisOffice-0.8.14-Windows.zip` จากนั้นเรียกใช้ `ibisOffice.exe` ในโฟลเดอร์ `ibisOffice` บนพีซี Windows on ARM (Snapdragon และอื่น ๆ) ให้ใช้ [`ibisOffice-0.8.14-Windows-arm64.zip`](https://github.com/ibisjp/ibis-office/releases/download/v0.8.14/ibisOffice-0.8.14-Windows-arm64.zip) ด้วยวิธีเดียวกัน
+- **macOS**: ดาวน์โหลดแล้วแตกไฟล์ `ibisOffice-0.8.14-macOS.zip` จากนั้นย้าย `ibisOffice.app` ไปยังโฟลเดอร์ Applications
+- **Linux**: ดาวน์โหลด `ibisOffice-0.8.14-Linux.AppImage` อนุญาตให้ไฟล์นี้ทำงานเป็นโปรแกรม (`chmod +x`) แล้วดับเบิลคลิก ใช้งานได้บนดิสโทรหลักของ Linux สำหรับเดสก์ท็อป (glibc 2.31 ขึ้นไป: Ubuntu, Debian, Fedora, Arch Linux ฯลฯ) ไม่ต้องติดตั้งหรือใช้ FUSE
   บน NixOS ดู [ibisOffice on NixOS](nixos.md) (มีเฉพาะภาษาอังกฤษ)
 - **ลองใช้เวอร์ชันเว็บ**: เปิด [playground](https://ibisjp.github.io/ibis-office/) ในเบราว์เซอร์ของคุณ ไม่ต้องติดตั้ง (ต้องใช้เบราว์เซอร์ที่รองรับ WebGPU) เปิดเอกสารตัวอย่าง Word, Excel และ PowerPoint แล้วลองใช้ได้ทันที
 - **Changelog**: ดูบันทึกการเปิดตัวและการอัปเดตล่าสุดได้ที่ [CHANGELOG.md](../CHANGELOG.md)
@@ -84,7 +84,7 @@ ibisOffice มุ่งหวังที่จะเป็นชุดโปร
 - **เอกสาร (.docx)**: ย่อหน้าและสไตล์ สัญลักษณ์และการกำหนดหมายเลข ตาราง คอลัมน์ ข้อความแนวตั้ง ruby และการพิมพ์แบบเอเชียตะวันออก เชิงอรรถและอรรถาธิบายท้ายเรื่อง หัวกระดาษและท้ายกระดาษ ฟิลด์ (หมายเลขหน้า สารบัญ ดัชนี การอ้างอิงข้าม) สมการ (OMML, LaTeX, UnicodeMath) รูปร่าง รูปภาพ แผนภูมิ SmartArt คำอธิบายด้วยหมึก การติดตามการเปลี่ยนแปลงและความคิดเห็น การผสานจดหมาย การควบคุมเนื้อหา การป้องกันเอกสาร และการแปลงรูปแบบ (.doc, .rtf, .odt, .html, .txt, .pdf)
 - **สเปรดชีต (.xlsx)**: ฟังก์ชันของเวิร์กชีตมากกว่า 500 รายการ อาร์เรย์แบบไดนามิกและการขยายผลลัพธ์ (spilling) `LET` และ `LAMBDA` การอ้างอิงแบบมีโครงสร้างและแบบสามมิติ การจัดรูปแบบตามเงื่อนไข (แถบข้อมูล สเกลสี ชุดไอคอน) รูปแบบตัวเลข (รวมถึงปีรัชสมัยของญี่ปุ่นและรูปแบบกำหนดเอง) ข้อความแบบมีการจัดรูปแบบและคำกำกับเสียง (furigana) ภายในเซลล์ ตัวกรองอัตโนมัติ การเรียงลำดับหลายคอลัมน์ ตาราง PivotTable และ PivotChart ตัวแบ่งส่วน (slicers) และไทม์ไลน์ แผนภูมิ 2 มิติและ 3 มิติ รวมถึงแผนภูมิของ Office 2016 ขึ้นไป (Waterfall, Treemap, Sunburst, Histogram, Pareto, Box & Whisker, Funnel) สปาร์กไลน์ ตัวควบคุมฟอร์ม คำอธิบายด้วยหมึก การตรวจสอบความถูกต้องของข้อมูล Flash Fill การรวมข้อมูล ผลรวมย่อย What-If Analysis (Goal Seek, Data Tables, Scenario Manager, Forecast Sheet, Solver) ตารางข้อมูล Power Query ความคิดเห็นแบบเธรดและบันทึก การป้องกันชีตและสมุดงาน และการแปลงรูปแบบ (.xls, .ods, .csv, .tsv, .txt, .html, .dif, .slk, .pdf)
 - **งานนำเสนอ (.pptx)**: สไลด์มาสเตอร์ เลย์เอาต์ ธีมและรูปแบบย่อย ขนาดสไลด์กำหนดเอง ส่วน (sections) หัวกระดาษและท้ายกระดาษ บันทึกผู้บรรยายและเอกสารแจก; รูปร่าง (รูปทรงเรขาคณิตแบบ preset ทั้ง 187 รูปตาม ECMA-376 การรวมแบบบูลีน การแก้ไขจุดยอด การหมุน 3 มิติ การเฉียงขอบและการดันรูป) WordArt และเอฟเฟกต์ข้อความ สมการ ตาราง แผนภูมิ SmartArt รูปภาพ (ครอบตัดให้เป็นรูปร่าง เอฟเฟกต์ศิลปะ การลบพื้นหลัง) โมเดล 3 มิติ วิดีโอและเสียง (ตัด เฟด บุ๊กมาร์ก คำบรรยายปิด) คำอธิบายด้วยหมึก ปุ่มการกระทำและลิงก์ซูม; แอนิเมชัน (เข้า เน้น ออก เส้นทางการเคลื่อนที่ ทริกเกอร์ ขั้นตอนการสร้างแผนภูมิ/SmartArt) การเปลี่ยนสไลด์ (รวมถึง Morph และเอฟเฟกต์เสียง) การนำเสนอและมุมมองผู้นำเสนอ (จอแสดงผลคู่ เครื่องช่วยอ่าน การชี้เลเซอร์และการวาดปากกา) การนำเสนอแบบกำหนดเอง ตัวอย่างการซ้อมและการบันทึก ความคิดเห็น การเปรียบเทียบงานนำเสนอ ตัวตรวจสอบการเข้าถึง การเข้ารหัสด้วยรหัสผ่าน และการแปลงรูปแบบ/ส่งออก (.ppt, .odp, .ppsx, .potx, .pdf, .png, .gif เคลื่อนไหว)
-- **ไฟล์ที่รองรับมาโคร** (.docm, .xlsm, .pptm) ก็เปิดและบันทึกได้เช่นกัน มาโครจะไม่ถูกเรียกใช้เลย จะคงไว้ตามเดิม
+- **ไฟล์ที่รองรับมาโคร** (.docm, .xlsm, .pptm) ก็เปิดและบันทึกได้เช่นกัน บน Windows, macOS และ Linux คุณเรียกใช้ แก้ไข และดีบักมาโคร VBA ของสมุดงานได้หลังจากกด **เปิดใช้งานมาโคร** ก่อนหน้านั้นจะไม่มีมาโครใดทำงาน ฟีเจอร์นี้อยู่ในขั้นทดลอง ส่วนมาโครในเอกสารและงานนำเสนอ รวมถึงมาโครทั้งหมดในเบราว์เซอร์และบนโทรศัพท์ จะคงไว้ตามเดิมและไม่ถูกเรียกใช้
 
 ### ความเข้ากันได้ที่วัดผลได้ ไม่ใช่แค่ดูด้วยตา
 
@@ -191,7 +191,7 @@ npm install @ibisjp/ibis-office
 
 แพ็กเกจ [`@ibisjp/ibis-office`](https://www.npmjs.com/package/@ibisjp/ibis-office) มีตัวแก้ไขและตัวโหลดที่หน้าเว็บของคุณนำเข้าใช้ `npx ibis-office-copy public/ibisoffice` คัดลอกตัวแก้ไขไปยังโฟลเดอร์ที่เซิร์ฟเวอร์ของคุณให้บริการ และ `npm update` จะดึงรุ่นถัดไปมาให้ หากไม่ใช้ npm ให้ใช้ไฟล์บีบอัดด้านล่าง
 
-เวอร์ชันเบราว์เซอร์คือชุดไฟล์แบบสแตติก ดาวน์โหลด [`ibisOffice-0.8.13-Web.zip`](https://github.com/ibisjp/ibis-office/releases/download/v0.8.13/ibisOffice-0.8.13-Web.zip) (เวอร์ชันเบราว์เซอร์ของ [v0.8.13](https://github.com/ibisjp/ibis-office/releases/tag/v0.8.13)) ตรวจสอบด้วย [SHA-256](https://github.com/ibisjp/ibis-office/releases/download/v0.8.13/ibisOffice-0.8.13-Web.zip.sha256) แล้ววางบนเว็บเซิร์ฟเวอร์ของคุณ หน้าเว็บของคุณโหลดไฟล์นี้ใน `iframe` และมอบฟังก์ชันบางอย่างให้ ibisOffice (แสดงรายการ เปิด และบันทึกไฟล์) ระบบของคุณยังคงดูแลไฟล์ การลงชื่อเข้าใช้ และสิทธิ์การเข้าถึง ส่วนตัวแก้ไขทำงานในเบราว์เซอร์ของผู้เข้าชม
+เวอร์ชันเบราว์เซอร์คือชุดไฟล์แบบสแตติก ดาวน์โหลด [`ibisOffice-0.8.14-Web.zip`](https://github.com/ibisjp/ibis-office/releases/download/v0.8.14/ibisOffice-0.8.14-Web.zip) (เวอร์ชันเบราว์เซอร์ของ [v0.8.14](https://github.com/ibisjp/ibis-office/releases/tag/v0.8.14)) ตรวจสอบด้วย [SHA-256](https://github.com/ibisjp/ibis-office/releases/download/v0.8.14/ibisOffice-0.8.14-Web.zip.sha256) แล้ววางบนเว็บเซิร์ฟเวอร์ของคุณ หน้าเว็บของคุณโหลดไฟล์นี้ใน `iframe` และมอบฟังก์ชันบางอย่างให้ ibisOffice (แสดงรายการ เปิด และบันทึกไฟล์) ระบบของคุณยังคงดูแลไฟล์ การลงชื่อเข้าใช้ และสิทธิ์การเข้าถึง ส่วนตัวแก้ไขทำงานในเบราว์เซอร์ของผู้เข้าชม
 
 [Embedding the browser version](web-embedding.md) มีขั้นตอนดาวน์โหลดและตรวจสอบ การตั้งค่าขั้นต่ำ (วางไฟล์ที่ไหน การตั้งค่าเซิร์ฟเวอร์ หน้าเว็บที่เล็กที่สุดที่เปิดเอกสารได้) และทุกตัวเลือก ฟังก์ชัน และเหตุการณ์ (มีเฉพาะภาษาอังกฤษ)
 

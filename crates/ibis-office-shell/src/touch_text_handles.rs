@@ -31,7 +31,8 @@ impl TextHandle {
 impl BaseEditor {
     /// The two handles of the edited text's selection (a range of at least a character, in horizontal lines): none while an input method composes, with no range, or when the text is turned.
     pub fn touch_text_handles(&self) -> Vec<TextHandle> {
-        if !self.is_touch_device() {
+        // (Not over a slide show, which is drawn in the window's place: the text's selection stays under it.)
+        if !self.is_touch_device() || crate::format::with_format!(self, show_in_main(self)) {
             return Vec::new();
         }
         // A text a format edits by itself (a worksheet's cell) says where its ends are.

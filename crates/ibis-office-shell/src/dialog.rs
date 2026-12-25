@@ -32,6 +32,8 @@ pub struct PendingAsk {
     pub labels: Option<(SharedString, SharedString)>,
     /// A third answer, shown between the first and キャンセル (K0163: Photos / Files): its words and what it runs.
     pub alt: Option<(SharedString, std::rc::Rc<dyn Fn(&mut BaseEditor, &mut Context<BaseEditor>)>)>,
+    /// What キャンセル (or Escape) runs, when it is more than closing the question (#460: the file that was read is not opened).
+    pub(crate) on_cancel: Option<std::rc::Rc<dyn Fn(&mut BaseEditor, &mut Context<BaseEditor>)>>,
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -69,12 +71,16 @@ fn remembered_number(setting: &str) -> Option<f32> {
     crate::settings::get(setting).and_then(|v| <f32 as super::chrome::binding::SettingValue>::parse(&v)).filter(|v| v.is_finite() && *v > 0.)
 }
 
+/// The height between the safe area's top and a soft keyboard that covers `covered` of the window above the safe area's bottom.
+fn room_above_keyboard(window_height: Pixels, safe: [f32; 4], covered: f32) -> Pixels {
+    px((f32::from(window_height) - safe[1] - safe[3] - covered).max(64.0))
+}
+
 /// The place of a dialog that is at `base` when a soft keyboard that covers `covered` pixels of a window `window_height` high is up (K0148 item 14): its bottom at the keyboard's top, its top at
 /// the safe area's bottom at the highest (it is cut shorter then, and scrolls).
 pub(crate) fn above_keyboard(base: Bounds<Pixels>, window_height: Pixels, safe: [f32; 4], covered: f32) -> Bounds<Pixels> {
     let keyboard_top = f32::from(window_height) - safe[3] - covered;
-    let room = (keyboard_top - safe[1]).max(64.0);
-    let height = f32::from(base.size.height).min(room);
+    let height = f32::from(base.size.height).min(f32::from(room_above_keyboard(window_height, safe, covered)));
     Bounds::new(point(base.origin.x, px(keyboard_top - height)), size(base.size.width, px(height)))
 }
 
@@ -99,7 +105,7 @@ pub struct DialogState {
     pub user_moved: bool,
     /// The size of the window the dialog was last placed in: when the window's size changes, a dialog the user has not moved is placed again by the rule it opened by (centred, or at the
     /// right edge for the ones that open there), and one the user has not resized takes its opening width again as far as the window allows (K0147: it stayed where a low window had put it).
-    pub(crate) placed_in: Option<Size<Pixels>>,
+    pub(crate) placed_in: Option<(Size<Pixels>, [f32; 4])>,
     /// The window's size changed: the next measuring of the content places the dialog again by its height (then this is cleared).
     pub(crate) recentre: bool,
     /// Center once using the measured content, then preserve the top across content changes.
@@ -223,7 +229,7 @@ impl BaseEditor {
     }
     /// Ask `message` under `title` in a message box with OK and キャンセル; OK runs `on_ok`, キャンセル (or Escape) does nothing.
     pub fn ask(&mut self, title: SharedString, message: SharedString, on_ok: Rc<dyn Fn(&mut BaseEditor, &mut Context<BaseEditor>)>, cx: &mut Context<Self>) {
-        self.ask = Some(PendingAsk { title, message, on_ok, yes_no: false, labels: None, alt: None });
+        self.ask = Some(PendingAsk { title, message, on_ok, yes_no: false, labels: None, alt: None, on_cancel: None });
         self.dialog.drag = None;
         cx.notify();
     }
@@ -237,20 +243,20 @@ impl BaseEditor {
     }
     /// `ask` with the buttons はい and いいえ (the user's K0019: deleting a sheet asks so).
     pub fn ask_yes_no(&mut self, title: SharedString, message: SharedString, on_yes: Rc<dyn Fn(&mut BaseEditor, &mut Context<BaseEditor>)>, cx: &mut Context<Self>) {
-        self.ask = Some(PendingAsk { title, message, on_ok: on_yes, yes_no: true, labels: None, alt: None });
+        self.ask = Some(PendingAsk { title, message, on_ok: on_yes, yes_no: true, labels: None, alt: None, on_cancel: None });
         self.dialog.drag = None;
         cx.notify();
     }
     /// `ask` with the words of the two buttons given (the first runs `on_ok`; the second, or Escape, closes), e.g. 取り除く… and 閉じる.
     pub fn ask_with_buttons(&mut self, title: SharedString, message: SharedString, ok_label: SharedString, cancel_label: SharedString, on_ok: Rc<dyn Fn(&mut BaseEditor, &mut Context<BaseEditor>)>, cx: &mut Context<Self>) {
-        self.ask = Some(PendingAsk { title, message, on_ok, yes_no: false, labels: Some((ok_label, cancel_label)), alt: None });
+        self.ask = Some(PendingAsk { title, message, on_ok, yes_no: false, labels: Some((ok_label, cancel_label)), alt: None, on_cancel: None });
         self.dialog.drag = None;
         cx.notify();
     }
     /// A question with three answers (K0163, the picture's source): `first` and `second` each run their own action, キャンセル (or Escape) does nothing.
     pub fn ask_with_alternative(&mut self, title: SharedString, first: (SharedString, Rc<dyn Fn(&mut BaseEditor, &mut Context<BaseEditor>)>),
         second: (SharedString, Rc<dyn Fn(&mut BaseEditor, &mut Context<BaseEditor>)>), cx: &mut Context<Self>) {
-        self.ask = Some(PendingAsk { title, message: SharedString::default(), on_ok: first.1, yes_no: false, labels: Some((first.0, super::i18n::text("shell.action.cancel"))), alt: Some(second) });
+        self.ask = Some(PendingAsk { title, message: SharedString::default(), on_ok: first.1, yes_no: false, labels: Some((first.0, super::i18n::text("shell.action.cancel"))), alt: Some(second), on_cancel: None });
         self.dialog.drag = None;
         cx.notify();
     }
@@ -258,15 +264,32 @@ impl BaseEditor {
     /// `second` each run their own action, キャンセル (or Escape) does nothing.
     pub fn ask_with_three(&mut self, title: SharedString, message: SharedString, first: (SharedString, Rc<dyn Fn(&mut BaseEditor, &mut Context<BaseEditor>)>),
         second: (SharedString, Rc<dyn Fn(&mut BaseEditor, &mut Context<BaseEditor>)>), cx: &mut Context<Self>) {
-        self.ask = Some(PendingAsk { title, message, on_ok: first.1, yes_no: false, labels: Some((first.0, super::i18n::text("shell.action.cancel"))), alt: Some(second) });
+        self.ask = Some(PendingAsk { title, message, on_ok: first.1, yes_no: false, labels: Some((first.0, super::i18n::text("shell.action.cancel"))), alt: Some(second), on_cancel: None });
         self.dialog.drag = None;
         cx.notify();
     }
-    /// The answer of `ask`: OK runs what was asked, キャンセル drops it.
+    /// A question with はい (the primary button, Enter), いいえ and キャンセル (Escape), each running its own action (#460: 「常に読み取り専用で開く」).
+    pub fn ask_yes_no_cancel(&mut self, title: SharedString, message: SharedString, on_yes: Rc<dyn Fn(&mut BaseEditor, &mut Context<BaseEditor>)>,
+        on_no: Rc<dyn Fn(&mut BaseEditor, &mut Context<BaseEditor>)>, on_cancel: Rc<dyn Fn(&mut BaseEditor, &mut Context<BaseEditor>)>, cx: &mut Context<Self>) {
+        self.ask = Some(PendingAsk {
+            title,
+            message,
+            on_ok: on_yes,
+            yes_no: false,
+            labels: Some((super::i18n::text("shell.action.yes"), super::i18n::text("shell.action.cancel"))),
+            alt: Some((super::i18n::text("shell.action.no"), on_no)),
+            on_cancel: Some(on_cancel),
+        });
+        self.dialog.drag = None;
+        cx.notify();
+    }
+    /// The answer of `ask`: OK runs what was asked, キャンセル drops it (and runs `on_cancel` when the question has one).
     pub fn answer_ask(&mut self, ok: bool, cx: &mut Context<Self>) {
         if let Some(pending) = self.ask.take() {
             if ok {
                 (pending.on_ok)(self, cx);
+            } else if let Some(cancel) = pending.on_cancel {
+                cancel(self, cx);
             }
         }
         cx.notify();
@@ -311,15 +334,103 @@ impl BaseEditor {
     /// Show the About screen as a modal dialog inside the window (every platform: shell/about.rs).
     pub fn show_about(&mut self, cx: &mut Context<Self>) {
         self.about_open = true;
+        self.about_license_view = None;
         self.dialog.drag = None;
+        #[cfg(not(target_family = "wasm"))]
+        {
+            self.about_licenses = super::about::collect_desktop_licenses();
+        }
+        #[cfg(target_family = "wasm")]
+        {
+            self.about_licenses.clear();
+            let editor = cx.weak_entity();
+            cx.spawn(async move |_, cx| {
+                let items = crate::web::downloaded_item_licenses().await;
+                let _ = editor.update(cx, |this, cx| {
+                    if this.about_open {
+                        this.about_licenses = items;
+                        cx.notify();
+                    }
+                });
+            })
+            .detach();
+        }
         cx.notify();
     }
     pub(crate) fn dismiss_about(&mut self, cx: &mut Context<Self>) {
         self.about_open = false;
+        self.about_license_view = None;
         cx.notify();
     }
+    pub(crate) fn dismiss_about_license(&mut self, cx: &mut Context<Self>) {
+        self.about_license_view = None;
+        cx.notify();
+    }
+    pub(crate) fn dismiss_about_or_child(&mut self, cx: &mut Context<Self>) {
+        if self.about_license_view.is_some() {
+            self.dismiss_about_license(cx);
+        } else {
+            self.dismiss_about(cx);
+        }
+    }
+    pub(crate) fn open_about_license(&mut self, id: String, file: super::about::LicenseFile, cx: &mut Context<Self>) {
+        let title: SharedString = format!("{id} - {}", file.name).into();
+        #[cfg(not(target_family = "wasm"))]
+        {
+            use std::io::Read as _;
+            // Cap read at 1 MiB (licence texts are a few KB; avoids memory spikes on unexpected files).
+            const MAX_LICENCE_BYTES: u64 = 1024 * 1024;
+            if let Ok(f) = std::fs::File::open(&file.path) {
+                let mut bytes = Vec::new();
+                if f.take(MAX_LICENCE_BYTES).read_to_end(&mut bytes).is_ok() {
+                    let body = String::from_utf8_lossy(&bytes);
+                    self.about_license_view = Some(super::about::AboutLicenseView::plain(title, &body));
+                    cx.notify();
+                }
+            }
+        }
+        #[cfg(target_family = "wasm")]
+        {
+            let editor = cx.weak_entity();
+            let key = file.idb_key;
+            cx.spawn(async move |_, cx| {
+                if let Some(bytes) = crate::web::font_load_one(&key).await {
+                    const MAX_LICENCE_BYTES: usize = 1024 * 1024;
+                    let slice = &bytes[..bytes.len().min(MAX_LICENCE_BYTES)];
+                    let body = String::from_utf8_lossy(slice).into_owned();
+                    let _ = editor.update(cx, |this, cx| {
+                        if this.about_open {
+                            this.about_license_view = Some(super::about::AboutLicenseView::plain(title, &body));
+                            cx.notify();
+                        }
+                    });
+                }
+            })
+            .detach();
+        }
+    }
     pub(crate) fn render_about(&self, cx: &mut Context<Self>) -> impl IntoElement {
-        super::about::render_modal(cx.listener(|this, _, _, cx| this.dismiss_about(cx)), cx)
+        let editor = cx.weak_entity();
+        let on_open_license: Rc<dyn Fn(String, super::about::LicenseFile, &mut Window, &mut App)> = Rc::new(move |id, file, _, cx| {
+            let _ = editor.update(cx, |this, cx| this.open_about_license(id, file, cx));
+        });
+        let editor = cx.weak_entity();
+        let on_bundled_licenses: Rc<dyn Fn(&mut App)> = Rc::new(move |cx| {
+            let _ = editor.update(cx, |this, cx| {
+                this.about_license_view = super::about::bundled_licenses_view();
+                cx.notify();
+            });
+        });
+        super::about::render_modal(
+            &self.about_licenses,
+            &self.about_licenses_scroll,
+            self.about_license_view.as_ref(),
+            on_open_license,
+            on_bundled_licenses,
+            cx.listener(|this, _, _, cx| this.dismiss_about_license(cx)),
+            cx.listener(|this, _, _, cx| this.dismiss_about(cx)),
+            cx,
+        )
     }
     pub fn show_panel_message(&mut self, text: SharedString, cx: &mut Context<Self>) {
         with_format!(self, panel_message_shown(self));
@@ -453,7 +564,7 @@ impl BaseEditor {
             "font_setup_dialog" => { self.font_setup_discard(); return; }
             "toolbar_customize_dialog" => { if let Some(s) = self.settings.as_mut() { s.customize = None; } self.close_child_dialog(); return; }
             "ai_connection_dialog" => { if let Some(s) = self.settings.as_mut() { s.ai_edit = None; } self.close_child_dialog(); return; }
-            "settings_dialog" => { self.settings = None; self.toolbar_search_open = None; return; }
+            "settings_dialog" => { self.settings = None; self.toolbar_search_open = None; self.toolbar_search_submenu = None; return; }
             _ => {}
         }
         with_format!(self, discard_dialog(self, key));
@@ -536,7 +647,7 @@ impl BaseEditor {
             else if self.interaction_layer()==InteractionLayer::Alert && matches!(key.key.as_str(),"escape"|"enter") {self.dismiss_alert(cx);}
             else if self.interaction_layer()==InteractionLayer::Ask && key.key == "escape" {self.answer_question(false, cx);}
             else if self.interaction_layer()==InteractionLayer::Ask && key.key == "enter" {self.answer_question(true, cx);}
-            else if self.interaction_layer()==InteractionLayer::About && matches!(key.key.as_str(),"escape"|"enter") {self.dismiss_about(cx);}
+            else if self.interaction_layer()==InteractionLayer::About && matches!(key.key.as_str(),"escape"|"enter") {self.dismiss_about_or_child(cx);}
             else if self.interaction_layer()==InteractionLayer::FileChanged {
                 // Escape is いいえ.
                 if key.key == "escape" {self.dismiss_external_update_if_open(cx);}
@@ -545,7 +656,7 @@ impl BaseEditor {
             return;
         }
         if key.key=="enter" && !key.modifiers.alt && self.dialog_enter(if cfg!(target_os="macos"){key.modifiers.platform}else{key.modifiers.control},key.modifiers.shift,window,cx) {window.prevent_default();cx.stop_propagation();return;}
-        // Up and Down choose among the options of the insert or delete cells dialog.
+        // Up and Down choose among the options of the insert or delete cells dialog and of 並べ替える範囲の確認.
         if matches!(key.key.as_str(),"up"|"down") && !key.modifiers.platform && !key.modifiers.control && !key.modifiers.alt && !key.modifiers.shift && with_format!(self, dialog_arrow_step(self, if key.key=="down"{1}else{-1}, cx)) {cx.stop_propagation();return;}
         if !self.dialog_is_modal() { return; }
         if self.save_confirm_dialog_open {
@@ -643,7 +754,7 @@ impl BaseEditor {
                     if dicom_own && this.dicom_dialog.is_some() && !this.interaction_layer().is_confirmation() {return;}
                     if this.dialog_is_modal() || this.interaction_layer().is_confirmation() {
                         if closes_alert && this.interaction_layer()==InteractionLayer::Alert {this.dismiss_alert(cx);}
-                        else if closes_alert && this.interaction_layer()==InteractionLayer::About {this.dismiss_about(cx);}
+                        else if closes_alert && this.interaction_layer()==InteractionLayer::About {this.dismiss_about_or_child(cx);}
                         else if closes_alert && this.interaction_layer()==InteractionLayer::Ask {this.answer_question(name.ends_with("::CancelTool") == false, cx);}
                         else if name.ends_with("::CancelTool") {
                             if this.office_path_confirm_dialog_open { this.close_office_path_confirm_dialog(cx); }
@@ -707,7 +818,7 @@ impl BaseEditor {
             // K0211 R1: 2.5 times the 320 px it was drawn at (its 208 px was raised to the 320 px minimum), so its rows stay on one line.
             Some("ruby_panel") => 800.,
             Some("style_panel") | Some("doc_properties_panel") => 520. * 0.8,
-            Some("cells_dialog_panel") | Some("cell_size_panel") | Some("grid_guides_panel") => 520. * 0.7,
+            Some("cells_dialog_panel") | Some("sort_ask_panel") | Some("cell_size_panel") | Some("grid_guides_panel") => 520. * 0.7,
             Some("tab_stop_editor") => 320.,
             Some("names_dialog") => 400.,
             Some("pivot_value_dialog") => 400.,
@@ -733,13 +844,15 @@ impl BaseEditor {
         }
     }
 
-    /// Where the left edge of the open dialog `width` wide is put in a window `viewport` big: at the right edge for the ones that open beside what they are about, else centred.
     /// The top and bottom of the part of the window a dialog is placed in and held to (K0215 T34): under the menu bar and the toolbar (over the toolbar when the bars are at the
-    /// window's bottom), 8 points from them and from the window's edge. A window too low to leave 260 points that way gives its whole height.
+    /// window's bottom), 8 points from them and from the edge of the window's safe area (a press under Android's status bar is the system's: a close button there cannot be pressed, K0305).
+    /// A window too low to leave 260 points that way gives the whole height of its safe area.
     pub fn dialog_area(&self, viewport: Size<Pixels>) -> (Pixels, Pixels) {
         const GAP: f32 = 8.;
         let bar = self.toolbar_bounds.get();
-        let (mut top, mut bottom) = (px(GAP), viewport.height - px(GAP));
+        let [_, safe_top, _, safe_bottom] = crate::safe_area::current();
+        let (safe_top, safe_bottom) = (px(safe_top), viewport.height - px(safe_bottom));
+        let (mut top, mut bottom) = (safe_top + px(GAP), safe_bottom - px(GAP));
         if bar.size.height > px(0.) && bar.bottom() <= viewport.height {
             if bar.origin.y + bar.size.height / 2. < viewport.height / 2. {
                 top = top.max(bar.bottom() + px(GAP));
@@ -747,7 +860,7 @@ impl BaseEditor {
                 bottom = bottom.min(bar.origin.y - px(GAP));
             }
         }
-        if bottom - top < px(260.) { (px(0.), viewport.height) } else { (top, bottom) }
+        if bottom - top < px(260.) { (safe_top, safe_bottom) } else { (top, bottom) }
     }
 
     /// Where the top of a dialog `height` high goes in the dialog's area: in its middle, and at its top when the dialog is higher.
@@ -756,12 +869,16 @@ impl BaseEditor {
         top + ((bottom - top - height) / 2.).max(px(0.))
     }
 
+    /// Where the left edge of the open dialog `width` wide is put in a window `viewport` big: at the right edge for the ones that open beside what they are about, else centred. Inside the safe area (a
+    /// phone on its side has its cutout there).
     fn dialog_left(&self, width: Pixels, viewport: Size<Pixels>) -> Pixels {
-        if matches!(self.dialog.key,Some("tab_stop_editor" | "chart_series_editor" | "names_dialog")) {viewport.width-width} else if self.dialog.key==Some("animation_options_panel") {
+        let [left, _, right, _] = crate::safe_area::current();
+        let (left, right) = (px(left), viewport.width - px(right));
+        if matches!(self.dialog.key,Some("tab_stop_editor" | "chart_series_editor" | "names_dialog")) {(right-width).max(left)} else if self.dialog.key==Some("animation_options_panel") {
             // At the main window's right edge, next to the animation pane (the list stays in sight).
             let pane=if self.right_pane.shown {px(self.sidebar_width.max(super::chrome::SIDEBAR_WIDTH))} else {px(0.)};
-            (viewport.width-pane-width).max(px(0.))
-        } else {(viewport.width - width) / 2.}
+            (right-pane-width).max(left)
+        } else {(left + (right - left - width) / 2.).max(left)}
     }
 
     pub(crate) fn render_dialog(&mut self, panel: SidebarPanel, footer: Option<crate::chrome::ActionBar>, mode: DialogMode,
@@ -783,10 +900,13 @@ impl BaseEditor {
         let (submit_handler,single_normal,has_submit_action)=footer.as_ref().map(|f|f.submit_action()).unwrap_or_default();
         self.dialog.submit=options.submit;self.dialog.submit_handler=submit_handler;self.dialog.single_normal=single_normal;self.dialog.has_submit_action=has_submit_action;
         let viewport = window.viewport_size();
+        let safe = crate::safe_area::current();
+        // The window's safe area: no dialog is wider or higher than it.
+        let room = size(viewport.width - px(safe[0] + safe[2]), viewport.height - px(safe[1] + safe[3]));
         let is_opening = self.dialog.title != panel.title || self.dialog.bounds.is_none();
         if is_opening {
             let preferred = self.dialog_preferred_width();
-            let width = px(preferred).min(viewport.width).max(px(320.));
+            let width = px(preferred).min(room.width).max(px(320.));
             self.dialog.user_resized = false;
             self.dialog.user_moved = false;
             self.dialog.content_measured = false;
@@ -798,7 +918,7 @@ impl BaseEditor {
             // The size the user gave it last time (kept to the window's view), else the default.
             let remembered = remembered_size(self.dialog.key);
             let (width, height) = match remembered {
-                Some((w, h)) => (px(w).min(viewport.width).max(px(320.).min(viewport.width)), px(h).min(viewport.height).max(px(260.).min(viewport.height))),
+                Some((w, h)) => (px(w).min(room.width).max(px(320.).min(room.width)), px(h).min(room.height).max(px(260.).min(room.height))),
                 None => (width, height),
             };
             self.dialog.bounds = Some(Bounds::new(
@@ -808,10 +928,10 @@ impl BaseEditor {
             self.dialog.title = panel.title.clone();
             self.dialog.scroll = ScrollHandle::new();
             self.dialog.recentre = false;
-        } else if let Some(mut bounds) = self.dialog.bounds && self.dialog.placed_in.is_some_and(|v| v != viewport) {
-            // The window's size changed (K0147): placed again as it opened, unless the user has moved or resized it.
+        } else if let Some(mut bounds) = self.dialog.bounds && self.dialog.placed_in.is_some_and(|v| v != (viewport, safe)) {
+            // The window's size or its safe area (told after the first drawing on a phone) changed (K0147): placed again as it opened, unless the user has moved or resized it.
             if !self.dialog.user_resized {
-                bounds.size.width = px(self.dialog_preferred_width()).min(viewport.width).max(px(320.));
+                bounds.size.width = px(self.dialog_preferred_width()).min(room.width).max(px(320.));
             }
             if !self.dialog.user_moved {
                 bounds.origin.x = self.dialog_left(bounds.size.width, viewport);
@@ -820,7 +940,7 @@ impl BaseEditor {
             }
             self.dialog.bounds = Some(bounds);
         }
-        self.dialog.placed_in = Some(viewport);
+        self.dialog.placed_in = Some((viewport, safe));
         let focus = self.dialog.focus.get_or_insert_with(|| cx.focus_handle()).clone();
         if is_opening && mode == DialogMode::Modal {
             // K0168 R6: a modal dialog opening moves focus away from the document/panel; complete any active IME composition first.
@@ -831,12 +951,16 @@ impl BaseEditor {
         self.dialog.active = true;
         // A dialog with a remembered size follows the window when it gets narrower or lower (the remembered value stays as it was).
         if remembered_size_keys(self.dialog.key).is_some() {
-            let fitted = resize::fit_to_viewport(self.dialog.bounds.unwrap(), viewport);
+            let corner = point(px(safe[0]), px(safe[1]));
+            let mut fitted = self.dialog.bounds.unwrap();
+            fitted.origin = fitted.origin - corner;
+            fitted = resize::fit_to_viewport(fitted, room);
+            fitted.origin = fitted.origin + corner;
             if Some(fitted) != self.dialog.bounds { self.dialog.bounds = Some(fitted); }
         }
         // K0148 item 14: with a soft keyboard up the dialog is drawn with its bottom at the keyboard's top (and its top not above the safe area's: it is cut shorter); `bounds` is not moved.
         let covered = self.soft_keyboard.covered();
-        self.dialog.lifted = (covered > 0.5).then(|| above_keyboard(self.dialog.bounds.unwrap(), viewport.height, crate::safe_area::current(), covered));
+        self.dialog.lifted = (covered > 0.5).then(|| above_keyboard(self.dialog.bounds.unwrap(), viewport.height, safe, covered));
         let bounds = self.dialog.lifted.unwrap_or(self.dialog.bounds.unwrap());
         let scroll = self.dialog.scroll.clone();
         let manual = self.dialog.user_resized;
@@ -844,7 +968,8 @@ impl BaseEditor {
         let autocorrect_parent = with_format!(self, autocorrect_dialog_parent_open(self));
         let fill_height = !with_format!(self, range_pick_active(self)) && (matches!(self.dialog.key,Some("field_panel"|"function_panel"|"dedupe_panel"|"settings_dialog"|"toolbar_customize_dialog"|"host_file_dialog")) || (autocorrect_parent && matches!(self.dialog.key,Some("doc_autocorrect_panel"|"autocorrect_panel"|"pptx_autocorrect_panel"))));
         let (area_top, area_bottom) = self.dialog_area(viewport);
-        let max_height = (area_bottom - area_top).max(px(100.));
+        // Over a soft keyboard the room is what is left between the safe area's top and the keyboard: the content is cut (it scrolls), not the footer.
+        let max_height = if self.dialog.lifted.is_some() { room_above_keyboard(viewport.height, safe, covered) } else { (area_bottom - area_top).max(px(100.)) };
         let tallest = self.dialog.tallest.min(max_height);
         // The settings dialog is as high as its content wants (the table fills it), not as high as the window allows.
         let fixed_height = match self.dialog.key { Some("toolbar_customize_dialog") => Some(px(crate::toolbar_customize::DIALOG_HEIGHT).min(max_height)), Some("settings_dialog") => Some(px(crate::settings_dialog::DIALOG_HEIGHT).min(max_height)), Some("host_file_dialog") => Some(px(crate::host_file_dialog::DIALOG_HEIGHT).min(max_height)), _ => None };
@@ -857,7 +982,7 @@ impl BaseEditor {
         let body = if fill_height {super::chrome::panel_body(body).h_full().into_any_element()} else {body};
         let dialog = v_flex().id("settings-dialog").occlude().absolute().left(bounds.origin.x).top(bounds.origin.y)
             .w(bounds.size.width).min_w(px(320.))
-            .when(manual || fill_height, |d| d.h(if fill_height && !manual { fixed_height.unwrap_or(max_height) } else { bounds.size.height }).min_h(if fill_height {px(260.)} else {px(180.)}))
+            .when(manual || fill_height, |d| d.h(if fill_height && !manual { fixed_height.unwrap_or(max_height) } else { bounds.size.height }).min_h(if fill_height {px(260.)} else {px(180.)}.min(max_height)))
             .when(!manual && !fill_height, |d| d.h_auto().min_h(tallest).max_h(max_height))
             .on_scroll_wheel(|_, _, cx| cx.stop_propagation())
             .focus_trap("settings-dialog-trap", &focus).key_context("Dialog")

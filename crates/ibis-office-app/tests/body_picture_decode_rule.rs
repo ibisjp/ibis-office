@@ -25,7 +25,6 @@ const ALLOWED: &[(&str, &str)] = &[
     ("ibis-office-render/src/browser_raster.rs", "the browser's rasterizer (no threads: the one place's job there, `decoded_here`)"),
     ("ibis-office-render/src/media_web.rs", "a video's frame in the browser"),
     ("ibis-xdw-read/src/scan.rs", "DocuWorks' scanned page: the reader decodes its bitmap to pixels for the page scene; the texture is made at the size shown"),
-    ("ibis-vsdx/src/bitmap.rs", "Visio's bitmap: the reader decodes it to pixels for the page scene; the texture is made at the size shown"),
     ("ibis-formats/src/hangul_structure.rs", "a test helper of the structure reader"),
     ("ibis-office-shell/src/shape_items.rs", "the shape insertion's thumbnail (not the body)"),
     ("ibis-office-shell/src/compress.rs", "the picture compression's re-encoding of a file's pictures (not drawing)"),

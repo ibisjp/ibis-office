@@ -138,12 +138,10 @@ fn data_menu_opens_the_panel() {
 /// U2: only the spreadsheet screen has it: the menu layout has the id once, in the sheet's Data menu, and the other screens' sources do not name it.
 fn menu_only_on_spreadsheet() {
     let root = crate::shell::scenario::repo_root();
-    let layout = std::fs::read_to_string(root.join("crates/ibis-office-shell/src/menu_layout_data.rs")).unwrap();
-    assert_eq!(layout.matches(MENU).count(), 1);
-    let at = layout.find(MENU).unwrap();
-    let sheet = layout.find("const SHEET: &[MenuSpec]").expect("the sheet's menus");
-    let slide = layout.find("const SLIDE: &[MenuSpec]").expect("the slides' menus");
-    assert!(sheet < at && at < slide, "in the sheet's menus");
+    // The menu layout's tables (`menu-layout/<screen>.tsv`, K0283).
+    let layout = |screen: &str| std::fs::read_to_string(root.join(format!("crates/ibis-office-shell/menu-layout/{screen}.tsv"))).unwrap();
+    assert_eq!(layout("sheet").matches(MENU).count(), 1, "in the sheet's menus");
+    assert_eq!(layout("doc").matches(MENU).count() + layout("slide").matches(MENU).count(), 0, "not in the other screens' menus");
     for dir in ["crates/ibis-office-docx/src", "crates/ibis-office-pptx/src", "crates/ibis-office-app/src/start"] {
         let mut stack = vec![root.join(dir)];
         while let Some(d) = stack.pop() {
@@ -613,7 +611,7 @@ fn names_follow_the_rule() {
     let root = crate::shell::scenario::repo_root();
     let source = std::fs::read_to_string(root.join("crates/ibis-office-xlsx/src/verifiable_credentials.rs")).unwrap();
     assert!(source.contains("\"xlsx.verifiable-credential.issuer\"") && source.contains("\"xlsx.verifiable-credential.type\""));
-    for file in ["crates/ibis-office-xlsx/src/toolbar.rs", "crates/ibis-office-shell/src/menu_layout_data.rs", "crates/ibis-office-xlsx/src/sidebars.rs"] {
+    for file in ["crates/ibis-office-xlsx/src/toolbar.rs", "crates/ibis-office-shell/menu-layout/sheet.tsv", "crates/ibis-office-xlsx/src/sidebars.rs"] {
         let text = std::fs::read_to_string(root.join(file)).unwrap();
         assert!(!text.contains("\"xlsx.sd-jwt"), "{file}");
     }

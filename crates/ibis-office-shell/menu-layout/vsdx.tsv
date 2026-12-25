@@ -1,0 +1,21 @@
+# K0283: the menu layout of the drawing screens: an editable drawing (.vsdx, K0202, K0230 RV2: File, Edit, Insert, Window, Help) and the bars (bar:) of
+# an editable drawing and of a read-only Visio drawing in the PDF preview screen (K0202 V9). A slot line is a menu of the bar (id: MenuId; label_key: the
+# line its own lines go before); the lines after it with the slot first in their path are its own. The columns and kinds: crates/ibis-office-shell/build_menu_layout.rs.
+menu	path	kind	id	label_key	note
+File		from	doc		
+Edit		from	doc		
+Insert		sub	insert.image	insert.image	The same insert.image submenu and words as DOCX/XLSX/PPTX (K0230 RV2).
+Insert	insert.image	cmd	vsdx.picture.file		
+Window		from	doc		
+Help		from	doc		
+bar:drawing		slot	File	file.print	
+bar:drawing	File	cmd	file.page-setup		The page setup is the document's in レイアウト, which the drawing does not show: here it is in ファイル, before 印刷.
+bar:drawing		slot	Edit		
+bar:drawing		slot	Insert		
+bar:drawing		slot	Window		
+bar:drawing		slot	Help		
+bar:visio-in-pdf		slot	File	file.print	
+bar:visio-in-pdf	File	cmd	file.page-setup		The page setup is the document's in レイアウト, which the drawing does not show: here it is in ファイル, before 印刷.
+bar:visio-in-pdf		slot	Edit		
+bar:visio-in-pdf		slot	Window		
+bar:visio-in-pdf		slot	Help		

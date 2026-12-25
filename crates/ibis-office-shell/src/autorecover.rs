@@ -62,7 +62,7 @@ fn config_store_path() -> Option<PathBuf> {
 /// Load configuration from disk, or return default.
 pub fn load_autorecover_config() -> AutoRecoverConfig {
     let Some(path) = config_store_path() else { return AutoRecoverConfig::default() };
-    let Ok(content) = std::fs::read_to_string(path) else { return AutoRecoverConfig::default() };
+    let Ok(Some(content)) = crate::kept_file::read_text(&path) else { return AutoRecoverConfig::default() };
     let mut config = AutoRecoverConfig::default();
     for line in content.lines() {
         let parts: Vec<&str> = line.splitn(2, '\t').collect();
@@ -79,7 +79,7 @@ pub fn load_autorecover_config() -> AutoRecoverConfig {
                     config.custom_location = if parts[1].trim().is_empty() {
                         None
                     } else {
-                        Some(PathBuf::from(parts[1].trim()))
+                        Some(PathBuf::from(crate::kept_file::whole(parts[1].trim())))
                     };
                 }
                 _ => {}
@@ -91,19 +91,24 @@ pub fn load_autorecover_config() -> AutoRecoverConfig {
 
 /// Save configuration to disk.
 pub fn save_autorecover_config(config: &AutoRecoverConfig) {
+    change_autorecover_config(&load_autorecover_config(), config);
+}
+
+/// Keep what differs between `old`, the configuration as it was read, and `new` (what another window changed meanwhile stays).
+pub fn change_autorecover_config(old: &AutoRecoverConfig, new: &AutoRecoverConfig) {
     let Some(path) = config_store_path() else { return };
-    if let Some(parent) = path.parent() {
-        let _ = std::fs::create_dir_all(parent);
-    }
+    let _ = crate::kept_file::change_lines(&path, &config_text(old), &config_text(new), |line| line.split('\t').next().unwrap_or(line));
+}
+
+fn config_text(config: &AutoRecoverConfig) -> String {
     let loc_str = config.custom_location.as_ref().map(|p| p.to_string_lossy().into_owned()).unwrap_or_default();
-    let text = format!(
+    format!(
         "enabled\t{}\ninterval_minutes\t{}\nkeep_last_unsaved\t{}\ncustom_location\t{}\n",
         if config.enabled { "1" } else { "0" },
         config.interval_minutes,
         if config.keep_last_unsaved { "1" } else { "0" },
-        loc_str
-    );
-    let _ = std::fs::write(path, text);
+        crate::kept_file::part(&loc_str, &['\r'])
+    )
 }
 
 /// For the scenarios: the AutoRecover settings are the defaults (the file is taken away), so that what one scenario saved (a press of the save page's check box turned them off) is not the next one's start.
@@ -135,9 +140,9 @@ pub(crate) fn format_file_size(bytes: u64) -> String {
     }
 }
 
-/// Format timestamp from seconds.
+/// The local time of `secs` after 1970 (UTC).
 pub(crate) fn format_timestamp_secs(secs: u64) -> String {
-    let lt = ibis_doc_model::date_field::LocalTime::from_seconds(secs as i64);
+    let lt = crate::clock::local_at(secs as i64);
     format!("{:04}-{:02}-{:02} {:02}:{:02}", lt.year, lt.month, lt.day, lt.hour, lt.minute)
 }
 
@@ -162,6 +167,8 @@ struct OurFile {
     path: PathBuf,
     file_id: u64,
     stamp: FileStamp,
+    /// The document's `change_serial` the file holds, where that is known: nothing changed since, nothing to write again.
+    serial: Option<u64>,
 }
 
 /// The time a file was last written and its length.
@@ -189,11 +196,11 @@ fn ours() -> std::sync::MutexGuard<'static, Vec<OurFile>> {
 
 /// Remember `path` as it is now as the recovery file of `file_id`.
 #[cfg(not(target_family = "wasm"))]
-fn remember(path: &Path, file_id: u64) {
+fn remember(path: &Path, file_id: u64, serial: Option<u64>) {
     let mut ours = ours();
     ours.retain(|f| f.path != path);
     if let Some(stamp) = file_stamp(path) {
-        ours.push(OurFile { path: path.to_path_buf(), file_id, stamp });
+        ours.push(OurFile { path: path.to_path_buf(), file_id, stamp, serial });
     }
 }
 
@@ -218,6 +225,44 @@ fn remove_ours(path: &Path) {
     }
 }
 
+/// What every recovery file has in its name, between the document's name and a number.
+#[cfg(not(target_family = "wasm"))]
+const MARK: &str = "_autorecover_";
+
+/// The document's name in the name of a recovery file (`<name>_autorecover_<number>.<ext>`, `Unsaved_<name>_<time>.<ext>`).
+#[cfg(not(target_family = "wasm"))]
+fn stem_of_recovery_file(path: &Path) -> Option<String> {
+    let name = path.file_stem()?.to_str()?;
+    name.rsplit_once(MARK).map(|(stem, _)| stem).or_else(|| name.strip_prefix("Unsaved_")?.rsplit_once('_').map(|(stem, _)| stem)).map(str::to_string)
+}
+
+/// Whether `path` is a recovery file of the recovery folder.
+#[cfg(not(target_family = "wasm"))]
+pub(crate) fn is_recovery_file(path: &Path) -> bool {
+    stem_of_recovery_file(path).is_some() && path.parent() == Some(effective_autorecover_dir(&load_autorecover_config()).as_path())
+}
+
+/// Whether the file is written to its end: a zip has its directory last (APPNOTE 4.3.16, at most 65,535 bytes of comment after it); a protected file is a compound file, whose reader checks it.
+#[cfg(not(target_family = "wasm"))]
+fn is_whole_package(path: &Path) -> bool {
+    use std::io::{Read as _, Seek as _, SeekFrom};
+    const END: u64 = 22 + 65_535;
+    let read = || -> std::io::Result<bool> {
+        let mut file = std::fs::File::open(path)?;
+        let mut head = [0; 4];
+        file.read_exact(&mut head)?;
+        if head == [0xd0, 0xcf, 0x11, 0xe0] {
+            return Ok(true);
+        }
+        let length = file.metadata()?.len();
+        file.seek(SeekFrom::Start(length.saturating_sub(END)))?;
+        let mut tail = Vec::new();
+        file.take(END).read_to_end(&mut tail)?;
+        Ok(head.starts_with(b"PK") && tail.windows(4).any(|w| w == b"PK\x05\x06"))
+    };
+    read().unwrap_or(false)
+}
+
 /// A name `<before><number><after>` in `dir` that no file has, from `number` on, and the file made (empty) in the same step: two processes, or two windows, never get the same one.
 #[cfg(not(target_family = "wasm"))]
 fn claim_free_name(dir: &Path, before: &str, number: u64, after: &str) -> std::io::Result<PathBuf> {
@@ -240,10 +285,10 @@ fn numbered(path: &Path, before: &str, after: &str) -> bool {
     name.strip_prefix(before).and_then(|rest| rest.strip_suffix(after)).is_some_and(|n| !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit()))
 }
 
-/// The recovery files (`.docx`, `.xlsx`, `.pptx`) in the AutoRecover folder `dir`, the newest name first. (An empty one is a name taken for a snapshot that is being written.)
+/// The recovery files (`.docx`, `.xlsx`, `.pptx`) in the AutoRecover folder `dir`, the newest first (those of one time by their names). (An empty one is a name taken for a snapshot that is being written.)
 pub fn scan_recovered_files(dir: &Path) -> Vec<RecoveredFileEntry> {
     let mut entries = Vec::new();
-    let Ok(read_dir) = std::fs::read_dir(dir) else { return entries };
+    let Ok(read_dir) = std::fs::read_dir(dir) else { return Vec::new() };
     for entry in read_dir.flatten() {
         let path = entry.path();
         if path.is_file() && path.extension().and_then(|e| e.to_str()).is_some_and(ibis_formats::document_types::is_editable_core_extension) {
@@ -253,16 +298,16 @@ pub fn scan_recovered_files(dir: &Path) -> Vec<RecoveredFileEntry> {
             if size_bytes == 0 {
                 continue;
             }
-            let modified_str = metadata
-                .and_then(|m| m.modified().ok())
+            let modified = metadata.and_then(|m| m.modified().ok());
+            let modified_str = modified
                 .and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok())
                 .map(|d| format_timestamp_secs(d.as_secs()))
                 .unwrap_or_else(|| "-".to_string());
-            entries.push(RecoveredFileEntry { path, file_name, modified_str, size_bytes, size_str: format_file_size(size_bytes) });
+            entries.push((modified, RecoveredFileEntry { path, file_name, modified_str, size_bytes, size_str: format_file_size(size_bytes) }));
         }
     }
-    entries.sort_by(|a, b| b.path.cmp(&a.path));
-    entries
+    entries.sort_by(|(a_time, a), (b_time, b)| b_time.cmp(a_time).then_with(|| a.path.cmp(&b.path)));
+    entries.into_iter().map(|(_, entry)| entry).collect()
 }
 
 /// The settings panel's state.
@@ -273,12 +318,17 @@ pub struct AutoRecoverSettingsPanel {
     pub(crate) location_input: Entity<InputState>,
     pub disable_for_this_file: bool,
     pub message: String,
+    /// The configuration when the panel opened.
+    opened: AutoRecoverConfig,
 }
 
 /// The recovery panel's state.
 pub struct RecoverUnsavedPanel {
     pub entries: Vec<RecoveredFileEntry>,
     pub(crate) message: String,
+    /// Shown by the app itself at its start (a phone), not asked for from the menu.
+    #[cfg_attr(target_family = "wasm", allow(dead_code))]
+    pub(crate) offered: bool,
 }
 
 /// How often (ms) the timer looks whether a snapshot is due.
@@ -290,29 +340,27 @@ impl BaseEditor {
         self.format_info().extension
     }
 
-    /// A snapshot of the open file in the AutoRecover folder (`<name>_autorecover_<number>.<ext>`, the same file each time). The number is the first free one: a file of that name may be what an
-    /// earlier run left when it crashed, or another process's.
+    /// Where the snapshot of the open file goes, and whether the name was claimed just now (an empty file of it was made).
     #[cfg(not(target_family = "wasm"))]
-    pub fn write_autorecover_snapshot(&mut self) -> Result<PathBuf, String> {
-        let (stem, _) = self.name_parts();
+    fn recovery_target(&self) -> Result<(PathBuf, bool), String> {
+        // A recovered file is of the document it was recovered from: its next copy takes the place of that one, under the same name (the title, `[Recovered] …`, would grow at every recovery).
+        let stem = self.active_autorecover_file.as_deref().filter(|_| self.is_recovered).and_then(stem_of_recovery_file).unwrap_or_else(|| self.name_parts().0);
         let config = load_autorecover_config();
         let dir = effective_autorecover_dir(&config);
         let _ = std::fs::create_dir_all(&dir);
         let (before, after) = (format!("{stem}_autorecover_"), format!(".{}", self.autorecover_extension()));
         // The file written last time (by another window of the same file too), if it is still as this process left it.
         let last = ours().iter().find(|f| f.file_id == self.file_id && f.path.parent() == Some(dir.as_path()) && numbered(&f.path, &before, &after) && as_it_was(&f.path, f.stamp)).map(|f| f.path.clone());
-        let (target, claimed) = match last {
-            Some(path) => (path, false),
-            None => (claim_free_name(&dir, &before, self.file_id, &after).map_err(|e| crate::i18n::format("file.cannot-write", &[("path", &dir.display()), ("error", &e)]))?, true),
-        };
-        // save-entry-ok: the automatic recovery copy (no name the user chose, and it is not the file)
-        if let Err(error) = self.copy_to(&target) {
-            if claimed {
-                let _ = std::fs::remove_file(&target);
-            }
-            return Err(error);
+        match last {
+            Some(path) => Ok((path, false)),
+            None => Ok((claim_free_name(&dir, &before, self.file_id, &after).map_err(|e| crate::save::cannot_write(&dir, &e))?, true)),
         }
-        remember(&target, self.file_id);
+    }
+
+    /// `target` holds this file as it is now: it is the file's snapshot.
+    #[cfg(not(target_family = "wasm"))]
+    fn register_snapshot(&mut self, target: PathBuf, serial: Option<u64>) {
+        remember(&target, self.file_id, serial);
         // The snapshot of this very file under another name (the folder or the document's name changed) is older than this one. That of a file the window showed before is left.
         if let Some(before) = self.active_autorecover_file.replace(target.clone()).filter(|before| *before != target)
             && ours().iter().any(|f| f.path == before && f.file_id == self.file_id)
@@ -320,6 +368,52 @@ impl BaseEditor {
             remove_ours(&before);
         }
         self.last_autorecover_ms = crate::clock::unix_millis();
+    }
+
+    /// The place for the recovery copy of a save to `saved_as`, which the save fills with what it writes before it touches the original (K0305 A12). `None` when there is no place, or when what is
+    /// written is no file of this format (a workbook saved as .csv): then the snapshot is made here, of the whole document.
+    #[cfg(not(target_family = "wasm"))]
+    pub(crate) fn claim_recovery_copy(&mut self, saved_as: &Path) -> Option<PathBuf> {
+        if saved_as.extension().is_some_and(|e| e.eq_ignore_ascii_case(self.autorecover_extension())) {
+            return self.recovery_target().map_err(|e| log::warn!("no recovery copy of the save: {e}")).ok().map(|(target, _)| target);
+        }
+        if let Err(e) = self.write_autorecover_snapshot() {
+            log::warn!("no recovery copy of the save: {e}");
+        }
+        None
+    }
+
+    /// The save has run: the copy it made is the file's snapshot (it goes when the save succeeded, `finish_save`, and stays when it did not). A name it never wrote to is given back.
+    #[cfg(not(target_family = "wasm"))]
+    pub(crate) fn settle_recovery_copy(&mut self, target: Option<PathBuf>) {
+        let Some(target) = target else { return };
+        if std::fs::metadata(&target).is_ok_and(|m| m.len() > 0) {
+            self.register_snapshot(target, None);
+        } else {
+            let _ = std::fs::remove_file(&target);
+        }
+    }
+
+    /// A snapshot of the open file in the AutoRecover folder (`<name>_autorecover_<number>.<ext>`, the same file each time). The number is the first free one: a file of that name may be what an
+    /// earlier run left when it crashed, or another process's.
+    #[cfg(not(target_family = "wasm"))]
+    pub fn write_autorecover_snapshot(&mut self) -> Result<PathBuf, String> {
+        self.write_snapshot_of(None)
+    }
+
+    /// `write_autorecover_snapshot`, of `model` when there is one (the document with something more in it).
+    #[cfg(not(target_family = "wasm"))]
+    fn write_snapshot_of(&mut self, model: Option<ibis_doc_model::Presentation>) -> Result<PathBuf, String> {
+        let (target, claimed) = self.recovery_target()?;
+        // save-entry-ok: the automatic recovery copy (no name the user chose, and it is not the file)
+        let serial = model.is_none().then(|| self.document.change_serial());
+        if let Err(error) = model.map_or_else(|| self.copy_to(&target), |model| self.copy_model_to(&target, model)) {
+            if claimed {
+                let _ = std::fs::remove_file(&target);
+            }
+            return Err(error);
+        }
+        self.register_snapshot(target.clone(), serial);
         Ok(target)
     }
 
@@ -393,6 +487,85 @@ impl BaseEditor {
         .detach();
     }
 
+    /// The app is in the background, where a phone's system may end it with no further word (K0305 A1): each document of this window with something to save is a file of the recovery folder when this
+    /// returns, with what is typed and not yet entered (a formula half written: the user went to another app for a value, and goes on with it), whatever the settings say of the copies made by the clock (the user did not choose to lose this). A document with nothing to save any more has none.
+    #[cfg(not(target_family = "wasm"))]
+    pub(crate) fn keep_edits_in_background(&mut self, cx: &mut Context<Self>) {
+        let documents: Vec<u64> = self.tabs.iter().map(|t| t.document_id).collect();
+        for document in documents {
+            if let Some(Err(error)) = self.with_tab_active(document, Self::keep_document_in_background) {
+                log::warn!("no recovery copy in the background: {error}");
+                self.set_status(format!("{}: {error}", text("shell.autorecover.now-failed")), cx);
+            }
+        }
+    }
+
+    #[cfg(not(target_family = "wasm"))]
+    fn keep_document_in_background(&mut self) -> Result<(), String> {
+        if !self.has_document || !ibis_formats::document_types::is_editable_core_extension(self.autorecover_extension()) {
+            return Ok(());
+        }
+        let unentered = crate::format::with_format!(self, model_with_unentered(self));
+        if unentered.is_none() && !self.is_dirty() {
+            // Saved, or every edit was taken back: an older copy is of edits that are no more.
+            if !self.is_recovered {
+                self.cleanup_active_autorecover_file();
+            }
+            return Ok(());
+        }
+        let serial = self.document.change_serial();
+        let written = self.active_autorecover_file.as_ref().is_some_and(|path| ours().iter().any(|f| f.path == *path && f.file_id == self.file_id && f.serial == Some(serial) && as_it_was(path, f.stamp)));
+        if written && unentered.is_none() && !self.is_markdown_split_dirty() {
+            return Ok(());
+        }
+        // (The system waits for this only so long: the log says how long a big document took.)
+        let started = crate::clock::Instant::now();
+        let path = self.write_snapshot_of(unentered)?;
+        log::info!("recovery copy in the background: {} bytes in {} ms", std::fs::metadata(&path).map_or(0, |m| m.len()), started.elapsed().as_millis());
+        Ok(())
+    }
+
+    /// The app has started on a phone: the copies the last run left (it was ended before the documents were saved) are shown, to be opened or deleted. Nothing is shown when there is none.
+    #[cfg(not(target_family = "wasm"))]
+    pub(crate) fn offer_unsaved_of_last_run(&mut self, cx: &mut Context<Self>) {
+        let dir = effective_autorecover_dir(&load_autorecover_config());
+        // What the last run was writing as it ended (this is the only process of the app on a phone).
+        for file in std::fs::read_dir(&dir).into_iter().flatten().flatten() {
+            let name = file.file_name().to_string_lossy().into_owned();
+            if name.ends_with(".ibis-saving") || (name.contains(MARK) && file.metadata().is_ok_and(|m| m.is_file() && m.len() == 0)) {
+                let _ = std::fs::remove_file(file.path());
+            }
+        }
+        self.offer_unsaved(cx);
+    }
+
+    /// The recovery panel with the whole recovery files no document of this run has; false (and no panel) when there is none.
+    #[cfg(not(target_family = "wasm"))]
+    fn offer_unsaved(&mut self, cx: &mut Context<Self>) -> bool {
+        let taken: Vec<PathBuf> = self.tabs.iter().filter_map(|t| t.active_autorecover_file.clone()).collect();
+        let mut entries = scan_recovered_files(&effective_autorecover_dir(&load_autorecover_config()));
+        entries.retain(|e| e.file_name.contains(MARK) && !taken.contains(&e.path) && is_whole_package(&e.path));
+        if entries.is_empty() {
+            return false;
+        }
+        self.open_recovery_panel(entries, true, cx);
+        true
+    }
+
+    /// The document just read from the recovery file `path` is the unsaved work itself: no file of the user's, not saved until it is saved under a name, and `path` stays its copy until then.
+    #[cfg(not(target_family = "wasm"))]
+    pub(crate) fn became_recovered(&mut self, path: PathBuf, window: &mut Window) {
+        let file_name = path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
+        self.path = None;
+        self.document.set_file(None);
+        self.file_name = Some(crate::i18n::format("shell.autorecover.recovered-name", &[("file_name", &file_name)]).into());
+        self.is_recovered = true;
+        self.document.mark_dirty();
+        remember(&path, self.file_id, Some(self.document.change_serial()));
+        self.active_autorecover_file = Some(path);
+        self.refresh_window_title(window);
+    }
+
     /// The snapshot goes when the file is saved (or its recovery is dismissed).
     pub fn cleanup_active_autorecover_file(&mut self) {
         #[cfg(not(target_family = "wasm"))]
@@ -402,12 +575,13 @@ impl BaseEditor {
     }
 
     /// Closed without saving: the snapshot stays as `Unsaved_…` when that is asked for (and there are edits), else it goes.
-    pub(crate) fn preserve_or_cleanup_autorecover_on_discard(&mut self) {
+    pub fn preserve_or_cleanup_autorecover_on_discard(&mut self) {
         #[cfg(not(target_family = "wasm"))]
         {
             let config = load_autorecover_config();
             if let Some(path) = self.active_autorecover_file.take() {
-                if !(config.keep_last_unsaved && self.document.can_undo()) {
+                // (With the automatic recovery off, only a phone's copy made in the background is here, and the user has now answered for it.)
+                if !(config.enabled && config.keep_last_unsaved && self.document.can_undo()) {
                     remove_ours(&path);
                 } else if forget_ours(&path) {
                     let dir = path.parent().unwrap_or(Path::new("."));
@@ -424,15 +598,20 @@ impl BaseEditor {
     }
 
     /// Dismiss the banner: the file is no longer a recovered one, its snapshot goes.
-    pub(crate) fn dismiss_recovery_banner(&mut self, cx: &mut Context<Self>) {
+    pub fn dismiss_recovery_banner(&mut self, cx: &mut Context<Self>) {
         self.is_recovered = false;
         self.cleanup_active_autorecover_file();
+        // Let go of: there is nothing to save, unless it was edited since.
+        if !self.document.can_undo() {
+            self.document.mark_clean();
+        }
         cx.notify();
     }
 
     /// The band over a recovered file: save it under a name, or let it go.
     pub fn render_recovery_banner(&mut self, cx: &mut Context<Self>) -> Option<AnyElement> {
-        if !self.is_recovered {
+        // (Over a phone's keyboard its height is the text's: it is there again when the keyboard goes.)
+        if !self.is_recovered || self.typing_room_is_low() {
             return None;
         }
         Some(
@@ -447,17 +626,28 @@ impl BaseEditor {
                 .items_center()
                 .justify_between()
                 .gap_2()
+                // (A phone's width has no room for both: the buttons go to a line of their own, K0327.)
+                .flex_wrap()
                 .child(
                     h_flex()
                         .items_center()
                         .gap_2()
-                        .child(Icon::new(Material("history")).size(px(18.)).text_color(rgb(0xd97706)))
-                        .child(div().text_xs().font_weight(FontWeight::MEDIUM).text_color(rgb(0x5d4037)).child(text("shell.autorecover.banner"))),
+                        .min_w_0()
+                        .child(Icon::new(Material("history")).size(px(18.)).flex_none().text_color(rgb(0xd97706)))
+                        .child(div().min_w_0().text_xs().font_weight(FontWeight::MEDIUM).text_color(rgb(0x5d4037)).child(text("shell.autorecover.banner"))),
                 )
                 .child(
                     h_flex()
+                        .relative()
+                        .ml_auto()
+                        .flex_none()
                         .items_center()
                         .gap_2()
+                        .map(|d| {
+                            #[cfg(any(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)), all(feature = "web-test", target_family = "wasm")))]
+                            let d = d.child(crate::scenario::button_probe::probe_child("autorecover-banner-buttons"));
+                            d
+                        })
                         .child(crate::chrome::primary_button("autorecover-banner-save-as").xsmall().label(text("shell.autorecover.save-as")).on_click(cx.listener(|this, _, window, cx| this.save_as(&crate::actions::SaveAs, window, cx))))
                         .child(Button::new("autorecover-banner-dismiss").ghost().xsmall().label(text("shell.autorecover.discard")).on_click(cx.listener(|this, _, _, cx| this.dismiss_recovery_banner(cx)))),
                 )
@@ -476,7 +666,7 @@ impl BaseEditor {
         let interval_input = cx.new(|cx| InputState::new(window, cx).default_value(interval_val.to_string()));
         let location_input = cx.new(|cx| InputState::new(window, cx).default_value(location));
         let disable_for_this_file = self.autorecover_off || doc_freq == Some(0);
-        self.autorecover_settings = Some(AutoRecoverSettingsPanel { enabled: config.enabled, interval_input, keep_last_unsaved: config.keep_last_unsaved, location_input, disable_for_this_file, message: String::new() });
+        self.autorecover_settings = Some(AutoRecoverSettingsPanel { enabled: config.enabled, interval_input, keep_last_unsaved: config.keep_last_unsaved, location_input, disable_for_this_file, message: String::new(), opened: config });
         self.recover_unsaved = None;
         self.sidebar_open = true;
         cx.notify();
@@ -509,7 +699,8 @@ impl BaseEditor {
             }
             Some(path)
         };
-        save_autorecover_config(&AutoRecoverConfig { enabled, interval_minutes, keep_last_unsaved, custom_location });
+        let Some(opened) = self.autorecover_settings.as_ref().map(|p| p.opened.clone()) else { return };
+        change_autorecover_config(&opened, &AutoRecoverConfig { enabled, interval_minutes, keep_last_unsaved, custom_location });
         self.autorecover_off = disable;
         // A file that keeps its own interval (a document's) takes it too: 0 turns the snapshots off for this file.
         crate::format::with_format!(self, set_autorecover_minutes(self, if disable { 0 } else { interval_minutes }, cx));
@@ -535,7 +726,8 @@ impl BaseEditor {
             .p_0().child(check("autorecover-enabled", enabled, "shell.autorecover.enable", |p| p.enabled = !p.enabled))
             .child(crate::chrome::text_field_row(text("shell.autorecover.minutes"), crate::chrome::text_field(&interval_input).unit(text("field.minutes"),px(28.)).spinner("autorecover-interval", crate::chrome::SpinnerSpec::new(1.0, 3).range(1.0, 120.0).integer_only(), cx, |_, _, _, _| {})))
             .child(check("autorecover-keep", keep, "shell.autorecover.keep", |p| p.keep_last_unsaved = !p.keep_last_unsaved))
-            .child(
+            // (A phone keeps the snapshots in the app's own folder: no other can be chosen there, and its path says nothing to the user.)
+            .children((!crate::mobile_os::is_mobile_os()).then(|| {
                 v_flex()
                     .gap(px(4.))
                     .child(crate::chrome::text_field_row(text("shell.autorecover.location"), crate::chrome::text_field(&location_input).full_width().path_picker("autorecover-browse",crate::chrome::PathMode::Folder,Vec::new(),cx,|_,_,_,_|{})))
@@ -545,8 +737,8 @@ impl BaseEditor {
                             p.location_input.update(cx, |input, cx| input.set_value(default, window, cx));
                         }
                         cx.notify();
-                    }))),
-            )
+                    })))
+            }))
             .child(check("autorecover-disable", disable, "shell.autorecover.disable-file", |p| p.disable_for_this_file = !p.disable_for_this_file))
             .child(crate::chrome::action_button("autorecover-now").w(px(160.)).self_start().label(text("shell.autorecover.save-now")).on_click(cx.listener(|this, _, _, cx| {
                 #[cfg(not(target_family = "wasm"))]
@@ -577,7 +769,12 @@ impl BaseEditor {
     /// ファイル > 未保存のファイルの回復…: the panel, with what the AutoRecover folder holds.
     pub fn open_recover_unsaved(&mut self, cx: &mut Context<Self>) {
         let entries = scan_recovered_files(&effective_autorecover_dir(&load_autorecover_config()));
-        self.recover_unsaved = Some(RecoverUnsavedPanel { entries, message: String::new() });
+        self.open_recovery_panel(entries, false, cx);
+    }
+
+    /// The recovery panel with `entries`; `offered`: shown by the app itself at its start.
+    fn open_recovery_panel(&mut self, entries: Vec<RecoveredFileEntry>, offered: bool, cx: &mut Context<Self>) {
+        self.recover_unsaved = Some(RecoverUnsavedPanel { entries, message: String::new(), offered });
         self.autorecover_settings = None;
         self.sidebar_open = true;
         cx.notify();
@@ -587,7 +784,21 @@ impl BaseEditor {
     pub fn open_recovered_entry(&mut self, index: usize, window: &mut Window, cx: &mut Context<Self>) {
         let Some(entry) = self.recover_unsaved.as_ref().and_then(|p| p.entries.get(index)).cloned() else { return };
         #[cfg(not(target_family = "wasm"))]
+        let offered = self.recover_unsaved.as_ref().is_some_and(|p| p.offered);
+        // On a phone the document that is open stays, in its tab.
+        #[cfg(not(target_family = "wasm"))]
+        let beside = crate::mobile_os::is_mobile_os() && !self.replaceable_by_open();
+        #[cfg(not(target_family = "wasm"))]
         match crate::read_file::read_file(&entry.path) {
+            // The copy of a protected file has its password, which is asked for as for any file; `finish_open_read` makes it the recovered one.
+            Err(err) if err == crate::read_file::NEEDS_PASSWORD => {
+                self.recover_unsaved = None;
+                if beside {
+                    self.open_path_in_new_tab(entry.path, None, window, cx);
+                } else {
+                    self.open_path(entry.path, None, window, cx);
+                }
+            }
             Ok(loaded) => {
                 if let Some((format, _)) = &loaded.foreign_original {
                     if let Some(panel) = self.recover_unsaved.as_mut() {
@@ -596,15 +807,18 @@ impl BaseEditor {
                     cx.notify();
                     return;
                 }
-                let name: SharedString = crate::i18n::format("shell.autorecover.recovered-name", &[("file_name", &entry.file_name)]).into();
-                self.load(loaded.presentation, name, window, cx);
-                self.set_loaded_source(loaded.source);
-                self.path = None;
-                self.is_recovered = true;
-                remember(&entry.path, self.file_id);
-                self.active_autorecover_file = Some(entry.path);
                 self.recover_unsaved = None;
+                if beside {
+                    self.new_tab_for_open(window, cx);
+                }
+                self.load(loaded.presentation, entry.file_name.into(), window, cx);
+                self.set_loaded_source(loaded.source);
+                self.became_recovered(entry.path, window);
                 self.set_status(text("shell.autorecover.opened").to_string(), cx);
+                // The other documents of the last run are offered until each is opened, or the list is closed.
+                if offered {
+                    self.offer_unsaved(cx);
+                }
             }
             Err(err) => {
                 if let Some(p) = self.recover_unsaved.as_mut() {
@@ -617,7 +831,7 @@ impl BaseEditor {
         let _ = (entry, window, cx);
     }
 
-    pub(crate) fn delete_recovered_entry(&mut self, index: usize, cx: &mut Context<Self>) {
+    pub fn delete_recovered_entry(&mut self, index: usize, cx: &mut Context<Self>) {
         if let Some(path) = self.recover_unsaved.as_ref().and_then(|p| p.entries.get(index)).map(|e| e.path.clone()) {
             #[cfg(not(target_family = "wasm"))]
             let _ = std::fs::remove_file(path);
@@ -676,6 +890,32 @@ impl BaseEditor {
 
 #[cfg(all(test, not(target_family = "wasm")))]
 mod tests {
+    /// The time of a copy is the computer's, as the clock's: not UTC (K0327).
+    #[test]
+    fn the_time_of_a_copy_is_the_local_one() {
+        let now = crate::clock::wall_millis() / 1000;
+        let shown = |s: u64| super::format_timestamp_secs(s);
+        let lt = crate::clock::local_now();
+        let local = format!("{:04}-{:02}-{:02} {:02}:{:02}", lt.year, lt.month, lt.day, lt.hour, lt.minute);
+        assert!([now, now + 60].iter().any(|&s| shown(s) == local), "{} is not {local}", shown(now));
+    }
+
+    /// The one written last is at the top, whatever it is called; those of one time are in the order of their names.
+    #[test]
+    fn the_newest_copy_is_listed_first() {
+        let dir = std::env::temp_dir().join(format!("ibis-autorecover-order-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let start = std::time::UNIX_EPOCH + std::time::Duration::from_secs(1_700_000_000);
+        for (name, after) in [("Z_autorecover_9.docx", 0), ("B_autorecover_1.xlsx", 60), ("A_autorecover_2.docx", 60), ("Book1_autorecover_2.xlsx", 120)] {
+            let file = std::fs::File::create(dir.join(name)).unwrap();
+            std::io::Write::write_all(&mut &file, b"copy").unwrap();
+            file.set_modified(start + std::time::Duration::from_secs(after)).unwrap();
+        }
+        let names: Vec<String> = super::scan_recovered_files(&dir).into_iter().map(|e| e.file_name).collect();
+        let _ = std::fs::remove_dir_all(&dir);
+        assert_eq!(names, ["Book1_autorecover_2.xlsx", "A_autorecover_2.docx", "B_autorecover_1.xlsx", "Z_autorecover_9.docx"]);
+    }
+
     /// Many at once never get the same name, and a name that is there is passed over.
     #[test]
     fn a_name_is_given_once() {

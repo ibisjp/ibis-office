@@ -1,5 +1,5 @@
 # ibisOffice UI text (Hebrew): xlsx. key<TAB>text (shell/i18n.rs).
-xlsx.sort	מיון טווח
+xlsx.sort	מיין בסדר עולה
 xlsx.delete-row	מחק שורה
 xlsx.delete-column	מחק עמודה
 xlsx.delete-cells	מחק תאים…
@@ -645,6 +645,7 @@ xlsx.sparkline-date-axis-menu	ציר תאריכים
 xlsx.sparkline-date-axis-on	השתמש בציר תאריכים
 xlsx.sparkline-date-axis-off	ציר כללי (מרווחים שווים)
 xlsx.protect-workbook	הגן על חוברת…
+xlsx.read-only-recommended	מומלץ לקריאה בלבד
 xlsx.unprotect-workbook	בטל הגנה על חוברת…
 _xlsx.protect-structure-and-windows	הגן על מבנה וחלונות
 _xlsx.protect	הגן
@@ -1150,6 +1151,7 @@ _xlsx.name-solid	{name} (מלא)
 _xlsx.name-reverse	{name} (הפוך)
 _xlsx.could-not-create-the-folder-e	לא ניתן ליצור את התיקייה: {e}
 _xlsx.could-not-save-the-template-e	לא ניתן לשמור את התבנית: {e}
+_xlsx.could-not-delete-the-template-e	לא ניתן למחוק את התבנית: {e}
 _xlsx.template-name-was-saved	התבנית "{name}" נשמרה.
 _xlsx.could-not-load-the-template-e	לא ניתן לטעון את התבנית: {e}
 _xlsx.applied-template-name	הוחלה התבנית "{name}".
@@ -2783,6 +2785,11 @@ xlsx.cf.edit-title	עריכת כלל עיצוב מותנה
 
 
 xlsx.sort-level.edit	עריכת תנאי מיון
+xlsx.sort-ask.title	בחירת הטווח למיון
+xlsx.sort-ask.message	יש נתונים ליד התאים שנבחרו. מה ברצונך למיין?
+xlsx.sort-ask.expand	מיון גם של הנתונים הסמוכים
+xlsx.sort-ask.selection	מיון התאים שנבחרו בלבד
+xlsx.sort-merged	לא ניתן למיין את הטווח הזה כי התאים הממוזגים בו אינם באותו גודל. בטל את המיזוג או מזג את כל תאי הטווח לאותו גודל.
 
 xlsx.sort.has-header	השתמש בשורה הראשונה ככותרות
 
@@ -3316,3 +3323,60 @@ xlsx.ods-unkept.pivot-tables	טבלאות ציר
 xlsx.xls-unkept.cells-out-of-range	תאים מעבר ל-65,536 שורות או 256 עמודות
 xlsx.xls-unkept.sparklines	קווים ממוזערים
 xlsx.xls-unkept.tables	טבלאות
+xlsx.apply-medical-master	מתן שמות לקודי החשבון מקובץ אב…
+xlsx.medical-master.not-receipt	חוברת עבודה זו אינה חשבון פתוח (RECEIPTC.UKE). שמות ניתנים בגיליון הפירוט של חוברת שנפתחה מחשבון.
+xlsx.medical-master.no-names	בקובץ שנבחר אין זוגות של קוד ושם (בחר קובץ CSV או TSV עם הקוד בעמודה הראשונה והשם בשנייה). דבר לא שונה.
+xlsx.medical-master.no-match	בקובץ האב אין אף קוד של חשבון זה (מלבד אלה שכבר יש להם אותו שם). דבר לא שונה.
+xlsx.medical-master.applied	שורות שקיבלו שם מקובץ האב: {count}
+xlsx.medical-master.read-failed	לא ניתן לקרוא את הקובץ: {error}
+xlsx.medical-data-check	בדיקת איכות נתונים רפואיים…
+xlsx.medical-check.clean	לא נמצאו תאריכים שנכתבו בעידן יפני ולא שמות שנכתבו בתווים חלופיים.
+xlsx.medical-check.found	תאים לבדיקה: {count}
+xlsx.medical-check.era-heading	תאריכים שנכתבו בעידן יפני (בלוח הגרגוריאני מערכות אחרות יכולות לקרוא אותם):
+xlsx.medical-check.variant-heading	שמות שנכתבו בתווים חלופיים (ייתכן שזה אותו אדם):
+xlsx.medical-check.hidden	 (גיליון מוסתר)
+xlsx.medical-check.more	ועוד {count}
+xlsx.vba.runtime-unavailable-title	סביבת הריצה של VBA אינה זמינה
+xlsx.vba.runtime-unavailable	סביבת הריצה של VBA (ibis_vba) לא נמצאה או שגרסתה אינה תואמת. אנא התקן מחדש את ibisOffice.
+xlsx.infobar.vba.title	אזהרת אבטחה
+xlsx.infobar.vba.message	פקודות מאקרו הושבתו. הפעל רק אם אתה סומך על חוברת עבודה זו.
+xlsx.infobar.vba.enable	הפעל פקודות מאקרו
+xlsx.infobar.vba-adodb.title	אזהרת חיבור נתונים חיצוני
+xlsx.infobar.vba-adodb.message	מאקרו ניסה להתחבר למסד נתונים מחוץ לתיקיית חוברת העבודה.
+xlsx.infobar.vba-adodb.allow	אפשר חיבור חיצוני
+xlsx.open-vba-editor	עורך Visual Basic…
+xlsx.open-vba-macros	פקודות מאקרו…
+xlsx.record-macro	הקלט מאקרו
+xlsx.stop-recording-macro	עצור הקלטה
+xlsx.vba.editor-title	עורך Visual Basic
+xlsx.vba.macros-title	פקודות מאקרו
+xlsx.vba.module	מודול
+xlsx.vba.code	קוד
+xlsx.vba.procedure	שגרה
+xlsx.vba.run	הפעל
+xlsx.vba.save-project	שמור פרויקט
+xlsx.vba.add-module	הוסף מודול
+xlsx.vba.delete-module	מחק מודול
+xlsx.vba.complete	השלמת קוד
+xlsx.vba.module-actions	פעולות מודול
+xlsx.vba.immediate	פלט מיידי
+xlsx.vba.diagnostics	אבחון
+xlsx.vba.no-errors	אין שגיאות תחביר
+xlsx.vba.debug-start	התחל ניפוי שגיאות
+xlsx.vba.debug-step-in	צעד פנימה
+xlsx.vba.debug-step-over	צעד מעל
+xlsx.vba.debug-continue	המשך
+xlsx.vba.debug-stop	עצור
+xlsx.vba.debug-breakpoint	שורת נקודת עצירה
+xlsx.vba.debug-watch	הערך ביטוי
+xlsx.vba.debug-eval	הערך
+xlsx.vba.debug-locals	משתנים מקומיים
+xlsx.vba.sqlite-db	מסד נתונים SQLite
+xlsx.vba.record-started	הקלטת המאקרו החלה
+xlsx.vba.record-stopped	הקלטת המאקרו נעצרה
+xlsx.vba.save-as-xlsm-notice	שמור כחוברת עבודה התומכת במאקרו (.xlsm) כדי לשמור פקודות מאקרו של VBA.
+xlsx.vba.project-saved	פרויקט VBA נשמר בחוברת העבודה
+xlsx.vba.read-only-blocked	לא ניתן לערוך או לשמור פקודות מאקרו בחוברת עבודה לקריאה בלבד.
+xlsx.vba.no-macros	אין פקודות מאקרו זמינות להפעלה
+xlsx.vba.macros-disabled	לא ניתן להפעיל את פקודת המאקרו מפני שפקודות המאקרו בחוברת עבודה זו מושבתות. אם החוברת מהימנה, לחצו על „{enable}” בסרגל האזהרה והפעילו אותה שוב.
+xlsx.vba.userform-title	טופס משתמש

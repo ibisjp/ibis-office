@@ -52,7 +52,7 @@ fn keep_refreshing(window: &mut Window, cx: &mut App) {
 }
 
 #[cfg(feature = "scenarios")]
-thread_local! {
+ibis_tls::thread_local! {
     static HELD: Cell<Option<bool>> = const { Cell::new(None) };
 }
 

@@ -872,6 +872,7 @@ pptx.timing-panel.transition-timing-slide-index	Chronometraż przejścia slajdu 
 pptx.copy-slide	Kopiuj slajd
 pptx.cut-slide	Wytnij slajd
 pptx.paste-slide	Wklej slajd
+pptx.paste-picture	Obraz
 xlsx.new-note	Nowa notatka
 xlsx.note-edit	Edytuj notatkę
 xlsx.note-delete	Usuń notatkę
@@ -1037,6 +1038,16 @@ pptx.theme-panel.heading-font-latin	Czcionka nagłówków (łacińska)
 pptx.theme-panel.heading-font-east-asian	Czcionka nagłówków (wschodnioazjatycka)
 pptx.theme-panel.body-font-latin	Czcionka treści (łacińska)
 pptx.theme-panel.body-font-east-asian	Czcionka treści (wschodnioazjatycka)
+pptx.theme-panel.heading-font-complex	Czcionka nagłówków (pisma złożone)
+pptx.theme-panel.body-font-complex	Czcionka treści (pisma złożone)
+pptx.theme-fonts	Czcionki motywu
+pptx.theme-fonts.office	Office (Aptos)
+pptx.theme-fonts.calibri	Office 2007-2022 (Calibri)
+pptx.theme-fonts.arial	Arial
+pptx.theme-fonts.times	Times New Roman
+pptx.theme-fonts.century-gothic	Century Gothic
+pptx.theme-fonts.meiryo	Meiryo
+pptx.theme-fonts.customize	Dostosuj czcionki…
 pptx.theme-panel.theme-colors-fonts	Kolory i czcionki motywu
 chart.type.column	Kolumnowy grupowany
 chart.type.column-stacked	Kolumnowy skumulowany
@@ -1261,9 +1272,6 @@ pptx.infobar.final.edit-anyway	Edytuj mimo to
 pptx.infobar.legacy.title	[Tryb zgodności] (PowerPoint 97-2003)
 pptx.infobar.legacy.message	Ta prezentacja została otwarta w starym formacie (tryb zgodności). Przekonwertuj ją do bieżącego formatu, aby korzystać ze wszystkich nowych funkcji.
 pptx.infobar.legacy.convert	Konwertuj do najnowszego formatu
-pptx.infobar.readonly.title	Zalecane tylko do odczytu
-pptx.infobar.readonly.message	Autor chce, aby ta prezentacja była otwierana tylko do odczytu, chyba że musisz wprowadzić zmiany.
-pptx.infobar.readonly.enable-editing	Włącz edytowanie
 pptx.properties-panel.presentation-properties	Właściwości prezentacji
 pptx.properties-panel.slides	Slajdy
 pptx.properties-panel.shapes	Kształty

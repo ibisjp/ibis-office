@@ -1,0 +1,15 @@
+# K0283: the menu layout of the PDF screen (#405 D1 Option B): the document screen's menus (from doc) and ツール > 墨塗り… only. Its coloured tabs are the document's.
+# The columns and kinds: crates/ibis-office-shell/build_menu_layout.rs (from: the whole menu is the one of the file in id). build.rs makes the Rust tables from it.
+menu	path	kind	id	label_key	note
+File		from	doc		
+Edit		from	doc		
+Insert		from	doc		
+Design		from	doc		
+Layout		from	doc		
+References		from	doc		
+Mailings		from	doc		
+Review		from	doc		
+View		from	doc		
+Tools		cmd	tools.redact-pdf		ツール > 墨塗り… only on the PDF screen (#405 D1 Option B; never in File, never in DOCX/XLSX/PPTX/VSDX).
+Window		from	doc		
+Help		from	doc		

@@ -178,8 +178,12 @@ fn slice(p: &FlowParagraph, start: usize, end: usize) -> Vec<FlowRun> {
 
 fn marked(mut runs: Vec<FlowRun>, kind: RevisionKind, author: &str, date: &str, combine: bool) -> Vec<FlowRun> {
     for r in &mut runs {
+        // What is taken from the original is bound to nothing of the revision (`BoundTo` is of one document).
+        if kind.is_delete() {
+            crate::bound_controls::unbind(r);
+        }
         if !combine || r.revision.is_none() {
-            r.revision = Some(Revision { kind: kind.clone(), author: author.to_string(), date: date.to_string() });
+            r.revision = Some(Revision { kind: kind.clone(), author: author.to_string(), date: date.to_string(), also: None });
         }
     }
     runs
@@ -229,7 +233,7 @@ fn compare_paragraphs(original: &FlowParagraph, revised: &FlowParagraph, author:
                 let old = o.format.clone();
                 for run in &mut same {
                     if !combine || run.revision.is_none() {
-                        run.revision = Some(Revision { kind: RevisionKind::Format(old.clone()), author: author.to_string(), date: date.to_string() });
+                        run.revision = Some(Revision { kind: RevisionKind::Format(old.clone()), author: author.to_string(), date: date.to_string(), also: None });
                     }
                 }
             }
@@ -524,6 +528,27 @@ mod tests {
         Block::Paragraph(p)
     }
 
+    /// What is deleted comes from another document: its content controls are bound to nothing of this one (K0434).
+    #[test]
+    fn a_control_of_the_original_is_not_bound() {
+        use crate::bound_controls::BoundTo;
+        let with = |id: u32, text: &str, title: &str| {
+            let mut run = FlowRun::new(FlowRunKind::PlainText { text: text.into(), placeholder: false }, FlowRunStyle::default());
+            run.control = Some(Box::new(crate::flow::ControlInfo { title: title.into(), binding: Some(BoundTo::Title), ..Default::default() }));
+            Block::Paragraph(FlowParagraph { id, runs: vec![run], ..FlowParagraph::default() })
+        };
+        for title in ["", "named"] {
+            let merged = compare_blocks(&[with(1, "old", title)], &[with(1, "new", title)], "A", "D");
+            let runs: Vec<&FlowRun> = merged.iter().filter_map(|b| if let Block::Paragraph(p) = b { Some(&p.runs) } else { None }).flatten().collect();
+            assert!(runs.len() > 1, "{merged:?}");
+            for r in runs {
+                let deleted = r.revision.as_ref().is_some_and(|v| v.kind.is_delete());
+                assert_eq!(r.control.as_ref().and_then(|c| c.binding), (!deleted).then_some(BoundTo::Title), "{title:?}");
+                assert_eq!(r.control.as_ref().map(|c| c.title.as_str()).unwrap_or_default(), title);
+            }
+        }
+    }
+
     /// The paragraph's text with deletions in 【】 and insertions in 《》.
     fn show(b: &Block) -> String {
         let Block::Paragraph(p) = b else { return "[table]".into() };
@@ -628,13 +653,13 @@ mod tests {
         let mut p1 = FlowParagraph { id: 1, ..FlowParagraph::default() };
         p1.runs.push(FlowRun::new(FlowRunKind::Text("Base text ".into()), FlowRunStyle::default()));
         let mut alice_run = FlowRun::new(FlowRunKind::Text("Alice addition".into()), FlowRunStyle::default());
-        alice_run.revision = Some(Revision { kind: RevisionKind::Insert, author: "Alice".into(), date: "2026-10-01".into() });
+        alice_run.revision = Some(Revision { kind: RevisionKind::Insert, author: "Alice".into(), date: "2026-10-01".into(), also: None });
         p1.runs.push(alice_run);
 
         let mut p2 = FlowParagraph { id: 1, ..FlowParagraph::default() };
         p2.runs.push(FlowRun::new(FlowRunKind::Text("Base text ".into()), FlowRunStyle::default()));
         let mut bob_run = FlowRun::new(FlowRunKind::Text("Bob addition".into()), FlowRunStyle::default());
-        bob_run.revision = Some(Revision { kind: RevisionKind::Insert, author: "Bob".into(), date: "2026-10-02".into() });
+        bob_run.revision = Some(Revision { kind: RevisionKind::Insert, author: "Bob".into(), date: "2026-10-02".into(), also: None });
         p2.runs.push(bob_run);
 
         let o = [Block::Paragraph(p1)];

@@ -663,6 +663,17 @@ file.cannot-write	{path} kann nicht geschrieben werden: {error}
 file.save-failed	Speichern nicht möglich: {error}
 file.save-failed-dialog	Die Datei konnte nicht gespeichert werden.
 file.save-failed-detail	Details: {error}
+file.change-not-saved-yet	Dieses Dokument enthält etwas, das noch nicht gespeichert werden kann. ({error})
+file.change-not-saved-yet.undo	Diese Änderung kann noch nicht gespeichert werden. Machen Sie sie rückgängig, um das Dokument zu speichern. ({error})
+file.original.lost	Der Speicherort der Originaldatei ist nicht mehr bekannt. Speichern Sie unter einem anderen Namen.
+file.original.missing	Die Originaldatei wurde nicht gefunden. Speichern Sie unter einem anderen Namen.
+file.original.denied	Es fehlt die Berechtigung, in die Originaldatei zu schreiben (sie kann auch durch Verschieben oder Löschen der Datei verloren gehen). Speichern Sie unter einem anderen Namen.
+file.original.full	Am Speicherort ist nicht genug Speicherplatz frei.
+file.original.incomplete	Die Datei konnte nicht vollständig geschrieben werden.
+file.original.restored	Der vorherige Inhalt der Originaldatei wurde wiederhergestellt.
+file.original.damaged	Die Originaldatei ist möglicherweise leer oder unvollständig. Speichern Sie unter einem anderen Namen.
+file.partly-written	{written} wurde exportiert, {path} jedoch nicht: {error}
+file.only-one-file	Auf diesem Gerät kann ein Export nur eine Datei speichern.
 file.export-failed	Exportieren nicht möglich: {error}
 file.new-failed	Neue Datei konnte nicht erstellt werden: {error}
 file.copy-name	{name} Kopie.{ext}
@@ -779,6 +790,14 @@ shell.autorecover.deleted	Gelöscht
 shell.autorecover.open-failed	Konnte nicht geöffnet werden
 shell.autorecover.opened	Die AutoWiederherstellen-Datei wurde geöffnet. Speichern Sie sie unter einem Namen
 shell.autorecover.recovered-name	[Wiederhergestellt] {file_name}
+shell.kept-file.not-saved	Die Änderung wurde noch nicht gespeichert. Das Speichern wird automatisch wiederholt.
+shell.kept-file.in-use	Eine andere App verwendet die Datei, oder Sie haben keine Schreibberechtigung.
+shell.kept-file.read-only	Die Datei ist schreibgeschützt.
+shell.kept-file.disk-full	Der Datenträger ist voll.
+shell.kept-file.broken	Ein Teil der Datei ist beschädigt und konnte nicht gelesen werden. Der lesbare Teil wird weiter verwendet.
+shell.kept-file.emptied	Die Datei war leer, daher werden die Standardwerte verwendet.
+shell.kept-file.keys-lost	Die Datei zum Schutz der Schlüssel war beschädigt und wurde neu erstellt. Geben Sie die API-Schlüssel Ihrer anderen Verbindungen erneut ein.
+shell.kept-file.lost-at-quit	Die letzte Änderung konnte beim letzten Beenden nicht gespeichert werden.
 file.without-macros-done	Ohne Makros exportiert: {path}
 settings.save	Speichern
 settings.trust	Trust Center
@@ -798,6 +817,7 @@ settings.trust.links-warning	Eine Warnleiste anzeigen, wenn ich eine Arbeitsmapp
 settings.trust.links-note	Die Werte der Verknüpfungen bleiben wie zuletzt gespeichert. Aktualisieren Sie sie mit der Leiste oder unter Daten > Arbeitsmappenverknüpfungen.
 settings.trust.macros	Makros
 settings.trust.macros-note	VBA-Makros werden nicht ausgeführt. Eine Datei mit Makros (.xlsm und ähnlich) wird mit ihren Makros unverändert gespeichert.
+settings.trust.macros-note-desktop	Beim Öffnen einer Arbeitsmappe werden ihre VBA-Makros nicht ausgeführt. Es laufen nur die Makros einer Arbeitsmappe, bei der Sie in der Warnleiste auf „{enable}“ geklickt haben. Makros in Dokumenten und Präsentationen werden nicht ausgeführt. Jede Datei wird mit ihren Makros unverändert gespeichert.
 settings.qat.note	Wählen Sie die Befehle, die in der Titelzeile über der Symbolleiste neben Rückgängig und Wiederholen angezeigt werden. Das gilt für alle drei Formate; ein Befehl, den ein Dokument nicht hat, wird darin nicht angezeigt.
 settings.qat.order	Ausgewählte Befehle (Reihenfolge)
 settings.qat.add	Hinzufügen
@@ -868,6 +888,8 @@ file.save-format.odp	OpenDocument-Präsentation (.odp)
 file.print-opened-pdf	PDF in der Standard-App geöffnet
 menu.window	Fenster
 window.open-in-word	In Word öffnen
+window.open-in-ichitaro	In Ichitaro öffnen
+window.open-in-ichitaro.name	Ichitaro
 window.open-in-excel	In Excel öffnen
 window.open-in-powerpoint	In PowerPoint öffnen
 window.open-in-office.confirm-title	Bestätigen
@@ -901,6 +923,7 @@ hyperlink.remove	Link entfernen
 autocorrect.tab.settings	Einstellungen
 autocorrect.tab.dictionary	Ersetzungswörterbuch
 theme.custom-editor	Benutzerdefinierte Farben bearbeiten
+theme.customize-fonts	Schriftarten anpassen
 theme.palette-list	Farbschemata
 math.editor.title	Gleichung
 math.editor.hint	Geben Sie eine Gleichung in UnicodeMath oder LaTeX ein
@@ -961,6 +984,7 @@ shell.comments.save-hint-other	Strg+Eingabe zum Speichern
 shell.menu-search.history	Verlauf
 shell.menu-search.commands	Befehle
 file.modify-locked-no-overwrite	Diese Datei benötigt zum Ändern ihr Kennwort und kann daher nicht überschrieben werden. Verwenden Sie Speichern unter
+file.reading-again-no-overwrite	Die Datei wurde in einer anderen App geändert und wird neu geladen. Speichern Sie nach dem Laden erneut
 start.update	ibisOffice aktualisieren
 start.version	Vers. {version}
 shell.open-failed.title	Die Datei konnte nicht geöffnet werden
@@ -1287,6 +1311,8 @@ shell.host-file.error-rename	Die Datei konnte nicht umbenannt werden.
 shell.host-file.error-path-title	Der Pfad kann nicht abgerufen werden
 shell.host-file.error-path	Der Pfad konnte nicht abgerufen werden.
 shell.infobar.host.readonly.title	Schreibgeschützt
+shell.infobar.read-only-recommended.message	Diese Datei ist so eingestellt, dass sie schreibgeschützt geöffnet wird.
+shell.infobar.read-only-recommended.edit	Bearbeiten
 shell.infobar.host.readonly.message	Dieses Dokument ist schreibgeschützt.
 shell.infobar.host.save-as	Speichern unter
 shell.infobar.host.notice.title	Hinweis
@@ -1300,6 +1326,8 @@ shell.web-pdf.print-opened	Die PDF-Datei wurde in einem neuen Tab geöffnet. Dru
 shell.web-pdf.pictures-skipped	In der Browserversion gelten die Druckeinstellungen für Farbe, Rahmen, Handzettel, Notizen und Gliederung nicht für die PDF-Datei. Die Seiten wurden so erstellt, wie sie sind.
 shell.web-pdf.missing-glyphs#one	Die Schriftdaten konnten nicht abgerufen werden, daher fehlt {count} Zeichen in der PDF-Datei
 shell.web-pdf.missing-glyphs#other	Die Schriftdaten konnten nicht abgerufen werden, daher fehlen {count} Zeichen in der PDF-Datei
+shell.web-pdf.missing-pictures#one	{count} Bild konnte nicht gelesen werden und fehlt in der PDF-Datei
+shell.web-pdf.missing-pictures#other	{count} Bilder konnten nicht gelesen werden und fehlen in der PDF-Datei
 shell.host.export-not-allowed	Der Export in diesem Format ist ausgeschaltet.
 shell.host.local-save-refused	Die Datei wurde nicht auf diesem Computer gespeichert.
 shell.infobar.signature.title	Digitale Signatur
@@ -1315,6 +1343,10 @@ shell.signature.report.head	Signatur {n} ({part}): {result}
 shell.signature.report.signer	  Unterzeichner (Name im Zertifikat): {name}
 shell.signature.report.value	  Signaturwert: {state}
 shell.signature.report.trust	  Zertifikat: {state}
+shell.signature.report.timestamp	  Zeitstempel: {time} ({state})
+shell.signature.report.timestamp-no-time	  Zeitstempel: {state}
+shell.signature.report.timestamp-none	  Zeitstempel: keiner
+shell.signature.report.timestamp-tsa-trust	  Zeitstempelzertifikat: {state}
 shell.signature.trust.checking	prüft…
 shell.signature.trust.trusted	vertrauenswürdig (mit dem Vertrauensspeicher des Betriebssystems geprüft; keine Probleme mit der Kette, dem Widerruf oder dem Gültigkeitszeitraum)
 shell.signature.trust.revocation-unknown	die Kette ist vertrauenswürdig, aber der Widerruf konnte nicht geprüft werden
@@ -1333,12 +1365,13 @@ shell.signature.report.content-type-changed	  Teile, deren Inhaltstyp nicht dem 
 shell.signature.report.unlisted-relationships	  Beziehungen, die nach dem Signieren hinzugefügt wurden: {count} (Microsoft Office hält eine solche Datei für ungültig)
 shell.signature.report.duplicate-names	  Die Datei hat zwei Teile, deren Namen sich nur durch Groß-/Kleinschreibung unterscheiden (in einem Paket nicht zulässig): es wird nicht geprüft, welcher davon signiert ist
 shell.signature.report.uncovered-by-all	Teile, die keine Signatur der Datei aufführt: {count}
-shell.signature.report.notice	Geprüft wurden: der Signaturwert, die Digests der von der Signatur erfassten Teile und das Vertrauen in das Signaturzertifikat (Kette, Widerruf und Gültigkeitszeitraum, beurteilt mit dem Vertrauensspeicher des Betriebssystems). Zeitstempel und ob die Signatur das gesamte Dokument umfasst, wurden nicht geprüft; dies ist daher kein Urteil, dass die Signatur gültig ist. Um das Dokument nach der Bearbeitung zu prüfen, speichern Sie es und öffnen Sie die gespeicherte Datei erneut.
+shell.signature.report.notice	Geprüft wurden: der Signaturwert, die Digests der von der Signatur erfassten Teile, das Vertrauen in das Signaturzertifikat (Kette, Widerruf und Gültigkeitszeitraum, beurteilt mit dem Vertrauensspeicher des Betriebssystems) sowie vorhandene Zeitstempel. Dies ist keine rechtliche Beurteilung der Gültigkeit der Signatur. Um das Dokument nach der Bearbeitung zu prüfen, speichern Sie es und öffnen Sie die gespeicherte Datei erneut.
 shell.signature.result.consistent	der Signaturwert und die Digests stimmen überein
 shell.signature.result.mismatch	etwas stimmt nicht überein (die Datei könnte nach dem Signieren geändert worden sein)
 shell.signature.result.unsupported	ein Algorithmus oder eine Transformation wird nicht unterstützt, daher konnten einige Teile nicht geprüft werden
 shell.signature.result.uninspectable	einige Teile konnten nicht geprüft werden
 shell.signature.result.malformed	die Signatur ist fehlerhaft ({reason})
+shell.signature.timestamp.malformed	ungültiges Format
 shell.signature.check.match	stimmt überein
 shell.signature.check.mismatch	stimmt nicht überein
 shell.signature.check.part-missing	der Teil fehlt
@@ -1349,6 +1382,7 @@ shell.signature.reason.no-key	die Signatur hat kein Zertifikat oder keinen Schl�
 shell.signature.reason.bad-key	das Zertifikat kann nicht gelesen werden
 shell.signature.reason.target-missing	das Ziel existiert nicht
 shell.signature.reason.not-xml	es ist kein XML
+shell.signature.reason.bad-token	das Zeitstempel-Token kann nicht gelesen werden
 shell.signature.malformed.relationships	ein Beziehungsteil kann nicht gelesen werden
 shell.signature.malformed.origin-missing	es gibt Signaturteile, aber keine Beziehung zum Signaturursprung
 shell.signature.malformed.origin-part-missing	der Ursprungsteil der Signatur fehlt
@@ -1595,6 +1629,10 @@ xdw.error.unsupported-drawing	Die Seite enthält eine nicht unterstützte Zeichn
 xdw.error.limit	Dieses DocuWorks-Dokument überschreitet die Grenzen für das Lesen.
 settings.document.marks	Formatierungszeichen
 settings.document.marks-note	Wählen Sie die Formatierungszeichen, die ein Dokumentfenster immer anzeigt. Die ¶-Schaltfläche zeigt alle an, auch die hier nicht gewählten.
+settings.document.dark-page.off	Aus
+settings.document.dark-page.follow-appearance	Erscheinungsbild folgen
+settings.document.dark-page.always	Immer ein
+settings.document.dark-page-note	Standardverhalten für „Dunkelmodus (Seite)“ beim Öffnen von Dokumenten. Drucken und PDF-Export erfolgen immer auf weißem Papier.
 settings.spreadsheet.sheet-list	Blattliste
 settings.spreadsheet.sheet-list-search-min	Suchfeld ab dieser Anzahl von Blättern anzeigen
 settings.spreadsheet.sheet-list-search-min-unit	Blätter
@@ -2115,6 +2153,9 @@ settings.multiple-files	Mehrere Dateien
 settings.multiple-files.tab	Registerkarten
 settings.multiple-files.window	Getrennte Fenster
 settings.multiple-files.note	Wählen Sie, ob mehrere Dateien als Tabs im selben Fenster oder in getrennten Fenstern geöffnet werden. Änderungen gelten für als Nächstes geöffnete Dateien.
+settings.startup-window-size	Fenstergröße beim Start
+settings.startup-window-size.start-fixed	Startfenster fest, Bearbeitungsfenster merken
+settings.startup-window-size.remember-all	Alle merken
 tab.new	Neuer Tab
 tab.new-menu	Neuer Tab nach Typ
 tab.close	Tab schließen
@@ -2232,4 +2273,15 @@ a11y.target.slide	Folie {n}
 a11y.target.picture	Bild
 a11y.target.shape	Form
 a11y.target.chart	Diagramm
-quicklook.table-preview-limit	Die Vorschau zeigt höchstens 1000 Zeilen.
+quicklook.table-preview-head#one	Die Vorschau zeigt die erste {n} Zeile.
+quicklook.table-preview-head#other	Die Vorschau zeigt die ersten {n} Zeilen.
+dicom.profile.load	Profil laden…
+dicom.profile.bad	Die gewählte Datei konnte nicht als Anonymisierungsprofil (JSON-Objekt) gelesen werden. Die Einstellungen wurden nicht geändert.
+dicom.profile.unreadable-tags	Diese Tags des Profils konnten nicht gelesen werden und werden nicht entfernt: {tags}
+dicom.profile.outside	{count} Bereiche des Profils liegen außerhalb des Bildes und wurden nicht hinzugefügt.
+dicom.profile.loaded	Profil geladen: {name}
+settings.trust.vba-trusted	Vertrauenswürdige Makro-Arbeitsmappen
+settings.trust.vba-clear-all	Alle vertrauenswürdigen Makros löschen
+settings.trust.vba-cleared	Alle vertrauenswürdigen Makroeinträge wurden gelöscht.
+view.show-markdown-source	Markdown-Quelltext anzeigen
+shell.host.read-only	Ein schreibgeschützt geöffnetes Dokument kann nicht geändert werden

@@ -19,15 +19,13 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
         ("shell::issue232_saving_an_edited_signed_file_asks_and_cancel_writes_nothing", issue232_saving_an_edited_signed_file_asks_and_cancel_writes_nothing),
         ("shell::issue232_exports_of_a_signed_file_ask", issue232_exports_of_a_signed_file_ask),
         ("shell::issue232_unsigned_files_ask_nothing", issue232_unsigned_files_ask_nothing),
-    ]
-}
-
-/// The rest of #232 (`tasks/doc/test-design/issue-232-rest.md`): the report of a signature's time-stamp. Ignored until the time-stamp is read (実装待ち).
-pub(crate) fn ignored() -> Vec<(&'static str, fn())> {
-    vec![
         ("shell::issue232_t20_the_report_says_the_time_stamp_and_its_time", issue232_t20_the_report_says_the_time_stamp_and_its_time),
         ("shell::issue232_t21_a_time_stamp_that_does_not_agree_is_said_so", issue232_t21_a_time_stamp_that_does_not_agree_is_said_so),
     ]
+}
+
+pub(crate) fn ignored() -> Vec<(&'static str, fn())> {
+    Vec::new()
 }
 
 const SIGNED: [&str; 3] = ["test/signature/signed-docx-paste-source.docx", "test/signature/signed-xlsx-sales.xlsx", "test/signature/signed-text-outline-glow.pptx"];
@@ -60,13 +58,13 @@ fn issue232_signed_files_show_the_bar_and_the_report() {
         i18n::show(Language::Japanese);
         let ja = alert_text(&mut s);
         assert!(ja.contains("\u{96fb}\u{5b50}\u{7f72}\u{540d}\u{306e}\u{78ba}\u{8a8d}") && ja.contains("\u{7f72}\u{540d}\u{5024}\u{ff1a}\u{4e00}\u{81f4}") && ja.contains("ibisOffice Test Signer"), "{path}: {ja}");
-        assert!(ja.contains("\u{4e00}\u{81f4}\u{3057}\u{3066}\u{3044}\u{307e}\u{3059}") && ja.contains("\u{8a3c}\u{660e}\u{66f8}\u{ff1a}") && ja.contains("\u{30bf}\u{30a4}\u{30e0}\u{30b9}\u{30bf}\u{30f3}\u{30d7}\u{3068}\u{3001}\u{7f72}\u{540d}\u{304c}\u{6587}\u{66f8}\u{5168}\u{4f53}"), "{path}: {ja}");
+        assert!(ja.contains("\u{4e00}\u{81f4}\u{3057}\u{3066}\u{3044}\u{307e}\u{3059}") && ja.contains("\u{8a3c}\u{660e}\u{66f8}\u{ff1a}") && ja.contains("\u{30bf}\u{30a4}\u{30e0}\u{30b9}\u{30bf}\u{30f3}\u{30d7}\u{ff1a}\u{306a}\u{3057}") && ja.contains("\u{6cd5}\u{5f8b}\u{4e0a}\u{306e}\u{6709}\u{52b9}\u{6027}"), "{path}: {ja}");
         // The same in English, from the tables.
         s.update(|e, _, cx| e.dismiss_alert(cx));
         i18n::show(Language::English);
         let en = alert_text(&mut s);
         i18n::show(Language::Japanese);
-        assert!(en.contains("Check Digital Signatures") && en.contains("Signature value: matches") && en.contains("Certificate: ") && en.contains("Time stamps and whether") && en.contains("were not checked"), "{path}: {en}");
+        assert!(en.contains("Check Digital Signatures") && en.contains("Signature value: matches") && en.contains("Certificate: ") && en.contains("Time stamp: none") && en.contains("not a legal judgment"), "{path}: {en}");
         assert!(!en.chars().any(|c| ('\u{3040}'..='\u{30ff}').contains(&c) || ('\u{4e00}'..='\u{9fff}').contains(&c)), "{path}: no Japanese in the English report: {en}");
     }
 }
@@ -246,15 +244,16 @@ fn issue232_t20_the_report_says_the_time_stamp_and_its_time() {
 /// T21 (R19): a time-stamp of other bytes, a changed TSA signature and a token that cannot be read are each said in the time-stamp's line, not as
 /// "matches"; a file without a time-stamp says it has none.
 fn issue232_t21_a_time_stamp_that_does_not_agree_is_said_so() {
-    i18n::show(Language::English);
     for name in ["ts-imprint-mismatch.docx", "ts-tsa-signature-broken.docx", "ts-not-a-token.docx"] {
         let mut s = Scenario::open(&format!("test/signature/timestamp/{name}"));
+        i18n::show(Language::English);
         let report = alert_text(&mut s);
         let stamps = time_stamp_lines(&report);
         assert!(!stamps.is_empty(), "{name}: a time-stamp line: {report}");
         assert!(!stamps.iter().any(|l| l.contains("matches") && !l.contains("does not match")), "{name}: not said to match: {report}");
     }
     let mut s = Scenario::open("test/signature/office-signed-docx-report.docx");
+    i18n::show(Language::English);
     let report = alert_text(&mut s);
     assert!(time_stamp_lines(&report).iter().any(|l| l.contains("none") || l.contains("No time stamp")), "no time-stamp is said: {report}");
     i18n::show(Language::Japanese);

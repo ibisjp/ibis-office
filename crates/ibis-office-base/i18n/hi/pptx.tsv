@@ -871,6 +871,7 @@ pptx.timing-panel.transition-timing-slide-index	स्लाइड {index} क�
 pptx.copy-slide	स्लाइड कॉपी करें
 pptx.cut-slide	स्लाइड काटें
 pptx.paste-slide	स्लाइड पेस्ट करें
+pptx.paste-picture	चित्र
 xlsx.new-note	नया नोट
 xlsx.note-edit	नोट संपादित करें
 xlsx.note-delete	नोट हटाएँ
@@ -1036,6 +1037,16 @@ pptx.theme-panel.heading-font-latin	शीर्षक फ़ॉन्ट (ल�
 pptx.theme-panel.heading-font-east-asian	शीर्षक फ़ॉन्ट (पूर्वी एशियाई)
 pptx.theme-panel.body-font-latin	मुख्य फ़ॉन्ट (लैटिन)
 pptx.theme-panel.body-font-east-asian	मुख्य फ़ॉन्ट (पूर्वी एशियाई)
+pptx.theme-panel.heading-font-complex	शीर्षक फ़ॉन्ट (जटिल लिपि)
+pptx.theme-panel.body-font-complex	मुख्य फ़ॉन्ट (जटिल लिपि)
+pptx.theme-fonts	थीम फ़ॉन्ट
+pptx.theme-fonts.office	Office (Aptos)
+pptx.theme-fonts.calibri	Office 2007-2022 (Calibri)
+pptx.theme-fonts.arial	Arial
+pptx.theme-fonts.times	Times New Roman
+pptx.theme-fonts.century-gothic	Century Gothic
+pptx.theme-fonts.meiryo	Meiryo
+pptx.theme-fonts.customize	फ़ॉन्ट अनुकूलित करें…
 pptx.theme-panel.theme-colors-fonts	थीम रंग और फ़ॉन्ट
 chart.type.column	समूहित कॉलम
 chart.type.column-stacked	स्टैक्ड कॉलम
@@ -1258,9 +1269,6 @@ pptx.infobar.final.edit-anyway	फिर भी संपादित करे�
 pptx.infobar.legacy.title	[संगतता मोड] (PowerPoint 97-2003)
 pptx.infobar.legacy.message	यह प्रस्तुति पुराने प्रारूप (संगतता मोड) में खोली गई थी। सभी नई सुविधाएँ उपयोग करने के लिए वर्तमान प्रारूप में बदलें।
 pptx.infobar.legacy.convert	नवीनतम प्रारूप में बदलें
-pptx.infobar.readonly.title	केवल-पठन की सिफ़ारिश
-pptx.infobar.readonly.message	लेखक चाहते हैं कि आप बदलाव करने की ज़रूरत न हो तो इस प्रस्तुति को केवल-पठन में खोलें।
-pptx.infobar.readonly.enable-editing	संपादन सक्षम करें
 pptx.properties-panel.presentation-properties	प्रस्तुति गुण
 pptx.properties-panel.slides	स्लाइड
 pptx.properties-panel.shapes	आकार

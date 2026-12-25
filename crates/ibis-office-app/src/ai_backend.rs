@@ -79,7 +79,7 @@ fn edit_names() -> Vec<String> {
         .collect()
 }
 
-thread_local! {
+ibis_tls::thread_local! {
     static HOST: RefCell<Option<LiveHost>> = const { RefCell::new(None) };
 }
 

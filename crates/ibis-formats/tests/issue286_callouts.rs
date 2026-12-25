@@ -67,7 +67,6 @@ fn check(name: &str, markdown: &str, titles: &[&str]) {
 }
 
 #[test]
-#[ignore = "#286: Obsidian callouts are not yet read (実装待ち)"]
 fn issue286_t01_kind_title_and_fold_sign_come_back() {
     check("lower case, a title", "> [!note] 会議の前に\n> 資料を読んでおく。\n", &["会議の前に"]);
     check("fold +", "> [!tip]+ Opened at first\n> A body.\n", &["Opened at first"]);
@@ -78,7 +77,6 @@ fn issue286_t01_kind_title_and_fold_sign_come_back() {
 }
 
 #[test]
-#[ignore = "#286: Obsidian callouts are not yet read (実装待ち)"]
 fn issue286_t02_every_kind_of_obsidian_and_one_of_its_own() {
     // Obsidian's kinds and their other names (help.obsidian.md, Callouts), and a kind of the writer's own.
     for kind in [
@@ -90,7 +88,6 @@ fn issue286_t02_every_kind_of_obsidian_and_one_of_its_own() {
 }
 
 #[test]
-#[ignore = "#286: the body of a callout is one paragraph now (実装待ち)"]
 fn issue286_t03_a_body_of_several_blocks_stays_in_the_callout() {
     let markdown = "\
 > [!important]- 実装必須の機能
@@ -115,7 +112,6 @@ fn issue286_t03_a_body_of_several_blocks_stays_in_the_callout() {
 }
 
 #[test]
-#[ignore = "#286: Obsidian callouts are not yet read (実装待ち)"]
 fn issue286_t04_callouts_in_callouts_lists_and_one_after_another() {
     check("nested", "> [!note] 外\n> 外の本文\n>\n> > [!tip]- 内\n> > 内の本文\n", &["外", "内"]);
     check("in a list item", "- 項目\n\n  > [!todo] やること\n  > 本文\n", &["やること"]);
@@ -124,7 +120,6 @@ fn issue286_t04_callouts_in_callouts_lists_and_one_after_another() {
 }
 
 #[test]
-#[ignore = "#286: Obsidian callouts are not yet read (実装待ち)"]
 fn issue286_t05_the_title_keeps_its_formatting_and_the_body_may_be_empty() {
     check("formatted title", "> [!info] **重要** と [リンク](https://example.com) と `code`\n> 本文\n", &["重要"]);
     check("only a title", "> [!note] 題名だけ\n", &["題名だけ"]);
@@ -152,7 +147,6 @@ fn issue286_t06_what_is_not_an_obsidian_callout_is_unchanged() {
 /// An edit on the document screen is written back inside the callout: a new title, and a paragraph added after the last paragraph of the body (Enter at its
 /// end makes a paragraph of the same properties, as this copies them).
 #[test]
-#[ignore = "#286: Obsidian callouts are not yet read (実装待ち)"]
 fn issue286_t07_an_edit_of_the_title_and_a_new_paragraph_are_written_back() {
     let markdown = "> [!tip]- 古い題名\n> 一つ目の段落\n\n本文の外\n";
     let mut opened = open_markdown(markdown.as_bytes().to_vec()).expect("opens");
@@ -192,8 +186,9 @@ fn issue286_t07_an_edit_of_the_title_and_a_new_paragraph_are_written_back() {
 }
 
 /// The rest of the document is written as before: a file with callouts and other blocks, saved without an edit, keeps the blocks around the callouts.
+/// Note (#421 D1 Option A, Commander-approved 2026-12-21): OSS `:::tip` containers intentionally normalize to GFM Alert `> [!TIP]` on Markdown export
+/// (`issue421_t08_roundtrip_or_profile_contract`); all other surrounding blocks (front matter, heading, ordered list, GFM Alert, callout) stay verbatim.
 #[test]
-#[ignore = "#286: Obsidian callouts are not yet read (実装待ち)"]
 fn issue286_t08_the_blocks_around_callouts_are_unchanged() {
     let markdown = "\
 ---
@@ -221,7 +216,59 @@ tags: [a, b]
 
 後の段落。
 ";
-    check("around", markdown, &["決まったこと"]);
+    let expected = "\
+---
+title: 会議のメモ
+tags: [a, b]
+---
+
+# 見出し
+
+前の段落。
+
+> [!note] 決まったこと
+> - 来週までに試す
+> - 結果を共有する
+
+1. 番号つき
+2. もう一つ
+
+> [!NOTE]
+> GitHub のアラート
+
+> [!TIP] 囲み
+> 中身
+
+後の段落。
+";
+    let (opened, written) = through_the_screen(markdown);
+    assert_eq!(normalised_html(&written), normalised_html(expected), "around: written back through the document screen\n--- written\n{written}");
+    let docx = through_a_docx(markdown);
+    assert_eq!(normalised_html(&docx), normalised_html(expected), "around: written back through a .docx\n--- written\n{docx}");
+    let shown = shown_text(flow(&opened));
+    assert!(!shown.contains("[!"), "around: the callout is shown as a callout:\n{shown}");
+    assert!(shown.contains("決まったこと"), "around: the callout title is shown:\n{shown}");
+}
+
+/// T16 (edge cases): single-line empty callout (`> [!note]`), callout at EOF with no trailing newline,
+/// and a 1,000-line body completing well within 1 second.
+#[test]
+fn issue286_t16_edge_cases_empty_eof_no_newline_and_1000_lines() {
+    check("single-line empty callout", "> [!note]\n", &["note"]);
+    check("no trailing newline at EOF", "> [!tip] 改行なし\n> 最後の行", &["改行なし"]);
+
+    let mut long_md = String::from("> [!note] 長い本文\n");
+    for n in 1..=1000 {
+        long_md.push_str(&format!("> 行 {n}\n"));
+    }
+    let start = std::time::Instant::now();
+    let (opened, written) = through_the_screen(&long_md);
+    let elapsed = start.elapsed();
+    assert!(elapsed < std::time::Duration::from_secs(1), "1,000-line callout took {elapsed:?} (>= 1s)");
+    assert_eq!(normalised_html(&written), normalised_html(&long_md));
+    let shown = shown_text(flow(&opened));
+    assert!(!shown.contains("[!"));
+    assert!(shown.contains("長い本文") && shown.contains("行 1000"));
 }
 
 // ---- x-ibis-blocks: the kinds of the writer's own, their title and look in the front matter (the user, 2026-12-18: Q3 is in) ----
@@ -273,7 +320,6 @@ fn check_defined(name: &str, markdown: &str, front_matter: &str, title: &str, to
 
 /// R11・R12・R13: a kind defined in the front matter is shown with the definition's title and tone, and comes back without the title written into it.
 #[test]
-#[ignore = "#286: x-ibis-blocks is not yet read (実装待ち)"]
 fn issue286_t17_a_kind_defined_in_the_front_matter_has_its_title_and_tone() {
     let fm = "x-ibis-blocks: { must: { title: 実装必須機能, tone: important } }\n";
     check_defined("flow mapping", &format!("---\n{fm}---\n\n> [!must]\n> 本文の一。\n"), fm, "実装必須機能", "important", "本文の一");
@@ -289,7 +335,6 @@ fn issue286_t17_a_kind_defined_in_the_front_matter_has_its_title_and_tone() {
 
 /// R11・R13: a title written in the callout is shown instead of the definition's, and comes back as written; the definition's tone still applies.
 #[test]
-#[ignore = "#286: x-ibis-blocks is not yet read (実装待ち)"]
 fn issue286_t18_a_written_title_wins_over_the_definition() {
     let fm = "x-ibis-blocks:\n  must: { title: 実装必須機能, tone: important }\n";
     let md = format!("---\n{fm}---\n\n> [!must] この節だけの題名\n> 本文。\n");
@@ -300,7 +345,6 @@ fn issue286_t18_a_written_title_wins_over_the_definition() {
 
 /// R14: a kind with no definition has the look of note and its name as its title; written back without a title.
 #[test]
-#[ignore = "#286: x-ibis-blocks is not yet read (実装待ち)"]
 fn issue286_t19_a_kind_without_a_definition_looks_like_note() {
     for (name, md) in [
         ("no front matter", "> [!memo]\n> 本文。\n".to_string()),
@@ -317,7 +361,6 @@ fn issue286_t19_a_kind_without_a_definition_looks_like_note() {
 /// R15: a definition that cannot be used does not stop the file from opening, and the file comes back as it was. A tone that is not one of the five is
 /// note's look, a definition without a title shows the kind's name, x-ibis-blocks that is not a mapping, and YAML that does not parse, define nothing.
 #[test]
-#[ignore = "#286: x-ibis-blocks is not yet read (実装待ち)"]
 fn issue286_t20_a_broken_definition_is_ignored_and_kept() {
     for (name, fm, title, tone_name) in [
         ("an unknown tone", "x-ibis-blocks: { must: { title: 実装必須機能, tone: purple } }\n", "実装必須機能", "note"),
@@ -336,7 +379,6 @@ fn issue286_t20_a_broken_definition_is_ignored_and_kept() {
 
 /// R11 (the designer's addition, Q4 of 5 節): a kind matches its definition whatever its case, as Obsidian reads kinds; the kind is written back as written.
 #[test]
-#[ignore = "#286: x-ibis-blocks is not yet read (実装待ち)"]
 fn issue286_t21_a_kind_matches_its_definition_in_any_case() {
     let fm = "x-ibis-blocks: { must: { title: 実装必須機能, tone: important } }\n";
     check_defined("upper case", &format!("---\n{fm}---\n\n> [!MUST]\n> 本文。\n"), fm, "実装必須機能", "important", "本文");
@@ -346,7 +388,6 @@ fn issue286_t21_a_kind_matches_its_definition_in_any_case() {
 
 /// R13: an edit of the title shown from the definition writes it into the callout; an edit of the body only leaves the callout's line without a title.
 #[test]
-#[ignore = "#286: x-ibis-blocks is not yet read (実装待ち)"]
 fn issue286_t22_an_edit_of_the_defined_title_is_written_into_the_callout() {
     let fm = "---\nx-ibis-blocks: { must: { title: 実装必須機能, tone: important } }\n---\n\n";
     let md = format!("{fm}> [!must]\n> 本文。\n");
@@ -372,4 +413,98 @@ fn issue286_t22_an_edit_of_the_defined_title_is_written_into_the_callout() {
         let written = export_presentation_to_markdown(&opened.presentation).unwrap();
         assert_eq!(normalised_html(&written), normalised_html(&expected), "{name}\n--- written\n{written}");
     }
+}
+
+/// Q5 (user decision 2026-12-18): `x-ibis-blocks` applies only to custom kinds; definitions targeting
+/// built-in Obsidian kinds/aliases (e.g. `note`, `tip`, `hint`, `warning`) are ignored visually while
+/// the front matter is preserved verbatim on round-trip.
+#[test]
+fn issue286_q5_x_ibis_blocks_does_not_override_builtin_kinds() {
+    let fm = "x-ibis-blocks:\n  note: { title: 上書きメモ, tone: caution }\n  hint: { title: 上書きヒント, tone: warning }\n";
+    let md = format!("---\n{fm}---\n\n> [!note]\n> 本文1。\n\n> [!hint]\n> 本文2。\n");
+    let (opened, written) = through_the_screen(&md);
+    assert!(written.contains(fm), "front matter preserved verbatim:\n{written}");
+    assert_eq!(normalised_html(&written), normalised_html(&md));
+    let docx = through_a_docx(&md);
+    assert!(docx.contains(fm), "front matter preserved through .docx:\n{docx}");
+    assert_eq!(normalised_html(&docx), normalised_html(&md));
+    let doc = flow(&opened);
+    let shown = shown_text(doc);
+    assert!(!shown.contains("上書きメモ"), "built-in `note` must not be overridden:\n{shown}");
+    assert!(!shown.contains("上書きヒント"), "built-in alias `hint` must not be overridden:\n{shown}");
+    assert_eq!(look_of(paragraph_with(doc, "本文1")), tone("note"));
+    assert_eq!(look_of(paragraph_with(doc, "本文2")), tone("tip"));
+}
+
+/// T10 (R9): Survey `.md` files in this repository (`docs/`, `publish/`, `tasks/doc/`) and report
+/// `Markdown Source` paragraph ratio and CommonMark HTML round-trip parity.
+#[test]
+#[ignore = "T10 repo .md round-trip survey (run with --ignored --nocapture)"]
+fn issue286_t10_repo_markdown_roundtrip_survey() {
+    fn collect_md(dir: &std::path::Path, out: &mut Vec<std::path::PathBuf>) {
+        let Ok(entries) = std::fs::read_dir(dir) else { return };
+        for entry in entries.flatten() {
+            let p = entry.path();
+            if p.is_dir() {
+                if p.file_name().is_some_and(|n| n == "scratch") {
+                    continue;
+                }
+                collect_md(&p, out);
+            } else if p.extension().is_some_and(|e| e == "md") {
+                out.push(p);
+            }
+        }
+    }
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let mut files = Vec::new();
+    for sub in ["docs", "publish", "tasks/doc"] {
+        collect_md(&root.join(sub), &mut files);
+    }
+    files.sort();
+    let mut total_files = 0usize;
+    let mut total_paras = 0usize;
+    let mut source_paras = 0usize;
+    let mut html_diffs = 0usize;
+    let mut errors = 0usize;
+    for path in &files {
+        let Ok(bytes) = std::fs::read(path) else { continue };
+        let Ok(text) = std::str::from_utf8(&bytes) else { continue };
+        if ibis_formats::marp::is_marp(&bytes) {
+            continue;
+        }
+        total_files += 1;
+        let Ok(opened) = open_markdown(bytes.clone()) else {
+            errors += 1;
+            continue;
+        };
+        let doc = flow(&opened);
+        for b in &doc.body {
+            if let Block::Paragraph(p) = b {
+                total_paras += 1;
+                if p.style
+                    .as_deref()
+                    .and_then(|id| doc.styles.styles.get(id))
+                    .is_some_and(|s| s.name == "Markdown Source")
+                {
+                    source_paras += 1;
+                }
+            }
+        }
+        if let Ok(written) = export_presentation_to_markdown(&opened.presentation) {
+            if normalised_html(&written) != normalised_html(text) {
+                html_diffs += 1;
+            }
+        } else {
+            errors += 1;
+        }
+    }
+    let pct = if total_paras == 0 {
+        0.0
+    } else {
+        source_paras as f64 * 100.0 / total_paras as f64
+    };
+    eprintln!(
+        "T10 repo .md survey: files={total_files}, paras={total_paras}, source_paras={source_paras} ({pct:.3}%), html_diffs={html_diffs}, errors={errors}"
+    );
+    assert_eq!(errors, 0, "no repo .md file may fail to open/export");
 }

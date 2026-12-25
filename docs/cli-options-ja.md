@@ -172,15 +172,19 @@ Microsoft Office の印刷・エクスポート詳細設定に準拠した出力
 |---|---|
 | `--print-backgrounds` | 背景の色とイメージ（ページ背景）を出力に含めます（Word の「背景の色とイメージを印刷する」オプション準拠）。 |
 | `--print-hidden-text` | 隠し文字を出力に含めます（Word の「隠し文字を印刷する」オプション準拠）。 |
-| `--no-print-markup` | 変更履歴やコメント（校閲マークアップ）を出力から除外します（Word の「変更履歴とコメントを印刷する」をオフにする設定準拠）。 |
-| `--markup-mode <all\|simple\|none\|original>` | DOCX 書き出し時の校閲マークアップ表示モードを指定します（デフォルト: `all`）。`all`: すべての変更履歴/コメント、`simple`: シンプルな変更履歴/コメント、`none`: 変更履歴/コメントなし、`original`: オリジナル。 |
+| `--print-markup` | 変更履歴やコメント（校閲マークアップ）を出力に含めます（Word の「変更履歴とコメントを印刷する」準拠）。既定では `--export pdf`（PDF/A・PDF/UA・`pdf-image` を含む）は含めません。PNG・HTML の書き出しの既定は含めます。 |
+| `--no-print-markup` | 変更履歴やコメントを出力から除外します。`--print-markup` と両方を指定したときは、後に指定したほうが有効です。 |
+| `--markup-mode <all\|simple\|none\|original>` | DOCX 書き出し時の校閲マークアップ表示モードを指定します（デフォルト: `all`）。PDF では `--print-markup` と一緒に指定します。`all`: すべての変更履歴/コメント、`simple`: シンプルな変更履歴/コメント、`none`: 変更履歴/コメントなし、`original`: オリジナル。 |
 | `--markup-reviewer <name>` | DOCX 書き出し時に変更履歴・コメントを表示する校閲者を絞り込みます（複数回指定可）。 |
 | `--markup-no-reviewers` | DOCX 書き出し時にすべての校閲者の変更履歴・コメントを非表示にします（すべての校閲者のチェックを外した状態相当）。 |
 
 **例:**
 ```bash
-# 背景画像を含め、校閲マークアップを除外してクリーンな PDF を生成
-ibisOffice --export pdf --print-backgrounds --no-print-markup report.docx
+# 背景画像を含めた PDF を生成（校閲マークアップは既定で含めない）
+ibisOffice --export pdf --print-backgrounds report.docx
+
+# 変更履歴とコメントを含めた PDF を生成
+ibisOffice --export pdf --print-markup report.docx
 ```
 
 ### PowerPoint (.pptx) 向けオプション

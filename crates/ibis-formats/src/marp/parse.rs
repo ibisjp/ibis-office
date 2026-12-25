@@ -176,6 +176,9 @@ pub const DIRECTIVES: &[&str] = &[
     "paginate", "header", "footer", "class", "backgroundColor", "backgroundImage", "backgroundPosition", "backgroundRepeat", "backgroundSize", "color",
     // ibisOffice's (#404): the slide's layout and brand configuration.
     "layout", "brand",
+    // ibisOffice's (#394): the slide's motion (`_animate: bullets | cards | fade`), its transition (`_transition: morph 650ms`) and a chart
+    // of its data (`_chart: column "title"`).
+    "animate", "transition", "chart",
 ];
 
 /// The directives a comment's text sets, when every line of it is one (`None`: the comment is a note).
@@ -424,6 +427,8 @@ pub struct Inline {
     pub code: bool,
     pub strike: bool,
     pub link: Option<String>,
+    /// `$…$`: a formula in the line (#394), its text the TeX between the dollars.
+    pub math: bool,
 }
 
 /// An image of the slide (`![alt](src)`), with Marp's keywords of its alt text.
@@ -460,6 +465,8 @@ pub enum Block {
     Images(Vec<Image>),
     /// Explicit column/card break (`<!-- split -->` or `<!-- column -->`) for multi-column/comparison layouts (#404 stage 2).
     ColumnBreak,
+    /// `$$ … $$`: a display formula (#394), the TeX between the marks.
+    Math(String),
 }
 
 /// A slide read: its directives (in order), notes, handout blocks, and slide blocks.
@@ -568,6 +575,34 @@ pub fn read_slide(text: &str) -> SlideContent {
             let body = body_lines.join("\n").trim().to_string();
             content.handouts.push(MarpHandoutBlock { raw: raw_lines.join("\n"), body });
             continue;
+        }
+        if paragraph.is_empty() && trimmed.starts_with("$$") {
+            // A display formula (#394): `$$` alone on its lines round the TeX, or `$$ … $$` on one line.
+            let first = trimmed[2..].trim();
+            if let Some(inner) = first.strip_suffix("$$") {
+                content.blocks.push(Block::Math(inner.trim().to_string()));
+                i += 1;
+                continue;
+            }
+            let mut tex = vec![first];
+            let mut j = i + 1;
+            let mut closed = false;
+            while j < all.len() {
+                let l = all[j].trim();
+                if let Some(before) = l.strip_suffix("$$") {
+                    tex.push(before.trim());
+                    closed = true;
+                    break;
+                }
+                tex.push(l);
+                j += 1;
+            }
+            if closed {
+                let text = tex.into_iter().filter(|l| !l.is_empty()).collect::<Vec<_>>().join(" ");
+                content.blocks.push(Block::Math(text));
+                i = j + 1;
+                continue;
+            }
         }
         if let Some((c, n)) = fence_open(line) {
             flush(&mut paragraph, &mut content.blocks);
@@ -847,6 +882,12 @@ fn parse_inlines(text: &str, format: &Inline, out: &mut Vec<Inline>, depth: usiz
                 continue;
             }
         }
+        if c == '$' && let Some(len) = inline_math(rest) {
+            push(out, &std::mem::take(&mut plain), format);
+            push(out, &rest[1..len - 1], &Inline { math: true, ..format.clone() });
+            i += len;
+            continue;
+        }
         if c == '[' && let Some(close) = matching_bracket(rest) && rest[close + 1..].starts_with('(') && let Some(end) = rest[close + 2..].find(')') {
             push(out, &std::mem::take(&mut plain), format);
             let url = rest[close + 2..close + 2 + end].trim().split_once(" \"").map_or_else(|| rest[close + 2..close + 2 + end].trim(), |(u, _)| u).to_string();
@@ -895,6 +936,29 @@ fn parse_inlines(text: &str, format: &Inline, out: &mut Vec<Inline>, depth: usiz
         }
     }
     push(out, &plain, format);
+}
+
+/// The length of the formula `$…$` at the start of `s` (both dollars in), as Pandoc and Marp's KaTeX read one: no space just inside either
+/// dollar, no digit just after the closing one (so `$5 and $10` is text), on one line, not `$$`.
+fn inline_math(s: &str) -> Option<usize> {
+    let body = s.strip_prefix('$')?;
+    if body.starts_with(['$', ' ', '\t', '\n']) || body.is_empty() {
+        return None;
+    }
+    let mut from = 0;
+    while let Some(at) = body[from..].find('$').map(|a| a + from) {
+        let inner = &body[..at];
+        if inner.contains('\n') {
+            return None;
+        }
+        let escaped = inner.ends_with('\\');
+        let after_digit = body[at + 1..].starts_with(|c: char| c.is_ascii_digit());
+        if !escaped && !inner.ends_with([' ', '\t']) && !after_digit && !inner.is_empty() {
+            return Some(at + 2);
+        }
+        from = at + 1;
+    }
+    None
 }
 
 /// Where the `]` that closes the `[` at the start of `s` is.

@@ -590,14 +590,15 @@ fn k0192_pe_t08_omitted_rfonts_defaults_to_times_new_roman() {
     let pdf_str = String::from_utf8_lossy(&pdf_bytes);
     assert!(!pdf_str.contains("YuGothicUI"), "T08a PDF must not embed YuGothicUI");
 
-    // (b) Minimal DOCX without styles.xml at all.
+    // (b) Minimal DOCX without styles.xml at all: Word's own defaults, whose typeface is the theme's (Windows Word 16.0.20625 ja draws this file in YuMincho-Regular and
+    // saves it with `w:asciiTheme="minorHAnsi"` in its docDefaults, 2026-12-24; crates/ibis-formats/data/normal-template/README.md). Times New Roman is only for a styles.xml whose docDefaults name none.
     let mut spec_min = PeDocSpec::new(r#"<w:p><w:r><w:t>Minimal package without styles part</w:t></w:r></w:p>"#);
     spec_min.styles_xml = None;
     let (doc_min, _) = open_and_layout(&build_docx("t08-no-styles", &spec_min));
     assert_eq!(
         first_run_style(&doc_min, 0).font_for('M'),
-        Some("Times New Roman"),
-        "T08b: DOCX without styles.xml must default Latin font to Times New Roman"
+        Some("游明朝"), // i18n-ok: the typeface's name
+        "T08b: DOCX without styles.xml has Word's own default typeface"
     );
 }
 

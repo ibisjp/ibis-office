@@ -572,6 +572,7 @@ docx.design.theme-fonts.arial	Arial
 docx.design.theme-fonts.times	Times New Roman
 docx.design.theme-fonts.century-gothic	Century Gothic
 docx.design.theme-fonts.meiryo	Meiryo
+docx.design.theme-fonts.customize	フォントのカスタマイズ…
 docx.design.set-as-default	既定に設定
 docx.design.set-as-default.done	現在のスタイルとテーマを新しい文書の既定として設定しました。
 docx.toolbar.right-left-text-direction	右から左へ記述する
@@ -639,9 +640,6 @@ docx.read-only-recommended	読み取り専用を推奨
 docx.infobar.final.title	最終版
 docx.infobar.final.message	作成者によって、この文書の最終版としてマークされたため、編集できないようになっています。
 docx.infobar.final.edit-anyway	それでも編集する
-docx.infobar.readonly.title	読み取り専用の推奨
-docx.infobar.readonly.message	作成者は、変更する必要がない限り、この文書を読み取り専用で開くことを推奨しています。
-docx.infobar.readonly.enable-editing	編集を有効にする
 docx.infobar.readmode.title	閲覧モード
 docx.infobar.readmode.message	文書は読み取り専用で表示されています。
 docx.infobar.readmode.exit	印刷レイアウトに戻る
@@ -954,7 +952,7 @@ docx.toolbar.subtitle	サブタイトル
 docx.toolbar.heading-1	見出し 1
 docx.toolbar.heading-2	見出し 2
 docx.toolbar.heading-3	見出し 3
-docx.toolbar.automatic-black	自動（黒）
+docx.toolbar.automatic-color	自動
 docx.toolbar.bright-green	明るい緑
 docx.toolbar.pink	ピンク
 docx.toolbar.gray-25-percent	灰色 25%
@@ -1243,7 +1241,7 @@ _docx.heading-level-skipped-from-prev-to-curr-title	見出しレベルが {prev}
 _docx.unclear-link-text-text-use-descriptive-text-that	分かりにくいリンク文字列です（「{text}」）。リンク先の内容が分かる説明的なテキストを使用してください。
 _docx.check-results-errors-errors-warnings-warnings-no	検査結果: {errors}、{warnings}、{notices}
 _docx.index-heading-symbols	記号
-_docx.no-index-entries-found	索引登録がありません。
+_docx.no-index-entries-found	索引項目が見つかりません。
 _docx.hyphen	ハイフン
 _docx.period	ピリオド
 _docx.colon	コロン
@@ -2430,3 +2428,12 @@ docx.borders-shading.table	表
 docx.borders-shading.paragraph	段落
 docx.ruby-panel.help-mouse	プレビューで親文字列を選択し右クリックで結合できます。赤い縦線が表示されているときに右クリックで分割できます。
 docx.ruby-panel.help-touch	プレビューで親文字列を選択し長押しで結合できます。赤い縦線が表示されているときに長押しで分割できます。
+docx.export-fhir-json	HL7 FHIR 文書（.json）…
+docx.fhir-exported	HL7 FHIR の Bundle を書き出しました: {path}
+docx.white-space.hide-tooltip	ダブルクリックすると、空白スペースが表示されなくなります
+docx.white-space.show-tooltip	ダブルクリックすると、空白スペースが表示されます
+docx.shape.cannot-group-chart	グラフはほかの図形とグループ化できません
+docx.find.text-boxes-not-recorded	変更履歴の記録中は、テキスト ボックスの中を置き換えられません。記録を止めてから、もう一度お試しください。
+docx.table.sort-merged	結合されたセルがあるため、並べ替えできません。上下のセルの結合を解除してください。
+docx.text-box.table-rows-stay	テキスト ボックスの中の表の行とセルは、文字の編集では変えられません
+docx.controls-made-rich	保存しました。文字だけのコントロールに入れられないもの（リンクなど）があるため、リッチテキストに変えました：{controls}

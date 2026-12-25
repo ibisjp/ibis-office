@@ -1,5 +1,5 @@
 # ibisOffice UI text (Simplified Chinese): xlsx 负责人。键<TAB>文字（shell/i18n.rs）。
-xlsx.sort	排序区域
+xlsx.sort	升序
 xlsx.delete-row	删除行
 xlsx.delete-column	删除列
 xlsx.delete-cells	删除单元格…
@@ -645,6 +645,7 @@ xlsx.sparkline-date-axis-menu	日期坐标轴
 xlsx.sparkline-date-axis-on	使用日期坐标轴
 xlsx.sparkline-date-axis-off	常规坐标轴（等间距）
 xlsx.protect-workbook	保护工作簿…
+xlsx.read-only-recommended	建议只读
 xlsx.unprotect-workbook	撤销工作簿保护…
 _xlsx.protect-structure-and-windows	保护结构和窗口
 _xlsx.protect	保护
@@ -1142,6 +1143,7 @@ _xlsx.name-solid	{name}（实心）
 _xlsx.name-reverse	{name}（反向）
 _xlsx.could-not-create-the-folder-e	无法创建文件夹：{e}
 _xlsx.could-not-save-the-template-e	无法保存模板：{e}
+_xlsx.could-not-delete-the-template-e	无法删除模板：{e}
 _xlsx.template-name-was-saved	已保存模板“{name}”。
 _xlsx.could-not-load-the-template-e	无法加载模板：{e}
 _xlsx.applied-template-name	已应用模板“{name}”。
@@ -2749,6 +2751,11 @@ xlsx.cf.edit-title	编辑条件格式规则
 
 
 xlsx.sort-level.edit	编辑排序条件
+xlsx.sort-ask.title	确认排序范围
+xlsx.sort-ask.message	所选单元格旁边有数据。要对哪个区域排序？
+xlsx.sort-ask.expand	连同旁边的数据一起排序
+xlsx.sort-ask.selection	仅对所选单元格排序
+xlsx.sort-merged	合并单元格的大小不一致，无法排序。请取消合并，或将区域内的所有单元格合并为相同大小。
 
 xlsx.sort.has-header	将第一行用作标题
 
@@ -3258,3 +3265,60 @@ xlsx.ods-unkept.pivot-tables	数据透视表
 xlsx.xls-unkept.cells-out-of-range	超出 65,536 行或 256 列的单元格
 xlsx.xls-unkept.sparklines	迷你图
 xlsx.xls-unkept.tables	表格
+xlsx.apply-medical-master	用主数据为账单代码命名…
+xlsx.medical-master.not-receipt	此工作簿不是已打开的医疗账单（RECEIPTC.UKE）。名称加在从账单打开的工作簿的明细工作表上。
+xlsx.medical-master.no-names	所选文件中没有代码和名称的组合（请选择第一列为代码、第二列为名称的 CSV 或 TSV）。未做任何更改。
+xlsx.medical-master.no-match	主数据中没有此账单的任何代码（已有相同名称的除外）。未做任何更改。
+xlsx.medical-master.applied	已用主数据为 {count} 行命名。
+xlsx.medical-master.read-failed	无法读取文件：{error}
+xlsx.medical-data-check	检查医疗数据质量…
+xlsx.medical-check.clean	未发现用日本年号书写的日期，也未发现用异体字书写的姓名。
+xlsx.medical-check.found	需要确认的单元格：{count} 个
+xlsx.medical-check.era-heading	用日本年号书写的日期（改用公历书写，其他系统也能读取）：
+xlsx.medical-check.variant-heading	用异体字书写的姓名（可能是同一个人）：
+xlsx.medical-check.hidden	（隐藏的工作表）
+xlsx.medical-check.more	另有 {count} 项
+xlsx.vba.runtime-unavailable-title	无法加载 VBA 运行时
+xlsx.vba.runtime-unavailable	找不到 VBA 运行时（ibis_vba）或版本不匹配。请重新安装 ibisOffice。
+xlsx.infobar.vba.title	安全警告
+xlsx.infobar.vba.message	宏已被禁用。仅在信任此工作簿时才启用宏。
+xlsx.infobar.vba.enable	启用宏
+xlsx.infobar.vba-adodb.title	外部数据连接警告
+xlsx.infobar.vba-adodb.message	宏尝试连接到工作簿文件夹之外的数据库。
+xlsx.infobar.vba-adodb.allow	允许外部连接
+xlsx.open-vba-editor	Visual Basic 编辑器…
+xlsx.open-vba-macros	宏…
+xlsx.record-macro	录制宏
+xlsx.stop-recording-macro	停止录制
+xlsx.vba.editor-title	Visual Basic 编辑器
+xlsx.vba.macros-title	宏
+xlsx.vba.module	模块
+xlsx.vba.code	代码
+xlsx.vba.procedure	过程
+xlsx.vba.run	运行
+xlsx.vba.save-project	保存项目
+xlsx.vba.add-module	添加模块
+xlsx.vba.delete-module	删除模块
+xlsx.vba.complete	代码补全
+xlsx.vba.module-actions	模块操作
+xlsx.vba.immediate	立即窗口输出
+xlsx.vba.diagnostics	语法诊断
+xlsx.vba.no-errors	无语法错误
+xlsx.vba.debug-start	开始调试
+xlsx.vba.debug-step-in	逐语句
+xlsx.vba.debug-step-over	逐过程
+xlsx.vba.debug-continue	继续
+xlsx.vba.debug-stop	停止
+xlsx.vba.debug-breakpoint	断点行
+xlsx.vba.debug-watch	计算表达式
+xlsx.vba.debug-eval	计算
+xlsx.vba.debug-locals	局部变量
+xlsx.vba.sqlite-db	SQLite 数据库
+xlsx.vba.record-started	已开始录制宏
+xlsx.vba.record-stopped	已停止录制宏
+xlsx.vba.save-as-xlsm-notice	请保存为启用宏的工作簿 (.xlsm) 以保留 VBA 宏。
+xlsx.vba.project-saved	VBA 项目已保存到工作簿
+xlsx.vba.read-only-blocked	无法在只读工作簿中编辑或保存宏。
+xlsx.vba.no-macros	没有可运行的宏
+xlsx.vba.macros-disabled	此工作簿的宏已被禁用，无法运行宏。如果您信任此工作簿，请在警告栏上点击“{enable}”，然后重新运行。
+xlsx.vba.userform-title	用户窗体

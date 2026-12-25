@@ -121,6 +121,8 @@ pub(crate) struct PdfPage {
     pub(crate) hlines: Vec<(PdfRect, Option<[u8; 4]>)>,
     pub(crate) vlines: Vec<(PdfRect, Option<[u8; 4]>)>,
     pub(crate) diag_strokes: Vec<PdfRect>,
+    // Read only by the tests that run on Windows (`k0192_phase_h8`).
+    #[cfg_attr(not(windows), allow(dead_code))]
     pub(crate) pictures: Vec<PdfRect>,
 }
 

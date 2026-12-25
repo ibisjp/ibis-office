@@ -9,7 +9,7 @@ use std::cell::Cell;
 /// The deepest nesting the parsers follow: the limit of nested parts of the readers (`ibis_ooxml::nesting::MAX_ELEMENT_NESTING`), the number a document is held to everywhere else.
 pub const MAX_PARSE_DEPTH: usize = 256;
 
-thread_local! {
+ibis_tls::thread_local! {
     static DEPTH: Cell<usize> = const { Cell::new(0) };
 }
 

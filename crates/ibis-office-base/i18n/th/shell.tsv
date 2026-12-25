@@ -663,6 +663,17 @@ file.cannot-write	ไม่สามารถเขียนไปยัง {pat
 file.save-failed	บันทึกไม่สำเร็จ: {error}
 file.save-failed-dialog	บันทึกไฟล์ไม่สำเร็จ
 file.save-failed-detail	รายละเอียด: {error}
+file.change-not-saved-yet	เอกสารนี้มีบางอย่างที่ยังไม่สามารถบันทึกได้ ({error})
+file.change-not-saved-yet.undo	ยังไม่สามารถบันทึกการเปลี่ยนแปลงนี้ได้ โปรดเลิกทำเพื่อบันทึกเอกสาร ({error})
+file.original.lost	ไม่ทราบตำแหน่งของไฟล์ต้นฉบับแล้ว โปรดบันทึกเป็นชื่ออื่น
+file.original.missing	ไม่พบไฟล์ต้นฉบับ โปรดบันทึกเป็นชื่ออื่น
+file.original.denied	ไม่มีสิทธิ์เขียนไฟล์ต้นฉบับ (สิทธิ์อาจหายไปเมื่อย้ายหรือลบไฟล์ด้วย) โปรดบันทึกเป็นชื่ออื่น
+file.original.full	พื้นที่ว่างในตำแหน่งที่บันทึกไม่เพียงพอ
+file.original.incomplete	เขียนไฟล์ไม่เสร็จสมบูรณ์
+file.original.restored	คืนเนื้อหาก่อนหน้าของไฟล์ต้นฉบับแล้ว
+file.original.damaged	ไฟล์ต้นฉบับอาจว่างเปล่าหรือไม่สมบูรณ์ โปรดบันทึกเป็นชื่ออื่น
+file.partly-written	ส่งออก {written} แล้ว แต่ส่งออก {path} ไม่ได้: {error}
+file.only-one-file	บนอุปกรณ์นี้ การส่งออกหนึ่งครั้งบันทึกได้เพียงไฟล์เดียว
 file.export-failed	ส่งออกไม่สำเร็จ: {error}
 file.new-failed	สร้างไฟล์ใหม่ไม่สำเร็จ: {error}
 file.copy-name	{name} (สำเนา).{ext}
@@ -779,6 +790,14 @@ shell.autorecover.deleted	ลบแล้ว
 shell.autorecover.open-failed	เปิดไม่สำเร็จ
 shell.autorecover.opened	เปิดไฟล์การกู้คืนอัตโนมัติแล้ว บันทึกด้วยชื่อใหม่
 shell.autorecover.recovered-name	[กู้คืนแล้ว] {file_name}
+shell.kept-file.not-saved	ยังไม่ได้บันทึกการเปลี่ยนแปลง ระบบจะลองบันทึกใหม่โดยอัตโนมัติ
+shell.kept-file.in-use	แอปอื่นกำลังใช้ไฟล์นี้อยู่ หรือคุณไม่มีสิทธิ์เขียนไฟล์
+shell.kept-file.read-only	ไฟล์นี้เป็นแบบอ่านอย่างเดียว
+shell.kept-file.disk-full	ดิสก์เต็ม
+shell.kept-file.broken	บางส่วนของไฟล์เสียหายและอ่านไม่ได้ ส่วนที่อ่านได้ยังใช้งานต่อ
+shell.kept-file.emptied	ไฟล์ว่างเปล่า จึงใช้ค่าเริ่มต้น
+shell.kept-file.keys-lost	ไฟล์ที่ปกป้องคีย์เสียหายและถูกสร้างขึ้นใหม่แล้ว โปรดป้อนคีย์ API ของการเชื่อมต่ออื่นอีกครั้ง
+shell.kept-file.lost-at-quit	ไม่สามารถบันทึกการเปลี่ยนแปลงล่าสุดเมื่อปิดแอปครั้งก่อน
 file.without-macros-done	ส่งออกโดยไม่มีมาโคร: {path}
 settings.save	บันทึก
 settings.trust	ศูนย์ความเชื่อถือ
@@ -798,6 +817,7 @@ settings.trust.links-warning	แสดงแถบคำเตือนเมื
 settings.trust.links-note	ค่าของลิงก์จะคงไว้ตามที่บันทึกล่าสุด อัปเดตได้ด้วยแถบนี้หรือที่ ข้อมูล > ลิงก์สมุดงาน
 settings.trust.macros	มาโคร
 settings.trust.macros-note	ไม่รันมาโคร VBA ไฟล์ที่มีมาโคร (.xlsm และอื่นๆ) จะถูกบันทึกพร้อมมาโครตามเดิม
+settings.trust.macros-note-desktop	การเปิดเวิร์กบุ๊กไม่ได้รันมาโคร VBA ในเวิร์กบุ๊กนั้น เฉพาะมาโครของเวิร์กบุ๊กที่คุณกด “{enable}” บนแถบคำเตือนเท่านั้นที่จะรัน มาโครในเอกสารและงานนำเสนอจะไม่ถูกรัน ทุกไฟล์จะถูกบันทึกพร้อมมาโครตามเดิม
 settings.qat.note	เลือกคำสั่งที่จะวางไว้ในแถบชื่อเหนือแถบเครื่องมือ ข้างเลิกทำและทำซ้ำ ใช้ค่าเดียวกันสำหรับรูปแบบไฟล์ทั้งสาม คำสั่งที่เอกสารไม่มีจะไม่แสดงในเอกสารนั้น
 settings.qat.order	คำสั่งที่เลือก (ลำดับ)
 settings.qat.add	เพิ่ม
@@ -866,6 +886,8 @@ file.save-format.odp	งานนำเสนอ OpenDocument (.odp)
 file.print-opened-pdf	เปิด PDF ในแอปเริ่มต้นแล้ว
 menu.window	หน้าต่าง
 window.open-in-word	เปิดใน Word
+window.open-in-ichitaro	เปิดใน Ichitaro
+window.open-in-ichitaro.name	Ichitaro
 window.open-in-excel	เปิดใน Excel
 window.open-in-powerpoint	เปิดใน PowerPoint
 window.open-in-office.confirm-title	ยืนยัน
@@ -899,6 +921,7 @@ hyperlink.remove	ลบลิงก์
 autocorrect.tab.settings	การตั้งค่า
 autocorrect.tab.dictionary	พจนานุกรมการแทนที่
 theme.custom-editor	แก้ไขสีที่กำหนดเอง
+theme.customize-fonts	ปรับแต่งแบบอักษร
 theme.palette-list	ชุดสี
 math.editor.title	สมการ
 math.editor.hint	ป้อนสมการใน UnicodeMath หรือ LaTeX
@@ -959,6 +982,7 @@ shell.comments.save-hint-other	Ctrl+Enter เพื่อบันทึก
 shell.menu-search.history	ประวัติ
 shell.menu-search.commands	คำสั่ง
 file.modify-locked-no-overwrite	ไฟล์นี้ต้องใช้รหัสผ่านในการแก้ไข จึงเขียนทับไม่ได้ ให้ใช้บันทึกเป็น
+file.reading-again-no-overwrite	ไฟล์ถูกเปลี่ยนแปลงในแอปอื่นและกำลังโหลดใหม่ โปรดบันทึกอีกครั้งหลังจากโหลดเสร็จ
 start.update	อัปเดต ibisOffice
 start.version	เวอร์ชัน {version}
 shell.open-failed.title	เปิดไฟล์ไม่สำเร็จ
@@ -1285,6 +1309,8 @@ shell.host-file.error-rename	เปลี่ยนชื่อไฟล์ไม
 shell.host-file.error-path-title	ดึงเส้นทางไม่ได้
 shell.host-file.error-path	ดึงเส้นทางไม่สำเร็จ
 shell.infobar.host.readonly.title	อ่านได้อย่างเดียว
+shell.infobar.read-only-recommended.message	ไฟล์นี้ถูกตั้งค่าให้เปิดแบบอ่านอย่างเดียว
+shell.infobar.read-only-recommended.edit	แก้ไข
 shell.infobar.host.readonly.message	เอกสารนี้อ่านได้อย่างเดียว
 shell.infobar.host.save-as	บันทึกเป็น
 shell.infobar.host.notice.title	ประกาศ
@@ -1297,6 +1323,7 @@ shell.web-pdf.exported	ส่งออกเป็น PDF แล้ว
 shell.web-pdf.print-opened	เปิด PDF ในแท็บใหม่แล้ว พิมพ์จากเบราว์เซอร์
 shell.web-pdf.pictures-skipped	ในเวอร์ชันเบราว์เซอร์ การตั้งค่าการพิมพ์สี กรอบ เอกสารแจก บันทึกย่อ และโครงร่าง จะไม่ใช้กับ PDF หน้าต่างๆ ถูกสร้างตามที่เป็นอยู่
 shell.web-pdf.missing-glyphs#other	ดึงข้อมูลแบบอักษรไม่ได้ จึงไม่มี {count} อักขระใน PDF
+shell.web-pdf.missing-pictures#other	อ่านรูปภาพไม่ได้ {count} รูป จึงไม่มีใน PDF
 shell.host.export-not-allowed	การส่งออกในรูปแบบนี้ถูกปิดอยู่
 shell.host.local-save-refused	ไม่ได้บันทึกไฟล์ลงในคอมพิวเตอร์เครื่องนี้
 shell.infobar.signature.title	ลายเซ็นดิจิทัล
@@ -1312,6 +1339,10 @@ shell.signature.report.head	ลายเซ็น {n} ({part}): {result}
 shell.signature.report.signer	  ผู้ลงนาม (ชื่อที่เขียนในใบรับรอง): {name}
 shell.signature.report.value	  ค่าลายเซ็น: {state}
 shell.signature.report.trust	  ใบรับรอง: {state}
+shell.signature.report.timestamp	  ตราประทับเวลา: {time} ({state})
+shell.signature.report.timestamp-no-time	  ตราประทับเวลา: {state}
+shell.signature.report.timestamp-none	  ตราประทับเวลา: ไม่มี
+shell.signature.report.timestamp-tsa-trust	  ใบรับรองผู้ให้บริการตราประทับเวลา: {state}
 shell.signature.trust.checking	กำลังตรวจสอบ...
 shell.signature.trust.trusted	เชื่อถือได้ (ตรวจสอบกับที่เก็บใบรับรองของระบบปฏิบัติการแล้ว ไม่พบปัญหาในห่วงโซ่ การเพิกถอน หรือช่วงเวลาใช้งาน)
 shell.signature.trust.revocation-unknown	ห่วงโซ่เชื่อถือได้ แต่ตรวจสอบการเพิกถอนไม่ได้
@@ -1330,12 +1361,13 @@ shell.signature.report.content-type-changed	  ส่วนที่ชนิด�
 shell.signature.report.unlisted-relationships	  ความสัมพันธ์ที่เพิ่มหลังการลงนาม: {count} (Microsoft Office ถือว่าไฟล์เช่นนี้ไม่ถูกต้อง)
 shell.signature.report.duplicate-names	  ไฟล์มีสองส่วนที่ชื่อต่างกันเฉพาะตัวพิมพ์ (ไม่ถูกต้องในแพ็กเกจ): ไม่ได้ตรวจสอบว่าส่วนใดถูกลงนาม
 shell.signature.report.uncovered-by-all	ส่วนที่ไม่มีลายเซ็นใดของไฟล์ระบุ: {count}
-shell.signature.report.notice	สิ่งที่ตรวจสอบ: ค่าลายเซ็น ไดเจสต์ของส่วนที่ลายเซ็นครอบคลุม และความเชื่อถือของใบรับรองที่ใช้ลงนาม (ห่วงโซ่ การเพิกถอน และช่วงเวลาใช้งาน ประเมินด้วยที่เก็บใบรับรองของระบบปฏิบัติการ) ไม่ได้ตรวจสอบเวลาประทับ และไม่ได้ตรวจสอบว่าลายเซ็นครอบคลุมทั้งเอกสารหรือไม่ ดังนั้นนี่ไม่ใช่การตัดสินว่าลายเซ็นถูกต้อง หากต้องการตรวจสอบเอกสารหลังแก้ไข ให้บันทึกแล้วเปิดไฟล์ที่บันทึกใหม่อีกครั้ง
+shell.signature.report.notice	สิ่งที่ตรวจสอบ: ค่าลายเซ็น ไดเจสต์ของส่วนที่ลายเซ็นครอบคลุม ความเชื่อถือของใบรับรองที่ใช้ลงนาม (ห่วงโซ่ การเพิกถอน และช่วงเวลาใช้งาน ประเมินด้วยที่เก็บใบรับรองของระบบปฏิบัติการ) และตราประทับเวลา (ถ้ามี) นี่ไม่ใช่การตัดสินทางกฎหมายว่าลายเซ็นถูกต้อง หากต้องการตรวจสอบเอกสารหลังแก้ไข ให้บันทึกแล้วเปิดไฟล์ที่บันทึกใหม่อีกครั้ง
 shell.signature.result.consistent	ค่าลายเซ็นและไดเจสต์ตรงกัน
 shell.signature.result.mismatch	มีบางส่วนไม่ตรงกัน (ไฟล์อาจถูกเปลี่ยนหลังลงนาม)
 shell.signature.result.unsupported	ไม่รองรับอัลกอริทึมหรือการแปลงบางอย่าง จึงตรวจสอบบางส่วนไม่ได้
 shell.signature.result.uninspectable	ตรวจสอบบางส่วนไม่ได้
 shell.signature.result.malformed	ลายเซ็นมีรูปแบบไม่ถูกต้อง ({reason})
+shell.signature.timestamp.malformed	รูปแบบไม่ถูกต้อง
 shell.signature.check.match	ตรงกัน
 shell.signature.check.mismatch	ไม่ตรงกัน
 shell.signature.check.part-missing	ไม่พบส่วนนี้
@@ -1346,6 +1378,7 @@ shell.signature.reason.no-key	ลายเซ็นไม่มีใบรั�
 shell.signature.reason.bad-key	อ่านใบรับรองไม่ได้
 shell.signature.reason.target-missing	ไม่มีเป้าหมายนี้
 shell.signature.reason.not-xml	ไม่ใช่ XML
+shell.signature.reason.bad-token	ไม่สามารถอ่านโทเค็นตราประทับเวลาได้
 shell.signature.malformed.relationships	อ่านส่วนความสัมพันธ์ไม่ได้
 shell.signature.malformed.origin-missing	มีส่วนของลายเซ็นแต่ไม่มีความสัมพันธ์กับต้นทางลายเซ็น
 shell.signature.malformed.origin-part-missing	ไม่พบส่วนต้นทางลายเซ็น
@@ -1588,6 +1621,10 @@ xdw.error.unsupported-drawing	หน้ามีภาพวาดที่ไ�
 xdw.error.limit	เอกสาร DocuWorks นี้เกินขีดจำกัดในการอ่าน
 settings.document.marks	เครื่องหมายการจัดรูปแบบ
 settings.document.marks-note	เลือกเครื่องหมายการจัดรูปแบบที่หน้าต่างเอกสารจะแสดงเสมอ ปุ่ม ¶ จะแสดงทั้งหมด รวมถึงที่ไม่ได้เลือกไว้ที่นี่ด้วย
+settings.document.dark-page.off	ปิด
+settings.document.dark-page.follow-appearance	ตามลักษณะที่ปรากฏ
+settings.document.dark-page.always	เปิดเสมอ
+settings.document.dark-page-note	การทำงานเริ่มต้นของ "โหมดมืด (หน้า)" เมื่อเปิดเอกสาร การพิมพ์และการส่งออก PDF จะยังคงเป็นกระดาษสีขาวเสมอ
 settings.spreadsheet.sheet-list	รายการแผ่นงาน
 settings.spreadsheet.sheet-list-search-min	แสดงช่องค้นหาเมื่อมีแผ่นงานตั้งแต่จำนวนนี้ขึ้นไป
 settings.spreadsheet.sheet-list-search-min-unit	แผ่นงาน
@@ -2088,6 +2125,9 @@ settings.multiple-files	หลายไฟล์
 settings.multiple-files.tab	แท็บ
 settings.multiple-files.window	หน้าต่างแยก
 settings.multiple-files.note	เลือกว่าจะเปิดหลายไฟล์เป็นแท็บในหน้าต่างเดียวกันหรือแยกหน้าต่าง การเปลี่ยนแปลงจะมีผลกับไฟล์ที่เปิดครั้งถัดไป
+settings.startup-window-size	ขนาดหน้าต่างเมื่อเริ่มต้น
+settings.startup-window-size.start-fixed	หน้าต่างเริ่มต้นคงที่ จำขนาดหน้าต่างแก้ไข
+settings.startup-window-size.remember-all	จำทั้งหมด
 tab.new	แท็บใหม่
 tab.new-menu	แท็บใหม่ตามประเภท
 tab.close	ปิดแท็บ
@@ -2204,4 +2244,14 @@ a11y.target.slide	สไลด์ {n}
 a11y.target.picture	รูปภาพ
 a11y.target.shape	รูปร่าง
 a11y.target.chart	แผนภูมิ
-quicklook.table-preview-limit	ตัวอย่างแสดงได้สูงสุด 1000 แถว
+quicklook.table-preview-head#other	ตัวอย่างแสดง {n} แถวแรก
+dicom.profile.load	โหลดโปรไฟล์…
+dicom.profile.bad	อ่านไฟล์ที่เลือกเป็นโปรไฟล์การทำให้ไม่ระบุตัวตน (ออบเจ็กต์ JSON) ไม่ได้ ไม่ได้เปลี่ยนการตั้งค่า
+dicom.profile.unreadable-tags	อ่านแท็กเหล่านี้ของโปรไฟล์ไม่ได้และจะไม่ถูกลบ: {tags}
+dicom.profile.outside	พื้นที่ของโปรไฟล์ที่อยู่นอกรูปภาพ (ไม่ได้เพิ่ม): {count}
+dicom.profile.loaded	โหลดโปรไฟล์แล้ว: {name}
+settings.trust.vba-trusted	เวิร์กบุ๊กมาโครที่เชื่อถือ
+settings.trust.vba-clear-all	ล้างมาโครที่เชื่อถือทั้งหมด
+settings.trust.vba-cleared	ล้างรายการมาโครที่เชื่อถือทั้งหมดแล้ว
+view.show-markdown-source	แสดงซอร์ส Markdown
+shell.host.read-only	ไม่สามารถแก้ไขเอกสารที่เปิดในโหมดอ่านอย่างเดียวได้

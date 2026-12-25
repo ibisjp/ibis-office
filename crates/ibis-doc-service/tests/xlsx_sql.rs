@@ -111,3 +111,23 @@ fn t11_check() {
     let values = cell(&mut s, &id, &sheet, "A1:B3").to_string();
     assert!(values.contains("East") && values.contains("150.5"), "{values}");
 }
+
+/// K0402: a query's protected sheet is not written again, whatever its protection allows; a query is added (on a new sheet) while another sheet is protected.
+#[test]
+fn k0402_a_protected_sheet_is_not_written_again_by_its_query() {
+    let dir = folder("sql-protected");
+    let (mut s, id) = service(&dir);
+    let first = s.call("xlsx_list_sheets", &json!({ "document_id": id })).unwrap()["sheets"][0]["name"].clone();
+    s.call("xlsx_set_protection", &json!({ "document_id": id, "sheet": first, "value": true, "allow": {} })).unwrap();
+    s.call("xlsx_add_sql_query", &add_args(&id, &dir, json!([]))).unwrap();
+    let sheet = s.call("xlsx_list_sql_queries", &json!({ "document_id": id })).unwrap()["queries"][0]["sheet"].as_str().unwrap().to_string();
+    s.call("xlsx_set_protection", &json!({ "document_id": id, "sheet": sheet, "value": true, "allow": { "format_cells": true, "insert_rows": true, "objects": true } })).unwrap();
+    std::fs::write(dir.join("orders.csv"), "id,store_id,amount\n1,1,7\n").unwrap();
+    let before = cell(&mut s, &id, &sheet, "A1:B3");
+    let refresh = json!({ "document_id": id, "name": "Report", "paths": [dir.join("orders.csv").to_string_lossy(), dir.join("stores.csv").to_string_lossy()] });
+    let err = s.call("xlsx_refresh_sql_query", &refresh).unwrap_err();
+    assert!(err.code == "sheet_protected" && err.message.contains(&sheet), "{err}");
+    assert_eq!(cell(&mut s, &id, &sheet, "A1:B3"), before, "nothing is changed");
+    s.call("xlsx_set_protection", &json!({ "document_id": id, "sheet": sheet, "value": false })).unwrap();
+    s.call("xlsx_refresh_sql_query", &refresh).unwrap();
+}

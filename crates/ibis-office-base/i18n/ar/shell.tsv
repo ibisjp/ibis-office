@@ -663,6 +663,17 @@ file.cannot-write	تعذّرت الكتابة إلى {path}: {error}
 file.save-failed	تعذّر الحفظ: {error}
 file.save-failed-dialog	تعذّر حفظ الملف.
 file.save-failed-detail	التفاصيل: {error}
+file.change-not-saved-yet	يحتوي هذا المستند على شيء لا يمكن حفظه بعد. ({error})
+file.change-not-saved-yet.undo	لا يمكن حفظ هذا التغيير بعد. تراجع عنه لحفظ المستند. ({error})
+file.original.lost	لم يعد موقع الملف الأصلي معروفًا. احفظ باسم آخر.
+file.original.missing	تعذّر العثور على الملف الأصلي. احفظ باسم آخر.
+file.original.denied	لا يوجد إذن للكتابة في الملف الأصلي (قد يزول الإذن أيضًا عند نقل الملف أو حذفه). احفظ باسم آخر.
+file.original.full	لا توجد مساحة خالية كافية في موقع الحفظ.
+file.original.incomplete	تعذّرت كتابة الملف حتى النهاية.
+file.original.restored	تمت استعادة المحتوى السابق للملف الأصلي.
+file.original.damaged	قد يكون الملف الأصلي فارغًا أو غير مكتمل. احفظ باسم آخر.
+file.partly-written	تم تصدير {written}، لكن تعذّر تصدير {path}: {error}
+file.only-one-file	على هذا الجهاز، يمكن لكل عملية تصدير حفظ ملف واحد فقط.
 file.export-failed	تعذّر التصدير: {error}
 file.new-failed	تعذّر إنشاء ملف جديد: {error}
 file.copy-name	نسخة من {name}.{ext}
@@ -779,6 +790,14 @@ shell.autorecover.deleted	تم الحذف
 shell.autorecover.open-failed	تعذّر الفتح
 shell.autorecover.opened	تم فتح ملف الاسترداد التلقائي. احفظه باسم
 shell.autorecover.recovered-name	[مسترد] {file_name}
+shell.kept-file.not-saved	لم يُحفظ التغيير بعد. ستُعاد محاولة الحفظ تلقائيًا.
+shell.kept-file.in-use	يستخدم تطبيق آخر الملف، أو ليس لديك إذن بالكتابة فيه.
+shell.kept-file.read-only	الملف للقراءة فقط.
+shell.kept-file.disk-full	القرص ممتلئ.
+shell.kept-file.broken	جزء من الملف تالف وتعذّرت قراءته. ما أمكنت قراءته لا يزال مستخدمًا.
+shell.kept-file.emptied	كان الملف فارغًا، لذا تُستخدم القيم الافتراضية.
+shell.kept-file.keys-lost	كان الملف الذي يحمي المفاتيح تالفًا وأُنشئ من جديد. يُرجى إدخال مفاتيح API للاتصالات الأخرى مرة أخرى.
+shell.kept-file.lost-at-quit	تعذّر حفظ آخر تغيير عند إغلاق التطبيق في المرة السابقة.
 file.without-macros-done	تم التصدير دون وحدات الماكرو: {path}
 settings.save	الحفظ
 settings.trust	مركز الثقة
@@ -798,6 +817,7 @@ settings.trust.links-warning	إظهار شريط تحذير عند فتح مصن
 settings.trust.links-note	تبقى قيم الارتباطات كما حُفظت آخر مرة. حدّثها من الشريط أو من البيانات > ارتباطات المصنفات.
 settings.trust.macros	وحدات الماكرو
 settings.trust.macros-note	لا تُشغَّل وحدات ماكرو VBA. يُحفظ الملف الذي يحتوي على وحدات ماكرو (.xlsm وما شابه) مع وحدات الماكرو كما هي.
+settings.trust.macros-note-desktop	لا يؤدي فتح مصنف إلى تشغيل وحدات ماكرو VBA الموجودة فيه. لا تعمل إلا وحدات الماكرو في المصنف الذي ضغطت فيه على «{enable}» في شريط التحذير. لا تُشغَّل وحدات الماكرو في المستندات والعروض التقديمية. يُحفظ كل ملف مع وحدات الماكرو كما هي.
 settings.qat.note	اختر الأوامر التي ستظهر في صف العنوان فوق شريط الأدوات، بجوار التراجع والإعادة. الأمر نفسه للتنسيقات الثلاثة؛ ولا يظهر الأمر في مستند لا يحتويه.
 settings.qat.order	الأوامر المحددة (الترتيب)
 settings.qat.add	إضافة
@@ -876,6 +896,8 @@ file.save-format.odp	عرض تقديمي OpenDocument (.odp)
 file.print-opened-pdf	تم فتح ملف PDF في التطبيق الافتراضي
 menu.window	النافذة
 window.open-in-word	فتح في Word
+window.open-in-ichitaro	فتح في Ichitaro
+window.open-in-ichitaro.name	Ichitaro
 window.open-in-excel	فتح في Excel
 window.open-in-powerpoint	فتح في PowerPoint
 window.open-in-office.confirm-title	تأكيد
@@ -909,6 +931,7 @@ hyperlink.remove	إزالة الارتباط
 autocorrect.tab.settings	الإعدادات
 autocorrect.tab.dictionary	قاموس الاستبدال
 theme.custom-editor	تحرير الألوان المخصصة
+theme.customize-fonts	تخصيص الخطوط
 theme.palette-list	مخططات الألوان
 math.editor.title	معادلة
 math.editor.hint	أدخل معادلة بصيغة UnicodeMath أو LaTeX
@@ -969,6 +992,7 @@ shell.comments.save-hint-other	Ctrl+Enter للحفظ
 shell.menu-search.history	السجل
 shell.menu-search.commands	الأوامر
 file.modify-locked-no-overwrite	يحتاج هذا الملف إلى كلمة المرور للتعديل، لذلك لا يمكن الكتابة فوقه. استخدم حفظ باسم
+file.reading-again-no-overwrite	تم تغيير الملف في تطبيق آخر ويجري تحميله مرة أخرى. احفظ مرة أخرى بعد انتهاء التحميل
 start.update	تحديث ibisOffice
 start.version	الإصدار {version}
 shell.open-failed.title	تعذّر فتح الملف
@@ -1295,6 +1319,8 @@ shell.host-file.error-rename	تعذّرت إعادة تسمية الملف.
 shell.host-file.error-path-title	تعذّر الحصول على المسار
 shell.host-file.error-path	تعذّر الحصول على المسار.
 shell.infobar.host.readonly.title	للقراءة فقط
+shell.infobar.read-only-recommended.message	تم تعيين هذا الملف ليُفتح للقراءة فقط.
+shell.infobar.read-only-recommended.edit	تحرير
 shell.infobar.host.readonly.message	هذا المستند للقراءة فقط.
 shell.infobar.host.save-as	حفظ باسم
 shell.infobar.host.notice.title	تنبيه
@@ -1312,6 +1338,12 @@ shell.web-pdf.missing-glyphs#two	تعذّر الحصول على بيانات ا�
 shell.web-pdf.missing-glyphs#few	تعذّر الحصول على بيانات الخط، لذلك فُقدت {count} أحرف من ملف PDF
 shell.web-pdf.missing-glyphs#many	تعذّر الحصول على بيانات الخط، لذلك فُقد {count} حرفًا من ملف PDF
 shell.web-pdf.missing-glyphs#other	تعذّر الحصول على بيانات الخط، لذلك فُقد {count} حرف من ملف PDF
+shell.web-pdf.missing-pictures#zero	تعذّرت قراءة {count} صورة، لذلك فُقدت من ملف PDF
+shell.web-pdf.missing-pictures#one	تعذّرت قراءة صورة واحدة، لذلك فُقدت من ملف PDF
+shell.web-pdf.missing-pictures#two	تعذّرت قراءة صورتين، لذلك فُقدتا من ملف PDF
+shell.web-pdf.missing-pictures#few	تعذّرت قراءة {count} صور، لذلك فُقدت من ملف PDF
+shell.web-pdf.missing-pictures#many	تعذّرت قراءة {count} صورة، لذلك فُقدت من ملف PDF
+shell.web-pdf.missing-pictures#other	تعذّرت قراءة {count} صورة، لذلك فُقدت من ملف PDF
 shell.host.export-not-allowed	التصدير بهذا التنسيق موقوف.
 shell.host.local-save-refused	لم يتم حفظ الملف على هذا الكمبيوتر.
 shell.infobar.signature.title	التوقيع الرقمي
@@ -1327,6 +1359,10 @@ shell.signature.report.head	التوقيع {n} ({part}): {result}
 shell.signature.report.signer	  الموقّع (الاسم المكتوب في الشهادة): {name}
 shell.signature.report.value	  قيمة التوقيع: {state}
 shell.signature.report.trust	  الشهادة: {state}
+shell.signature.report.timestamp	  الختم الزمني: {time} ({state})
+shell.signature.report.timestamp-no-time	  الختم الزمني: {state}
+shell.signature.report.timestamp-none	  الختم الزمني: لا يوجد
+shell.signature.report.timestamp-tsa-trust	  شهادة جهة الختم الزمني: {state}
 shell.signature.trust.checking	جارٍ الفحص...
 shell.signature.trust.trusted	موثوقة (تم فحصها بمخزن الثقة في نظام التشغيل؛ لا توجد مشكلة في السلسلة أو الإلغاء أو فترة الصلاحية)
 shell.signature.trust.revocation-unknown	السلسلة موثوقة، لكن تعذّر فحص الإلغاء
@@ -1345,12 +1381,13 @@ shell.signature.report.content-type-changed	  أجزاء لا يطابق نوع 
 shell.signature.report.unlisted-relationships	  علاقات أُضيفت بعد التوقيع: {count} (يعدّ Microsoft Office مثل هذا الملف غير صالح)
 shell.signature.report.duplicate-names	  للملف جزءان تختلف أسماؤهما بحالة الأحرف فقط (غير صالح في الحزمة): لم يُفحص أيهما موقّع
 shell.signature.report.uncovered-by-all	أجزاء لا يذكرها أي توقيع في الملف: {count}
-shell.signature.report.notice	ما الذي تم فحصه: قيمة التوقيع، وملخصات الأجزاء التي يغطيها التوقيع، وثقة شهادة الموقّع (السلسلة والإلغاء وفترة الصلاحية، وفق مخزن الثقة في نظام التشغيل). لم تُفحص الأختام الزمنية ولا ما إذا كان التوقيع يغطي المستند كله، لذلك ليس هذا حكمًا بأن التوقيع صالح. لفحص المستند بعد تحريره، احفظه وافتح الملف المحفوظ من جديد.
+shell.signature.report.notice	ما الذي تم فحصه: قيمة التوقيع، وملخصات الأجزاء التي يغطيها التوقيع، وثقة شهادة الموقّع (السلسلة والإلغاء وفترة الصلاحية، وفق مخزن الثقة في نظام التشغيل)، والأختام الزمنية إن وجدت. ليس هذا حكمًا قانونيًا بأن التوقيع صالح. لفحص المستند بعد تحريره، احفظه وافتح الملف المحفوظ من جديد.
 shell.signature.result.consistent	قيمة التوقيع والملخصات متطابقة
 shell.signature.result.mismatch	هناك ما لا يتطابق (ربما عُدّل الملف بعد توقيعه)
 shell.signature.result.unsupported	خوارزمية أو تحويل غير مدعوم، لذلك تعذّر فحص بعض الأجزاء
 shell.signature.result.uninspectable	تعذّر فحص بعض الأجزاء
 shell.signature.result.malformed	التوقيع تالف ({reason})
+shell.signature.timestamp.malformed	تنسيق غير صالح
 shell.signature.check.match	متطابق
 shell.signature.check.mismatch	غير متطابق
 shell.signature.check.part-missing	الجزء مفقود
@@ -1361,6 +1398,7 @@ shell.signature.reason.no-key	ليس للتوقيع شهادة أو مفتاح
 shell.signature.reason.bad-key	تعذّرت قراءة الشهادة
 shell.signature.reason.target-missing	الهدف غير موجود
 shell.signature.reason.not-xml	ليس بصيغة XML
+shell.signature.reason.bad-token	تعذر قراءة رمز الختم الزمني
 shell.signature.malformed.relationships	تعذّرت قراءة جزء العلاقات
 shell.signature.malformed.origin-missing	توجد أجزاء توقيع، لكن لا توجد علاقة بأصل التوقيع
 shell.signature.malformed.origin-part-missing	جزء أصل التوقيع مفقود
@@ -1623,6 +1661,10 @@ xdw.error.unsupported-drawing	تحتوي الصفحة على رسم غير مد�
 xdw.error.limit	يتجاوز مستند DocuWorks هذا حدود القراءة.
 settings.document.marks	علامات التنسيق
 settings.document.marks-note	اختر علامات التنسيق التي تظهر دائمًا في نافذة المستند. يعرض الزر ¶ جميعها، بما فيها التي لم تُختر هنا.
+settings.document.dark-page.off	إيقاف
+settings.document.dark-page.follow-appearance	اتباع المظهر
+settings.document.dark-page.always	تشغيل دائمًا
+settings.document.dark-page-note	السلوك الافتراضي لـ «الوضع الداكن (الصفحة)» عند فتح المستندات. تظل الطباعة وتصدير PDF على ورق أبيض دائمًا.
 settings.spreadsheet.sheet-list	قائمة الأوراق
 settings.spreadsheet.sheet-list-search-min	إظهار مربع البحث من هذا العدد من الأوراق
 settings.spreadsheet.sheet-list-search-min-unit	أوراق
@@ -2223,6 +2265,9 @@ settings.multiple-files	ملفات متعددة
 settings.multiple-files.tab	علامات تبويب
 settings.multiple-files.window	نوافذ منفصلة
 settings.multiple-files.note	اختر ما إذا كانت الملفات المتعددة تُفتح كعلامات تبويب في نفس النافذة أو في نوافذ منفصلة. يسري التغيير على الملفات التي تُفتح لاحقًا.
+settings.startup-window-size	حجم النافذة عند بدء التشغيل
+settings.startup-window-size.start-fixed	تثبيت نافذة البداية، وتذكر نوافذ التحرير
+settings.startup-window-size.remember-all	تذكر الكل
 tab.new	علامة تبويب جديدة
 tab.new-menu	علامة تبويب جديدة حسب النوع
 tab.close	إغلاق علامة التبويب
@@ -2344,4 +2389,19 @@ a11y.target.slide	الشريحة {n}
 a11y.target.picture	صورة
 a11y.target.shape	شكل
 a11y.target.chart	مخطط
-quicklook.table-preview-limit	تعرض المعاينة 1000 صف كحد أقصى.
+quicklook.table-preview-head#zero	تعرض المعاينة أول {n} صف.
+quicklook.table-preview-head#one	تعرض المعاينة الصف الأول فقط.
+quicklook.table-preview-head#two	تعرض المعاينة أول صفين.
+quicklook.table-preview-head#few	تعرض المعاينة أول {n} صفوف.
+quicklook.table-preview-head#many	تعرض المعاينة أول {n} صفًا.
+quicklook.table-preview-head#other	تعرض المعاينة أول {n} صف.
+dicom.profile.load	تحميل ملف تعريف…
+dicom.profile.bad	تعذرت قراءة الملف المختار كملف تعريف لإخفاء الهوية (كائن JSON). لم تتغير الإعدادات.
+dicom.profile.unreadable-tags	تعذرت قراءة هذه الوسوم من ملف التعريف ولن تُزال: {tags}
+dicom.profile.outside	عدد مناطق ملف التعريف خارج الصورة (لم تُضف): {count}
+dicom.profile.loaded	تم تحميل ملف التعريف: {name}
+settings.trust.vba-trusted	مصنفات الماكرو الموثوقة
+settings.trust.vba-clear-all	مسح جميع وحدات الماكرو الموثوقة
+settings.trust.vba-cleared	تم مسح جميع سجلات وحدات الماكرو الموثوقة.
+view.show-markdown-source	إظهار مصدر Markdown
+shell.host.read-only	لا يمكن تعديل مستند مفتوح للقراءة فقط

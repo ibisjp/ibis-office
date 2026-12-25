@@ -846,20 +846,16 @@ impl FormatEditor for DiagramFormat {
     }
 
     fn menus(_editor: &BaseEditor, menus: &mut ibis_office_shell::chrome::Menus) {
-        use ibis_office_shell::chrome::{MenuEntry, MenuItem};
+        use ibis_office_shell::chrome::MenuItem;
         menus.connect("file.page-setup", |this, _, cx| open_page_setup(this, cx));
         // K0230 RV2: 挿入 > 画像 > ファイルから… (same position & label as DOCX/XLSX/PPTX).
-        for entry in menus.items_mut(MenuId::Insert) {
-            if let MenuEntry::Submenu(sub) = entry
-                && sub.id == "insert.image"
-            {
-                sub.items.push(
-                    MenuItem::tr("vsdx.picture.file")
-                        .icon("upload_file")
-                        .on(|this, window, cx| crate::picture::pick_diagram_picture(this, window, cx))
-                        .into(),
-                );
-            }
+        {
+            menus.register(
+                MenuItem::tr("vsdx.picture.file")
+                    .icon("upload_file")
+                    .on(|this, window, cx| crate::picture::pick_diagram_picture(this, window, cx))
+                    
+            );
         }
     }
 

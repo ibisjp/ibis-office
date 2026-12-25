@@ -823,7 +823,7 @@ impl BaseEditor {
     }
 
     /// The handle of the selected text box under the point (`x`, `y` points) of page `page`.
-    fn text_box_handle_at(&self, page: usize, x: f32, y: f32) -> Option<(i8, i8)> {
+    pub(crate) fn text_box_handle_at(&self, page: usize, x: f32, y: f32) -> Option<(i8, i8)> {
         if !self.shape_is_selected() {
             return None;
         }
@@ -845,6 +845,68 @@ impl BaseEditor {
         })
     }
 
+    /// A move dragged with the copy key (#478): a copy of every shape carried, at the place the drag shows, in front, each anchored right after its original;
+    /// the originals stay; one step of undo; the copies are selected.
+    fn drop_doc_copies(&mut self, drag: &BoxDrag, cx: &mut Context<Self>) {
+        let (nx, ny, _, _) = self.drag_frame_now(drag);
+        let (ox, oy, _, _) = drag.frame;
+        let emu = |v: f32| (v * 12_700.0) as i64;
+        let (dx, dy) = (emu(nx - ox), emu(ny - oy));
+        let mut carried = self.selected_flow_shapes();
+        if !carried.contains(&drag.at) {
+            carried = vec![drag.at];
+        }
+        carried.retain(|at| self.shape_at(*at).is_some_and(|s| s.floating.is_some()));
+        carried.sort_by_key(|at| (at.para, at.offset));
+        let Some(doc) = self.flow() else { return };
+        let (first_id, first_height) = (doc.new_shape_id(), ibis_doc_model::flow_command::next_floating_relative_height(doc));
+        let mut commands = Vec::new();
+        let mut copies_at = Vec::new();
+        for (i, at) in carried.iter().enumerate() {
+            let Some(mut shape) = self.shape_at(*at).cloned() else { continue };
+            shape.id = ibis_doc_model::ShapeId(first_id + i as u64);
+            if let Some(f) = shape.floating.as_mut() {
+                f.offset_x += dx;
+                f.offset_y += dy;
+                f.relative_height = first_height + i as u32;
+            }
+            // Each copy right after its original: the ones before it in the same paragraph have put theirs in front of it.
+            let before = carried[..i].iter().filter(|b| b.para == at.para).count();
+            let place = FlowPos::new(at.para, at.offset + before + 1);
+            copies_at.push(place);
+            commands.push(FlowCommand::InsertField { at: place, kind: ibis_doc_model::FlowRunKind::Shape(Box::new(shape)) });
+        }
+        if commands.is_empty() {
+            return;
+        }
+        commands.push(FlowCommand::RerouteConnectors);
+        if crate::document_values::MOVE_SHAPES.run(self, commands, cx) {
+            self.set_caret(copies_at[0], false, cx);
+            self.select_shape(copies_at[0], &copies_at);
+        }
+        self.sync_docx_edited_box_resource();
+        cx.notify();
+    }
+
+    /// The resize begun on the shape at `at`: a straight line's end goes where the pointer is, past the other end too (the three screens' `ShapeDrag::of_shape`, #478).
+    fn drag_line_ends(&mut self, at: FlowPos) {
+        let Some(shape) = self.shape_at(at).cloned() else { return };
+        if let Some(d) = self.doc_state_mut().and_then(|s| s.shape_drag.as_mut()) {
+            d.drag = d.drag.clone().of_shape(&shape);
+            // The line's own size (the box shown for a flat or upright line has a height or a width of its own to be pressed).
+            if let crate::shell::shape_gesture::Gesture::Resize { origin, line: Some(_), .. } = &mut d.drag.gesture {
+                origin.width = shape.frame.width;
+                origin.height = shape.frame.height;
+            }
+        }
+    }
+
+    /// A line's flips as the drag now has them (None: not a line's end being dragged).
+    pub(crate) fn drag_line_flips_now(&self, drag: &BoxDrag) -> Option<(bool, bool)> {
+        let emu = |d: Pixels| (f32::from(d) * 12_700.0) as i64;
+        drag.drag.line_end_now(&emu, &emu, self.shape_edit.shift).map(|(_, h, v)| (h, v))
+    }
+
     /// The box as the drag now has it (points): moved, resized (to the grid, the guides: `gesture_preview`) or as it was.
     pub fn drag_frame_now(&self, drag: &BoxDrag) -> (f32, f32, f32, f32) {
         if !drag.drag.group_leaves().is_empty() {
@@ -855,7 +917,7 @@ impl BaseEditor {
         }
         let rotation = self.shape_at(drag.at).map_or(0, |s| s.rotation);
         let shape = ibis_doc_model::Shape { rotation, ..ibis_doc_model::Shape::text_box(ibis_doc_model::ShapeId(0), emu_rect(drag.frame), "") };
-        let (frame, _) = self.gesture_preview(&drag.drag, &shape, &|d| (f32::from(d) * 12_700.0) as i64, false);
+        let (frame, _) = self.gesture_preview(&drag.drag, &shape, &|d| (f32::from(d) * 12_700.0) as i64, self.shape_edit.shift);
         (frame.x as f32 / 12_700.0, frame.y as f32 / 12_700.0, frame.width as f32 / 12_700.0, frame.height as f32 / 12_700.0)
     }
 
@@ -930,6 +992,7 @@ impl BaseEditor {
             if let Some(state) = self.doc_state_mut() {
                 state.shape_drag = Some(BoxDrag::resize(at, page, frame, offset, is_inline_picture, (hx, hy), is_picture, rotation, (x, y)));
             }
+            self.drag_line_ends(at);
             cx.notify();
             return true;
         }
@@ -977,8 +1040,8 @@ impl BaseEditor {
         self.begin_box_edit(page, x, y, window, cx)
     }
 
-    /// Start editing the floating text box at `at` in place.
-    pub(crate) fn start_box_edit_at(&mut self, at: FlowPos, window: &mut Window, cx: &mut Context<Self>) -> bool {
+    /// Start editing the floating text box at `at` in place; `clicked` is the point of its page that was clicked, where the caret goes.
+    pub(crate) fn start_box_edit_at(&mut self, at: FlowPos, clicked: Option<(f32, f32)>, window: &mut Window, cx: &mut Context<Self>) -> bool {
         let Some((page, frame, _)) = self.floating_text_box_frame_of(at) else { return false };
         let Some(info) = self.text_box_near(at).filter(|i| i.has_text) else { return false };
         let Some(shape_id) = self.shape_at(at).map(|s| s.id) else { return false };
@@ -1010,12 +1073,15 @@ impl BaseEditor {
                 },
                 positions,
                 goal_x: None,
-                pending_page_click: None,
+                pending_page_click: clicked,
                 drag_anchor: None,
             });
         }
         // A box on a page that is not on the screen (a search, the Tab key, a tool reached it) is shown: the text's positions (the caret, the handles, a click) are made when it is painted.
-        self.scroll_into_view(page, frame.1, frame.3, cx);
+        // One clicked where it is on the screen stays there: the caret goes to the point clicked, which is in sight, though the box may run on past the window's edge.
+        if !clicked.is_some_and(|(_, y)| self.page_point_in_view(page, y)) {
+            self.scroll_into_view(page, frame.1, frame.3, cx);
+        }
         self.sync_docx_edited_box_resource();
         self.restart_caret_blink(cx);
         self.focus_handle.focus(window, cx);
@@ -1040,13 +1106,7 @@ impl BaseEditor {
     /// A double click on a floating text box: its text is edited in place.
     pub(crate) fn begin_box_edit(&mut self, page: usize, x: f32, y: f32, window: &mut Window, cx: &mut Context<Self>) -> bool {
         let Some((at, _, _)) = self.floating_text_box_at(page, x, y) else { return false };
-        if !self.start_box_edit_at(at, window, cx) {
-            return false;
-        }
-        if let Some(edit) = self.doc_state_mut().and_then(|s| s.box_edit.as_mut()) {
-            edit.pending_page_click = Some((x, y));
-        }
-        true
+        self.start_box_edit_at(at, Some((x, y)), window, cx)
     }
 
     /// The in-place edit ends (Esc or click outside): the page has the focus.
@@ -1329,6 +1389,42 @@ impl BaseEditor {
         true
     }
 
+    /// `mutate_active_shape_text` of a paragraph command: `f` is given the body, the characters whose paragraphs it is for, and whether that is the whole text.
+    pub(crate) fn mutate_active_shape_paragraphs(&mut self, mut f: impl FnMut(&mut ibis_doc_model::TextBody, usize, usize, bool), cx: &mut Context<Self>) -> bool {
+        let typed_in = self.doc_state().and_then(|s| s.box_edit.as_ref()).map(|b| b.edit.range());
+        self.mutate_active_shape_text(
+            move |body, _| match &typed_in {
+                // (A box with no letters has no paragraph of its own yet: it is all of it.)
+                Some(r) => f(body, r.start, r.end, body.is_empty() && body.paragraphs.len() < 2),
+                None => {
+                    let end = body.text().chars().count();
+                    f(body, 0, end, true)
+                }
+            },
+            cx,
+        )
+    }
+
+    /// The alignment the commands show, `w:jc`'s (the start and the end of a paragraph): of the active shape's text (the first paragraph a command would change), or of the body's paragraph with the caret.
+    pub(crate) fn current_paragraph_align(&self) -> Option<ibis_doc_model::FlowAlign> {
+        match self.active_shape_first_paragraph() {
+            Some((body, i)) => {
+                let paragraph = body.paragraphs.get(i);
+                let edge = paragraph.and_then(|p| p.align).unwrap_or(body.style.align);
+                Some(edge.of_paragraph(paragraph.is_some_and(|p| p.right_to_left)).into())
+            }
+            None => self.ordered_selection().and_then(|(s, _)| self.paragraph_of(s.para)).map(|p| p.align),
+        }
+    }
+
+    /// The text of the active shape and the first of its paragraphs a paragraph command would change.
+    pub(crate) fn active_shape_first_paragraph(&self) -> Option<(&ibis_doc_model::TextBody, usize)> {
+        let (at, _, _) = self.active_shape_text_target()?;
+        let body = self.shape_text_body_at(at)?;
+        let from = self.doc_state().and_then(|s| s.box_edit.as_ref()).map_or(0, |b| b.edit.range().start);
+        Some((body, *body.paragraphs_in(from, from).start()))
+    }
+
     /// The in-place editing overlay over the box being edited on page `index`.
     fn box_edit_overlay(&self, index: usize, k: f32, cx: &mut Context<Self>) -> Option<AnyElement> {
         let edit = self.doc_state()?.box_edit.as_ref().filter(|e| e.page == index)?;
@@ -1372,6 +1468,7 @@ impl BaseEditor {
                             if let Some(state) = this.doc_state_mut() {
                                 state.shape_drag = Some(BoxDrag::resize(edit_at, index, frame, offset, is_inline_picture, (hx, hy), is_picture, rotation, (px_pt, py_pt)));
                             }
+                            this.drag_line_ends(edit_at);
                             cx.notify();
                         }),
                     )
@@ -1518,9 +1615,21 @@ impl BaseEditor {
     /// 2 points only selects).
     pub fn end_shape_drag(&mut self, cx: &mut Context<Self>) {
         let Some(drag) = self.doc_state_mut().and_then(|s| s.shape_drag.take()) else { return };
+        let unselect = self.doc_state_mut().and_then(|s| s.unselect_on_click.take());
         if drag.still() {
+            // A click with the copy key on a selected shape takes it off the selection (#478: the press only began a drag).
+            if let Some((page, x, y)) = unselect {
+                self.shift_click_shape(page, x, y, cx);
+            }
             cx.notify();
             return;
+        }
+        // Moved with the copy key held when the shape was pressed (Word, #478): copies where the drag shows them; the originals stay.
+        if drag.is_move()
+            && !drag.is_inline_picture
+            && crate::shell::shape_gesture::drags_a_copy(crate::shell::shape_gesture::CopyKeyRead::AtPress, self.shape_edit.copy_at_press, self.shape_edit.copy_key)
+        {
+            return self.drop_doc_copies(&drag, cx);
         }
         if !drag.drag.group_leaves().is_empty() {
             return self.end_doc_group_drag(&drag, cx);
@@ -1553,6 +1662,13 @@ impl BaseEditor {
             }
         } else {
             commands.push(FlowCommand::SetShapeGeometry { at: drag.at, size, offset: Some(offset) });
+            // A line's end gone past the other turns it over (#478), in the same step.
+            if let Some((flip_h, flip_v)) = self.drag_line_flips_now(&drag)
+                && let Some(shape) = self.shape_at(drag.at)
+                && (flip_h, flip_v) != (shape.flip_h, shape.flip_v)
+            {
+                commands.push(FlowCommand::SetPictureLook { at: drag.at, look: ibis_doc_model::PictureLook { rotation: shape.rotation, flip_h, flip_v, ..Default::default() } });
+            }
             if drag.is_move() && keep_multi.len() > 1 {
                 for &other_at in &keep_multi {
                     if other_at == drag.at {
@@ -1646,11 +1762,22 @@ impl BaseEditor {
         }
         let blue = rgb(0x1a73e8);
         if let Some(drag) = self.doc_state().and_then(|s| s.shape_drag.clone()).filter(|d| d.page == index && d.delta() != (0.0, 0.0)) {
+            // Shapes carried: the + while the drag will leave copies (Word reads the copy key at the press, #478).
+            if drag.is_move() {
+                self.drag_cursor.set(crate::shell::shape_gesture::move_cursor(crate::shell::shape_gesture::CopyKeyRead::AtPress, self.shape_edit.copy_at_press, self.shape_edit.copy_key));
+            }
             let (x, y, w, h) = self.drag_frame_now(&drag);
             if let Some(rotation) = drag.drag.rotation_now(false) {
                 let emu = |v: f32| (v * 12_700.0) as i64;
                 let corners = crate::shell::interaction::corners(ibis_doc_model::EmuRect::new(emu(x), emu(y), emu(w), emu(h)), rotation).map(|c| point(px(c.x as f32 / 12_700.0 * k), px(c.y as f32 / 12_700.0 * k)));
                 out.push(crate::shell::selection_handles::outline_polygon(corners, crate::shell::selection_handles::frame_blue(), false).into_any_element());
+                return out;
+            }
+            // A line's end being dragged shows the line as it will be (its two ends), not a box (#478).
+            if let Some((flip_h, flip_v)) = self.drag_line_flips_now(&drag) {
+                let a = point(px((if flip_h { x + w } else { x }) * k), px((if flip_v { y + h } else { y }) * k));
+                let b = point(px((if flip_h { x } else { x + w }) * k), px((if flip_v { y } else { y + h }) * k));
+                out.push(crate::shell::selection_handles::outline_polygon([a, b, b, a], crate::shell::selection_handles::frame_blue(), false).into_any_element());
                 return out;
             }
             out.push(div().absolute().left(px(x * k)).top(px(y * k)).w(px(w * k)).h(px(h * k)).border_1().border_color(blue).bg(hsla(0.6, 0.8, 0.5, 0.12)).into_any_element());
@@ -1756,7 +1883,7 @@ impl BaseEditor {
             if let Some(info) = self.text_box_near(caret) {
                 self.open_text_box_for(info, false, window, cx);
             }
-            self.start_box_edit_at(caret, window, cx);
+            self.start_box_edit_at(caret, None, window, cx);
         }
     }
 

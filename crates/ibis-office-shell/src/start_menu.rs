@@ -19,7 +19,7 @@ pub const START_CONTEXT: &str = "StartView";
 /// The contexts of the start window: the editor's and `START_CONTEXT` (a test checks that they are those).
 pub(crate) const START_WINDOW_CONTEXTS: &str = "BaseEditor StartView";
 
-thread_local! {
+ibis_tls::thread_local! {
     /// A scenario on a Mac asks for the bar the other systems draw (`force_bar`).
     static FORCED: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
 }
@@ -53,9 +53,9 @@ impl BaseEditor {
             .collect();
         file.push(item("file.open", "folder_open").shortcut("⌘O").on(|this, window, cx| this.open_file(&crate::actions::Open, window, cx)).into());
         file.push(crate::chrome_defaults::sub("file.recent", "schedule", recent_entries(self)));
-        file.push(SEP);
-        // iOS and Android (K0076): closing the window ends the app, so neither this line nor 終了 is shown.
+        // iOS and Android (K0076): closing the window ends the app, so neither this line nor 終了 is shown (nor the separator before them, K0301).
         if !crate::mobile_os::is_mobile_os() {
+            file.push(SEP);
             file.push(item("file.close-window", "close").shortcut("⌘W").on(|this, window, cx| this.close_file(&crate::actions::CloseFile, window, cx)).into());
         }
         #[cfg(not(target_family = "wasm"))]
@@ -76,8 +76,10 @@ impl BaseEditor {
                 help.push(item("help.check-update", "download").on(|_, _, cx| crate::update::check_now(cx)).into());
             }
             help.push(item("help.source-code", "link").on(|_, _, cx| crate::external::open_url(&crate::host::source_url(), cx)).into());
-            // The update log (K0125: shown in this window, as the menus of a document do).
-            help.push(item("help.update-log", "description").on(|_, _, cx| crate::update::reveal_log(cx)).into());
+            // The update log (K0125: shown in this window, as the menus of a document do); none where the app does not update itself (K0305 A7).
+            if !crate::mobile_os::is_mobile_os() {
+                help.push(item("help.update-log", "description").on(|_, _, cx| crate::update::reveal_log(cx)).into());
+            }
         }
         // The About screen is the app's (the start window has the window it opens in).
         help.push(item("help.about", "info").on(|this, _, cx| this.show_about(cx)).into());

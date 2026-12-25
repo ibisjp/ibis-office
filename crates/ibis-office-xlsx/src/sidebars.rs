@@ -22,6 +22,8 @@ pub(crate) const SIDEBARS: &[SidebarDef] = &[
     sidebar_def!("sidebar.find", "sidebar.find", Right, G::Document, Pane, panels: &["sheet_find_panel"], cmd: Some("edit.find-replace"), open: None, start: true, available: always, key: Some("⌘F"), toolbar: None),
     sidebar_def!("sidebar.selection", "sidebar.selection", Right, G::Document, Pane, panels: &["xlsx_selection_pane_panel"], cmd: Some("xlsx.selection-pane"), open: None, start: false, available: always, key: None, toolbar: None),
     sidebar_def!("sidebar.names", "sidebar.names", Right, G::Document, Pane, panels: &["names_panel"], cmd: Some("xlsx.named-ranges"), open: None, start: true, available: always, key: None, toolbar: None),
+    // Listed since K0397 (the user, 2026-12-24); 並べ替え… itself decides what cannot be sorted, so the row is always there.
+    sidebar_def!("sidebar.sort", "sidebar.sort", Right, G::Document, Pane, panels: &["sort_panel"], cmd: Some("xlsx.sort-manage"), open: None, start: true, available: always, key: None, toolbar: None),
     sidebar_def!("sidebar.watch", "sidebar.watch", Right, G::Document, Pane, panels: &["watch_window_panel"], cmd: Some("xlsx.watch-window"), open: None, start: false, available: always, key: None, toolbar: None),
     sidebar_def!("sidebar.xml-source", "sidebar.xml-source", Right, G::Document, Pane, panels: &["xml_source_panel"], cmd: Some("xlsx.xml-source"), open: None, start: false, available: always, key: None, toolbar: None),
     // Right pane: review.
@@ -33,7 +35,6 @@ pub(crate) const SIDEBARS: &[SidebarDef] = &[
     sidebar_def!("sidebar.ink", "sidebar.ink", Right, G::Tools, Pane, panels: &["ink_panel"], cmd: Some("xlsx.ink"), open: Some(by_format), start: false, available: always, key: None, toolbar: None),
     sidebar_def!("sidebar.ai-assistant", "sidebar.ai-assistant", Right, G::Tools, Pane, panels: &[], cmd: None, open: Some(open_ai_assistant), start: false, available: ai_assistant, key: None, toolbar: None),
     // Settings dialogs the pane chain shows without a dialog wrapper (their own commands open them; the menu leaves them out).
-    sidebar_def!("sidebar.sort", "sidebar.sort", Right, G::Tools, Task, panels: &["sort_panel"], cmd: None, open: None, start: false, available: always, key: None, toolbar: None),
     sidebar_def!("sidebar.filter", "sidebar.filter", Right, G::Tools, Task, panels: &["filter_dialog_panel"], cmd: None, open: None, start: false, available: always, key: None, toolbar: None),
     sidebar_def!("sidebar.edit-basics", "sidebar.edit-basics", Right, G::Tools, Task, panels: &["edit_panel"], cmd: None, open: None, start: false, available: always, key: None, toolbar: None),
 ];

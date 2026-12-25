@@ -275,8 +275,8 @@ fn t6_t12b_states() {
         s.double_click_shape(b);
         assert!(editing(&mut s) && s.with(|e, _| e.selected_ids()) == s.with(|e, _| vec![e.slide().shapes[b].id]), "{name} T10: B is edited, A left");
         assert!(texts(&mut s)[a].contains('y'), "{name}: A keeps what was typed");
-        // Click outside: nothing selected, the text stays.
-        let outside = if name == "sheet" { point_at(&mut s, 5_000_000, 4_000_000) } else { point_at(&mut s, 300_000, 6_500_000) };
+        // Click outside: nothing selected, the text stays (top-left empty corner on a slide stays inside the viewport at both 72 and 96 px/in; #431).
+        let outside = if name == "sheet" { point_at(&mut s, 5_000_000, 4_000_000) } else { point_at(&mut s, 300_000, 300_000) };
         s.click(outside);
         assert!(!editing(&mut s) && selected(&mut s) == 0, "{name} T10: a click outside ends the editing and selects nothing");
         assert!(texts(&mut s)[a].contains('x') && texts(&mut s)[a].contains('y'), "{name}: the typed text stays");
@@ -768,8 +768,24 @@ fn t23_every_preset() {
     assert!(presets.len() >= 170, "{} closed presets", presets.len());
     let mut failures = Vec::new();
     for (name, kind) in KINDS {
-        for preset in &presets {
-            let (mut s, me) = with_preset(kind, preset);
+        // One window for each screen (K0291: a new window for each of the 340 took most of the time): before each preset, the shape of the one before is taken away
+        // and the preset's own is put in its place, as `with_preset` puts it in a new file (empty, at the same place, nothing selected, no text edited).
+        let (mut s, me) = with_preset(kind, &presets[0]);
+        for (i, preset) in presets.iter().enumerate() {
+            if i > 0 {
+                let next = preset.clone();
+                s.update(move |e, w, cx| {
+                    if e.text_editing().is_some() {
+                        e.end_text_edit(w, cx);
+                    }
+                    let slide = e.current_slide;
+                    let old = e.slide().shapes[me].id;
+                    let shape = new_shape(e.document.ids().new_shape_id(), &next, EmuRect::new(1_000_000, 1_000_000, 2_400_000, 800_000), &crate::shell::format::theme_ten(e));
+                    e.run(vec![Command::DeleteShape { slide, shapes: vec![old], with_attached: false }, Command::InsertShape { slide, shapes: vec![(me, shape)] }], cx);
+                    e.set_selection(Vec::new());
+                });
+                assert!(s.with(|e, _| e.slide().shapes.len() == me + 1 && e.selected_ids().is_empty() && e.text_editing().is_none()), "{name} {preset}: the one shape, nothing selected");
+            }
             s.double_click_shape(me);
             if !editing(&mut s) {
                 failures.push(format!("{name} {preset}: a double click did not edit it"));
@@ -839,9 +855,11 @@ fn t31_pictures() {
 
 // ---- #327: the arrow keys (tasks/doc/test-design/issue-327.md T13 to T27) ----
 
-/// The step of one press (EMU) at 100%: one screen pixel (T13 measured a pixel a press, the same for Ctrl), which is 12 700 EMU here because ibisOffice draws 100% at 72 pixels an inch (a point is a
-/// pixel; Office's 96 gives its 9 525); written here as the number, not by asking `shell::shape_nudge::step_emu`. The user's check of #327 on the real window: ten presses moved 7 pixels with 9 525.
-const ARROW_STEP: i64 = 12_700;
+/// The step of one press (EMU) at the view's current zoom: one screen pixel (T13 measured a pixel a press, the same for Ctrl):
+/// 9 525 EMU at 100% on Windows/Linux/Web (96 px/in) and 12 700 EMU on macOS/iOS/Android (72 px/in; #431), computed from `px_per_inch_at_100()`, not by asking `shell::shape_nudge::step_emu`.
+fn arrow_step(s: &mut Scenario) -> i64 {
+    s.with(|e, _| (ibis_doc_model::EMU_PER_INCH as f64 / (f64::from(e.px_per_inch_at_100()) * f64::from(e.current_zoom().max(0.01)))).round() as i64)
+}
 
 fn arrow_frame(s: &mut Scenario, index: usize) -> ibis_doc_model::EmuRect {
     s.with(|e, _| e.slide().shapes[index].frame)
@@ -861,9 +879,10 @@ fn issue327_t14_moves_by_the_amount() {
             let b = add_second(&mut s);
             arrow_white(&mut s, a);
             let (fa, fb) = (arrow_frame(&mut s, a), arrow_frame(&mut s, b));
+            let step = arrow_step(&mut s);
             s.key(key);
             let after = arrow_frame(&mut s, a);
-            assert_eq!((after.x - fa.x, after.y - fa.y), (dx * ARROW_STEP, dy * ARROW_STEP), "{name} {key}: the selected shape moves by the measured step");
+            assert_eq!((after.x - fa.x, after.y - fa.y), (dx * step, dy * step), "{name} {key}: the selected shape moves by the measured step");
             assert_eq!((after.width, after.height), (fa.width, fa.height), "{name} {key}: it keeps its size");
             assert_eq!(arrow_frame(&mut s, b), fb, "{name} {key}: the other shape stays");
         }
@@ -879,9 +898,10 @@ fn issue327_t16_several_move_together() {
         s.shift_click(pb);
         assert_eq!(s.with(|e, _| e.selected_ids().len()), 2, "{name}: two selected");
         let (fa, fb) = (arrow_frame(&mut s, a), arrow_frame(&mut s, b));
+        let step = arrow_step(&mut s);
         s.key("right");
         let (ga, gb) = (arrow_frame(&mut s, a), arrow_frame(&mut s, b));
-        assert_eq!((ga.x - fa.x, gb.x - fb.x), (ARROW_STEP, ARROW_STEP), "{name}: both move by the step");
+        assert_eq!((ga.x - fa.x, gb.x - fb.x), (step, step), "{name}: both move by the step");
         assert_eq!(gb.x - ga.x, fb.x - fa.x, "{name}: their distance is the same");
     }
 }
@@ -893,21 +913,22 @@ fn issue327_t20_undo() {
         s.use_test_clock();
         arrow_white(&mut s, a);
         let start = arrow_frame(&mut s, a);
+        let step = arrow_step(&mut s);
         for _ in 0..3 {
             s.key("right");
             s.advance_ms(100);
         }
-        assert_eq!(arrow_frame(&mut s, a).x - start.x, 3 * ARROW_STEP, "{name}: three presses");
+        assert_eq!(arrow_frame(&mut s, a).x - start.x, 3 * step, "{name}: three presses");
         s.key("cmd-z");
         assert_eq!(arrow_frame(&mut s, a).x, start.x, "{name}: presses a moment apart are taken back by one undo");
         s.key("cmd-shift-z");
-        assert_eq!(arrow_frame(&mut s, a).x - start.x, 3 * ARROW_STEP, "{name}: and done again by one redo");
+        assert_eq!(arrow_frame(&mut s, a).x - start.x, 3 * step, "{name}: and done again by one redo");
         for _ in 0..2 {
             s.advance_ms(1600);
             s.key("right");
         }
         s.key("cmd-z");
-        assert_eq!(arrow_frame(&mut s, a).x - start.x, 4 * ARROW_STEP, "{name}: a press a long time after the others is a step of its own");
+        assert_eq!(arrow_frame(&mut s, a).x - start.x, 4 * step, "{name}: a press a long time after the others is a step of its own");
     }
 }
 
@@ -921,8 +942,9 @@ fn issue327_t21_edit_or_move() {
         s.key("left");
         assert_eq!(arrow_frame(&mut s, a), before, "{name}: an arrow key while editing moves the caret, not the shape");
         s.key("escape");
+        let step = arrow_step(&mut s);
         s.key("right");
-        assert_eq!(arrow_frame(&mut s, a).x - before.x, ARROW_STEP, "{name}: white: the shape moves");
+        assert_eq!(arrow_frame(&mut s, a).x - before.x, step, "{name}: white: the shape moves");
     }
 }
 
@@ -963,8 +985,9 @@ fn issue327_t15_snap() {
         s.key("right");
         let g = arrow_frame(&mut s, a);
         assert_eq!(g.width, f.width, "{name}: the size stays");
+        let step = arrow_step(&mut s);
         let moved = g.x - f.x;
-        assert!(moved > 0 && moved != ARROW_STEP, "{name}: the edge goes to a line, not by a pixel: {moved}");
+        assert!(moved > 0 && moved != step, "{name}: the edge goes to a line, not by a pixel: {moved}");
         if name == "slide" {
             let half = s.with(|e, _| e.presentation().slide_size.width / 2);
             assert_eq!(((g.x + g.width) - half).rem_euclid(72_009), 0, "{name}: the right edge is on a line of the grid from the middle of the slide");
@@ -973,12 +996,12 @@ fn issue327_t15_snap() {
         // Ctrl and an arrow is a pixel still, on the sheet too (where it is the cell cursor's jump with no shape selected).
         let before = arrow_frame(&mut s, a);
         s.key("cmd-left");
-        assert_eq!(before.x - arrow_frame(&mut s, a).x, ARROW_STEP, "{name}: Ctrl and Left is a pixel with the grid on");
+        assert_eq!(before.x - arrow_frame(&mut s, a).x, step, "{name}: Ctrl and Left is a pixel with the grid on");
         s.key("cmd-right");
         crate::shell::settings::set(crate::shell::settings_dialog::SNAP_TO_GRID_KEY, "0");
         let h = arrow_frame(&mut s, a);
         s.key("right");
-        assert_eq!(arrow_frame(&mut s, a).x - h.x, ARROW_STEP, "{name}: with the setting off, a pixel");
+        assert_eq!(arrow_frame(&mut s, a).x - h.x, step, "{name}: with the setting off, a pixel");
     }
 }
 
@@ -1086,7 +1109,7 @@ fn issue327_t30_ten_presses() {
             let (mut s, a) = with_rect(kind);
             arrow_white(&mut s, a);
             let zoom = s.with(|e, _| e.current_zoom());
-            let step = (12_700.0 / f64::from(zoom.max(0.01))).round() as i64;
+            let step = arrow_step(&mut s);
             let f = arrow_frame(&mut s, a);
             for _ in 0..10 {
                 s.key(keys);
@@ -1262,7 +1285,8 @@ fn k0141_paths_sheet_and_slide() {
             s.select_shape(abc[0]);
             let outside = s.with(|e, _| {
                 let l = e.slide_layout().expect("laid out");
-                (f32::from(l.origin.x + l.to_px(6_000_000)), f32::from(l.origin.y + l.to_px(4_500_000)))
+                // Right of the three shapes, on the slide and in the window at 96 px/in too (#431; the height of 4 500 000 was under the window, in the bars below the slide).
+                (f32::from(l.origin.x + l.to_px(6_000_000)), f32::from(l.origin.y + l.to_px(300_000)))
             });
             s.click(outside);
         }),
@@ -1271,7 +1295,8 @@ fn k0141_paths_sheet_and_slide() {
             s.ime_compose("あ"); // i18n-ok
             let outside = s.with(|e, _| {
                 let l = e.slide_layout().expect("laid out");
-                (f32::from(l.origin.x + l.to_px(6_000_000)), f32::from(l.origin.y + l.to_px(4_500_000)))
+                // Right of the three shapes, on the slide and in the window at 96 px/in too (#431; the height of 4 500 000 was under the window, in the bars below the slide).
+                (f32::from(l.origin.x + l.to_px(6_000_000)), f32::from(l.origin.y + l.to_px(300_000)))
             });
             s.click(outside);
         }),

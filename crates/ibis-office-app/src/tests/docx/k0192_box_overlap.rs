@@ -5,8 +5,10 @@
 //! The documents are `test/fixtures/k0192-box-overlap` (letters and plain boxes), the numbers Windows Word's PDFs of them, 2026-12-17: a letter's baseline, a box's top (`S4`: the fourth of the
 //! document), the pages divided by ` / `.
 
+#[cfg(windows)]
 use crate::docx_k0192_phase_h6::export_pdf_pages;
 
+#[cfg(windows)]
 const WORD: &[(&str, &str)] = &[
     ("14-20", "A83.2 S1:92.0 S2:297.0 S3:507.0 / S4:92.0 S5:262.0 S6:472.0 / C83.2 D97.0"),
     ("14-21", "A83.2 S1:92.0 S2:297.0 S3:507.0 / B83.2 S4:92.0 S5:262.0 S6:472.0 / C83.2 D97.0"),
@@ -43,6 +45,7 @@ const WORD: &[(&str, &str)] = &[
 ];
 
 /// Below mode 15, Word takes the paragraphs after one whose own boxes fill the page on to a further page; they stand in the gap between the boxes here (as in 0.8.12: `tasks/todo-docx.md`).
+#[cfg(windows)]
 const AFTER_IS_ANOTHERS: &[&str] = &["14-20", "14-21", "14-31"];
 
 #[test]

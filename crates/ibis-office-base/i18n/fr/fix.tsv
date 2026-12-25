@@ -186,6 +186,7 @@ fix.help-panels.sample	ÉCHANTILLON
 fix.help-panels.urgent	URGENT
 fix.help-panels.silver	Argent
 docx.style.new	Nouveau style…
+docx.style.menu	Menu des styles
 fix.style-new.new-style	Nouveau style
 fix.style-new.paragraph	Paragraphe
 fix.style-new.style-based	Style basé sur
@@ -213,8 +214,11 @@ fix.symbols.circled-numbers-units	Nombres entourés et unités
 fix.symbols.symbols-special-characters	Symboles et caractères spéciaux
 about.version	Version {version}
 about.license	Distribué sous AGPL-3.0-only ou sous licence commerciale.
+about.privacy	Politique de confidentialité
 about.hwp-spec-credit	L'importation HWP repose sur la spécification publiée par Hancom.
 about.update-available	Une nouvelle version est disponible.
+about.downloaded-licenses	Licences des éléments téléchargés
+about.licenses	Licences des composants inclus
 fix.picture-panel.rotate-flip	Rotation et retournement
 fix.picture-panel.rotate-left-90	Pivoter de 90° vers la gauche
 fix.picture-panel.rotate-right-90	Pivoter de 90° vers la droite
@@ -475,6 +479,7 @@ fix.update.no	Non
 fix.update.failed	La mise à jour d'ibisOffice a échoué.
 fix.update.failed.detail	Veuillez le télécharger et l'installer à nouveau depuis la page de téléchargement : {url}
 fix.update.translocated.detail	Déplacez ibisOffice.app dans le dossier Applications et ouvrez-le à nouveau : il pourra alors se mettre à jour automatiquement.
+fix.update.not-writable.detail	Vous ne disposez pas des droits d'écriture. Veuillez contacter votre administrateur.
 fix.update.setting	Rechercher les mises à jour au démarrage
 fix.update.setting.note	S'il existe une version plus récente, ibisOffice la télécharge et demande si vous voulez la mettre à jour.
 fix.update.log-path	Journal de mise à jour : {log}

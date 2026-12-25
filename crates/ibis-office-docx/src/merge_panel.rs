@@ -661,7 +661,7 @@ impl BaseEditor {
         let mut presentation=self.presentation().clone();presentation.flow=Some(Arc::new(merged));
         // save-bytes-ok: the documents a mail merge makes (each is a new document of its own, not this one saved).
         let bytes=source.save(&presentation,ibis_formats::SaveOptions::default()).map_err(|e|e.to_string())?;
-        crate::shell::save::write_replacing(path,&bytes).map_err(|e|e.to_string())?;
+        crate::shell::save::write_replacing(path,&bytes).map_err(|e|crate::shell::save::cannot_write(path,&e))?;
         Ok(count)
     }
 
@@ -791,6 +791,7 @@ impl BaseEditor {
         let source = self.source.clone().ok_or_else(|| crate::shell::i18n::text("_shell.saving-new-documents-is-not-yet-supported").to_string())?;
         let doc = self.flow().ok_or_else(|| crate::shell::i18n::text("docx.merge-panel.there-no-document").to_string())?.clone();
         let mut count = 0;
+        let mut before: Option<std::path::PathBuf> = None;
         for record in &records {
             if ibis_doc_model::merge::record_skipped(&doc, &fields, record) {
                 continue;
@@ -801,7 +802,9 @@ impl BaseEditor {
             presentation.flow = Some(Arc::new(merged));
             // save-bytes-ok: the documents a mail merge makes (each is a new document of its own, not this one saved).
             let bytes = source.save(&presentation, ibis_formats::SaveOptions::default()).map_err(|e| e.to_string())?;
-            crate::shell::save::write_replacing(&directory.join(format!("{stem} {count}.docx")), &bytes).map_err(|e| e.to_string())?;
+            let path = directory.join(format!("{stem} {count}.docx"));
+            crate::shell::save::write_beside(before.as_deref(), &path, &bytes)?;
+            before = Some(path);
         }
         Ok(count)
     }
@@ -925,7 +928,11 @@ impl BaseEditor {
 
         let program = crate::shell::file_actions::export_program()?;
         let mut cmd = std::process::Command::new(program);
-        cmd.args(["--export", "pdf", "--out-dir"]).arg(&out).arg(&temp_docx);
+        cmd.args(["--export", "pdf", "--out-dir"]).arg(&out);
+        // As before the CLI's default changed (K0192 #400: `--export pdf` alone now leaves the markup out): whether Word carries the comments and the changes into
+        // the merged letters is to be measured first (the test design's Q3), so the merged PDF keeps printing them.
+        cmd.arg("--print-markup");
+        cmd.arg(&temp_docx);
         let status = cmd.status().map_err(|e| e.to_string())?;
         if !status.success() {
             let _ = std::fs::remove_dir_all(&dir);
@@ -938,7 +945,7 @@ impl BaseEditor {
             .find(|p| ibis_formats::document_types::path_has_ext(p, ibis_formats::document_types::EXT_PDF))
             .ok_or_else(|| "Could not find exported PDF".to_string())?;
         let data = std::fs::read(&made).map_err(|e| e.to_string())?;
-        crate::shell::save::write_replacing(pdf_path, &data).map_err(|e| e.to_string())?;
+        crate::shell::save::write_replacing(pdf_path, &data).map_err(|e| crate::shell::save::cannot_write(pdf_path, &e))?;
         let _ = std::fs::remove_dir_all(&dir);
         Ok(count)
     }

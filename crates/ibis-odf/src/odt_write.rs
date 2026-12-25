@@ -213,7 +213,9 @@ impl<'a> Writer2<'a> {
         if s.small_caps {
             p.push_str(r#" fo:font-variant="small-caps""#);
         }
-        if s.color.0 != 0 {
+        if s.color_auto {
+            p.push_str(r#" style:use-window-font-color="true""#);
+        } else {
             let _ = write!(p, r#" fo:color="{}""#, hex(s.color));
         }
         if let Some(h) = s.highlight {
@@ -407,7 +409,9 @@ impl<'a> Writer2<'a> {
         if let Some(c) = r.small_caps {
             let _ = write!(p, r#" fo:font-variant="{}""#, if c { "small-caps" } else { "normal" });
         }
-        if let Some(c) = r.color {
+        if r.color_auto && r.theme_color.is_none() {
+            p.push_str(r#" style:use-window-font-color="true""#);
+        } else if let Some(c) = r.color {
             let _ = write!(p, r#" fo:color="{}""#, hex(c));
         }
         match r.highlight {
@@ -896,13 +900,16 @@ impl<'a> Writer2<'a> {
             None => String::new(),
         };
         // What ODF's paragraph has no place for (decision D1): a field that spans paragraphs (a table of contents, an index) starting at its start (`ibis:field-start`, its
-        // instruction; `ibis:field-dirty`, its result out of date) or ending at its end (`ibis:field-end`), and its mark deleted as a tracked change (`ibis:mark-deleted`, author and date).
+        // instruction; `ibis:field-dirty`, its result out of date; `ibis:field-locked`, never made again) or ending at its end (`ibis:field-end`), and its mark deleted as a tracked change (`ibis:mark-deleted`, author and date).
         let mut subdoc = subdoc;
         let last = std::ptr::eq(runs.as_ptr_range().end, p.runs.as_ptr_range().end);
         if first && let Some(instr) = &p.field_start {
             let _ = write!(subdoc, r#" ibis:field-start="{}""#, xml_escape(instr));
             if p.field_dirty {
                 subdoc.push_str(r#" ibis:field-dirty="true""#);
+            }
+            if p.field_locked {
+                subdoc.push_str(r#" ibis:field-locked="true""#);
             }
         }
         if last && p.field_end {
@@ -1989,7 +1996,7 @@ fn picture_look_attrs(look: &ibis_doc_model::PictureLook) -> String {
 /// and `ibis:control-lock` (Word's name of the lock).
 fn control_attrs(run: &FlowRun) -> String {
     let Some(info) = run.control.as_deref() else { return String::new() };
-    let ControlInfo { title, tag, lock, multi_line } = info;
+    let ControlInfo { title, tag, lock, multi_line, binding: _ } = info;
     let mut out = String::new();
     if !title.is_empty() {
         let _ = write!(out, r#" ibis:control-title="{}""#, xml_escape(title));
@@ -2194,6 +2201,8 @@ pub(crate) const IBIS_FLAGS: &[(&str, fn(&FlowDocument) -> bool, &str)] = &[
     ("PrintTwoOnOne", |d| d.page.multiple_pages == ibis_doc_model::MultiplePages::TwoOnOne, "w:printTwoOnOne"),
     ("LinkStyles", |d| d.link_styles, "w:linkStyles"),
     ("DoNotShadeFormData", |d| d.do_not_shade_form_data, "w:doNotShadeFormData"),
+    ("WpJustification", |d| d.wp_justification, "w:wpJustification"),
+    ("DoNotDisplayPageBoundaries", |d| d.do_not_display_page_boundaries, "w:doNotDisplayPageBoundaries"),
 ];
 
 /// What `export` leaves out of a document, as the keys of the words that name each (`docx.odt-unkept.<key>`): nothing of the text, the formatting of runs and paragraphs, the page, the headers and footers, the
@@ -2765,7 +2774,7 @@ pub fn export(doc: &FlowDocument, media: &[Media]) -> Result<Vec<u8>, Error> {
     tag("dc:date", &p.modified);
     tag("meta:print-date", &p.last_printed);
     tag("meta:editing-cycles", &p.revision);
-    for (name, v) in [("Category", &p.category), ("Company", &p.company), ("Manager", &p.manager)] {
+    for (name, v) in [("Category", &p.category), ("ibis:content-status", &p.content_status), ("Company", &p.company), ("Manager", &p.manager)] {
         if let Some(v) = v.as_ref().filter(|v| !v.is_empty()) {
             let _ = write!(meta, r#"<meta:user-defined meta:name="{name}">{}</meta:user-defined>"#, xml_escape(v));
         }
@@ -2775,7 +2784,7 @@ pub fn export(doc: &FlowDocument, media: &[Media]) -> Result<Vec<u8>, Error> {
     if doc.mark_as_final && !custom.iter().any(|c| c.name == "_MarkAsFinal") {
         custom.push(ibis_doc_model::CustomProperty { name: "_MarkAsFinal".into(), value: ibis_doc_model::CustomPropertyValue::Bool(true) });
     }
-    for c in custom.iter().filter(|c| !matches!(c.name.as_str(), "Category" | "Company" | "Manager")) {
+    for c in custom.iter().filter(|c| !matches!(c.name.as_str(), "Category" | "ibis:content-status" | "Company" | "Manager")) {
         let (kind, v) = match &c.value {
             ibis_doc_model::CustomPropertyValue::Text(t) => ("string", t.clone()),
             ibis_doc_model::CustomPropertyValue::Number(n) => ("float", n.clone()),

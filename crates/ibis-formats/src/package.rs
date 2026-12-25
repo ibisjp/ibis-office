@@ -119,6 +119,23 @@ pub(crate) struct Package<'a> {
     archive: Archive<'a>,
 }
 
+/// The relationship id a SmartArt data part names for its drawing (`dsp:dataModelExt/@relId`), read from the parsed XML (GitHub issue #499).
+pub(crate) fn diagram_drawing_id(data_xml: &str) -> Option<String> {
+    let doc = roxmltree::Document::parse(data_xml).ok()?;
+    let ext = doc.descendants().find(|n| n.is_element() && n.tag_name().name() == "dataModelExt")?;
+    ext.attributes().find(|a| a.name() == "relId").map(|a| a.value().to_string())
+}
+
+/// The text of the XML part `part` read as `bytes` (UTF-8 by `Package::read`): a byte order mark left out, the bytes becoming the string as they are (a copy
+/// of a part of 100 MB would hold it twice).
+fn text_of(part: &str, mut bytes: Vec<u8>) -> Result<String, Error> {
+    if bytes.starts_with(b"\xef\xbb\xbf") {
+        bytes.drain(..3);
+    }
+    // #499: the bytes are UTF-8 already (`ibis_ooxml::xml::utf8_bytes`, the one decoder); this only checks them without a copy.
+    String::from_utf8(bytes).map_err(|_| Error::new(format!("{part} が UTF-8 ではありません")))
+}
+
 impl<'a> Package<'a> {
     pub(crate) fn new(data: &'a [u8]) -> Result<Self, Error> {
         let archive = Archive::new(data)?;
@@ -137,6 +154,11 @@ impl<'a> Package<'a> {
         Ok(Self { archive })
     }
 
+    /// The names of the parts (in no particular order).
+    pub(crate) fn names(&self) -> Vec<String> {
+        self.archive.names()
+    }
+
     /// The size of the file the package is in, in bytes.
     pub(crate) fn file_len(&self) -> usize {
         self.archive.file_len()
@@ -145,9 +167,12 @@ impl<'a> Package<'a> {
     pub(crate) fn read(&self, part: &str) -> Result<Vec<u8>, Error> {
         let bytes = self.archive.read(part)?.ok_or_else(|| Error::new(format!("{part} がありません")))?;
         // Every XML part comes through here: refuse excessive nesting, per-element attributes, or total element counts before parsing (GitHub issue #351, K0192).
+        // An XML part in UTF-16 becomes UTF-8 here, once, so that every reader of the bytes takes UTF-8 (GitHub issue #499, `ibis_ooxml::xml::decode`).
         let lower = part.to_ascii_lowercase();
         if lower.ends_with(".xml") || lower.ends_with(".rels") || lower.ends_with(".vml") {
+            let bytes = ibis_ooxml::xml::utf8_bytes(bytes).map_err(|e| Error::new(format!("{part}: {e}")))?;
             ibis_ooxml::nesting::check_bytes(part, &bytes).map_err(Error::new)?;
+            return Ok(bytes);
         }
         Ok(bytes)
     }
@@ -167,12 +192,7 @@ impl<'a> Package<'a> {
     }
 
     pub(crate) fn read_xml(&self, part: &str) -> Result<String, Error> {
-        let mut bytes = self.read(part)?;
-        // Parts are UTF-8; strip a byte order mark if present. (The bytes become the string as they are: a copy of a part of 100 MB would hold it twice.)
-        if bytes.starts_with(b"\xef\xbb\xbf") {
-            bytes.drain(..3);
-        }
-        String::from_utf8(bytes).map_err(|_| Error::new(format!("{part} が UTF-8 ではありません")))
+        text_of(part, self.read(part)?)
     }
 
     /// `read_xml`, a staged reading (`stepped`) unpacking a part a slice at a time with a stop (`yield_now`) after each, so that a part of tens
@@ -192,21 +212,21 @@ impl<'a> Package<'a> {
             crate::save::staged::yield_now().await;
         }
         drop(reader);
+        let bytes = ibis_ooxml::xml::utf8_bytes(bytes).map_err(|e| Error::new(format!("{part}: {e}")))?;
         ibis_ooxml::nesting::check_bytes(part, &bytes).map_err(Error::new)?;
-        if bytes.starts_with(b"\xef\xbb\xbf") {
-            bytes.drain(..3);
-        }
-        String::from_utf8(bytes).map_err(|_| Error::new(format!("{part} が UTF-8 ではありません")))
+        text_of(part, bytes)
     }
 
     /// Relationships of `part` ("" for the package itself), by id.
     pub(crate) fn relationships(&self, part: &str) -> Result<HashMap<String, Relationship>, Error> {
         let (dir, file) = split_part(part);
         let rels_part = if dir.is_empty() { format!("_rels/{file}.rels") } else { format!("{dir}/_rels/{file}.rels") };
-        let Some(bytes) = self.archive.read(&rels_part)? else { return Ok(HashMap::new()) };
-        // The relationships are an XML part like the others: refused past the shared XML limits (GitHub issues #350, #351, K0192).
-        ibis_ooxml::nesting::check_bytes(&rels_part, &bytes).map_err(Error::new)?;
-        let xml = String::from_utf8_lossy(&bytes).into_owned();
+        if !self.archive.contains(&rels_part) {
+            return Ok(HashMap::new());
+        }
+        // The relationships are an XML part like the others: through `read` (UTF-16 made UTF-8, the shared XML limits: GitHub issues #350, #351, #499, K0192).
+        let bytes = self.read(&rels_part)?;
+        let xml = ibis_ooxml::xml::decode_lossy(&bytes).into_owned();
         let doc = roxmltree::Document::parse(&xml).map_err(|e| Error::xml(&rels_part, e))?;
         let mut rels = HashMap::new();
         for node in doc.root_element().children().filter(|n| n.has_tag_name("Relationship")) {
@@ -288,6 +308,7 @@ pub(crate) fn read_doc_properties(package: &Package) -> ibis_doc_model::DocPrope
                     "lastModifiedBy" => properties.last_modified_by = val,
                     "revision" => properties.revision = val,
                     "category" => properties.category = val,
+                    "contentStatus" => properties.content_status = val,
                     "created" => properties.created = val,
                     "modified" => properties.modified = val,
                     "lastPrinted" => properties.last_printed = val,

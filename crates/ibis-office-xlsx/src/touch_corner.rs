@@ -32,6 +32,12 @@ impl Corner {
     }
 }
 
+/// Zoomed grid offsets and defaults for `sheet` at display `scale`, matching `sheet_view` and `render_cell_cursor` (#484, K0259).
+fn zoomed_axes(sheet: &ibis_doc_model::Sheet, scale: f32) -> (std::sync::Arc<[i64]>, std::sync::Arc<[i64]>, i64, i64) {
+    let zoom = super::sheet_view::screen_zoom_for_scale(scale);
+    (sheet.zoomed_column_offsets(zoom), sheet.zoomed_row_offsets(zoom), sheet.zoomed_default_column(zoom), sheet.zoomed_default_row(zoom))
+}
+
 /// Offset along `offsets` at index `i`, extrapolating with `default` past the stored entries.
 fn axis_offset(offsets: &[i64], i: u32, default: i64) -> i64 {
     if (i as usize) < offsets.len() {
@@ -67,16 +73,16 @@ impl BaseEditor {
         }
         let layout = self.slide_layout()?;
         let (shape, sheet) = self.current_sheet()?;
-        let (xs, ys) = (sheet.column_offsets(), sheet.row_offsets());
+        let (xs, ys, def_col, def_row) = zoomed_axes(sheet, layout.scale);
         let (edge_col, edge_row) = match corner {
             Corner::BottomRight => (range.last_column + 1, range.last_row + 1),
             Corner::TopLeft => (range.first_column, range.first_row),
         };
         let delta = self.workspace_content().map_or_else(|| self.main_pane_lead(), |c| self.cell_pane_delta(c, row, column));
-        let corner_x = layout.turned_x(shape.frame.x + axis_offset(&xs, edge_col, sheet.default_column));
-        let corner_y = shape.frame.y + axis_offset(&ys, edge_row, sheet.default_row);
-        let cell_x = layout.turned_x(shape.frame.x + (axis_offset(&xs, column, sheet.default_column) + axis_offset(&xs, column + 1, sheet.default_column)) / 2);
-        let cell_y = shape.frame.y + (axis_offset(&ys, row, sheet.default_row) + axis_offset(&ys, row + 1, sheet.default_row)) / 2;
+        let corner_x = layout.turned_x(shape.frame.x + axis_offset(&xs, edge_col, def_col));
+        let corner_y = shape.frame.y + axis_offset(&ys, edge_row, def_row);
+        let cell_x = layout.turned_x(shape.frame.x + (axis_offset(&xs, column, def_col) + axis_offset(&xs, column + 1, def_col)) / 2);
+        let cell_y = shape.frame.y + (axis_offset(&ys, row, def_row) + axis_offset(&ys, row + 1, def_row)) / 2;
         let at = point(layout.origin.x + delta.x + layout.to_px(corner_x), layout.origin.y + delta.y + layout.to_px(corner_y));
         let cell = point(layout.origin.x + delta.x + layout.to_px(cell_x), layout.origin.y + delta.y + layout.to_px(cell_y));
         Some((at, cell))
@@ -94,7 +100,7 @@ impl BaseEditor {
         }
         let range = self.selected_range()?;
         let (shape, sheet) = self.current_sheet()?;
-        let (xs, ys) = (sheet.column_offsets(), sheet.row_offsets());
+        let (xs, ys, def_col, def_row) = zoomed_axes(sheet, scale);
         // The line the corner is on: after the last cell for the bottom right, before the first for the top left.
         // On an RTL sheet (K0165 D3), `Direction::x` turns the x-coordinate identically to `render_cell_cursor`.
         let (column, row) = match corner {
@@ -103,9 +109,9 @@ impl BaseEditor {
         };
         let direction = ibis_office_base::text_direction::Direction::from_right_to_left(sheet.right_to_left);
         let (fx, sheet_width) = (shape.frame.x as f32 * scale, super::sheet_view::canvas_size(sheet, shape.frame, scale, &self.resources).0);
-        let x_raw = shape.frame.x as f32 * scale + (axis_offset(&xs, column, sheet.default_column) as f32 * scale).round();
+        let x_raw = shape.frame.x as f32 * scale + (axis_offset(&xs, column, def_col) as f32 * scale).round();
         let x = fx + direction.x(x_raw - fx, sheet_width);
-        let y = shape.frame.y as f32 * scale + (axis_offset(&ys, row, sheet.default_row) as f32 * scale).round();
+        let y = shape.frame.y as f32 * scale + (axis_offset(&ys, row, def_row) as f32 * scale).round();
         Some(div().absolute().left(px(x - KNOB / 2.0)).top(px(y - KNOB / 2.0)).w(px(KNOB)).h(px(KNOB)).rounded_full().bg(hsla(0.58, 0.9, 0.5, 1.0)).border_2().border_color(hsla(0.0, 0.0, 1.0, 1.0)).into_any_element())
     }
 

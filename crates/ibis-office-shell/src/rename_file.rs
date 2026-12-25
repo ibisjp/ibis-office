@@ -266,7 +266,8 @@ impl BaseEditor {
     /// Snapshot the active tab's file-name menu target metadata.
     fn file_name_menu_target_active(&self, compact_separators: bool) -> FileNameMenuTarget {
         #[cfg(not(target_family = "wasm"))]
-        let has_path = self.path.is_some();
+        // A phone's working copy has no path of the user's to copy, and its name is not the original's: renaming it would leave the original as it is and lose the way back to it (K0305 A16).
+        let has_path = self.path.as_deref().is_some_and(|path| !crate::working_copy::is_copy_path(path, crate::mobile_os::is_mobile_os()));
         #[cfg(target_family = "wasm")]
         let has_path = false;
         FileNameMenuTarget {
@@ -282,7 +283,7 @@ impl BaseEditor {
 
     /// Build the shared file-name menu entries for the tab identified by immutable `document_id` (`K0267`).
     /// Works for both active and inactive tabs without changing the active tab.
-    pub(crate) fn file_name_menu_entries_for_tab(&mut self, document_id: u64, compact_separators: bool) -> Option<Vec<MenuEntry>> {
+    pub fn file_name_menu_entries_for_tab(&mut self, document_id: u64, compact_separators: bool) -> Option<Vec<MenuEntry>> {
         self.with_tab_active(document_id, |this| this.file_name_menu_target_active(compact_separators))
             .map(file_name_menu_entries)
     }

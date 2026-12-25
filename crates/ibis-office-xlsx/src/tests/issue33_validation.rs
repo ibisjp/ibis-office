@@ -96,12 +96,19 @@ pub(super) fn run() {
 
     // Upward placement uses the input row's top, rather than flipping around its bottom.
     s.size(1200.,420.);
-    s.click_cell("A8");
+    // The lowest cell of the rule that is in view: less room is under it than the list needs. (A fixed A8 has room for the list since the
+    // screen is drawn at 96 px an inch, #431, and the list then opens under it, as it must.)
+    let row=s.with(|e,_|{
+        let inside=e.workspace_bounds.unwrap();
+        (0..20).rev().find(|&r|e.validation_cell_bounds(0,r).is_some_and(|b|b.top()>=inside.top() && b.bottom()<=inside.bottom())).expect("a cell of the rule in view")
+    });
+    s.click_cell(&format!("A{}",row+1));
     s.key("alt-down");
     s.settle();
     s.with(|e,_| {
         let inner=e.wb().validation_choices.as_ref().unwrap().bounds.get().unwrap();
-        let cell=e.validation_cell_bounds(0,7).unwrap();
+        let cell=e.validation_cell_bounds(0,row).unwrap();
+        assert!(gpui_kit::px(420.)-cell.bottom()<inner.size.height,"no room under the cell: {inner:?} / {cell:?}");
         assert!((inner.bottom()+gpui_kit::px(1.)-cell.top()).abs()<=gpui_kit::px(1.1),"upward list ends at input top: {inner:?} / {cell:?}");
         assert!(inner.top()>=gpui_kit::px(0.));
     });

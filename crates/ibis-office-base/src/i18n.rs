@@ -318,7 +318,7 @@ fn embedded(language: Language) -> bool {
 
 // A test makes the languages besides English and Japanese come by `provide_table`, as in the browser: on its own thread, so the tests that run beside it keep their tables.
 #[cfg(test)]
-thread_local! {
+ibis_tls::thread_local! {
     static LAZY_FOR_TEST: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
 }
 
@@ -405,6 +405,8 @@ fn set_language(language: Language) {
     }
     // The names saved in documents follow the UI too (ibis-formats has no tables): English ones for every language but Japanese.
     ibis_formats::set_english_names(language != Language::Japanese);
+    // ... and the theme's East Asian face of a workbook (and of a document that names no language) follows the UI's language, as Office's does (#491).
+    ibis_formats::set_ui_language(language.tag());
     // ... and are named as the language names them (Excel's `Tabelle1`, `Diagramm 1`): English's and the other tables' patterns, else those of English.
     ibis_formats::set_doc_names(Some(doc_names_of(language)));
 }
@@ -937,7 +939,7 @@ mod windows {
 mod web {
     use wasm_bindgen::JsValue;
 
-    thread_local! {
+    ibis_tls::thread_local! {
         /// The page's way to fetch the table of a language (`set_table_loader`): called with the code; the page gives the table back by `provide_table`.
         static LOADER: std::cell::RefCell<Option<js_sys::Function>> = const { std::cell::RefCell::new(None) };
     }

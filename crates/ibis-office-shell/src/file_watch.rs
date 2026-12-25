@@ -72,6 +72,8 @@ pub struct ExternalWatch {
     pub dialog: bool,
     /// The file this window is loading (it has no `path` until it is loaded): another open of it is not made.
     pub(crate) opening_path: Option<PathBuf>,
+    /// Which opening is the latest in this tab: one before it that is still read or laid out is dropped.
+    pub(crate) opening: u64,
     /// The view the window had before a file was read again (読み込み直す), put back when that file is loaded.
     pub(crate) restore_view: Option<(PathBuf, crate::view_state::ViewState)>,
 }
@@ -218,6 +220,18 @@ mod desktop {
             if changed {
                 cx.notify();
             }
+        }
+
+        /// A file was read for this window, and the window's document was edited meanwhile: it stays. Where it is the document's own file (`its_own`), what to do is asked as for any edited document
+        /// whose file another app changed (the other case: the document was saved under another name before the file was read again).
+        pub(crate) fn keep_edits_made_while_reading(&mut self, its_own: bool, cx: &mut Context<Self>) {
+            self.watch.restore_view = None;
+            if its_own {
+                self.watch.asked = self.path.as_deref().and_then(DiskStamp::stat);
+                self.watch.dialog = true;
+            }
+            self.status = None;
+            cx.notify();
         }
 
         /// いいえ: nothing is done, and this change is not asked about again.

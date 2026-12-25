@@ -33,7 +33,8 @@ pub(crate) fn theme_parts(package: &Package, presentation: &str) -> Result<Vec<S
 }
 
 /// Write `colors` (by scheme name) and `fonts` into a theme XML document.
-pub(crate) fn write_theme_elements(doc: &mut ibis_ooxml::XmlDocument, colors: &[(String, Rgb)], fonts: Option<&ThemeFonts>) {
+/// `script`: the script of the East Asian language whose font the model's East Asian one is (`Jpan`, `Hans`, …; `Theme::fonts`).
+pub(crate) fn write_theme_elements(doc: &mut ibis_ooxml::XmlDocument, colors: &[(String, Rgb)], fonts: Option<&ThemeFonts>, script: &str) {
     let Some(root) = doc.root_element() else { return };
     let Some(elements) = doc.child(root, "themeElements") else { return };
     if let Some(scheme) = doc.child(elements, "clrScheme") {
@@ -60,12 +61,13 @@ pub(crate) fn write_theme_elements(doc: &mut ibis_ooxml::XmlDocument, colors: &[
                 doc.set_attr(node, "typeface", face);
             }
         }
-        // The font for Japanese text, when the East Asian one is named.
+        // The font of the script of the East Asian language (Japanese: `Jpan`), when the East Asian one is named: the model's East Asian font is that
+        // script's (`Theme::fonts`), and Office draws the language's text in the script's font before `ea` (GitHub #491).
         if let Some(face) = &set.east_asian
             && !face.is_empty()
         {
-            let jpan: Vec<_> = doc.children_named(group, "font").filter(|&f| doc.attr(f, "script") == Some("Jpan")).collect();
-            for node in jpan {
+            let fonts: Vec<_> = doc.children_named(group, "font").filter(|&f| doc.attr(f, "script") == Some(script)).collect();
+            for node in fonts {
                 doc.set_attr(node, "typeface", face);
             }
         }
@@ -322,7 +324,7 @@ pub(crate) fn write_defaults(package: &mut Package, presentation: &str, defaults
 pub(crate) fn write(package: &mut Package, presentation: &str, colors: &[(String, Rgb)], fonts: Option<&ThemeFonts>) -> Result<(), Error> {
     for part in theme_parts(package, presentation)? {
         let doc = package.xml_mut(&part)?;
-        write_theme_elements(doc, colors, fonts);
+        write_theme_elements(doc, colors, fonts, crate::ui_east_asian_script());
     }
     Ok(())
 }

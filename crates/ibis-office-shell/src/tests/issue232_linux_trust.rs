@@ -19,8 +19,6 @@ fn trust_fixture(name: &str) -> Vec<u8> {
     std::fs::read(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../test/signature/trust").join(name)).unwrap()
 }
 
-/// One process at a time serves the CRLs on 127.0.0.1:18232 (the distribution point written in the served and revoked leaves).
-static PORT: std::sync::Mutex<()> = std::sync::Mutex::new(());
 
 /// Serves `test/fixtures/signature-trust/ca.crl` and `ca-revoked.crl` until dropped.
 struct CrlServer(std::sync::Arc<std::sync::atomic::AtomicBool>, std::net::SocketAddr);
@@ -60,9 +58,8 @@ impl Drop for CrlServer {
 
 /// T01 (R01): a leaf under the given root whose CRL is served and does not list it is trusted; one the CRL lists is revoked.
 #[test]
-#[cfg_attr(target_os = "linux", ignore = "#232: Linux returns NotChecked (実装待ち)")]
 fn issue232_t01_linux_a_served_crl_says_trusted_or_revoked() {
-    let _port = PORT.lock().unwrap_or_else(|e| e.into_inner());
+    let _port = crate::signature_trust::CRL_PORT_LOCK.lock().unwrap_or_else(|e| e.into_inner());
     let (ca, roots) = (fixture("ca.der"), [fixture("ca.der")]);
     let _server = CrlServer::start();
     assert_eq!(evaluate_with_roots(&[fixture("leaf-served.der"), ca.clone()], &roots), Trust::Trusted, "the CRL does not list the leaf");
@@ -71,7 +68,6 @@ fn issue232_t01_linux_a_served_crl_says_trusted_or_revoked() {
 
 /// T02 (R02): revocation that cannot be checked is "revocation unknown": no distribution point, and a refused connection (at once).
 #[test]
-#[cfg_attr(target_os = "linux", ignore = "#232: Linux returns NotChecked (実装待ち)")]
 fn issue232_t02_linux_revocation_that_cannot_be_checked_is_unknown() {
     let (ca, roots) = (fixture("ca.der"), [fixture("ca.der")]);
     assert_eq!(evaluate_with_roots(&[fixture("leaf-nocrl.der"), ca.clone()], &roots), Trust::RevocationUnknown, "no distribution point");
@@ -82,7 +78,6 @@ fn issue232_t02_linux_revocation_that_cannot_be_checked_is_unknown() {
 
 /// T03 (R02): a distribution point that does not answer is "revocation unknown" within the same bound as Windows (5 seconds and the system's steps).
 #[test]
-#[cfg_attr(target_os = "linux", ignore = "#232: Linux returns NotChecked (実装待ち)")]
 fn issue232_t03_linux_an_unanswered_distribution_point_is_bounded() {
     let (ca, roots) = (fixture("ca.der"), [fixture("ca.der")]);
     let started = std::time::Instant::now(); // a native test
@@ -92,7 +87,6 @@ fn issue232_t03_linux_an_unanswered_distribution_point_is_bounded() {
 
 /// T04 (R03): the chain's states without revocation: expired, a self-signed certificate not among the roots, an issuer that cannot be found.
 #[test]
-#[cfg_attr(target_os = "linux", ignore = "#232: Linux returns NotChecked (実装待ち)")]
 fn issue232_t04_linux_the_chain_states() {
     let root = trust_fixture("root.der");
     assert_eq!(evaluate_with_roots(&[trust_fixture("expired.der"), root.clone()], std::slice::from_ref(&root)), Trust::Expired, "expired in 2020");
@@ -103,8 +97,9 @@ fn issue232_t04_linux_the_chain_states() {
 /// T05 (R04): the distribution's trust store does not trust the tests' roots (the real store is read, not an empty one that would say the same of
 /// everything: see T06).
 #[test]
-#[cfg_attr(target_os = "linux", ignore = "#232: Linux returns NotChecked (実装待ち)")]
 fn issue232_t05_linux_the_system_store_does_not_trust_the_test_root() {
+    // (T06 and others put a bundle of their own in `SSL_CERT_FILE` for a while: not then.)
+    let _port = crate::signature_trust::CRL_PORT_LOCK.lock().unwrap_or_else(|e| e.into_inner());
     assert_eq!(evaluate(&[fixture("leaf-nocrl.der"), fixture("ca.der")]), Trust::UntrustedRoot);
     assert_eq!(evaluate(&[trust_fixture("valid.der"), trust_fixture("root.der")]), Trust::UntrustedRoot);
 }
@@ -113,9 +108,8 @@ fn issue232_t05_linux_the_system_store_does_not_trust_the_test_root() {
 /// makes its leaf trusted through `evaluate` (not `evaluate_with_roots`). The variable is set for this process only, and put back.
 #[test]
 #[cfg(target_os = "linux")]
-#[ignore = "#232: Linux returns NotChecked (実装待ち)"]
 fn issue232_t06_linux_the_store_is_the_distributions_bundle() {
-    let _port = PORT.lock().unwrap_or_else(|e| e.into_inner());
+    let _port = crate::signature_trust::CRL_PORT_LOCK.lock().unwrap_or_else(|e| e.into_inner());
     let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../target/tmp-issue232");
     std::fs::create_dir_all(&dir).unwrap();
     let bundle = dir.join("bundle.pem");

@@ -36,7 +36,7 @@ pub fn write_local(name: &str, mime: &str, bytes: &[u8]) {
 }
 
 #[cfg(all(not(target_family = "wasm"), feature = "scenarios"))]
-thread_local! {
+ibis_tls::thread_local! {
     static LOCAL_DOWNLOADS: std::cell::RefCell<Vec<(String, String, Vec<u8>)>> = const { std::cell::RefCell::new(Vec::new()) };
 }
 

@@ -119,6 +119,7 @@ pub(crate) fn tools() -> Vec<Tool> {
                             }),
                         ),
                         ("password", string("The password of an encrypted file.")),
+                        ("ignore_read_only_recommended", boolean("A file set to \"Always open read-only\" (the result's read_only_recommended) is opened read-only: it is not saved over its own path, as Excel's and Word's Open do. true opens it to be saved in place (Excel's IgnoreReadOnlyRecommended); the setting stays in the file.")),
                     ],
                     &[],
                 )
@@ -288,6 +289,10 @@ fn describe(id: &str, open: &Open) -> Value {
         "can_undo": open.document.can_undo(),
         "can_redo": open.document.can_redo(),
         "revision": open.revision_json(),
+        // Not written over its own path (a version read from a Git commit, a file set to 「常に読み取り専用で開く」: #460).
+        "read_only": open.pinned,
+        // The file is set to 「常に読み取り専用で開く」 (#460).
+        "read_only_recommended": presentation.read_only_recommended || presentation.flow.as_ref().is_some_and(|f| f.read_only_recommended),
     });
     match open.kind {
         Kind::Document => {
@@ -424,7 +429,17 @@ fn open_document(service: &mut Service, args: &Value) -> Result<Value, ToolError
         data
     };
     let revision = RevisionInfo { kind: if git { "git" } else { "working_tree" }, commit, path: Some(located.relative()) };
-    open_data(service, data, path, revision, git)
+    let ignore_recommended = args.opt_bool("ignore_read_only_recommended")?.unwrap_or(false);
+    let mut info = open_data(service, data, path, revision, git)?;
+    // #460: a file set to 「常に読み取り専用で開く」 is opened read-only, without a question (no person answers here), as Excel's and Word's object
+    // models open it (measured 2026-12-19): not written over its own path, a copy under another name is.
+    if info["read_only_recommended"] == json!(true) && !ignore_recommended
+        && let Some(open) = info["document_id"].as_str().and_then(|id| service.documents.get_mut(id))
+    {
+        open.pinned = true;
+        info["read_only"] = json!(true);
+    }
+    Ok(info)
 }
 
 /// The bytes of a file read as the version `revision` says, opened as a new document.
@@ -572,7 +587,8 @@ fn save_document(service: &mut Service, args: &Value) -> Result<Value, ToolError
         return Err(ToolError::new("read_only", "this is a document of an ibisOffice window: its own file is written from the window (save it under another name here, to write a copy)"));
     }
     if same_file && open.pinned {
-        return Err(ToolError::new("read_only", "this is a version read from a Git commit: it is not written over its own path (save it under another name)"));
+        let why = if open.revision.kind == "git" { "a version read from a Git commit" } else { "a file set to open read-only (open it with ignore_read_only_recommended to write it)" };
+        return Err(ToolError::new("read_only", format!("this is {why}: it is not written over its own path (save it under another name)")));
     }
     if target.exists() {
         // The file on disk must be the one the caller read (design 159, 3.3); `overwrite: "force"` does not skip it.
@@ -617,8 +633,12 @@ fn save_document(service: &mut Service, args: &Value) -> Result<Value, ToolError
     let bytes = match crate::save_bytes::bytes(&request) {
         Ok(saved) => saved.bytes,
         Err(refused @ crate::save_bytes::SaveError::Refused(_)) => return Err(ToolError::new("unsupported_format", format!("{}: {refused}", paths::shown(&target)))),
-        Err(crate::save_bytes::SaveError::Failed(why)) => return Err(ToolError::new("internal", why)),
+        Err(failed) => return Err(ToolError::new("internal", failed.to_string())),
     };
+    // What Word refuses in a control for text only was put in one (K0433).
+    for control in open.source.controls_made_rich() {
+        warnings.push(json!({ "code": "content_control_made_rich", "message": format!("the content control \"{control}\" is for text only and Word does not open one that holds a link, a field, a picture or several paragraphs: it was saved as a rich text control, no longer bound to a document property") }));
+    }
     write_replacing(&target, &bytes)?;
     if !open.live {
         open.document.mark_clean();
@@ -736,9 +756,9 @@ fn export_document(service: &mut Service, args: &Value) -> Result<Value, ToolErr
         (Vec::new(), document_types::EXT_MD.to_string())
     } else if deck {
         // save-bytes-ok: the document given to the exporter (a PDF, PNG or fitted .pptx is written, not this).
-        (open.source.save(open.document.presentation(), ibis_formats::SaveOptions::default()).map_err(|e| ToolError::new("internal", e.to_string()))?, document_types::EXT_PPTX.to_string())
+        (crate::save_bytes::package(&open.source, open.document.presentation()).map_err(|e| ToolError::new("internal", e.to_string()))?, document_types::EXT_PPTX.to_string())
     } else {
-        let bytes = open.source.save(open.document.presentation(), ibis_formats::SaveOptions::default()).map_err(|e| ToolError::new("internal", e.to_string()))?;
+        let bytes = crate::save_bytes::package(&open.source, open.document.presentation()).map_err(|e| ToolError::new("internal", e.to_string()))?;
         (bytes, open.path.extension().and_then(|e| e.to_str()).unwrap_or(document_types::EXT_DOCX).to_string())
     };
     let original_deck = deck && extension == document_types::EXT_MD;

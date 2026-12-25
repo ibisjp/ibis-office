@@ -871,6 +871,7 @@ pptx.timing-panel.transition-timing-slide-index	Overgangstiming van dia {index}
 pptx.copy-slide	Dia kopiëren
 pptx.cut-slide	Dia knippen
 pptx.paste-slide	Dia plakken
+pptx.paste-picture	Afbeelding
 xlsx.new-note	Nieuwe notitie
 xlsx.note-edit	Notitie bewerken
 xlsx.note-delete	Notitie verwijderen
@@ -1036,6 +1037,16 @@ pptx.theme-panel.heading-font-latin	Koplettertype (Latijns)
 pptx.theme-panel.heading-font-east-asian	Koplettertype (Aziatisch)
 pptx.theme-panel.body-font-latin	Hoofdtekst-lettertype (Latijns)
 pptx.theme-panel.body-font-east-asian	Hoofdtekst-lettertype (Aziatisch)
+pptx.theme-panel.heading-font-complex	Koplettertype (complexe scripts)
+pptx.theme-panel.body-font-complex	Hoofdtekst-lettertype (complexe scripts)
+pptx.theme-fonts	Themalettertypen
+pptx.theme-fonts.office	Office (Aptos)
+pptx.theme-fonts.calibri	Office 2007-2022 (Calibri)
+pptx.theme-fonts.arial	Arial
+pptx.theme-fonts.times	Times New Roman
+pptx.theme-fonts.century-gothic	Century Gothic
+pptx.theme-fonts.meiryo	Meiryo
+pptx.theme-fonts.customize	Lettertypen aanpassen…
 pptx.theme-panel.theme-colors-fonts	Themakleuren en -lettertypen
 chart.type.column	Gegroepeerde kolom
 chart.type.column-stacked	Gestapelde kolom
@@ -1258,9 +1269,6 @@ pptx.infobar.final.edit-anyway	Toch bewerken
 pptx.infobar.legacy.title	[Compatibiliteitsmodus] (PowerPoint 97-2003)
 pptx.infobar.legacy.message	Deze presentatie is geopend in het oude formaat (compatibiliteitsmodus). Converteer naar de huidige indeling om alle nieuwe functies te gebruiken.
 pptx.infobar.legacy.convert	Converteren naar nieuwste indeling
-pptx.infobar.readonly.title	Alleen-lezen aanbevolen
-pptx.infobar.readonly.message	De auteur raadt aan deze presentatie alleen-lezen te openen, tenzij u wijzigingen moet aanbrengen.
-pptx.infobar.readonly.enable-editing	Bewerken inschakelen
 pptx.properties-panel.presentation-properties	Presentatie-eigenschappen
 pptx.properties-panel.slides	Dia's
 pptx.properties-panel.shapes	Vormen

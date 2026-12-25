@@ -1,0 +1,3 @@
+Private Sub Workbook_SheetCalculate(ByVal Sh As Object)
+    Sh.Range("D1") = Sh.Range("C1").Value2 + 1
+End Sub

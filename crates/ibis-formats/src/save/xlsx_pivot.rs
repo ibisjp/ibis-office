@@ -30,10 +30,38 @@ fn range(r: ibis_doc_model::CellRange) -> String {
     format!("{}:{}", ibis_doc_model::cell_name(r.first_column, r.first_row), ibis_doc_model::cell_name(r.last_column, r.last_row))
 }
 
-/// The same table but for what building it again changes.
+/// `source`'s cells written in the cache definition `doc` (`worksheetSource`).
+fn set_source(doc: &mut ibis_ooxml::XmlDocument, source: &ibis_doc_model::PivotSource) {
+    let node = doc.root_element().and_then(|root| doc.path(root, &["cacheSource", "worksheetSource"]));
+    if let (Some(node), Some(sheet), Some(r)) = (node, &source.sheet, source.range) {
+        doc.set_attr(node, "ref", &range(r));
+        doc.set_attr(node, "sheet", sheet);
+    }
+}
+
+/// The caches whose data is cells of a sheet of this workbook, as references passed through `f` (a structural change of the file:
+/// rows put in above them, their sheet renamed).
+pub(crate) fn follow_sources(package: &mut Package, f: &dyn Fn(&str) -> String) -> Result<(), Error> {
+    let caches: Vec<String> = package.names().filter(|n| n.starts_with("xl/pivotCache/pivotCacheDefinition") && n.ends_with(".xml")).map(str::to_string).collect();
+    for part in caches {
+        let doc = package.xml(&part)?;
+        let Some(node) = doc.root_element().and_then(|root| doc.path(root, &["cacheSource", "worksheetSource"])) else { continue };
+        // Of a table or a name (which follow by themselves), or of another workbook.
+        if doc.attr(node, "name").is_some() || doc.attr_local(node, "id").is_some() {
+            continue;
+        }
+        let source = ibis_doc_model::PivotSource { sheet: doc.attr(node, "sheet").map(str::to_string), range: doc.attr(node, "ref").and_then(crate::xlsx::parse_range), name: None };
+        if let Some(new) = source.followed(f) {
+            set_source(package.xml_mut(&part)?, &new);
+        }
+    }
+    Ok(())
+}
+
+/// The same table but for its place and what building it again changes.
 fn layout(p: &PivotTable) -> PivotTable {
     PivotTable {
-        location: ibis_doc_model::CellRange { last_row: p.location.first_row, last_column: p.location.first_column, ..p.location },
+        location: ibis_doc_model::CellRange { first_row: 0, first_column: 0, last_row: 0, last_column: 0 },
         first_header_row: 0,
         first_data_row: 0,
         first_data_col: 0,
@@ -619,6 +647,20 @@ pub(crate) fn write_pivots(package: &mut Package, sheet_part: &str, workbook: &s
         if before == Some(n) {
             continue;
         }
+        // The cells it takes its data from moved (K0382): where they are now, the rest of the cache as it is. (A table built again from
+        // another source has its cache written anew, below.)
+        let followed = before.filter(|o| o.source != n.source && o.source.name == n.source.name && o.refreshed == n.refreshed && n.source.sheet.is_some() && n.source.range.is_some());
+        let mut as_moved = None;
+        if let (Some(o), Some(cache)) = (followed, &n.cache_part) {
+            if n.source.name.is_none() {
+                set_source(package.xml_mut(cache)?, &n.source);
+            }
+            as_moved = Some(PivotTable { source: n.source.clone(), ..o.clone() });
+            if as_moved.as_ref() == Some(n) {
+                continue;
+            }
+        }
+        let before = as_moved.as_ref().or(before);
         match (before, &n.part, &n.cache_part) {
             // Built again only: its place, and its cache built again on opening.
             (Some(o), Some(table), Some(cache)) if layout(o) == layout(n) => {

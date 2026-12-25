@@ -77,7 +77,7 @@ pub fn frame_stats() -> FrameStats {
     STATS.lock().unwrap_or_else(|e| e.into_inner()).clone()
 }
 
-thread_local! {
+ibis_tls::thread_local! {
     /// The pictures asked for now are a thumbnail's (`thumbnails`): they are admitted after the body's.
     static THUMBNAILS: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
 }
@@ -232,7 +232,7 @@ pub fn file(image: Arc<gpui_kit::Image>) -> ImageSource {
     ImageSource::Image(image)
 }
 
-thread_local! {
+ibis_tls::thread_local! {
     /// The pictures built now are a worksheet's: asked for as they are painted, and only the ones in view (`seen_only`).
     static SEEN_ONLY: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
     /// True while probing picture readiness without drawing a frame: skips memory admission and frame stats.
@@ -283,6 +283,7 @@ pub fn img(source: impl Into<ImageSource>) -> Img {
         // A picture GPUI decodes itself (a GIF's first frame, an SVG that could not be rasterized here): it is counted by the pixels it will have, from its header, as every picture
         // asked for is; one that does not fit is the grey box. One whose size cannot be read is drawn as it is.
         // A picture with a side over the app's one limit is the grey box, whatever its bytes would take (`image_limit`).
+        // K0298: stays: GPUI decodes these whole (a GIF's frames, an SVG); a PNG or a JPEG over the limit comes here made by the preload, read shrunk (`ImageSource::Render`).
         ImageSource::Image(file) if !ibis_formats::image_limit::bytes_within(&file.bytes) => {
             note(true, None, 0);
             ImageSource::Render(picture_cache::grey_picture())

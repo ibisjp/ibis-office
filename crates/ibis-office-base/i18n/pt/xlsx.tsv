@@ -1,5 +1,5 @@
 # ibisOffice UI text (Portuguese): xlsx. Key<TAB>text (shell/i18n.rs).
-xlsx.sort	Classificar Intervalo
+xlsx.sort	Classificar de A a Z
 xlsx.delete-row	Excluir Linha
 xlsx.delete-column	Excluir Coluna
 xlsx.delete-cells	Excluir Células…
@@ -645,6 +645,7 @@ xlsx.sparkline-date-axis-menu	Eixo de Datas
 xlsx.sparkline-date-axis-on	Usar Eixo de Datas
 xlsx.sparkline-date-axis-off	Eixo Geral (Espaçado Igualmente)
 xlsx.protect-workbook	Proteger Pasta de Trabalho…
+xlsx.read-only-recommended	Somente Leitura Recomendado
 xlsx.unprotect-workbook	Desproteger Pasta de Trabalho…
 _xlsx.protect-structure-and-windows	Proteger estrutura e janelas
 _xlsx.protect	Proteger
@@ -1146,6 +1147,7 @@ _xlsx.name-solid	{name} (Sólido)
 _xlsx.name-reverse	{name} (Invertido)
 _xlsx.could-not-create-the-folder-e	Não foi possível criar a pasta: {e}
 _xlsx.could-not-save-the-template-e	Não foi possível salvar o modelo: {e}
+_xlsx.could-not-delete-the-template-e	Não foi possível excluir o modelo: {e}
 _xlsx.template-name-was-saved	O modelo “{name}” foi salvo.
 _xlsx.could-not-load-the-template-e	Não foi possível carregar o modelo: {e}
 _xlsx.applied-template-name	Modelo “{name}” aplicado.
@@ -2766,6 +2768,11 @@ xlsx.cf.edit-title	Editar regra de formatação condicional
 
 
 xlsx.sort-level.edit	Editar condição de classificação
+xlsx.sort-ask.title	Escolher o que classificar
+xlsx.sort-ask.message	Há dados ao lado das células selecionadas. O que você deseja classificar?
+xlsx.sort-ask.expand	Classificar também os dados ao lado
+xlsx.sort-ask.selection	Classificar somente as células selecionadas
+xlsx.sort-merged	Não é possível classificar este intervalo porque as células mescladas não têm todas o mesmo tamanho. Desfaça a mesclagem ou mescle todas as células do intervalo com o mesmo tamanho.
 
 xlsx.sort.has-header	Usar a primeira linha como cabeçalhos
 
@@ -3287,3 +3294,60 @@ xlsx.ods-unkept.pivot-tables	tabelas dinâmicas
 xlsx.xls-unkept.cells-out-of-range	células além de 65.536 linhas ou 256 colunas
 xlsx.xls-unkept.sparklines	minigráficos
 xlsx.xls-unkept.tables	tabelas
+xlsx.apply-medical-master	Nomear códigos da conta a partir de um cadastro…
+xlsx.medical-master.not-receipt	Esta pasta de trabalho não é uma conta aberta (RECEIPTC.UKE). Os nomes são dados na planilha de detalhe de uma pasta aberta a partir de uma conta.
+xlsx.medical-master.no-names	O arquivo escolhido não tem pares de código e nome (escolha um CSV ou TSV com o código na primeira coluna e o nome na segunda). Nada foi alterado.
+xlsx.medical-master.no-match	O cadastro não tem nenhum código desta conta (exceto os que já têm o mesmo nome). Nada foi alterado.
+xlsx.medical-master.applied	{count} linhas nomeadas a partir do cadastro.
+xlsx.medical-master.read-failed	Não foi possível ler o arquivo: {error}
+xlsx.medical-data-check	Verificar a qualidade dos dados médicos…
+xlsx.medical-check.clean	Não foram encontradas datas escritas em uma era japonesa nem nomes escritos com caracteres variantes.
+xlsx.medical-check.found	Células a verificar: {count}
+xlsx.medical-check.era-heading	Datas escritas em uma era japonesa (no calendário ocidental, outros sistemas conseguem lê-las):
+xlsx.medical-check.variant-heading	Nomes escritos com caracteres variantes (pode ser a mesma pessoa):
+xlsx.medical-check.hidden	 (planilha oculta)
+xlsx.medical-check.more	mais {count}
+xlsx.vba.runtime-unavailable-title	Tempo de execução VBA indisponível
+xlsx.vba.runtime-unavailable	O tempo de execução VBA (ibis_vba) não foi encontrado ou a versão não corresponde. Reinstale o ibisOffice.
+xlsx.infobar.vba.title	Aviso de Segurança
+xlsx.infobar.vba.message	As macros foram desativadas. Ative apenas se confiar nesta pasta de trabalho.
+xlsx.infobar.vba.enable	Ativar Macros
+xlsx.infobar.vba-adodb.title	Aviso de Conexão de Dados Externa
+xlsx.infobar.vba-adodb.message	Uma macro tentou se conectar a um banco de dados fora da pasta da pasta de trabalho.
+xlsx.infobar.vba-adodb.allow	Permitir Conexão Externa
+xlsx.open-vba-editor	Editor do Visual Basic…
+xlsx.open-vba-macros	Macros VBA…
+xlsx.record-macro	Gravar Macro
+xlsx.stop-recording-macro	Parar Gravação
+xlsx.vba.editor-title	Editor do Visual Basic
+xlsx.vba.macros-title	Macros VBA
+xlsx.vba.module	Módulo
+xlsx.vba.code	Código
+xlsx.vba.procedure	Procedimento
+xlsx.vba.run	Executar
+xlsx.vba.save-project	Salvar Projeto
+xlsx.vba.add-module	Adicionar Módulo
+xlsx.vba.delete-module	Excluir Módulo
+xlsx.vba.complete	Conclusão de Código
+xlsx.vba.module-actions	Ações do Módulo
+xlsx.vba.immediate	Saída Imediata
+xlsx.vba.diagnostics	Diagnósticos
+xlsx.vba.no-errors	Sem erros de sintaxe
+xlsx.vba.debug-start	Iniciar Depuração
+xlsx.vba.debug-step-in	Depuração Total
+xlsx.vba.debug-step-over	Depuração Parcial
+xlsx.vba.debug-continue	Continuar
+xlsx.vba.debug-stop	Parar
+xlsx.vba.debug-breakpoint	Linha do Ponto de Interrupção
+xlsx.vba.debug-watch	Avaliar Expressão
+xlsx.vba.debug-eval	Avaliar
+xlsx.vba.debug-locals	Variáveis Locais
+xlsx.vba.sqlite-db	Banco de Dados SQLite
+xlsx.vba.record-started	Gravação de macro iniciada
+xlsx.vba.record-stopped	Gravação de macro interrompida
+xlsx.vba.save-as-xlsm-notice	Salve como pasta de trabalho habilitada para macro (.xlsm) para manter as macros VBA.
+xlsx.vba.project-saved	Projeto VBA salvo na pasta de trabalho
+xlsx.vba.read-only-blocked	Não é possível editar ou salvar macros em uma pasta de trabalho somente leitura.
+xlsx.vba.no-macros	Nenhuma macro executável disponível
+xlsx.vba.macros-disabled	Não é possível executar a macro porque as macros desta pasta de trabalho estão desabilitadas. Se você confia na pasta de trabalho, clique em “{enable}” na barra de aviso e execute-a novamente.
+xlsx.vba.userform-title	Formulário de Usuário

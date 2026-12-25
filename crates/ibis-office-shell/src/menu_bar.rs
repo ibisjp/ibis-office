@@ -45,9 +45,21 @@ pub(crate) fn install_item_row_height() {
     ONCE.call_once(|| gpui_kit::component::menu::set_item_height_provider(|| Some(item_row())));
 }
 const SEPARATOR_HEIGHT: f32 = 8.0;
-/// The menu's padding, and the room left below it and above the window's edge.
+/// The menu's padding.
 const MENU_PADDING: f32 = 8.0;
+/// The room a submenu leaves at the window's top and bottom (`submenu_room_for_viewport`). A menu's margins from the window's edges are [`popup_margins`].
 const WINDOW_MARGIN: f32 = 12.0;
+/// What a menu (of the menu bar, a context menu, the window list) keeps from the edges of the window's safe area, the one place that says it: 8 at the top and the sides
+/// (K0148 item 4), at the bottom only what its lines need. A menu is a window over the window, as Office's are: it may cover the status bar to the window's bottom (#459 and #448 T14,
+/// the coordinator's answer B of 2026-12-19). A margin at the bottom showed the status bar's words half under the menu, and a short window had fewer rows of it.
+pub fn popup_margins() -> Edges<Pixels> {
+    // (The safe area and a soft keyboard's cover are not here: what an anchored popup may cover is the window less them already, `gpui_kit::set_safe_insets`.
+    // At the bottom, half the menu's padding: a `PopupMenu`'s lines (its "items") are painted that far right of and below the box `anchored` places, as tall as it,
+    // seen on k0269 T16 at 390x600: the box at 24 to 600, the lines at 28 to 604. Why the fork's `PopupMenu` does so is not found yet: tasks/todo-docx.md.)
+    Edges { top: px(8.), right: px(8.), bottom: px(MENU_PADDING / 2.0), left: px(8.) }
+}
+/// How far below the menu bar a menu of it begins (`render_open_menu`'s offset).
+const MENU_TOP_GAP: f32 = 4.0;
 /// Bottom of the menu bar, where a menu starts.
 pub(crate) fn bar_bottom() -> f32 {
     ibis_office_base::touch_mode::control_size(36.0) + menu_bar_height()
@@ -343,6 +355,9 @@ fn menu_overlay(state: &Rc<std::cell::RefCell<MenuScroll>>, window: &mut Window,
                     );
                     #[cfg(any(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)), all(feature = "web-test", target_family = "wasm")))]
                     crate::scenario::button_probe::record_bounds("submenu-popup", bounds);
+                    // Each cut menu by its left edge as well (the last one drawn is `submenu-popup`): K0283's press scrolls a line into the menu it is in.
+                    #[cfg(any(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)), all(feature = "web-test", target_family = "wasm")))]
+                    crate::scenario::button_probe::record_bounds(&format!("menu-popup@{}", f32::from(bounds.origin.x).round() as i32), bounds);
                     let scroll_state = state_canvas.clone();
                     crate::menu_scrollbar::paint(window, crate::menu_scrollbar::Scrollbar {
                         track: track_bounds,
@@ -440,6 +455,10 @@ impl OpenMenu {
     /// The menu's popup (the keys of the bar ask it whether an arrow is the bar's).
     pub fn popup_entity(&self) -> &Entity<PopupMenu> {
         &self.popup
+    }
+    /// How wide the menu is drawn (the scenarios find a point of the window beside it: #459 T10).
+    pub fn width(&self) -> f32 {
+        self.scroll.borrow().width
     }
     /// The first line shown.
     pub fn start(&self) -> usize {
@@ -604,14 +623,14 @@ fn cached_bar_label_width(window: &Window, label: &str, bold: bool) -> f32 {
     use std::hash::{Hash, Hasher};
     let ts_gen = (std::sync::Arc::as_ptr(window.text_system()) as usize as u64)
         ^ crate::render::shape_view::fonts_generation().wrapping_mul(0xA24B_AED4_963E_E407);
-    let font = window.text_style().font();
+    let font = crate::chrome::dropdown_list::ui_font(window);
     let mut hasher = std::collections::hash_map::DefaultHasher::new();
     ts_gen.hash(&mut hasher);
     font.hash(&mut hasher);
     bold.hash(&mut hasher);
     label.hash(&mut hasher);
     let key = hasher.finish();
-    thread_local! {
+    ibis_tls::thread_local! {
         static WIDTHS: std::cell::RefCell<std::collections::HashMap<u64, BarWidthEntry>> =
             std::cell::RefCell::new(std::collections::HashMap::new());
     }
@@ -650,7 +669,7 @@ fn cached_bar_label_width(window: &Window, label: &str, bold: bool) -> f32 {
 
 /// How wide `label` is in the bold type of a context menu's name.
 fn bold_label_width(window: &Window, label: &str, size: f32) -> f32 {
-    let mut font = window.text_style().font();
+    let mut font = crate::chrome::dropdown_list::ui_font(window);
     font.weight = FontWeight::BOLD;
     let run = TextRun { len: label.len(), font, color: rgb(crate::chrome::TEXT).into(), background_color: None, underline: None, strikethrough: None };
     f32::from(window.text_system().shape_line(SharedString::from(label.to_owned()), px(size), &[run], None).width)
@@ -693,7 +712,8 @@ impl BaseEditor {
             // The menu rises from the bar at the bottom: above it are the toolbar's and the menu bar's rows below it, and the title row above.
             return f32::from(window.viewport_size().height) - safe[1] - safe[3] - crate::safe_area::keyboard_cover() - menu_bar_height() - (crate::chrome::toolbar_row_height() + 8.0) - (ibis_office_base::touch_mode::control_size(36.0) + 8.0) - WINDOW_MARGIN;
         }
-        f32::from(window.viewport_size().height) - safe[1] - safe[3] - crate::safe_area::keyboard_cover() - bar_bottom() - WINDOW_MARGIN
+        // (The margin at the bottom is `popup_margins`'s. The menu begins `MENU_TOP_GAP` below the bar.)
+        f32::from(window.viewport_size().height) - safe[1] - safe[3] - crate::safe_area::keyboard_cover() - bar_bottom() - MENU_TOP_GAP - MENU_PADDING / 2.0
     }
 
     /// How tall a submenu opened from a row inside a menu may be in this window (#136).
@@ -705,6 +725,8 @@ impl BaseEditor {
     }
 
     pub(crate) fn submenu_room_for_viewport(viewport_h: f32) -> f32 {
+        // (A margin at the top and the bottom: a submenu, a context menu or a list of the title row starts where its row or button is, not at the window's top, and some
+        // are placed without `popup_margins` (the submenus of `gpui_kit`'s popup menu); kept inside the window whatever its start.)
         (viewport_h - 2.0 * WINDOW_MARGIN).max(item_height() + MENU_PADDING)
     }
 
@@ -984,7 +1006,7 @@ impl BaseEditor {
                         }
                     } else {
                         #[cfg(not(target_arch = "wasm32"))]
-                        let logo = logo.cursor_pointer().tooltip(crate::i18n::text("shell.start-window")).on_click(cx.listener(|_, _, _, cx| crate::app::open_editor(None, None, cx)));
+                        let logo = logo.cursor_pointer().tooltip(crate::i18n::text("shell.start-window")).on_click(cx.listener(|_, _, _, cx| crate::app::show_start_window(cx)));
                         // The Web version has one editor in a page: the start view is this page in another tab (K0016).
                         #[cfg(target_arch = "wasm32")]
                         let logo = logo.cursor_pointer().tooltip(crate::i18n::text("shell.start-window")).on_click(cx.listener(|_, _, _, _| crate::web::open_in_new_tab("")));
@@ -1134,16 +1156,16 @@ impl BaseEditor {
     pub(crate) fn render_open_menu(&self) -> impl IntoElement {
         let open = self.open_menu.as_ref().expect("a menu is open");
         deferred(
-            anchored().anchor(open.anchor).snap_to_window_with_margin({
-                // (K0148 item 4: a menu stays inside the safe area, the margin of 8 and more.)
-                let area = crate::safe_area::current();
-                Edges { top: px(8. + area[1]), right: px(8. + area[2]), bottom: px(8. + area[3]), left: px(8. + area[0]) }
-            }).child(
+            anchored()
+                .anchor(open.anchor)
+                // (K0148 item 3: a menu that rises from the bar at the bottom ends where the bar begins: the anchor is the bottom of the button, the menu is lifted by its
+                // height. A menu below the bar begins `MENU_TOP_GAP` under it. An offset of the anchored element, not of its child: the window's edges are kept by what is
+                // painted, #459.)
+                .offset(if matches!(open.anchor, Anchor::BottomLeft | Anchor::BottomRight) { point(px(0.), px(-menu_bar_button_height())) } else { point(px(0.), px(MENU_TOP_GAP)) })
+                .snap_to_window_with_margin(popup_margins())
+                .child(
                 div()
                     .occlude()
-                    // (K0148 item 3: a menu that rises from the bar at the bottom ends where the bar begins: the anchor is the bottom of the button, the menu is lifted by its height.)
-                    .when(matches!(open.anchor, Anchor::BottomLeft | Anchor::BottomRight), |d| d.bottom(px(menu_bar_button_height())))
-                    .when(!matches!(open.anchor, Anchor::BottomLeft | Anchor::BottomRight), |d| d.top_1())
                     .relative()
                     .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                     .on_mouse_down(MouseButton::Right, |_, _, cx| cx.stop_propagation())
@@ -1196,6 +1218,51 @@ fn menu_bar_button_unobserved(id: SharedString) -> Button {
 mod tests {
     use super::{overflow_split, BarSlot, Fold, BaseEditor, visible};
     use crate::chrome::{MenuEntry, MenuItem};
+
+    /// #459 (the coordinator's answer B): every menu (of the bar, a context menu, the window list, the sheet's menus) keeps to the window by `popup_margins`, the one place that
+    /// says how near the window's edges a menu comes. A popup that is no menu (a panel of the sheet: the filter, the pivot table's, a comment's card, the note, the autocomplete) is
+    /// named here with what it keeps.
+    #[test]
+    fn issue459_every_menu_keeps_to_the_window_by_popup_margins() {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
+        let panels = ["ibis-office-xlsx/src/autocomplete.rs", "ibis-office-xlsx/src/comment_card.rs", "ibis-office-xlsx/src/filter.rs", "ibis-office-xlsx/src/notes.rs", "ibis-office-xlsx/src/pivot.rs"];
+        let mut bad = Vec::new();
+        let mut menus = 0;
+        for krate in ["ibis-office-shell", "ibis-office-xlsx", "ibis-office-docx", "ibis-office-pptx"] {
+            let mut stack = vec![root.join(krate).join("src")];
+            while let Some(dir) = stack.pop() {
+                for entry in std::fs::read_dir(&dir).unwrap_or_else(|e| panic!("{dir:?}: {e}")).flatten() {
+                    let path = entry.path();
+                    if path.is_dir() {
+                        if path.file_name().is_some_and(|n| n != "tests") {
+                            stack.push(path);
+                        }
+                        continue;
+                    }
+                    if path.extension().is_none_or(|e| e != "rs") {
+                        continue;
+                    }
+                    let name = path.strip_prefix(&root).unwrap_or(&path).to_string_lossy().replace('\\', "/");
+                    let text = std::fs::read_to_string(&path).unwrap_or_default();
+                    // (The product's code: the tests below name it too.)
+                    let product = text.split("#[cfg(test)]").next().unwrap_or_default();
+                    for (n, line) in product.lines().enumerate() {
+                        let code = line.split("//").next().unwrap_or("");
+                        if !code.contains("snap_to_window_with_margin(") {
+                            continue;
+                        }
+                        if code.contains("snap_to_window_with_margin(popup_margins())") || code.contains("menu_bar::popup_margins())") {
+                            menus += 1;
+                        } else if !panels.contains(&name.as_str()) {
+                            bad.push(format!("{name}:{}: {}", n + 1, line.trim()));
+                        }
+                    }
+                }
+            }
+        }
+        assert!(bad.is_empty(), "a popup keeps its own margin from the window's edges, not popup_margins:\n{}", bad.join("\n"));
+        assert!(menus >= 6, "the menus that use popup_margins were found ({menus})");
+    }
 
     #[test]
     fn submenu_room_cuts_long_track_changes_submenu_and_reaches_last_item() {

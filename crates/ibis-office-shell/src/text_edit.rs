@@ -369,6 +369,12 @@ impl BaseEditor {
         Ok(Some(self.document.undo_len()))
     }
 
+    /// The body the first text typed into `shape`, one without a body, gives it: a document's shape has its text in the colour the file says (K0409, `SetShapeText`).
+    fn body_typed_into(&self, shape: ShapeId) -> TextBody {
+        let said = self.document.presentation().flow.as_ref().and_then(|d| d.empty_shape_text.get(&shape).copied());
+        TextBody::in_a_shape_of(said)
+    }
+
     /// Whether the body `give_text_body` added is still empty and nothing was done since: it is then taken back (`retract_last`, no redo step).
     pub fn body_added_and_untouched(&self, shape: ShapeId, added_body: Option<usize>) -> bool {
         added_body.is_some_and(|n| n == self.document.undo_len()) && self.slide().shape(shape).and_then(|s| s.text_body()).is_none_or(|b| b.text().trim().is_empty())
@@ -671,11 +677,14 @@ impl BaseEditor {
         let mut placed_step = 0usize;
         for (name, data) in valid {
             let undo_before = self.document.undo_len();
+            let turn = ibis_formats::photo::PhotoTurn::of(ibis_doc_model::MediaFormat::from_path(&name), &data);
             let Some(id) = self.insert_picture(&name, data, cx) else { continue };
             if !self.slide().placeholders.contains_key(&id)
                 && let Some(frame) = self.slide().shape(id).map(|s| s.frame)
             {
-                let target = crate::shape_items::place_dropped_floating(frame.width, frame.height, (at.x, at.y), slide_rect, placed_step);
+                // (Placed by the box it is seen in: a photo on its side is as wide as its frame is high.)
+                let (seen_w, seen_h) = turn.sides((frame.width, frame.height));
+                let target = turn.frame(crate::shape_items::place_dropped_floating(seen_w, seen_h, (at.x, at.y), slide_rect, placed_step));
                 if target != frame {
                     let slide = self.current_slide;
                     self.run(vec![Command::SetFrame { slide, frames: vec![(id, target)], with_attached: true }], cx);
@@ -734,6 +743,7 @@ impl BaseEditor {
 
     /// The shapes copied: what the system's clipboard holds now is noted, so a later copy in another application is told.
     pub fn stamp_shape_clipboard(&mut self, cx: &mut Context<Self>) {
+        crate::native_shape_clipboard::set_cell_picture(None);
         let stamp = Self::system_clipboard_stamp(cx);
         self.shape_edit.clipboard_stamp = Some(stamp);
     }
@@ -967,7 +977,7 @@ impl BaseEditor {
         let edit = self.text_editing().filter(|e| e.shape == shape)?;
         let marked = edit.marked.as_ref()?;
         // A shape with no text body yet (a program that writes none): what is composed is drawn in the body the first typed text will give it (`give_text_body`, centred), so the composing text shows and has a place for the candidates (K0140 D8).
-        let mut body = self.edited_body().cloned().or_else(|| edit.cell.is_none().then(crate::shape_items::centred_body))?;
+        let mut body = self.edited_body().cloned().or_else(|| edit.cell.is_none().then(|| self.body_typed_into(edit.shape)))?;
         let range = edit.range();
         body.splice(range.start, range.len(), marked);
         ime_formats(&mut body, range.start, marked, &edit.marked_clauses, word_box);
@@ -1107,7 +1117,7 @@ pub struct CaretGeometry {
 /// and 36 pt, every height is (line + 7.2 pt) x 517/512 to six digits (PowerPoint: the line 1.2 times the size whatever the typeface; Excel: the typeface's `hhea` total, `sheet_line_em`) and every
 /// width is (text + 14.4 pt) x 517/512 (an empty box 14.4 x 517/512 = 14.5406 against the 14.5458 read, 0.005 pt). The ratio is the same in both programs and every size and typeface, so it is not a
 /// property of a font; why Office has it is not found (the insets read back as 7.2 and 3.6 pt, the shape's size is 1 per cent larger than its parts).
-/// A measured value the user allowed as an exception (2026-12-08, board d-K0142 answer A; docs/rule/implimentationRule.md "測った係数を使ってよい例外"): only here.
+/// A measured value the user allowed as an exception (2026-12-08, board d-K0142 answer A; docs/rule/measuredConstantsRule.md "測った係数を使ってよい例外"): only here.
 pub const AUTOFIT_SCALE: (i64, i64) = (517, 512);
 
 impl BaseEditor {
@@ -1192,7 +1202,9 @@ impl BaseEditor {
         let mut lines = Vec::new();
         let mut total = 0.0;
         for (i, p) in body.paragraphs.iter().enumerate() {
-            let style = body.style.with_run(p.runs.first().map(|r| &r.style).unwrap_or(&p.end_style));
+            // The typeface the text is drawn in: a run that names none takes the theme's for its text (K0140 D8, `run_text_style`), so the widths are of what the paint draws.
+            let text = p.text();
+            let style = self.resources.run_text_style(body, p.runs.first().map(|r| &r.style).unwrap_or(&p.end_style), &text);
             let size = ibis_doc_model::autofit_font_size_pt(style.font_size_pt(), body.font_scale) * px_per_point;
             let height = match p.line_spacing {
                 Some(LineSpacing::Percent(v)) => size * 1.2 * v as f32 / 100_000.0,
@@ -1201,7 +1213,7 @@ impl BaseEditor {
             };
             let above = if i == 0 { 0.0 } else { p.space_before as f32 / 100.0 * px_per_point };
             let font = crate::render::shape_view::body_font(&style, &self.resources);
-            lines.push((p.text(), height, above, style, size, font, p.align.unwrap_or(body.style.align), p.margin_left, p.indent));
+            lines.push((text, height, above, style, size, font, p.align.unwrap_or(body.style.align), p.margin_left, p.indent));
             total += height + above;
         }
         let (left, top) = (f32::from(frame.origin.x), f32::from(frame.origin.y));
@@ -1468,7 +1480,7 @@ impl BaseEditor {
         // Before the text has been painted: worked out from the text and the frame (`text_geometry`).
         let edit = self.text_editing()?;
         let (frame, scale) = self.edited_frame()?;
-        let body = self.edited_body().cloned().or_else(|| edit.cell.is_none().then(crate::shape_items::centred_body))?;
+        let body = self.edited_body().cloned().or_else(|| edit.cell.is_none().then(|| self.body_typed_into(edit.shape)))?;
         Some(self.text_geometry(&body, frame, scale, edit.caret, edit.range())?.caret)
     }
 }

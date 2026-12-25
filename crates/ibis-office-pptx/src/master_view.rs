@@ -642,6 +642,19 @@ impl BaseEditor {
         if made > 0 {
             crate::clock::debug_timing::report(&format!("master list: {made} pictures made"), timing);
         }
+        // Each picture has resources of its own, made of the file as the view holds it: a typeface replaced on the page shown (or put back) is replaced in the others too (K0435). Asked at each draw: it does
+        // nothing where the replacements are the same.
+        if let Some(mut view) = self.pptx_mut().and_then(|s| s.master_view.take()) {
+            for thumb in view.thumbs.iter_mut().flatten() {
+                match std::rc::Rc::get_mut(thumb) {
+                    Some(thumb) => {
+                        thumb.resources.follow_substitutions(self.presentation());
+                    }
+                    None => debug_assert!(false, "the list alone has its pictures"),
+                }
+            }
+            self.set_master_view(view);
+        }
     }
 
     /// The pages of the file in the list on the left (instead of the slides): each slide master as a picture with its

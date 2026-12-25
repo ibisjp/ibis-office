@@ -81,6 +81,8 @@ const DIRECTIONS: [((f32, f32), (f32, f32)); 4] = [((200., 520.), (200., 280.)),
 
 /// K1: in each of the four screens and the four directions the rectangles of all the buttons are the same at every step of a swipe and after the lift.
 fn k1_swipes() {
+    // #459: a desktop (Windows, macOS, Linux) keeps its bars on top whatever its input; the bars at the bottom of a narrow window are a phone's or a tablet's (iOS, Android).
+    let _phone = crate::shell::mobile_os::ForcedMobileOs::new();
     for path in SCREENS {
         let mut s = phone(path);
         assert!(at_bottom(&mut s), "{path}: a phone's window has the bars at the bottom");
@@ -100,6 +102,8 @@ fn k1_swipes() {
 /// K2: the five orders of the operating system's mouse events: nothing moves or changes size during the swipe and the lift; after the real hover of the fifth (700 ms after the lift) the window is a mouse's
 /// (the sizes may change: `touch_mode::hover_makes_a_mouse`) and the bars are where they were.
 fn k2_orders() {
+    // #459: a desktop (Windows, macOS, Linux) keeps its bars on top whatever its input; the bars at the bottom of a narrow window are a phone's or a tablet's (iOS, Android).
+    let _phone = crate::shell::mobile_os::ForcedMobileOs::new();
     for order in OS_MOUSE_ORDERS {
         let mut s = phone("test/editing/xlsx-sales.xlsx");
         let before = rects(&mut s);
@@ -229,6 +233,8 @@ fn k6_touch_mode() {
 
 /// K7: the width alone moves the bars (719 bottom, 720 top, on a machine with touch); a swipe or a shorter window (a keyboard) does not; turning to a wide window does, once.
 fn k7_width() {
+    // #459: a desktop (Windows, macOS, Linux) keeps its bars on top whatever its input; the bars at the bottom of a narrow window are a phone's or a tablet's (iOS, Android).
+    let _phone = crate::shell::mobile_os::ForcedMobileOs::new();
     let mut s = phone("test/editing/xlsx-sales.xlsx");
     s.size(719., 800.);
     s.settle();
@@ -267,7 +273,8 @@ impl Drop for NoTouchScreen {
     }
 }
 
-/// K8: a narrow window of a PC with only a mouse keeps its bars on top whatever it does (wheel, a drag, hover); one of a PC with a touch screen keeps them at the bottom under a finger and a mouse.
+/// K8: a narrow window of a PC with only a mouse keeps its bars on top whatever it does (wheel, a drag, hover); one of a PC with a touch screen keeps them on top too, under a finger and a mouse
+/// (#459, the user's decision of 2026-12-19: a desktop with a touch screen is not taken for a touch device; K0131 had them at the bottom).
 fn k8_pc() {
     {
         let _mouse_alone = NoTouchScreen::new();
@@ -292,18 +299,20 @@ fn k8_pc() {
     let mut s = phone("test/editing/xlsx-sales.xlsx");
     s.size(600., 800.);
     s.settle();
-    assert!(at_bottom(&mut s), "a PC with a touch screen: at the bottom at 600");
+    assert!(!at_bottom(&mut s), "a PC with a touch screen: on top at 600 (#459)");
     let before = rects(&mut s);
     s.finger_swipe((300., 520.), (300., 280.), 12, 40, OsMouseOrder::AfterMoved, |s, p| same(&before, &rects(s), &format!("touch PC {p:?}")));
     s.advance_ms(900);
     s.dispatch(vec![PlatformInput::MouseMove(MouseMoveEvent { position: point(px(100.), px(100.)), ..Default::default() })]);
     s.settle();
-    assert!(at_bottom(&mut s), "the mouse moves and the bars stay at the bottom");
+    assert!(!at_bottom(&mut s), "the mouse moves and the bars stay on top (#459)");
 }
 
 /// K9 (the decided answer): a stylus hover before a swipe turns the window to a mouse's once (the sizes change at that event only), the bars stay at the bottom, nothing changes during the swipe,
 /// and a finger after it makes the window a finger's again.
 fn k9_stylus() {
+    // #459: a desktop (Windows, macOS, Linux) keeps its bars on top whatever its input; the bars at the bottom of a narrow window are a phone's or a tablet's (iOS, Android).
+    let _phone = crate::shell::mobile_os::ForcedMobileOs::new();
     let mut s = phone("test/editing/xlsx-sales.xlsx");
     s.advance_ms(900);
     s.dispatch(vec![PlatformInput::MouseMove(MouseMoveEvent { position: point(px(100.), px(100.)), ..Default::default() })]);

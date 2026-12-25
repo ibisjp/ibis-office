@@ -1,5 +1,5 @@
 # ibisOffice UI text (Russian): xlsx. Key<TAB>text (shell/i18n.rs).
-xlsx.sort	Сортировка диапазона
+xlsx.sort	Сортировка по возрастанию
 xlsx.delete-row	Удалить строку
 xlsx.delete-column	Удалить столбец
 xlsx.delete-cells	Удалить ячейки…
@@ -645,6 +645,7 @@ xlsx.sparkline-date-axis-menu	Ось дат
 xlsx.sparkline-date-axis-on	Использовать ось дат
 xlsx.sparkline-date-axis-off	Обычная ось (с равными интервалами)
 xlsx.protect-workbook	Защитить книгу…
+xlsx.read-only-recommended	Рекомендуется только чтение
 xlsx.unprotect-workbook	Снять защиту книги…
 _xlsx.protect-structure-and-windows	Защитить структуру и окна
 _xlsx.protect	Защитить
@@ -1150,6 +1151,7 @@ _xlsx.name-solid	{name} (сплошная)
 _xlsx.name-reverse	{name} (обратная)
 _xlsx.could-not-create-the-folder-e	Не удалось создать папку: {e}
 _xlsx.could-not-save-the-template-e	Не удалось сохранить шаблон: {e}
+_xlsx.could-not-delete-the-template-e	Не удалось удалить шаблон: {e}
 _xlsx.template-name-was-saved	Шаблон «{name}» сохранен.
 _xlsx.could-not-load-the-template-e	Не удалось загрузить шаблон: {e}
 _xlsx.applied-template-name	Применен шаблон «{name}».
@@ -2783,6 +2785,11 @@ xlsx.cf.edit-title	Изменить правило условного форма
 
 
 xlsx.sort-level.edit	Изменить условие сортировки
+xlsx.sort-ask.title	Выбор диапазона сортировки
+xlsx.sort-ask.message	Рядом с выделенными ячейками есть данные. Что нужно отсортировать?
+xlsx.sort-ask.expand	Сортировать вместе с соседними данными
+xlsx.sort-ask.selection	Сортировать только выделенные ячейки
+xlsx.sort-merged	Этот диапазон нельзя отсортировать, так как его объединённые ячейки имеют разный размер. Отмените объединение или объедините все ячейки диапазона до одинакового размера.
 
 xlsx.sort.has-header	Использовать первую строку как заголовки
 
@@ -3316,3 +3323,60 @@ xlsx.ods-unkept.pivot-tables	сводные таблицы
 xlsx.xls-unkept.cells-out-of-range	ячейки за пределами 65 536 строк или 256 столбцов
 xlsx.xls-unkept.sparklines	спарклайны
 xlsx.xls-unkept.tables	таблицы
+xlsx.apply-medical-master	Назвать коды счёта по справочнику…
+xlsx.medical-master.not-receipt	Эта книга не является открытым счётом (RECEIPTC.UKE). Названия даются на листе подробностей книги, открытой из счёта.
+xlsx.medical-master.no-names	В выбранном файле нет пар кода и названия (выберите CSV или TSV с кодом в первом столбце и названием во втором). Ничего не изменено.
+xlsx.medical-master.no-match	В справочнике нет ни одного кода этого счёта (кроме тех, у которых уже то же название). Ничего не изменено.
+xlsx.medical-master.applied	Названо строк по справочнику: {count}
+xlsx.medical-master.read-failed	Не удалось прочитать файл: {error}
+xlsx.medical-data-check	Проверить качество медицинских данных…
+xlsx.medical-check.clean	Даты, записанные по японской эре, и имена, записанные вариантами иероглифов, не найдены.
+xlsx.medical-check.found	Ячейки для проверки: {count}
+xlsx.medical-check.era-heading	Даты, записанные по японской эре (по западному календарю их смогут прочитать другие системы):
+xlsx.medical-check.variant-heading	Имена, записанные вариантами иероглифов (возможно, это один человек):
+xlsx.medical-check.hidden	 (скрытый лист)
+xlsx.medical-check.more	ещё {count}
+xlsx.vba.runtime-unavailable-title	Среда выполнения VBA недоступна
+xlsx.vba.runtime-unavailable	Среда выполнения VBA (ibis_vba) не найдена или её версия не совпадает. Пожалуйста, переустановите ibisOffice.
+xlsx.infobar.vba.title	Предупреждение системы безопасности
+xlsx.infobar.vba.message	Макросы отключены. Включайте их только для надежных книг.
+xlsx.infobar.vba.enable	Включить макросы
+xlsx.infobar.vba-adodb.title	Предупреждение о внешнем подключении к данным
+xlsx.infobar.vba-adodb.message	Макрос попытался подключиться к базе данных вне папки книги.
+xlsx.infobar.vba-adodb.allow	Разрешить внешнее подключение
+xlsx.open-vba-editor	Редактор Visual Basic…
+xlsx.open-vba-macros	Макросы…
+xlsx.record-macro	Записать макрос
+xlsx.stop-recording-macro	Остановить запись
+xlsx.vba.editor-title	Редактор Visual Basic
+xlsx.vba.macros-title	Макросы
+xlsx.vba.module	Модуль
+xlsx.vba.code	Код
+xlsx.vba.procedure	Процедура
+xlsx.vba.run	Выполнить
+xlsx.vba.save-project	Сохранить проект
+xlsx.vba.add-module	Добавить модуль
+xlsx.vba.delete-module	Удалить модуль
+xlsx.vba.complete	Автодополнение кода
+xlsx.vba.module-actions	Действия модуля
+xlsx.vba.immediate	Окно вывода
+xlsx.vba.diagnostics	Диагностика
+xlsx.vba.no-errors	Ошибок синтаксиса нет
+xlsx.vba.debug-start	Начать отладку
+xlsx.vba.debug-step-in	Шаг с заходом
+xlsx.vba.debug-step-over	Шаг с обходом
+xlsx.vba.debug-continue	Продолжить
+xlsx.vba.debug-stop	Остановить
+xlsx.vba.debug-breakpoint	Строка точки останова
+xlsx.vba.debug-watch	Вычислить выражение
+xlsx.vba.debug-eval	Вычислить
+xlsx.vba.debug-locals	Локальные переменные
+xlsx.vba.sqlite-db	База данных SQLite
+xlsx.vba.record-started	Запись макроса начата
+xlsx.vba.record-stopped	Запись макроса остановлена
+xlsx.vba.save-as-xlsm-notice	Сохраните книгу с поддержкой макросов (.xlsm), чтобы сохранить макросы VBA.
+xlsx.vba.project-saved	Проект VBA сохранён в книгу
+xlsx.vba.read-only-blocked	Невозможно редактировать или сохранять макросы в книге только для чтения.
+xlsx.vba.no-macros	Нет доступных макросов для выполнения
+xlsx.vba.macros-disabled	Не удаётся запустить макрос, так как макросы этой книги отключены. Если вы доверяете книге, нажмите «{enable}» на панели предупреждения и запустите макрос снова.
+xlsx.vba.userform-title	Пользовательская форма

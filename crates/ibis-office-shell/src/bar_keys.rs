@@ -25,6 +25,12 @@ pub struct BarKeys {
     pub(crate) alt_combo: bool,
     /// The Alt held came with Ctrl (AltGr on Windows, or Ctrl+Alt): the bar has nothing to do with it until it is let go (#455).
     pub(crate) alt_with_ctrl: bool,
+    /// The window is currently inactive (switched away to another window): modifier sync events delivered before the
+    /// window finishes reactivating (`WM_ACTIVATE(WA_ACTIVE)` on Windows) must not start an active "Alt alone" press (#466).
+    pub(crate) window_inactive: bool,
+    /// The current Alt hold was already down across window activation (Windows Alt+Tab return): suppress underline and
+    /// menu-bar focus toggle until Alt is released once (#466).
+    pub(crate) alt_from_activation: bool,
     /// The bar has the focus (F10): the index (into the bar's menus; `OVERFLOW_IX` for the ▾) the focus is on.
     pub focus: Option<usize>,
     /// The menu open now was opened from the bar's focus (↓, Enter or Space on a menu in bar mode): Esc closes the menu and the focus goes back to that menu's name (the bar mode
@@ -34,7 +40,109 @@ pub struct BarKeys {
     pub(crate) last_context: Option<usize>,
 }
 
+/// Pure transition outcome for `BarKeys::on_modifiers_changed` (shared by `BaseEditor` and unit tests).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum AltTransition {
+    NoChange,
+    Redraw,
+    ToggleBarFocus,
+}
+
+impl BarKeys {
+    /// Updates bar key state when the OS window gains or loses active status (#466).
+    /// Idempotent when called from both `cx.observe_window_activation` and frame activation sync.
+    /// Returns `true` when visible bar state (underline or focus) changed.
+    pub(crate) fn on_window_activation(&mut self, active: bool) -> bool {
+        if self.window_inactive == !active && !(active && self.alt_held) {
+            return false;
+        }
+        if !active {
+            let had_visible = self.alt_held || self.focus.is_some() || self.reopen_focus.is_some();
+            self.window_inactive = true;
+            self.alt_held = false;
+            self.alt_combo = false;
+            self.alt_with_ctrl = false;
+            self.alt_from_activation = false;
+            self.focus = None;
+            self.reopen_focus = None;
+            had_visible
+        } else {
+            self.window_inactive = false;
+            if self.alt_held {
+                self.alt_from_activation = true;
+                self.alt_held = false;
+                self.alt_combo = false;
+                self.alt_with_ctrl = false;
+                return true;
+            }
+            false
+        }
+    }
+
+    /// Processes a modifier change (`ModifiersChanged`). `can_activate_bar` corresponds to `BaseEditor::bar_keys_active()`.
+    pub(crate) fn on_modifiers_changed(&mut self, modifiers: Modifiers, can_activate_bar: bool) -> AltTransition {
+        let alt = modifiers.alt;
+        // While inactive (including `WM_ACTIVATE(WA_ACTIVE)`'s synchronous modifier sync in `gpui-pre-windows/src/events.rs`
+        // before async `active_status_change(true)` runs), record whether Alt is already held so releasing Alt after
+        // Alt+Tab return neither flashes underlines nor activates menu bar mode (#466).
+        if self.window_inactive {
+            self.alt_from_activation = alt;
+            self.alt_held = false;
+            self.alt_combo = false;
+            self.alt_with_ctrl = false;
+            return AltTransition::NoChange;
+        }
+        if self.alt_from_activation {
+            if !alt {
+                self.alt_from_activation = false;
+                self.alt_held = false;
+                self.alt_combo = false;
+                self.alt_with_ctrl = false;
+                return AltTransition::Redraw;
+            }
+            return AltTransition::NoChange;
+        }
+        if alt && modifiers.control && !self.alt_with_ctrl {
+            self.alt_with_ctrl = true;
+            if self.alt_held == alt {
+                return AltTransition::Redraw;
+            }
+        }
+        if self.alt_held == alt {
+            return AltTransition::NoChange;
+        }
+        self.alt_held = alt;
+        if alt {
+            self.alt_combo = false;
+            AltTransition::Redraw
+        } else if !std::mem::take(&mut self.alt_with_ctrl) && !self.alt_combo && can_activate_bar {
+            AltTransition::ToggleBarFocus
+        } else {
+            AltTransition::Redraw
+        }
+    }
+}
+
 impl BaseEditor {
+    /// Window gained or lost active status (`cx.observe_window_activation` and frame activation sync, #466).
+    pub(crate) fn bar_window_activation_changed(&mut self, active: bool, window: &mut Window, cx: &mut Context<Self>) {
+        if !access_key::supported() {
+            return;
+        }
+        let changed = self.bar_keys.on_window_activation(active);
+        // Close any open menu bar dropdown when switching to another window and restore editor focus for return (Word/Windows behavior, #466 T10).
+        let closed_menu = if !active && self.open_menu.is_some() {
+            self.close_menu(cx);
+            self.focus_handle.focus(window, cx);
+            true
+        } else {
+            false
+        };
+        if changed || closed_menu {
+            cx.notify();
+        }
+    }
+
     /// A menu was dismissed (closed by itself): when Esc did it (`PopupMenu::dismissed_by_cancel`, which the menu says as it closes) and the menu was the one the bar's focus opened, the focus goes
     /// back to the menu's name; a click away, an item or another menu's opening do not.
     pub(crate) fn menu_dismissed_from_bar(&mut self, by_cancel: bool, cx: &mut Context<Self>) {
@@ -49,29 +157,22 @@ impl BaseEditor {
     /// ("Alt alone"), it puts the focus on the bar, or takes it away (Windows: "ALT toggles in and out of menu bar mode").
     /// AltGr is Ctrl+Alt on Windows, and one of the two is let go before the other: an Alt that was held with Ctrl at any time is not "Alt alone".
     pub(crate) fn bar_alt_changed(&mut self, modifiers: Modifiers, window: &mut Window, cx: &mut Context<Self>) {
-        let alt = modifiers.alt;
         if !access_key::supported() {
             return;
         }
-        if alt && modifiers.control && !self.bar_keys.alt_with_ctrl {
-            self.bar_keys.alt_with_ctrl = true;
-            cx.notify();
-        }
-        if self.bar_keys.alt_held == alt {
-            return;
-        }
-        self.bar_keys.alt_held = alt;
-        if alt {
-            self.bar_keys.alt_combo = false;
-        } else if !std::mem::take(&mut self.bar_keys.alt_with_ctrl) && !self.bar_keys.alt_combo && self.bar_keys_active() {
-            if self.bar_keys.focus.is_some() {
-                self.bar_keys.focus = None;
-            } else if let Some(first) = self.bar_navigation(window).first().copied() {
-                // K0168 R6: Alt moving focus to the menu bar completes any active IME composition first.
-                self.commit_composition(window, cx);
-                crate::text_field_registry::commit_focused_composition(window, cx);
-                self.close_menu(cx);
-                self.bar_keys.focus = Some(first);
+        match self.bar_keys.on_modifiers_changed(modifiers, self.bar_keys_active()) {
+            AltTransition::NoChange => return,
+            AltTransition::Redraw => {}
+            AltTransition::ToggleBarFocus => {
+                if self.bar_keys.focus.is_some() {
+                    self.bar_keys.focus = None;
+                } else if let Some(first) = self.bar_navigation(window).first().copied() {
+                    // K0168 R6: Alt moving focus to the menu bar completes any active IME composition first.
+                    self.commit_composition(window, cx);
+                    crate::text_field_registry::commit_focused_composition(window, cx);
+                    self.close_menu(cx);
+                    self.bar_keys.focus = Some(first);
+                }
             }
         }
         cx.notify();
@@ -229,4 +330,122 @@ fn single_letter(key: &Keystroke) -> Option<char> {
     let mut chars = key.key.chars();
     let (Some(c), None) = (chars.next(), chars.next()) else { return None };
     Some(c.to_ascii_lowercase())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn alt() -> Modifiers {
+        Modifiers { alt: true, ..Default::default() }
+    }
+
+    fn alt_gr() -> Modifiers {
+        Modifiers { alt: true, control: true, ..Default::default() }
+    }
+
+    /// #466 T14: Windows Alt+Tab return (`WM_ACTIVATE(WA_INACTIVE)` -> sync `ModifiersChanged(alt=true)`
+    /// -> async `active_status_change(true)` -> `ModifiersChanged(alt=false)`) never underlines or enters bar mode.
+    #[core::prelude::v1::test]
+    fn issue466_t14_alt_tab_return_suppresses_bar_focus_and_underline() {
+        let mut keys = BarKeys::default();
+        keys.on_window_activation(false);
+        assert!(keys.window_inactive);
+
+        // Synchronous `ModifiersChanged(alt=true)` dispatched by `gpui-pre-windows` on `WM_ACTIVATE(WA_ACTIVE)`.
+        assert_eq!(keys.on_modifiers_changed(alt(), true), AltTransition::NoChange);
+        assert!(!keys.alt_held, "no underline on Alt+Tab return");
+        assert!(keys.alt_from_activation);
+
+        // Asynchronous `active_status_change(true)` arrives while Alt is still down.
+        assert!(!keys.on_window_activation(true));
+        assert!(!keys.window_inactive);
+        assert!(keys.alt_from_activation);
+        assert!(!keys.alt_held);
+
+        // User releases Alt: suppression clears without toggling menu bar focus.
+        assert_eq!(keys.on_modifiers_changed(Modifiers::default(), true), AltTransition::Redraw);
+        assert!(!keys.alt_from_activation);
+        assert!(!keys.alt_held);
+        assert_eq!(keys.focus, None);
+    }
+
+    /// #466 T14: Suppression is one-shot — a normal Alt press+release immediately after Alt+Tab return enters bar mode.
+    #[core::prelude::v1::test]
+    fn issue466_t14_normal_alt_alone_works_after_alt_tab_return() {
+        let mut keys = BarKeys::default();
+        keys.on_window_activation(false);
+        keys.on_modifiers_changed(alt(), true);
+        keys.on_window_activation(true);
+        assert_ne!(keys.on_modifiers_changed(Modifiers::default(), true), AltTransition::ToggleBarFocus);
+
+        // Fresh Alt tap on the now-active window works normally.
+        assert_eq!(keys.on_modifiers_changed(alt(), true), AltTransition::Redraw);
+        assert!(keys.alt_held);
+        assert_eq!(keys.on_modifiers_changed(Modifiers::default(), true), AltTransition::ToggleBarFocus);
+        assert!(!keys.alt_held);
+    }
+
+    /// #466 T14: Deactivating while Alt is held or while menu bar has focus clears both cleanly; mouse return does not toggle bar.
+    #[core::prelude::v1::test]
+    fn issue466_t14_deactivate_clears_alt_held_and_bar_focus() {
+        let mut keys = BarKeys::default();
+        assert_eq!(keys.on_modifiers_changed(alt(), true), AltTransition::Redraw);
+        assert!(keys.alt_held);
+        assert!(keys.on_window_activation(false));
+        assert!(!keys.alt_held);
+
+        // Mouse click return (`ModifiersChanged(alt=false)` -> activate(true)).
+        assert_eq!(keys.on_modifiers_changed(Modifiers::default(), true), AltTransition::NoChange);
+        assert!(!keys.on_window_activation(true));
+        assert!(!keys.alt_held && !keys.alt_from_activation);
+
+        // Bar focus active when deactivating -> cleared.
+        keys.focus = Some(0);
+        keys.reopen_focus = Some(0);
+        assert!(keys.on_window_activation(false));
+        assert_eq!(keys.focus, None);
+        assert_eq!(keys.reopen_focus, None);
+
+        // Idempotency: a duplicate deactivate(false) after sync Alt=true must not erase alt_from_activation.
+        keys.on_modifiers_changed(alt(), true);
+        assert!(keys.alt_from_activation);
+        assert!(!keys.on_window_activation(false));
+        assert!(keys.alt_from_activation);
+        keys.on_window_activation(true);
+        assert_eq!(keys.on_modifiers_changed(Modifiers::default(), true), AltTransition::Redraw);
+        assert!(!keys.alt_from_activation);
+    }
+
+    /// #466 T14: Alt+key combo and AltGr (Ctrl+Alt, #455) behavior stays intact; repeated roundtrips & fast Alt release stay clean.
+    #[core::prelude::v1::test]
+    fn issue466_t14_combo_altgr_and_repeated_roundtrips() {
+        let mut keys = BarKeys::default();
+        // Alt+key combo does not toggle bar mode.
+        assert_eq!(keys.on_modifiers_changed(alt(), true), AltTransition::Redraw);
+        keys.alt_combo = true;
+        assert_eq!(keys.on_modifiers_changed(Modifiers::default(), true), AltTransition::Redraw);
+
+        // AltGr (Ctrl+Alt) does not toggle bar mode even when Ctrl is released before Alt.
+        assert_eq!(keys.on_modifiers_changed(alt_gr(), true), AltTransition::Redraw);
+        assert_eq!(keys.on_modifiers_changed(alt(), true), AltTransition::NoChange);
+        assert_eq!(keys.on_modifiers_changed(Modifiers::default(), true), AltTransition::Redraw);
+
+        // Fast release: Alt released before async `active_status_change(true)` arrives.
+        keys.on_window_activation(false);
+        keys.on_modifiers_changed(alt(), true);
+        keys.on_modifiers_changed(Modifiers::default(), true);
+        keys.on_window_activation(true);
+        assert!(!keys.alt_from_activation && !keys.alt_held);
+
+        // Repeated Alt+Tab roundtrips.
+        for _ in 0..3 {
+            keys.on_modifiers_changed(alt(), true);
+            keys.on_window_activation(false);
+            keys.on_modifiers_changed(alt(), true);
+            keys.on_window_activation(true);
+            assert_ne!(keys.on_modifiers_changed(Modifiers::default(), true), AltTransition::ToggleBarFocus);
+            assert!(!keys.alt_held && !keys.alt_from_activation);
+        }
+    }
 }

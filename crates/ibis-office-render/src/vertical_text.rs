@@ -169,7 +169,7 @@ fn glyph_pair(
 ) -> Option<(gpui_kit::GlyphId, gpui_kit::GlyphId)> {
     use std::{collections::HashMap, rc::Rc, sync::Arc};
     type FontData = Rc<(Arc<Vec<u8>>, harfrust::ShaperData)>;
-    thread_local! {
+    ibis_tls::thread_local! {
         static FONTS:std::cell::RefCell<HashMap<(usize,u32),FontData>>=std::cell::RefCell::new(HashMap::new());
         static GLYPHS:std::cell::RefCell<HashMap<(usize,u32,char),Option<(gpui_kit::GlyphId,gpui_kit::GlyphId)>>>=std::cell::RefCell::new(HashMap::new());
     }

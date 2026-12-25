@@ -254,7 +254,7 @@ impl SyncedFields {
     }
 }
 
-thread_local! {
+ibis_tls::thread_local! {
     static STRICT: RefCell<Option<Vec<EntityId>>> = const { RefCell::new(None) };
 }
 

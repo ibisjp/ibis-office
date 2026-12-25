@@ -1204,6 +1204,7 @@ pub fn label_sheet_table(preset: LabelPreset, address_format: &str, next_id: &mu
                 direction: CellDirection::LrTb,
                 no_wrap: false,
                 hide_mark: false,
+                revision: None,
             };
             cells.push(cell);
         }

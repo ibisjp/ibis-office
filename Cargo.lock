@@ -2579,9 +2579,9 @@ checksum = "2acce4a10f12dc2fb14a218589d4f1f62ef011b2d0cc4b3cb1bba8e94da14649"
 
 [[package]]
 name = "fancy-regex"
-version = "0.17.0"
+version = "0.20.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "72cf461f865c862bb7dc573f643dd6a2b6842f7c30b07882b56bd148cc2761b8"
+checksum = "0a2e16b9a584b602f1e0e5e22c30ca0906786088c27500653e432d086def8b53"
 dependencies = [
  "bit-set 0.8.0",
  "regex-automata",
@@ -3525,6 +3525,7 @@ dependencies = [
  "x11rb",
  "xim",
  "xkbcommon",
+ "zbus",
  "zed-scap",
 ]
 
@@ -4275,7 +4276,7 @@ name = "ibis-calc"
 version = "0.8.0"
 dependencies = [
  "encoding_rs",
- "fancy-regex",
+ "ibis-tls",
  "regex",
  "windows 0.61.3",
 ]
@@ -4290,6 +4291,7 @@ dependencies = [
  "arrow-schema",
  "ibis-calc",
  "ibis-m-lang",
+ "ibis-tls",
  "jetdb",
  "parquet",
  "ruzstd",
@@ -4310,6 +4312,7 @@ dependencies = [
  "ibis-doc-model",
  "ibis-formats",
  "ibis-odf",
+ "ibis-ooxml",
  "ibis-pdf",
  "ibis-vsdx",
  "js-sys",
@@ -4365,6 +4368,7 @@ dependencies = [
  "ibis-ooxml",
  "ibis-pdf",
  "ibis-pixels",
+ "ibis-tls",
  "image",
  "j2k-rs",
  "jxl-oxide",
@@ -4431,6 +4435,7 @@ dependencies = [
  "ibis-doc-model",
  "ibis-formats",
  "ibis-ooxml",
+ "ibis-tls",
  "roxmltree 0.21.1",
 ]
 
@@ -4491,11 +4496,14 @@ dependencies = [
  "ibis-ooxml",
  "ibis-pdf",
  "ibis-secret-store",
+ "ibis-tls",
+ "ibis-vba-abi",
  "ibis-vsdx",
  "ibis-xps",
  "image",
  "js-sys",
  "krilla",
+ "libc",
  "log",
  "lyon_tessellation",
  "miniz_oxide 0.8.9",
@@ -4525,11 +4533,25 @@ dependencies = [
  "ibis-calc",
  "ibis-doc-model",
  "ibis-formats",
+ "ibis-tls",
  "image",
  "js-sys",
  "log",
  "objc",
  "wasm-bindgen",
+]
+
+[[package]]
+name = "ibis-office-com"
+version = "0.8.0"
+dependencies = [
+ "ibis-doc-model",
+ "ibis-formats",
+ "ibis-vba-abi",
+ "serde",
+ "serde_json",
+ "windows 0.61.3",
+ "windows-core 0.61.2",
 ]
 
 [[package]]
@@ -4548,6 +4570,7 @@ dependencies = [
  "ibis-office-render",
  "ibis-office-shell",
  "ibis-ooxml",
+ "ibis-tls",
  "image",
  "log",
  "wasm-bindgen-futures",
@@ -4602,6 +4625,7 @@ dependencies = [
  "ibis-office-macros",
  "ibis-office-render",
  "ibis-office-shell",
+ "ibis-tls",
  "image",
  "log",
 ]
@@ -4622,6 +4646,7 @@ dependencies = [
  "ibis-formats",
  "ibis-office-base",
  "ibis-pixels",
+ "ibis-tls",
  "icu_normalizer",
  "image",
  "js-sys",
@@ -4677,6 +4702,7 @@ dependencies = [
  "ibis-office-shellext",
  "ibis-office-updater",
  "ibis-pdf",
+ "ibis-tls",
  "ibis-vsdx",
  "ibis-xdw",
  "ibis-xps",
@@ -4687,6 +4713,10 @@ dependencies = [
  "moxcms",
  "notify",
  "objc",
+ "openssl-probe",
+ "rustls-pemfile",
+ "rustls-pki-types",
+ "rustls-webpki",
  "same-file",
  "serde_json",
  "sha1",
@@ -4739,10 +4769,14 @@ dependencies = [
  "ibis-office-macros",
  "ibis-office-render",
  "ibis-office-shell",
+ "ibis-tls",
+ "ibis-vba-abi",
  "ibis-vc",
  "image",
  "js-sys",
  "log",
+ "serde",
+ "serde_json",
  "wasm-bindgen",
  "wasm-bindgen-futures",
  "zeroize",
@@ -4755,6 +4789,7 @@ dependencies = [
  "aes",
  "cbc",
  "hmac",
+ "ibis-tls",
  "image",
  "md-5",
  "miniz_oxide 0.8.9",
@@ -4811,6 +4846,51 @@ name = "ibis-secret-store"
 version = "0.8.0"
 dependencies = [
  "windows 0.61.3",
+]
+
+[[package]]
+name = "ibis-tls"
+version = "0.8.0"
+dependencies = [
+ "libc",
+]
+
+[[package]]
+name = "ibis-vba"
+version = "0.8.0"
+dependencies = [
+ "chrono",
+ "codepage",
+ "core-foundation 0.10.1",
+ "core-foundation-sys",
+ "encoding_rs",
+ "fancy-regex",
+ "icu_collator",
+ "icu_locale_core",
+ "icu_normalizer",
+ "rust_decimal",
+ "sys-locale",
+ "unicode-segmentation",
+ "windows 0.62.2",
+]
+
+[[package]]
+name = "ibis-vba-abi"
+version = "0.8.0"
+
+[[package]]
+name = "ibis-vba-runtime"
+version = "0.8.0"
+dependencies = [
+ "cfb 0.10.0",
+ "codepage",
+ "ibis-calc",
+ "ibis-vba",
+ "ibis-vba-abi",
+ "ovba",
+ "serde",
+ "serde_json",
+ "turso_core",
 ]
 
 [[package]]
@@ -8341,6 +8421,16 @@ dependencies = [
  "siphasher",
  "toml 0.8.23",
  "triomphe",
+]
+
+[[package]]
+name = "rust_decimal"
+version = "1.43.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "7653272e75dcac41dc199fbea6f5797633994fafd339943c06c9af16bf29cd3a"
+dependencies = [
+ "arrayvec",
+ "num-traits",
 ]
 
 [[package]]

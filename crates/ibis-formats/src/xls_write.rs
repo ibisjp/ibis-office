@@ -589,7 +589,10 @@ fn sheet_stream(shared: &mut Shared, number: u16, sheet: &Sheet, pictures: &Pict
     let (fw, fh) = sheet.print.fit_to.unwrap_or((1, 1));
     setup.extend((fw as u16).to_le_bytes());
     setup.extend((fh as u16).to_le_bytes());
-    let grbit: u16 = (if sheet.print.landscape { 0x2 } else { 0 }) | 0x4 | (if sheet.print.black_and_white { 0x8 } else { 0 }) | (if sheet.print.draft { 0x10 } else { 0 }) | (if sheet.print.use_first_page_number { 0x80 } else { 0 });
+    // [MS-XLS] 2.4.257 Setup: fPortrait (0x2) is set for a portrait page, and fNoPls (0x4) is left clear so that the paper, the
+    // scale and the orientation written here are read back (with it set, a reader takes the printer's default paper: an A4 sheet
+    // came back as Letter on a PC whose region's paper is Letter, GitHub issue #464 T12).
+    let grbit: u16 = (if sheet.print.landscape { 0 } else { 0x2 }) | (if sheet.print.black_and_white { 0x8 } else { 0 }) | (if sheet.print.draft { 0x10 } else { 0 }) | (if sheet.print.use_first_page_number { 0x80 } else { 0 });
     setup.extend(grbit.to_le_bytes());
     setup.extend(600u16.to_le_bytes());
     setup.extend(600u16.to_le_bytes());

@@ -31,7 +31,7 @@ struct PreviewCell {
 
 type Preview = Rc<Vec<Vec<PreviewCell>>>;
 
-thread_local! {
+ibis_tls::thread_local! {
     static CACHE: RefCell<HashMap<String, Preview>> = RefCell::new(HashMap::new());
 }
 

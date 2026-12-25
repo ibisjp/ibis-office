@@ -23,6 +23,7 @@ use crate::{Error, Result};
 const MAX_IMAGE_SIDE: u32 = 16384;
 
 /// Enforce the workspace per-side image size limit before decoding any raster image.
+/// K0298: stays: a redaction paints over the picture's own pixels and writes them back at its own size, so the picture is made whole; one over the limit is not shrunk here.
 fn check_image_limit(width: u32, height: u32) -> Result<()> {
     if width == 0 || height == 0 || width > MAX_IMAGE_SIDE || height > MAX_IMAGE_SIDE {
         return Err(Error::new(format!(

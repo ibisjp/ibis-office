@@ -870,6 +870,7 @@ pptx.timing-panel.transition-timing-slide-index	Waktu Transisi Slide {index}
 pptx.copy-slide	Salin Slide
 pptx.cut-slide	Potong Slide
 pptx.paste-slide	Tempel Slide
+pptx.paste-picture	Gambar
 xlsx.new-note	Catatan Baru
 xlsx.note-edit	Edit Catatan
 xlsx.note-delete	Hapus Catatan
@@ -1035,6 +1036,16 @@ pptx.theme-panel.heading-font-latin	Font Judul (Latin)
 pptx.theme-panel.heading-font-east-asian	Font Judul (Asia Timur)
 pptx.theme-panel.body-font-latin	Font Isi (Latin)
 pptx.theme-panel.body-font-east-asian	Font Isi (Asia Timur)
+pptx.theme-panel.heading-font-complex	Font Judul (Skrip Kompleks)
+pptx.theme-panel.body-font-complex	Font Isi (Skrip Kompleks)
+pptx.theme-fonts	Font Tema
+pptx.theme-fonts.office	Office (Aptos)
+pptx.theme-fonts.calibri	Office 2007-2022 (Calibri)
+pptx.theme-fonts.arial	Arial
+pptx.theme-fonts.times	Times New Roman
+pptx.theme-fonts.century-gothic	Century Gothic
+pptx.theme-fonts.meiryo	Meiryo
+pptx.theme-fonts.customize	Sesuaikan Font…
 pptx.theme-panel.theme-colors-fonts	Warna dan Font Tema
 chart.type.column	Kolom Berkelompok
 chart.type.column-stacked	Kolom Bertumpuk
@@ -1255,9 +1266,6 @@ pptx.infobar.final.edit-anyway	Tetap Edit
 pptx.infobar.legacy.title	[Mode Kompatibilitas] (PowerPoint 97-2003)
 pptx.infobar.legacy.message	Presentasi ini dibuka dalam format lama (Mode Kompatibilitas). Konversi ke format saat ini untuk menggunakan semua fitur baru.
 pptx.infobar.legacy.convert	Konversi ke Format Terbaru
-pptx.infobar.readonly.title	Disarankan Hanya Baca
-pptx.infobar.readonly.message	Penulis meminta Anda membuka presentasi ini sebagai hanya baca kecuali Anda perlu membuat perubahan.
-pptx.infobar.readonly.enable-editing	Aktifkan Pengeditan
 pptx.properties-panel.presentation-properties	Properti Presentasi
 pptx.properties-panel.slides	Slide
 pptx.properties-panel.shapes	Bentuk

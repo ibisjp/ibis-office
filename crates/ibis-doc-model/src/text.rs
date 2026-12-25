@@ -18,6 +18,44 @@ pub enum TextAlign {
     Distributed,
 }
 
+impl From<crate::flow::FlowAlign> for TextAlign {
+    /// The one of the same name, in a paragraph that runs left to right (`of_paragraph` for the other).
+    fn from(align: crate::flow::FlowAlign) -> Self {
+        use crate::flow::FlowAlign;
+        match align {
+            FlowAlign::Left => Self::Left,
+            FlowAlign::Center => Self::Center,
+            FlowAlign::Right => Self::Right,
+            FlowAlign::Justify => Self::Justify,
+            FlowAlign::Distribute => Self::Distributed,
+        }
+    }
+}
+
+impl From<TextAlign> for crate::flow::FlowAlign {
+    fn from(align: TextAlign) -> Self {
+        match align {
+            TextAlign::Left => Self::Left,
+            TextAlign::Center => Self::Center,
+            TextAlign::Right => Self::Right,
+            TextAlign::Justify => Self::Justify,
+            TextAlign::Distributed => Self::Distribute,
+        }
+    }
+}
+
+impl TextAlign {
+    /// The edge of the page from the side of the paragraph, or the side from the edge: Word's `w:jc` says the start (`left`) and the end (`right`) of a paragraph that runs right to left,
+    /// where the alignment of a shape's text (`TextAlign`, DrawingML's `algn`) is an edge.
+    pub fn of_paragraph(self, right_to_left: bool) -> Self {
+        match self {
+            Self::Left if right_to_left => Self::Right,
+            Self::Right if right_to_left => Self::Left,
+            other => other,
+        }
+    }
+}
+
 /// The formatting of a whole text body, as the ribbon shows and edits it.
 ///
 /// Runs and paragraphs may override parts of it; see [`RunStyle`] and
@@ -527,6 +565,8 @@ pub struct Paragraph {
     /// the one before it: it shares that one's alignment, margin and line
     /// spacing, and has no bullet, first-line indent or space above.
     pub line_break: bool,
+    /// The line is a row of a table in a Word text box, its cells' text side by side with two spaces between: the row stays one (see [`TextBody::keeps_table_rows`]).
+    pub table_row: bool,
     /// The outline level, 0 to 8 (`a:pPr/@lvl`): numbering counts within a
     /// level.
     pub level: u8,
@@ -718,6 +758,7 @@ impl CharacterFormat {
     fn apply(&self, run: &mut RunStyle, text: &str) {
         if self.reset.size {
             run.font_size = None;
+            run.size_inherited = true;
         }
         if self.reset.bold {
             run.bold = None;
@@ -734,6 +775,7 @@ impl CharacterFormat {
         }
         if let Some(v) = self.font_size {
             run.font_size = Some(v.clamp(TextStyle::MIN_FONT_SIZE, TextStyle::MAX_FONT_SIZE));
+            run.size_inherited = false;
         }
         if let Some(v) = self.bold {
             run.bold = Some(v);
@@ -1212,6 +1254,25 @@ impl TextBody {
         Self { anchor: VerticalAnchor::Middle, ..Self::plain("", style) }
     }
 
+    /// The same for a shape of a Word file, `color` being what the file says of its text (`FlowDocument::empty_shape_text`): the colour of its style is the text's own, and without one the text
+    /// has none (`color_is_automatic`).
+    pub fn in_a_shape_of(color: Option<Option<Rgb>>) -> Self {
+        let mut body = Self::in_a_shape();
+        if let Some(own) = color {
+            body.style.color = TextStyle::default().color;
+            if own.is_some() {
+                body.paragraphs = vec![Paragraph { end_style: RunStyle { color: own, ..RunStyle::default() }, ..Paragraph::default() }];
+            }
+        }
+        body
+    }
+
+    /// Whether a run of a Word text box has Word's automatic colour: no colour of its own, in a body that has none (black, `TextStyle::default`), as the reader gives it.
+    /// (A black that follows the theme, as the text of a shape pasted from a slide, is a colour.)
+    pub fn color_is_automatic(&self, run: &RunStyle) -> bool {
+        run.color.is_none() && self.style.color_theme.is_none() && self.style.color == TextStyle::default().color
+    }
+
     /// A body of unformatted paragraphs, one per `\n`-separated line.
     pub fn plain(text: &str, style: TextStyle) -> Self {
         let mut body = Self { style, ..Self::default() };
@@ -1226,6 +1287,27 @@ impl TextBody {
 
     pub fn is_empty(&self) -> bool {
         self.paragraphs.iter().all(|p| p.runs.iter().all(|r| r.text.is_empty()))
+    }
+
+    /// Whether the rows of a table in the box (`Paragraph::table_row`) and their cells are as many after a [`splice`](Self::splice): what ends a row or stands between two cells
+    /// is no text of the box, so it is not taken away, and a cell gets no line of its own.
+    pub fn keeps_table_rows(&self, start: usize, remove: usize, insert: &str) -> bool {
+        let end = start.saturating_add(remove);
+        let mut from = 0;
+        for (i, p) in self.paragraphs.iter().enumerate() {
+            let chars: Vec<char> = p.runs.iter().flat_map(|r| r.text.chars()).collect();
+            let to = from + chars.len();
+            if p.table_row {
+                let taken = |at: usize| (start..end).contains(&at);
+                let ends_taken = i > 0 && taken(from - 1) || i + 1 < self.paragraphs.len() && taken(to);
+                let gap_taken = chars.windows(2).enumerate().any(|(k, pair)| pair == [' ', ' '] && (taken(from + k) || taken(from + k + 1)));
+                if ends_taken || gap_taken || insert.contains('\n') && (from..=to).contains(&start) {
+                    return false;
+                }
+            }
+            from = to + 1;
+        }
+        true
     }
 
     /// Replace the text, one paragraph per `\n`-separated line.
@@ -1247,6 +1329,22 @@ impl TextBody {
                 ..template.clone()
             })
             .collect();
+    }
+
+    /// Change the text by `edit`, each run keeping its typeface of each script: `font` is the one of the script the run's text is in and `fallback_font` the other's, so where the text becomes
+    /// another script's the two change places (K0399: a Japanese text of a SmartArt graphic made Latin was in the Japanese typeface).
+    pub fn edit_keeping_typefaces(&mut self, edit: impl FnOnce(&mut Self)) {
+        fn swap_east_asian(body: &mut TextBody) {
+            for run in body.paragraphs.iter_mut().flat_map(|p| &mut p.runs) {
+                if run.style.font.is_some() && run.style.fallback_font.is_some() && run.text.chars().any(is_east_asian) {
+                    std::mem::swap(&mut run.style.font, &mut run.style.fallback_font);
+                }
+            }
+        }
+        // The Latin one first in every run, while the text changes.
+        swap_east_asian(self);
+        edit(self);
+        swap_east_asian(self);
     }
 
     /// Replace `remove` characters at character `at` of [`text`](Self::text)
@@ -1513,6 +1611,19 @@ impl TextBody {
         a..=b
     }
 
+    /// The lines of the paragraphs characters `start..end` touch, by index: whole paragraphs, the lines after line breaks included.
+    pub fn whole_paragraphs_in(&self, start: usize, end: usize) -> std::ops::RangeInclusive<usize> {
+        let touched = self.paragraphs_in(start, end);
+        let (mut first, mut last) = (*touched.start(), *touched.end());
+        while first > 0 && self.paragraphs[first].line_break {
+            first -= 1;
+        }
+        while last + 1 < self.paragraphs.len() && self.paragraphs[last + 1].line_break {
+            last += 1;
+        }
+        first..=last
+    }
+
     /// Give the paragraphs characters `start..end` touch the format
     /// `format`: whole paragraphs, lines after line breaks included (see
     /// [`Paragraph::line_break`]).
@@ -1520,18 +1631,11 @@ impl TextBody {
         if self.paragraphs.is_empty() {
             self.paragraphs.push(Paragraph::default());
         }
-        let range = self.paragraphs_in(start, end);
-        let (mut first, mut last) = (*range.start(), *range.end());
-        while first > 0 && self.paragraphs[first].line_break {
-            first -= 1;
-        }
-        while last + 1 < self.paragraphs.len() && self.paragraphs[last + 1].line_break {
-            last += 1;
-        }
+        let lines = self.whole_paragraphs_in(start, end);
         let explicit_start = format.start_at.map(|s| s.clamp(1, 32767));
         let mut number = explicit_start.unwrap_or(1).saturating_sub(1);
         let mut level: Option<u8> = None;
-        for paragraph in &mut self.paragraphs[first..=last] {
+        for paragraph in &mut self.paragraphs[lines] {
             if let Some(value) = format.font_align { paragraph.font_align = value; }
             if let Some(a) = format.align {
                 paragraph.align = Some(a);
@@ -1714,6 +1818,7 @@ impl TextBody {
             for run in runs.chain(std::iter::once(&mut paragraph.end_style)) {
                 if new.font_size != old.font_size {
                     run.font_size = None;
+                    run.size_inherited = false;
                 }
                 if new.bold != old.bold {
                     run.bold = None;
@@ -1736,6 +1841,16 @@ impl TextBody {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_paragraph_is_whole_with_its_line_breaks() {
+        let line = |text: &str, line_break| Paragraph { runs: vec![Run { text: text.into(), style: RunStyle::default() }], line_break, ..Default::default() };
+        let body = TextBody { paragraphs: vec![line("a", false), line("b", false), line("c", true), line("d", true), line("e", false)], ..TextBody::plain("", TextStyle::default()) };
+        for (at, whole) in [(0, 0..=0), (2, 1..=3), (4, 1..=3), (6, 1..=3), (8, 4..=4)] {
+            assert_eq!(body.whole_paragraphs_in(at, at), whole, "a caret at {at}");
+        }
+        assert_eq!(body.whole_paragraphs_in(0, 3), 0..=3);
+    }
 
     #[test]
     fn the_highlight_at_a_position_is_that_of_the_run_before_it() {

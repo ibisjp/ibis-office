@@ -104,3 +104,32 @@ fn an_array_of_17_billion_cells_is_an_error_not_an_allocation() {
         }
     });
 }
+
+/// #494: a damaged regular expression (parentheses or lookaheads 5,000 deep, a pattern whose backtracking explodes) is #VALUE! on the small
+/// stack of the web version (PCRE2's nesting and match limits), and a group that calls itself without moving is no match: not an overflow and not
+/// a calculation without end.
+#[test]
+fn a_regular_expression_nested_deep_or_backtracking_without_end_is_an_error() {
+    small_stack(|| {
+        for formula in [
+            "REGEXTEST(\"a\",REPT(\"(\",5000)&\"a\"&REPT(\")\",5000))",
+            "REGEXTEST(\"a\",REPT(\"(?=\",5000)&\"a\"&REPT(\")\",5000))",
+            "REGEXTEST(\"b\",\"(?R)?a\")",
+            // No literal that must be in the text (PCRE2 looks for one first and fails at once): the search runs to the match limit.
+            "REGEXTEST(REPT(\"a\",40)&\"b\",\"^(?>x)?(a|aa)*$\")",
+            "XMATCH(\"^(?R)?a\",{\"b\"},3)",
+        ] {
+            let got = calc_one(formula);
+            // A recursion that does not move is no match (Excel: FALSE, and XMATCH #N/A; measured), not an error.
+            if formula.starts_with("REGEXTEST(\"b\"") {
+                assert_eq!(got, ibis_calc::CellValue::Bool(false), "{formula}");
+            } else if formula.starts_with("XMATCH") {
+                assert_eq!(got, ibis_calc::CellValue::Error(ibis_calc::CellError::NA), "{formula}");
+            } else {
+                assert_eq!(got, ibis_calc::CellValue::Error(ibis_calc::CellError::Value), "{formula}");
+            }
+        }
+        let ok = calc_one("REGEXTEST(\"a\",REPT(\"(\",200)&\"a\"&REPT(\")\",200))");
+        assert_eq!(ok, ibis_calc::CellValue::Bool(true));
+    });
+}

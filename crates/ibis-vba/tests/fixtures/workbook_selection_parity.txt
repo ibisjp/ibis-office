@@ -1,0 +1,3 @@
+Private Sub Workbook_SheetSelectionChange(ByVal Sh As Object, ByVal Target As Range)
+    Sh.Range("A3") = Sh.Range("A2").Value2 & ":" & Target.Areas.Count
+End Sub

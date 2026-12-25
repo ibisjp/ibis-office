@@ -1,5 +1,5 @@
 # ibisOffice UI text (Vietnamese): xlsx. Khóa<TAB>văn bản (shell/i18n.rs).
-xlsx.sort	Sắp xếp Vùng
+xlsx.sort	Sắp xếp Tăng dần
 xlsx.delete-row	Xóa Hàng
 xlsx.delete-column	Xóa Cột
 xlsx.delete-cells	Xóa Ô…
@@ -645,6 +645,7 @@ xlsx.sparkline-date-axis-menu	Trục Ngày
 xlsx.sparkline-date-axis-on	Dùng Trục Ngày
 xlsx.sparkline-date-axis-off	Trục Chung (Cách đều)
 xlsx.protect-workbook	Bảo vệ Sổ làm việc…
+xlsx.read-only-recommended	Nên mở ở chế độ chỉ đọc
 xlsx.unprotect-workbook	Bỏ bảo vệ Sổ làm việc…
 _xlsx.protect-structure-and-windows	Bảo vệ cấu trúc và cửa sổ
 _xlsx.protect	Bảo vệ
@@ -1142,6 +1143,7 @@ _xlsx.name-solid	{name} (Đặc)
 _xlsx.name-reverse	{name} (Ngược)
 _xlsx.could-not-create-the-folder-e	Không thể tạo thư mục: {e}
 _xlsx.could-not-save-the-template-e	Không thể lưu mẫu: {e}
+_xlsx.could-not-delete-the-template-e	Không thể xóa mẫu: {e}
 _xlsx.template-name-was-saved	Đã lưu mẫu “{name}”.
 _xlsx.could-not-load-the-template-e	Không thể tải mẫu: {e}
 _xlsx.applied-template-name	Đã áp dụng mẫu “{name}”.
@@ -2749,6 +2751,11 @@ xlsx.cf.edit-title	Chỉnh sửa quy tắc định dạng có điều kiện
 
 
 xlsx.sort-level.edit	Chỉnh sửa điều kiện sắp xếp
+xlsx.sort-ask.title	Chọn vùng cần sắp xếp
+xlsx.sort-ask.message	Có dữ liệu bên cạnh các ô đã chọn. Bạn muốn sắp xếp phần nào?
+xlsx.sort-ask.expand	Sắp xếp cả dữ liệu bên cạnh
+xlsx.sort-ask.selection	Chỉ sắp xếp các ô đã chọn
+xlsx.sort-merged	Không thể sắp xếp vùng này vì các ô đã gộp không cùng kích thước. Hãy bỏ gộp hoặc gộp mọi ô của vùng theo cùng một kích thước.
 
 xlsx.sort.has-header	Dùng hàng đầu tiên làm tiêu đề
 
@@ -3258,3 +3265,60 @@ xlsx.ods-unkept.pivot-tables	bảng PivotTable
 xlsx.xls-unkept.cells-out-of-range	ô vượt quá 65.536 hàng hoặc 256 cột
 xlsx.xls-unkept.sparklines	đường xu hướng nhỏ
 xlsx.xls-unkept.tables	bảng
+xlsx.apply-medical-master	Đặt tên mã hóa đơn từ danh mục…
+xlsx.medical-master.not-receipt	Sổ làm việc này không phải là hóa đơn đã mở (RECEIPTC.UKE). Tên được đặt trên trang chi tiết của sổ làm việc mở từ hóa đơn.
+xlsx.medical-master.no-names	Tệp đã chọn không có cặp mã và tên (hãy chọn CSV hoặc TSV có mã ở cột thứ nhất và tên ở cột thứ hai). Không có gì thay đổi.
+xlsx.medical-master.no-match	Danh mục không có mã nào của hóa đơn này (trừ những mã đã có cùng tên). Không có gì thay đổi.
+xlsx.medical-master.applied	Số hàng đã đặt tên từ danh mục: {count}
+xlsx.medical-master.read-failed	Không thể đọc tệp: {error}
+xlsx.medical-data-check	Kiểm tra chất lượng dữ liệu y tế…
+xlsx.medical-check.clean	Không tìm thấy ngày viết theo niên hiệu Nhật Bản và tên viết bằng ký tự dị thể.
+xlsx.medical-check.found	Ô cần kiểm tra: {count}
+xlsx.medical-check.era-heading	Ngày viết theo niên hiệu Nhật Bản (viết theo dương lịch thì hệ thống khác đọc được):
+xlsx.medical-check.variant-heading	Tên viết bằng ký tự dị thể (có thể là cùng một người):
+xlsx.medical-check.hidden	 (trang tính ẩn)
+xlsx.medical-check.more	và {count} mục khác
+xlsx.vba.runtime-unavailable-title	Không có sẵn môi trường chạy VBA
+xlsx.vba.runtime-unavailable	Không tìm thấy môi trường chạy VBA (ibis_vba) hoặc phiên bản không khớp. Vui lòng cài đặt lại ibisOffice.
+xlsx.infobar.vba.title	Cảnh báo bảo mật
+xlsx.infobar.vba.message	Macro đã bị tắt. Chỉ bật nếu bạn tin tưởng sổ làm việc này.
+xlsx.infobar.vba.enable	Bật macro
+xlsx.infobar.vba-adodb.title	Cảnh báo kết nối dữ liệu bên ngoài
+xlsx.infobar.vba-adodb.message	Macro đã cố kết nối đến cơ sở dữ liệu bên ngoài thư mục sổ làm việc.
+xlsx.infobar.vba-adodb.allow	Cho phép kết nối bên ngoài
+xlsx.open-vba-editor	Trình chỉnh sửa Visual Basic…
+xlsx.open-vba-macros	Macro…
+xlsx.record-macro	Ghi Macro
+xlsx.stop-recording-macro	Dừng ghi
+xlsx.vba.editor-title	Trình chỉnh sửa Visual Basic
+xlsx.vba.macros-title	Macro
+xlsx.vba.module	Mô-đun
+xlsx.vba.code	Mã nguồn
+xlsx.vba.procedure	Thủ tục
+xlsx.vba.run	Chạy
+xlsx.vba.save-project	Lưu dự án
+xlsx.vba.add-module	Thêm mô-đun
+xlsx.vba.delete-module	Xóa mô-đun
+xlsx.vba.complete	Hoàn tất mã
+xlsx.vba.module-actions	Thao tác mô-đun
+xlsx.vba.immediate	Đầu ra tức thời
+xlsx.vba.diagnostics	Chẩn đoán
+xlsx.vba.no-errors	Không có lỗi cú pháp
+xlsx.vba.debug-start	Bắt đầu gỡ lỗi
+xlsx.vba.debug-step-in	Bước vào
+xlsx.vba.debug-step-over	Bước qua
+xlsx.vba.debug-continue	Tiếp tục
+xlsx.vba.debug-stop	Dừng
+xlsx.vba.debug-breakpoint	Dòng điểm dừng
+xlsx.vba.debug-watch	Đánh giá biểu thức
+xlsx.vba.debug-eval	Đánh giá
+xlsx.vba.debug-locals	Biến cục bộ
+xlsx.vba.sqlite-db	Cơ sở dữ liệu SQLite
+xlsx.vba.record-started	Đã bắt đầu ghi macro
+xlsx.vba.record-stopped	Đã dừng ghi macro
+xlsx.vba.save-as-xlsm-notice	Lưu dưới dạng sổ làm việc hỗ trợ macro (.xlsm) để giữ các macro VBA.
+xlsx.vba.project-saved	Đã lưu dự án VBA vào sổ làm việc
+xlsx.vba.read-only-blocked	Không thể chỉnh sửa hoặc lưu macro trong sổ làm việc chỉ đọc.
+xlsx.vba.no-macros	Không có macro nào khả dụng để chạy
+xlsx.vba.macros-disabled	Không thể chạy macro vì macro của sổ làm việc này đang bị tắt. Nếu bạn tin cậy sổ làm việc, hãy nhấn “{enable}” trên thanh cảnh báo rồi chạy lại.
+xlsx.vba.userform-title	Biểu mẫu người dùng

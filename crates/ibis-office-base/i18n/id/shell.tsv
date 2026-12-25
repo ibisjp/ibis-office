@@ -663,6 +663,17 @@ file.cannot-write	Tidak dapat menulis ke {path}: {error}
 file.save-failed	Tidak dapat menyimpan: {error}
 file.save-failed-dialog	Gagal menyimpan berkas.
 file.save-failed-detail	Rincian: {error}
+file.change-not-saved-yet	Dokumen ini berisi sesuatu yang belum dapat disimpan. ({error})
+file.change-not-saved-yet.undo	Perubahan ini belum dapat disimpan. Urungkan perubahan untuk menyimpan dokumen. ({error})
+file.original.lost	Lokasi berkas asli tidak lagi diketahui. Simpan dengan nama lain.
+file.original.missing	Berkas asli tidak ditemukan. Simpan dengan nama lain.
+file.original.denied	Tidak ada izin untuk menulis ke berkas asli (izin juga dapat hilang saat berkas dipindahkan atau dihapus). Simpan dengan nama lain.
+file.original.full	Ruang kosong di lokasi penyimpanan tidak cukup.
+file.original.incomplete	Berkas tidak dapat ditulis sampai selesai.
+file.original.restored	Isi berkas asli sebelumnya telah dikembalikan.
+file.original.damaged	Berkas asli mungkin kosong atau tidak lengkap. Simpan dengan nama lain.
+file.partly-written	{written} telah diekspor, tetapi {path} gagal: {error}
+file.only-one-file	Di perangkat ini, satu ekspor hanya dapat menyimpan satu berkas.
 file.export-failed	Tidak dapat mengekspor: {error}
 file.new-failed	Tidak dapat membuat berkas baru: {error}
 file.copy-name	Salinan {name}.{ext}
@@ -779,6 +790,14 @@ shell.autorecover.deleted	Dihapus
 shell.autorecover.open-failed	Tidak dapat membuka
 shell.autorecover.opened	Berkas Pemulihan Otomatis dibuka. Simpan dengan nama
 shell.autorecover.recovered-name	[Dipulihkan] {file_name}
+shell.kept-file.not-saved	Perubahan belum tersimpan. Penyimpanan akan dicoba lagi secara otomatis.
+shell.kept-file.in-use	Aplikasi lain sedang menggunakan file ini, atau Anda tidak memiliki izin menulis.
+shell.kept-file.read-only	File ini hanya-baca.
+shell.kept-file.disk-full	Disk penuh.
+shell.kept-file.broken	Sebagian file rusak dan tidak dapat dibaca. Bagian yang terbaca tetap digunakan.
+shell.kept-file.emptied	File kosong, sehingga nilai default digunakan.
+shell.kept-file.keys-lost	File pelindung kunci rusak dan telah dibuat ulang. Masukkan kembali kunci API untuk koneksi lainnya.
+shell.kept-file.lost-at-quit	Perubahan terakhir tidak dapat disimpan saat aplikasi terakhir ditutup.
 file.without-macros-done	Diekspor tanpa makro: {path}
 settings.save	Simpan
 settings.trust	Pusat Kepercayaan
@@ -798,6 +817,7 @@ settings.trust.links-warning	Tampilkan bilah peringatan saat saya membuka buku k
 settings.trust.links-note	Nilai tautan tetap seperti saat terakhir disimpan. Perbarui dengan bilah atau dengan Data > Tautan Buku Kerja.
 settings.trust.macros	Makro
 settings.trust.macros-note	Makro VBA tidak dijalankan. Berkas dengan makro (.xlsm dan sejenisnya) disimpan dengan makronya apa adanya.
+settings.trust.macros-note-desktop	Membuka buku kerja tidak menjalankan makro VBA di dalamnya. Hanya makro dari buku kerja yang “{enable}”-nya Anda tekan pada bilah peringatan yang berjalan. Makro dalam dokumen dan presentasi tidak dijalankan. Setiap berkas disimpan dengan makronya apa adanya.
 settings.qat.note	Pilih perintah untuk ditempatkan di baris judul di atas bilah alat, di samping batalkan dan ulangi. Berlaku sama untuk ketiga format; perintah yang tidak dimiliki suatu dokumen tidak ditampilkan di dalamnya.
 settings.qat.order	Perintah yang Dipilih (Urutan)
 settings.qat.add	Tambahkan
@@ -866,6 +886,8 @@ file.save-format.odp	Presentasi OpenDocument (.odp)
 file.print-opened-pdf	PDF dibuka dengan aplikasi default
 menu.window	Jendela
 window.open-in-word	Buka di Word
+window.open-in-ichitaro	Buka di Ichitaro
+window.open-in-ichitaro.name	Ichitaro
 window.open-in-excel	Buka di Excel
 window.open-in-powerpoint	Buka di PowerPoint
 window.open-in-office.confirm-title	Konfirmasi
@@ -899,6 +921,7 @@ hyperlink.remove	Hapus Tautan
 autocorrect.tab.settings	Pengaturan
 autocorrect.tab.dictionary	Kamus penggantian
 theme.custom-editor	Edit Warna Kustom
+theme.customize-fonts	Sesuaikan Font
 theme.palette-list	Skema Warna
 math.editor.title	Persamaan
 math.editor.hint	Masukkan persamaan dalam UnicodeMath atau LaTeX
@@ -959,6 +982,7 @@ shell.comments.save-hint-other	Ctrl+Enter untuk menyimpan
 shell.menu-search.history	Riwayat
 shell.menu-search.commands	Perintah
 file.modify-locked-no-overwrite	Berkas ini memerlukan kata sandinya untuk diubah, sehingga tidak dapat ditimpa. Gunakan Simpan Sebagai
+file.reading-again-no-overwrite	File diubah di aplikasi lain dan sedang dimuat ulang. Simpan lagi setelah selesai dimuat
 start.update	Perbarui ibisOffice
 start.version	ver.{version}
 shell.open-failed.title	Tidak dapat membuka berkas
@@ -1285,6 +1309,8 @@ shell.host-file.error-rename	Tidak dapat mengganti nama berkas.
 shell.host-file.error-path-title	Tidak dapat mengambil jalur
 shell.host-file.error-path	Tidak dapat mengambil jalur.
 shell.infobar.host.readonly.title	Hanya baca
+shell.infobar.read-only-recommended.message	File ini diatur untuk dibuka sebagai baca-saja.
+shell.infobar.read-only-recommended.edit	Ubah
 shell.infobar.host.readonly.message	Dokumen ini hanya baca.
 shell.infobar.host.save-as	Simpan Sebagai
 shell.infobar.host.notice.title	Pemberitahuan
@@ -1297,6 +1323,7 @@ shell.web-pdf.exported	Diekspor ke PDF
 shell.web-pdf.print-opened	PDF dibuka di tab baru. Cetaklah dari browser
 shell.web-pdf.pictures-skipped	Di versi browser, pengaturan cetak untuk warna, bingkai, selebaran, catatan, dan garis besar tidak berlaku pada PDF. Halaman dibuat apa adanya
 shell.web-pdf.missing-glyphs#other	Data font tidak dapat diambil, sehingga {count} karakter tidak ada di PDF
+shell.web-pdf.missing-pictures#other	{count} gambar tidak dapat dibaca sehingga tidak ada di PDF
 shell.host.export-not-allowed	Ekspor dalam format ini dimatikan.
 shell.host.local-save-refused	File tidak disimpan di komputer ini.
 shell.infobar.signature.title	Tanda Tangan Digital
@@ -1312,6 +1339,10 @@ shell.signature.report.head	Tanda tangan {n} ({part}): {result}
 shell.signature.report.signer	  Penandatangan (nama yang tertulis di sertifikat): {name}
 shell.signature.report.value	  Nilai tanda tangan: {state}
 shell.signature.report.trust	  Sertifikat: {state}
+shell.signature.report.timestamp	  Stempel waktu: {time} ({state})
+shell.signature.report.timestamp-no-time	  Stempel waktu: {state}
+shell.signature.report.timestamp-none	  Stempel waktu: tidak ada
+shell.signature.report.timestamp-tsa-trust	  Sertifikat TSA: {state}
 shell.signature.trust.checking	memeriksa...
 shell.signature.trust.trusted	tepercaya (diperiksa dengan penyimpanan kepercayaan OS; tidak ada masalah pada rantai, pencabutan, atau masa berlaku)
 shell.signature.trust.revocation-unknown	rantai tepercaya, tetapi pencabutan tidak dapat diperiksa
@@ -1330,12 +1361,13 @@ shell.signature.report.content-type-changed	  Bagian dengan tipe konten yang tid
 shell.signature.report.unlisted-relationships	  Relasi yang ditambahkan setelah penandatanganan: {count} (Microsoft Office menganggap berkas seperti ini tidak valid)
 shell.signature.report.duplicate-names	  Berkas memiliki dua bagian yang namanya hanya berbeda huruf besar/kecil (tidak valid dalam paket): bagian mana yang ditandatangani tidak diperiksa
 shell.signature.report.uncovered-by-all	Bagian yang tidak tercantum dalam tanda tangan mana pun di berkas: {count}
-shell.signature.report.notice	Yang diperiksa: nilai tanda tangan, digest bagian yang dicakup tanda tangan, dan kepercayaan sertifikat penandatangan (rantai, pencabutan, dan masa berlaku, dinilai dengan penyimpanan kepercayaan OS). Stempel waktu dan apakah tanda tangan mencakup seluruh dokumen tidak diperiksa, jadi ini bukan penilaian bahwa tanda tangan itu sah. Untuk memeriksa dokumen setelah diedit, simpan lalu buka kembali berkas yang disimpan.
+shell.signature.report.notice	Yang diperiksa: nilai tanda tangan, digest dari bagian yang dicakup tanda tangan, kepercayaan sertifikat penanda tangan (rantai, pencabutan, dan masa berlaku, dinilai oleh penyimpanan kepercayaan OS), serta stempel waktu jika ada. Ini bukan penilaian hukum bahwa tanda tangan sah. Untuk memeriksa dokumen setelah diedit, simpan lalu buka kembali berkas yang disimpan.
 shell.signature.result.consistent	nilai tanda tangan dan digest cocok
 shell.signature.result.mismatch	ada yang tidak cocok (berkas mungkin diubah setelah ditandatangani)
 shell.signature.result.unsupported	algoritme atau transformasi tidak didukung, sehingga sebagian bagian tidak dapat diperiksa
 shell.signature.result.uninspectable	sebagian bagian tidak dapat diperiksa
 shell.signature.result.malformed	tanda tangan rusak ({reason})
+shell.signature.timestamp.malformed	format tidak valid
 shell.signature.check.match	cocok
 shell.signature.check.mismatch	tidak cocok
 shell.signature.check.part-missing	bagian tidak ada
@@ -1346,6 +1378,7 @@ shell.signature.reason.no-key	tanda tangan tidak memiliki sertifikat atau kunci
 shell.signature.reason.bad-key	sertifikat tidak dapat dibaca
 shell.signature.reason.target-missing	target tidak ada
 shell.signature.reason.not-xml	bukan XML
+shell.signature.reason.bad-token	token stempel waktu tidak dapat dibaca
 shell.signature.malformed.relationships	bagian relasi tidak dapat dibaca
 shell.signature.malformed.origin-missing	ada bagian tanda tangan tetapi tidak ada relasi ke asal tanda tangan
 shell.signature.malformed.origin-part-missing	bagian asal tanda tangan tidak ada
@@ -1588,6 +1621,10 @@ xdw.error.unsupported-drawing	Halaman ini memiliki gambar yang tidak didukung.
 xdw.error.limit	Dokumen DocuWorks ini melebihi batas untuk dibaca.
 settings.document.marks	Tanda format
 settings.document.marks-note	Pilih tanda format yang selalu ditampilkan di jendela dokumen. Tombol ¶ menampilkan semuanya, termasuk yang tidak dipilih di sini.
+settings.document.dark-page.off	Nonaktif
+settings.document.dark-page.follow-appearance	Ikuti tampilan
+settings.document.dark-page.always	Selalu aktif
+settings.document.dark-page-note	Perilaku default untuk "Mode Gelap (Halaman)" saat membuka dokumen. Pencetakan dan ekspor PDF selalu tetap di kertas putih.
 settings.spreadsheet.sheet-list	Daftar lembar
 settings.spreadsheet.sheet-list-search-min	Tampilkan kotak pencarian mulai dari jumlah lembar ini
 settings.spreadsheet.sheet-list-search-min-unit	lembar
@@ -2088,6 +2125,9 @@ settings.multiple-files	Beberapa file
 settings.multiple-files.tab	Tab
 settings.multiple-files.window	Jendela terpisah
 settings.multiple-files.note	Pilih apakah beberapa file dibuka sebagai tab di jendela yang sama atau di jendela terpisah. Perubahan berlaku untuk file yang dibuka berikutnya.
+settings.startup-window-size	Ukuran jendela saat mulai
+settings.startup-window-size.start-fixed	Jendela Awal tetap, ingat jendela editor
+settings.startup-window-size.remember-all	Ingat semua
 tab.new	Tab Baru
 tab.new-menu	Tab Baru menurut Jenis
 tab.close	Tutup Tab
@@ -2204,4 +2244,14 @@ a11y.target.slide	Salindia {n}
 a11y.target.picture	Gambar
 a11y.target.shape	Bentuk
 a11y.target.chart	Bagan
-quicklook.table-preview-limit	Pratinjau menampilkan paling banyak 1000 baris.
+quicklook.table-preview-head#other	Pratinjau menampilkan {n} baris pertama.
+dicom.profile.load	Muat Profil…
+dicom.profile.bad	Berkas yang dipilih tidak dapat dibaca sebagai profil anonimisasi (objek JSON). Pengaturan tidak diubah.
+dicom.profile.unreadable-tags	Tag profil berikut tidak dapat dibaca dan tidak akan dihapus: {tags}
+dicom.profile.outside	Area profil di luar gambar (tidak ditambahkan): {count}
+dicom.profile.loaded	Profil dimuat: {name}
+settings.trust.vba-trusted	Buku kerja makro tepercaya
+settings.trust.vba-clear-all	Hapus semua makro tepercaya
+settings.trust.vba-cleared	Semua catatan makro tepercaya telah dihapus.
+view.show-markdown-source	Tampilkan Sumber Markdown
+shell.host.read-only	Tidak dapat mengubah dokumen yang dibuka dalam mode baca-saja

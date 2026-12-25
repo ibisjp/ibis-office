@@ -502,6 +502,10 @@ pub(crate) fn the_plus_buttons_are_next_to_the_last_headers() {
         default_size(None, None);
         let mut s = super::new_sheet();
         s.size(width, 700.);
+        if width < 500. {
+            // A phone's width at a phone's 100% (72 pixels an inch, #431): five columns of Windows' 100% are wider than 360 pixels.
+            s.update(|e, window, cx| e.set_zoom(Some(72.0 / crate::shell::editor::SHEET_PX_PER_INCH_AT_100), window, cx));
+        }
         let _probe = buttons::Probe::new();
         s.update(|_, _, cx| cx.notify());
         s.settle();
@@ -701,6 +705,16 @@ pub(crate) fn the_plus_buttons_follow_zoom_and_hidden_lines() {
         s.click_cell("B3");
         s.key("ctrl-9");
         s.update(move |e, window, cx| e.set_zoom(Some(zoom), window, cx));
+        // A zoom from the menu keeps the active cell (B3) in view (#470): at 400% E and row 10 are past the window's edges and not
+        // painted, so scroll to the end of the grid to see the last headers and their + (as T92 scrolls sideways in a narrow window).
+        s.update(|e, _, cx| {
+            if let (Some(content), Some(ws)) = (e.workspace_content(), e.workspace_bounds) {
+                let end = |content: gpui_kit::Pixels, view: gpui_kit::Pixels| -(content - view).max(gpui_kit::px(0.));
+                e.workspace_scroll.set_offset(gpui_kit::point(end(content.size.width, ws.size.width), end(content.size.height, ws.size.height)));
+            }
+            cx.notify();
+        });
+        s.settle();
         let _probe = buttons::Probe::new();
         s.update(|_, _, cx| cx.notify());
         s.settle();

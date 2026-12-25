@@ -367,7 +367,7 @@ docx.toolbar.subtitle	Sous-titre
 docx.toolbar.heading-1	Titre 1
 docx.toolbar.heading-2	Titre 2
 docx.toolbar.heading-3	Titre 3
-docx.toolbar.automatic-black	Automatique (noir)
+docx.toolbar.automatic-color	Automatique
 docx.toolbar.bright-green	Vert vif
 docx.toolbar.pink	Rose
 docx.toolbar.gray-25-percent	Gris 25 %
@@ -845,6 +845,7 @@ docx.design.theme-fonts.arial	Arial
 docx.design.theme-fonts.times	Times New Roman
 docx.design.theme-fonts.century-gothic	Century Gothic
 docx.design.theme-fonts.meiryo	Meiryo
+docx.design.theme-fonts.customize	Personnaliser les polices…
 docx.design.set-as-default	Définir par défaut
 docx.design.set-as-default.done	Les styles et le thème actuels ont été définis par défaut pour les nouveaux documents.
 docx.toolbar.right-left-text-direction	Sens du texte de droite à gauche
@@ -921,9 +922,6 @@ docx.read-only-recommended	Lecture seule recommandée
 docx.infobar.final.title	Marqué comme final
 docx.infobar.final.message	Un auteur a marqué ce document comme final pour décourager les modifications.
 docx.infobar.final.edit-anyway	Modifier quand même
-docx.infobar.readonly.title	Lecture seule recommandée
-docx.infobar.readonly.message	L'auteur souhaite que vous ouvriez ce document en lecture seule, sauf si vous devez le modifier.
-docx.infobar.readonly.enable-editing	Activer la modification
 docx.infobar.readmode.title	Mode lecture
 docx.infobar.readmode.message	Le document est affiché en lecture seule.
 docx.infobar.readmode.exit	Revenir à la mise en page
@@ -2462,3 +2460,12 @@ docx.borders-shading.table	Tableau
 docx.borders-shading.paragraph	Paragraphe
 docx.ruby-panel.help-mouse	Sélectionnez le texte de base dans l'aperçu puis fusionnez-le par clic droit. Lorsque la ligne verticale rouge est affichée, divisez-le par clic droit.
 docx.ruby-panel.help-touch	Sélectionnez le texte de base dans l'aperçu puis fusionnez-le par appui long. Lorsque la ligne verticale rouge est affichée, divisez-le par appui long.
+docx.export-fhir-json	Document HL7 FHIR (.json)…
+docx.fhir-exported	Bundle HL7 FHIR exporté : {path}
+docx.white-space.hide-tooltip	Double-cliquez pour masquer les espaces blancs
+docx.white-space.show-tooltip	Double-cliquez pour afficher les espaces blancs
+docx.shape.cannot-group-chart	Impossible de grouper un graphique avec d’autres formes
+docx.find.text-boxes-not-recorded	Impossible de remplacer le texte des zones de texte pendant le suivi des modifications. Désactivez le suivi et réessayez.
+docx.table.sort-merged	Impossible de trier ces lignes, car certaines de leurs cellules sont fusionnées. Fractionnez les cellules fusionnées verticalement.
+docx.text-box.table-rows-stay	Les lignes et les cellules d’un tableau dans une zone de texte ne peuvent pas être modifiées en éditant le texte
+docx.controls-made-rich	Enregistré. Ces contrôles de texte brut contenaient des éléments non admis (un lien, par exemple) et ont été convertis en texte enrichi : {controls}

@@ -219,7 +219,13 @@ pub fn open_markdown_file_for_locale(data: Vec<u8>, base_dir: Option<&std::path:
     if crate::marp::is_marp(&data) {
         return crate::marp::open(&data, base_dir);
     }
+    // The file as it is, for the source pane and a save that writes it back unchanged (K0282). Only a Markdown file keeps it: what other
+    // formats make into Markdown to open (DICOM, FHIR, EPUB, Lawtext...) goes through `open_markdown` and has no Markdown file behind it.
+    let raw = std::str::from_utf8(&data).ok().map(str::to_owned);
     let mut opened = open_markdown_with_base_dir_for_locale(data, base_dir, locale)?;
+    if let Some(raw) = raw {
+        opened.source.set_raw_markdown(raw);
+    }
     crate::apply_pageless_default_view(&mut opened);
     Ok(opened)
 }
@@ -291,17 +297,25 @@ pub fn parse_markdown_fragment_blocks(
     doc: &mut FlowDocument,
     media: &mut Vec<Media>,
 ) -> Result<Vec<Block>, Error> {
+    let existing_callouts = callout::decode_callout_metas(doc);
+    let next_callout_id = existing_callouts.keys().copied().max().unwrap_or(0) + 1;
+    let callout_defs = callout::get_custom_text_prop(doc, callout::FRONTMATTER_CUSTOM_PROP)
+        .map(callout::parse_x_ibis_blocks)
+        .unwrap_or_default();
     let mut ctx = ParseContext {
         next_id: doc.new_id().max(10),
         next_shape_id: doc.new_shape_id().max(10),
         next_media_id: media.iter().map(|m| m.id.0).max().unwrap_or(0) + 1,
         next_comment_id: doc.comments.iter().map(|c| c.id).max().unwrap_or(0) + 1,
+        next_callout_id,
         styles: (*doc.styles).clone(),
         bullet_num_id: None,
         ordered_num_id: None,
         footnote_ids: HashMap::new(),
         footnote_order: Vec::new(),
         comments: Vec::new(),
+        callout_defs,
+        callouts: Vec::new(),
         media,
         external_resources: None,
         source: None,
@@ -310,6 +324,16 @@ pub fn parse_markdown_fragment_blocks(
     };
     let mut footnote_defs: HashMap<String, String> = HashMap::new();
     let mut blocks = parse_blocks(text, &mut ctx, &mut footnote_defs)?;
+    if !ctx.callouts.is_empty() {
+        let mut all_callouts: Vec<callout::CalloutMeta> = existing_callouts.into_values().collect();
+        all_callouts.extend(ctx.callouts);
+        all_callouts.sort_by_key(|m| m.id);
+        callout::set_custom_text_prop(
+            doc,
+            callout::CALLOUTS_CUSTOM_PROP,
+            callout::encode_callout_metas(&all_callouts),
+        );
+    }
     doc.styles = Arc::new(ctx.styles);
     resolve_all_blocks(&mut blocks, &doc.styles);
     Ok(blocks)
@@ -323,16 +347,9 @@ pub fn export_blocks_to_markdown(
 ) -> String {
     let mut out = String::new();
     let comments_by_id: HashMap<u32, &Comment> = doc.comments.iter().map(|c| (c.id, c)).collect();
+    let callout_map = callout::decode_callout_metas(doc);
     reset_list_state();
-    let mut prev_was_list = false;
-    for block in blocks {
-        let is_list = matches!(block, Block::Paragraph(p) if p.list.is_some() || p.runs.first().is_some_and(|r| matches!(r.kind, FlowRunKind::CheckBox { .. })) || is_list_continuation(p, doc));
-        if prev_was_list && !is_list && !out.ends_with("\n\n") {
-            out.push('\n');
-        }
-        serialize_block(block, doc, media, &comments_by_id, &mut out, false, None);
-        prev_was_list = is_list;
-    }
+    serialize_body_blocks(blocks, doc, media, &comments_by_id, &callout_map, &mut out, false, None, 0);
     out.trim_end().to_string()
 }
 
@@ -364,7 +381,9 @@ pub fn export_presentation_to_markdown(presentation: &Presentation) -> Result<St
 // ============================================================================
 
 mod anchors;
+mod callout;
 mod ext;
+mod frontmatter;
 mod guard;
 mod hidden;
 mod html;
@@ -399,12 +418,15 @@ struct ParseContext<'a> {
     next_shape_id: u64,
     next_media_id: u64,
     next_comment_id: u32,
+    next_callout_id: u32,
     styles: FlowStyles,
     bullet_num_id: Option<u32>,
     ordered_num_id: Option<u32>,
     footnote_ids: HashMap<String, u32>,
     footnote_order: Vec<(String, u32)>,
     comments: Vec<Comment>,
+    callout_defs: HashMap<String, callout::CalloutDef>,
+    callouts: Vec<callout::CalloutMeta>,
     media: &'a mut Vec<Media>,
     external_resources: Option<&'a mut Vec<ExternalResourceRef>>,
     source: Option<&'a crate::Source>,
@@ -434,6 +456,198 @@ impl<'a> ParseContext<'a> {
     fn fresh_comment_id(&mut self) -> u32 {
         let id = self.next_comment_id;
         self.next_comment_id += 1;
+        id
+    }
+
+    fn fresh_callout_id(&mut self) -> u32 {
+        let id = self.next_callout_id;
+        self.next_callout_id += 1;
+        id
+    }
+
+    fn ensure_callout_body_style(&mut self, tone: callout::CalloutTone, depth: u8, list_level: Option<u8>) -> String {
+        let id = callout::body_style_id(tone, depth, list_level);
+        if !self.styles.styles.contains_key(&id) {
+            let list_indent = list_level.map_or(0, |lvl| (lvl as i64 + 1) * 18 * EMU_PER_PT);
+            let para = ParaFormat {
+                left: Some(14 * EMU_PER_PT * depth as i64 + list_indent),
+                before: Some(4 * EMU_PER_PT),
+                after: Some(4 * EMU_PER_PT),
+                shading: Some(Some(tone.bg())),
+                borders: [None, None, None, Some(Some(tone.left_border()))],
+                ..ParaFormat::default()
+            };
+            let style = callout::make_callout_style(
+                format!("Markdown Callout Body {} D{}", tone.slug(), depth),
+                self.styles.default_paragraph.clone(),
+                None,
+                para,
+                RunFormat::default(),
+            );
+            self.styles.styles.insert(id.clone(), style);
+        }
+        id
+    }
+
+    fn ensure_callout_title_style(&mut self, tone: callout::CalloutTone, depth: u8, list_level: Option<u8>) -> String {
+        let body_id = self.ensure_callout_body_style(tone, depth, list_level);
+        let id = callout::title_style_id(tone, depth, list_level);
+        if !self.styles.styles.contains_key(&id) {
+            let list_indent = list_level.map_or(0, |lvl| (lvl as i64 + 1) * 18 * EMU_PER_PT);
+            let para = ParaFormat {
+                left: Some(14 * EMU_PER_PT * depth as i64 + list_indent),
+                before: Some(4 * EMU_PER_PT),
+                after: Some(4 * EMU_PER_PT),
+                shading: Some(Some(tone.bg())),
+                borders: [None, None, None, Some(Some(tone.left_border()))],
+                ..ParaFormat::default()
+            };
+            let run = RunFormat {
+                bold: Some(true),
+                color: Some(tone.accent()),
+                ..RunFormat::default()
+            };
+            let style = callout::make_callout_style(
+                format!("Markdown Callout Title {} D{}", tone.slug(), depth),
+                self.styles.default_paragraph.clone(),
+                Some(body_id),
+                para,
+                run,
+            );
+            self.styles.styles.insert(id.clone(), style);
+        }
+        id
+    }
+
+    fn ensure_callout_list_style(&mut self, tone: callout::CalloutTone, depth: u8, loose: bool, list_level: Option<u8>) -> String {
+        let id = callout::list_style_id(tone, depth, loose, list_level);
+        if !self.styles.styles.contains_key(&id) {
+            let list_indent = list_level.map_or(0, |lvl| (lvl as i64 + 1) * 18 * EMU_PER_PT);
+            let para = ParaFormat {
+                left: Some(14 * EMU_PER_PT * depth as i64 + list_indent),
+                contextual_spacing: (!loose).then_some(true),
+                after: loose.then_some(LOOSE_SPACE_AFTER),
+                shading: Some(Some(tone.bg())),
+                borders: [None, None, None, Some(Some(tone.left_border()))],
+                ..ParaFormat::default()
+            };
+            let style = callout::make_callout_style(
+                format!("Markdown Callout List {}{} D{}", tone.slug(), if loose { " Loose" } else { "" }, depth),
+                self.styles.default_paragraph.clone(),
+                None,
+                para,
+                RunFormat::default(),
+            );
+            self.styles.styles.insert(id.clone(), style);
+        }
+        id
+    }
+
+    fn ensure_callout_heading_style(&mut self, heading_level: u8, tone: callout::CalloutTone, depth: u8, list_level: Option<u8>) -> String {
+        let base_heading = self.ensure_heading_style(heading_level);
+        let id = callout::heading_style_id(heading_level, tone, depth, list_level);
+        if !self.styles.styles.contains_key(&id) {
+            let list_indent = list_level.map_or(0, |lvl| (lvl as i64 + 1) * 18 * EMU_PER_PT);
+            let para = ParaFormat {
+                left: Some(14 * EMU_PER_PT * depth as i64 + list_indent),
+                shading: Some(Some(tone.bg())),
+                borders: [None, None, None, Some(Some(tone.left_border()))],
+                ..ParaFormat::default()
+            };
+            let style = callout::make_callout_style(
+                format!("Markdown Callout H{} {} D{}", heading_level, tone.slug(), depth),
+                Some(base_heading),
+                Some(self.ensure_callout_body_style(tone, depth, list_level)),
+                para,
+                RunFormat::default(),
+            );
+            self.styles.styles.insert(id.clone(), style);
+        }
+        id
+    }
+
+    fn ensure_callout_code_style(&mut self, depth: u8) -> String {
+        let id = callout::code_style_id(depth);
+        if !self.styles.styles.contains_key(&id) {
+            let style = callout::make_callout_style(
+                format!("Markdown Callout Code D{depth}"),
+                self.styles.default_paragraph.clone(),
+                None,
+                ParaFormat::default(),
+                RunFormat::default(),
+            );
+            self.styles.styles.insert(id.clone(), style);
+        }
+        id
+    }
+
+    fn ensure_callout_quote_style(&mut self, depth: u8) -> String {
+        let id = callout::quote_style_id(depth);
+        if !self.styles.styles.contains_key(&id) {
+            let style = callout::make_callout_style(
+                format!("Markdown Callout Quote D{depth}"),
+                self.styles.default_paragraph.clone(),
+                None,
+                ParaFormat::default(),
+                RunFormat::default(),
+            );
+            self.styles.styles.insert(id.clone(), style);
+        }
+        id
+    }
+
+    fn ensure_callout_table_cell_style(&mut self, depth: u8) -> String {
+        let base = self.ensure_table_cell_style();
+        let id = callout::table_cell_style_id(depth);
+        if !self.styles.styles.contains_key(&id) {
+            let style = callout::make_callout_style(
+                format!("Markdown Callout Table Cell D{depth}"),
+                Some(base),
+                None,
+                ParaFormat { before: Some(0), after: Some(0), ..ParaFormat::default() },
+                RunFormat::default(),
+            );
+            self.styles.styles.insert(id.clone(), style);
+        }
+        id
+    }
+
+    fn ensure_callout_table_header_cell_style(&mut self, depth: u8) -> String {
+        let base = self.ensure_callout_table_cell_style(depth);
+        let id = callout::table_header_cell_style_id(depth);
+        if !self.styles.styles.contains_key(&id) {
+            let style = callout::make_callout_style(
+                format!("Markdown Callout Table Header Cell D{depth}"),
+                Some(base),
+                None,
+                ParaFormat { before: Some(0), after: Some(0), ..ParaFormat::default() },
+                RunFormat { bold: Some(true), ..RunFormat::default() },
+            );
+            self.styles.styles.insert(id.clone(), style);
+        }
+        id
+    }
+
+    fn ensure_callout_list_continue_style(&mut self, tone: callout::CalloutTone, depth: u8, inner_level: u8, loose: bool, list_level: Option<u8>) -> String {
+        let id = callout::list_continue_style_id(tone, depth, inner_level, loose);
+        if !self.styles.styles.contains_key(&id) {
+            let list_indent = list_level.map_or(0, |lvl| (lvl as i64 + 1) * 18 * EMU_PER_PT);
+            let para = ParaFormat {
+                left: Some(14 * EMU_PER_PT * depth as i64 + list_indent + (inner_level as i64 + 1) * 18 * EMU_PER_PT),
+                after: loose.then_some(LOOSE_SPACE_AFTER),
+                shading: Some(Some(tone.bg())),
+                borders: [None, None, None, Some(Some(tone.left_border()))],
+                ..ParaFormat::default()
+            };
+            let style = callout::make_callout_style(
+                format!("Markdown Callout Cont {} {}{} D{}", inner_level, tone.slug(), if loose { " Loose" } else { "" }, depth),
+                self.styles.default_paragraph.clone(),
+                None,
+                para,
+                RunFormat::default(),
+            );
+            self.styles.styles.insert(id.clone(), style);
+        }
         id
     }
 
@@ -671,12 +885,15 @@ fn parse_markdown_into(
         next_shape_id: doc.new_shape_id().max(10),
         next_media_id: media.iter().map(|m| m.id.0).max().unwrap_or(0) + 1,
         next_comment_id: 0,
+        next_callout_id: 1,
         styles: (*doc.styles).clone(),
         bullet_num_id: None,
         ordered_num_id: None,
         footnote_ids: HashMap::new(),
         footnote_order: Vec::new(),
         comments: Vec::new(),
+        callout_defs: HashMap::new(),
+        callouts: Vec::new(),
         media,
         external_resources: Some(external_resources),
         source,
@@ -696,9 +913,10 @@ fn parse_markdown_into(
     // A top-level block the reader cannot write back as it was read is kept as source (see `guard`).
     let guarded = {
         let styles = &ctx.styles;
+        let callout_defs = &ctx.callout_defs;
         guard::guard(body_text, base_dir.is_some(), &mut |unit, definitions| {
             // A block the reader cannot read (it panics) is a block it does not keep.
-            std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| unit_round_trips(unit, definitions, styles))).unwrap_or_else(|_| {
+            std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| unit_round_trips(unit, definitions, styles, callout_defs))).unwrap_or_else(|_| {
                 if std::env::var_os("IBIS_MD_GUARD_TRACE").is_some() {
                     eprintln!("markdown guard: kept as source {:?}, the reader panicked", unit.chars().take(120).collect::<String>());
                 }
@@ -707,6 +925,13 @@ fn parse_markdown_into(
         })
     };
     let mut blocks = parse_blocks(&guarded.text, &mut ctx, &mut footnote_defs)?;
+    if !ctx.callouts.is_empty() {
+        callout::set_custom_text_prop(
+            doc,
+            callout::CALLOUTS_CUSTOM_PROP,
+            callout::encode_callout_metas(&ctx.callouts),
+        );
+    }
     if !guarded.sources.is_empty() {
         let style = ctx.ensure_source_style();
         for block in &mut blocks {
@@ -871,6 +1096,9 @@ const LOOSE_SUFFIX: &str = " Loose";
 
 /// Whether a paragraph is an item of a loose list, or goes on under one (by its style).
 fn is_loose_paragraph(styles: &FlowStyles, p: &FlowParagraph) -> bool {
+    if p.style.as_deref().is_some_and(callout::is_callout_loose_style_id) {
+        return true;
+    }
     p.style.as_deref().and_then(|id| styles.styles.get(id)).is_some_and(|s| s.name == LOOSE_ITEM_STYLE_NAME || (s.name.starts_with(LIST_CONTINUE_NAME) && s.name.ends_with(LOOSE_SUFFIX)))
 }
 
@@ -902,19 +1130,27 @@ fn hide_paragraph(p: &mut FlowParagraph) {
 }
 
 /// Whether a top-level block of a CommonMark text comes out of the reader and the writer as the same HTML (the guard's test).
-fn unit_round_trips(unit: &str, definitions: &str, styles: &FlowStyles) -> bool {
+fn unit_round_trips(
+    unit: &str,
+    definitions: &str,
+    styles: &FlowStyles,
+    callout_defs: &HashMap<String, callout::CalloutDef>,
+) -> bool {
     let mut media = Vec::new();
     let mut ctx = ParseContext {
         next_id: 10,
         next_shape_id: 10,
         next_media_id: 1,
         next_comment_id: 0,
+        next_callout_id: 1,
         styles: styles.clone(),
         bullet_num_id: None,
         ordered_num_id: None,
         footnote_ids: HashMap::new(),
         footnote_order: Vec::new(),
         comments: Vec::new(),
+        callout_defs: callout_defs.clone(),
+        callouts: Vec::new(),
         media: &mut media,
         external_resources: None,
         source: None,
@@ -927,6 +1163,13 @@ fn unit_round_trips(unit: &str, definitions: &str, styles: &FlowStyles) -> bool 
     let resolved = Arc::new(ctx.styles.clone());
     let mut doc = FlowDocument::default();
     doc.styles = resolved;
+    if !ctx.callouts.is_empty() {
+        callout::set_custom_text_prop(
+            &mut doc,
+            callout::CALLOUTS_CUSTOM_PROP,
+            callout::encode_callout_metas(&ctx.callouts),
+        );
+    }
     let written = export_blocks_to_markdown(&blocks, &doc, &media);
     let same = guard::normalised_html(&format!("{unit}\n\n{definitions}")) == guard::normalised_html(&format!("{written}\n\n{definitions}"));
     if !same && std::env::var_os("IBIS_MD_GUARD_TRACE").is_some() {
@@ -1060,6 +1303,14 @@ fn normalize_bcp47_lang(raw: &str) -> String {
 }
 
 fn apply_frontmatter(fm: &str, doc: &mut FlowDocument, ctx: &mut ParseContext<'_>) {
+    // The text itself is kept: a save writes it back with what was changed (`frontmatter::updated`; #286 R10/R13/R15, K0381).
+    let raw_fm = fm.replace("\r\n", "\n");
+    let raw_fm = raw_fm.trim_end_matches('\n');
+    if !raw_fm.is_empty() {
+        callout::set_custom_text_prop(doc, callout::FRONTMATTER_CUSTOM_PROP, raw_fm.to_string());
+    }
+    ctx.callout_defs = callout::parse_x_ibis_blocks(fm);
+
     let mut map: BTreeMap<String, String> = BTreeMap::new();
     let mut current_section: Option<String> = None;
 
@@ -1548,6 +1799,15 @@ fn parse_blocks(
     ctx: &mut ParseContext<'_>,
     footnote_defs: &mut HashMap<String, String>,
 ) -> Result<Vec<Block>, Error> {
+    parse_blocks_at_depth(body_text, ctx, footnote_defs, 0)
+}
+
+fn parse_blocks_at_depth(
+    body_text: &str,
+    ctx: &mut ParseContext<'_>,
+    footnote_defs: &mut HashMap<String, String>,
+    callout_depth: u8,
+) -> Result<Vec<Block>, Error> {
     let lines: Vec<&str> = body_text.lines().collect();
     let mut blocks: Vec<Block> = Vec::new();
     // The list items being read: where the text of each starts (its column) and its level, for what is indented under an item.
@@ -1716,6 +1976,10 @@ fn parse_blocks(
                     let fence_lang = lang.split_whitespace().next().unwrap_or("plantuml");
                     blocks.push(build_plantuml_block(fence_lang, &content, ctx));
                 }
+                // The other diagrams a deck draws (#394): ```svg, ```dot / ```graphviz, ```d2, ```arch, ```bench.
+                other if crate::mermaid::is_diagram_language(other) => {
+                    blocks.push(build_other_diagram_block(other, &content, ctx));
+                }
                 _ => {
                     let mut block = build_code_block(&content, ctx);
                     if let (Some(level), Block::Paragraph(p)) = (list_continuation, &mut block) {
@@ -1806,11 +2070,11 @@ fn parse_blocks(
                 body_rows.push(split_table_row(lines[i].trim()));
                 i += 1;
             }
-            blocks.push(build_table_block(header_cells, alignments, body_rows, ctx));
+            blocks.push(build_table_block(header_cells, alignments, body_rows, callout_depth, ctx));
             continue;
         }
 
-        // Blockquote or GitHub Alert: `> ...`
+        // Blockquote, GitHub Alert, or Obsidian Callout: `> ...`
         if trimmed.starts_with('>') {
             let mut quote_lines = Vec::new();
             while i < lines.len() && lines[i].trim_start().starts_with('>') {
@@ -1819,17 +2083,14 @@ fn parse_blocks(
                 quote_lines.push(stripped);
                 i += 1;
             }
-            let mut quote_blocks = build_blockquote_blocks(&quote_lines, ctx);
-            // A quote indented under a list item is more of the item.
-            if let Some(level) = list_continuation {
-                let style = ctx.ensure_list_continue_style(level, loose_before);
-                for block in &mut quote_blocks {
-                    if let Block::Paragraph(p) = block {
-                        p.style = Some(style.clone());
-                        p.direct.left = Some(p.direct.left.unwrap_or(0) + (level as i64 + 1) * 18 * EMU_PER_PT);
-                    }
-                }
-            }
+            let list_cont = list_continuation.map(|level| (level, loose_before));
+            let quote_blocks = build_blockquote_blocks(
+                &quote_lines,
+                ctx,
+                footnote_defs,
+                callout_depth,
+                list_cont,
+            )?;
             blocks.extend(quote_blocks);
             continue;
         }
@@ -2123,6 +2384,11 @@ impl BlockAttrs {
     }
 }
 
+/// `line` without the attributes a block ends with (`{#anchor align=center}`), for a reader that wants its text alone.
+pub(crate) fn without_block_attrs(line: &str) -> &str {
+    strip_trailing_block_attrs(line).0
+}
+
 fn strip_trailing_block_attrs(text: &str) -> (&str, BlockAttrs) {
     let trimmed = text.trim_end();
     if let Some(open) = trimmed.rfind('{') {
@@ -2403,100 +2669,229 @@ fn build_display_math_block(latex: &str, ctx: &mut ParseContext<'_>) -> Block {
     Block::Paragraph(p)
 }
 
-fn parse_alert_header(line: &str) -> Option<(&'static str, Option<&str>, Rgb, Rgb)> {
-    for (tag, label, accent, bg) in [
-        ("[!NOTE]", "NOTE", Rgb(0x0969DA), Rgb(0xEDF5FF)),
-        ("[!TIP]", "TIP", Rgb(0x1A7F37), Rgb(0xEEFAF2)),
-        ("[!IMPORTANT]", "IMPORTANT", Rgb(0x8250DF), Rgb(0xF6F0FF)),
-        ("[!WARNING]", "WARNING", Rgb(0x9A6700), Rgb(0xFFF8E6)),
-        ("[!CAUTION]", "CAUTION", Rgb(0xCF222E), Rgb(0xFFECEB)),
-    ] {
-        if let Some(rest) = line.strip_prefix(tag) {
-            if rest.is_empty() {
-                return Some((label, None, accent, bg));
+fn heading_level_of_style(style_id: Option<&str>, styles: &FlowStyles) -> Option<u8> {
+    let s = style_id?;
+    if let Some(lvl) = callout::callout_heading_level_of_style_id(s) {
+        return Some(lvl);
+    }
+    s.strip_prefix("Heading")
+        .or_else(|| s.strip_prefix("heading "))
+        .and_then(|n| n.trim().parse::<u8>().ok())
+        .or_else(|| {
+            styles
+                .styles
+                .get(s)
+                .and_then(|st| st.name.strip_prefix("heading "))
+                .and_then(|n| n.trim().parse::<u8>().ok())
+        })
+        .filter(|&l| (1..=6).contains(&l))
+}
+
+fn decorate_callout_body_block(
+    block: &mut Block,
+    tone: callout::CalloutTone,
+    depth: u8,
+    list_indent_level: Option<u8>,
+    list_indent_emu: i64,
+    ctx: &mut ParseContext<'_>,
+) {
+    // Nested callout blocks already carry a strictly deeper callout depth: only add outer list indent if needed.
+    if callout::callout_depth_of_block(block) > depth {
+        if list_indent_emu > 0 {
+            match block {
+                Block::Paragraph(p) => {
+                    let base = p.direct.left.unwrap_or(p.left);
+                    p.direct.left = Some(base + list_indent_emu);
+                    p.resolve(&ctx.styles);
+                }
+                Block::Table(t) => {
+                    t.indent += list_indent_emu;
+                }
             }
-            if rest.starts_with(char::is_whitespace) {
-                let title = rest.trim();
-                return Some((label, (!title.is_empty()).then_some(title), accent, bg));
+        }
+        return;
+    }
+
+    match block {
+        Block::Paragraph(p) => {
+            let is_code_block = p.direct.shading.is_some_and(|s| s.is_some())
+                && p.direct.borders[0].is_some_and(|b| b.is_some())
+                && p.direct.borders[2].is_some_and(|b| b.is_some());
+            let is_plain_quote =
+                p.direct.borders[3].is_some_and(|b| b.is_some()) && p.direct.borders[0].is_none();
+            let heading_lvl = heading_level_of_style(p.style.as_deref(), &ctx.styles);
+            let is_list_item = p.list.is_some()
+                || p.runs
+                    .first()
+                    .is_some_and(|r| matches!(r.kind, FlowRunKind::CheckBox { .. }));
+            let list_cont_lvl = p
+                .style
+                .as_deref()
+                .and_then(|id| ctx.styles.styles.get(id))
+                .and_then(|st| {
+                    st.name.strip_prefix(LIST_CONTINUE_NAME).map(|rest| {
+                        let clean = rest.strip_suffix(LOOSE_SUFFIX).unwrap_or(rest).trim();
+                        let lvl = clean
+                            .parse::<u8>()
+                            .ok()
+                            .map(|n| n.saturating_sub(1))
+                            .unwrap_or(0);
+                        (lvl, st.name.ends_with(LOOSE_SUFFIX))
+                    })
+                });
+
+            if is_code_block {
+                p.style = Some(ctx.ensure_callout_code_style(depth));
+                p.direct.left = Some(14 * EMU_PER_PT * depth as i64 + 8 * EMU_PER_PT + list_indent_emu);
+            } else if is_plain_quote {
+                p.style = Some(ctx.ensure_callout_quote_style(depth));
+                p.direct.left = Some(14 * EMU_PER_PT * (depth as i64 + 1) + list_indent_emu);
+            } else if let Some(lvl) = heading_lvl {
+                p.style = Some(ctx.ensure_callout_heading_style(lvl, tone, depth, list_indent_level));
+            } else if is_list_item {
+                let loose = is_loose_paragraph(&ctx.styles, p);
+                p.style = Some(ctx.ensure_callout_list_style(tone, depth, loose, list_indent_level));
+            } else if let Some((inner_lvl, loose)) = list_cont_lvl {
+                p.style = Some(ctx.ensure_callout_list_continue_style(
+                    tone,
+                    depth,
+                    inner_lvl,
+                    loose,
+                    list_indent_level,
+                ));
+            } else {
+                p.style = Some(ctx.ensure_callout_body_style(tone, depth, list_indent_level));
+            }
+            p.resolve(&ctx.styles);
+        }
+        Block::Table(t) => {
+            t.indent += 14 * EMU_PER_PT * depth as i64 + list_indent_emu;
+            let cell_style = ctx.ensure_callout_table_cell_style(depth);
+            for row in &mut t.rows {
+                for cell in &mut row.cells {
+                    for cb in &mut cell.blocks {
+                        if let Block::Paragraph(p) = cb {
+                            let is_default_cell = p.style.is_none()
+                                || p.style.as_deref() == ctx.styles.default_paragraph.as_deref()
+                                || p.style.as_deref()
+                                    == Some(ibis_doc_model::flow::MARKDOWN_TABLE_CELL_STYLE);
+                            if is_default_cell {
+                                p.style = Some(cell_style.clone());
+                                p.resolve(&ctx.styles);
+                            }
+                        }
+                    }
+                }
             }
         }
     }
-    None
 }
 
-fn build_blockquote_blocks(lines: &[&str], ctx: &mut ParseContext<'_>) -> Vec<Block> {
-    let first = lines.first().map(|s| s.trim()).unwrap_or("");
-    let alert = parse_alert_header(first);
+fn build_blockquote_blocks(
+    lines: &[&str],
+    ctx: &mut ParseContext<'_>,
+    footnote_defs: &mut HashMap<String, String>,
+    callout_depth: u8,
+    list_continuation: Option<(u8, bool)>,
+) -> Result<Vec<Block>, Error> {
+    let first = lines.first().copied().unwrap_or("");
+    if callout_depth < callout::MAX_CALLOUT_DEPTH
+        && let Some(header) = callout::parse_callout_header(first)
+    {
+        let depth = callout_depth + 1;
+        let (tone, default_title) = callout::resolve_kind_look(header.kind, &ctx.callout_defs);
+        let default_title = default_title.to_string();
+        let list_indent_level = (depth == 1).then_some(list_continuation).flatten().map(|(l, _)| l);
+        let list_indent_emu = list_indent_level.map_or(0, |l| (l as i64 + 1) * 18 * EMU_PER_PT);
 
-    let (accent_color, bg_color, content_lines) = match alert {
-        Some((_, _, accent, bg)) => (accent, Some(bg), &lines[1..]),
-        None => (Rgb(0xD0D7DE), None, lines),
-    };
+        let body_slice = &lines[1..];
+        let has_body_content = body_slice.iter().any(|l| !l.trim().is_empty());
+        let blank_after_title =
+            has_body_content && body_slice.first().is_some_and(|l| l.trim().is_empty());
+
+        let (title_runs, implicit_title) = match header.explicit_title {
+            Some(t) => (parse_inlines(t, ctx, &RunFormat::default()), None),
+            None => (
+                vec![FlowRun::new(
+                    FlowRunKind::Text(default_title.clone()),
+                    FlowRunStyle::default(),
+                )],
+                Some(default_title),
+            ),
+        };
+
+        let callout_id = ctx.fresh_callout_id();
+        ctx.callouts.push(callout::CalloutMeta {
+            id: callout_id,
+            depth,
+            kind: header.kind.to_string(),
+            fold: header.fold,
+            blank_after_title,
+            list_continue: (depth == 1).then_some(list_continuation).flatten(),
+            implicit_title,
+        });
+
+        let title_style = ctx.ensure_callout_title_style(tone, depth, list_indent_level);
+        let mut title_p = FlowParagraph {
+            id: ctx.fresh_id(),
+            style: Some(title_style),
+            direct: ParaFormat {
+                shading: Some(Some(tone.bg())),
+                borders: [None, None, None, Some(Some(tone.left_border()))],
+                ..ParaFormat::default()
+            },
+            bookmarks: vec![format!("{}{callout_id}", callout::CALLOUT_BOOKMARK_PREFIX)],
+            runs: title_runs,
+            ..FlowParagraph::default()
+        };
+        title_p.resolve(&ctx.styles);
+        title_p.normalize();
+
+        let mut out = vec![Block::Paragraph(title_p)];
+        if has_body_content {
+            let body_md = body_slice.join("\n");
+            let mut body_blocks = parse_blocks_at_depth(&body_md, ctx, footnote_defs, depth)?;
+            for block in &mut body_blocks {
+                decorate_callout_body_block(
+                    block,
+                    tone,
+                    depth,
+                    list_indent_level,
+                    list_indent_emu,
+                    ctx,
+                );
+            }
+            out.extend(body_blocks);
+        }
+        return Ok(out);
+    }
 
     let left_border = FlowBorder {
         width: 635 * 18,
-        color: accent_color,
+        color: Rgb(0xD0D7DE),
         style: BorderStyle::Single,
         space: 8 * EMU_PER_PT,
-        art: None, auto: false, theme: None
+        art: None,
+        auto: false,
+        theme: None,
     };
-    let para_direct = ParaFormat {
+    let mut para_direct = ParaFormat {
         left: Some(14 * EMU_PER_PT),
         before: Some(4 * EMU_PER_PT),
         after: Some(4 * EMU_PER_PT),
-        shading: bg_color.map(Some),
+        shading: None,
         borders: [None, None, None, Some(Some(left_border))],
         ..ParaFormat::default()
     };
-
-    let mut out = Vec::new();
-    if let Some((label, title, accent, _)) = alert {
-        let heading_text = match title {
-            Some(t) => format!("{label}: {t}"),
-            None => label.to_string(),
-        };
-        let mut runs = vec![FlowRun {
-            kind: FlowRunKind::Text(heading_text),
-            style: FlowRunStyle::default(),
-            format: RunFormat {
-                bold: Some(true),
-                color: Some(accent),
-                ..RunFormat::default()
-            },
-            char_style: None,
-            link: None,
-            revision: None,
-            show_field_code: false,
-            field_locked: false,
-            control: None,
-        }];
-        let joined = content_lines
-            .iter()
-            .map(|s| s.trim())
-            .filter(|s| !s.is_empty())
-            .collect::<Vec<_>>()
-            .join(" ");
-        if !joined.is_empty() {
-            runs.push(FlowRun::new(
-                FlowRunKind::LineBreak,
-                FlowRunStyle::default(),
-            ));
-            runs.extend(parse_inlines(&joined, ctx, &RunFormat::default()));
+    let style = match list_continuation {
+        Some((level, loose)) => {
+            para_direct.left = Some(14 * EMU_PER_PT + (level as i64 + 1) * 18 * EMU_PER_PT);
+            Some(ctx.ensure_list_continue_style(level, loose))
         }
-        let mut p = FlowParagraph {
-            id: ctx.fresh_id(),
-            style: ctx.styles.default_paragraph.clone(),
-            direct: para_direct,
-            runs,
-            ..FlowParagraph::default()
-        };
-        p.resolve(&ctx.styles);
-        p.normalize();
-        out.push(Block::Paragraph(p));
-        return out;
-    }
+        None => ctx.styles.default_paragraph.clone(),
+    };
 
-    let joined = content_lines
+    let joined = lines
         .iter()
         .map(|s| s.trim())
         .filter(|s| !s.is_empty())
@@ -2504,15 +2899,14 @@ fn build_blockquote_blocks(lines: &[&str], ctx: &mut ParseContext<'_>) -> Vec<Bl
         .join(" ");
     let mut p = FlowParagraph {
         id: ctx.fresh_id(),
-        style: ctx.styles.default_paragraph.clone(),
+        style,
         direct: para_direct,
         runs: parse_inlines(&joined, ctx, &RunFormat::default()),
         ..FlowParagraph::default()
     };
     p.resolve(&ctx.styles);
     p.normalize();
-    out.push(Block::Paragraph(p));
-    out
+    Ok(vec![Block::Paragraph(p)])
 }
 
 // ============================================================================
@@ -2713,6 +3107,7 @@ fn build_table_block(
     mut header_cells: Vec<String>,
     alignments: Vec<Option<FlowAlign>>,
     body_rows: Vec<Vec<String>>,
+    callout_depth: u8,
     ctx: &mut ParseContext<'_>,
 ) -> Block {
     let col_count = header_cells
@@ -2780,7 +3175,10 @@ fn build_table_block(
                 active_merges.insert(c_idx, span);
             }
             let align = alignments.get(c_idx).copied().flatten();
-            let base_fmt = if styled_header {
+            // Inside a callout, apply header boldness via paragraph style so plain `| Col |`
+            // round-trips without synthetic `**Col**` markers while preserving visual bold.
+            let use_callout_header_style = styled_header && callout_depth > 0;
+            let base_fmt = if styled_header && !use_callout_header_style {
                 RunFormat {
                     bold: Some(true),
                     ..RunFormat::default()
@@ -2788,13 +3186,18 @@ fn build_table_block(
             } else {
                 RunFormat::default()
             };
+            let cell_style = if use_callout_header_style {
+                ctx.ensure_callout_table_header_cell_style(callout_depth)
+            } else {
+                ctx.ensure_table_cell_style()
+            };
             // A paragraph of the cell: its own comment (the form layout), with `<br>`/`<br/>`/`<br />`/`<BR>` handled by `parse_inlines` (K0188 R5-3 / T04).
             let paragraph = |text: &str, ctx: &mut ParseContext<'_>| {
                 let (text, direct, mark_format) = form_paragraph_format(text, align);
                 let runs = parse_inlines(text.trim(), ctx, &base_fmt);
                 let mut p = FlowParagraph {
                     id: ctx.fresh_id(),
-                    style: Some(ctx.ensure_table_cell_style()),
+                    style: Some(cell_style.clone()),
                     table_style: Some("TableGrid".to_string()),
                     direct,
                     mark_format,
@@ -3011,6 +3414,24 @@ fn build_plantuml_block(fence_lang: &str, content: &str, ctx: &mut ParseContext<
         return build_diagram_svg_paragraph(bytes, width_px, height_px, &marker, content, ctx);
     }
     build_code_block(content, ctx)
+}
+
+/// A diagram fence that is neither Mermaid nor PlantUML (#394): drawn as a deck draws it, as SVG, its source kept in the picture's
+/// description and its fence word in the title (`__diagram__:<word>`), so a save writes the same fence back. One it cannot draw stays a
+/// code block.
+fn build_other_diagram_block(fence_lang: &str, content: &str, ctx: &mut ParseContext<'_>) -> Block {
+    let svg = match crate::mermaid::render_diagram(fence_lang, content, None) {
+        Some(crate::mermaid::MermaidOutput::Svg { bytes, width_px, height_px }) => Some((bytes, width_px, height_px)),
+        Some(crate::mermaid::MermaidOutput::Chart(spec)) => crate::mermaid::render_chart_spec_svg(&spec),
+        None => None,
+    };
+    match svg {
+        Some((bytes, width_px, height_px)) => {
+            let marker = format!("__diagram__:{fence_lang}");
+            build_diagram_svg_paragraph(bytes, width_px, height_px, &marker, content, ctx)
+        }
+        None => build_code_block(content, ctx),
+    }
 }
 
 fn build_mermaid_svg_paragraph(
@@ -3652,6 +4073,7 @@ fn parse_inlines(text: &str, ctx: &mut ParseContext<'_>, outer_fmt: &RunFormat) 
                         kind: RevisionKind::Insert,
                         author: author.clone(),
                         date: "2026-01-01T00:00:00Z".to_string(),
+                        also: None,
                     });
                 }
                 out.extend(runs);
@@ -3672,6 +4094,7 @@ fn parse_inlines(text: &str, ctx: &mut ParseContext<'_>, outer_fmt: &RunFormat) 
                         kind: RevisionKind::Delete,
                         author: author.clone(),
                         date: "2026-01-01T00:00:00Z".to_string(),
+                        also: None,
                     });
                 }
                 out.extend(runs);
@@ -3692,6 +4115,7 @@ fn parse_inlines(text: &str, ctx: &mut ParseContext<'_>, outer_fmt: &RunFormat) 
                             kind: RevisionKind::Delete,
                             author: "Author".to_string(),
                             date: "2026-01-01T00:00:00Z".to_string(),
+                            also: None,
                         });
                     }
                     let mut ins_runs = parse_inlines(new_part, ctx, base_fmt);
@@ -3700,6 +4124,7 @@ fn parse_inlines(text: &str, ctx: &mut ParseContext<'_>, outer_fmt: &RunFormat) 
                             kind: RevisionKind::Insert,
                             author: "Author".to_string(),
                             date: "2026-01-01T00:00:00Z".to_string(),
+                            also: None,
                         });
                     }
                     out.extend(del_runs);
@@ -4259,7 +4684,8 @@ pub(crate) fn embedded_image_format(bytes: &[u8], format: MediaFormat) -> Option
     }
     let sniffed = crate::eml_fetch::sniff_raster_media_format(bytes)?;
     let size = crate::image_limit::declared_size(bytes).or_else(|| infer_image_dimensions_px(bytes, sniffed));
-    size.is_none_or(|(w, h)| crate::image_limit::within(w, h)).then_some(sniffed)
+    // K0298: the one gate: over the limit is kept when the data can fill its size (it is read shrunk when it is shown).
+    size.is_none_or(|(w, h)| crate::image_limit::within(w, h) || crate::image_limit::readable_size(bytes).is_some()).then_some(sniffed)
 }
 
 /// A picture the Markdown names (`load_local_image`): the Marp deck reads its pictures as the document does (GitHub #404).
@@ -4445,7 +4871,7 @@ fn contains_ascii_case_insensitive(haystack: &str, needle_lower: &[u8]) -> bool 
 
 /// Parse an SVG XML document safely (rejecting NUL bytes and `<!ENTITY` declarations, allowing benign
 /// `<!DOCTYPE svg PUBLIC ...>` headers found in standard vector editors without network fetches).
-fn parse_safe_svg_xml(bytes: &[u8]) -> Option<roxmltree::Document<'_>> {
+pub(crate) fn parse_safe_svg_xml(bytes: &[u8]) -> Option<roxmltree::Document<'_>> {
     if bytes.is_empty() || bytes.contains(&0) {
         return None;
     }
@@ -4518,10 +4944,8 @@ fn validate_local_image_bytes(bytes: &[u8], ext_fmt: MediaFormat, target_ext_fmt
     match family {
         LocalImageFamily::Raster => {
             let sniffed = sniff_local_raster_format(bytes)?;
-            let (w, h) = crate::image_limit::declared_size(bytes)?;
-            if !crate::image_limit::within(w, h) {
-                return None;
-            }
+            // The one gate (K0298: a picture over the limit that its data can fill is kept, and read shrunk when it is shown).
+            crate::image_limit::readable_size(bytes)?;
             Some(sniffed)
         }
         LocalImageFamily::Svg => is_valid_safe_local_svg(bytes).then_some(MediaFormat::Svg),
@@ -4795,45 +5219,21 @@ fn export_markdown_with_sink(
     }
 
     let comments_by_id: HashMap<u32, &Comment> = doc.comments.iter().map(|c| (c.id, c)).collect();
+    let callout_map = callout::decode_callout_metas(doc);
 
     // 2. Body blocks
     let form_layout = document_has_form_fields(doc);
-    let mut prev_was_list = false;
-    let mut i = 0;
-    while i < doc.body.len() {
-        let block = &doc.body[i];
-
-        // Collapse TOC field blocks back to `[[toc]]`
-        if let Block::Paragraph(p) = block {
-            if p.field_start
-                .as_deref()
-                .is_some_and(|f| f.trim_start().starts_with("TOC"))
-            {
-                if prev_was_list {
-                    out.push('\n');
-                    prev_was_list = false;
-                }
-                out.push_str("[[toc]]\n\n");
-                while i < doc.body.len() {
-                    let is_end = matches!(&doc.body[i], Block::Paragraph(ep) if ep.field_end);
-                    i += 1;
-                    if is_end {
-                        break;
-                    }
-                }
-                continue;
-            }
-        }
-
-        let is_list = matches!(block, Block::Paragraph(p) if p.list.is_some() || p.runs.first().is_some_and(|r| matches!(r.kind, FlowRunKind::CheckBox { .. })) || is_list_continuation(p, doc));
-        if prev_was_list && !is_list && !out.ends_with("\n\n") {
-            out.push('\n');
-        }
-
-        serialize_block(block, doc, media, &comments_by_id, &mut out, form_layout, sink.as_deref_mut());
-        prev_was_list = is_list;
-        i += 1;
-    }
+    serialize_body_blocks(
+        &doc.body,
+        doc,
+        media,
+        &comments_by_id,
+        &callout_map,
+        &mut out,
+        form_layout,
+        sink.as_deref_mut(),
+        0,
+    );
 
     // 3. Footnotes
     if !doc.footnotes.is_empty() {
@@ -4870,6 +5270,41 @@ fn export_markdown_with_sink(
 }
 
 fn serialize_frontmatter(doc: &FlowDocument) -> String {
+    if let Some(raw) = callout::get_custom_text_prop(doc, callout::FRONTMATTER_CUSTOM_PROP).filter(|s| !s.is_empty())
+        && let Ok(read) = open_markdown(format!("---\n{raw}\n---\n").into_bytes())
+        && let Some(read) = read.presentation.flow.as_deref()
+    {
+        return frontmatter::updated(raw, read, doc, document_has_form_fields(doc));
+    }
+    serialize_frontmatter_generated(doc)
+}
+
+fn style_set_name(preset: StyleSetPreset) -> &'static str {
+    match preset {
+        StyleSetPreset::Default => "default",
+        StyleSetPreset::Casual => "casual",
+        StyleSetPreset::Centered => "centered",
+        StyleSetPreset::Formal => "formal",
+        StyleSetPreset::Elegant => "elegant",
+        StyleSetPreset::Modern => "modern",
+        StyleSetPreset::Simple => "simple",
+        StyleSetPreset::Minimalist => "minimalist",
+    }
+}
+
+fn paragraph_spacing_name(preset: ParagraphSpacingPreset) -> &'static str {
+    match preset {
+        ParagraphSpacingPreset::Default => "default",
+        ParagraphSpacingPreset::NoSpace => "no_space",
+        ParagraphSpacingPreset::Compact => "compact",
+        ParagraphSpacingPreset::Tight => "tight",
+        ParagraphSpacingPreset::Open => "open",
+        ParagraphSpacingPreset::Relaxed => "relaxed",
+        ParagraphSpacingPreset::Double => "double",
+    }
+}
+
+fn serialize_frontmatter_generated(doc: &FlowDocument) -> String {
     let mut lines = Vec::new();
     let props: &DocProperties = &doc.properties;
     if let Some(title) = props.title.as_deref().filter(|s| !s.is_empty()) {
@@ -4889,6 +5324,9 @@ fn serialize_frontmatter(doc: &FlowDocument) -> String {
             "description: {}",
             quote_yaml_if_needed(description)
         ));
+    }
+    if let Some(category) = props.category.as_deref().filter(|s| !s.is_empty()) {
+        lines.push(format!("category: {}", quote_yaml_if_needed(category)));
     }
     if let Some(company) = props.company.as_deref().filter(|s| !s.is_empty()) {
         lines.push(format!("company: {}", quote_yaml_if_needed(company)));
@@ -4953,28 +5391,11 @@ fn serialize_frontmatter(doc: &FlowDocument) -> String {
         lines.push(format!("line_numbers: {mode}"));
     }
     if let Some(preset) = doc.style_set_preset {
-        let name = match preset {
-            StyleSetPreset::Default => "default",
-            StyleSetPreset::Casual => "casual",
-            StyleSetPreset::Centered => "centered",
-            StyleSetPreset::Formal => "formal",
-            StyleSetPreset::Elegant => "elegant",
-            StyleSetPreset::Modern => "modern",
-            StyleSetPreset::Simple => "simple",
-            StyleSetPreset::Minimalist => "minimalist",
-        };
+        let name = style_set_name(preset);
         lines.push(format!("style_set: {name}"));
     }
     if let Some(preset) = doc.paragraph_spacing_preset {
-        let name = match preset {
-            ParagraphSpacingPreset::Default => "default",
-            ParagraphSpacingPreset::NoSpace => "no_space",
-            ParagraphSpacingPreset::Compact => "compact",
-            ParagraphSpacingPreset::Tight => "tight",
-            ParagraphSpacingPreset::Open => "open",
-            ParagraphSpacingPreset::Relaxed => "relaxed",
-            ParagraphSpacingPreset::Double => "double",
-        };
+        let name = paragraph_spacing_name(preset);
         lines.push(format!("paragraph_spacing: {name}"));
     }
     if !doc.linked[0] && !doc.header.is_empty() {
@@ -5052,6 +5473,8 @@ fn paper_size_name(short: Emu, long: Emu) -> Option<&'static str> {
         Some("A5")
     } else if near(short, mm(182.0)) && near(long, mm(257.0)) {
         Some("B5")
+    } else if near(short, mm(257.0)) && near(long, mm(364.0)) {
+        Some("B4")
     } else if near(short, 8 * EMU_PER_INCH + EMU_PER_INCH / 2) && near(long, 11 * EMU_PER_INCH) {
         Some("Letter")
     } else if near(short, 8 * EMU_PER_INCH + EMU_PER_INCH / 2) && near(long, 14 * EMU_PER_INCH) {
@@ -5063,6 +5486,184 @@ fn paper_size_name(short: Emu, long: Emu) -> Option<&'static str> {
 
 fn document_has_form_fields(doc: &FlowDocument) -> bool {
     ibis_doc_model::flow_command::all_paragraphs(doc).iter().any(|paragraph| paragraph.runs.iter().any(|run| form_field_id(run).is_some()))
+}
+
+/// Whether a paragraph is a callout title whose visible text was not modified from its implicit default.
+fn is_unchanged_implicit_callout_title(p: &FlowParagraph, implicit: &str) -> bool {
+    if p.text() != implicit {
+        return false;
+    }
+    p.runs.iter().all(|r| {
+        matches!(r.kind, FlowRunKind::Text(_))
+            && r.link.is_none()
+            && r.format.bold.is_none()
+            && r.format.italic.is_none()
+            && r.format.strike.is_none()
+            && r.format.underline.is_none()
+            && !is_code_run(r)
+            && !is_kbd_run(&r.format)
+    })
+}
+
+fn serialize_body_blocks(
+    blocks: &[Block],
+    doc: &FlowDocument,
+    media: &[Media],
+    comments_by_id: &HashMap<u32, &Comment>,
+    callout_map: &HashMap<u32, callout::CalloutMeta>,
+    out: &mut String,
+    form_layout: bool,
+    mut sink: Option<&mut migrate::StructuredExportSink>,
+    min_callout_depth: u8,
+) {
+    let mut prev_was_list = false;
+    let mut i = 0;
+    while i < blocks.len() {
+        let block = &blocks[i];
+
+        // Collapse TOC field blocks back to `[[toc]]`
+        if let Block::Paragraph(p) = block {
+            if p.field_start
+                .as_deref()
+                .is_some_and(|f| f.trim_start().starts_with("TOC"))
+            {
+                if prev_was_list {
+                    out.push('\n');
+                    prev_was_list = false;
+                }
+                out.push_str("[[toc]]\n\n");
+                while i < blocks.len() {
+                    let is_end = matches!(&blocks[i], Block::Paragraph(ep) if ep.field_end);
+                    i += 1;
+                    if is_end {
+                        break;
+                    }
+                }
+                continue;
+            }
+        }
+
+        // Obsidian Callout / multi-block Alert (`> [!kind][+|-][ title]`)
+        if let Block::Paragraph(p) = block
+            && let Some(cid) = callout::callout_bookmark_id(p)
+            && let Some(meta) = callout_map.get(&cid)
+            && meta.depth >= min_callout_depth.max(1)
+        {
+            let is_list_cont = min_callout_depth == 0 && meta.list_continue.is_some();
+            if prev_was_list && !is_list_cont && !out.ends_with("\n\n") {
+                out.push('\n');
+            }
+            let under = if is_list_cont {
+                list_column(true)
+            } else {
+                if min_callout_depth == 0 {
+                    reset_list_state();
+                }
+                String::new()
+            };
+
+            let fold = match meta.fold {
+                Some('+') => "+",
+                Some('-') => "-",
+                _ => "",
+            };
+            let mut callout_md = String::new();
+            let header_line = match &meta.implicit_title {
+                Some(imp) if is_unchanged_implicit_callout_title(p, imp) => {
+                    format!("> [!{}]{fold}\n", meta.kind)
+                }
+                _ => {
+                    let title_md =
+                        serialize_runs_with_sink(&p.runs, media, comments_by_id, sink.as_deref_mut());
+                    if title_md.is_empty() {
+                        format!("> [!{}]{fold}\n", meta.kind)
+                    } else {
+                        format!("> [!{}]{fold} {title_md}\n", meta.kind)
+                    }
+                }
+            };
+            callout_md.push_str(&header_line);
+
+            let body_start = i + 1;
+            let mut end = body_start;
+            while end < blocks.len() {
+                let d = callout::callout_depth_of_block(&blocks[end]);
+                if d < meta.depth {
+                    break;
+                }
+                if d == meta.depth
+                    && let Block::Paragraph(bp) = &blocks[end]
+                    && let Some(next_cid) = callout::callout_bookmark_id(bp)
+                    && callout_map
+                        .get(&next_cid)
+                        .is_some_and(|nm| nm.depth == meta.depth)
+                {
+                    break;
+                }
+                end += 1;
+            }
+
+            if end > body_start {
+                let saved_widths = LIST_MARKER_WIDTHS.with(|w| w.borrow().clone());
+                let saved_numbers = LIST_NUMBERS.with(|n| n.borrow().clone());
+                reset_list_state();
+                let mut inner = String::new();
+                serialize_body_blocks(
+                    &blocks[body_start..end],
+                    doc,
+                    media,
+                    comments_by_id,
+                    callout_map,
+                    &mut inner,
+                    form_layout,
+                    sink.as_deref_mut(),
+                    meta.depth + 1,
+                );
+                LIST_MARKER_WIDTHS.with(|w| *w.borrow_mut() = saved_widths);
+                LIST_NUMBERS.with(|n| *n.borrow_mut() = saved_numbers);
+
+                let inner_trimmed = inner.trim_end_matches(['\n', '\r']);
+                if !inner_trimmed.is_empty() {
+                    if meta.blank_after_title {
+                        callout_md.push_str(">\n");
+                    }
+                    for line in inner_trimmed.split('\n') {
+                        if line.is_empty() {
+                            callout_md.push_str(">\n");
+                        } else {
+                            callout_md.push_str("> ");
+                            callout_md.push_str(line);
+                            callout_md.push('\n');
+                        }
+                    }
+                }
+            }
+
+            for line in callout_md.lines() {
+                if !under.is_empty() {
+                    out.push_str(&under);
+                }
+                out.push_str(line);
+                out.push('\n');
+            }
+            let loose_cont = meta.list_continue.is_none_or(|(_, loose)| loose);
+            if !is_list_cont || loose_cont {
+                out.push('\n');
+            }
+            prev_was_list = is_list_cont;
+            i = end;
+            continue;
+        }
+
+        let is_list = matches!(block, Block::Paragraph(p) if p.list.is_some() || p.runs.first().is_some_and(|r| matches!(r.kind, FlowRunKind::CheckBox { .. })) || is_list_continuation(p, doc));
+        if prev_was_list && !is_list && !out.ends_with("\n\n") {
+            out.push('\n');
+        }
+
+        serialize_block(block, doc, media, comments_by_id, out, form_layout, sink.as_deref_mut());
+        prev_was_list = is_list;
+        i += 1;
+    }
 }
 
 fn serialize_block(
@@ -5093,10 +5694,13 @@ fn list_column(under: bool) -> String {
 
 /// Whether a paragraph goes on under a list item (a `List Continue` style).
 fn is_list_continuation(p: &FlowParagraph, doc: &FlowDocument) -> bool {
+    if p.style.as_deref().is_some_and(callout::is_callout_list_continue_style_id) {
+        return true;
+    }
     p.style.as_deref().and_then(|id| doc.styles.styles.get(id)).is_some_and(|s| s.name.starts_with(LIST_CONTINUE_NAME))
 }
 
-thread_local! {
+ibis_tls::thread_local! {
     /// The number the next item of a numbered list is written with, by level: (the list, the number); `None` for a bullet list.
     static LIST_NUMBERS: std::cell::RefCell<Vec<Option<(u32, u32)>>> = const { std::cell::RefCell::new(Vec::new()) };
     /// The widths of the markers of the list items being written, by level (see the list branch of `serialize_paragraph`).
@@ -5189,12 +5793,15 @@ fn serialize_paragraph(
                 return;
             }
             FlowRunKind::Picture { look, .. }
-                if look.alt_text.title == "__plantuml__" || look.alt_text.title.starts_with("__plantuml__:") =>
+                if look.alt_text.title == "__plantuml__"
+                    || look.alt_text.title.starts_with("__plantuml__:")
+                    || look.alt_text.title.strip_prefix("__diagram__:").is_some_and(crate::mermaid::is_diagram_language) =>
             {
                 let fence = look
                     .alt_text
                     .title
                     .strip_prefix("__plantuml__:")
+                    .or_else(|| look.alt_text.title.strip_prefix("__diagram__:"))
                     .filter(|lang| !lang.is_empty())
                     .unwrap_or("plantuml");
                 out.push_str("```");
@@ -5321,23 +5928,9 @@ fn serialize_paragraph(
     };
 
     // 5. Heading
-    let heading_level = p
-        .style
-        .as_deref()
-        .and_then(|s| {
-            s.strip_prefix("Heading")
-                .or_else(|| s.strip_prefix("heading "))
-                .and_then(|n| n.trim().parse::<u8>().ok())
-                .or_else(|| {
-                    doc.styles
-                        .styles
-                        .get(s)
-                        .and_then(|st| st.name.strip_prefix("heading "))
-                        .and_then(|n| n.trim().parse::<u8>().ok())
-                })
-        });
+    let heading_level = heading_level_of_style(p.style.as_deref(), &doc.styles);
 
-    if let Some(lvl) = heading_level.filter(|&l| (1..=6).contains(&l)) {
+    if let Some(lvl) = heading_level {
         let hashes = "#".repeat(lvl as usize);
         let text = serialize_text(&p.runs);
         out.push_str(&format!("{hashes} {text}{attr_suffix}\n\n"));
@@ -5418,7 +6011,9 @@ fn serialize_paragraph(
     }
 
     // 7b. Optional heading promotion for standalone numbered/article bold paragraphs (#420)
+    let in_callout = p.style.as_deref().is_some_and(|id| callout::callout_depth_of_style_id(id) > 0);
     if !continuation
+        && !in_callout
         && let Some(level) = (!form_layout)
             .then(|| migrate::promoted_heading_level(p, doc))
             .flatten()
@@ -5464,7 +6059,12 @@ fn serialize_paragraph(
 fn format_block_attrs(p: &FlowParagraph, form_layout: bool) -> String {
     let mut parts = Vec::new();
     let by_tag = anchors::tag_names(p);
-    if let Some(bm) = p.bookmarks.first().filter(|b| !b.starts_with("_Toc") && !by_tag.contains(b) && !(anchors::is_heading(p) && anchors::is_automatic(b, anchors::visible_text(p).trim()))) {
+    if let Some(bm) = p.bookmarks.iter().find(|b| {
+        !b.starts_with("_Toc")
+            && !b.starts_with(callout::CALLOUT_BOOKMARK_PREFIX)
+            && !by_tag.contains(b)
+            && !(anchors::is_heading(p) && anchors::is_automatic(b, anchors::visible_text(p).trim()))
+    }) {
         parts.push(format!("#{bm}"));
     }
     if let Some(align) = p.direct.align {
@@ -6462,7 +7062,7 @@ series:
 
         // 3. Export back to Markdown and verify key constructs roundtrip (including after .docx save/reread, #419)
         let exported_md = export_markdown(flow, &opened.presentation.media);
-        assert!(exported_md.contains("title: 2026年度 技術戦略レポート"));
+        assert!(exported_md.contains("title: \"2026年度 技術戦略レポート\""));
         assert!(exported_md.contains("columns: 2"));
         assert!(exported_md.contains("# 第1章 はじめに {#intro align=center}"));
         assert!(exported_md.contains("{漢字|かんじ}"));
@@ -6715,5 +7315,19 @@ pie showData
                 .join("\n");
             assert!(text.contains("Tiếng Việt markdown body."), "{locale}: body lost after save: {text:?}");
         }
+    }
+}
+
+#[cfg(test)]
+mod k0282_raw_source_tests {
+    /// K0282: a Markdown file keeps its bytes as they are (the BOM and the line ends included) for the source pane; what another format makes
+    /// into Markdown to open (`open_markdown`: DICOM, FHIR, EPUB, Lawtext) has no Markdown file behind it and keeps none.
+    #[test]
+    fn only_a_markdown_file_keeps_its_text() {
+        let file = "\u{feff}# 見出し\r\n\r\n本文 **太字**\r\n";
+        let opened = super::open_markdown_file(file.as_bytes().to_vec(), None).unwrap();
+        assert_eq!(opened.source.raw_markdown(), Some(file));
+        let made = super::open_markdown(file.as_bytes().to_vec()).unwrap();
+        assert_eq!(made.source.raw_markdown(), None);
     }
 }

@@ -367,7 +367,7 @@ docx.toolbar.subtitle	Subjudul
 docx.toolbar.heading-1	Judul 1
 docx.toolbar.heading-2	Judul 2
 docx.toolbar.heading-3	Judul 3
-docx.toolbar.automatic-black	Otomatis (Hitam)
+docx.toolbar.automatic-color	Otomatis
 docx.toolbar.bright-green	Hijau Terang
 docx.toolbar.pink	Merah Muda
 docx.toolbar.gray-25-percent	Abu-abu 25%
@@ -843,6 +843,7 @@ docx.design.theme-fonts.arial	Arial
 docx.design.theme-fonts.times	Times New Roman
 docx.design.theme-fonts.century-gothic	Century Gothic
 docx.design.theme-fonts.meiryo	Meiryo
+docx.design.theme-fonts.customize	Sesuaikan Font…
 docx.design.set-as-default	Tetapkan sebagai Default
 docx.design.set-as-default.done	Gaya dan tema saat ini ditetapkan sebagai default untuk dokumen baru.
 docx.toolbar.right-left-text-direction	Arah Teks Kanan-ke-Kiri
@@ -919,9 +920,6 @@ docx.read-only-recommended	Disarankan Hanya Baca
 docx.infobar.final.title	Ditandai sebagai Final
 docx.infobar.final.message	Penulis telah menandai dokumen ini sebagai final untuk mencegah pengeditan.
 docx.infobar.final.edit-anyway	Tetap Edit
-docx.infobar.readonly.title	Disarankan Hanya Baca
-docx.infobar.readonly.message	Penulis meminta Anda membuka ini sebagai hanya baca kecuali Anda perlu membuat perubahan.
-docx.infobar.readonly.enable-editing	Aktifkan Pengeditan
 docx.infobar.readmode.title	Mode Baca
 docx.infobar.readmode.message	Dokumen ditampilkan dalam mode hanya baca.
 docx.infobar.readmode.exit	Kembali ke Tata Letak Cetak
@@ -2439,3 +2437,12 @@ docx.borders-shading.table	Tabel
 docx.borders-shading.paragraph	Paragraf
 docx.ruby-panel.help-mouse	Pilih teks dasar di pratinjau lalu gabungkan dengan klik kanan. Saat garis vertikal merah ditampilkan, pisahkan dengan klik kanan.
 docx.ruby-panel.help-touch	Pilih teks dasar di pratinjau lalu gabungkan dengan tekan lama. Saat garis vertikal merah ditampilkan, pisahkan dengan tekan lama.
+docx.export-fhir-json	Dokumen HL7 FHIR (.json)…
+docx.fhir-exported	Bundle HL7 FHIR diekspor: {path}
+docx.white-space.hide-tooltip	Klik dua kali untuk menyembunyikan ruang kosong
+docx.white-space.show-tooltip	Klik dua kali untuk menampilkan ruang kosong
+docx.shape.cannot-group-chart	Bagan tidak dapat dikelompokkan dengan bentuk lain
+docx.find.text-boxes-not-recorded	Teks di kotak teks tidak dapat diganti saat perubahan dilacak. Nonaktifkan pelacakan perubahan lalu coba lagi.
+docx.table.sort-merged	Baris ini tidak dapat diurutkan karena beberapa selnya digabungkan. Pisahkan sel yang digabungkan secara vertikal.
+docx.text-box.table-rows-stay	Baris dan sel tabel di dalam kotak teks tidak dapat diubah dengan mengedit teks
+docx.controls-made-rich	Tersimpan. Kontrol khusus teks ini berisi hal yang tidak diizinkan (misalnya tautan), sehingga diubah menjadi teks kaya: {controls}

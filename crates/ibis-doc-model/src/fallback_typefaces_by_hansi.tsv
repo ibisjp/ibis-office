@@ -1,5 +1,5 @@
-# Where Word 365 (Windows) draws a character, set apart from its neighbours, in another typeface than fallback_typefaces.tsv says, by the `hAnsi` typeface's family (#188, measured 2026-11-27).
-# Made by scripts/gen-word-fallback-by-hansi.py from Word's PDFs: do not edit by hand. Columns: family (mincho: ＭＳ 明朝, ＭＳ Ｐ明朝, 游明朝; segoeui: Segoe UI), first, last (hex), typeface.
+# Where Word 365 (Windows) draws a character, set apart from its neighbours, in another typeface than fallback_typefaces.tsv says, by the `hAnsi` typeface's family (#188, measured 2026-11-27; 2500-259F K0279, 2026-12-18).
+# Made by scripts/gen-word-fallback-by-hansi.py from Word's PDFs and tasks/doc/m98-fallback-isolated.tsv: do not edit by hand. Columns: family (mincho: ＭＳ 明朝, ＭＳ Ｐ明朝, 游明朝; segoeui: Segoe UI), first, last (hex), typeface.
 mincho	2017	2017	Times New Roman
 mincho	2023	2023	Times New Roman
 mincho	2031	2031	Times New Roman
@@ -24,3 +24,11 @@ segoeui	2195	2195	Arial
 segoeui	21A8	21A8	Arial
 segoeui	2474	24B5	ＭＳ ゴシック
 segoeui	24D0	24E9	ＭＳ ゴシック
+segoeui	2500	2500	Arial
+segoeui	2501	254B	ＭＳ ゴシック
+segoeui	2550	256C	Arial
+segoeui	2580	2580	Arial
+segoeui	2584	2584	Arial
+segoeui	2588	2588	Arial
+segoeui	258C	258C	Arial
+segoeui	2590	2593	Arial

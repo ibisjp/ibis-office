@@ -367,7 +367,7 @@ docx.toolbar.subtitle	כותרת משנה
 docx.toolbar.heading-1	כותרת 1
 docx.toolbar.heading-2	כותרת 2
 docx.toolbar.heading-3	כותרת 3
-docx.toolbar.automatic-black	אוטומטי (שחור)
+docx.toolbar.automatic-color	אוטומטי
 docx.toolbar.bright-green	ירוק בהיר
 docx.toolbar.pink	ורוד
 docx.toolbar.gray-25-percent	אפור 25%
@@ -847,6 +847,7 @@ docx.design.theme-fonts.arial	Arial
 docx.design.theme-fonts.times	Times New Roman
 docx.design.theme-fonts.century-gothic	Century Gothic
 docx.design.theme-fonts.meiryo	Meiryo
+docx.design.theme-fonts.customize	התאמה אישית של גופנים…
 docx.design.set-as-default	הגדר כברירת מחדל
 docx.design.set-as-default.done	הסגנונות והערכה הנוכחיים הוגדרו כברירת מחדל למסמכים חדשים.
 docx.toolbar.right-left-text-direction	כיוון טקסט מימין לשמאל
@@ -923,9 +924,6 @@ docx.read-only-recommended	מומלץ לקריאה בלבד
 docx.infobar.final.title	סומן כסופי
 docx.infobar.final.message	מחבר סימן את המסמך כסופי כדי להניא מעריכה.
 docx.infobar.final.edit-anyway	ערוך בכל זאת
-docx.infobar.readonly.title	מומלץ לקריאה בלבד
-docx.infobar.readonly.message	המחבר מבקש שתפתח מסמך זה לקריאה בלבד, אלא אם אתה צריך לבצע שינויים.
-docx.infobar.readonly.enable-editing	אפשר עריכה
 docx.infobar.readmode.title	מצב קריאה
 docx.infobar.readmode.message	המסמך מוצג במצב קריאה בלבד.
 docx.infobar.readmode.exit	חזרה לפריסת הדפסה
@@ -2485,3 +2483,12 @@ docx.borders-shading.table	טבלה
 docx.borders-shading.paragraph	פיסקה
 docx.ruby-panel.help-mouse	בחרו בתצוגה המקדימה את טקסט הבסיס ולחצו לחיצה ימנית כדי לאחד. כשהקו האנכי האדום מוצג, לחצו לחיצה ימנית כדי לפצל.
 docx.ruby-panel.help-touch	בחרו בתצוגה המקדימה את טקסט הבסיס ולחצו לחיצה ארוכה כדי לאחד. כשהקו האנכי האדום מוצג, לחצו לחיצה ארוכה כדי לפצל.
+docx.export-fhir-json	מסמך HL7 FHIR (.json)…
+docx.fhir-exported	חבילת HL7 FHIR יוצאה: {path}
+docx.white-space.hide-tooltip	לחץ לחיצה כפולה כדי להסתיר רווחים לבנים
+docx.white-space.show-tooltip	לחץ לחיצה כפולה כדי להציג רווחים לבנים
+docx.shape.cannot-group-chart	לא ניתן לקבץ תרשים עם צורות אחרות
+docx.find.text-boxes-not-recorded	לא ניתן להחליף טקסט בתיבות טקסט בזמן מעקב אחר שינויים. כבה את המעקב ונסה שוב.
+docx.table.sort-merged	לא ניתן למיין שורות אלה כי חלק מהתאים שלהן ממוזגים. פצל את התאים הממוזגים לאורך.
+docx.text-box.table-rows-stay	לא ניתן לשנות שורות ותאים של טבלה בתיבת טקסט על ידי עריכת הטקסט
+docx.controls-made-rich	נשמר. בקרות אלה, המיועדות לטקסט בלבד, הכילו פריטים שאינם מותרים (כגון קישור), ולכן הומרו לטקסט עשיר: {controls}

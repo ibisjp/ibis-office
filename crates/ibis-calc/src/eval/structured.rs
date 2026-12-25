@@ -165,6 +165,63 @@ fn split_range(s: &str) -> Option<(String, String)> {
     None
 }
 
+/// The brackets of a structured reference (`[Qty]`, `[@Qty]`, `[[#All],[Qty]:[Price]]`) with its columns named anew: `new` gives the name of the column it is given, or `None` for one that keeps its name.
+// limit-ok: sized by the text of the reference already held, not by a number in it
+pub fn rename_columns(spec: &str, new: impl Fn(&str) -> Option<String>) -> String {
+    let Some(inner) = spec.strip_prefix('[').and_then(|s| s.strip_suffix(']')) else { return spec.to_string() };
+    // (A name can begin or end with a space.)
+    let renamed = |name: &str| {
+        let name = unescape(name);
+        new(&name).or_else(|| new(name.trim())).map(|n| escape(&n))
+    };
+    // One column without brackets of its own: `[Qty]`, `[@Qty]`.
+    let (at, rest) = match inner.trim_start().strip_prefix('@') {
+        Some(rest) => ("@", rest),
+        None => ("", inner),
+    };
+    if !rest.trim_start().starts_with('[') {
+        return match renamed(rest) {
+            // (`[@Qty]` stands without brackets only for a name of letters and digits.)
+            Some(n) if !at.is_empty() && !n.chars().all(|c| c.is_alphanumeric() || c == '_') => format!("[@[{n}]]"),
+            Some(n) if n.starts_with(' ') || n.ends_with(' ') => format!("[[{n}]]"),
+            Some(n) => format!("[{at}{n}]"),
+            None => spec.to_string(),
+        };
+    }
+    let mut out = String::with_capacity(spec.len());
+    let mut item: Option<String> = None;
+    let mut chars = inner.chars();
+    while let Some(c) = chars.next() {
+        match (c, item.as_mut()) {
+            ('[', None) => item = Some(String::new()),
+            (']', Some(name)) => {
+                let text = if name.trim_start().starts_with('#') { None } else { renamed(name) };
+                out.push_str(&format!("[{}]", text.as_deref().unwrap_or(name)));
+                item = None;
+            }
+            ('\'', Some(name)) => {
+                name.push(c);
+                name.extend(chars.next());
+            }
+            (_, Some(name)) => name.push(c),
+            (_, None) => out.push(c),
+        }
+    }
+    format!("[{out}]")
+}
+
+/// A column name as it is written in brackets.
+fn escape(name: &str) -> String {
+    let mut out = String::new();
+    for c in name.chars() {
+        if matches!(c, '[' | ']' | '#' | '\'' | '@') {
+            out.push('\'');
+        }
+        out.push(c);
+    }
+    out
+}
+
 /// A column name as written, its `'` escapes removed.
 fn unescape(s: &str) -> String {
     let mut out = String::new();
@@ -184,6 +241,35 @@ fn unescape(s: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn columns_named_anew() {
+        let new = |n: &str| match n {
+            "qty" => Some("列1".to_string()),
+            "a[b" => Some("c]d e".to_string()),
+            "price" => Some(" x ".to_string()),
+            " y " => Some("z".to_string()),
+            _ => None,
+        };
+        for (from, to) in [
+            ("[qty]", "[列1]"),
+            ("[@qty]", "[@列1]"),
+            ("[@[qty]]", "[@[列1]]"),
+            ("[[#This Row],[qty]]", "[[#This Row],[列1]]"),
+            ("[[#All],[item]:[qty]]", "[[#All],[item]:[列1]]"),
+            ("[item]", "[item]"),
+            ("[#All]", "[#All]"),
+            ("[]", "[]"),
+            ("[a'[b]", "[c']d e]"),
+            ("[@a'[b]", "[@[c']d e]]"),
+            ("[@[a'[b]]", "[@[c']d e]]"),
+            ("[price]", "[[ x ]]"),
+            ("[@price]", "[@[ x ]]"),
+            ("[[ y ]]", "[[z]]"),
+        ] {
+            assert_eq!(rename_columns(from, new), to, "{from}");
+        }
+    }
 
     fn table() -> TableInfo {
         // A1:C6: a header row, four data rows, a totals row.

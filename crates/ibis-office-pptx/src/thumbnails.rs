@@ -621,6 +621,13 @@ impl BaseEditor {
                             .when_some(self.master_view_focus(), |d, focus| d.track_focus(&focus))
                             .track_scroll(&self.list_scroll)
                             .on_mouse_down(MouseButton::Left, cx.listener(|this, _, window, cx| this.list_focus.focus(window, cx)))
+                            // Delete / Backspace are bound to `DeleteSelection` in `editor::CONTEXT`; handle the action on the thumbnail list so focused Delete/Backspace deletes the selected slide(s) (#461 D2).
+                            .on_action(cx.listener(|this, _: &crate::shell::actions::DeleteSelection, window, cx| {
+                                if this.pages_are_slides() {
+                                    cx.stop_propagation();
+                                    this.delete_slide(window, cx);
+                                }
+                            }))
                             // ⌘↑ / ⌘↓ move the current slide up or down the list.
                             .on_key_down(cx.listener(|this, event: &KeyDownEvent, window, cx| {
                                 let k = &event.keystroke;

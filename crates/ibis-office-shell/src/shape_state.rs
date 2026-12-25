@@ -117,6 +117,11 @@ pub struct ShapeEditState {
     pub drag: Option<Drag>,
     /// Shift is held (during a drag).
     pub shift: bool,
+    /// The key that drags a copy (Ctrl; Option on a Mac: `shape_gesture::is_copy_key`) is held now, and was held when the shape being moved was pressed (#478).
+    pub copy_key: bool,
+    pub copy_at_press: bool,
+    /// A selected shape pressed with the copy key: let go without moving, it is taken off the selection (a drag copies instead, #478).
+    pub unselect_on_click: Option<ShapeId>,
     pub clipboard: Vec<ibis_doc_model::Shape>,
     pub clipboard_groups: Vec<ibis_doc_model::ShapeGroup>,
     /// The text being edited in place, where its characters are, the x the caret keeps moving up or down, and the click that
@@ -148,7 +153,6 @@ pub struct ShapeEditState {
     pub shape_format_copy: Option<ibis_doc_model::AutoShape>,
     pub paragraph_format_copy: Option<ibis_doc_model::Paragraph>,
     pub(crate) clipboard_stamp: Option<u64>,
-    pub read_only_dismissed: bool,
     pub defaults: ibis_doc_model::ObjectDefaults,
     pub link_mode: Option<ibis_doc_model::ShapeId>,
     pub(crate) pending_chain_copies: Vec<ibis_doc_model::TextChain>,
@@ -206,7 +210,7 @@ impl BaseEditor {
     /// menu opened from a shared dialog was seen on the presentation screen only (K0216).
     pub fn render_context_popup(&self) -> Option<AnyElement> {
         self.shape_edit.popup.as_ref().map(|p| {
-            deferred(anchored().position(p.position).snap_to_window_with_margin(px(8.)).child(p.menu.clone())).with_priority(2).into_any_element()
+            deferred(anchored().position(p.position).snap_to_window_with_margin(crate::menu_bar::popup_margins()).child(p.menu.clone())).with_priority(2).into_any_element()
         })
     }
 }

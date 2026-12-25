@@ -190,6 +190,7 @@ fix.help-panels.sample	ОБРАЗЕЦ
 fix.help-panels.urgent	ВАЖНО
 fix.help-panels.silver	Серебряная
 docx.style.new	Создать стиль…
+docx.style.menu	Меню стилей
 fix.style-new.new-style	Новый стиль
 fix.style-new.paragraph	Абзац
 fix.style-new.style-based	Основан на стиле
@@ -217,8 +218,11 @@ fix.symbols.circled-numbers-units	Обведенные числа и едини�
 fix.symbols.symbols-special-characters	Символы и специальные знаки
 about.version	Версия {version}
 about.license	Распространяется по лицензии AGPL-3.0-only или коммерческой лицензии.
+about.privacy	Политика конфиденциальности
 about.hwp-spec-credit	Импорт HWP основан на опубликованной Hancom спецификации.
 about.update-available	Доступна новая версия.
+about.downloaded-licenses	Лицензии загруженных компонентов
+about.licenses	Лицензии включённых компонентов
 fix.picture-panel.rotate-flip	Поворот и отражение
 fix.picture-panel.rotate-left-90	Повернуть влево на 90°
 fix.picture-panel.rotate-right-90	Повернуть вправо на 90°
@@ -479,6 +483,7 @@ fix.update.no	Нет
 fix.update.failed	Не удалось обновить ibisOffice.
 fix.update.failed.detail	Скачайте и установите его заново со страницы загрузки: {url}
 fix.update.translocated.detail	Переместите ibisOffice.app в папку «Программы» и откройте его снова, после этого он сможет обновиться автоматически.
+fix.update.not-writable.detail	Нет прав на запись. Обратитесь к администратору.
 fix.update.setting	Проверять обновления при запуске
 fix.update.setting.note	Если есть более новая версия, ibisOffice загрузит ее и спросит, обновлять ли.
 fix.update.log-path	Журнал обновления: {log}

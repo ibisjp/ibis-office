@@ -170,7 +170,7 @@ impl BaseEditor {
         }
 
         let target_path = dir.join(format!("{name}.crtx"));
-        if let Err(e) = std::fs::write(&target_path, &crtx_bytes) {
+        if let Err(e) = ibis_office_base::kept_file::write(&target_path, &crtx_bytes) {
             if let Some(p) = self.wb_mut().panels.chart_template.as_mut() {
                 p.error = Some(crate::shell::i18n::format("_xlsx.could-not-save-the-template-e", &[("e", &e)]).into());
             }
@@ -231,7 +231,15 @@ impl BaseEditor {
         let Some(idx) = p.selected_index else { return };
         let Some(tmpl_info) = p.templates.get(idx).cloned() else { return };
 
-        let _ = std::fs::remove_file(&tmpl_info.path);
+        if let Err(e) = std::fs::remove_file(&tmpl_info.path)
+            && e.kind() != std::io::ErrorKind::NotFound
+        {
+            if let Some(p) = self.wb_mut().panels.chart_template.as_mut() {
+                p.error = Some(crate::shell::i18n::format("_xlsx.could-not-delete-the-template-e", &[("e", &e)]).into());
+            }
+            cx.notify();
+            return;
+        }
         if let Some(p) = self.wb_mut().panels.chart_template.as_mut() {
             p.templates = list_saved_chart_templates();
             p.selected_index = if p.templates.is_empty() {

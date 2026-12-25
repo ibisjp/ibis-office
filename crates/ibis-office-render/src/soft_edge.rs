@@ -334,7 +334,7 @@ pub(crate) struct Pattern {
     pub origin: (f32, f32),
 }
 
-thread_local! {
+ibis_tls::thread_local! {
     /// The pictures of soft edges, in the shared picture cache (one total and one limit for all the pictures: #323).
     static PICTURES: RefCell<crate::picture_cache::PictureCache<u64, Arc<RenderImage>>> = RefCell::new(Default::default());
 }

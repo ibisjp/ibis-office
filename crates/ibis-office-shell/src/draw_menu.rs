@@ -36,7 +36,8 @@ impl BaseEditor {
             let mut item = MenuItem::tr(id).icon(icon);
             match with_format!(self, draw_command(self, DrawCommand::Pen(which))) {
                 Some(handler) => {
-                    item.handler = Some(handler);
+                    // Through `traced`, so that the scenarios tell the pens apart by the line's id (K0283 T50〜T55).
+                    item.handler = Some(crate::chrome::traced(id, move |this, window, cx| handler(this, window, cx)));
                     item.into()
                 }
                 None => not_yet(item).into(),

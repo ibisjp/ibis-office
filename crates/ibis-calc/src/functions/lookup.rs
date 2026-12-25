@@ -488,10 +488,16 @@ fn indirect(c: &mut Ctx, a: &[Expr]) -> Value {
     } };
     let Ok(expr) = crate::formula::parse(&formula) else { return err(CellError::Ref) };
     match &expr {
-        Expr::Ref(_) | Expr::Name { .. } | Expr::Range(..) => match c.eval(&expr) {
-            v @ Value::Ref(_) => v,
-            _ => err(CellError::Ref),
-        },
+        Expr::Ref(_) | Expr::Name { .. } | Expr::Range(..) => {
+            // A name without a `$` is seen from A1 here, not from the cell (Excel, measured: K0475).
+            let at = (std::mem::take(&mut c.row), std::mem::take(&mut c.column));
+            let v = c.eval(&expr);
+            (c.row, c.column) = at;
+            match v {
+                v @ Value::Ref(_) => v,
+                _ => err(CellError::Ref),
+            }
+        }
         _ => err(CellError::Ref),
     }
 }
@@ -527,24 +533,9 @@ fn r1c1_to_a1(text: &str, row: u32, column: u32) -> Option<String> {
 
 /// `5`, `[-1]` or nothing after R or C: the 0-based index and whether fixed.
 fn parse_offset(s: &str, base: u32) -> Option<((u32, bool), &str)> {
-    if let Some(rest) = s.strip_prefix('[') {
-        let end = rest.find(']')?;
-        let n: i64 = rest[..end].parse().ok()?;
-        let v = base as i64 + n;
-        if v < 0 {
-            return None;
-        }
-        return Some(((v as u32, false), &rest[end + 1..]));
-    }
-    let digits = s.bytes().take_while(|b| b.is_ascii_digit()).count();
-    if digits == 0 {
-        return Some(((base, false), s));
-    }
-    let n: u32 = s[..digits].parse().ok()?;
-    if n == 0 {
-        return None;
-    }
-    Some(((n - 1, true), &s[digits..]))
+    let ((v, fixed), rest) = crate::formula::r1c1_part(s)?;
+    let v = if fixed { v } else { v + i64::from(base) };
+    (v >= 0).then_some(((v as u32, fixed), rest))
 }
 
 /// Excel's equality for lookups: case-insensitive, wildcards when asked.
@@ -830,10 +821,8 @@ fn xsearch(keys: &[Value], key: &Value, mode: i64, search: i64) -> Result<Option
             Value::Bool(b) => if *b { "TRUE".to_string() } else { "FALSE".to_string() },
             _ => return Ok(None),
         };
-        let re = match regex::RegexBuilder::new(&pat_str).case_insensitive(true).build() {
-            Ok(re) => re,
-            Err(_) => return Err(CellError::Value),
-        };
+        // Case-sensitive, as Excel (#494: `B\d` does not find `b2`), and read as the REGEX functions read it.
+        let re = super::text::excel_regex(&pat_str, false)?;
         for &i in &order {
             let text = match &keys[i] {
                 Value::Text(t) => t.clone(),
@@ -847,7 +836,7 @@ fn xsearch(keys: &[Value], key: &Value, mode: i64, search: i64) -> Result<Option
                 Value::Bool(b) => if *b { "TRUE".to_string() } else { "FALSE".to_string() },
                 _ => continue,
             };
-            if re.is_match(&text) {
+            if re.is_match(&text).map_err(|_| CellError::Value)? {
                 return Ok(Some(i));
             }
         }

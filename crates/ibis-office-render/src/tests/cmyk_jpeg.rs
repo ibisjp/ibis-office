@@ -33,8 +33,7 @@ fn issue450_the_three_ways_of_storing_the_inks_give_the_same_colours() {
         let data = named(name);
         let whole = decode(&data, &converter).expect("decoded");
         let shrunk = super::decode_shrunk(&data, &converter, (200, 150)).expect("shrunk");
-        let by_rows = super::decode_with(&data, &converter, Some((200, 150))).expect("shrunk row by row (the browser's way)");
-        for image in [whole, shrunk, by_rows] {
+        for image in [whole, shrunk] {
             let (w, h) = image.dimensions();
             for ((x, y), ink) in [((w / 4, h / 4), Cmyk::new(100, 0, 0, 0)), ((3 * w / 4, h / 4), Cmyk::new(0, 100, 0, 0)), ((w / 4, 3 * h / 4), Cmyk::new(0, 0, 100, 0)), ((3 * w / 4, 3 * h / 4), Cmyk::new(0, 0, 0, 100))] {
                 assert!(near(*image.get_pixel(x, y), converter.to_rgb(ink), 8), "{name} at {w}x{h}: {ink:?} is {:?}", image.get_pixel(x, y));
@@ -50,7 +49,7 @@ fn issue450_a_cut_file_does_not_panic() {
         let data = named(name);
         for n in 0..10 {
             let cut = &data[..data.len() * n / 10];
-            let _ = (is_cmyk(cut), decode(cut, &OpenCmykConverter), super::decode_shrunk(cut, &OpenCmykConverter, (100, 75)), super::decode_with(cut, &OpenCmykConverter, Some((100, 75))), jpeg_pixels(cut), as_png(cut));
+            let _ = (is_cmyk(cut), decode(cut, &OpenCmykConverter), super::decode_shrunk(cut, &OpenCmykConverter, (100, 75)), jpeg_pixels(cut), as_png(cut));
         }
     }
 }

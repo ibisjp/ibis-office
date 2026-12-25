@@ -6,7 +6,10 @@
 #
 #   scripts/gen-macos-icon.sh
 #
-# AppIcon.png is the master 1024x1024 macOS app icon design (squircle with shadow).
+# AppIcon.png is the master 1024x1024 macOS app icon on Apple's grid: an 824x824 rounded square
+# (corner 185.4) at 100,100 on a transparent canvas, no frame or shadow (macOS draws the shadow).
+# It is apps/ios/icons/AppIcon1024.png cut to that shape. An icon off this grid is put inside a
+# grey square by macOS 26 (2026-12-20, the Finder's small icons).
 # Each size is downscaled with sips and packed into AppIcon.icns with iconutil.
 set -euo pipefail
 cd "$(dirname "$0")/.."

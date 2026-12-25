@@ -28,33 +28,33 @@ ibisOffice는 Word, Excel, PowerPoint 문서를 보고, 편집하고, 저장하�
 <table>
   <tr>
     <td align="center" valign="top">
-      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.13/ibisOffice-0.8.13-Windows.zip">
+      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.14/ibisOffice-0.8.14-Windows.zip">
         <img src="../asset/download-windows.svg" alt="Windows용 다운로드" height="54">
       </a><br>
-      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.13/ibisOffice-0.8.13-Windows.zip"><code>ibisOffice-0.8.13-Windows.zip</code></a><br>
+      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.14/ibisOffice-0.8.14-Windows.zip"><code>ibisOffice-0.8.14-Windows.zip</code></a><br>
       <small>Windows 10 / 11 (64비트)</small><br>
       <small>ARM64: 아래 링크를 참고하세요</small>
     </td>
     <td align="center" valign="top">
-      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.13/ibisOffice-0.8.13-macOS.zip">
+      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.14/ibisOffice-0.8.14-macOS.zip">
         <img src="../asset/download-mac.svg" alt="Mac용 다운로드" height="54">
       </a><br>
-      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.13/ibisOffice-0.8.13-macOS.zip"><code>ibisOffice-0.8.13-macOS.zip</code></a><br>
+      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.14/ibisOffice-0.8.14-macOS.zip"><code>ibisOffice-0.8.14-macOS.zip</code></a><br>
       <small>macOS 11 이상 (Apple silicon)</small>
     </td>
     <td align="center" valign="top">
-      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.13/ibisOffice-0.8.13-Linux.AppImage">
+      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.14/ibisOffice-0.8.14-Linux.AppImage">
         <img src="../asset/download-linux.svg" alt="Linux용 다운로드" height="54">
       </a><br>
-      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.13/ibisOffice-0.8.13-Linux.AppImage"><code>ibisOffice-0.8.13-Linux.AppImage</code></a><br>
+      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.14/ibisOffice-0.8.14-Linux.AppImage"><code>ibisOffice-0.8.14-Linux.AppImage</code></a><br>
       <small>Linux x86_64</small>
     </td>
   </tr>
 </table>
 
-- **Windows**: `ibisOffice-0.8.13-Windows.zip`을 내려받아 압축을 풀고, `ibisOffice` 폴더의 `ibisOffice.exe`를 실행하세요. Windows on ARM PC(Snapdragon 등)에서는 같은 방법으로 [`ibisOffice-0.8.10-Windows-arm64.zip`](https://github.com/ibisjp/ibis-office/releases/download/v0.8.10/ibisOffice-0.8.10-Windows-arm64.zip)을 사용하세요.
-- **macOS**: `ibisOffice-0.8.13-macOS.zip`을 내려받아 압축을 풀고, `ibisOffice.app`을 응용 프로그램(Applications) 폴더로 옮기세요.
-- **Linux**: `ibisOffice-0.8.13-Linux.AppImage`를 내려받아 프로그램으로 실행할 수 있도록 허용(`chmod +x`)한 뒤 더블 클릭하세요. 주요 데스크톱 Linux 배포판에서 실행됩니다(glibc 2.31 이상: Ubuntu, Debian, Fedora, Arch Linux 등). 설치나 FUSE는 필요하지 않습니다.
+- **Windows**: `ibisOffice-0.8.14-Windows.zip`을 내려받아 압축을 풀고, `ibisOffice` 폴더의 `ibisOffice.exe`를 실행하세요. Windows on ARM PC(Snapdragon 등)에서는 같은 방법으로 [`ibisOffice-0.8.14-Windows-arm64.zip`](https://github.com/ibisjp/ibis-office/releases/download/v0.8.14/ibisOffice-0.8.14-Windows-arm64.zip)을 사용하세요.
+- **macOS**: `ibisOffice-0.8.14-macOS.zip`을 내려받아 압축을 풀고, `ibisOffice.app`을 응용 프로그램(Applications) 폴더로 옮기세요.
+- **Linux**: `ibisOffice-0.8.14-Linux.AppImage`를 내려받아 프로그램으로 실행할 수 있도록 허용(`chmod +x`)한 뒤 더블 클릭하세요. 주요 데스크톱 Linux 배포판에서 실행됩니다(glibc 2.31 이상: Ubuntu, Debian, Fedora, Arch Linux 등). 설치나 FUSE는 필요하지 않습니다.
   NixOS에서는 [ibisOffice on NixOS](nixos.md)(영문)를 참고하세요.
 - **웹 버전 사용해 보기**: 브라우저에서 [playground](https://ibisjp.github.io/ibis-office/)를 여세요. 설치가 필요 없습니다(WebGPU를 지원하는 브라우저 필요). 샘플 Word, Excel, PowerPoint 문서를 열어 바로 사용해 볼 수 있습니다.
 - **변경 로그**: 릴리스 노트와 최근 업데이트는 [CHANGELOG.md](../CHANGELOG.md)를 참고하세요.
@@ -84,7 +84,7 @@ ibisOffice는 세계적 수준의 오픈 소스 오피스 제품군이 되는 �
 - **문서(.docx)**: 단락과 스타일, 글머리 기호와 번호 매기기, 표, 단, 세로쓰기, 루비 및 동아시아 조판, 각주와 미주, 머리글과 바닥글, 필드(쪽 번호, 목차, 색인, 상호 참조), 수식(OMML, LaTeX, UnicodeMath), 도형, 이미지, 차트, SmartArt, 잉크 주석, 변경 내용 추적과 메모, 메일 병합, 콘텐츠 컨트롤, 문서 보호, 그리고 형식 변환(.doc, .rtf, .odt, .html, .txt, .pdf).
 - **스프레드시트(.xlsx)**: 500개 이상의 워크시트 함수, 동적 배열과 spill, `LET`과 `LAMBDA`, 구조적 참조와 3D 참조, 조건부 서식(데이터 막대, 색 배율, 아이콘 집합), 숫자 서식(일본 연호와 사용자 지정 서식 포함), 셀 안의 서식 있는 텍스트와 후리가나(furigana), 자동 필터, 다중 열 정렬, 표, 피벗 테이블과 피벗 차트, 슬라이서와 타임라인, 2D/3D 차트 및 Office 2016 이후의 차트(폭포, 트리맵, 선버스트, 히스토그램, 파레토, 상자 수염, 깔때기), 스파크라인, 양식 컨트롤, 잉크 주석, 데이터 유효성 검사, 빠른 채우기, 통합, 부분합, 가상 분석(목표값 찾기, 데이터 표, 시나리오 관리자, 예측 시트, 해 찾기), Power Query 데이터 표, 스레드 메모와 메모, 시트와 통합 문서 보호, 그리고 형식 변환(.xls, .ods, .csv, .tsv, .txt, .html, .dif, .slk, .pdf).
 - **프레젠테이션(.pptx)**: 슬라이드 마스터, 레이아웃, 테마와 변형, 사용자 지정 슬라이드 크기, 구역, 머리글과 바닥글, 발표자 노트와 유인물; 도형(ECMA-376의 프리셋 도형 187종 전부, 부울 병합 연산, 꼭짓점 편집, 3D 회전, 베벨과 돌출), WordArt와 텍스트 효과, 수식, 표, 차트, SmartArt, 그림(도형에 맞춰 자르기, 예술 효과, 배경 제거), 3D 모델, 동영상과 오디오(자르기, 페이드, 책갈피, 자막), 잉크 주석, 실행 단추와 확대/축소 링크; 애니메이션(나타내기, 강조하기, 내보내기, 모션 경로, 트리거, 차트/SmartArt 단계별 구성), 슬라이드 전환(Morph와 효과음 포함), 슬라이드 쇼와 발표자 보기(이중 디스플레이, 프롬프터, 레이저와 펜 주석), 사용자 지정 쇼, 리허설과 녹화 미리 보기, 메모, 프레젠테이션 비교, 접근성 검사기, 암호 암호화, 형식 변환 및 내보내기(.ppt, .odp, .ppsx, .potx, .pdf, .png, 애니메이션 .gif).
-- **매크로 사용 파일**(.docm, .xlsm, .pptm)도 열고 저장할 수 있습니다. 매크로는 절대 실행되지 않으며, 있는 그대로 보존됩니다.
+- **매크로 사용 파일**(.docm, .xlsm, .pptm)도 열고 저장할 수 있습니다. Windows, macOS, Linux에서는 **매크로 사용** 을 누른 후 통합 문서의 VBA 매크로를 실행, 편집, 디버그할 수 있으며, 그 전에는 어떤 매크로도 실행되지 않습니다. 이 기능은 실험적입니다. 문서와 프레젠테이션의 매크로, 그리고 브라우저와 휴대폰에서의 모든 매크로는 실행되지 않고 있는 그대로 보존됩니다.
 
 ### 호환성은 눈대중이 아니라 측정으로
 
@@ -191,7 +191,7 @@ npm install @ibisjp/ibis-office
 
 [`@ibisjp/ibis-office`](https://www.npmjs.com/package/@ibisjp/ibis-office) 패키지에는 편집기와, 페이지에서 가져와 사용하는 로더가 들어 있습니다. `npx ibis-office-copy public/ibisoffice`는 편집기를 서버가 제공하는 폴더에 복사하고, `npm update`는 다음 릴리스를 받아옵니다. npm을 쓰지 않는다면 아래의 압축 파일을 사용하세요.
 
-브라우저 버전은 정적 파일 묶음입니다. [`ibisOffice-0.8.13-Web.zip`](https://github.com/ibisjp/ibis-office/releases/download/v0.8.13/ibisOffice-0.8.13-Web.zip)([v0.8.13](https://github.com/ibisjp/ibis-office/releases/tag/v0.8.13)의 브라우저 버전)을 내려받아 [SHA-256](https://github.com/ibisjp/ibis-office/releases/download/v0.8.13/ibisOffice-0.8.13-Web.zip.sha256)으로 검증한 뒤, 자신의 웹 서버에 두세요. 페이지는 `iframe`으로 이것을 불러오고, ibisOffice에 몇 가지 함수(파일 목록, 열기, 저장)를 제공합니다. 파일, 로그인, 권한은 시스템이 계속 관리하고, 편집기는 방문자의 브라우저에서 실행됩니다.
+브라우저 버전은 정적 파일 묶음입니다. [`ibisOffice-0.8.14-Web.zip`](https://github.com/ibisjp/ibis-office/releases/download/v0.8.14/ibisOffice-0.8.14-Web.zip)([v0.8.14](https://github.com/ibisjp/ibis-office/releases/tag/v0.8.14)의 브라우저 버전)을 내려받아 [SHA-256](https://github.com/ibisjp/ibis-office/releases/download/v0.8.14/ibisOffice-0.8.14-Web.zip.sha256)으로 검증한 뒤, 자신의 웹 서버에 두세요. 페이지는 `iframe`으로 이것을 불러오고, ibisOffice에 몇 가지 함수(파일 목록, 열기, 저장)를 제공합니다. 파일, 로그인, 권한은 시스템이 계속 관리하고, 편집기는 방문자의 브라우저에서 실행됩니다.
 
 [브라우저 버전 삽입](web-embedding.md)(영문)에는 다운로드와 검증, 최소 설정(파일을 둘 위치, 서버 설정, 문서를 여는 가장 작은 페이지), 그리고 모든 옵션, 함수, 이벤트가 나와 있습니다.
 
@@ -220,7 +220,7 @@ ibisOffice는 Word(.docx), Excel(.xlsx), PowerPoint(.pptx) 문서를 위한 포�
 
 ## 라이선스
 
-ibisOffice는 **AGPL-3.0-only와 상업용 라이선스로 이중 라이선스**가 적용됩니다.
+ibisOffice는 **AGPL-3.0-only와 상업용 라이선스로 이중 라이선스** 가 적용됩니다.
 
 - **AGPL-3.0**: 오픈 소스로서 자유롭게 사용, 수정, 배포할 수 있습니다. 수정한 버전을 네트워크를 통해 서비스로 제공한다면, 그 소스 코드도 AGPL-3.0으로 공개해야 합니다. [LICENSE](../LICENSE)를 참고하세요.
 - **상업용 라이선스**: ibisOffice를 AGPL-3.0 조건(소스 공개)을 충족할 수 없는 제품이나 서비스에 포함하려면 상업용 라이선스를 사용하세요. [COMMERCIAL-LICENSE.md](../COMMERCIAL-LICENSE.md)를 참고하세요.

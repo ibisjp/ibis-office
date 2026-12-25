@@ -39,6 +39,9 @@ pub struct SavedBytes {
 pub enum SaveError {
     /// The name says a format this document is not written as: nothing is written.
     Refused(Refusal),
+    /// The writer does not write a change of the model (K0321). `why` is the writer's own words, in Japanese; `undo`: without the change the document is saved
+    /// ([`of_writer`]).
+    Change { why: String, undo: bool },
     /// The writer failed.
     Failed(String),
 }
@@ -48,7 +51,8 @@ impl std::fmt::Display for SaveError {
         match self {
             SaveError::Refused(Refusal::NotWritten(ext)) => write!(f, "a .{ext} is not written from this document (its name would say another format than its content)"),
             SaveError::Refused(Refusal::DrawingAsVsdxOnly) => f.write_str("a drawing is written as .vsdx only"),
-            SaveError::Failed(why) => f.write_str(why),
+            // The server's and the command line's words of a refused change stay the writer's own: programs outside tell the errors by them.
+            SaveError::Change { why, .. } | SaveError::Failed(why) => f.write_str(why),
         }
     }
 }
@@ -63,6 +67,18 @@ fn failed(e: impl ToString) -> SaveError {
     SaveError::Failed(e.to_string())
 }
 
+/// The error of a writer that wrote `model` on `source`: a refused change, or a failure.
+///
+/// A file of Office's own is compared with the model it was read as, so what is refused is a change made since, and undoing it lets the file be saved. A document built on a
+/// blank package (Markdown, text, CSV...) is all change to its writer, and what is refused may have been in it when it was opened; a Marp deck's window changes it as it opens.
+pub fn of_writer(error: &ibis_formats::Error, source: &Source, model: &Presentation) -> SaveError {
+    if error.is_refusal() {
+        SaveError::Change { why: error.to_string(), undo: !source.preserves_blank_baseline() && !source.is_blank_package() && model.marp.is_none() }
+    } else {
+        SaveError::Failed(error.to_string())
+    }
+}
+
 fn source_of<'a>(request: &SaveRequest<'a>) -> Result<&'a Source, SaveError> {
     request.source.ok_or_else(|| SaveError::Failed("this document has no file to write it in yet".into()))
 }
@@ -71,7 +87,14 @@ fn source_of<'a>(request: &SaveRequest<'a>) -> Result<&'a Source, SaveError> {
 pub fn plan(request: &SaveRequest) -> Result<Planned, SaveError> {
     let format = save_format::choose(request.facts, request.name).map_err(SaveError::Refused)?;
     let made = |bytes: Vec<u8>, protect: bool| Ok(Planned::Bytes(SavedBytes { bytes, format, protect, xls_report: None }));
+    if let Some(source) = request.source {
+        source.forget_controls_made_rich();
+    }
     let model = request.model;
+    let own = |write: &dyn Fn(&Source) -> Result<Vec<u8>, ibis_formats::Error>| {
+        let source = source_of(request)?;
+        made(write(source).map_err(|e| of_writer(&e, source, model))?, true)
+    };
     match format {
         SaveFormat::Package => Ok(Planned::Package),
         SaveFormat::DocumentPackage => {
@@ -84,11 +107,11 @@ pub fn plan(request: &SaveRequest) -> Result<Planned, SaveError> {
             } else {
                 own
             };
-            made(bytes.map_err(failed)?, true)
+            made(bytes.map_err(|e| of_writer(&e, source, model))?, true)
         }
-        SaveFormat::PresentationPackage => made(source_of(request)?.save_presentation(model, SaveOptions::default()).map_err(failed)?, true),
-        SaveFormat::Template => made(source_of(request)?.save_template(model, SaveOptions::default()).map_err(failed)?, true),
-        SaveFormat::Slideshow => made(source_of(request)?.save_slideshow(model, SaveOptions::default()).map_err(failed)?, true),
+        SaveFormat::PresentationPackage => own(&|source| source.save_presentation(model, SaveOptions::default())),
+        SaveFormat::Template => own(&|source| source.save_template(model, SaveOptions::default())),
+        SaveFormat::Slideshow => own(&|source| source.save_slideshow(model, SaveOptions::default())),
         SaveFormat::Odt => made(ibis_odf::export_docx_to_odt(model).map_err(failed)?, !request.copy),
         SaveFormat::Odp => made(ibis_odf::write_odp(model).map_err(failed)?, !request.copy),
         SaveFormat::Ods => {
@@ -124,15 +147,15 @@ pub fn plan(request: &SaveRequest) -> Result<Planned, SaveError> {
 }
 
 /// The kind's own package: the file as it was read with the changes written in.
-pub fn package(source: &Source, model: &Presentation) -> Result<Vec<u8>, String> {
-    source.save(model, SaveOptions::default()).map_err(|e| e.to_string())
+pub fn package(source: &Source, model: &Presentation) -> Result<Vec<u8>, SaveError> {
+    source.save(model, SaveOptions::default()).map_err(|e| of_writer(&e, source, model))
 }
 
 /// The bytes written under the request's name (the package made at once).
 pub fn bytes(request: &SaveRequest) -> Result<SavedBytes, SaveError> {
     match plan(request)? {
         Planned::Bytes(bytes) => Ok(bytes),
-        Planned::Package => Ok(SavedBytes { bytes: package(source_of(request)?, request.model).map_err(SaveError::Failed)?, format: SaveFormat::Package, protect: true, xls_report: None }),
+        Planned::Package => Ok(SavedBytes { bytes: package(source_of(request)?, request.model)?, format: SaveFormat::Package, protect: true, xls_report: None }),
     }
 }
 

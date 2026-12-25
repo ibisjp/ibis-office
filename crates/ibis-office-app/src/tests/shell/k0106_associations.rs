@@ -197,7 +197,9 @@ fn dll_in_bin() {
     let list = std::fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("../ibis-office-updater/distributed-files.txt")).unwrap();
     assert!(list.lines().any(|l| l.trim() == "bin/ibis_office_shellext.dll"), "the updater's list of distributed files has bin/ibis_office_shellext.dll");
     let script = std::fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("../../scripts/bundle-windows.ps1")).unwrap();
-    assert!(script.contains(r#"Copy-Item "$built\ibis_office_shellext.dll" "$app\bin""#), "the bundle script puts the DLL in bin");
+    // (One line copies every program of bin: the DLLs and ibis-office-com.exe.)
+    let into_bin = script.lines().any(|l| l.trim_start().starts_with("Copy-Item ") && l.contains(r#""$built\ibis_office_shellext.dll""#) && l.trim_end().ends_with(r#" "$app\bin""#));
+    assert!(into_bin, "the bundle script puts the DLL in bin");
 }
 
 // ---- K0114: the table ---------------------------------------------------------------------------------------------------------------

@@ -14,7 +14,7 @@ use crate::format::with_format;
 use crate::editor::BaseEditor;
 
 /// The new, empty file of `kind`. A drawing's model is its own blank (the page); its source is the blank package that stands behind every file the shell writes itself.
-pub(crate) fn new_opened(kind: ibis_formats::Kind) -> Result<ibis_formats::Opened, String> {
+pub fn new_opened(kind: ibis_formats::Kind) -> Result<ibis_formats::Opened, String> {
     if kind == ibis_formats::Kind::Diagram {
         let source = ibis_formats::blank_file(kind).and_then(ibis_formats::open).map_err(|e| e.to_string())?.source;
         return Ok(ibis_formats::Opened { presentation: ibis_formats::blank(kind), source });
@@ -219,7 +219,7 @@ pub fn new_file_name(kind: ibis_formats::Kind) -> SharedString {
     (crate::format::info(kind).new_file_name)()
 }
 
-thread_local! {
+ibis_tls::thread_local! {
     /// How many new files of each kind (document, workbook, presentation) this session has made. Closing one does not give its number back (as in Office).
     static NEW_FILES: std::cell::Cell<[u32; 5]> = const { std::cell::Cell::new([0; 5]) };
 }
@@ -272,20 +272,26 @@ impl BaseEditor {
         }
         let source = self.source.clone().ok_or(crate::i18n::text("_shell.this-file-cannot-be-saved-yet").to_string())?;
         // save-bytes-ok: the document as it is now for a PDF, a print or a picture (`current_bytes`, no file of a name).
-        let bytes = source.save(&self.presentation_for_save(), ibis_formats::SaveOptions::default()).map_err(|e| e.to_string())?;
+        let bytes = ibis_doc_service::save_bytes::package(&source, &self.presentation_for_save()).map_err(crate::save::save_error_text)?;
         Ok(self.without_signatures(bytes, false).0)
     }
 
     /// Write the file as it is now to `path`, leaving the file's own path.
     #[cfg(not(target_family = "wasm"))]
     pub fn copy_to(&self, path: &std::path::Path) -> Result<(), String> {
-        self.copy_job(path)?()
+        self.copy_job(path, None)?()
+    }
+
+    /// `copy_to` of `model` (this document's, with something put in it) in place of the model as it is now.
+    #[cfg(not(target_family = "wasm"))]
+    pub(crate) fn copy_model_to(&self, path: &std::path::Path, model: ibis_doc_model::Presentation) -> Result<(), String> {
+        self.copy_job(path, Some(model))?()
     }
 
     /// `copy_to`, the copy made and written on another thread with the box over the window meanwhile (K0200), then told.
     #[cfg(not(target_family = "wasm"))]
     pub(crate) fn copy_to_then(&mut self, path: std::path::PathBuf, window: &mut Window, cx: &mut Context<Self>) {
-        let job = match self.copy_job(&path) {
+        let job = match self.copy_job(&path, None) {
             Ok(job) => job,
             Err(error) => return self.report_written(Err(error), cx),
         };
@@ -295,9 +301,9 @@ impl BaseEditor {
         });
     }
 
-    /// The making and writing of a copy at `path` (`copy_to`), from a copy of the model as it is now: nothing of the window in it.
+    /// The making and writing of a copy at `path` (`copy_to`), from `given` or else a copy of the model as it is now: nothing of the window in it.
     #[cfg(not(target_family = "wasm"))]
-    fn copy_job(&self, path: &std::path::Path) -> Result<Box<dyn FnOnce() -> Result<(), String> + Send + 'static>, String> {
+    fn copy_job(&self, path: &std::path::Path, given: Option<ibis_doc_model::Presentation>) -> Result<Box<dyn FnOnce() -> Result<(), String> + Send + 'static>, String> {
         if self.is_foreign_read_only() { return Err(self.foreign_read_only_message().to_string()); }
         if self.foreign_source_path.as_deref().is_some_and(|original| crate::save::same_file(original, path) || path.extension().and_then(|ext| ext.to_str()).is_some_and(ibis_jtd::is_native_extension)) {
             return Err(crate::i18n::text("file.jtd-source-protected").to_string());
@@ -312,32 +318,33 @@ impl BaseEditor {
         }
         // What is written under the copy's name: the one choice of every save (`ibis_doc_service::save_bytes`), as a save under that name.
         let name = path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
+        let edited = given.is_some() || self.is_dirty();
+        let model = given.map_or_else(|| self.presentation_for_save(), std::borrow::Cow::Owned);
         let planned = {
-            let model = self.presentation_for_save();
             let request = ibis_doc_service::save_bytes::SaveRequest { model: &model, source: Some(&source), name: &name, facts: self.save_facts(), sheet: self.save_sheet(), copy: true };
             ibis_doc_service::save_bytes::plan(&request)
         };
         let (made, may_protect) = match planned.map_err(crate::save::save_error_text)? {
             ibis_doc_service::save_bytes::Planned::Bytes(other) => (Made::Bytes(other.bytes), other.protect),
-            ibis_doc_service::save_bytes::Planned::Package => (Made::Package(self.presentation_for_save().into_owned()), true),
+            ibis_doc_service::save_bytes::Planned::Package => (Made::Package(model.into_owned()), true),
         };
         // A signed file that was edited: the copy is written without the signatures (as a save is).
         let other_kind = self.path.as_deref().and_then(|own| own.extension()).map(|e| e.to_ascii_lowercase()) != path.extension().map(|e| e.to_ascii_lowercase());
-        let strip = self.signature.present && (other_kind || self.is_dirty());
+        let strip = self.signature.present && (other_kind || edited);
         // A copy keeps the protection of the file.
         let password = self.protection_password.clone().filter(|_| may_protect);
         let path = path.to_path_buf();
         Ok(Box::new(move || {
             let bytes = match made {
                 Made::Bytes(bytes) => bytes,
-                Made::Package(model) => ibis_doc_service::save_bytes::package(&source, &model)?,
+                Made::Package(model) => ibis_doc_service::save_bytes::package(&source, &model).map_err(crate::save::save_error_text)?,
             };
             let (bytes, _) = crate::save::without_signatures_if(bytes, strip);
             let bytes = match &password {
                 Some(password) => crate::save::protect(&bytes, password)?,
                 None => bytes,
             };
-            crate::save::write_replacing(&path, &bytes).map_err(|e| crate::i18n::format("file.cannot-write", &[("path", &path.display()), ("error", &e)]))
+            crate::save::write_replacing(&path, &bytes).map_err(|e| crate::save::cannot_write(&path, &e))
         }))
     }
 
@@ -361,7 +368,7 @@ impl BaseEditor {
             return Err(self.foreign_read_only_message().to_string());
         }
         let bytes = ibis_jtd::export_docx(self.presentation()).map_err(|e| e.to_string())?;
-        crate::save::write_replacing(path, &bytes).map_err(|e| e.to_string())
+        crate::save::write_replacing(path, &bytes).map_err(|e| crate::save::cannot_write(path, &e))
     }
 
     /// Export the recognized JTD content as a separate HTML document.
@@ -384,7 +391,7 @@ impl BaseEditor {
             return Err(self.foreign_read_only_message().to_string());
         }
         let bytes = ibis_jtd::export_html(self.presentation()).map_err(|e| e.to_string())?;
-        crate::save::write_replacing(path, &bytes).map_err(|e| e.to_string())
+        crate::save::write_replacing(path, &bytes).map_err(|e| crate::save::cannot_write(path, &e))
     }
 
     /// ファイル > パスワードで保護…: the window that sets the password (or takes it off).
@@ -431,13 +438,13 @@ impl BaseEditor {
     /// Ask for a new path (in the file's folder, named `name`), then run
     /// `then` with it.
     #[cfg(not(target_family = "wasm"))]
-    fn ask_path(&mut self, name: String, window: &mut Window, cx: &mut Context<Self>, then: impl FnOnce(&mut Self, std::path::PathBuf, &mut Window, &mut Context<Self>) + 'static) {
+    pub fn ask_path(&mut self, name: String, window: &mut Window, cx: &mut Context<Self>, then: impl FnOnce(&mut Self, std::path::PathBuf, &mut Window, &mut Context<Self>) + 'static) {
         self.ask_path_as(crate::save::RefusedWay::Export, name, window, cx, then);
     }
 
     /// `ask_path`, a refusal told as `way` says.
     #[cfg(not(target_family = "wasm"))]
-    fn ask_path_as(&mut self, way: crate::save::RefusedWay, name: String, window: &mut Window, cx: &mut Context<Self>, then: impl FnOnce(&mut Self, std::path::PathBuf, &mut Window, &mut Context<Self>) + 'static) {
+    pub fn ask_path_as(&mut self, way: crate::save::RefusedWay, name: String, window: &mut Window, cx: &mut Context<Self>, then: impl FnOnce(&mut Self, std::path::PathBuf, &mut Window, &mut Context<Self>) + 'static) {
         // The one place every export and copy asks where to write: the format's refusal (a presentation's master view is closed
         // first) is told here, before the dialog, and again once the path is chosen, so no kind of file can be left out.
         if self.refuse_as(way, cx) {
@@ -564,7 +571,7 @@ impl BaseEditor {
             && let Some(original) = self.presentation().pdf_protection.as_ref().map(|p| p.original.clone()).or_else(|| self.presentation().pdf_bytes.clone())
         {
             return Ok(Box::new(move || {
-                crate::save::write_replacing(&pdf, &original).map_err(|e| crate::i18n::format("file.cannot-write", &[("path", &pdf.display()), ("error", &e)]))?;
+                crate::save::write_replacing(&pdf, &original).map_err(|e| crate::save::cannot_write(&pdf, &e))?;
                 Ok(pdf)
             }));
         }
@@ -581,49 +588,16 @@ impl BaseEditor {
         let (stem, mut ext) = self.name_parts();
         if self.is_foreign_read_only() { ext = ibis_formats::document_types::EXT_DOCX.into(); }
         let own_args = with_format!(self, export_args(self));
-        let job_cli_args = job.cli_args(&own_args);
-        let crate::format::PdfJob { bytes, format, .. } = job;
-        let export_format = if !printing && format == "pdf" {
-            crate::settings_dialog::export_pdf_standard()
-        } else {
-            format
-        };
+        let mut job = job;
+        if !printing && job.format == "pdf" {
+            job.format = crate::settings_dialog::export_pdf_standard();
+        }
         Ok(Box::new(move || {
-            let dir = ibis_doc_model::app_temp::app_temp_dir().join(format!("ibisoffice-export-{}", std::process::id()));
-            let _ = std::fs::remove_dir_all(&dir);
-            let out = dir.join("out");
-            std::fs::create_dir_all(&out).map_err(|e| e.to_string())?;
-            let file = dir.join(format!("{stem}.{ext}"));
-            std::fs::write(&file, &bytes).map_err(|e| e.to_string())?;
-            let program = export_program()?;
-            let mut cmd = std::process::Command::new(program);
-            cmd.args(["--export", export_format, "--out-dir"]).arg(&out);
-            cmd.args(&job_cli_args);
-            cmd.arg(&file);
-            let (status, stderr) = crate::save::run_export_program_with_stderr(&mut cmd).map_err(|e| e.to_string())?;
-            if !status.success() {
-                let detail: String = stderr
-                    .lines()
-                    .map(str::trim)
-                    .filter(|l| !l.is_empty() && !l.starts_with("ibisOffice timing:"))
-                    .collect::<Vec<_>>()
-                    .join("\n");
-                if !detail.is_empty() {
-                    return Err(detail);
-                }
-                return Err(crate::i18n::format("file.pdf-exit", &[("status", &status)]));
-            }
-            let made = std::fs::read_dir(&out)
-                .map_err(|e| e.to_string())?
-                .filter_map(Result::ok)
-                .map(|e| e.path())
-                .find(|p| ibis_formats::document_types::path_has_ext(p, ibis_formats::document_types::EXT_PDF))
-                .ok_or(crate::i18n::text("_shell.could-not-create-the-pdf").to_string())?;
-            let data = std::fs::read(&made).map_err(|e| e.to_string())?;
+            let data = made_pdf(job, &stem, &ext, own_args)?;
             let mut dest = pdf;
             if let Err(e) = crate::save::write_replacing(&dest, &data) {
                 if !printing {
-                    return Err(crate::i18n::format("file.cannot-write", &[("path", &dest.display()), ("error", &e)]));
+                    return Err(crate::save::cannot_write(&dest, &e));
                 }
                 let parent = dest.parent().map(std::path::Path::to_path_buf).unwrap_or_else(std::env::temp_dir);
                 let mut wrote = false;
@@ -639,10 +613,9 @@ impl BaseEditor {
                     }
                 }
                 if !wrote {
-                    return Err(crate::i18n::format("file.cannot-write", &[("path", &dest.display()), ("error", &e)]));
+                    return Err(crate::save::cannot_write(&dest, &e));
                 }
             }
-            let _ = std::fs::remove_dir_all(&dir);
             Ok(dest)
         }))
     }
@@ -673,7 +646,7 @@ impl BaseEditor {
                 return Err(crate::i18n::format("file.pdf-exit", &[("status", &status)]));
             }
             let made = std::fs::read(out.join(format!("{stem}.html"))).map_err(|e| e.to_string())?;
-            crate::save::write_replacing(&target, &made).map_err(|e| crate::i18n::format("file.cannot-write", &[("path", &target.display()), ("error", &e)]))?;
+            crate::save::write_replacing(&target, &made).map_err(|e| crate::save::cannot_write(&target, &e))?;
             let _ = std::fs::remove_dir_all(&dir);
             Ok(target)
         }))
@@ -727,13 +700,14 @@ impl BaseEditor {
             }
             if made.len() == 1 {
                 let data = std::fs::read(&made[0]).map_err(|e| e.to_string())?;
-                crate::save::write_replacing(&png, &data).map_err(|e| crate::i18n::format("file.cannot-write", &[("path", &png.display()), ("error", &e)]))?;
+                crate::save::write_replacing(&png, &data).map_err(|e| crate::save::cannot_write(&png, &e))?;
             } else {
                 // The pictures' bytes are the second half as one (K0200 T5).
                 let all: u64 = made.iter().filter_map(|p| std::fs::metadata(p).ok()).map(|m| m.len()).sum();
                 ibis_formats::progress::of_this_thread().bytes_begin_all(all);
                 let parent = png.parent().unwrap_or_else(|| std::path::Path::new("."));
                 let target_stem = png.file_stem().and_then(|s| s.to_str()).unwrap_or(&stem);
+                let mut before: Option<std::path::PathBuf> = None;
                 for (idx, p) in made.iter().enumerate() {
                     let dest = parent.join(format!("{target_stem}-{:02}.png", idx + 1));
 
@@ -741,7 +715,8 @@ impl BaseEditor {
                         return Err(read_only_message.clone());
                     }
                     let data = std::fs::read(p).map_err(|e| e.to_string())?;
-                    crate::save::write_replacing(&dest, &data).map_err(|e| crate::i18n::format("file.cannot-write", &[("path", &dest.display()), ("error", &e)]))?;
+                    crate::save::write_beside(before.as_deref(), &dest, &data)?;
+                    before = Some(dest);
                 }
             }
             let _ = std::fs::remove_dir_all(&dir);
@@ -788,10 +763,9 @@ impl BaseEditor {
 
             use image::codecs::gif::{GifEncoder, Repeat};
             use image::{Delay, Frame};
-            use std::fs::File;
 
-            let file_out = File::create(&gif_path).map_err(|e| e.to_string())?;
-            let mut encoder = GifEncoder::new_with_speed(file_out, GIF_COLOUR_SPEED);
+            let mut gif = Vec::new();
+            let mut encoder = GifEncoder::new_with_speed(&mut gif, GIF_COLOUR_SPEED);
             encoder.set_repeat(Repeat::Infinite).map_err(|e| e.to_string())?;
 
             // The second half: each picture put in the GIF as written (K0200 T5).
@@ -803,6 +777,9 @@ impl BaseEditor {
                 encoder.encode_frame(frame).map_err(|e| e.to_string())?;
                 progress.bytes_written(1);
             }
+            drop(encoder);
+            // (The pictures were the second half of the progress: the bytes are not counted again.)
+            ibis_formats::progress::Progress::default().run(|| crate::save::write_replacing(&gif_path, &gif)).map_err(|e| crate::save::cannot_write(&gif_path, &e))?;
 
             let _ = std::fs::remove_dir_all(&dir);
             Ok(gif_path)
@@ -825,7 +802,7 @@ impl BaseEditor {
                 };
                 this.report(Ok(crate::i18n::text("_shell.exporting-to-pdf").into()), cx);
                 this.write_in_background(label, job, window, cx, |this, result, _, cx| {
-                    this.report_written(result.map(|p| crate::i18n::format("file.pdf-done", &[("path", &p.display())])), cx)
+                    this.report_written(result.map(|p| crate::i18n::format("file.pdf-done", &[("path", &crate::save::shown_path(&p))])), cx)
                 });
             });
         }
@@ -854,7 +831,7 @@ impl BaseEditor {
                 };
                 this.report(Ok(crate::i18n::text("_shell.exporting-png").into()), cx);
                 this.write_in_background(label, job, window, cx, |this, result, _, cx| {
-                    this.report_written(result.map(|p| crate::i18n::format("file.png-done", &[("path", &p.display())])), cx)
+                    this.report_written(result.map(|p| crate::i18n::format("file.png-done", &[("path", &crate::save::shown_path(&p))])), cx)
                 });
             });
         }
@@ -871,11 +848,11 @@ impl BaseEditor {
             self.ask_path(format!("{stem}.odp"), window, cx, |this, path, window, cx| {
                 // Made and written on another thread from a copy of the model, the box over the window meanwhile (K0200); a new file beside it, moved over the name when whole.
                 let job = this.named_save_job(&path);
-                let done = crate::i18n::format("file.odp-done", &[("path", &path.display())]);
+                let done = crate::i18n::format("file.odp-done", &[("path", &crate::save::shown_path(&path))]);
                 let label = crate::save::busy_label("file.exporting-progress", &path);
                 this.write_in_background(label, move || {
                     let bytes = job.bytes()?;
-                    crate::save::write_replacing(&path, &bytes).map_err(|e| crate::i18n::format("file.cannot-write", &[("path", &path.display()), ("error", &e)]))?;
+                    crate::save::write_replacing(&path, &bytes).map_err(|e| crate::save::cannot_write(&path, &e))?;
                     Ok(done)
                 }, window, cx, |this, result, _, cx| this.report_written(result, cx));
             });
@@ -901,7 +878,7 @@ impl BaseEditor {
                 };
                 this.report(Ok(crate::i18n::text("_shell.exporting-png").into()), cx);
                 this.write_in_background(label, job, window, cx, |this, result, _, cx| {
-                    this.report_written(result.map(|p| crate::i18n::format("file.png-done", &[("path", &p.display())])), cx)
+                    this.report_written(result.map(|p| crate::i18n::format("file.png-done", &[("path", &crate::save::shown_path(&p))])), cx)
                 });
             });
         }
@@ -928,7 +905,7 @@ impl BaseEditor {
                 };
                 this.report(Ok(crate::i18n::text("_shell.exporting-gif").into()), cx);
                 this.write_in_background(label, job, window, cx, |this, result, _, cx| {
-                    this.report_written(result.map(|p| crate::i18n::format("file.gif-done", &[("path", &p.display())])), cx)
+                    this.report_written(result.map(|p| crate::i18n::format("file.gif-done", &[("path", &crate::save::shown_path(&p))])), cx)
                 });
             });
         }
@@ -949,12 +926,12 @@ impl BaseEditor {
                 // Made and written on another thread from a copy of the model, the box over the window meanwhile (K0200); what the name says, as every save (`save_bytes`).
                 let job = this.named_save_job(&path);
                 let strip = this.signature.present;
-                let done = crate::i18n::format("file.ppsx-done", &[("path", &path.display())]);
+                let done = crate::i18n::format("file.ppsx-done", &[("path", &crate::save::shown_path(&path))]);
                 let label = crate::save::busy_label("file.exporting-progress", &path);
                 this.write_in_background(label, move || {
                     let bytes = job.bytes()?;
                     let (bytes, _) = crate::save::without_signatures_if(bytes, strip);
-                    crate::save::write_replacing(&path, &bytes).map_err(|e| crate::i18n::format("file.cannot-write", &[("path", &path.display()), ("error", &e)]))?;
+                    crate::save::write_replacing(&path, &bytes).map_err(|e| crate::save::cannot_write(&path, &e))?;
                     Ok(done)
                 }, window, cx, |this, result, _, cx| this.report_written(result, cx));
             });
@@ -976,12 +953,12 @@ impl BaseEditor {
                 // Made and written on another thread from a copy of the model, the box over the window meanwhile (K0200); what the name says, as every save (`save_bytes`).
                 let job = this.named_save_job(&path);
                 let strip = this.signature.present;
-                let done = crate::i18n::format("file.potx-done", &[("path", &path.display())]);
+                let done = crate::i18n::format("file.potx-done", &[("path", &crate::save::shown_path(&path))]);
                 let label = crate::save::busy_label("file.exporting-progress", &path);
                 this.write_in_background(label, move || {
                     let bytes = job.bytes()?;
                     let (bytes, _) = crate::save::without_signatures_if(bytes, strip);
-                    crate::save::write_replacing(&path, &bytes).map_err(|e| crate::i18n::format("file.cannot-write", &[("path", &path.display()), ("error", &e)]))?;
+                    crate::save::write_replacing(&path, &bytes).map_err(|e| crate::save::cannot_write(&path, &e))?;
                     Ok(done)
                 }, window, cx, |this, result, _, cx| this.report_written(result, cx));
             });
@@ -1003,12 +980,12 @@ impl BaseEditor {
                 };
                 // Made and written on another thread from a copy of the model, the box over the window meanwhile (K0200).
                 let model = this.presentation().clone();
-                let done = crate::i18n::format("file.thmx-done", &[("path", &path.display())]);
+                let done = crate::i18n::format("file.thmx-done", &[("path", &crate::save::shown_path(&path))]);
                 let label = crate::save::busy_label("file.exporting-progress", &path);
                 this.write_in_background(label, move || {
                     let theme_name = path.file_stem().and_then(|s| s.to_str());
                     let bytes = source.save_theme(&model, theme_name).map_err(|e| e.to_string())?;
-                    crate::save::write_replacing(&path, &bytes).map_err(|e| crate::i18n::format("file.cannot-write", &[("path", &path.display()), ("error", &e)]))?;
+                    crate::save::write_replacing(&path, &bytes).map_err(|e| crate::save::cannot_write(&path, &e))?;
                     Ok(done)
                 }, window, cx, |this, result, _, cx| this.report_written(result, cx));
             });
@@ -1023,7 +1000,7 @@ impl BaseEditor {
         let source = self.source.clone().ok_or_else(|| crate::i18n::text("_shell.saving-new-documents-is-not-yet-supported").to_string())?;
         let theme_name = path.file_stem().and_then(|s| s.to_str());
         let bytes = source.save_theme(self.presentation(), theme_name).map_err(|e| e.to_string())?;
-        crate::save::write_replacing(&path, &bytes).map_err(|e| crate::i18n::format("file.cannot-write", &[("path", &path.display()), ("error", &e)]))?;
+        crate::save::write_replacing(&path, &bytes).map_err(|e| crate::save::cannot_write(&path, &e))?;
         Ok(())
     }
 
@@ -1040,12 +1017,12 @@ impl BaseEditor {
                 // Made and written on another thread from a copy of the model, the box over the window meanwhile (K0200); what the name says, as every save (`save_bytes`).
                 let job = this.named_save_job(&path);
                 let strip = this.signature.present;
-                let done = crate::i18n::format("file.xltx-done", &[("path", &path.display())]);
+                let done = crate::i18n::format("file.xltx-done", &[("path", &crate::save::shown_path(&path))]);
                 let label = crate::save::busy_label("file.exporting-progress", &path);
                 this.write_in_background(label, move || {
                     let bytes = job.bytes()?;
                     let (bytes, _) = crate::save::without_signatures_if(bytes, strip);
-                    crate::save::write_replacing(&path, &bytes).map_err(|e| crate::i18n::format("file.cannot-write", &[("path", &path.display()), ("error", &e)]))?;
+                    crate::save::write_replacing(&path, &bytes).map_err(|e| crate::save::cannot_write(&path, &e))?;
                     Ok(done)
                 }, window, cx, |this, result, _, cx| this.report_written(result, cx));
             });
@@ -1072,12 +1049,12 @@ impl BaseEditor {
                 // Made and written on another thread from a copy of the model, the box over the window meanwhile (K0200).
                 let model = this.presentation().clone();
                 let strip = this.signature.present;
-                let done = crate::i18n::format("file.without-macros-done", &[("path", &path.display())]);
+                let done = crate::i18n::format("file.without-macros-done", &[("path", &crate::save::shown_path(&path))]);
                 let label = crate::save::busy_label("file.exporting-progress", &path);
                 this.write_in_background(label, move || {
                     let bytes = source.save_without_macros(&model, ibis_formats::SaveOptions::default()).map_err(|e| e.to_string())?;
                     let (bytes, _) = crate::save::without_signatures_if(bytes, strip);
-                    crate::save::write_replacing(&path, &bytes).map_err(|e| crate::i18n::format("file.cannot-write", &[("path", &path.display()), ("error", &e)]))?;
+                    crate::save::write_replacing(&path, &bytes).map_err(|e| crate::save::cannot_write(&path, &e))?;
                     Ok(done)
                 }, window, cx, |this, result, _, cx| this.report_written(result, cx));
             });
@@ -1090,7 +1067,8 @@ impl BaseEditor {
     /// system to print (Preview's print dialog on macOS).
     pub fn print(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         // A host that gave no printPdf (or switched `features.print` off) has no printing (the menu item is disabled too).
-        if !crate::host::print_allowed() {
+        // Nor has Android's app yet (`chrome::NOT_ON_ANDROID`: ⌃P of a keyboard).
+        if !crate::host::print_allowed() || crate::mobile_os::is_android_os() {
             return;
         }
         // A PDF whose password does not allow printing (GitHub issue #352).
@@ -1203,6 +1181,51 @@ pub fn open_pdf_in_default_app(pdf: &std::path::Path, cx: &mut App) -> Result<()
 /// took 9 minutes (K0200 T5's run).
 #[cfg(not(target_family = "wasm"))]
 const GIF_COLOUR_SPEED: i32 = 10;
+
+/// The PDF of `job` (a file called `stem`.`ext`), made by this program's `--export` run.
+#[cfg(not(any(target_family = "wasm", target_os = "android")))]
+fn made_pdf(job: crate::format::PdfJob, stem: &str, ext: &str, own_args: Vec<String>) -> Result<Vec<u8>, String> {
+    let dir = ibis_doc_model::app_temp::app_temp_dir().join(format!("ibisoffice-export-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    let out = dir.join("out");
+    std::fs::create_dir_all(&out).map_err(|e| e.to_string())?;
+    let file = dir.join(format!("{stem}.{ext}"));
+    std::fs::write(&file, &job.bytes).map_err(|e| e.to_string())?;
+    let program = export_program()?;
+    let mut cmd = std::process::Command::new(program);
+    let export_format = job.format;
+    cmd.args(["--export", export_format, "--out-dir"]).arg(&out);
+    cmd.args(job.cli_args(&own_args));
+    cmd.arg(&file);
+    let (status, stderr) = crate::save::run_export_program_with_stderr(&mut cmd).map_err(|e| e.to_string())?;
+    if !status.success() {
+        let detail: String = stderr
+            .lines()
+            .map(str::trim)
+            .filter(|l| !l.is_empty() && !l.starts_with("ibisOffice timing:"))
+            .collect::<Vec<_>>()
+            .join("\n");
+        if !detail.is_empty() {
+            return Err(detail);
+        }
+        return Err(crate::i18n::format("file.pdf-exit", &[("status", &status)]));
+    }
+    let made = std::fs::read_dir(&out)
+        .map_err(|e| e.to_string())?
+        .filter_map(Result::ok)
+        .map(|e| e.path())
+        .find(|p| ibis_formats::document_types::path_has_ext(p, ibis_formats::document_types::EXT_PDF))
+        .ok_or(crate::i18n::text("_shell.could-not-create-the-pdf").to_string())?;
+    let data = std::fs::read(&made).map_err(|e| e.to_string())?;
+    let _ = std::fs::remove_dir_all(&dir);
+    Ok(data)
+}
+
+/// The PDF of `job` made in the app: Android starts no second program of the app (K0305 A13).
+#[cfg(target_os = "android")]
+fn made_pdf(job: crate::format::PdfJob, stem: &str, ext: &str, own_args: Vec<String>) -> Result<Vec<u8>, String> {
+    crate::app_hooks::in_app_pdf(job, format!("{stem}.{ext}"), own_args)
+}
 
 /// The program that exports, started with `--export`: the app itself, whatever the user named it; for a test program the ibisOffice built beside it.
 #[cfg(not(target_family = "wasm"))]

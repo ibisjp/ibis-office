@@ -1,18 +1,20 @@
 # What Windows had for each region (HKCU\Control Panel\International, as Excel read it with Application.International) when Excel (Microsoft 365, 16.0) was measured on 2026-11-28
 # by scripts/region/measure.ps1 (K0039). The correct answers of the tests of the regional reading, and the values for a place that cannot read the systems own (the web version).
 # The app reads the values from the system (ibis_office_shell::region_setting). date_order is the iDate of Windows: 0 month-day-year, 1 day-month-year, 2 year-month-day. Made by gen_regions.py.
-name	decimal	thousands	list	date_order	date_separator	currency	grouping	short_date
-ja-JP	.	,	,	2	/	\u00a5	3;0	yyyy/MM/dd
-en-US	.	,	,	0	/	$	3;0	M/d/yyyy
-en-GB	.	,	,	1	/	\u00a3	3;0	dd/MM/yyyy
-de-DE	,	.	;	1	.	\u20ac	3;0	dd.MM.yyyy
-fr-FR	,	\u202f	;	1	/	\u20ac	3;0	dd/MM/yyyy
-zh-CN	.	,	,	2	/	\u00a5	3;0	yyyy/M/d
-ko-KR	.	,	,	2	-	\u20a9	3;0	yyyy-MM-dd
-es-ES	,	.	;	1	/	\u20ac	3;0	dd/MM/yyyy
-pt-BR	,	.	;	1	/	R$	3;0	dd/MM/yyyy
-ru-RU	,	\u00a0	;	1	.	\u20bd	3;0	dd.MM.yyyy
-de-CH	.	\u2019	;	1	.	CHF	3;0	dd.MM.yyyy
-sv-SE	,	\u00a0	;	2	-	kr	3;0	yyyy-MM-dd
-en-IN	.	,	,	1	-	\u20b9	3;2;0	dd-MM-yyyy
-th-TH	.	,	,	1	/	\u0e3f	3;0	d/M/yyyy
+# currency_positive and currency_negative (#477): Windows' own order of the currency sign, the number and the minus (LOCALE_ICURRENCY, LOCALE_INEGCURR; .NET's CurrencyPositivePattern and
+# CurrencyNegativePattern, the same numbers) of the region without the user's overrides, read on 2026-12-22 by .NET Framework's CultureInfo(name, false) (scripts/corpus/windows_currency_nls_477.ps1).
+name	decimal	thousands	list	date_order	date_separator	currency	grouping	short_date	currency_positive	currency_negative
+ja-JP	.	,	,	2	/	\u00a5	3;0	yyyy/MM/dd	0	1
+en-US	.	,	,	0	/	$	3;0	M/d/yyyy	0	0
+en-GB	.	,	,	1	/	\u00a3	3;0	dd/MM/yyyy	0	1
+de-DE	,	.	;	1	.	\u20ac	3;0	dd.MM.yyyy	3	8
+fr-FR	,	\u202f	;	1	/	\u20ac	3;0	dd/MM/yyyy	3	8
+zh-CN	.	,	,	2	/	\u00a5	3;0	yyyy/M/d	0	2
+ko-KR	.	,	,	2	-	\u20a9	3;0	yyyy-MM-dd	0	1
+es-ES	,	.	;	1	/	\u20ac	3;0	dd/MM/yyyy	3	8
+pt-BR	,	.	;	1	/	R$	3;0	dd/MM/yyyy	2	9
+ru-RU	,	\u00a0	;	1	.	\u20bd	3;0	dd.MM.yyyy	3	8
+de-CH	.	\u2019	;	1	.	CHF	3;0	dd.MM.yyyy	2	2
+sv-SE	,	\u00a0	;	2	-	kr	3;0	yyyy-MM-dd	3	8
+en-IN	.	,	,	1	-	\u20b9	3;2;0	dd-MM-yyyy	2	12
+th-TH	.	,	,	1	/	\u0e3f	3;0	d/M/yyyy	0	1

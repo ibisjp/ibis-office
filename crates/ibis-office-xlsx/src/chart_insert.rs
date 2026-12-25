@@ -227,7 +227,7 @@ impl PreviewJob {
     }
 }
 
-thread_local! {
+ibis_tls::thread_local! {
     /// The time the budget of the frames still allows (milliseconds) and when it was last worked out (where there are no threads).
     static PREVIEW_TIME: std::cell::Cell<(f64, Option<crate::clock::Instant>)> = const { std::cell::Cell::new((PREVIEW_BUCKET_MS, None)) };
 }

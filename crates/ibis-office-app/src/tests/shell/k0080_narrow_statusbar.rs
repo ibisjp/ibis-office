@@ -66,6 +66,8 @@ fn drawn_zoom_parts(s: &mut Scenario) -> Vec<String> {
 /// NS1 (the request): under 720 px on a touch device (719 and 400) the slider, the − and + and the percentage's button (with its ▲) are not drawn, on
 /// the document, the workbook and the presentation. The status bar still shows its page and hint.
 fn ns1_hidden() {
+    // #459: a desktop (Windows, macOS, Linux) keeps its bars on top whatever its input; the bars at the bottom of a narrow window are a phone's or a tablet's (iOS, Android).
+    let _phone = crate::shell::mobile_os::ForcedMobileOs::new();
     let _probe = buttons::Probe::new();
     for kind in KINDS {
         for width in [719.0, 400.0] {
@@ -79,14 +81,18 @@ fn ns1_hidden() {
     }
 }
 
-/// NS2 (unchanged; passes now): at 720 px and wider with a finger, and under 720 px with a mouse only (K0077), the controls are all drawn.
+/// NS2 (unchanged; passes now): at 720 px and wider with a finger, and under 720 px with a mouse only (K0077), the controls are all drawn
+/// (at 400 only as many as fit: #459).
 fn ns2_unchanged() {
     let _probe = buttons::Probe::new();
     for kind in KINDS {
         for (width, touch) in [(720.0, true), (1200.0, true), (719.0, false), (400.0, false), (1200.0, false)] {
             let mut s = screen(kind, width, touch);
             let parts = drawn_zoom_parts(&mut s);
-            for wanted in ZOOM_PARTS.iter().map(|s| s.to_string()).chain(["percentage".to_string()]) {
+            // #459 (2026-12-23): at 400 the whole zoom does not fit the status bar, and it ran past the window's right edge; there it folds (the slider
+            // first, `status_bar.rs` `ZoomFold`) and keeps the percentage, inside the window (`issue459_t13`). The wider windows keep every part.
+            let wanted: Vec<String> = if width < 600.0 { vec!["percentage".to_string()] } else { ZOOM_PARTS.iter().map(|s| s.to_string()).chain(["percentage".to_string()]).collect() };
+            for wanted in wanted {
                 assert!(parts.contains(&wanted), "{kind:?} at {width} (touch {touch}): {wanted} is drawn: {parts:?}");
             }
             assert_eq!(has_fit(&mut s), kind != Kind::Workbook, "{kind:?} at {width} (touch {touch}): the fit icon is drawn (not on a workbook)");
@@ -111,6 +117,8 @@ fn ns3_zoom_still_works() {
 /// NS4: the controls follow the window and the finger: a touch window 1200 → 700 → 1200 shows, hides, shows; a mouse-only window 700 keeps them,
 /// and the first touch on it (`touch_seen`) takes them away.
 fn ns4_follows_the_window() {
+    // #459: a desktop (Windows, macOS, Linux) keeps its bars on top whatever its input; the bars at the bottom of a narrow window are a phone's or a tablet's (iOS, Android).
+    let _phone = crate::shell::mobile_os::ForcedMobileOs::new();
     let _probe = buttons::Probe::new();
     let mut s = screen(Kind::Document, 1200.0, true);
     assert!(drawn_zoom_parts(&mut s).contains(&"status-zoom-slider".to_string()), "1200: shown");
@@ -157,6 +165,8 @@ fn workbook_bar(width: f32, touch: bool) -> (f32, f32, Option<f32>) {
 /// by their width, with the gap that was before them, within 40 px), its left end is the one of the same window with a mouse (zoom drawn), and it does
 /// not go past the window's right edge.
 fn ns5_scrollbar_extends() {
+    // #459: a desktop (Windows, macOS, Linux) keeps its bars on top whatever its input; the bars at the bottom of a narrow window are a phone's or a tablet's (iOS, Android).
+    let _phone = crate::shell::mobile_os::ForcedMobileOs::new();
     let (left_mouse, right_mouse, zoom) = workbook_bar(719.0, false);
     let zoom = zoom.expect("setup: the mouse-only window draws the zoom");
     assert!(zoom > 150.0, "setup: the zoom controls are wide ({zoom})");

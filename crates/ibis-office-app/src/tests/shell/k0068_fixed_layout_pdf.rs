@@ -169,7 +169,17 @@ fn ql_all_pages() {
 /// ql-all-pages Q04, Q05: only the thumbnail asks for one page, only `quicklook_pdf` turns a count into a range, and the old name is nowhere.
 fn ql_all_pages_rules() {
     let root = crate::shell::scenario::repo_root();
-    let read = |p: &str| std::fs::read_to_string(root.join(p)).unwrap_or_else(|e| panic!("{p}: {e}"));
+    // The Quick Look extensions' code is in apps/, which the public tree leaves out: there only the crate's own file is checked.
+    let apps = ibis_doc_model::test_fixture::apps_present("apps/macos/quicklook, apps/ios/quicklook");
+    let read = |p: &str| match p.strip_prefix("apps/") {
+        Some(_) => ibis_doc_model::test_fixture::app_text(p).expect("apps/ is here"),
+        None => std::fs::read_to_string(root.join(p)).unwrap_or_else(|e| panic!("{p}: {e}")),
+    };
+    if !apps {
+        let text = read("crates/ibis-quicklook/src/lib.rs");
+        assert!(!text.contains("render_first_page_pdf") && !text.contains("IbisQLRenderFirstPage"), "the name that said one page is still here");
+        return;
+    }
     for dir in ["apps/macos/quicklook", "apps/ios/quicklook"] {
         assert!(read(&format!("{dir}/ThumbnailProvider.m")).contains("IbisQLRenderPdf(file, 1, &status)"), "{dir}: the thumbnail draws one page");
         let preview = read(&format!("{dir}/PreviewProvider.m"));

@@ -12,11 +12,10 @@ use gpui_kit::*;
 use crate::editor::BaseEditor;
 
 static ON: Mutex<Option<bool>> = Mutex::new(None);
+/// Another process may change it too: what it wrote is read again.
+static WATCH: crate::kept_file::Watch = crate::kept_file::Watch::new();
 
 fn store_path() -> Option<PathBuf> {
-    if cfg!(feature = "scenarios") {
-        return None;
-    }
     let base = crate::app_data::base();
     Some(base?.join("ibisOffice").join("docx-backup.tsv"))
 }
@@ -24,20 +23,26 @@ fn store_path() -> Option<PathBuf> {
 /// Whether a backup copy is made when a document is saved over a file.
 /// Back to the default (the scenarios start each from it).
 pub(crate) fn reset() {
+    #[cfg(feature = "scenarios")]
+    if let Some(path) = store_path() {
+        let _ = std::fs::remove_file(path);
+    }
+    WATCH.forget();
     *ON.lock().unwrap_or_else(|e| e.into_inner()) = None;
 }
 
 pub fn backup_enabled() -> bool {
     let mut guard = ON.lock().unwrap_or_else(|e| e.into_inner());
-    *guard.get_or_insert_with(|| store_path().and_then(|p| std::fs::read_to_string(p).ok()).is_some_and(|c| c.lines().any(|l| l.trim() == "always_create_backup\t1")))
+    if let Some(text) = store_path().and_then(|p| WATCH.changed(&p)) {
+        *guard = Some(text.lines().any(|l| l.trim() == "always_create_backup\t1"));
+    }
+    *guard.get_or_insert_default()
 }
 
 pub(crate) fn set_backup_enabled(on: bool) {
     if let Some(path) = store_path() {
-        if let Some(parent) = path.parent() {
-            let _ = std::fs::create_dir_all(parent);
-        }
-        let _ = std::fs::write(path, format!("always_create_backup\t{}\n", u8::from(on)));
+        let line = |on: bool| format!("always_create_backup\t{}\n", u8::from(on));
+        let _ = crate::kept_file::change_lines(&path, &line(!on), &line(on), |line| line.split('\t').next().unwrap_or(line));
     }
     *ON.lock().unwrap_or_else(|e| e.into_inner()) = Some(on);
 }
@@ -55,7 +60,7 @@ pub fn make_backup(path: &Path) -> Result<Option<PathBuf>, String> {
         return Ok(None);
     }
     let to = backup_path(path);
-    std::fs::copy(path, &to).map_err(|e| e.to_string())?;
+    crate::kept_file::copy(path, &to).map_err(|e| e.to_string())?;
     Ok(Some(to))
 }
 

@@ -36,6 +36,7 @@ fn percent_decode(s: &str) -> String {
             i += 1;
         }
     }
+    // #499: a URL's percent escapes, not a part's XML.
     String::from_utf8(out).unwrap_or_else(|_| s.to_string())
 }
 
@@ -128,6 +129,9 @@ pub fn new_external_book(name: &str, data: Option<&[u8]>, formula: &str) -> Exte
         .filter_map(|s| Some((s.name.clone()?, ibis_doc_model::sheet_calc::sheet_of_slide(s)?.clone())))
         .collect();
     book.sheets = sheets.iter().map(|(n, _)| ExternalSheet { name: n.clone(), cells: Default::default() }).collect();
+    // The cells between two references a `:` joins (`[Book]Data!A2:[Book]Data!A6`, K0332): where a reference follows one on the same sheet, all from the one to the other.
+    let joined = formula.contains(":[") || formula.contains(":'");
+    let mut before: Option<(usize, ibis_calc::formula::AreaRef)> = None;
     ibis_calc::formula::rewrite_references(formula, |area| {
         let Some(sheet_ref) = area.sheet.as_ref().filter(|s| {
             s.book.as_deref().is_some_and(|b| {
@@ -140,6 +144,14 @@ pub fn new_external_book(name: &str, data: Option<&[u8]>, formula: &str) -> Exte
             None => i,
         };
         let (first_s, last_s) = (i.min(end_sheet), i.max(end_sheet));
+        let written = area;
+        let mut area = area.clone();
+        if joined && let Some((sheet, b)) = before.replace((i, written.clone())) && sheet == i && first_s == last_s {
+            area.start.row = area.start.row.min(b.start.row);
+            area.start.column = area.start.column.min(b.start.column);
+            area.end.row = area.end.row.max(b.end.row);
+            area.end.column = area.end.column.max(b.end.column);
+        }
         for s_idx in first_s..=last_s {
             let (rows, columns) = (area.start.row.min(area.end.row)..=area.start.row.max(area.end.row).min(area.start.row.min(area.end.row) + 9_999), area.start.column.min(area.end.column)..=area.start.column.max(area.end.column).min(area.start.column.min(area.end.column) + 99));
             for r in rows {
@@ -152,7 +164,7 @@ pub fn new_external_book(name: &str, data: Option<&[u8]>, formula: &str) -> Exte
                 }
             }
         }
-        Some(area.clone())
+        Some(written.clone())
     });
     book
 }

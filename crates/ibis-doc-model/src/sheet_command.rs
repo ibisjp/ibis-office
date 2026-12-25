@@ -68,10 +68,17 @@ pub struct CellSlot {
     pub cell: Option<SheetCell>,
 }
 
+/// Where a sheet of the workbook is: on its slide, or (while it is hidden) in the workbook, by its number there.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum SheetPlace {
+    Slide(SlideId),
+    Hidden(usize),
+}
+
 /// Cells (and the list of styles) of one sheet put back as they were.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct SheetPatch {
-    pub slide: SlideId,
+    pub place: SheetPlace,
     pub cells: Vec<CellSlot>,
     pub styles: Option<Vec<CellStyle>>,
     /// The pictures IMAGE asked for in cells (`Sheet::web_images`) as they were, so that an undo gives back the picture
@@ -692,7 +699,14 @@ fn fit_printed_extent(presentation: &mut Presentation, before: &HashMap<SlideId,
 
 fn apply_command(presentation: &mut Presentation, command: SheetCommand) -> Result<Command, EditError> {
     match command {
-        SheetCommand::SetCells { sheet: slide, edits } => set_cells(presentation, slide, edits),
+        SheetCommand::SetCells { sheet: slide, mut edits } => {
+            let heads = headings_among(presentation, slide, edits.iter().map(|e| (e.row, e.column)));
+            // A formula typed in a heading leaves the text "0" (Excel, measured: K0403).
+            for e in edits.iter_mut().filter(|e| matches!(e.input, CellInput::Formula(_)) && heads.iter().any(|h| (h.first_row, h.first_column) == (e.row, e.column))) {
+                e.input = CellInput::Value(CellValue::Text("0".into()));
+            }
+            change_with_headings(presentation, slide, heads, |p| set_cells(p, slide, edits))
+        }
         SheetCommand::SetDataTable { sheet: slide, table } => {
             let inverse = snapshot(presentation);
             {
@@ -734,7 +748,10 @@ fn apply_command(presentation: &mut Presentation, command: SheetCommand) -> Resu
         }
         SheetCommand::SetFormat { sheet: slide, ranges, change } => set_format(presentation, slide, ranges, change),
         SheetCommand::Restore(patches) => restore(presentation, patches),
-        SheetCommand::PasteCells { sheet: slide, cells } => put_cells(presentation, slide, cells),
+        SheetCommand::PasteCells { sheet: slide, cells } => {
+            let heads = headings_among(presentation, slide, cells.iter().map(|c| (c.row, c.column)));
+            change_with_headings(presentation, slide, heads, |p| put_cells(p, slide, cells))
+        }
         SheetCommand::ClearFormats { sheet: slide, ranges } => clear_formats(presentation, slide, ranges),
         SheetCommand::Insert { sheet: slide, axis, at, count } => structure(presentation, slide, true, axis, at, count),
         SheetCommand::Delete { sheet: slide, axis, at, count } => structure(presentation, slide, false, axis, at, count),
@@ -1467,6 +1484,19 @@ pub fn sheet_mut(presentation: &mut Presentation, slide: SlideId) -> Result<&mut
     Ok(sheet)
 }
 
+/// The worksheet at `place`, to change.
+fn sheet_at_mut(presentation: &mut Presentation, place: SheetPlace) -> Result<&mut Sheet, EditError> {
+    match place {
+        SheetPlace::Slide(slide) => sheet_mut(presentation, slide),
+        SheetPlace::Hidden(index) => {
+            let sheet = presentation.workbook.as_mut().and_then(|w| Arc::make_mut(w).sheets.get_mut(index)).and_then(|s| s.hidden.as_mut()).ok_or(EditError::IndexOutOfRange)?;
+            let sheet = Arc::make_mut(sheet);
+            sheet.cells.bump_content_id();
+            Ok(sheet)
+        }
+    }
+}
+
 /// The worksheet on `slide`, to change only its zoom (leaving `cells.content_id()` unchanged).
 fn sheet_zoom_mut(presentation: &mut Presentation, slide: SlideId) -> Result<&mut Sheet, EditError> {
     let s = presentation.slide_mut(slide).ok_or(EditError::NoSuchSlide(slide))?;
@@ -1492,6 +1522,42 @@ pub(crate) fn sheet_of(presentation: &Presentation, slide: SlideId) -> Result<&S
 pub fn display_text(value: &CellValue, style: &CellStyle, date1904: bool) -> String {
     let f = ibis_calc::numfmt::format(value, &style.number_format, date1904);
     if f.overflow { "########".into() } else { f.text }
+}
+
+impl Presentation {
+    /// Recomputes cached display text (`cell.text`) for all numeric cells across all sheets
+    /// using the current regional settings (`ibis_calc::region::current()`, #467 R9).
+    /// Underlying `CellValue`, formulas, styles, and number format codes are untouched.
+    pub fn refresh_sheet_formatted_texts(&mut self) -> bool {
+        let d1904 = date1904(self);
+        let mut any_changed = false;
+        for slide in &mut self.slides {
+            for shape in &mut slide.shapes {
+                let ShapeKind::Sheet(sheet_arc) = &mut shape.kind else { continue };
+                let needs_update = sheet_arc.cells.iter().any(|cell| {
+                    matches!(cell.value, CellValue::Number(_))
+                        && sheet_arc
+                            .styles
+                            .get(cell.style as usize)
+                            .is_some_and(|style| display_text(&cell.value, style, d1904) != cell.text)
+                });
+                if !needs_update {
+                    continue;
+                }
+                let sheet = std::sync::Arc::make_mut(sheet_arc);
+                let styles = &sheet.styles;
+                for cell in sheet.cells.iter_mut() {
+                    if matches!(cell.value, CellValue::Number(_))
+                        && let Some(style) = styles.get(cell.style as usize)
+                    {
+                        cell.text = display_text(&cell.value, style, d1904);
+                    }
+                }
+                any_changed = true;
+            }
+        }
+        any_changed
+    }
 }
 
 fn date1904(presentation: &Presentation) -> bool {
@@ -1522,6 +1588,10 @@ impl Sheet {
                 }
             }
         }
+        self.map_validation_formulas(f);
+    }
+
+    pub(crate) fn map_validation_formulas(&mut self, f: &dyn Fn(&str) -> String) {
         for v in self.validations.iter_mut() {
             for x in [&mut v.formula1, &mut v.formula2].into_iter().flatten() {
                 *x = f(x);
@@ -1564,15 +1634,15 @@ fn default_style(presentation: &Presentation) -> CellStyle {
 struct Undo {
     patches: Vec<SheetPatch>,
     /// The cells in `patches` (by sheet), so that a cell is remembered once without looking through them all (a column of a million cells).
-    seen: std::collections::HashSet<(SlideId, u32, u32)>,
+    seen: std::collections::HashSet<(SheetPlace, u32, u32)>,
 }
 
 impl Undo {
-    fn patch(&mut self, slide: SlideId) -> &mut SheetPatch {
-        match self.patches.iter().position(|p| p.slide == slide) {
+    fn patch(&mut self, place: SheetPlace) -> &mut SheetPatch {
+        match self.patches.iter().position(|p| p.place == place) {
             Some(i) => &mut self.patches[i],
             None => {
-                self.patches.push(SheetPatch { slide, cells: Vec::new(), styles: None, images: Vec::new() });
+                self.patches.push(SheetPatch { place, cells: Vec::new(), styles: None, images: Vec::new() });
                 self.patches.last_mut().unwrap()
             }
         }
@@ -1580,22 +1650,27 @@ impl Undo {
 
     /// Remember the picture of a cell before it changes.
     fn remember_image(&mut self, slide: SlideId, sheet: &Sheet, at: (u32, u32)) {
-        let patch = self.patch(slide);
+        let patch = self.patch(SheetPlace::Slide(slide));
         if !patch.images.iter().any(|(k, _)| *k == at) {
             patch.images.push((at, sheet.web_images.get(&at).cloned()));
         }
     }
 
     fn remember(&mut self, slide: SlideId, sheet: &Sheet, row: u32, column: u32) {
-        if self.seen.insert((slide, row, column)) {
-            self.patch(slide).cells.push(CellSlot { row, column, cell: sheet.cell(row, column).cloned() });
+        self.remember_in(SheetPlace::Slide(slide), sheet, row, column);
+    }
+
+    /// Remember a cell before it changes, on a sheet that may be hidden.
+    fn remember_in(&mut self, place: SheetPlace, sheet: &Sheet, row: u32, column: u32) {
+        if self.seen.insert((place, row, column)) {
+            self.patch(place).cells.push(CellSlot { row, column, cell: sheet.cell(row, column).cloned() });
         }
     }
 
     /// Keep the styles to put back, if the command added any.
     fn styles_if_grown(&mut self, slide: SlideId, before: Vec<CellStyle>, sheet: &Sheet) {
         if sheet.styles.len() != before.len() {
-            self.patch(slide).styles = Some(before);
+            self.patch(SheetPlace::Slide(slide)).styles = Some(before);
         }
     }
 
@@ -1765,6 +1840,13 @@ fn clear_spilled(sheet: &mut Sheet, anchor: (u32, u32), old: CellRange, keep: Op
     if blocked {
         return Vec::new();
     }
+    // Nothing to take back: the array was in its own cell only (as every formula typed that gives one value), or all it had is filled again. (The pass below reads every cell of the sheet, for each
+    // formula calculated.)
+    let one = (old.first_row, old.first_column) == anchor && (old.last_row, old.last_column) == anchor;
+    let filled_again = keep.is_some_and(|k| k.first_row <= old.first_row && k.last_row >= old.last_row && k.first_column <= old.first_column && k.last_column >= old.last_column);
+    if one || filled_again {
+        return Vec::new();
+    }
     let mut out = Vec::new();
     // Single linear pass over sorted `sheet.cells` (no HashSet, binary searches, or clones for million-cell spills: #44, #137).
     let in_old = |row: u32, column: u32| (old.first_row..=old.last_row).contains(&row) && (old.first_column..=old.last_column).contains(&column);
@@ -1893,14 +1975,21 @@ fn recalculate(presentation: &mut Presentation, slide: SlideId, changed: &[(u32,
     let mut follow: Vec<(usize, u32, u32)> = Vec::new();
     for r in results {
         let (sheet_index, row, column) = r.cell;
-        let Some(Some(target)) = slides.get(sheet_index).copied() else { continue };
-        let edited = target == slide && changed.contains(&(row, column));
+        // The sheets the user does not see are calculated too (K0400: the file kept their old values).
+        let place = match slides.get(sheet_index).copied().flatten() {
+            Some(target) => SheetPlace::Slide(target),
+            None if presentation.workbook.as_deref().is_some_and(|w| w.sheets.get(sheet_index).is_some_and(|s| s.hidden.is_some())) => SheetPlace::Hidden(sheet_index),
+            None => continue,
+        };
+        let edited = place == SheetPlace::Slide(slide) && changed.contains(&(row, column));
         // In manual calculation mode, do not update dependent formula cells.
         if mode == CalcMode::Manual && !edited {
             continue;
         }
         // The picture IMAGE asks for (kept apart from the value, which stays as it was).
-        if presentation.slide(target).and_then(crate::sheet_calc::sheet_of_slide).is_some_and(|s| s.web_images.get(&(row, column)) != r.image.as_ref()) {
+        if let SheetPlace::Slide(target) = place
+            && presentation.slide(target).and_then(crate::sheet_calc::sheet_of_slide).is_some_and(|s| s.web_images.get(&(row, column)) != r.image.as_ref())
+        {
             let sheet = sheet_mut(presentation, target)?;
             undo.remember_image(target, sheet, (row, column));
             set_web_image(presentation, target, (row, column), r.image.as_ref())?;
@@ -1910,14 +1999,14 @@ fn recalculate(presentation: &mut Presentation, slide: SlideId, changed: &[(u32,
         if r.unsupported && !edited {
             continue;
         }
-        let sheet = sheet_mut(presentation, target)?;
+        let sheet = sheet_at_mut(presentation, place)?;
         let Some(cell) = sheet.cell(row, column).cloned() else { continue };
         let (value, spilled) = spill(sheet, (row, column), r.value.clone(), r.spill.as_ref(), d1904);
         follow.extend(spilled.into_iter().map(|(a, b)| (sheet_index, a, b)));
         if cell.value == value && !edited {
             continue;
         }
-        undo.remember(target, sheet, row, column);
+        undo.remember_in(place, sheet, row, column);
         let text = display_text(&value, &sheet.styles[cell.style as usize], d1904);
         sheet.put_cell(row, column, Some(SheetCell { kind: CellKind::of(&value), text, value, ..cell }));
     }
@@ -2007,10 +2096,10 @@ fn set_format(presentation: &mut Presentation, slide: SlideId, ranges: Vec<CellR
                     continue;
                 }
                 // A cell in two of the ranges: the first time did it (within one range no cell comes twice).
-                if ranges.len() > 1 && !undo.seen.insert((slide, row, column)) {
+                if ranges.len() > 1 && !undo.seen.insert((SheetPlace::Slide(slide), row, column)) {
                     continue;
                 }
-                undo.patch(slide).cells.push(CellSlot { row, column, cell: at.ok().map(|i| sheet.cells[i].clone()) });
+                undo.patch(SheetPlace::Slide(slide)).cells.push(CellSlot { row, column, cell: at.ok().map(|i| sheet.cells[i].clone()) });
                 match at {
                     Ok(i) => changes.push((i, index)),
                     Err(_) => added.push(SheetCell { runs: None, phonetic: None, row, column, value: CellValue::Empty, text: String::new(), kind: CellKind::Empty, formula: None, style: index }),
@@ -2075,12 +2164,12 @@ fn par_map<T: Sync, R: Send>(items: &[T], f: impl Fn(&T) -> R + Sync) -> Vec<R> 
 fn restore(presentation: &mut Presentation, patches: Vec<SheetPatch>) -> Result<Command, EditError> {
     // Check first, so that a failure changes nothing.
     for p in &patches {
-        sheet_mut(presentation, p.slide)?;
+        sheet_at_mut(presentation, p.place)?;
     }
     // limit-ok: sized by what is already in memory (a table, a sheet, the commands given), not by a number a file declares
     let mut inverse = Vec::with_capacity(patches.len());
     for p in patches.into_iter().rev() {
-        let sheet = sheet_mut(presentation, p.slide)?;
+        let sheet = sheet_at_mut(presentation, p.place)?;
         // limit-ok: sized by what is already in memory (a table, a sheet, the commands given), not by a number a file declares
         let mut cells = Vec::with_capacity(p.cells.len());
         for slot in p.cells.into_iter().rev() {
@@ -2098,7 +2187,7 @@ fn restore(presentation: &mut Presentation, patches: Vec<SheetPatch>) -> Result<
             };
         }
         cells.reverse();
-        inverse.push(SheetPatch { slide: p.slide, cells, styles, images });
+        inverse.push(SheetPatch { place: p.place, cells, styles, images });
     }
     inverse.reverse();
     Ok(Command::Sheet(SheetCommand::Restore(inverse)))
@@ -2150,10 +2239,13 @@ fn apply_set_window_hidden(presentation: &mut Presentation, hidden: bool) -> Res
 
 fn structural(presentation: &mut Presentation, edit: StructureEdit) -> Result<Command, EditError> {
     let inverse = snapshot(presentation);
-    let changed = apply_structure(presentation, &edit);
+    let before = presentation.workbook.clone();
+    let mut changed = apply_structure(presentation, &edit);
+    if let Some(before) = before {
+        changed.extend(crate::sheet_ops::other_values(presentation, &before, &edit));
+    }
     Arc::make_mut(presentation.workbook.as_mut().ok_or(EditError::IndexOutOfRange)?).structure.push(edit);
-    invalidate_calc_index(presentation);
-    recalculate_cells(presentation, &changed)?;
+    recalculate_after(presentation, &inverse, changed)?;
     Ok(inverse)
 }
 
@@ -2329,7 +2421,7 @@ fn move_chart(
                 state: crate::sheet::SheetState::Visible,
                 slide: Some(new_slide),
                 hidden: None,
-                other: false,
+                other: false, hidden_shapes: Vec::new(),
             });
             wb.structure.push(crate::sheet_ops::StructureEdit::AddSheet {
                 sheet: new_index,
@@ -2426,9 +2518,13 @@ fn shift_cells(presentation: &mut Presentation, slide: SlideId, range: CellRange
     }
     // References within the band follow (only those wholly across its columns, or rows).
     let names: Vec<String> = presentation.workbook.as_ref().map(|w| w.sheets.iter().map(|s| s.name.clone()).collect()).unwrap_or_default();
-    let changed = crate::sheet_ops::rewrite_formulas(presentation, &|own, f| {
+    let changed = crate::sheet_ops::rewrite_formulas(presentation, &|crate::sheet_ops::Place { sheet: own, name: of_name, .. }, f| {
         let own = names.get(own).map(String::as_str).unwrap_or("");
-        ibis_calc::formula::rewrite_references(f, |a| {
+        ibis_calc::formula::rewrite_references_in(f, &names, |a| {
+            // Cells that move take only a name's `$B$3` with them, not a `B3` that is a distance (Excel, measured: K0475).
+            if of_name && !ibis_calc::formula::is_fixed(a) {
+                return Some(a.clone());
+            }
             let fits = if down {
                 !a.whole_rows && a.start.column.min(a.end.column) >= range.first_column && a.start.column.max(a.end.column) <= range.last_column
             } else {
@@ -2480,7 +2576,7 @@ fn remove_duplicates(presentation: &mut Presentation, slide: SlideId, range: Cel
         return Err(EditError::IndexOutOfRange);
     }
     let inverse = snapshot(presentation);
-    let index = workbook_index(presentation, slide)?;
+    workbook_index(presentation, slide)?;
     {
         let sheet = sheet_mut(presentation, slide)?;
         let gone = duplicate_rows(sheet, range, &columns, header);
@@ -2494,19 +2590,13 @@ fn remove_duplicates(presentation: &mut Presentation, slide: SlideId, range: Cel
         for (i, &from) in kept.iter().enumerate() {
             let to = first + i as u32;
             for c in moved.iter().filter(|c| c.row == from) {
-                let formula = c.formula.as_ref().map(|f| ibis_calc::formula::shift(f, to as i64 - from as i64, 0));
+                // (As a sort moves it, K0443.)
+                let formula = c.formula.as_ref().map(|f| ibis_calc::formula::shift_sorted(f, to as i64 - from as i64));
                 sheet.put_cell(to, c.column, Some(SheetCell { row: to, formula, ..c.clone() }));
             }
         }
     }
-    let mut changed: Vec<(usize, u32, u32)> = Vec::new();
-    for row in range.first_row..=range.last_row {
-        for column in range.first_column..=range.last_column {
-            changed.push((index, row, column));
-        }
-    }
-    invalidate_calc_index(presentation);
-    recalculate_cells(presentation, &changed)?;
+    recalculate_after(presentation, &inverse, Vec::new())?;
     Ok(inverse)
 }
 
@@ -2839,17 +2929,53 @@ pub fn cell_icon(sheet: &Sheet, row: u32, column: u32) -> Option<(String, u32)> 
     ColumnIconEvaluator::new(sheet, column).icon_of(sheet, row, column)
 }
 
+/// Whether `row` keeps its place in a sort: the filter leaves it out, or it is hidden by hand (Excel sorts the rows on screen among themselves, 2026-12-24 measured).
+fn stays_in_sort(sheet: &Sheet, row: u32) -> bool {
+    sheet.filtered_rows.contains(&row) || sheet.hidden_rows.contains_key(&row)
+}
+
+/// How many rows move together when `range` is sorted: 1, or the height of its merged cells. `None`: the merged cells refuse it. Excel sorts merged cells only when every cell of the range
+/// (its heading aside) is merged to one size; the merges then stand as they are, and what they hold moves (2026-12-24 measured).
+pub fn sort_unit(sheet: &Sheet, range: CellRange, header: bool) -> Option<u32> {
+    let first = range.first_row + u32::from(header);
+    let moving = |row: u32| (first..=range.last_row).contains(&row) && !stays_in_sort(sheet, row);
+    let (mut size, mut covered) = (None, 0u64);
+    for m in &sheet.merges {
+        if m.last_column < range.first_column || m.first_column > range.last_column || !(m.first_row.max(first)..=m.last_row.min(range.last_row)).any(moving) {
+            continue;
+        }
+        if m.first_row < first || m.last_row > range.last_row || m.first_column < range.first_column || m.last_column > range.last_column {
+            return None;
+        }
+        let of_this = (m.last_row + 1 - m.first_row, m.last_column + 1 - m.first_column);
+        if *size.get_or_insert(of_this) != of_this {
+            return None;
+        }
+        covered += of_this.0 as u64 * of_this.1 as u64;
+    }
+    let Some((rows, _)) = size else { return Some(1) };
+    // (Merges of several rows with hidden ones among them: not measured, refused.)
+    if rows > 1 && (first..=range.last_row).any(|row| !moving(row)) {
+        return None;
+    }
+    let cells = (first..=range.last_row).filter(|&row| moving(row)).count() as u64 * (range.last_column + 1 - range.first_column) as u64;
+    (covered == cells).then_some(rows)
+}
+
 fn sort_rows(presentation: &mut Presentation, slide: SlideId, range: CellRange, keys: Vec<(u32, SortBy)>, header: bool, match_case: bool) -> Result<Command, EditError> {
     let inverse = snapshot(presentation);
-    let index = workbook_index(presentation, slide)?;
+    workbook_index(presentation, slide)?;
     let (row_map, moved_cell_images, xs, ys) = {
         let sheet = sheet_mut(presentation, slide)?;
         let first = range.first_row + u32::from(header);
         if first > range.last_row {
             return Err(EditError::IndexOutOfRange);
         }
-        // Applied filter exclusions keep their row slots and values.
-        let rows: Vec<u32> = (first..=range.last_row).filter(|r| !sheet.filtered_rows.contains(r)).collect();
+        let Some(unit) = sort_unit(sheet, range, header) else {
+            return Err(EditError::SortMergedCells);
+        };
+        // The rows the filter leaves out and those hidden by hand keep their slots and values.
+        let rows: Vec<u32> = (first..=range.last_row).filter(|&r| !stays_in_sort(sheet, r)).collect();
         let icon_evaluators: Vec<Option<ColumnIconEvaluator>> = keys
             .iter()
             .map(|(c, by)| match by {
@@ -2951,7 +3077,7 @@ fn sort_rows(presentation: &mut Presentation, slide: SlideId, range: CellRange, 
                 }
             }
         };
-        let mut order: Vec<(u32, Vec<(CellValue, Option<std::sync::Arc<str>>)>)> = rows.iter().map(|&r| (r, key_of(r))).collect();
+        let mut order: Vec<(u32, Vec<(CellValue, Option<std::sync::Arc<str>>)>)> = rows.iter().step_by(unit as usize).map(|&r| (r, key_of(r))).collect();
         order.sort_by(|a, b| {
             for (i, (_, by)) in keys.iter().enumerate() {
                 let o = compare(&a.1[i], &b.1[i], by);
@@ -2961,6 +3087,8 @@ fn sort_rows(presentation: &mut Presentation, slide: SlideId, range: CellRange, 
             }
             std::cmp::Ordering::Equal
         });
+        // The rows as they will stand (the rows of a merged cell together).
+        let order: Vec<u32> = order.iter().flat_map(|(first, _)| *first..first + unit).collect();
         // The cells of each row of the range, moved to their new rows.
         let inside = |c: &SheetCell| rows.binary_search(&c.row).is_ok() && (range.first_column..=range.last_column).contains(&c.column);
         // (Rebuilt in one pass: putting each cell in the sorted list took
@@ -2970,17 +3098,17 @@ fn sort_rows(presentation: &mut Presentation, slide: SlideId, range: CellRange, 
         for (i, c) in moved.iter().enumerate() {
             by_row.entry(c.row).or_default().push(i);
         }
-        for (to_index, (from, _)) in order.iter().enumerate() {
+        for (to_index, from) in order.iter().enumerate() {
             let to = rows[to_index];
             for &i in by_row.get(from).map(Vec::as_slice).unwrap_or(&[]) {
                 let c = &moved[i];
-                let formula = c.formula.as_ref().map(|f| ibis_calc::formula::shift(f, to as i64 - *from as i64, 0));
+                let formula = c.formula.as_ref().map(|f| ibis_calc::formula::shift_sorted(f, to as i64 - *from as i64));
                 kept.push(SheetCell { row: to, formula, ..c.clone() });
             }
         }
         kept.sort_by_key(|c| (c.row, c.column));
         sheet.cells = kept.into();
-        let row_map: std::collections::HashMap<u32, u32> = order.iter().enumerate().map(|(to_idx, (from, _))| (*from, rows[to_idx])).collect();
+        let row_map: std::collections::HashMap<u32, u32> = order.iter().enumerate().map(|(to_idx, from)| (*from, rows[to_idx])).collect();
         sheet.cell_images = std::mem::take(&mut sheet.cell_images).into_iter().map(|mut img| {
             if (range.first_column..=range.last_column).contains(&img.column) {
                 if let Some(&to) = row_map.get(&img.row) {
@@ -3006,14 +3134,15 @@ fn sort_rows(presentation: &mut Presentation, slide: SlideId, range: CellRange, 
             c
         }).collect();
         // A hyperlink belongs to its cell (as the comment does), so a link on
-        // one row of the range moves with that row. A link over several rows
-        // is not a cell's and stays.
+        // one row of the range moves with that row, and one over a merged
+        // cell with that cell. A link over several cells' rows stays.
         for h in sheet.hyperlinks.iter_mut() {
             let r = h.range;
-            if r.first_row == r.last_row && r.first_column >= range.first_column && r.last_column <= range.last_column {
+            let of_one = r.first_row == r.last_row || (r.first_row >= first && (r.first_row - first) / unit == (r.last_row - first) / unit);
+            if of_one && r.first_column >= range.first_column && r.last_column <= range.last_column {
                 if let Some(&to) = row_map.get(&r.first_row) {
                     h.range.first_row = to;
-                    h.range.last_row = to;
+                    h.range.last_row = to + (r.last_row - r.first_row);
                 }
             }
         }
@@ -3048,13 +3177,7 @@ fn sort_rows(presentation: &mut Presentation, slide: SlideId, range: CellRange, 
             }
         }
     }
-    let mut changed: Vec<(usize, u32, u32)> = Vec::new();
-    for row in range.first_row..=range.last_row {
-        for column in range.first_column..=range.last_column {
-            changed.push((index, row, column));
-        }
-    }
-    recalculate_cells(presentation, &changed)?;
+    recalculate_after(presentation, &inverse, Vec::new())?;
     Ok(inverse)
 }
 
@@ -3276,6 +3399,24 @@ fn filter_keeps(sheet: &Sheet, f: &crate::sheet::ColumnFilter, row: u32, column:
             cell_icon(sheet, row, column) == Some((icon_set.clone(), *icon_id))
         }
     }
+}
+
+/// A filter range of its heading row only (K0299; `<autoFilter ref="A1:S1"/>`, which Excel cannot make from its screen but reads): the rows
+/// under the heading down to the first row with nothing in the range's columns, as Excel takes it when it opens such a book (measured on
+/// Windows' Excel, tasks/doc/test-design/K0299-excel-result.md: a blank cell inside the data does not stop it, an empty row does, a title
+/// above the heading is not taken). Any other range is given back as it is.
+pub fn heading_only_extent(sheet: &Sheet, range: CellRange) -> CellRange {
+    if range.first_row != range.last_row {
+        return range;
+    }
+    let has_value = |row: u32| (range.first_column..=range.last_column).any(|c| sheet.cell(row, c).is_some_and(|x| !x.text.is_empty() || x.formula.is_some()));
+    // (The cells are kept in row order: the last one is the lowest row with anything.)
+    let bottom = sheet.cells.last().map_or(0, |c| c.row);
+    let mut last = range.first_row;
+    while last < bottom && has_value(last + 1) {
+        last += 1;
+    }
+    CellRange { last_row: last, ..range }
 }
 
 /// Rows excluded by the supported filter criteria, before they are hidden.
@@ -3805,16 +3946,16 @@ fn advanced_filter(
 
             for &(sc, dc) in &dest_cols {
                 if let Some(cell) = sheet.cell(list_range.first_row, sc).cloned() {
-                    sheet.put_cell(dest.first_row, dc, Some(SheetCell { row: dest.first_row, column: dc, ..cell }));
+                    sheet.put_cell(dest.first_row, dc, Some(SheetCell { row: dest.first_row, column: dc, formula: None, ..cell }));
                 }
             }
 
+            // The values are put there, not the formulas, as Excel does (scripts/corpus/advanced_filter_copy_win.ps1).
             for (i, &from_row) in matching_rows.iter().enumerate() {
                 let to_row = dest.first_row + 1 + i as u32;
                 for &(sc, dc) in &dest_cols {
                     if let Some(cell) = sheet.cell(from_row, sc).cloned() {
-                        let formula = cell.formula.as_ref().map(|f| ibis_calc::formula::shift(f, to_row as i64 - from_row as i64, dc as i64 - sc as i64));
-                        sheet.put_cell(to_row, dc, Some(SheetCell { row: to_row, column: dc, formula, ..cell }));
+                        sheet.put_cell(to_row, dc, Some(SheetCell { row: to_row, column: dc, formula: None, ..cell }));
                     }
                 }
             }
@@ -3879,15 +4020,15 @@ fn apply_consolidate(
 
     let mut sources: Vec<SourceData> = Vec::new();
     for ref_str in &consolidate.data_refs {
-        let (sheet_opt, cell_part) = if let Some((s, rest)) = ref_str.split_once('!') {
-            (Some(s.trim().trim_matches('\'')), rest.trim())
+        let (sheet_opt, cell_part) = if let Some((s, rest)) = ref_str.rsplit_once('!') {
+            (Some(ibis_calc::formula::unquote_sheet(s)), rest.trim())
         } else {
             (None, ref_str.trim())
         };
 
         let target_slide = match sheet_opt {
             Some(sname) => {
-                let s_idx = presentation.workbook.as_ref().and_then(|w| w.sheets.iter().position(|s| s.name.eq_ignore_ascii_case(sname)));
+                let s_idx = presentation.workbook.as_ref().and_then(|w| w.sheets.iter().position(|s| s.name.eq_ignore_ascii_case(&sname)));
                 match s_idx {
                     Some(i) => presentation.workbook.as_ref().and_then(|w| w.sheets.get(i)).and_then(|s| s.slide),
                     None => None,
@@ -5437,6 +5578,8 @@ fn copy_sheet_names(presentation: &mut Presentation, from: usize, to: usize, cop
     let wb = presentation.workbook.as_ref().ok_or(EditError::IndexOutOfRange)?;
     let Some(from_name) = wb.sheets.get(from).map(|s| s.name.clone()) else { return Ok(()) };
     let is_internal = |n: &crate::sheet::DefinedName| n.name.starts_with("_xl");
+    // The copy is printed as the sheet is: these two are the only record of it in a file (Excel copies them too).
+    let printing = |n: &crate::sheet::DefinedName| ["_xlnm.Print_Area", "_xlnm.Print_Titles"].iter().any(|p| n.name.eq_ignore_ascii_case(p));
     let refers_to_sheet = |formula: &str| {
         let mut found = false;
         ibis_calc::formula::rewrite_references(formula, |r| {
@@ -5462,11 +5605,12 @@ fn copy_sheet_names(presentation: &mut Presentation, from: usize, to: usize, cop
         }
         depend.extend(more);
     }
+    let sheets: Vec<String> = wb.sheets.iter().map(|s| s.name.clone()).collect();
     let made: Vec<crate::sheet::DefinedName> = wb
         .names
         .iter()
-        .filter(|n| !is_internal(n) && (n.sheet == Some(from) || (n.sheet.is_none() && depend.contains(&n.name.to_lowercase()))))
-        .map(|n| crate::sheet::DefinedName { name: n.name.clone(), sheet: Some(to), formula: ibis_calc::formula::rename_sheet(&n.formula, &from_name, copy_name), hidden: n.hidden })
+        .filter(|n| (!is_internal(n) || printing(n)) && (n.sheet == Some(from) || (n.sheet.is_none() && depend.contains(&n.name.to_lowercase()))))
+        .map(|n| crate::sheet::DefinedName { name: n.name.clone(), sheet: Some(to), formula: ibis_calc::formula::rename_sheet_in(&n.formula, &sheets, &from_name, copy_name), hidden: n.hidden })
         .filter(|n| !wb.names.iter().any(|o| o.sheet == n.sheet && o.name.eq_ignore_ascii_case(&n.name)))
         .collect();
     if made.is_empty() {
@@ -5515,7 +5659,7 @@ fn move_name(presentation: &mut Presentation, name: String, from: Option<usize>,
     let local: Vec<usize> = wb.names.iter().enumerate().filter(|(i, n)| *i != at && n.name.eq_ignore_ascii_case(&name) && n.sheet.is_some()).filter_map(|(_, n)| n.sheet).collect();
     let moved = name.clone();
     Arc::make_mut(presentation.workbook.as_mut().ok_or(EditError::IndexOutOfRange)?).names[at].sheet = to;
-    crate::sheet_ops::rewrite_formulas(presentation, &|index, text| {
+    crate::sheet_ops::rewrite_formulas(presentation, &|crate::sheet_ops::Place { sheet: index, .. }, text| {
         ibis_calc::formula::rewrite_name_uses(text, &moved, |written| {
             // Does this use stand for the name being moved?
             let reaches = match (written, from) {
@@ -5599,7 +5743,11 @@ fn structure(presentation: &mut Presentation, slide: SlideId, insert: bool, axis
         for (anchor, range) in deleted { clear_spilled(sheet, anchor, range, None, d1904); }
     }
     let edit = if insert { StructureEdit::Insert { sheet: index, axis, at, count } } else { StructureEdit::Delete { sheet: index, axis, at, count } };
+    let before = presentation.workbook.clone();
     let mut changed = apply_structure(presentation, &edit);
+    if let Some(before) = before {
+        changed.extend(crate::sheet_ops::other_values(presentation, &before, &edit));
+    }
     {
         let sheet = sheet_mut(presentation, slide)?;
         if let Some((columns, rows)) = sheet.frozen {
@@ -5609,13 +5757,8 @@ fn structure(presentation: &mut Presentation, slide: SlideId, insert: bool, axis
             });
         }
     }
-    // A constant array may need new spill cells even when its text is unchanged.
-    changed.extend(sheet_mut(presentation, slide)?.spills.keys().map(|&(r, c)| (index, r, c)));
-    changed.sort_unstable();
-    changed.dedup();
     Arc::make_mut(presentation.workbook.as_mut().unwrap()).structure.push(edit);
-    invalidate_calc_index(presentation);
-    recalculate_cells(presentation, &changed)?;
+    recalculate_after(presentation, &inverse, changed)?;
     refresh_data_tables(presentation, slide, &mut Undo::default())?;
     Ok(inverse)
 }
@@ -5664,7 +5807,7 @@ fn put_cells(presentation: &mut Presentation, slide: SlideId, cells: Vec<PutCell
     };
     // Earlier states first: the ones remembered here come before set_cells'.
     for p in patches {
-        match undo.patches.iter_mut().find(|q| q.slide == p.slide) {
+        match undo.patches.iter_mut().find(|q| q.place == p.place) {
             Some(q) => {
                 for slot in p.cells {
                     if !q.cells.iter().any(|s| s.row == slot.row && s.column == slot.column) {
@@ -5950,6 +6093,14 @@ fn move_cells(presentation: &mut Presentation, slide: SlideId, from: CellRange, 
             c.column = (c.column as i64 + dc) as u32;
             sheet.comments.push(c);
         }
+        // A pivot table inside goes with its cells (K0382).
+        for p in sheet.pivots.iter_mut().filter(|p| within_from(&p.location)) {
+            let place = |row: u32, column: u32| ((row as i64 + dr) as u32, (column as i64 + dc) as u32);
+            (p.location.first_row, p.location.first_column) = place(p.location.first_row, p.location.first_column);
+            (p.location.last_row, p.location.last_column) = place(p.location.last_row, p.location.last_column);
+            p.buttons.iter_mut().for_each(|b| *b = place(b.0, b.1));
+            p.corner = p.corner.map(|c| place(c.0, c.1));
+        }
         // Merged ranges inside go with the cells.
         for m in sheet.merges.iter_mut() {
             if m.first_row >= from.first_row && m.last_row <= from.last_row && m.first_column >= from.first_column && m.last_column <= from.last_column {
@@ -6009,9 +6160,13 @@ fn move_cells(presentation: &mut Presentation, slide: SlideId, from: CellRange, 
     }
     // References wholly inside the range, from anywhere, follow it.
     let names: Vec<String> = presentation.workbook.as_ref().map(|w| w.sheets.iter().map(|s| s.name.clone()).collect()).unwrap_or_default();
-    let mut changed = crate::sheet_ops::rewrite_formulas(presentation, &|own, f| {
+    let changed = crate::sheet_ops::rewrite_formulas(presentation, &|crate::sheet_ops::Place { sheet: own, name: of_name, .. }, f| {
         let own = names.get(own).map(String::as_str).unwrap_or("");
-        ibis_calc::formula::rewrite_references(f, |a| {
+        ibis_calc::formula::rewrite_references_in(f, &names, |a| {
+            // Cells that move take only a name's `$B$3` with them, not a `B3` that is a distance (Excel, measured: K0475).
+            if of_name && !ibis_calc::formula::is_fixed(a) {
+                return Some(a.clone());
+            }
             let here = match &a.sheet {
                 None => own.eq_ignore_ascii_case(&name),
                 Some(s) => s.book.is_none() && s.last.is_none() && s.first.eq_ignore_ascii_case(&name),
@@ -6043,18 +6198,101 @@ fn move_cells(presentation: &mut Presentation, slide: SlideId, from: CellRange, 
             Some(b)
         })
     });
-    for r in [from, to] {
-        for row in r.first_row..=r.last_row {
-            for column in r.first_column..=r.last_column {
-                changed.push((index, row, column));
-            }
-        }
-    }
-    invalidate_calc_index(presentation);
-    recalculate_cells(presentation, &changed)?;
+    recalculate_after(presentation, &inverse, changed)?;
     refresh_data_tables(presentation, slide, &mut Undo::default())?;
     fit_frame(presentation, slide);
     Ok(inverse)
+}
+
+/// Those of `cells` that are headings of a table.
+fn headings_among(presentation: &Presentation, slide: SlideId, cells: impl Iterator<Item = (u32, u32)>) -> Vec<CellRange> {
+    let Some(sheet) = presentation.slide(slide).and_then(crate::sheet_calc::sheet_of_slide).filter(|s| !s.tables.is_empty()) else { return Vec::new() };
+    cells
+        .filter(|&(row, column)| sheet.tables.iter().any(|t| t.header_rows > 0 && t.range.first_row == row && (t.range.first_column..=t.range.last_column).contains(&column)))
+        .map(|(row, column)| CellRange { first_row: row, first_column: column, last_row: row, last_column: column })
+        .collect()
+}
+
+/// `change`, which changes the headings `heads` of tables: their columns are named as the headings say after it, and the formulas that name the columns follow
+/// (Excel). A file whose heading is not its column's name is not opened by Excel.
+fn change_with_headings(presentation: &mut Presentation, slide: SlideId, heads: Vec<CellRange>, change: impl FnOnce(&mut Presentation) -> Result<Command, EditError>) -> Result<Command, EditError> {
+    if heads.is_empty() {
+        return change(presentation);
+    }
+    let inverse = snapshot(presentation);
+    change(presentation)?;
+    let mut changed = match follow_headings(presentation, slide, &heads)? {
+        true => crate::sheet_calc::BookView::new(presentation).formula_cells(),
+        false => Vec::new(),
+    };
+    let index = workbook_index(presentation, slide)?;
+    changed.extend(heads.iter().map(|h| (index, h.first_row, h.first_column)));
+    invalidate_calc_index(presentation);
+    recalculate_cells(presentation, &changed)?;
+    Ok(inverse)
+}
+
+/// The headings of the tables of `slide` whose cell is in one of `touched`, after it changed: the column is named as its cell says, and a cell left empty gets a
+/// name (`列1`); the formulas that name the column follow (Excel, measured: K0403, test/fixtures/k0403/k0403.tsv). Whether a name changed.
+fn follow_headings(presentation: &mut Presentation, slide: SlideId, touched: &[CellRange]) -> Result<bool, EditError> {
+    let index = workbook_index(presentation, slide)?;
+    let mut renamed: Vec<(String, CellRange, Vec<(String, String)>)> = Vec::new();
+    let sheet = sheet_mut(presentation, slide)?;
+    let mut cells: Vec<SheetCell> = Vec::new();
+    let mut tables = std::mem::take(&mut sheet.tables);
+    for t in tables.iter_mut().filter(|t| t.header_rows > 0) {
+        let row = t.range.first_row;
+        let at: Vec<usize> = (0..t.columns.len()).filter(|i| touched.iter().any(|r| (r.first_row..=r.last_row).contains(&row) && (r.first_column..=r.last_column).contains(&(t.range.first_column + *i as u32)))).collect();
+        let mut taken: Vec<String> = t.columns.iter().enumerate().filter(|(i, _)| !at.contains(i)).map(|(_, c)| c.clone()).collect();
+        let mut names = Vec::new();
+        for i in at {
+            let column = t.range.first_column + i as u32;
+            let cell = sheet.cell(row, column);
+            let text = cell.map(|c| c.text.clone()).unwrap_or_default();
+            let mut name = text.clone();
+            if name.trim().is_empty() {
+                name = crate::sheet_ops::unused_table_column_name(&taken, 1);
+            }
+            let mut n = 2;
+            while taken.iter().any(|x| x.to_lowercase() == name.to_lowercase()) {
+                name = format!("{text}{n}");
+                n += 1;
+            }
+            taken.push(name.clone());
+            // A heading is a text (Excel).
+            if !cell.is_some_and(|c| c.formula.is_none() && c.value == CellValue::Text(name.clone())) {
+                let style = cell.map_or(0, |c| c.style);
+                cells.push(SheetCell { row, column, value: CellValue::Text(name.clone()), text: name.clone(), kind: CellKind::Text, formula: None, style, runs: None, phonetic: None });
+            }
+            if t.columns[i] != name {
+                names.push((std::mem::replace(&mut t.columns[i], name.clone()), name));
+            }
+        }
+        if !names.is_empty() {
+            renamed.push((t.name.clone(), t.range, names));
+        }
+    }
+    sheet.tables = tables;
+    for c in cells {
+        sheet.put_cell(c.row, c.column, Some(c));
+    }
+    if renamed.is_empty() {
+        return Ok(false);
+    }
+    crate::sheet_ops::rewrite_formulas(presentation, &|place, f| {
+        if !f.contains('[') {
+            return f.to_string();
+        }
+        ibis_calc::formula::rewrite_structured(f, |table, spec| {
+            let (_, _, names) = renamed.iter().find(|(name, r, _)| match table {
+                "" => place.sheet == index && place.cell.is_some_and(|(row, column)| (r.first_row..=r.last_row).contains(&row) && (r.first_column..=r.last_column).contains(&column)),
+                _ => name.eq_ignore_ascii_case(table),
+            })?;
+            let new = ibis_calc::eval::structured::rename_columns(spec, |c| names.iter().find(|(old, _)| old.trim().to_lowercase() == c.to_lowercase()).map(|(_, new)| new.clone()));
+            (new != spec).then(|| format!("{table}{new}"))
+        })
+    });
+    Ok(true)
 }
 
 fn hide(presentation: &mut Presentation, slide: SlideId, axis: Axis, first: u32, last: u32, hide: bool) -> Result<Command, EditError> {
@@ -6427,6 +6665,21 @@ pub fn calculate_volatile_on_open(presentation: &mut Presentation) -> Result<(),
     res
 }
 
+/// Calculate again after an edit that moved, took away or put in cells, rows, columns or sheets, or changed their order. Every such edit comes here with `before`, its
+/// [`snapshot`]: which formulas it touches is worked out by comparing the two workbooks (`sheet_ops::formulas_after`), not by the edit. `also`: formulas the edit
+/// knows of besides.
+fn recalculate_after(presentation: &mut Presentation, before: &Command, mut also: Vec<(usize, u32, u32)>) -> Result<(), EditError> {
+    // (The index of what each formula reads is by the cell it was in.)
+    invalidate_calc_index(presentation);
+    if calc_mode(presentation) == CalcMode::Manual {
+        return Ok(());
+    }
+    if let Command::Sheet(SheetCommand::RestoreAll { slides, workbook: Some(workbook) }) = before {
+        also.extend(crate::sheet_ops::formulas_after(presentation, slides, workbook));
+    }
+    recalculate_cells(presentation, &also)
+}
+
 /// Calculate again the given formula cells and what depends on them.
 fn recalculate_cells(presentation: &mut Presentation, changed: &[(usize, u32, u32)]) -> Result<(), EditError> {
     if calc_mode(presentation) == CalcMode::Manual {
@@ -6503,7 +6756,7 @@ mod tests {
         slide.shapes.push(Shape { id: shape, frame: EmuRect::new(0, 0, 1000, 2000), rotation: 0, flip_h: false, flip_v: false, kind: ShapeKind::Sheet(Arc::new(sheet)), floating: None });
         p.slides.push(slide);
         p.workbook = Some(Arc::new(Workbook {
-            sheets: vec![crate::sheet::WorkbookSheet { name: "Sheet1".into(), state: Default::default(), slide: Some(id), hidden: None, other: false }],
+            sheets: vec![crate::sheet::WorkbookSheet { name: "Sheet1".into(), state: Default::default(), slide: Some(id), hidden: None, other: false, hidden_shapes: Vec::new() }],
             ..Default::default()
         }));
         (Document::new(p), id)
@@ -6648,7 +6901,7 @@ mod tests {
         slide.shapes.push(Shape { id: shape, frame: EmuRect::new(0, 0, 1000, 2000), rotation: 0, flip_h: false, flip_v: false, kind: ShapeKind::Sheet(Arc::new(sheet)), floating: None });
         p.slides.push(slide);
         let mut wb = (**p.workbook.as_ref().unwrap()).clone();
-        wb.sheets.push(crate::sheet::WorkbookSheet { name: "Pictures".into(), state: Default::default(), slide: Some(s2), hidden: None, other: false });
+        wb.sheets.push(crate::sheet::WorkbookSheet { name: "Pictures".into(), state: Default::default(), slide: Some(s2), hidden: None, other: false, hidden_shapes: Vec::new() });
         wb.names.push(crate::sheet::DefinedName { name: "Pic".into(), sheet: None, formula: "Pictures!$A$2".into(), hidden: false });
         let mut ext = crate::sheet::ExternalSheet { name: "S".into(), ..Default::default() };
         ext.cells.insert((0, 0), CellValue::Text("https://x.test/ext.png".into()));
@@ -8304,8 +8557,8 @@ mod tests {
         set(&mut d, s, 0, 1, CellInput::Formula("A1 * TaxRate".into()));
         assert_eq!(cell(&d, s, 0, 1).unwrap().value, CellValue::Number(10.0));
 
-        // Define formula name SubTotal = "=SUM(A1:A3)"
-        d.execute(vec![Command::Sheet(SheetCommand::SetName { name: "SubTotal".into(), sheet: None, formula: Some("=SUM(A1:A3)".into()) })]).unwrap();
+        // Define formula name SubTotal = "=SUM($A$1:$A$3)" (without `$` it would be seen from the cell, K0475)
+        d.execute(vec![Command::Sheet(SheetCommand::SetName { name: "SubTotal".into(), sheet: None, formula: Some("=SUM($A$1:$A$3)".into()) })]).unwrap();
 
         // Cell B2 = =SubTotal -> 600.0
         set(&mut d, s, 1, 1, CellInput::Formula("SubTotal".into()));
@@ -9220,7 +9473,7 @@ mod tests {
                 state: Default::default(),
                 slide: Some(s),
                 hidden: None,
-                other: false,
+                other: false, hidden_shapes: Vec::new(),
             }],
             ..Default::default()
         }));

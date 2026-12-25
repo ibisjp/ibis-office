@@ -1,0 +1,9 @@
+Private Sub Worksheet_BeforeDoubleClick(ByVal Target As Range, Cancel As Boolean)
+    Me.Range("C1") = Target.Address
+    Cancel = True
+End Sub
+
+Private Sub Worksheet_BeforeRightClick(ByVal Target As Range, Cancel As Boolean)
+    Me.Range("E1") = Target.Address
+    Cancel = True
+End Sub

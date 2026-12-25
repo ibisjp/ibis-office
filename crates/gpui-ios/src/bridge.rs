@@ -23,8 +23,9 @@ unsafe extern "C" {
     fn ibis_ios_pick_photo_for_open(request_id: i64);
     fn ibis_ios_pick_image_file_for_open(request_id: i64);
     fn ibis_ios_pick_path_for_save(request_id: i64, suggested_name: *const c_char);
-    fn ibis_ios_sync_saved_file(path: *const c_char) -> bool;
+    fn ibis_ios_sync_saved_file(path: *const c_char, from: *const c_char) -> i32;
     fn ibis_ios_has_original(path: *const c_char) -> bool;
+    fn ibis_ios_original_place(path: *const c_char) -> *mut c_char;
     fn ibis_ios_refresh_from_original(path: *const c_char) -> i32;
     fn ibis_ios_release_working_copy(path: *const c_char);
 }
@@ -203,20 +204,39 @@ pub fn pick_path_for_save(
     rx
 }
 
-pub fn sync_saved_file(path: &std::path::Path) -> bool {
-    let Some(path_str) = path.to_str() else {
-        return false;
-    };
-    let Ok(c) = CString::new(path_str) else {
-        return false;
-    };
-    unsafe { ibis_ios_sync_saved_file(c.as_ptr()) }
+/// Give the file `from` to the original (the bookmark's file) of the working copy at `path`; the answer in the words of `ibis_office_shell::working_copy::Delivery::from_answer`. iOS writes a new
+/// file and puts it in the original's place, so a failure leaves the original as it was (K0305 A12).
+pub fn sync_saved_file(path: &std::path::Path, from: &std::path::Path) -> &'static str {
+    let c = |path: &std::path::Path| path.to_str().and_then(|p| CString::new(p).ok());
+    let (Some(path), Some(from)) = (c(path), c(from)) else { return "incomplete:untouched" };
+    match unsafe { ibis_ios_sync_saved_file(path.as_ptr(), from.as_ptr()) } {
+        0 => "",
+        1 => "none",
+        2 => "lost",
+        3 => "missing:untouched",
+        4 => "denied:untouched",
+        5 => "full:untouched",
+        7 => "incomplete:damaged",
+        _ => "incomplete:untouched",
+    }
 }
 
 /// K0170: whether an original (a bookmark) is known for the working copy at `path`.
 pub fn has_original(path: &std::path::Path) -> bool {
     let Some(c) = path.to_str().and_then(|p| CString::new(p).ok()) else { return false };
     unsafe { ibis_ios_has_original(c.as_ptr()) }
+}
+
+/// Where the file of `path` is, in words (the folder of the original, or this app's own folder in Files); empty when it is not known.
+pub fn original_place(path: &std::path::Path) -> String {
+    let Some(c) = path.to_str().and_then(|p| CString::new(p).ok()) else { return String::new() };
+    let words = unsafe { ibis_ios_original_place(c.as_ptr()) };
+    if words.is_null() {
+        return String::new();
+    }
+    let place = unsafe { std::ffi::CStr::from_ptr(words) }.to_string_lossy().into_owned();
+    unsafe { ibis_ios_free_c_string(words) };
+    place
 }
 
 /// K0170: make the working copy again from the original. `Ok(false)`: no original for this path; `Ok(true)`: made; `Err(())`: the original cannot be read (the old copy is gone).

@@ -405,6 +405,8 @@ fn t12_vertical() {
 /// T13 (R12, D3 案 A): the empty title and subtitle of a new presentation's first slide (their prompts shown) are edited by one click, as a text box.
 fn t13_placeholders() {
     let mut s = Scenario::start_view();
+    // The whole slide at 100 % is in the window (1 280 px wide at 96 px/in, #431): in the default window the point below was outside it.
+    s.size(1700., 1100.);
     s.update(|e, w, cx| {
         e.new_file(ibis_formats::Kind::Presentation, w, cx);
         e.zoom = Some(1.);
@@ -416,6 +418,7 @@ fn t13_placeholders() {
         let outside = point_at(&mut s, 50_000, 50_000);
         s.click(outside);
         let at = in_frame(&mut s, me, 0.9, 0.85);
+        assert!(s.with(|e, _| e.workspace_bounds.is_some_and(|b| b.contains(&gpui_kit::point(gpui_kit::px(at.0), gpui_kit::px(at.1))))), "placeholder {me}: the point {at:?} is on screen");
         s.click(at);
         assert!(editing(&mut s), "placeholder {me}: one click in it edits it");
         s.key("escape");
@@ -678,6 +681,7 @@ fn t27_saved() {
         s.update(|e, w, _| e.save_to(path.clone(), w)).expect("saved");
         drop(s);
         let mut s = Scenario::open(path.to_str().unwrap());
+        s.size(1200., 900.);
         s.update(|e, _, cx| {
             e.zoom = Some(1.);
             e.set_selection(Vec::new());

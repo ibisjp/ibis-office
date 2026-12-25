@@ -112,6 +112,132 @@ impl fmt::Display for ParseError {
 
 impl std::error::Error for ParseError {}
 
+/// The encoding the bytes of an XML part are in, as XML 1.0 (appendix F) tells it from the first bytes: a byte order mark, or for UTF-16 without one
+/// the `<` of the declaration in two bytes. OPC (ECMA-376 Part 2, 8.1.4) allows UTF-8 and UTF-16 (GitHub issue #499).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Encoding {
+    Utf8,
+    Utf16Le,
+    Utf16Be,
+}
+
+fn encoding_of(bytes: &[u8]) -> (Encoding, usize) {
+    match bytes {
+        [0xef, 0xbb, 0xbf, ..] => (Encoding::Utf8, 3),
+        [0xff, 0xfe, ..] => (Encoding::Utf16Le, 2),
+        [0xfe, 0xff, ..] => (Encoding::Utf16Be, 2),
+        [b'<', 0, b'?', 0, ..] => (Encoding::Utf16Le, 0),
+        [0, b'<', 0, b'?', ..] => (Encoding::Utf16Be, 0),
+        _ => (Encoding::Utf8, 0),
+    }
+}
+
+/// `text` with the encoding its XML declaration names set to UTF-8 (the text is no longer in the encoding it was read from: a declaration left saying
+/// UTF-16 over UTF-8 bytes, when the text is written back, makes a part Office does not open).
+fn declared_utf8(mut text: String) -> String {
+    if !text.starts_with("<?xml") {
+        return text;
+    }
+    let Some(end) = text.find("?>") else { return text };
+    let Some(at) = text[..end].find("encoding") else { return text };
+    let rest = &text[at + "encoding".len()..end];
+    let Some(eq) = rest.find('=') else { return text };
+    let value = &rest[eq + 1..];
+    let Some(open) = value.find(['"', '\'']) else { return text };
+    let quote = value.as_bytes()[open] as char;
+    let Some(len) = value[open + 1..].find(quote) else { return text };
+    let start = at + "encoding".len() + eq + 1 + open + 1;
+    text.replace_range(start..start + len, "UTF-8");
+    text
+}
+
+/// #499: the one decoder of the bytes of an XML part into text. UTF-8 (a byte order mark left out) is borrowed as it is; UTF-16 (LE or BE) is
+/// converted, its declaration then naming UTF-8. Every reader of a part's XML comes here (through [`Document::parse`], `Package::read` and
+/// `Package::read_xml` of ibis-formats, or this directly).
+pub fn decode(bytes: &[u8]) -> Result<std::borrow::Cow<'_, str>, ParseError> {
+    let (encoding, skip) = encoding_of(bytes);
+    let body = &bytes[skip..];
+    let pick: fn([u8; 2]) -> u16 = match encoding {
+        Encoding::Utf8 => {
+            // #499: the one decoder.
+            return std::str::from_utf8(body)
+                .map(std::borrow::Cow::Borrowed)
+                .map_err(|e| ParseError { offset: e.valid_up_to(), message: "UTF-8 ではありません".into() });
+        }
+        Encoding::Utf16Le => u16::from_le_bytes,
+        Encoding::Utf16Be => u16::from_be_bytes,
+    };
+    if body.len() % 2 != 0 {
+        return Err(ParseError { offset: body.len(), message: "UTF-16 の長さが奇数です".into() });
+    }
+    let text = char::decode_utf16(body.chunks_exact(2).map(|c| pick([c[0], c[1]])))
+        .collect::<Result<String, _>>()
+        .map_err(|_| ParseError { offset: 0, message: "UTF-16 ではありません".into() })?;
+    Ok(std::borrow::Cow::Owned(declared_utf8(text)))
+}
+
+/// The bytes of an XML part in UTF-8: `bytes` as they are when they are UTF-8 (a byte order mark kept), else converted by [`decode`] (no byte order mark).
+/// For the readers that take a part's bytes.
+pub fn utf8_bytes(bytes: Vec<u8>) -> Result<Vec<u8>, ParseError> {
+    if encoding_of(&bytes).0 == Encoding::Utf8 {
+        return Ok(bytes);
+    }
+    Ok(decode(&bytes)?.into_owned().into_bytes())
+}
+
+/// Whether the first bytes of an XML part (four are enough) say UTF-16 ([`decode`] converts it).
+pub fn is_utf16(head: &[u8]) -> bool {
+    encoding_of(head).0 != Encoding::Utf8
+}
+
+/// [`decode`], what is not text replaced by U+FFFD (for the readers that keep going over a damaged part, or over the head of one cut anywhere).
+pub fn decode_lossy(bytes: &[u8]) -> std::borrow::Cow<'_, str> {
+    let (encoding, skip) = encoding_of(bytes);
+    let body = &bytes[skip..];
+    let pick: fn([u8; 2]) -> u16 = match encoding {
+        // #499: the one decoder (a damaged part read as far as it goes).
+        Encoding::Utf8 => return String::from_utf8_lossy(body),
+        Encoding::Utf16Le => u16::from_le_bytes,
+        Encoding::Utf16Be => u16::from_be_bytes,
+    };
+    let text = char::decode_utf16(body.chunks_exact(2).map(|c| pick([c[0], c[1]]))).map(|c| c.unwrap_or(char::REPLACEMENT_CHARACTER)).collect();
+    std::borrow::Cow::Owned(declared_utf8(text))
+}
+
+/// The value of the attribute `attr` (by its local name, under any prefix) of the first start tag of the element `local` (under any prefix) in `text`:
+/// for a reader that looks at the head of a big part without parsing all of it (the quotes, the spacing around `=` and the prefixes as XML allows them,
+/// GitHub issue #499). Entities in the value are not resolved.
+pub fn start_tag_attr<'t>(text: &'t str, local: &str, attr: &str) -> Option<&'t str> {
+    let mut from = 0;
+    while let Some(lt) = text[from..].find('<').map(|i| i + from) {
+        from = lt + 1;
+        let name_end = text[from..].find(|c: char| c.is_whitespace() || c == '>' || c == '/').map_or(text.len(), |i| i + from);
+        let name = &text[from..name_end];
+        if name.rsplit(':').next() != Some(local) {
+            continue;
+        }
+        let end = text[name_end..].find('>').map_or(text.len(), |i| i + name_end);
+        let mut rest = &text[name_end..end];
+        // Attributes: name, spaces, `=`, spaces, a value in `"` or `'`.
+        loop {
+            rest = rest.trim_start();
+            let Some(eq) = rest.find('=') else { return None };
+            let name = rest[..eq].trim_end();
+            let value = rest[eq + 1..].trim_start();
+            let quote = value.chars().next()?;
+            if quote != '"' && quote != '\'' {
+                return None;
+            }
+            let close = value[1..].find(quote)? + 1;
+            if name.rsplit(':').next() == Some(attr) {
+                return Some(&value[1..close]);
+            }
+            rest = &value[close + 1..];
+        }
+    }
+    None
+}
+
 /// An XML document.
 #[derive(Clone, Debug)]
 pub struct Document {
@@ -134,14 +260,11 @@ impl Document {
         doc
     }
 
-    /// Parse `input` (UTF-8, with or without a byte order mark).
+    /// Parse `input` (UTF-8, with or without a byte order mark, or UTF-16: [`decode`]).
     pub fn parse(input: &[u8]) -> Result<Self, ParseError> {
-        let (bom, input) = match input.strip_prefix(b"\xef\xbb\xbf") {
-            Some(rest) => (true, rest),
-            None => (false, input),
-        };
-        let text = std::str::from_utf8(input)
-            .map_err(|e| ParseError { offset: e.valid_up_to(), message: "UTF-8 ではありません".into() })?;
+        let bom = input.starts_with(b"\xef\xbb\xbf");
+        let decoded = decode(input)?;
+        let text: &str = &decoded;
         // Every tree of this crate comes from here (or is built by a program in small steps), and what walks a tree (`deep_clone`, `import`, the canonical form of a signature, the readers) follows its
         // nest with calls: a part exceeding nesting, per-element attribute, or total element limits is not made into a tree (GitHub issues #350, #351, K0192).
         if let Err(message) = crate::nesting::check_bytes("XML", text.as_bytes()) {
@@ -924,6 +1047,35 @@ impl Parser<'_> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// GitHub issue #499: UTF-16 (LE, BE, with or without a byte order mark) decodes to the text of the UTF-8, its declaration then naming UTF-8.
+    #[test]
+    fn utf16_parts_decode_to_utf8_text() {
+        let utf8 = "<?xml version='1.0' encoding='UTF-8'?><a b=\"漢字\"/>";
+        let utf16 = utf8.replace("UTF-8", "UTF-16");
+        let units: Vec<u16> = utf16.encode_utf16().collect();
+        let le: Vec<u8> = [0xff, 0xfe].into_iter().chain(units.iter().flat_map(|u| u.to_le_bytes())).collect();
+        let be: Vec<u8> = [0xfe, 0xff].into_iter().chain(units.iter().flat_map(|u| u.to_be_bytes())).collect();
+        let bare: Vec<u8> = units.iter().flat_map(|u| u.to_le_bytes()).collect();
+        for bytes in [&le, &be, &bare] {
+            assert_eq!(decode(bytes).unwrap(), utf8);
+            assert_eq!(utf8_bytes(bytes.clone()).unwrap(), utf8.as_bytes());
+            assert_eq!(Document::parse(bytes).unwrap().to_bytes(), utf8.as_bytes());
+        }
+        assert_eq!(decode(b"\xef\xbb\xbf<a/>").unwrap(), "<a/>");
+        assert!(decode(&le[..le.len() - 1]).is_err());
+        assert_eq!(decode_lossy(&le[..le.len() - 1]), &utf8[..utf8.len() - 1]);
+    }
+
+    /// GitHub issue #499: a start tag's attribute, whatever the quotes, the spacing and the prefixes.
+    #[test]
+    fn start_tag_attr_reads_any_spelling() {
+        for text in ["<sheetViews><sheetView tabSelected=\"1\" workbookViewId=\"0\">", "<x:sheetViews><x:sheetView  x:tabSelected = '1'>", "<sheetView\ttabSelected='1'/>"] {
+            assert_eq!(start_tag_attr(text, "sheetView", "tabSelected"), Some("1"), "{text}");
+        }
+        assert_eq!(start_tag_attr("<sheetViews a='1'>", "sheetView", "a"), None);
+        assert_eq!(start_tag_attr("<sheetView workbookViewId='0'/>", "sheetView", "tabSelected"), None);
+    }
 
     const SAMPLE: &str = "\u{feff}<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\r\n\
 <p:sld xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" xmlns:p=\"urn:p\"   xmlns:mc='urn:mc' mc:Ignorable=\"x14\">\

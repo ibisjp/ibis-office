@@ -15,7 +15,8 @@ pub(super) fn ignored() -> Vec<(&'static str, fn())> {
     Vec::new()
 }
 
-const EXCEL_ZOOM: f32 = 4.0 / 3.0;
+/// This program's zoom that draws a sheet as Excel's 100 % does at 96 DPI (1.0 on Windows/Linux/Web, 4/3 on Mac; #431).
+const EXCEL_ZOOM: f32 = 96.0 / crate::shell::editor::SHEET_PX_PER_INCH_AT_100;
 const BOOK: &str = "test/fixtures/office-truth/k0177/k0179-wrap.xlsx";
 
 /// E3(c): (sheet, row, font, size, Excel's screen lines).
@@ -92,17 +93,18 @@ fn lines(s: &mut Scenario, sheet: &str, row: u32, z: f32, size: f32) -> usize {
     });
     s.settle();
     let k = s.update(|_, w, _| w.scale_factor());
+    let px_pt = z * crate::shell::editor::SHEET_PX_PER_INCH_AT_100 / 72.0;
     let (x0, x1, y0, y1) = s.with(move |e, _| {
         let c = e.cell_center(0, row - 1).expect("the cell's centre");
         let (_, sheet) = e.current_sheet().expect("a sheet");
-        let pt = |v: i64| v as f32 / ibis_doc_model::EMU_PER_POINT as f32 * z;
+        let pt = |v: i64| v as f32 / ibis_doc_model::EMU_PER_POINT as f32 * px_pt;
         let (w, h) = (pt(sheet.columns.first().copied().unwrap_or(sheet.default_column)), pt(sheet.rows.get(row as usize - 1).copied().unwrap_or(sheet.default_row)));
         let (cx, cy) = (f32::from(c.x), f32::from(c.y));
         let (left, top) = (cx - w / 2.0, cy - h / 2.0);
         (((left + 3.0) * k) as u32, ((left + w - 3.0) * k) as u32, ((top + 3.0) * k) as u32, ((top + h - 3.0) * k) as u32)
     });
     let shot = s.screenshot(&format!("k0179-{sheet}-A{row}-{}", (z * 100.0).round()));
-    bands(&shot, x0, x1, y0, y1, (size * 0.7 * z * k) as u32)
+    bands(&shot, x0, x1, y0, y1, (size * 0.7 * px_pt * k) as u32)
 }
 
 /// T11: the 66 cells of "915-01 あいう" in Arial 20 (row 4) and Calibri 11 (row 8) over the 33 widths, at Excel's 100 %: as many lines as Excel's screen.

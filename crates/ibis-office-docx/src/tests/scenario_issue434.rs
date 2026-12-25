@@ -399,7 +399,7 @@ fn t10() {
                 }
                 None
             }).expect("inserted text box");
-            s_tb.update(move |e, w, cx| assert!(e.start_box_edit_at(shape_pos, w, cx)));
+            s_tb.update(move |e, w, cx| assert!(e.start_box_edit_at(shape_pos, None, w, cx)));
             s_tb.settle();
         }
         // Clear any default placeholder text inside the text box so it is truly empty.

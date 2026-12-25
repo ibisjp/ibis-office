@@ -58,6 +58,10 @@ pub fn classify(error_status: u32) -> Trust {
     }
 }
 
+#[cfg(any(target_os = "linux", all(test, not(target_family = "wasm"))))]
+#[path = "signature_trust_linux.rs"]
+pub(crate) mod webpki_trust;
+
 /// The signer's certificate (the first of `certificates`, DER) against the system's trust; the rest are the chain's intermediate
 /// certificates as the signature carried them. May reach the network (the system fetches revocation lists), at most a few seconds.
 pub fn evaluate(certificates: &[Vec<u8>]) -> Trust {
@@ -65,6 +69,36 @@ pub fn evaluate(certificates: &[Vec<u8>]) -> Trust {
         return Trust::NotChecked;
     }
     platform::evaluate(certificates)
+}
+
+/// Evaluate a Time Stamp Authority (TSA) certificate chain (RFC 3161 / #232 R15).
+/// In addition to the operating system's chain, validity and revocation checks, the TSA leaf certificate
+/// MUST carry the `id-kp-timeStamping` (`1.3.6.1.5.5.7.3.8`) extended key usage; without it, the
+/// certificate is never reported as trusted.
+pub fn evaluate_tsa(certificates: &[Vec<u8>]) -> Trust {
+    evaluate_tsa_with(certificates, None)
+}
+
+/// [`evaluate_tsa`] with explicit trusted roots (for tests).
+pub fn evaluate_tsa_with_roots(certificates: &[Vec<u8>], roots: &[Vec<u8>]) -> Trust {
+    evaluate_tsa_with(certificates, Some(roots))
+}
+
+fn evaluate_tsa_with(certificates: &[Vec<u8>], roots: Option<&[Vec<u8>]>) -> Trust {
+    if certificates.is_empty() {
+        return Trust::NotChecked;
+    }
+    let Some(has_eku) = ibis_formats::ibis_ooxml::signature::certificate_has_time_stamping_eku(&certificates[0]) else {
+        return Trust::NotChecked;
+    };
+    let trust = match roots {
+        None => platform::evaluate(certificates),
+        Some(r) => platform::evaluate_in(certificates, Some(r)),
+    };
+    if !has_eku && matches!(trust, Trust::Trusted | Trust::RevocationUnknown) {
+        return Trust::Failed;
+    }
+    trust
 }
 
 #[cfg(windows)]
@@ -309,12 +343,16 @@ pub fn evaluate_with_roots(certificates: &[Vec<u8>], roots: &[Vec<u8>]) -> Trust
 }
 
 
-#[cfg(not(any(windows, target_os = "macos")))]
+#[cfg(target_os = "linux")]
+mod platform {
+    pub use super::webpki_trust::{evaluate, evaluate_in};
+}
+
+#[cfg(not(any(windows, target_os = "macos", target_os = "linux")))]
 mod platform {
     use super::Trust;
 
-    // macOS: SecTrust (`SecTrustCreateWithCertificates` + `SecTrustEvaluateWithError`), to be written on a Mac (design, section 3).
-    // Linux and the web version: no system verification is used (design, section 3).
+    // Web, Android and iOS: no desktop system trust store integration here.
     pub fn evaluate(_certificates: &[Vec<u8>]) -> Trust {
         Trust::NotChecked
     }
@@ -323,6 +361,9 @@ mod platform {
         Trust::NotChecked
     }
 }
+
+#[cfg(test)]
+pub(crate) static CRL_PORT_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
 
 #[cfg(test)]
 mod tests {
@@ -475,6 +516,7 @@ mod tests {
     #[cfg(windows)]
     #[test]
     fn revocation_that_cannot_be_checked_is_unknown_and_bounded_in_time() {
+        let _port = CRL_PORT_LOCK.lock().unwrap_or_else(|e| e.into_inner());
         let (ca, roots) = (fixture("ca.der"), [fixture("ca.der")]);
         let judge = |leaf: &str| {
             let started = crate::clock::Instant::now();
@@ -498,5 +540,134 @@ mod tests {
         let _server = CrlServer::start();
         assert_eq!(judge("leaf-revoked.der").0, Trust::Revoked, "the CRL lists the leaf");
         assert_eq!(judge("leaf-served.der").0, Trust::Trusted, "the CRL is served and does not list the leaf");
+    }
+
+    /// R15: TSA certificates require the `id-kp-timeStamping` EKU (`1.3.6.1.5.5.7.3.8`);
+    /// a regular leaf certificate without that EKU is never called trusted as a TSA.
+    #[cfg(any(windows, target_os = "macos", target_os = "linux"))]
+    #[test]
+    fn evaluate_tsa_requires_time_stamping_eku() {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let ts_root = std::fs::read(root.join("test/signature/timestamp/root.der")).unwrap();
+        let tsa = std::fs::read(root.join("test/signature/timestamp/tsa.der")).unwrap();
+        let tsa_self = std::fs::read(root.join("test/signature/timestamp/tsa-self.der")).unwrap();
+        let trust_tsa = evaluate_tsa_with_roots(&[tsa], std::slice::from_ref(&ts_root));
+        assert!(matches!(trust_tsa, Trust::Trusted | Trust::RevocationUnknown), "real TSA cert chains to root: {trust_tsa:?}");
+        assert_eq!(evaluate_tsa_with_roots(&[tsa_self], &[ts_root]), Trust::UntrustedRoot, "self-issued TSA is untrusted");
+
+        // Regular leaf certificate under a trusted root WITHOUT id-kp-timeStamping EKU must NOT be trusted as a TSA.
+        let ca = std::fs::read(root.join("test/fixtures/signature-trust/ca.der")).unwrap();
+        let non_tsa = std::fs::read(root.join("test/fixtures/signature-trust/leaf-nocrl.der")).unwrap();
+        assert_eq!(evaluate_tsa_with_roots(&[non_tsa, ca.clone()], &[ca]), Trust::Failed, "missing id-kp-timeStamping EKU");
+        assert_eq!(evaluate_tsa(&[]), Trust::NotChecked);
+        assert_eq!(evaluate_tsa(&[b"not a cert".to_vec()]), Trust::NotChecked);
+    }
+
+    /// Cross-platform verification of the Linux `webpki_trust` implementation (T01-T07, L01-L03).
+    #[cfg(not(target_family = "wasm"))]
+    #[test]
+    fn webpki_trust_verifies_chain_crl_and_openssl_stores() {
+        let _port = CRL_PORT_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        let root_dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let read_fx = |p: &str| std::fs::read(root_dir.join("test").join(p)).unwrap();
+        let ca = read_fx("fixtures/signature-trust/ca.der");
+        let roots = [ca.clone()];
+
+        // T02: no CDP & refused CDP -> RevocationUnknown
+        assert_eq!(webpki_trust::evaluate_in(&[read_fx("fixtures/signature-trust/leaf-nocrl.der"), ca.clone()], Some(&roots)), Trust::RevocationUnknown);
+        let started = crate::clock::Instant::now();
+        assert_eq!(webpki_trust::evaluate_in(&[read_fx("fixtures/signature-trust/leaf-refused.der"), ca.clone()], Some(&roots)), Trust::RevocationUnknown);
+        assert!(started.elapsed() < std::time::Duration::from_secs(3));
+
+        // T04: expired, self-signed untrusted root, partial chain
+        let t_root = read_fx("signature/trust/root.der");
+        assert_eq!(webpki_trust::evaluate_in(&[read_fx("signature/trust/expired.der"), t_root.clone()], Some(std::slice::from_ref(&t_root))), Trust::Expired);
+        assert_eq!(webpki_trust::evaluate_in(&[read_fx("signature/trust/self-signed.der")], Some(std::slice::from_ref(&t_root))), Trust::UntrustedRoot);
+        assert_eq!(webpki_trust::evaluate_in(&[read_fx("signature/trust/valid.der")], Some(&[read_fx("signature/trust/self-signed.der")])), Trust::PartialChain);
+
+        // T07: empty / malformed DER -> NotChecked
+        assert_eq!(webpki_trust::evaluate_in(&[], Some(&roots)), Trust::NotChecked);
+        assert_eq!(webpki_trust::evaluate_in(&[b"not a cert".to_vec()], Some(&roots)), Trust::NotChecked);
+
+        // T01: served CRL -> Trusted, revoked CRL -> Revoked
+        let _server = {
+            use std::io::{Read, Write};
+            let listener = std::net::TcpListener::bind("127.0.0.1:18232").expect("port 18232 is free");
+            let addr = listener.local_addr().unwrap();
+            let stop = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
+            let flag = stop.clone();
+            let (plain, revoked) = (read_fx("fixtures/signature-trust/ca.crl"), read_fx("fixtures/signature-trust/ca-revoked.crl"));
+            std::thread::spawn(move || {
+                for conn in listener.incoming() {
+                    if flag.load(std::sync::atomic::Ordering::SeqCst) {
+                        break;
+                    }
+                    let Ok(mut conn) = conn else { continue };
+                    let mut req = [0u8; 2048];
+                    let n = conn.read(&mut req).unwrap_or(0);
+                    let wanted = String::from_utf8_lossy(&req[..n]);
+                    let body = if wanted.contains("ca-revoked.crl") { &revoked } else { &plain };
+                    let _ = conn.write_all(format!("HTTP/1.1 200 OK\r\nContent-Type: application/pkix-crl\r\nContent-Length: {}\r\nConnection: close\r\n\r\n", body.len()).as_bytes());
+                    let _ = conn.write_all(body);
+                }
+            });
+            struct Guard(std::sync::Arc<std::sync::atomic::AtomicBool>, std::net::SocketAddr);
+            impl Drop for Guard {
+                fn drop(&mut self) {
+                    self.0.store(true, std::sync::atomic::Ordering::SeqCst);
+                    let _ = std::net::TcpStream::connect(self.1);
+                }
+            }
+            Guard(stop, addr)
+        };
+        assert_eq!(webpki_trust::evaluate_in(&[read_fx("fixtures/signature-trust/leaf-served.der"), ca.clone()], Some(&roots)), Trust::Trusted);
+        assert_eq!(webpki_trust::evaluate_in(&[read_fx("fixtures/signature-trust/leaf-revoked.der"), ca.clone()], Some(&roots)), Trust::Revoked);
+
+        // L01 / L02 / L03 via SSL_CERT_FILE & SSL_CERT_DIR
+        let tmp = root_dir.join("target/tmp-issue232-webpki");
+        let _ = std::fs::remove_dir_all(&tmp);
+        std::fs::create_dir_all(&tmp).unwrap();
+        let pem = |der: &[u8]| {
+            let enc = ibis_formats::ibis_ooxml::base64::encode(der);
+            let mut s = String::from("-----BEGIN CERTIFICATE-----\n");
+            for line in enc.as_bytes().chunks(64) {
+                s.push_str(std::str::from_utf8(line).unwrap());
+                s.push('\n');
+            }
+            s + "-----END CERTIFICATE-----\n"
+        };
+        let before = (std::env::var_os("SSL_CERT_FILE"), std::env::var_os("SSL_CERT_DIR"));
+        // L02: missing explicit store -> NotChecked
+        unsafe {
+            std::env::set_var("SSL_CERT_FILE", tmp.join("missing.pem"));
+            std::env::set_var("SSL_CERT_DIR", tmp.join("missing-dir"));
+        }
+        assert_eq!(webpki_trust::evaluate(&[read_fx("fixtures/signature-trust/leaf-nocrl.der"), ca.clone()]), Trust::NotChecked);
+        // L01: hashed <hash>.0 directory via SSL_CERT_DIR
+        let hashed_dir = tmp.join("hashed");
+        std::fs::create_dir_all(&hashed_dir).unwrap();
+        std::fs::write(hashed_dir.join("1234abcd.0"), pem(&ca)).unwrap();
+        unsafe {
+            std::env::set_var("SSL_CERT_FILE", tmp.join("missing.pem"));
+            std::env::set_var("SSL_CERT_DIR", &hashed_dir);
+        }
+        assert_eq!(webpki_trust::evaluate(&[read_fx("fixtures/signature-trust/leaf-nocrl.der"), ca.clone()]), Trust::RevocationUnknown);
+        assert_eq!(webpki_trust::evaluate(&[read_fx("fixtures/signature-trust/leaf-served.der"), ca.clone()]), Trust::Trusted);
+        // L03: TSA certificate against bundle file
+        let tsa_bundle = tmp.join("tsa-root.pem");
+        std::fs::write(&tsa_bundle, pem(&read_fx("signature/timestamp/root.der"))).unwrap();
+        unsafe {
+            std::env::set_var("SSL_CERT_FILE", &tsa_bundle);
+            std::env::remove_var("SSL_CERT_DIR");
+        }
+        assert_eq!(webpki_trust::evaluate(&[read_fx("signature/timestamp/tsa.der")]), Trust::RevocationUnknown);
+        assert_eq!(webpki_trust::evaluate(&[read_fx("signature/timestamp/tsa-self.der")]), Trust::UntrustedRoot);
+        for (k, v) in [("SSL_CERT_FILE", before.0), ("SSL_CERT_DIR", before.1)] {
+            match v {
+                Some(val) => unsafe { std::env::set_var(k, val) },
+                None => unsafe { std::env::remove_var(k) },
+            }
+        }
+        let _ = std::fs::remove_dir_all(&tmp);
     }
 }

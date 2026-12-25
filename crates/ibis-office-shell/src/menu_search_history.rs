@@ -22,7 +22,7 @@ pub fn key(kind: Kind) -> &'static str {
     crate::format::info(kind).search_history_key
 }
 
-thread_local! {
+ibis_tls::thread_local! {
     static CACHE: RefCell<HashMap<&'static str, Vec<String>>> = RefCell::new(HashMap::new());
 }
 
@@ -71,12 +71,17 @@ pub fn load(kind: Kind) -> Vec<String> {
 
 /// Note `text` as searched for `kind` and write the settings.
 pub(crate) fn record(kind: Kind, text: &str) {
-    let mut list = load(kind);
-    if !push(&mut list, text) {
+    if !push(&mut load(kind), text) {
         return;
     }
     let key = key(kind);
-    crate::settings::set(key, &list.join(&SEPARATOR.to_string()));
+    let text = text.to_string();
+    crate::settings::update(key, move |value| {
+        let mut list = decode(&value.unwrap_or_default());
+        push(&mut list, &text);
+        Some(list.join(&SEPARATOR.to_string()))
+    });
+    let list = crate::settings::get(key).map(|v| decode(&v)).unwrap_or_default();
     CACHE.with(|cache| cache.borrow_mut().insert(key, list));
 }
 

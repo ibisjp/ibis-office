@@ -73,6 +73,7 @@ pub fn convert_svg_to_shapes(
             guides: Vec::new(),
             paths: vec![path],
             text_rect: None,
+            ..Default::default()
         };
 
         let geometry = Geometry::Formula(FormulaGeometry {

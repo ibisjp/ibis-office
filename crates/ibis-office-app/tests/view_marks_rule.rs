@@ -42,9 +42,12 @@ fn the_answer_is_every_way_the_window_cannot_be_edited() {
     assert!(uneditable.contains("is_read_only()") && uneditable.contains("edit_blocked_by_file"), "what refuses edits: every reason of `is_read_only` and the format's `edit_blocked_by_file`");
     let docx = text("ibis-office-docx/src/lib.rs");
     let blocked = body(&docx, "edit_blocked_by_file");
-    for way in ["is_mark_as_final", "is_read_only_recommended", "is_read_mode", "is_viewing_mode", "is_protection_read_only"] {
+    for way in ["is_mark_as_final", "is_read_mode", "is_viewing_mode", "is_protection_read_only"] {
         assert!(blocked.contains(way), "a document is not edited when `{way}`");
     }
+    // #460 (the C plan): the bar of 「常に読み取り専用で開く」 is the shell's, on every screen: one of `is_read_only`'s reasons.
+    let editor = text("ibis-office-shell/src/editor.rs");
+    assert!(body(&editor, "is_read_only").contains("read_only_bar"), "a file opened with the bar of 「常に読み取り専用で開く」 is not edited (`is_read_only`)");
     let editing = text("ibis-office-docx/src/editing.rs");
     assert!(body(&editing, "alert_edit_blocked").contains("is_uneditable"), "the refusal of a panel's button goes by the same answer");
 }

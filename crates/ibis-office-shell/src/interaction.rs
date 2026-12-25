@@ -206,23 +206,58 @@ pub fn rotated(origin: i32, c: P, start: P, now: P, snap: bool) -> i32 {
 
 /// A line drawn from `a` to `b`: its frame and flips (a line runs from the
 /// frame's top left to its bottom right unless flipped). With `constrain`
-/// (Shift) it is kept horizontal, vertical or at 45°.
+/// (Shift) it is kept horizontal, vertical or at 45° (`shift_line_end`).
 pub fn line_frame(a: EmuPoint, b: EmuPoint, constrain: bool) -> (EmuRect, bool, bool) {
-    let (mut dx, mut dy) = ((b.x - a.x) as f64, (b.y - a.y) as f64);
-    if constrain {
-        let len = (dx * dx + dy * dy).sqrt();
-        let angle = (dy.atan2(dx).to_degrees() / 45.0).round() * 45.0;
-        dx = len * angle.to_radians().cos();
-        dy = len * angle.to_radians().sin();
-        if dx.abs() < 1.0 {
-            dx = 0.0;
-        }
-        if dy.abs() < 1.0 {
-            dy = 0.0;
-        }
-    }
+    let (dx, dy) = if constrain { shift_line_end(b.x - a.x, b.y - a.y) } else { (b.x - a.x, b.y - a.y) };
+    let (dx, dy) = (dx as f64, dy as f64);
     let end = EmuPoint::new(a.x + dx.round() as i64, a.y + dy.round() as i64);
     (EmuRect::from_corners(a, end), end.x < a.x, end.y < a.y)
+}
+
+/// A straight line (`frame`, `flip_h`, `flip_v`, not turned) whose end at `handle` is dragged by `(dx, dy)`: its new frame and flips. The other end
+/// stays; the dragged end may go past it, to either side, and the line turns over (Word, Excel and PowerPoint, #478). With `shift` the line keeps its
+/// angle: Word's answer on Windows is the ratio `min(|dx'| / width, |dy'| / height)` of the pointer `(dx', dy')` from the end that stays (an axis the
+/// line has no extent on does not count), negative when the pointer is on the other side of that end.
+pub fn line_end_dragged(frame: EmuRect, flip_h: bool, flip_v: bool, handle: ResizeHandle, dx: i64, dy: i64, shift: bool) -> (EmuRect, bool, bool) {
+    let (l, t, r, b) = (frame.x, frame.y, frame.x + frame.width, frame.y + frame.height);
+    let start = EmuPoint::new(if flip_h { r } else { l }, if flip_v { b } else { t });
+    let end = EmuPoint::new(if flip_h { l } else { r }, if flip_v { t } else { b });
+    let p = handle_point(frame, 0, handle);
+    let near = |q: EmuPoint| (p.x - q.x as f64).abs() + (p.y - q.y as f64).abs();
+    let moving_start = near(start) < near(end);
+    let (fixed, moving) = if moving_start { (end, start) } else { (start, end) };
+    let (ox, oy) = (moving.x - fixed.x, moving.y - fixed.y);
+    let (px, py) = (ox + dx, oy + dy);
+    let to = if shift && (ox != 0 || oy != 0) {
+        let mut k = f64::INFINITY;
+        if ox != 0 {
+            k = k.min(px.abs() as f64 / ox.abs() as f64);
+        }
+        if oy != 0 {
+            k = k.min(py.abs() as f64 / oy.abs() as f64);
+        }
+        let k = if (px * ox + py * oy) < 0 { -k } else { k };
+        EmuPoint::new(fixed.x + (ox as f64 * k).round() as i64, fixed.y + (oy as f64 * k).round() as i64)
+    } else {
+        EmuPoint::new(fixed.x + px, fixed.y + py)
+    };
+    let (a, z) = if moving_start { (to, fixed) } else { (fixed, to) };
+    (EmuRect::from_corners(a, z), z.x < a.x, z.y < a.y)
+}
+
+/// The end of a line drawn with Shift, the pointer `(dx, dy)` from its start. Word, Excel and PowerPoint (measured on Windows, #478,
+/// `tasks/doc/test-design/issue-478-office.md`) keep it horizontal while the pointer is less than half as far down as across, upright while it is
+/// less than half as far across as down, else at 45°; the line goes as far as the pointer along that direction's own axis (horizontal: across,
+/// upright: down, 45°: the shorter of the two), not as far as the pointer is from the start.
+pub fn shift_line_end(dx: i64, dy: i64) -> (i64, i64) {
+    if 2 * dy.abs() < dx.abs() {
+        (dx, 0)
+    } else if 2 * dx.abs() < dy.abs() {
+        (0, dy)
+    } else {
+        let side = dx.abs().min(dy.abs());
+        (side * dx.signum(), side * dy.signum())
+    }
 }
 
 /// The frame of a shape drawn from `a` to `b`; with `square` (Shift) as
@@ -419,6 +454,33 @@ mod tests {
         assert_eq!((f, h, v), (EmuRect::new(0, 100, 100, 100), true, false));
         let (f, _, _) = line_frame(EmuPoint::new(0, 0), EmuPoint::new(100, 8), true);
         assert_eq!(f.height, 0);
+    }
+
+    /// Word's, Excel's and PowerPoint's answers on Windows (#478): the pointer at 26° stays flat, at 27° goes to 45° (the turn is where the pointer
+    /// is half as far down as across, 26.6°); flat and upright take the pointer's own axis, 45° the shorter of the two.
+    #[test]
+    fn shift_lines_as_office_draws_them() {
+        assert_eq!(shift_line_end(180, -88), (180, 0));
+        assert_eq!(shift_line_end(178, -91), (91, -91));
+        assert_eq!(shift_line_end(129, -153), (129, -129));
+        assert_eq!(shift_line_end(-17, 199), (0, 199));
+        assert_eq!(shift_line_end(-90, 180), (-90, 90));
+    }
+
+    /// An end dragged past the other: the line turns over; with Shift it keeps its angle by Word's ratio (#478 M3: 150 x 105 dragged to -75, 52 is 0.495 of it, turned).
+    #[test]
+    fn a_line_end_goes_past_the_other() {
+        let f = EmuRect::new(0, 0, 150, 105);
+        // A line from the bottom left (flip_v) to the top right; its top right end (the line's end) dragged past the bottom left.
+        let (g, h, v) = line_end_dragged(f, false, true, ResizeHandle::TopRight, -225, 157, false);
+        assert_eq!((g, h, v), (EmuRect::new(-75, 105, 75, 52), true, false));
+        let (g, h, v) = line_end_dragged(f, false, true, ResizeHandle::TopRight, -225, 157, true);
+        assert_eq!((g.width, g.height, h, v), (74, 52, true, false));
+        let (g, _, _) = line_end_dragged(f, false, true, ResizeHandle::TopRight, 75, -52, true);
+        assert_eq!((g.width, g.height), (224, 157));
+        // A flat line with Shift: only its own axis counts.
+        let (g, _, _) = line_end_dragged(EmuRect::new(0, 0, 100, 0), false, false, ResizeHandle::BottomRight, 50, 30, true);
+        assert_eq!((g.width, g.height), (150, 0));
     }
 
     #[test]

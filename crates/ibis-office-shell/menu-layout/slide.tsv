@@ -1,0 +1,511 @@
+# K0283: the menu bar of the presentation screen (PPTX): the one place that says where a menu line is. build.rs makes the Rust tables from it.
+# menu: a menu of the bar (MenuId); its coloured tabs are in contexts.tsv (ctx:slide:<ContextMenu>). path: the submenus a line is in (their label_key, / between).
+# kind: cmd, cmd-as (id under the words label_key), sep, sub (id may be empty; label_key its words), planned (label_key: menu_planned.tsv),
+# cmd-or-planned, dynamic (id: OpenWindows or Sidebars), none (a menu with no lines yet). note: why the line is there. Lines in the order of the menu.
+# All the kinds: crates/ibis-office-shell/build_menu_layout.rs.
+menu	path	kind	id	label_key	note
+File		cmd	file.start-window		The start window first (the user, K0002, 2026-11-12).
+File		sep			
+File		sub	file.new	file.new	
+File	file.new	cmd	file.new.document		
+File	file.new	cmd	file.new.workbook		
+File	file.new	cmd	file.new.presentation		
+File	file.new	cmd	pptx.new-from-template		
+File	file.new	cmd	file.new.diagram		
+File		cmd	file.open		
+File		sub-dynamic	file.recent	file.recent	
+File	file.recent	planned		menu.planned.slide.file.1	
+File		sep			
+File		cmd	file.save		
+File		cmd	file.save-as		
+File		cmd	file.copy		
+File		cmd	pptx.recover-unsaved		
+File		sep			
+File		sub	file.export	file.export	
+File	file.export	cmd-or-planned	file.export.pdf	menu.planned.slide.file.2	
+File	file.export	cmd-or-planned	pptx.export-slide-png	menu.planned.slide.file.3	
+File	file.export	cmd-or-planned	pptx.export-all-slides-png	menu.planned.slide.file.4	
+File	file.export	cmd-or-planned	pptx.export-gif	menu.planned.slide.file.5	
+File	file.export	cmd	file.export.png		
+File	file.export	cmd	file.export.gif		
+File	file.export	cmd-or-planned	file.export.svg	menu.planned.slide.file.6	
+File	file.export	cmd	pptx.export-ppsx		
+File	file.export	cmd	pptx.export-potx		
+File	file.export	cmd	pptx.export-thmx		
+File	file.export	cmd	file.export.odp		
+File	file.export	cmd-as	pptx.export-html	pptx.export-html	
+File	file.export	cmd-as	pptx.export-handout-docx	pptx.export-handout-docx	
+File		cmd	file.print		
+File		cmd-or-planned	window.open-in-office	menu.planned.slide.file.7	
+File		sep			
+File		cmd	file.info		
+File		sub		menu.group.protect-presentation	
+File	menu.group.protect-presentation	cmd	file.protect		
+File	menu.group.protect-presentation	cmd	pptx.modify-password		
+File	menu.group.protect-presentation	cmd	pptx.mark-as-final		
+File	menu.group.protect-presentation	cmd	pptx.read-only-recommended		
+File		sub		menu.group.presentation-options	
+File	menu.group.presentation-options	cmd-as	pptx.autorecover-settings	menu.as.slide.pptx.autorecover-settings	
+File	menu.group.presentation-options	planned		menu.planned.slide.file.8	
+File	menu.group.presentation-options	planned		menu.planned.slide.file.9	
+File		sep			
+File		cmd	tools.settings		
+File		cmd	file.close		
+File		cmd	file.quit		
+Edit		cmd	edit.undo		
+Edit		cmd	edit.redo		
+Edit		sep			
+Edit		cmd	edit.cut		
+Edit		sub	edit.copy	edit.copy	
+Edit	edit.copy	cmd	pptx.math.copy-selection-latex		
+Edit		cmd	edit.paste		
+Edit		sub		menu.group.paste-special	
+Edit	menu.group.paste-special	planned		menu.planned.slide.edit.1	
+Edit	menu.group.paste-special	cmd-or-planned	edit.paste-match	menu.planned.slide.edit.2	
+Edit	menu.group.paste-special	cmd-as	edit.paste-plain	menu.as.slide.edit.paste-plain	
+Edit	menu.group.paste-special	cmd	pptx.paste-picture		
+Edit	menu.group.paste-special	planned		menu.planned.slide.edit.4	
+Edit		cmd	edit.copy-format		
+Edit		cmd	edit.paste-format		
+Edit		sep			
+Edit		cmd	edit.select-all		
+Edit		sub		menu.group.select	
+Edit	menu.group.select	planned		menu.planned.slide.edit.5	
+Edit	menu.group.select	planned		menu.planned.slide.edit.6	
+Edit		cmd	edit.delete		
+Edit		cmd	edit.duplicate		
+Edit		sep			
+Edit		sub		menu.group.slides	
+Edit	menu.group.slides	cmd	pptx.new-slide		
+Edit	menu.group.slides	cmd-as	pptx.duplicate-slide	menu.as.slide.pptx.duplicate-slide	
+Edit	menu.group.slides	cmd-as	pptx.delete-slide	menu.as.slide.pptx.delete-slide	
+Edit	menu.group.slides	cmd-or-planned	pptx.layout	menu.planned.slide.edit.9	
+Edit	menu.group.slides	cmd-as	pptx.reset-slide	menu.as.slide.pptx.reset-slide	
+Edit	menu.group.slides	cmd	pptx.reset-placement		
+Edit	menu.group.slides	cmd	pptx.slide.add-hidden-title		
+Edit	menu.group.slides	sub	pptx.sections	pptx.sections	
+Edit	menu.group.slides/pptx.sections	cmd	pptx.section.add		
+Edit	menu.group.slides/pptx.sections	cmd	pptx.section.rename		
+Edit	menu.group.slides/pptx.sections	cmd	pptx.section.fold		
+Edit	menu.group.slides/pptx.sections	cmd	pptx.section.move-up		
+Edit	menu.group.slides/pptx.sections	cmd	pptx.section.move-down		
+Edit	menu.group.slides/pptx.sections	cmd	pptx.section.remove		
+Edit		sep			
+Edit		cmd	edit.find-replace		
+Edit		cmd	pptx.replace-one		
+Edit		cmd	pptx.replace-fonts		
+Insert		planned		menu.planned.slide.insert.1	
+Insert		sep			
+Insert		sub	insert.table	insert.table	
+Insert	insert.table	cmd	table.new.2x2		
+Insert	insert.table	cmd	table.new.3x3		
+Insert	insert.table	cmd	table.new.3x4		
+Insert	insert.table	cmd	table.new.4x4		
+Insert	insert.table	cmd	table.new.5x5		
+Insert	insert.table	cmd	table.new.6x4		
+Insert	insert.table	planned		menu.planned.slide.insert.2	
+Insert	insert.table	planned		menu.planned.slide.insert.3	
+Insert	insert.table	planned		menu.planned.slide.insert.4	
+Insert	insert.table	planned		menu.planned.slide.insert.5	
+Insert		cmd	insert.text-box		K0030: the text box sits just above the pictures (as in the document screen).
+Insert		sub	insert.image	insert.image	
+Insert	insert.image	cmd-as	image.file	menu.as.slide.image.file	
+Insert	insert.image	sub	pptx.insert.screenshot	pptx.insert.screenshot	
+Insert	insert.image/pptx.insert.screenshot	cmd	pptx.insert.screenshot.available-windows		
+Insert	insert.image/pptx.insert.screenshot	cmd	pptx.insert.screenshot.clipping		
+Insert	insert.image/pptx.insert.screenshot	cmd	pptx.insert.screenshot.clipboard		
+Insert	insert.image	sep			
+Insert	insert.image	cmd	pptx.insert.icon		
+Insert	insert.image	cmd	pptx.3d-model		
+Insert	insert.image	cmd	pptx.photo-album		
+Insert	insert.image	cmd	insert.medical-image		
+Insert		sub-dynamic	insert.shape	menu.group.shapes	The shared gallery of pictures (K0031, as the document's K0006): the lines and every shape, four to a row, then the action buttons (the old item, under the menu's words). The lines with double arrows and the freehand line stay in their own submenu.
+Insert	menu.group.shapes	cmd-as	pptx.action-buttons	menu.as.slide.pptx.action-buttons	
+Insert		sub	pptx.lines-and-connectors	pptx.lines-and-connectors	
+Insert	pptx.lines-and-connectors	cmd	pptx.line		
+Insert	pptx.lines-and-connectors	cmd	pptx.arrow		
+Insert	pptx.lines-and-connectors	cmd	pptx.double-arrow		
+Insert	pptx.lines-and-connectors	sep			
+Insert	pptx.lines-and-connectors	cmd	pptx.connector.bent		
+Insert	pptx.lines-and-connectors	cmd	pptx.connector.bent-arrow		
+Insert	pptx.lines-and-connectors	cmd	pptx.connector.bent-double-arrow		
+Insert	pptx.lines-and-connectors	sep			
+Insert	pptx.lines-and-connectors	cmd	pptx.connector.curved		
+Insert	pptx.lines-and-connectors	cmd	pptx.connector.curved-arrow		
+Insert	pptx.lines-and-connectors	cmd	pptx.connector.curved-double-arrow		
+Insert	pptx.lines-and-connectors	sep			
+Insert	pptx.lines-and-connectors	cmd	pptx.line.freehand		
+Insert		cmd	insert.smartart		
+Insert		sub	insert.chart	insert.chart	
+Insert	insert.chart	cmd	pptx.insert-chart.column		
+Insert	insert.chart	cmd	pptx.insert-chart.stacked-column		
+Insert	insert.chart	cmd	pptx.insert-chart.percent-stacked-column		
+Insert	insert.chart	cmd	pptx.insert-chart.3d-clustered-column		
+Insert	insert.chart	cmd	pptx.insert-chart.3d-stacked-column		
+Insert	insert.chart	cmd	pptx.insert-chart.3d-percent-stacked-column		
+Insert	insert.chart	cmd	pptx.insert-chart.3d-column		
+Insert	insert.chart	sep			
+Insert	insert.chart	cmd	pptx.insert-chart.bar		
+Insert	insert.chart	cmd	pptx.insert-chart.stacked-bar		
+Insert	insert.chart	cmd	pptx.insert-chart.percent-stacked-bar		
+Insert	insert.chart	cmd	pptx.insert-chart.3d-clustered-bar		
+Insert	insert.chart	cmd	pptx.insert-chart.3d-stacked-bar		
+Insert	insert.chart	cmd	pptx.insert-chart.3d-percent-stacked-bar		
+Insert	insert.chart	sep			
+Insert	insert.chart	cmd	pptx.insert-chart.line		
+Insert	insert.chart	cmd	pptx.insert-chart.stacked-line		
+Insert	insert.chart	cmd	pptx.insert-chart.percent-stacked-line		
+Insert	insert.chart	cmd	pptx.insert-chart.3d-line		
+Insert	insert.chart	sep			
+Insert	insert.chart	cmd	pptx.insert-chart.area		
+Insert	insert.chart	cmd	pptx.insert-chart.stacked-area		
+Insert	insert.chart	cmd	pptx.insert-chart.percent-stacked-area		
+Insert	insert.chart	cmd	pptx.insert-chart.3d-area		
+Insert	insert.chart	cmd	pptx.insert-chart.3d-stacked-area		
+Insert	insert.chart	cmd	pptx.insert-chart.3d-percent-stacked-area		
+Insert	insert.chart	sep			
+Insert	insert.chart	cmd	pptx.insert-chart.pie		
+Insert	insert.chart	cmd	pptx.insert-chart.3d-pie		
+Insert	insert.chart	cmd	pptx.insert-chart.doughnut		
+Insert	insert.chart	cmd	pptx.insert-chart.pie-of-pie		
+Insert	insert.chart	cmd	pptx.insert-chart.bar-of-pie		
+Insert	insert.chart	sep			
+Insert	insert.chart	cmd	pptx.insert-chart.scatter		
+Insert	insert.chart	cmd	pptx.insert-chart.scatter-smooth		
+Insert	insert.chart	cmd	pptx.insert-chart.scatter-lines		
+Insert	insert.chart	cmd	pptx.insert-chart.bubble		
+Insert	insert.chart	sep			
+Insert	insert.chart	cmd	pptx.chrome.radar		
+Insert	insert.chart	cmd	pptx.chrome.filled-radar		
+Insert	insert.chart	sep			
+Insert	insert.chart	cmd	pptx.insert-chart.stock-hlc		
+Insert	insert.chart	cmd	pptx.insert-chart.stock-ohlc		
+Insert	insert.chart	cmd	pptx.insert-chart.stock-vhlc		
+Insert	insert.chart	cmd	pptx.insert-chart.stock-vohlc		
+Insert	insert.chart	sep			
+Insert	insert.chart	cmd	pptx.insert-chart.surface-3d		
+Insert	insert.chart	cmd	pptx.insert-chart.surface-3d-wireframe		
+Insert	insert.chart	cmd	pptx.insert-chart.contour		
+Insert	insert.chart	cmd	pptx.insert-chart.contour-wireframe		
+Insert	insert.chart	sep			
+Insert	insert.chart	cmd	pptx.insert-chart.combo-column-line		
+Insert	insert.chart	cmd	pptx.insert-chart.combo-column-line-secondary		
+Insert	insert.chart	cmd	pptx.insert-chart.combo-area-column		
+Insert	insert.chart	cmd	pptx.insert-chart.waterfall		
+Insert	insert.chart	cmd	pptx.insert-chart.histogram		
+Insert	insert.chart	cmd	pptx.insert-chart.pareto		
+Insert	insert.chart	cmd	pptx.insert-chart.funnel		
+Insert	insert.chart	cmd	pptx.insert-chart.box-whisker		
+Insert	insert.chart	cmd	pptx.insert-chart.treemap		
+Insert	insert.chart	cmd	pptx.insert-chart.sunburst		
+Insert		sep			
+Insert		sub	view.zoom	view.zoom	
+Insert	view.zoom	cmd	view.zoom-in		
+Insert	view.zoom	cmd	view.zoom-out		
+Insert	view.zoom	sep			
+Insert	view.zoom	cmd	view.zoom-400		
+Insert	view.zoom	cmd	view.zoom-200		
+Insert	view.zoom	cmd	view.zoom-100		
+Insert	view.zoom	cmd	view.zoom-66		
+Insert	view.zoom	cmd	view.zoom-50		
+Insert	view.zoom	cmd	view.zoom-33		
+Insert	view.zoom	sep			
+Insert	view.zoom	cmd	view.zoom-dialog		
+Insert	view.zoom	cmd	pptx.insert.summary-zoom		
+Insert	view.zoom	cmd	pptx.insert.section-zoom		
+Insert	view.zoom	cmd	pptx.insert.slide-zoom		
+Insert		cmd	insert.link		
+Insert		planned		menu.planned.slide.insert.9	
+Insert		cmd	insert.comment		
+Insert		sep			
+Insert		sub		menu.group.text	
+Insert	menu.group.text	cmd	pptx.header-footer		
+Insert	menu.group.text	cmd	pptx.notes-header-footer		
+Insert	menu.group.text	cmd	pptx.insert.wordart		
+Insert	menu.group.text	planned		menu.planned.slide.insert.10	
+Insert	menu.group.text	planned		menu.planned.slide.insert.11	
+Insert	menu.group.text	cmd	pptx.insert-object		
+Insert		sep			
+Insert		cmd	insert.equation		
+Insert		cmd	insert.symbol		
+Insert		sub		menu.group.media	
+Insert	menu.group.media	cmd-as	insert.video	menu.as.slide.insert.video	
+Insert	menu.group.media	cmd-as	insert.audio	menu.as.slide.insert.audio	
+Insert	menu.group.media	cmd-or-planned	pptx.audio-record	menu.planned.slide.insert.12	
+Design		sub	pptx.theme	pptx.theme	
+Design	pptx.theme	sub-dynamic	pptx.theme.palette-selected	pptx.theme.palette-selected	
+Design		cmd-as	pptx.theme.palette	menu.as.slide.pptx.theme.palette	
+Design		cmd-or-planned	pptx.theme-colors	menu.planned.slide.design.2	
+Design		sub	pptx.theme-fonts	pptx.theme-fonts	GitHub #491: the slides' Theme Fonts (PowerPoint's Design → Variants → Fonts).
+Design	pptx.theme-fonts	cmd	pptx.theme-fonts.office		
+Design	pptx.theme-fonts	cmd	pptx.theme-fonts.calibri		
+Design	pptx.theme-fonts	cmd	pptx.theme-fonts.arial		
+Design	pptx.theme-fonts	cmd	pptx.theme-fonts.times		
+Design	pptx.theme-fonts	cmd	pptx.theme-fonts.century-gothic		
+Design	pptx.theme-fonts	cmd	pptx.theme-fonts.meiryo		
+Design	pptx.theme-fonts	cmd	pptx.theme-fonts.customize		
+Design		sub	pptx.theme.effects	menu.as.slide.pptx.theme.effects	
+Design	menu.as.slide.pptx.theme.effects	cmd	pptx.theme.effects.office		
+Design	menu.as.slide.pptx.theme.effects	cmd	pptx.theme.effects.office-2007-2010		
+Design	menu.as.slide.pptx.theme.effects	cmd	pptx.theme.effects.metro		
+Design	menu.as.slide.pptx.theme.effects	cmd	pptx.theme.effects.aspect		
+Design	menu.as.slide.pptx.theme.effects	cmd	pptx.theme.effects.apex		
+Design	menu.as.slide.pptx.theme.effects	cmd	pptx.theme.effects.slate		
+Design	menu.as.slide.pptx.theme.effects	cmd	pptx.theme.effects.median		
+Design	menu.as.slide.pptx.theme.effects	cmd	pptx.theme.effects.glossy		
+Design	menu.as.slide.pptx.theme.effects	cmd	pptx.theme.effects.bubbles		
+Design	menu.as.slide.pptx.theme.effects	cmd	pptx.theme.effects.shadow		
+Design		planned		menu.planned.slide.design.4	
+Design		sep			
+Design		sub	pptx.slide-size	menu.as.slide.pptx.slide-size	
+Design	menu.as.slide.pptx.slide-size	cmd	pptx.slide-size.standard		
+Design	menu.as.slide.pptx.slide-size	cmd	pptx.slide-size.wide		
+Design	menu.as.slide.pptx.slide-size	cmd	pptx.slide-size.landscape		
+Design	menu.as.slide.pptx.slide-size	cmd	pptx.slide-size.portrait		
+Design	menu.as.slide.pptx.slide-size	cmd-as	pptx.slide-size.custom	menu.as.slide.pptx.slide-size.custom	
+Design		cmd	pptx.background		
+Design		sep			
+Design		cmd	pptx.theme.save-theme		
+Transitions		cmd	pptx.animation.preview		
+Transitions		sub-dynamic	pptx.transition	menu.as.slide.pptx.transition	
+Transitions	menu.as.slide.pptx.transition	cmd	transition.none		
+Transitions	menu.as.slide.pptx.transition	cmd	transition.morph		
+Transitions	menu.as.slide.pptx.transition	cmd	transition.fade		
+Transitions	menu.as.slide.pptx.transition	cmd	transition.push		
+Transitions	menu.as.slide.pptx.transition	cmd	transition.wipe		
+Transitions	menu.as.slide.pptx.transition	cmd	transition.split		
+Transitions		cmd	transition.effect-options		
+Transitions		sub	transition.sound	transition.sound	
+Transitions	transition.sound	cmd	transition.sound.none		
+Transitions	transition.sound	cmd	transition.sound.applause		
+Transitions	transition.sound	cmd	transition.sound.arrow		
+Transitions	transition.sound	cmd	transition.sound.bomb		
+Transitions	transition.sound	cmd	transition.sound.breeze		
+Transitions	transition.sound	cmd	transition.sound.camera		
+Transitions	transition.sound	cmd	transition.sound.cash-register		
+Transitions	transition.sound	cmd	transition.sound.chime		
+Transitions	transition.sound	cmd	transition.sound.click		
+Transitions	transition.sound	cmd	transition.sound.coin		
+Transitions	transition.sound	cmd	transition.sound.drum-roll		
+Transitions	transition.sound	cmd	transition.sound.explosion		
+Transitions	transition.sound	cmd	transition.sound.hammer		
+Transitions	transition.sound	cmd	transition.sound.laser		
+Transitions	transition.sound	cmd	transition.sound.push		
+Transitions	transition.sound	cmd	transition.sound.suction		
+Transitions	transition.sound	cmd	transition.sound.typewriter		
+Transitions	transition.sound	cmd	transition.sound.voltage		
+Transitions	transition.sound	cmd	transition.sound.wind		
+Transitions	transition.sound	sep			
+Transitions	transition.sound	cmd	transition.sound.stop		
+Transitions	transition.sound	sep			
+Transitions	transition.sound	cmd	transition.sound.loop		
+Transitions		sub		transition.duration	
+Transitions	transition.duration	cmd	transition.duration.500		
+Transitions	transition.duration	cmd	transition.duration.1000		
+Transitions	transition.duration	cmd	transition.duration.2000		
+Transitions		cmd	transition.all		
+Transitions		sep			
+Transitions		cmd	transition.on-click		
+Transitions		sub		transition.after	
+Transitions	transition.after	cmd	transition.after.none		
+Transitions	transition.after	cmd	transition.after.0		
+Transitions	transition.after	cmd	transition.after.1000		
+Transitions	transition.after	cmd	transition.after.5000		
+Transitions	transition.after	cmd	transition.after.10000		
+Animations		cmd	pptx.animation.preview		
+Animations		sub		pptx.menu.animation	
+Animations	pptx.menu.animation	sub-dynamic	pptx.animation.entrance	pptx.animation.entrance	
+Animations	pptx.menu.animation/pptx.animation.entrance	sub-dynamic	pptx.animation.more-effects	pptx.animation.more-effects	
+Animations	pptx.menu.animation	sub	pptx.animation.emphasis	pptx.animation.emphasis	
+Animations	pptx.menu.animation/pptx.animation.emphasis	cmd	pptx.animation.em.spin		
+Animations	pptx.menu.animation/pptx.animation.emphasis	cmd	pptx.animation.em.grow		
+Animations	pptx.menu.animation/pptx.animation.emphasis	sub-dynamic	pptx.animation.more-effects	pptx.animation.more-effects	
+Animations	pptx.menu.animation	sub	pptx.animation.exit	pptx.animation.exit	
+Animations	pptx.menu.animation/pptx.animation.exit	cmd	pptx.animation.out.disappear		
+Animations	pptx.menu.animation/pptx.animation.exit	cmd	pptx.animation.out.fade		
+Animations	pptx.menu.animation/pptx.animation.exit	cmd	pptx.animation.out.fly-bottom		
+Animations	pptx.menu.animation/pptx.animation.exit	cmd	pptx.animation.out.fly-left		
+Animations	pptx.menu.animation/pptx.animation.exit	cmd	pptx.animation.out.fly-right		
+Animations	pptx.menu.animation/pptx.animation.exit	cmd	pptx.animation.out.fly-top		
+Animations	pptx.menu.animation/pptx.animation.exit	cmd	pptx.animation.out.float		
+Animations	pptx.menu.animation/pptx.animation.exit	cmd	pptx.animation.out.wipe		
+Animations	pptx.menu.animation/pptx.animation.exit	cmd	pptx.animation.out.zoom		
+Animations	pptx.menu.animation/pptx.animation.exit	sub-dynamic	pptx.animation.more-effects	pptx.animation.more-effects	
+Animations	pptx.menu.animation	sub	pptx.animation.path	pptx.animation.path	
+Animations	pptx.menu.animation/pptx.animation.path	cmd	pptx.animation.path.down		
+Animations	pptx.menu.animation/pptx.animation.path	cmd	pptx.animation.path.left		
+Animations	pptx.menu.animation/pptx.animation.path	cmd	pptx.animation.path.right		
+Animations	pptx.menu.animation/pptx.animation.path	cmd	pptx.animation.path.up		
+Animations	pptx.menu.animation/pptx.animation.path	sub-dynamic	pptx.animation.more-effects	pptx.animation.more-effects	
+Animations	pptx.menu.animation/pptx.animation.path	sep			
+Animations	pptx.menu.animation/pptx.animation.path	cmd	pptx.animation.path.custom		
+Animations		sub	pptx.animation.options	pptx.animation.options	
+Animations	pptx.animation.options	cmd	pptx.animation.options-dialog		
+Animations		sep			
+Animations		sub	pptx.animation.add	pptx.animation.add	
+Animations	pptx.animation.add	cmd	add.pptx.animation.in.appear		
+Animations	pptx.animation.add	cmd	add.pptx.animation.in.fade		
+Animations	pptx.animation.add	cmd	add.pptx.animation.in.fly-bottom		
+Animations	pptx.animation.add	cmd	add.pptx.animation.in.float		
+Animations	pptx.animation.add	cmd	add.pptx.animation.in.wipe		
+Animations	pptx.animation.add	cmd	add.pptx.animation.in.zoom		
+Animations	pptx.animation.add	sep			
+Animations	pptx.animation.add	cmd	add.pptx.animation.em.spin		
+Animations	pptx.animation.add	cmd	add.pptx.animation.em.grow		
+Animations	pptx.animation.add	sep			
+Animations	pptx.animation.add	cmd	add.pptx.animation.out.disappear		
+Animations	pptx.animation.add	cmd	add.pptx.animation.out.fade		
+Animations	pptx.animation.add	cmd	add.pptx.animation.out.fly-bottom		
+Animations	pptx.animation.add	cmd	add.pptx.animation.out.float		
+Animations	pptx.animation.add	cmd	add.pptx.animation.out.wipe		
+Animations	pptx.animation.add	cmd	add.pptx.animation.out.zoom		
+Animations	pptx.animation.add	sep			
+Animations	pptx.animation.add	cmd	add.pptx.animation.path.down		
+Animations	pptx.animation.add	cmd	add.pptx.animation.path.left		
+Animations	pptx.animation.add	cmd	add.pptx.animation.path.right		
+Animations	pptx.animation.add	cmd	add.pptx.animation.path.up		
+Animations		sub	pptx.animation.trigger	pptx.animation.trigger	
+Animations	pptx.animation.trigger	sub	pptx.animation.trigger.click	pptx.animation.trigger.click	
+Animations	pptx.animation.trigger/pptx.animation.trigger.click	cmd	pptx.animation.trigger.shape-item		
+Animations	pptx.animation.trigger	cmd	pptx.animation.trigger.bookmark		
+Animations	pptx.animation.trigger	sep			
+Animations	pptx.animation.trigger	cmd	pptx.animation.trigger.none		
+Animations		cmd	pptx.animation.copy		
+Animations		cmd	pptx.animation.paste		
+Animations		sep			
+Animations		sub	pptx.animation.start	pptx.animation.start	
+Animations	pptx.animation.start	cmd	pptx.animation.start.click		
+Animations	pptx.animation.start	cmd	pptx.animation.start.with		
+Animations	pptx.animation.start	cmd	pptx.animation.start.after		
+Animations		sub	pptx.animation.duration	pptx.animation.duration	
+Animations	pptx.animation.duration	cmd	pptx.animation.duration.500		
+Animations	pptx.animation.duration	cmd	pptx.animation.duration.1000		
+Animations	pptx.animation.duration	cmd	pptx.animation.duration.2000		
+Animations		sub	pptx.animation.delay	pptx.animation.delay	
+Animations	pptx.animation.delay	cmd	pptx.animation.delay.0		
+Animations	pptx.animation.delay	cmd	pptx.animation.delay.500		
+Animations	pptx.animation.delay	cmd	pptx.animation.delay.1000		
+Animations	pptx.animation.delay	cmd	pptx.animation.delay.2000		
+Animations		sep			
+Animations		cmd	pptx.animation.order.earlier		
+Animations		cmd	pptx.animation.order.later		
+SlideShow		cmd	slideshow.from-start		
+SlideShow		cmd	slideshow.from-current		
+SlideShow		cmd	slideshow.presenter		
+SlideShow		cmd	slideshow.custom-shows		
+SlideShow		sep			
+SlideShow		cmd	slideshow.settings		
+SlideShow		cmd-as	pptx.skip-slide	menu.as.slide.pptx.skip-slide	
+SlideShow		cmd	slideshow.rehearse-timings		
+SlideShow		cmd	pptx.record-preview		
+SlideShow		cmd	slideshow.narration		
+SlideShow		cmd	slideshow.use-timings		
+SlideShow		cmd	slideshow.media-controls		
+SlideShow		sep			
+SlideShow		cmd	slideshow.captions-always		
+SlideShow		cmd	slideshow.captions-settings		
+SlideShow		sep			
+SlideShow		cmd	slideshow.monitor		
+SlideShow		cmd	slideshow.presenter-tools		
+Review		cmd	pptx.spelling.check		
+Review		cmd	pptx.thesaurus		
+Review		cmd	tools.word-count		
+Review		cmd	pptx.autocorrect-options		
+Review		sep			
+Review		cmd	review.accessibility-check		
+Review		cmd	pptx.inspect-document		
+Review		cmd	review.pii-check		
+Review		cmd	review.compatibility-check		
+Review		sep			
+Review		sub	file.language	file.language	
+Review	file.language	sub	pptx.proofing-language	pptx.proofing-language	
+Review	file.language/pptx.proofing-language	cmd	pptx.proofing-lang.ja-JP		
+Review	file.language/pptx.proofing-language	cmd	pptx.proofing-lang.en-US		
+Review	file.language/pptx.proofing-language	cmd	pptx.proofing-lang.en-GB		
+Review	file.language/pptx.proofing-language	cmd	pptx.proofing-lang.zh-CN		
+Review	file.language/pptx.proofing-language	cmd	pptx.proofing-lang.zh-TW		
+Review	file.language/pptx.proofing-language	cmd	pptx.proofing-lang.fr-FR		
+Review	file.language/pptx.proofing-language	cmd	pptx.proofing-lang.de-DE		
+Review	file.language/pptx.proofing-language	cmd	pptx.proofing-lang.es-ES		
+Review	file.language/pptx.proofing-language	cmd	pptx.proofing-lang.ko-KR		
+Review	file.language/pptx.proofing-language	cmd	pptx.proofing-lang.it-IT		
+Review	file.language/pptx.proofing-language	sep			
+Review	file.language/pptx.proofing-language	cmd	pptx.proofing-lang.none		
+Review		sep			
+Review		cmd-as	insert.comment	review.new-comment	
+Review		sub		review.comments	
+Review	review.comments	planned		menu.planned.slide.review.1	
+Review	review.comments	planned		menu.planned.slide.review.2	
+Review	review.comments	planned		menu.planned.slide.review.3	
+Review		sub		menu.group.compare	
+Review	menu.group.compare	cmd-or-planned	pptx.review.compare	menu.planned.slide.review.4	
+Review	menu.group.compare	planned		menu.planned.slide.review.5	
+Review	menu.group.compare	planned		menu.planned.slide.review.6	
+Review	menu.group.compare	planned		menu.planned.slide.review.7	
+Review	menu.group.compare	planned		menu.planned.slide.review.8	
+Review	menu.group.compare	planned		menu.planned.slide.review.9	
+Review		cmd-or-planned	draw.hide-ink	menu.planned.slide.review.10	
+View		cmd	pptx.normal-view		
+View		cmd	pptx.outline-view		
+View		cmd-as	pptx.grid-view	menu.as.slide.pptx.grid-view	
+View		cmd-as	pptx.notes-page-view	menu.as.slide.pptx.notes-page-view	
+View		cmd	pptx.reading-view		
+View		cmd	view.show-markdown-source		
+View		sep			
+View		sub		menu.group.master-views	
+View	menu.group.master-views	cmd	pptx.master-view		
+View	menu.group.master-views	cmd	pptx.handout-master		
+View	menu.group.master-views	cmd	pptx.notes-master		
+View		sep			
+View		planned		menu.planned.slide.view.2	
+View		cmd	pptx.gridlines		
+View		sub		menu.group.guides	
+View	menu.group.guides	cmd-or-planned	pptx.guides	menu.planned.slide.view.3	
+View	menu.group.guides	cmd-or-planned	pptx.guides.add-vertical	menu.planned.slide.view.4	
+View	menu.group.guides	cmd-or-planned	pptx.guides.add-horizontal	menu.planned.slide.view.5	
+View	menu.group.guides	cmd-or-planned	pptx.guides.remove-all	menu.planned.slide.view.6	
+View		sub		menu.group.snap	
+View	menu.group.snap	cmd	pptx.snap-to-grid		
+View	menu.group.snap	cmd	pptx.snap-to-shape		
+View		sep			
+View		sub		menu.group.zoom	
+View	menu.group.zoom	cmd-or-planned	view.zoom-fit	menu.planned.slide.view.7	
+View		sub	pptx.view.color	pptx.view.color	
+View	pptx.view.color	cmd	pptx.view.grayscale		
+View	pptx.view.color	cmd-or-planned	pptx.view.high-contrast	menu.planned.slide.view.8	
+View	pptx.view.color	planned		menu.planned.slide.view.9	
+View		sep			
+View		cmd	view.print-colors		
+View		cmd	view.menus		
+Window		cmd	window.list		
+Window		cmd	window.next		
+Window		cmd	window.previous		
+Window		sep			
+Window		dynamic	Sidebars		
+Window		sep			
+Window		cmd	window.new-window		
+Window		sub		menu.group.arrange-windows	
+Window	menu.group.arrange-windows	cmd	window.tile-side-by-side		
+Window	menu.group.arrange-windows	cmd	window.tile-stacked		
+Window	menu.group.arrange-windows	cmd	window.cascade		
+Window	menu.group.arrange-windows	cmd	window.arrange-all		
+Window	menu.group.arrange-windows	sep			
+Window	menu.group.arrange-windows	cmd	window.merge-all-windows		
+Window	menu.group.arrange-windows	cmd	window.move-tab-to-new-window		
+Window		sep			
+Window		cmd	view.fullscreen		
+Window		cmd	window.bring-all-front		
+Window		cmd	window.close-all		
+Window		sep			
+Window		dynamic	OpenWindows		
+Help		cmd	help.search		
+Help		cmd	help.help		
+Help		cmd	help.shortcuts		
+Help		sep			
+Help		cmd	help.check-update		
+Help		cmd	help.update-log		
+Help		cmd	help.register-desktop		
+Help		cmd	help.setup		
+Help		sep			
+Help		cmd	help.source-code		
+Help		cmd	help.about		

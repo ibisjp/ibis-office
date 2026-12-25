@@ -367,7 +367,7 @@ docx.toolbar.subtitle	عنوان فرعي
 docx.toolbar.heading-1	العنوان 1
 docx.toolbar.heading-2	العنوان 2
 docx.toolbar.heading-3	العنوان 3
-docx.toolbar.automatic-black	تلقائي (أسود)
+docx.toolbar.automatic-color	تلقائي
 docx.toolbar.bright-green	أخضر فاتح
 docx.toolbar.pink	وردي
 docx.toolbar.gray-25-percent	رمادي 25%
@@ -853,6 +853,7 @@ docx.design.theme-fonts.arial	Arial
 docx.design.theme-fonts.times	Times New Roman
 docx.design.theme-fonts.century-gothic	Century Gothic
 docx.design.theme-fonts.meiryo	Meiryo
+docx.design.theme-fonts.customize	تخصيص الخطوط…
 docx.design.set-as-default	تعيين كافتراضي
 docx.design.set-as-default.done	تم تعيين الأنماط والسمة الحالية كافتراضية للمستندات الجديدة.
 docx.toolbar.right-left-text-direction	اتجاه النص من اليمين إلى اليسار
@@ -929,9 +930,6 @@ docx.read-only-recommended	يُوصى بالقراءة فقط
 docx.infobar.final.title	تم وضع علامة كنهائي
 docx.infobar.final.message	وضع المؤلف علامة "نهائي" على هذا المستند لتقليل التحرير.
 docx.infobar.final.edit-anyway	التحرير على أي حال
-docx.infobar.readonly.title	يُوصى بالقراءة فقط
-docx.infobar.readonly.message	يطلب المؤلف فتح هذا المستند للقراءة فقط ما لم تكن بحاجة إلى إجراء تغييرات.
-docx.infobar.readonly.enable-editing	تمكين التحرير
 docx.infobar.readmode.title	وضع القراءة
 docx.infobar.readmode.message	يُعرض المستند في وضع القراءة فقط.
 docx.infobar.readmode.exit	العودة إلى تخطيط الطباعة
@@ -2554,3 +2552,12 @@ docx.borders-shading.table	جدول
 docx.borders-shading.paragraph	فقرة
 docx.ruby-panel.help-mouse	حدّد النص الأساسي في المعاينة ثم انقر بزر الماوس الأيمن للدمج. عند ظهور الخط العمودي الأحمر، انقر بزر الماوس الأيمن للتقسيم.
 docx.ruby-panel.help-touch	حدّد النص الأساسي في المعاينة ثم اضغط مطولًا للدمج. عند ظهور الخط العمودي الأحمر، اضغط مطولًا للتقسيم.
+docx.export-fhir-json	مستند HL7 FHIR (.json)…
+docx.fhir-exported	تم تصدير حزمة HL7 FHIR: {path}
+docx.white-space.hide-tooltip	انقر نقرًا مزدوجًا لإخفاء المسافة البيضاء
+docx.white-space.show-tooltip	انقر نقرًا مزدوجًا لإظهار المسافة البيضاء
+docx.shape.cannot-group-chart	لا يمكن تجميع مخطط مع أشكال أخرى
+docx.find.text-boxes-not-recorded	لا يمكن استبدال النص داخل مربعات النص أثناء تعقب التغييرات. أوقف تعقب التغييرات ثم أعد المحاولة.
+docx.table.sort-merged	لا يمكن فرز هذه الصفوف لأن بعض خلاياها مدمجة. ألغِ دمج الخلايا المدمجة عموديًا.
+docx.text-box.table-rows-stay	لا يمكن تغيير صفوف وخلايا جدول داخل مربع نص عن طريق تحرير النص
+docx.controls-made-rich	تم الحفظ. احتوت عناصر التحكم المخصصة للنص فقط هذه على ما لا يُسمح به (مثل ارتباط)، لذلك حُوِّلت إلى نص منسق: {controls}

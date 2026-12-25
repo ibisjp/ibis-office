@@ -468,7 +468,7 @@ fn t21_existing_files_unchanged() {
         assert!(doc.contains(r#"w:top="1985""#), "T21 DOCX: original margin preserved");
     }
 
-    // XLSX: open under `vi`, save -> default stays 游ゴシック / 12 pt.
+    // XLSX: open under `vi`, save -> default stays 游ゴシック / 11 pt.
     {
         let mut s = open_path_in(Language::Vietnamese, ja_xlsx.clone());
         let saved = s.save_as("issue434-t21-xlsx.xlsx");

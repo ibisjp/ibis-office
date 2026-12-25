@@ -160,7 +160,7 @@ pub fn forget_all() {
     DECODED.with(|d| d.borrow_mut().clear());
 }
 
-thread_local! {
+ibis_tls::thread_local! {
     /// Pictures decoded on the drawing thread, by address (`None`: not a picture).
     // (In the shared picture cache: one total and one limit for all the pictures, #323.)
     static DECODED: std::cell::RefCell<crate::picture_cache::PictureCache<String, Option<Arc<RenderImage>>>> = std::cell::RefCell::new(Default::default());
@@ -194,6 +194,37 @@ pub fn poll(url: &str, cx: &gpui_kit::App) -> Poll {
 /// `poll`, for a cell that shows the picture at `shown` (device pixels): it is decoded at the size that covers that when it is stored bigger, and decoded again when it is shown bigger than
 /// it was decoded (a zoom).
 pub fn poll_at(url: &str, shown: Option<(u32, u32)>, cx: &gpui_kit::App) -> Poll {
+    let found = poll_now(url, shown, cx);
+    match found {
+        Poll::Pending => crate::drawn_once::waits(("address", url)),
+        Poll::Failed => crate::drawn_once::lost(("address", url)),
+        Poll::Ready(_) => {}
+    }
+    found
+}
+
+/// Starts fetching the picture at `url` if it was not asked for, for a drawing that waits for it (`wait_for`, `web_pdf`).
+pub fn ask(url: &str) {
+    let mut s = state();
+    if !s.entries.contains_key(url) {
+        s.entries.insert(url.to_string(), Entry::Pending);
+        s.order.push_back(url.to_string());
+        start(&mut s, url);
+    }
+}
+
+/// Waits until none of `urls` is on its way (each is asked for first): a page drawn once cannot draw again when it comes (K0304). A fetch gives up by itself (`fetch`: 30 s).
+#[cfg(not(target_family = "wasm"))]
+pub fn wait_for(urls: &[String]) {
+    for url in urls {
+        ask(url);
+    }
+    while urls.iter().any(|url| matches!(status(url), Status::Pending)) {
+        std::thread::sleep(std::time::Duration::from_millis(10));
+    }
+}
+
+fn poll_now(url: &str, shown: Option<(u32, u32)>, cx: &gpui_kit::App) -> Poll {
     let now = ibis_office_base::clock::unix_millis();
     let mut s = state();
     match s.entries.get(url) {
@@ -217,9 +248,11 @@ pub fn poll_at(url: &str, shown: Option<(u32, u32)>, cx: &gpui_kit::App) -> Poll
                         return done.clone().map_or(Poll::Failed, Poll::Ready);
                     }
                 }
+                // (A page drawn once has it made here, now: K0304.)
                 // In the browser the browser makes it smaller (`browser_shrink`, as for the document's pictures): what is held is shown meanwhile, else the cell waits.
                 #[cfg(target_family = "wasm")]
-                if let Some(format) = sniff(&bytes)
+                if !crate::drawn_once::on()
+                    && let Some(format) = sniff(&bytes)
                     && let Some(target) = crate::preload::shown_target(format, &bytes, shown)
                     && !BROWSER_FAILED.with(|f| f.borrow().contains(url))
                 {

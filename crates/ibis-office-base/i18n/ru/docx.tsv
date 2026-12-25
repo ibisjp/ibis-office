@@ -367,7 +367,7 @@ docx.toolbar.subtitle	Подзаголовок
 docx.toolbar.heading-1	Заголовок 1
 docx.toolbar.heading-2	Заголовок 2
 docx.toolbar.heading-3	Заголовок 3
-docx.toolbar.automatic-black	Авто (черный)
+docx.toolbar.automatic-color	Авто
 docx.toolbar.bright-green	Ярко-зеленый
 docx.toolbar.pink	Розовый
 docx.toolbar.gray-25-percent	Серый 25%
@@ -847,6 +847,7 @@ docx.design.theme-fonts.arial	Arial
 docx.design.theme-fonts.times	Times New Roman
 docx.design.theme-fonts.century-gothic	Century Gothic
 docx.design.theme-fonts.meiryo	Meiryo
+docx.design.theme-fonts.customize	Настроить шрифты…
 docx.design.set-as-default	Использовать по умолчанию
 docx.design.set-as-default.done	Текущие стили и тема установлены по умолчанию для новых документов.
 docx.toolbar.right-left-text-direction	Направление текста справа налево
@@ -923,9 +924,6 @@ docx.read-only-recommended	Рекомендуется только чтение
 docx.infobar.final.title	Помечено как окончательное
 docx.infobar.final.message	Автор пометил этот документ как окончательный, чтобы не допускать изменений.
 docx.infobar.final.edit-anyway	Все равно редактировать
-docx.infobar.readonly.title	Рекомендуется только чтение
-docx.infobar.readonly.message	Автор рекомендует открыть документ только для чтения, если вам не нужно вносить изменения.
-docx.infobar.readonly.enable-editing	Разрешить редактирование
 docx.infobar.readmode.title	Режим чтения
 docx.infobar.readmode.message	Документ отображается в режиме только для чтения.
 docx.infobar.readmode.exit	Вернуться к разметке страницы
@@ -2485,3 +2483,12 @@ docx.borders-shading.table	Таблице
 docx.borders-shading.paragraph	Абзацу
 docx.ruby-panel.help-mouse	Выделите основной текст в предпросмотре и объедините его щелчком правой кнопки мыши. Когда отображается красная вертикальная линия, разделите его щелчком правой кнопки мыши.
 docx.ruby-panel.help-touch	Выделите основной текст в предпросмотре и объедините его долгим нажатием. Когда отображается красная вертикальная линия, разделите его долгим нажатием.
+docx.export-fhir-json	Документ HL7 FHIR (.json)…
+docx.fhir-exported	Пакет HL7 FHIR экспортирован: {path}
+docx.white-space.hide-tooltip	Дважды щелкните, чтобы скрыть пустое пространство
+docx.white-space.show-tooltip	Дважды щелкните, чтобы показать пустое пространство
+docx.shape.cannot-group-chart	Диаграмму нельзя сгруппировать с другими фигурами
+docx.find.text-boxes-not-recorded	Нельзя заменить текст в надписях во время записи исправлений. Отключите запись исправлений и повторите попытку.
+docx.table.sort-merged	Не удается отсортировать эти строки, так как некоторые ячейки объединены. Разделите ячейки, объединенные по вертикали.
+docx.text-box.table-rows-stay	Строки и ячейки таблицы в надписи нельзя изменить правкой текста
+docx.controls-made-rich	Сохранено. Эти элементы управления только для текста содержали недопустимое (например, ссылку) и преобразованы в форматированный текст: {controls}

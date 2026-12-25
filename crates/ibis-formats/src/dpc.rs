@@ -115,7 +115,7 @@ pub fn parse_dpc_ef(data: &[u8]) -> Result<DpcEfDocument, Error> {
 /// Open DPC E/F bytes as a two-sheet [`Opened`] workbook (`DPC明細` / `DPCサマリー`).
 pub fn open_dpc_ef(data: &[u8]) -> Result<Opened, Error> {
     let doc = parse_dpc_ef(data)?;
-    let blank = crate::blank::blank_file(crate::Kind::Workbook)?;
+    let blank = crate::csv::workbook_for_import()?;
     let mut opened = crate::save::open_blank_for_import(blank)?;
 
     let detail_cells = build_detail_cells(&doc);
@@ -173,30 +173,135 @@ pub fn open_dpc_ef(data: &[u8]) -> Result<Opened, Error> {
     Ok(opened)
 }
 
-/// What the medical data quality check of a workbook found: cells whose date is written with a Japanese era (令和, 平成, 昭和, or R/H/S and a number), which a
-/// system that takes ISO dates would not read.
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
-pub struct MedicalQualityAudit {
-    pub era_dates: usize,
+/// A cell the medical data quality check names: its sheet (index in the workbook, name, whether it is hidden), its row and column
+/// (0-based) and its text.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct AuditCell {
+    pub sheet: usize,
+    pub sheet_name: String,
+    pub hidden: bool,
+    pub row: u32,
+    pub column: u32,
+    pub text: String,
 }
 
-/// The audit of the cells of every sheet of the workbook `presentation`.
-pub fn audit_medical_workbook(presentation: &Presentation) -> MedicalQualityAudit {
-    let mut audit = MedicalQualityAudit::default();
-    for slide in &presentation.slides {
-        for sh in &slide.shapes {
-            let ShapeKind::Sheet(sheet) = &sh.kind else { continue };
-            for cell in &sheet.cells {
-                let t = cell.text.trim();
-                let era_word = ["令和", "平成", "昭和"].iter().any(|e| t.contains(e)); // i18n-ok（和暦の元号）
-                let era_letter = t.len() > 1 && matches!(t.as_bytes()[0], b'R' | b'H' | b'S') && t.as_bytes()[1].is_ascii_digit();
-                if era_word || era_letter {
-                    audit.era_dates += 1;
+impl AuditCell {
+    /// The cell as Excel writes a reference to it: `シート名!A2`, the sheet's name in quotes when it has to be (`'Sheet 1'!A2`).
+    pub fn reference(&self) -> String {
+        let mut column = String::new();
+        let mut c = self.column + 1;
+        while c > 0 {
+            column.insert(0, (b'A' + ((c - 1) % 26) as u8) as char);
+            c = (c - 1) / 26;
+        }
+        let plain = !self.sheet_name.is_empty()
+            && !self.sheet_name.starts_with(|c: char| c.is_ascii_digit())
+            && self.sheet_name.chars().all(|c| c.is_alphanumeric() || c == '_' || c == '.');
+        let sheet = if plain { self.sheet_name.clone() } else { format!("'{}'", self.sheet_name.replace('\'', "''")) };
+        format!("{sheet}!{column}{}", self.row + 1)
+    }
+}
+
+/// What the medical data quality check of a workbook found (GitHub issue #246, 校閲 > 医療データの品質チェック…), on every sheet, the hidden ones too:
+/// - `era_dates`: cells whose date is written in a Japanese era (`令和6年4月1日`, `令和元年5月1日`, `R6.4.1`, `H31.4.30`, `S55/4/1`), which a system that
+///   takes ISO dates does not read. What only looks like one (`H2O`, `S100`, `R2D2`, `令和の診療報酬改定`, `平成`) and dates in the Western calendar are not.
+/// - `variant_groups`: names written in two or more ways with variant characters (髙橋/高橋, 山﨑/山崎, 渡邊/渡邉/渡辺: the clusters of GJS,
+///   `ibis_doc_model::variant_clusters`), the cells of each group; the same spelling twice is no group.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct MedicalQualityAudit {
+    pub era_dates: Vec<AuditCell>,
+    pub variant_groups: Vec<Vec<AuditCell>>,
+}
+
+impl MedicalQualityAudit {
+    /// Nothing was found.
+    pub fn is_clean(&self) -> bool {
+        self.era_dates.is_empty() && self.variant_groups.is_empty()
+    }
+}
+
+/// Whether `text` is a date written in a Japanese era: what `ibis_calc`'s date review reads as a whole date (or a date the era does not
+/// have, as 平成31年5月1日) and does not start with a figure (a Western year).
+fn is_era_date(text: &str) -> bool {
+    let text = text.trim();
+    let Some(first) = text.chars().next() else { return false };
+    if first.is_ascii_digit() || ('０'..='９').contains(&first) {
+        return false;
+    }
+    !matches!(ibis_calc::japanese_date::review_date(text), ibis_calc::japanese_date::DateReview::Unrecognized)
+}
+
+/// The text cells of every worksheet of the workbook `presentation` (the hidden ones from the workbook), with where they are.
+fn text_cells(presentation: &Presentation) -> Vec<AuditCell> {
+    let mut out = Vec::new();
+    let mut push = |sheet_index: usize, name: &str, hidden: bool, sheet: &Sheet| {
+        for cell in sheet.cells.iter() {
+            if matches!(cell.value, CellValue::Text(_)) && !cell.text.trim().is_empty() {
+                out.push(AuditCell { sheet: sheet_index, sheet_name: name.to_string(), hidden, row: cell.row, column: cell.column, text: cell.text.clone() });
+            }
+        }
+    };
+    let sheet_of = |slide: &ibis_doc_model::Slide| {
+        slide.shapes.iter().find_map(|sh| match &sh.kind {
+            ShapeKind::Sheet(sheet) => Some(sheet.clone()),
+            _ => None,
+        })
+    };
+    match presentation.workbook.as_ref() {
+        Some(workbook) => {
+            for (index, ws) in workbook.sheets.iter().enumerate().filter(|(_, ws)| !ws.other) {
+                let hidden = ws.state != ibis_doc_model::SheetState::Visible || ws.slide.is_none();
+                let sheet = match ws.slide {
+                    Some(id) => presentation.slide(id).and_then(sheet_of),
+                    None => ws.hidden.clone(),
+                };
+                if let Some(sheet) = sheet {
+                    push(index, &ws.name, hidden, &sheet);
+                }
+            }
+        }
+        None => {
+            for (index, slide) in presentation.slides.iter().enumerate() {
+                if let Some(sheet) = sheet_of(slide) {
+                    push(index, slide.name.as_deref().unwrap_or_default(), false, &sheet);
                 }
             }
         }
     }
-    audit
+    out
+}
+
+/// The audit of the cells of every sheet of the workbook `presentation`, the hidden ones too (in the order of the sheets, then of the rows and columns).
+pub fn audit_medical_workbook(presentation: &Presentation) -> MedicalQualityAudit {
+    let mut cells = text_cells(presentation);
+    cells.sort_by_key(|c| (c.sheet, c.row, c.column));
+    let era_dates = cells.iter().filter(|c| is_era_date(&c.text)).cloned().collect();
+    // The name with every variant character put as its cluster: two texts with the same key and different characters are one name written two ways.
+    let mut groups: BTreeMap<Vec<u32>, Vec<AuditCell>> = BTreeMap::new();
+    for cell in &cells {
+        let mut clustered = false;
+        let key: Vec<u32> = cell
+            .text
+            .trim()
+            .chars()
+            .map(|c| match ibis_doc_model::variant_clusters::cluster_of(c) {
+                Some(group) => {
+                    clustered = true;
+                    0x11_0000 + group
+                }
+                None => c as u32,
+            })
+            .collect();
+        if clustered {
+            groups.entry(key).or_default().push(cell.clone());
+        }
+    }
+    let mut variant_groups: Vec<Vec<AuditCell>> = groups
+        .into_values()
+        .filter(|group| group.iter().any(|c| c.text.trim() != group[0].text.trim()))
+        .collect();
+    variant_groups.sort_by_key(|g| (g[0].sheet, g[0].row, g[0].column));
+    MedicalQualityAudit { era_dates, variant_groups }
 }
 
 fn ensure_bold_style(sheet: &mut Sheet) {
@@ -321,6 +426,43 @@ mod tests {
         assert_eq!(pts_cell.text, "390"); // 291*1 + 33*3
 
         let audit = audit_medical_workbook(&opened.presentation);
-        assert_eq!(audit.era_dates, 0);
+        assert!(audit.is_clean(), "{audit:?}");
+    }
+
+    fn put_texts(presentation: &mut Presentation, slide: usize, texts: &[(u32, u32, &str)]) {
+        let shape = presentation.slides[slide].shapes.iter_mut().find(|sh| matches!(sh.kind, ShapeKind::Sheet(_))).expect("a sheet");
+        let ShapeKind::Sheet(sheet) = &mut shape.kind else { unreachable!() };
+        let sheet = Arc::make_mut(sheet);
+        let mut cells: Vec<SheetCell> = sheet.cells.iter().cloned().collect();
+        cells.extend(texts.iter().map(|(r, c, t)| text_cell(*r, *c, t, 0)));
+        sheet.cells = cells.into();
+    }
+
+    /// GitHub issue #246, 校閲 > 医療データの品質チェック…: every way of writing an era date and no look-alike; names written with variant characters
+    /// as groups, not the same spelling twice nor another name; the hidden sheets too, named as hidden.
+    #[test]
+    fn the_audit_finds_era_dates_and_variant_names_with_their_cells() {
+        let mut opened = open_dpc_ef(SYNTHETIC_DPC_EF.as_bytes()).expect("open_dpc_ef");
+        let era = ["令和6年4月1日", "平成31年4月30日", "令和元年5月1日", "昭和55年4月1日", "R6.4.1", "H31.4.30", "S55/4/1"];
+        let not = ["H2O", "S100", "R2D2", "2024-04-01", "20240401", "令和の診療報酬改定", "平成", "昭和の日"];
+        let names = ["髙橋 一郎", "高橋 一郎", "山﨑 花子", "山崎 花子", "渡邊 次郎", "渡邉 次郎", "渡辺 次郎", "佐藤 三郎", "佐藤 三郎", "高田 四郎"];
+        let mut texts: Vec<(u32, u32, &str)> = era.iter().enumerate().map(|(i, t)| (20 + i as u32, 0, *t)).collect();
+        texts.extend(not.iter().enumerate().map(|(i, t)| (20 + i as u32, 1, *t)));
+        texts.extend(names.iter().enumerate().map(|(i, t)| (20 + i as u32, 2, *t)));
+        put_texts(&mut opened.presentation, 0, &texts);
+        put_texts(&mut opened.presentation, 1, &[(9, 0, "H31.4.30")]);
+        let (slide, shape) = (opened.presentation.slides[1].id, opened.presentation.slides[1].shapes[0].id);
+        ibis_doc_model::sheet_ops::apply_structure(&mut opened.presentation, &ibis_doc_model::sheet_ops::StructureEdit::HideSheet { sheet: 1, hidden: true, slide, shape });
+        assert!(opened.presentation.workbook.as_ref().unwrap().sheets[1].slide.is_none(), "the summary sheet is hidden");
+
+        let audit = audit_medical_workbook(&opened.presentation);
+        let refs: Vec<String> = audit.era_dates.iter().map(AuditCell::reference).collect();
+        let mut want: Vec<String> = (0..era.len()).map(|i| format!("DPC明細!A{}", 21 + i)).collect();
+        want.push("DPCサマリー!A10".to_string());
+        assert_eq!(refs, want);
+        assert_eq!(audit.era_dates.iter().map(|c| c.hidden).collect::<Vec<_>>(), [vec![false; era.len()], vec![true]].concat());
+        let groups: Vec<Vec<String>> = audit.variant_groups.iter().map(|g| g.iter().map(|c| c.text.clone()).collect()).collect();
+        assert_eq!(groups, vec![vec!["髙橋 一郎", "高橋 一郎"], vec!["山﨑 花子", "山崎 花子"], vec!["渡邊 次郎", "渡邉 次郎", "渡辺 次郎"]]);
+        assert_eq!(AuditCell { sheet: 0, sheet_name: "Sheet 1".into(), hidden: false, row: 1, column: 27, text: String::new() }.reference(), "'Sheet 1'!AB2");
     }
 }

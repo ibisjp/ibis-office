@@ -102,7 +102,6 @@ fn text_has(math: &Math, s: &str) -> bool {
 
 /// U1: no formula of the 252 is written with a command left as text (49 formulas, 40 commands before the fix: section 1 of the design).
 #[test]
-#[ignore = "#399 follow-up: 実装待ち"]
 fn issue399b_u1_no_command_left_in_the_252_formulas() {
     let all = formulas();
     assert_eq!(all.len(), 252, "the file has 252 formulas");
@@ -177,7 +176,6 @@ fn command_cases() -> Vec<(&'static str, &'static str, Box<dyn Fn(&Math) -> bool
 }
 
 #[test]
-#[ignore = "#399 follow-up: 実装待ち"]
 fn issue399b_u2_every_command_that_was_not_read() {
     let mut wrong = Vec::new();
     for (latex, what, ok) in command_cases() {
@@ -193,7 +191,6 @@ fn issue399b_u2_every_command_that_was_not_read() {
 /// U3: `\mathbf` is upright bold, `\mathbb`, `\mathcal`, `\mathfrak` and `\mathscr` are not italic letters: no letter of their argument is left as the
 /// plain letter (which the page draws in italic), in a formula of the file (6, 7, 108, 141, 185).
 #[test]
-#[ignore = "#399 follow-up: 実装待ち"]
 fn issue399b_u3_alphabet_commands_change_the_letters() {
     let mut wrong = Vec::new();
     for (latex, plain) in [(r"\mathbf{F}\cdot d\mathbf{r}", ['F', 'r']), (r"\mathbb{R}^n", ['R', 'R']), (r"\mathcal{L}(x)", ['L', 'L']), (r"\mathfrak{g}", ['g', 'g']), (r"\mathscr{L}", ['L', 'L'])] {
@@ -210,7 +207,6 @@ fn issue399b_u3_alphabet_commands_change_the_letters() {
 /// K1-K3: a command no table knows is kept as the LaTeX it was written in, its braces and brackets too (the user's screen: `\cfrac{1}{1+...}` came out as
 /// `\cfrac11 + \cfrac11`, another formula). In every place (a script, a fraction, brackets) and with arguments of every form.
 #[test]
-#[ignore = "#399 follow-up: 実装待ち"]
 fn issue399b_k_unknown_command_kept_as_written() {
     let cases = [
         (r"\foo", r"\foo"),
@@ -298,7 +294,6 @@ fn pairwise() -> Vec<(String, &'static str, &'static str, String)> {
 }
 
 #[test]
-#[ignore = "#399 follow-up: 実装待ち"]
 fn issue399b_p1_every_command_in_every_place() {
     let cases = pairwise();
     let mut wrong = Vec::new();
@@ -324,7 +319,6 @@ fn issue399b_p1_every_command_in_every_place() {
 
 /// R1 (.md) and R2 (.docx): the 252 formulas and the P1 cases are read back as they were, from the LaTeX the .md is given and from the OMML the .docx is given.
 #[test]
-#[ignore = "#399 follow-up: 実装待ち"]
 fn issue399b_r_round_trips_md_and_docx() {
     let mut all: Vec<(String, String)> = formulas().into_iter().map(|(n, l)| (format!("formula {n}"), l)).collect();
     all.extend(pairwise().into_iter().map(|(c, p, f, l)| (format!("{c}/{p}/{f}"), l)));

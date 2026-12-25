@@ -230,7 +230,7 @@ pub fn read_source(p: &Presentation, source: &Source) -> Result<QTable, String> 
             let wb = p.workbook.as_deref().ok_or("ブックではありません")?;
             let n = wb.names.iter().find(|n| n.name.eq_ignore_ascii_case(name)).ok_or_else(|| format!("テーブル {name} がありません"))?;
             let (sheet, range) = n.formula.rsplit_once('!').ok_or_else(|| format!("名前 {name} は範囲ではありません"))?;
-            let sheet = sheet.trim_matches('\'').replace("''", "'");
+            let sheet = ibis_calc::formula::unquote_sheet(sheet);
             let table = read_source(p, &Source::Range { sheet, range: range.replace('$', "") })?;
             Step::PromoteHeaders.apply(&table, &[], &NoTables)
         }

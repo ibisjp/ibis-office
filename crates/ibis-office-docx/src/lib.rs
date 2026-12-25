@@ -32,6 +32,7 @@ pub(crate) mod menu_items;
 pub(crate) mod sidebars;
 pub(crate) mod editing;
 pub(crate) mod shape_selection;
+pub(crate) mod history_selection;
 pub(crate) mod group_selection;
 pub(crate) mod text_format;
 pub(crate) mod text_effect_shape;
@@ -73,6 +74,7 @@ pub(crate) mod color_panel;
 pub(crate) mod font_panel;
 pub(crate) mod paragraph_decorations;
 mod caret_backdrop;
+mod layout_turns;
 pub(crate) mod picture_panel;
 pub(crate) mod table_size_panel;
 pub(crate) mod borders_shading;
@@ -153,6 +155,9 @@ pub(crate) mod issue191_tests;
 #[path = "tests/scenario_issue228.rs"]
 pub(crate) mod issue228_tests;
 #[cfg(all(any(target_os = "macos", target_os = "linux", windows), feature = "scenarios"))]
+#[path = "tests/scenario_k0426_notes.rs"]
+pub(crate) mod k0426_notes_tests;
+#[cfg(all(any(target_os = "macos", target_os = "linux", windows), feature = "scenarios"))]
 #[path = "tests/scenario_issue234.rs"]
 pub(crate) mod issue234_tests;
 #[cfg(all(any(target_os = "macos", target_os = "linux", windows), feature = "scenarios"))]
@@ -216,6 +221,9 @@ pub(crate) mod k0261_tests;
 #[path = "tests/scenario_k0278.rs"]
 pub(crate) mod k0278_tests;
 #[cfg(all(any(target_os = "macos", target_os = "linux", windows), feature = "scenarios"))]
+#[path = "tests/scenario_k0453.rs"]
+pub(crate) mod k0453_tests;
+#[cfg(all(any(target_os = "macos", target_os = "linux", windows), feature = "scenarios"))]
 #[path = "tests/scenario_eml_header.rs"]
 pub(crate) mod eml_header_tests;
 #[cfg(all(any(target_os = "macos", target_os = "linux", windows), feature = "scenarios"))]
@@ -273,8 +281,29 @@ pub(crate) mod issue355_tests;
 #[path = "tests/scenario_k0151.rs"]
 pub(crate) mod k0151_tests;
 #[cfg(all(any(target_os = "macos", target_os = "linux", windows), feature = "scenarios"))]
+#[path = "tests/scenario_k0503.rs"]
+pub(crate) mod k0503_tests;
+#[cfg(all(any(target_os = "macos", target_os = "linux", windows), feature = "scenarios"))]
+#[path = "tests/scenario_k0333.rs"]
+pub(crate) mod k0333_tests;
+#[cfg(all(any(target_os = "macos", target_os = "linux", windows), feature = "scenarios"))]
+#[path = "tests/scenario_k0408.rs"]
+pub(crate) mod k0408_tests;
+#[cfg(all(any(target_os = "macos", target_os = "linux", windows), feature = "scenarios"))]
+#[path = "tests/scenario_k0434.rs"]
+pub(crate) mod k0434_tests;
+#[cfg(all(any(target_os = "macos", target_os = "linux", windows), feature = "scenarios"))]
 #[path = "tests/scenario_k0116.rs"]
 pub(crate) mod k0116_tests;
+#[cfg(all(any(target_os = "macos", target_os = "linux", windows), feature = "scenarios"))]
+#[path = "tests/k0455_box_alignment.rs"]
+pub(crate) mod k0455_tests;
+#[cfg(all(any(target_os = "macos", target_os = "linux", windows), feature = "scenarios"))]
+#[path = "tests/k0458_box_direction.rs"]
+pub(crate) mod k0458_tests;
+#[cfg(all(any(target_os = "macos", target_os = "linux", windows), feature = "scenarios"))]
+#[path = "tests/k0462_box_paragraphs.rs"]
+pub(crate) mod k0462_tests;
 #[cfg(all(any(target_os = "macos", target_os = "linux", windows), feature = "scenarios"))]
 #[path = "tests/scenario_k0148_panels.rs"]
 pub(crate) mod k0148_panels_tests;
@@ -300,6 +329,9 @@ pub(crate) mod issue297_hangul_em_tests;
 #[path = "tests/scenario_issue450.rs"]
 pub(crate) mod issue450_tests;
 #[cfg(all(any(target_os = "macos", target_os = "linux", windows), feature = "scenarios"))]
+#[path = "tests/scenario_issue468.rs"]
+pub(crate) mod issue468_tests;
+#[cfg(all(any(target_os = "macos", target_os = "linux", windows), feature = "scenarios"))]
 #[path = "tests/issue179_tests.rs"]
 pub(crate) mod issue179_tests;
 #[cfg(all(any(target_os = "macos", target_os = "linux", windows), feature = "scenarios"))]
@@ -318,6 +350,9 @@ pub(crate) mod issue380_tests;
 #[path = "tests/k0279_ruby_pieces_tests.rs"]
 pub(crate) mod k0279_ruby_pieces_tests;
 #[cfg(all(any(target_os = "macos", target_os = "linux", windows), feature = "scenarios"))]
+#[path = "tests/k0279_fallback_width_tests.rs"]
+pub(crate) mod k0279_fallback_width_tests;
+#[cfg(all(any(target_os = "macos", target_os = "linux", windows), feature = "scenarios"))]
 #[path = "tests/k0211_tests.rs"]
 pub(crate) mod k0211_tests;
 #[cfg(all(any(target_os = "macos", target_os = "linux", windows), feature = "scenarios"))]
@@ -335,6 +370,21 @@ pub(crate) mod k0228_tests;
 #[cfg(all(any(target_os = "macos", target_os = "linux", windows), feature = "scenarios"))]
 #[path = "tests/k0275_line_height.rs"]
 pub(crate) mod k0275_line_height_tests;
+#[cfg(all(any(target_os = "macos", target_os = "linux", windows), feature = "scenarios"))]
+#[path = "tests/k0290_tall_line.rs"]
+pub(crate) mod k0290_tall_line_tests;
+#[cfg(all(any(target_os = "macos", target_os = "linux", windows), feature = "scenarios"))]
+#[path = "tests/k0290_grid_page_end.rs"]
+pub(crate) mod k0290_grid_page_end_tests;
+#[cfg(all(any(target_os = "macos", target_os = "linux", windows), feature = "scenarios"))]
+#[path = "tests/k0290_line_wrap.rs"]
+pub(crate) mod k0290_line_wrap_tests;
+#[cfg(all(any(target_os = "macos", target_os = "linux", windows), feature = "scenarios"))]
+#[path = "tests/k0290_table_look.rs"]
+pub(crate) mod k0290_table_look_tests;
+#[cfg(all(any(target_os = "macos", target_os = "linux", windows), feature = "scenarios"))]
+#[path = "tests/k0290_row_pitch.rs"]
+pub(crate) mod k0290_row_pitch_tests;
 #[cfg(all(any(target_os = "macos", target_os = "linux", windows), feature = "scenarios"))]
 #[path = "tests/k0192_phase_c.rs"]
 pub(crate) mod k0192_phase_c_tests;
@@ -365,6 +415,9 @@ pub(crate) mod k0285_style_names_tests;
 #[cfg(all(any(target_os = "macos", target_os = "linux", windows), feature = "scenarios"))]
 #[path = "tests/issue396_tests.rs"]
 pub(crate) mod issue396_tests;
+#[cfg(test)]
+#[path = "tests/issue400_symbol_line_tests.rs"]
+pub(crate) mod issue400_symbol_line_tests;
 #[cfg(all(any(target_os = "macos", target_os = "linux", windows), feature = "scenarios"))]
 #[path = "tests/issue396_word_tests.rs"]
 pub(crate) mod issue396_word_tests;
@@ -375,11 +428,17 @@ pub(crate) mod issue402_word_tests;
 #[path = "tests/issue402_text_box_tests.rs"]
 pub(crate) mod issue402_text_box_tests;
 #[cfg(all(any(target_os = "macos", target_os = "linux", windows), feature = "scenarios"))]
+#[path = "tests/history_caret_tests.rs"]
+pub(crate) mod history_caret_tests;
+#[cfg(all(any(target_os = "macos", target_os = "linux", windows), feature = "scenarios"))]
 #[path = "tests/ivs_tests.rs"]
 pub(crate) mod ivs_tests;
 #[cfg(all(any(target_os = "macos", target_os = "linux", windows), feature = "scenarios"))]
 #[path = "tests/justify_squeeze_tests.rs"]
 pub(crate) mod justify_squeeze_tests;
+#[cfg(all(any(target_os = "macos", target_os = "linux", windows), feature = "scenarios"))]
+#[path = "tests/issue164_random_lines_tests.rs"]
+pub(crate) mod issue164_random_lines_tests;
 #[cfg(all(any(target_os = "macos", target_os = "linux", windows), feature = "scenarios"))]
 #[path = "tests/k0192_header_anchored_and_tables.rs"]
 pub(crate) mod k0192_header_anchored_and_tables;
@@ -402,6 +461,7 @@ pub(crate) mod math_panel;
 pub(crate) mod quick_parts;
 pub(crate) mod insert_objects;
 pub(crate) mod inspect_panel;
+pub(crate) mod fhir_export;
 pub(crate) mod compatibility_panel;
 pub(crate) mod print_panel;
 pub(crate) mod source_manager;
@@ -452,6 +512,14 @@ pub(crate) enum NavigationTab {
 pub struct State {
     /// 入力オートコレクト is off (it is on by default).
     pub(crate) autocorrect_off: bool,
+    /// Whether `resources.dark_page` has been synced with `docx.view.dark-page` (#471).
+    pub(crate) dark_page_synced: bool,
+    /// Last `settings_dialog::docx_dark_page_generation()` applied to this document (#471).
+    pub(crate) dark_page_generation: u64,
+    /// Last `palette::is_dark()` observed by this document (#471).
+    pub(crate) dark_page_appearance_dark: bool,
+    /// Per-document temporary override set via `View > Dark Mode (Page)` (#471).
+    pub(crate) dark_page_override: Option<bool>,
     /// 罫線を引いて表を作成: the mode is on, and the box being drawn.
     pub draw_table_mode: bool,
     /// 校閲 > 比較の設定.
@@ -490,6 +558,8 @@ pub struct State {
     pub marked_clauses: Vec<ImeClause>,
     /// The document the pages were last laid out from.
     pub(crate) laid_out: Option<Arc<FlowDocument>>,
+    /// What was selected before and after each step of the history (Undo and Redo bring it back).
+    pub(crate) history: history_selection::HistorySelections,
     /// The document the selected shapes were named in (`shape_selection.rs`): when the document is another one, the names are looked up again (K0141).
     pub(crate) shapes_named_on: Option<Arc<FlowDocument>>,
     /// A drag selecting text is in progress.
@@ -535,6 +605,8 @@ pub struct State {
     /// What the press on a floating shape does if the mouse goes up without moving (`shape_click::decide_shape_click`, asked at the press,
     /// before the press selects: GitHub issue #366): the shape, the answer and the page's point pressed (points).
     pub(crate) shape_click: Option<(ibis_doc_model::FlowPos, crate::shell::shape_click::ClickAnswer, (f32, f32))>,
+    /// A selected shape pressed with the copy key (page, point): let go without moving, it is taken off the selection; dragged, it is copied (#478).
+    pub(crate) unselect_on_click: Option<(usize, f32, f32)>,
     /// 数式 (Math) panel, while it is the one shown.
     pub docx_math: Option<math_panel::DocxMathState>,
     /// クイックパーツ (Quick Parts) panel, while it is the one shown.
@@ -581,8 +653,6 @@ pub struct State {
     pub(crate) navigation_tab: NavigationTab,
     /// Word's Navigation Pane search query.
     pub(crate) nav_query: String,
-    /// 読み取り専用の推奨の情報バーで「編集を有効にする」を押したか。
-    pub(crate) read_only_dismissed: bool,
     /// 上書き入力モード (Word's Overtype mode).
     pub(crate) overtype: bool,
     /// 新しいリスト スタイルの定義 (DOCX-LIST-011)
@@ -648,6 +718,10 @@ impl crate::shell::format::GestureView for State {
     fn gesture_snapshot(&self) -> GestureSnapshot {
         let State {
             autocorrect_off: _,
+            dark_page_synced: _,
+            dark_page_generation: _,
+            dark_page_appearance_dark: _,
+            dark_page_override: _,
             draw_table_mode: _,
             compare_options: _,
             draw_box,
@@ -669,6 +743,7 @@ impl crate::shell::format::GestureView for State {
             marked: _,
             marked_clauses: _,
             laid_out: _,
+            history: _,
             shapes_named_on: _,
             dragging,
             find: _,
@@ -695,6 +770,7 @@ impl crate::shell::format::GestureView for State {
             box_edit,
             shape_drag,
             shape_click: _,
+            unselect_on_click: _,
             docx_math: _,
             quick_parts: _,
             inspect_panel: _,
@@ -718,7 +794,6 @@ impl crate::shell::format::GestureView for State {
             accessibility_cache: _,
             navigation_tab: _,
             nav_query: _,
-            read_only_dismissed: _,
             overtype: _,
             list_style: _,
             theme_panel: _,
@@ -816,7 +891,7 @@ impl FormatEditor for Document {
     /// What the document itself cannot be edited by (#331: the editing marks are not shown): marked as final, recommended read-only until 編集を有効にする, 閲覧モード (and the viewing
     /// interaction mode, which takes `--read-only`), a read-only protection. Comments only and forms only can be edited, so they are not here.
     fn edit_blocked_by_file(editor: &BaseEditor) -> bool {
-        editor.is_mark_as_final() || (editor.is_read_only_recommended() && !editor.is_read_only_dismissed()) || editor.is_read_mode() || editor.is_viewing_mode() || editor.is_protection_read_only()
+        editor.is_mark_as_final() || editor.is_read_mode() || editor.is_viewing_mode() || editor.is_protection_read_only()
     }
     const INFO: &'static crate::shell::format::FormatInfo = &crate::shell::format::FormatInfo {
         order: 0,
@@ -953,9 +1028,8 @@ impl FormatEditor for Document {
         if prefs.print_hidden_text {
             args.push("--print-hidden-text".to_string());
         }
-        if !prefs.print_markup {
-            args.push("--no-print-markup".to_string());
-        }
+        // Said either way: the CLI's own default (`--export pdf` with neither) leaves the markup out (K0192 #400), the window prints as its setting says.
+        args.push(if prefs.print_markup { "--print-markup" } else { "--no-print-markup" }.to_string());
         let view = &editor.resources.markup_view;
         match view.mode {
             flow_layout::MarkupDisplayMode::All => {}
@@ -1057,6 +1131,11 @@ impl FormatEditor for Document {
 
     fn view_from_model(editor: &mut BaseEditor) {
         editor.sync_document_view_mode();
+    }
+
+    /// Undo and Redo bring back the selection too (`history_selection.rs`).
+    fn history_applied(editor: &mut BaseEditor, cx: &mut Context<BaseEditor>) {
+        editor.select_after_history(cx);
     }
 
     /// The other window's edit: the view mode follows and the pages are laid out again.
@@ -1254,6 +1333,16 @@ impl FormatEditor for Document {
         flow_layout::expand_pages(presentation, resources, file_name);
     }
 
+    fn prepare_model_in_turns(
+        presentation: &mut Presentation,
+        resources: &crate::render::shape_view::Resources,
+        _: &TextSystem,
+        file_name: Option<&str>,
+        progress: &mut ibis_office_shell::format::PrepareProgress,
+    ) -> bool {
+        progress.of::<layout_turns::Opening>().turn(presentation, resources, file_name, flow_layout::turn_slice())
+    }
+
     const FIND_ESCAPE: ibis_office_shell::format::FindEscape = ibis_office_shell::format::FindEscape::ClearThenDocument;
 
     fn find_query_input(editor: &BaseEditor) -> Option<Entity<gpui_kit::component::input::InputState>> {
@@ -1270,10 +1359,14 @@ impl FormatEditor for Document {
     }
 
     /// A document saved in the outline view opens with the navigation pane.
+    /// A document saved with `w:doNotDisplayPageBoundaries` opens with white space hidden (#468).
     fn document_loaded(editor: &mut BaseEditor) {
         if editor.presentation().flow.as_ref().is_some_and(|f| f.view_mode == ibis_doc_model::DocumentViewMode::Outline) {
             editor.outline_open = true;
         }
+        let hide_on_open = editor.presentation().flow.as_ref().is_some_and(|f| f.do_not_display_page_boundaries);
+        editor.doc_prefs_mut().show_white_space = !hide_on_open;
+        editor.sync_hide_white_space();
     }
 
     fn resources_renewed(editor: &mut BaseEditor) {
@@ -1285,6 +1378,7 @@ impl FormatEditor for Document {
         } else {
             editor.resources.web_layout_width_pt = None;
         }
+        editor.sync_hide_white_space();
     }
 
     fn new_state(presentation: &Presentation, _: &mut Window, _: &mut Context<BaseEditor>) -> Box<dyn FormatState> {
@@ -1315,13 +1409,25 @@ impl FormatEditor for Document {
     }
 
     fn workspace_content(editor: &BaseEditor, workspace: Size<Pixels>) -> WorkspaceContent {
-        doc_ui::flow_content(workspace, &editor.page_sizes(), editor.zoom.map(zoom_scale), editor.page_gap(), editor.is_page_movement_side_to_side())
+        doc_ui::flow_content(workspace, &editor.display_page_sizes(), editor.zoom.map(zoom_scale), editor.page_gap(), editor.is_page_movement_side_to_side())
     }
 
-    /// The page in view keeps its place as the zoom changes (and when the
+    /// Non-pointer zoom anchors on the visible caret (Word 365 W1/WH/WO, `#470`).
+    fn zoom_anchor(editor: &BaseEditor, ws: Bounds<Pixels>) -> Option<Point<Pixels>> {
+        editor.doc_zoom_anchor(ws)
+    }
+
+    /// The page in view keeps its place on both axes as the zoom changes (and when the
     /// pages are fitted to the width).
-    fn zoom_scroll_y(editor: &BaseEditor, before: &WorkspaceContent, after: &WorkspaceContent, old: Pixels, view: Pixels, anchor: Pixels) -> Option<Pixels> {
-        Some(editor.flow_zoom_offset(before, after, old, view, anchor))
+    fn zoom_scroll_offset(
+        editor: &BaseEditor,
+        before: &WorkspaceContent,
+        after: &WorkspaceContent,
+        old: Point<Pixels>,
+        ws: Bounds<Pixels>,
+        anchor: Point<Pixels>,
+    ) -> Option<Point<Pixels>> {
+        Some(editor.flow_zoom_offset(before, after, old, ws, anchor))
     }
 
     /// PageDown / PageUp scroll to the next or previous page.
@@ -1458,6 +1564,38 @@ impl FormatEditor for Document {
             editor.resources.markup_view.show_hidden_text = show_hidden;
             editor.relayout_now(cx);
         }
+        // Sync per-document dark-page state with `docx.view.dark-page` setting and live OS appearance (#471).
+        let dark_page_gen = crate::shell::settings_dialog::docx_dark_page_generation();
+        let is_dark_app = crate::shell::palette::is_dark();
+        let next_dark_page = if let Some(st) = editor.doc_state_mut() {
+            let setting_changed = !st.dark_page_synced || st.dark_page_generation != dark_page_gen;
+            let appearance_changed = st.dark_page_appearance_dark != is_dark_app;
+            if setting_changed {
+                st.dark_page_synced = true;
+                st.dark_page_generation = dark_page_gen;
+                st.dark_page_appearance_dark = is_dark_app;
+                st.dark_page_override = None;
+                Some(crate::shell::settings_dialog::docx_dark_page_effective(is_dark_app))
+            } else if appearance_changed {
+                st.dark_page_appearance_dark = is_dark_app;
+                if st.dark_page_override.is_none() {
+                    Some(crate::shell::settings_dialog::docx_dark_page_effective(is_dark_app))
+                } else {
+                    None
+                }
+            } else {
+                None
+            }
+        } else {
+            None
+        };
+        if let Some(desired) = next_dark_page
+            && editor.resources.dark_page != desired
+        {
+            editor.resources.dark_page = desired;
+            crate::flow_layout::clear_layout_caches();
+        }
+        editor.sync_hide_white_space();
         editor.relayout_if_changed();
         let index = editor.visible_page();
         if let Some(slide) = editor.presentation().slides.get(index) {
@@ -1467,6 +1605,7 @@ impl FormatEditor for Document {
 
     /// Word's print layout: the ruler over the pages, and no page list.
     fn render_body(editor: &mut BaseEditor, _: &mut Window, cx: &mut Context<BaseEditor>) -> AnyElement {
+        editor.note_history_after();
         let is_immersive = editor.is_immersive_reader_enabled();
         let is_focus = editor.is_focus_mode() || is_immersive;
         let mut pages = div().flex().flex_col().flex_1().min_w_0().min_h_0();
@@ -1482,9 +1621,11 @@ impl FormatEditor for Document {
         if editor.is_repaired {
             pages = pages.child(editor.render_docx_repair_banner(cx));
         }
-        let show_v_ruler = !is_focus && !editor.is_web_layout_mode() && editor.doc_prefs().vertical_ruler_open;
+        // Over a phone's keyboard the rulers' room is the text's.
+        let low = editor.typing_room_is_low();
+        let show_v_ruler = !is_focus && !low && !editor.is_web_layout_mode() && editor.doc_prefs().vertical_ruler_open;
         let theme = cx.theme().clone();
-        if !is_focus && editor.doc_prefs().ruler_open {
+        if !is_focus && !low && editor.doc_prefs().ruler_open {
             if show_v_ruler {
                 let corner = BaseEditor::render_ruler_corner(theme.border, editor.ruler_unit)
                     .on_mouse_down(MouseButton::Left, cx.listener(|this, _, _, cx| this.cycle_ruler_unit(cx)));
@@ -1873,14 +2014,22 @@ impl FormatEditor for Document {
 
     #[cfg(all(any(target_os = "macos", target_os = "linux", windows), feature = "scenarios"))]
     fn scenarios() -> Vec<(&'static str, fn())> {
-        scenarios::all()
+        let mut out = scenarios::all();
+        out.extend(issue468_tests::all());
+        out.extend(k0455_tests::all());
+        out.extend(k0458_tests::all());
+        out.extend(k0462_tests::all());
+        out
     }
 
     #[cfg(all(any(target_os = "macos", target_os = "linux", windows), feature = "scenarios"))]
     fn ignored_scenarios() -> Vec<(&'static str, fn())> {
         let mut out = typeset68::ignored();
+        // K0474: the dialog, the libraries, the keys and the marks of the menu still take the body in a box (tasks/doc/test-design/K0462.md).
+        out.extend(k0462_tests::ignored());
         out.extend(issue188_rest_tests::ignored());
         out.extend(justify_squeeze_tests::ignored());
+        out.extend(issue164_random_lines_tests::ignored());
         out.extend(issue402_word_tests::ignored());
         out.extend(k0116_tests::ignored());
         out.extend(k0192_phase_c_tests::ignored());

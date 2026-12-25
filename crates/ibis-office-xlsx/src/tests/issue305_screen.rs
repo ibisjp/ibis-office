@@ -22,8 +22,13 @@ pub(super) fn all() -> Vec<(&'static str, fn())> {
     ]
 }
 
-/// This program's zoom that draws a sheet as Excel's 100 % does at 96 DPI.
-const EXCEL_ZOOM: f32 = 4.0 / 3.0;
+/// This program's zoom that draws a sheet as Excel's 100 % does at 96 DPI (1.0 on Windows/Linux/Web where 100 % is 96 px/in, 4/3 on Mac where it is 72; #431).
+const EXCEL_ZOOM: f32 = 96.0 / crate::shell::editor::SHEET_PX_PER_INCH_AT_100;
+
+/// Logical pixels per typographic point at ibisOffice zoom `z`.
+fn px_per_pt(z: f32) -> f32 {
+    z * crate::shell::editor::SHEET_PX_PER_INCH_AT_100 / 72.0
+}
 
 /// The dark bands (text, or a black picture) of the screenshot between `x0` and `x1`, from `y0` to `y1`: `(top, bottom)` of each run of rows with a grey (not coloured) pixel darker than
 /// `dark_below`, runs 3 pixels apart or closer taken as one.
@@ -92,13 +97,14 @@ fn cell_line_tops(s: &mut Scenario, sheet_cell: &str, z: f32) -> Vec<u32> {
     let (x0, x1, y0, y1) = s.with(move |e, _| {
         let c = e.cell_center(column, row).expect("the cell's centre");
         let (_, sheet) = e.current_sheet().expect("a sheet");
-        let pt = |v: i64| v as f32 / ibis_doc_model::EMU_PER_POINT as f32 * z;
+        let px_pt = px_per_pt(z);
+        let pt = |v: i64| v as f32 / ibis_doc_model::EMU_PER_POINT as f32 * px_pt;
         let (w, h) = (pt(sheet.columns.get(column as usize).copied().unwrap_or(sheet.default_column)), pt(sheet.rows.get(row as usize).copied().unwrap_or(sheet.default_row)));
         let ws = e.workspace_bounds.expect("the workspace");
         let (cx, cy) = (f32::from(c.x), f32::from(c.y));
         let (left, top) = (cx - w / 2.0, cy - h / 2.0);
         let bottom = (top + h).min(f32::from(ws.origin.y + ws.size.height) - crate::sheet_ui::SCROLLBAR_ROOM);
-        (((left + 3.0) * k) as u32, ((left + 30.0 * z) * k) as u32, ((top + 2.0) * k) as u32, ((bottom - 1.0) * k) as u32)
+        (((left + 3.0) * k) as u32, ((left + 30.0 * px_pt) * k) as u32, ((top + 2.0) * k) as u32, ((bottom - 1.0) * k) as u32)
     });
     let shot = s.screenshot(&sheet_cell.replace('!', "-"));
     bands(&shot, x0, x1, y0, y1, 120).into_iter().map(|b| b.0).collect()
@@ -227,12 +233,13 @@ fn overlay(scale: f32, percent: f32) -> (f32, Vec<(u32, u32)>, (u32, u32)) {
         let a_left = 2.0 * f32::from(a.x) - b_left;
         let ws = e.workspace_bounds.unwrap();
         // Row 1 is 18 pt: its bottom is 9 pt under its centre.
-        (a_left, f32::from(a.y) + 9.0 * z, f32::from(ws.origin.y + ws.size.height) - crate::sheet_ui::SCROLLBAR_ROOM)
+        (a_left, f32::from(a.y) + 9.0 * px_per_pt(z), f32::from(ws.origin.y + ws.size.height) - crate::sheet_ui::SCROLLBAR_ROOM)
     });
+    let px_pt = px_per_pt(z);
     let shot = s.screenshot(&format!("overlay-{percent}"));
     // The text's first characters, left of the picture (15 pt in from A's left edge).
-    let text = bands(&shot, ((left + 2.0) * k) as u32, ((left + 12.0 * z) * k) as u32, ((top + 1.0) * k) as u32, (bottom * k) as u32, 200);
-    let picture = filled_rows(&shot, ((left + 40.0 * z) * k) as u32, ((left + 200.0 * z) * k) as u32, ((top + 1.0) * k) as u32, (bottom * k) as u32, (32.0 * z * k) as u32).expect("the picture");
+    let text = bands(&shot, ((left + 2.0) * k) as u32, ((left + 12.0 * px_pt) * k) as u32, ((top + 1.0) * k) as u32, (bottom * k) as u32, 200);
+    let picture = filled_rows(&shot, ((left + 40.0 * px_pt) * k) as u32, ((left + 200.0 * px_pt) * k) as u32, ((top + 1.0) * k) as u32, (bottom * k) as u32, (32.0 * px_pt * k) as u32).expect("the picture");
     let lines = pitch(&text.iter().map(|b| b.0).collect::<Vec<_>>(), 15).expect("15 lines");
     ((picture.0 - text[0].0) as f32 / lines, text, picture)
 }

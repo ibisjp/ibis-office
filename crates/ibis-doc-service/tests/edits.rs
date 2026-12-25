@@ -326,6 +326,18 @@ fn mcp_xlsx_stage_b_rows_columns_merge_sort_and_move_survive_saving() {
     assert_eq!(cells(&mut t, &x, "Y1:Z3"), json!([["a", 1.0], ["b", 2.0], ["c", 3.0]]));
     assert_eq!(t.err("xlsx_sort_range", json!({ "document_id": x, "sheet": sheet, "range": "Y1:Z3", "keys": [{ "column": "A" }] })), "out_of_range");
     assert_eq!(t.err("xlsx_sort_range", json!({ "document_id": x, "sheet": sheet, "range": "Y1:Z3", "keys": [{ "column": "Z", "order": "up" }] })), "invalid_argument");
+    // K0397 E14: an empty range, several ranges and rows merged differently are refused with a reason, and nothing changes.
+    for range in ["Y40:Z42", "Y1:Y2,Z1:Z2"] {
+        assert_eq!(t.err("xlsx_sort_range", json!({ "document_id": x, "sheet": sheet, "range": range, "keys": [{ "column": "Z" }] })), "invalid_argument", "{range}");
+    }
+    t.call("xlsx_merge_cells", json!({ "document_id": x, "sheet": sheet, "range": "Y2:Z2" }));
+    let merged = cells(&mut t, &x, "Y1:Z3");
+    let refused = t.s.call("xlsx_sort_range", &json!({ "document_id": x, "sheet": sheet, "range": "Y1:Z3", "keys": [{ "column": "Y", "order": "descending" }] })).unwrap_err();
+    assert_eq!(refused.code.to_string(), "edit_rejected");
+    assert!(refused.to_string().contains("SortMergedCells"), "{refused}");
+    assert_eq!(cells(&mut t, &x, "Y1:Z3"), merged);
+    t.call("app_undo_document", json!({ "document_id": x }));
+    assert_eq!(cells(&mut t, &x, "Y1:Z3"), json!([["a", 1.0], ["b", 2.0], ["c", 3.0]]));
     // A row inserted above row 2: what was there moves down, and the formula that sums it follows.
     t.call("xlsx_insert_rows", json!({ "document_id": x, "sheet": sheet, "at": 2, "count": 2 }));
     assert_eq!(cells(&mut t, &x, "Y1:Z6"), json!([["a", 1.0], [null, null], [null, null], ["b", 2.0], ["c", 3.0], ["tot", 6.0]]));

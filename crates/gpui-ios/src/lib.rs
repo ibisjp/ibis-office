@@ -17,6 +17,6 @@ mod platform;
 mod window;
 
 #[cfg(target_os = "ios")]
-pub use bridge::{KeyboardInfo, KeyboardKind, hide_keyboard, set_keyboard_type, keyboard, make_non_null_view, set_edge_colors, sync_saved_file, has_original, refresh_from_original, release_working_copy, pick_photo_for_open, pick_image_file_for_open};
+pub use bridge::{KeyboardInfo, KeyboardKind, hide_keyboard, set_keyboard_type, keyboard, make_non_null_view, set_edge_colors, sync_saved_file, has_original, original_place, refresh_from_original, release_working_copy, pick_photo_for_open, pick_image_file_for_open};
 #[cfg(target_os = "ios")]
 pub use platform::{IosPlatform, headless_text_system};

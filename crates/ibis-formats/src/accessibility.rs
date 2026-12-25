@@ -1174,9 +1174,10 @@ fn scan_docx_blocks(
                                 } else {
                                     look.name.clone()
                                 };
-                                // Internal mermaid/plantuml markers store source in description; check normally.
+                                // Internal mermaid/plantuml/diagram markers store source in description; check normally.
                                 let is_internal_diagram = look.alt_text.title.starts_with("__mermaid__")
-                                    || look.alt_text.title.starts_with("__plantuml__");
+                                    || look.alt_text.title.starts_with("__plantuml__")
+                                    || look.alt_text.title.starts_with("__diagram__:");
                                 if !is_internal_diagram {
                                     match combined_alt_text(&look.alt_text.title, &look.alt_text.description) {
                                         None => {

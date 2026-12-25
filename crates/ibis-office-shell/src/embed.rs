@@ -64,7 +64,7 @@ pub fn notify_load(notice: LoadNotice, name: &str, kind: &str) {
 }
 
 #[cfg(all(not(target_arch = "wasm32"), feature = "scenarios"))]
-thread_local! {
+ibis_tls::thread_local! {
     static LOAD_NOTICES: std::cell::RefCell<Vec<(LoadNotice, String, String)>> = const { std::cell::RefCell::new(Vec::new()) };
 }
 
@@ -75,7 +75,7 @@ pub fn take_load_notices() -> Vec<(LoadNotice, String, String)> {
 }
 
 #[cfg(test)]
-thread_local! {
+ibis_tls::thread_local! {
     static OPEN_FAILURES: std::cell::RefCell<Vec<(String, String)>> = const { std::cell::RefCell::new(Vec::new()) };
 }
 
@@ -103,7 +103,8 @@ pub fn set_font_prompt(on: bool) {
 /// See [`set_font_prompt`].
 pub fn font_prompt() -> bool {
     // A host that switched `features.fontDownload` off has no downloads of fonts (nor the guidance to them).
-    FONT_PROMPT.load(Ordering::Relaxed) && crate::host::options().font_download
+    // Nor has the first Android edition (K0301).
+    FONT_PROMPT.load(Ordering::Relaxed) && crate::host::options().font_download && crate::mobile_os::has_online_features()
 }
 
 /// `?fd=` of a query string with the rules of `www/main.ts`: on unless `0`, `false`, `no` or `off`.

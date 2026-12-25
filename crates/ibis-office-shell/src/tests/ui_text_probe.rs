@@ -79,8 +79,46 @@ thread_local! {
     static DECODED: std::cell::RefCell<HashMap<(FontId, GlyphId), String>> = std::cell::RefCell::new(HashMap::new());
     static DONE_FONTS: std::cell::RefCell<std::collections::HashSet<(FontId, u64)>> = std::cell::RefCell::new(std::collections::HashSet::new());
     static DONE_PIECES: std::cell::RefCell<std::collections::HashSet<(FontId, String)>> = std::cell::RefCell::new(std::collections::HashSet::new());
+    /// The pieces shaped in a UI font for the fonts the app has no name for, by the font they were shaped in (its family, weight and style): the UI
+    /// font is the scenario's (another family in another UI language), so what an earlier scenario shaped in its own says nothing of this one's.
+    static DONE_UI_PIECES: std::cell::RefCell<std::collections::HashSet<(String, String)>> = std::cell::RefCell::new(std::collections::HashSet::new());
     static GLYPH_INK_CACHE: std::cell::RefCell<HashMap<(FontId, GlyphId, u32), Option<(f32, f32)>>> = std::cell::RefCell::new(HashMap::new());
     static X_HEIGHT_CACHE: std::cell::RefCell<HashMap<(FontId, u32), f32>> = std::cell::RefCell::new(HashMap::new());
+    /// The fonts whose character map was read for the candidates (`decode_fonts`).
+    static DONE_CMAP: std::cell::RefCell<std::collections::HashSet<(FontId, u64)>> = std::cell::RefCell::new(std::collections::HashSet::new());
+    /// The platform text system the caches above are of: a font's number is that text system's.
+    static CACHED_FOR: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+    /// Where the sheet's column headings were drawn in the frame read last (`record_column_headings`).
+    static COLUMN_HEADINGS: std::cell::Cell<Option<Bounds<Pixels>>> = const { std::cell::Cell::new(None) };
+}
+
+/// The sheet drew its column headings here (the strip above the cells, without the row headings' room).
+pub fn record_column_headings(bounds: Bounds<Pixels>) {
+    COLUMN_HEADINGS.with(|c| c.set(Some(bounds)));
+}
+
+/// Whether `text`, painted from `left` to `right` in `clip`, is a column's letters that the side edge of the sheet cuts (`strip`: where the column headings are): the one kind of cut text of the strip that is
+/// no fault. Letters their own column is too narrow for end before the edge, and other words are not a column's letters: those are cut texts as anywhere.
+pub fn is_last_column_heading(text: &str, (left, right): (f32, f32), clip: Bounds<Pixels>, strip: Bounds<Pixels>) -> bool {
+    let f = |b: Bounds<Pixels>| (f32::from(b.left()), f32::from(b.right()), f32::from(b.top()), f32::from(b.bottom()));
+    let ((cl, cr, ct, cb), (sl, sr, st, sb)) = (f(clip), f(strip));
+    let right_edge = right > cr && left >= cl - 0.5 && (cr - sr).abs() < 0.5;
+    let left_edge = left < cl && right <= cr + 0.5 && (cl - sl).abs() < 0.5;
+    (right_edge || left_edge) && ct >= st - 0.5 && cb <= sb + 0.5 && (1..=3).contains(&text.len()) && text.chars().all(|c| c.is_ascii_uppercase())
+}
+
+/// Forget what was learnt of another platform text system's fonts (an earlier scenario's app): the numbers of the fonts are its own.
+fn caches_for(text_system: &std::sync::Arc<dyn gpui_kit::PlatformTextSystem>) {
+    let at = std::sync::Arc::as_ptr(text_system) as *const () as usize;
+    if CACHED_FOR.with(|c| c.replace(at)) != at {
+        DECODED.with(|c| c.borrow_mut().clear());
+        DONE_FONTS.with(|c| c.borrow_mut().clear());
+        DONE_PIECES.with(|c| c.borrow_mut().clear());
+        DONE_UI_PIECES.with(|c| c.borrow_mut().clear());
+        GLYPH_INK_CACHE.with(|c| c.borrow_mut().clear());
+        X_HEIGHT_CACHE.with(|c| c.borrow_mut().clear());
+        DONE_CMAP.with(|c| c.borrow_mut().clear());
+    }
 }
 
 fn hash_bounds(b: &Bounds<Pixels>, h: &mut impl std::hash::Hasher) {
@@ -202,7 +240,9 @@ impl Scenario {
     }
 
     fn capture_runs(&mut self, candidates: &str) -> (Vec<Run>, Vec<(usize, usize, Bounds<Pixels>)>, Vec<Size<Pixels>>) {
+        self.cx.update(|app| caches_for(app.text_system().platform_text_system()));
         let handles = self.cx.update(|app| app.windows());
+        COLUMN_HEADINGS.with(|c| c.set(None));
         // What the windows paint is read when it has stopped changing: a frame that is drawn again is the same frame (fonts, pictures and layouts the first frames asked for have come; the text of a
         // script that a fallback font draws is shaped with the font that is there, not with one that is still being found). At most ten frames are waited for.
         let mut recorded: Vec<Vec<PaintRecord>> = Vec::new();
@@ -264,7 +304,23 @@ impl Scenario {
                     } else {
                         GLYPH_INK_CACHE.with(|c| {
                             *c.borrow_mut().entry((font_id, glyph_id, size_bits)).or_insert_with(|| {
-                                text_system.glyph_ink_extent(font_id, glyph_id, font_size).map(|(l, r)| (f32::from(l), f32::from(r)))
+                                text_system
+                                    .glyph_ink_extent(font_id, glyph_id, font_size)
+                                    .map(|(l, r)| (f32::from(l), f32::from(r)))
+                                    .or_else(|| {
+                                        // On Windows DirectWrite, `glyph_ink_extent` rasterizes at ~1000 px
+                                        // (`scale_factor = 1000 / size`), which exceeds DirectWrite's bitmap
+                                        // limit for large (>= ~30 px) bold CJK glyphs. Measure at 16 px (512 px
+                                        // raster) and scale linearly; real whitespace glyphs still return None.
+                                        (size > 16.0).then(|| {
+                                            text_system
+                                                .glyph_ink_extent(font_id, glyph_id, px(16.0))
+                                                .map(|(l, r)| {
+                                                    let scale = size / 16.0;
+                                                    (f32::from(l) * scale, f32::from(r) * scale)
+                                                })
+                                        })?
+                                    })
                             })
                         })
                     };
@@ -324,8 +380,21 @@ impl Scenario {
         let text_of = |r: &Run| -> String { DECODED.with(|d| { let d = d.borrow(); r.glyphs.iter().map(|g| d.get(g).map(|s| s.as_str()).unwrap_or("\u{fffd}")).collect() }) };
         let text_system = self.cx.update(|app| app.text_system().clone());
         let family_of = |r: &Run| -> String { r.glyphs.first().and_then(|g| text_system.get_font_for_id(g.0)).map(|f| f.family.to_string()).unwrap_or_default() };
+        // The whole of the line that ends with run `i`: a line whose letters come from two fonts (a fallback for some of its characters) is painted as two runs, one glyph after the other.
+        let line_of = |i: usize| -> String {
+            let mut line = text_of(&runs[i]);
+            for j in (0..i).rev() {
+                let (before, after) = (&runs[j], &runs[j + 1]);
+                let one_line = before.window == after.window && before.last + 1 == after.first && before.font_size == after.font_size && (before.bottom - after.bottom).abs() < 0.5 && before.clip == after.clip && before.left < after.left;
+                if !one_line {
+                    break;
+                }
+                line.insert_str(0, &text_of(before));
+            }
+            line
+        };
         let mut out = Vec::new();
-        for r in &runs {
+        for (i, r) in runs.iter().enumerate() {
             let text = text_of(r);
             if text.trim().is_empty() {
                 continue;
@@ -360,7 +429,10 @@ impl Scenario {
                     let (bl, br, bt, bb) = (f32::from(b.left()), f32::from(b.right()), f32::from(b.top()), f32::from(b.bottom()));
                     cl >= bl - 1.0 && cr <= br + 1.0 && ct >= bt - 1.0 && cb <= bb + 1.0
                 });
-                let at_window_edge = (bars_scroll && (cr >= window_width - 1.0 || cl <= 1.0)) || in_tab_strip;
+                // The headings of a sheet's columns: the last column shown runs out of the window at the edge of the sheet, and its letters with it, as in Excel (a view of the sheet, not words that do
+                // not fit). A heading its own column cuts ends before that edge.
+                let last_column = COLUMN_HEADINGS.with(|c| c.get()).is_some_and(|b| is_last_column_heading(&text, (r.left, r.right), clip, b));
+                let at_window_edge = last_column || (bars_scroll && (cr >= window_width - 1.0 || cl <= 1.0)) || in_tab_strip;
                 // Figures alone (a ruler's marks, a scale, a count) are data the view shows a part of at its edge, not words of the language: `scrolled`. A hair (1 px: the glyph's ink against the box) is no cut.
                 let figures = !text.chars().any(|c| c.is_alphabetic()) || at_window_edge;
                 // (A tenth of an em, and at least a pixel: the ink of a glyph against the advance of the line's last character, the side bearing of a conjunct.)
@@ -377,7 +449,7 @@ impl Scenario {
                 }
             }
             if !wholly_out && (text.ends_with('…') || text.ends_with("...")) {
-                out.push(Finding { kind: "ellipsis", text, px: 0., at: (r.left, r.top), window: r.window, font: family_of(r) });
+                out.push(Finding { kind: "ellipsis", text: line_of(i), px: 0., at: (r.left, r.top), window: r.window, font: family_of(r) });
             }
         }
         // Two runs of one window whose ink crosses, both shown.
@@ -439,6 +511,20 @@ impl Scenario {
         chars.extend(candidates.chars().filter(|c| !c.is_control() && !c.is_ascii()));
         chars.sort();
         chars.dedup();
+        // Each font's own character map, read by its number (the platform's): a face the app has no name for (one the system chose for letters the font
+        // asked for has not) is read as well as one it named (K0282: the Japanese of the preview after other scenarios, whose fallback face is not the UI
+        // font's). What shaping alone gives (the ligatures, the forms a font substitutes) comes from the pieces below.
+        let platform = self.cx.update(|app| app.text_system().platform_text_system().clone());
+        for &font_id in &todo {
+            if DONE_CMAP.with(|d| !d.borrow_mut().insert((font_id, key))) {
+                continue;
+            }
+            for &c in &chars {
+                if let Some(glyph) = platform.glyph_for_char(font_id, c) {
+                    DECODED.with(|d| { d.borrow_mut().entry((font_id, glyph)).or_insert_with(|| c.to_string()); });
+                }
+            }
+        }
         // The ligatures of the Latin fonts are one glyph for several characters.
         let mut pieces: Vec<String> = chars.iter().map(|c| c.to_string()).collect();
         pieces.extend(["ff", "fi", "fl", "ffi", "ffl", "ft", "fj", "tt", "Th"].map(String::from));
@@ -472,11 +558,13 @@ impl Scenario {
             if unknown {
                 let window_font = w.text_style().font();
                 let theme_font = Font { family: theme_family.clone(), ..window_font.clone() };
-                for (n, (base, weight)) in [&window_font, &theme_font].into_iter().flat_map(|b| [FontWeight::NORMAL, FontWeight::MEDIUM, FontWeight::SEMIBOLD, FontWeight::BOLD].map(|w| (b, w))).enumerate() {
+                // (Each font is remembered by itself, not by its place in this list: a scenario in another UI language has another UI font, whose fallback faces
+                // are other faces, and its letters were left undecoded when the place was taken as done: K0282's preview after #491's Chinese UI.)
+                for (base, weight) in [&window_font, &theme_font].into_iter().flat_map(|b| [FontWeight::NORMAL, FontWeight::MEDIUM, FontWeight::SEMIBOLD, FontWeight::BOLD].map(|w| (b, w))) {
                     let font = Font { weight, ..base.clone() };
-                    let done_as = FontId(usize::MAX - n);
+                    let done_as = format!("{:?}|{:?}|{:?}", font.family, font.weight, font.style);
                     for s in &pieces {
-                        if DONE_PIECES.with(|p| p.borrow().contains(&(done_as, s.clone()))) {
+                        if DONE_UI_PIECES.with(|p| p.borrow().contains(&(done_as.clone(), s.clone()))) {
                             continue;
                         }
                         let run = TextRun { len: s.len(), font: font.clone(), color: Hsla::default(), background_color: None, underline: None, strikethrough: None };
@@ -485,7 +573,7 @@ impl Scenario {
                         if glyphs.len() == 1 {
                             DECODED.with(|d| { d.borrow_mut().entry(glyphs[0]).or_insert_with(|| s.clone()); });
                         }
-                        DONE_PIECES.with(|p| { p.borrow_mut().insert((done_as, s.clone())); });
+                        DONE_UI_PIECES.with(|p| { p.borrow_mut().insert((done_as.clone(), s.clone())); });
                     }
                 }
             }

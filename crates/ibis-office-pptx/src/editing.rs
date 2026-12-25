@@ -317,19 +317,6 @@ impl BaseEditor {
         true
     }
 
-    /// Option+ドラッグ: copies of the selection where it is, which are then selected (the drag moves them).
-    pub(crate) fn duplicate_selected_in_place(&mut self, cx: &mut Context<Self>) -> bool {
-        let shapes: Vec<Shape> = self.selected_shapes().into_iter().cloned().collect();
-        if !Self::can_copy_shapes(&shapes) {
-            return false;
-        }
-        let shape_ids: Vec<ShapeId> = shapes.iter().map(|s| s.id).collect();
-        let groups = Self::extract_groups_for_shapes(&self.slide().groups, &shape_ids);
-        let (copies, _, copied_groups) = self.copies_with_groups(&shapes, &groups, 0);
-        self.insert_copies(copies, copied_groups, cx);
-        true
-    }
-
     pub(crate) fn copy_selected(&mut self) {
         let shapes: Vec<Shape> = self.selected_shapes().into_iter().cloned().collect();
         if !Self::can_copy_shapes(&shapes) { return; }
@@ -1326,6 +1313,39 @@ impl BaseEditor {
         None
     }
 
+    /// Paste spreadsheet cells copied on the spreadsheet screen onto the current slide as a non-editable picture (#480).
+    /// Existing shapes and content placeholders on the slide are never modified or replaced.
+    pub(crate) fn paste_cells_as_picture(&mut self, window: &mut Window, cx: &mut Context<Self>) -> bool {
+        if self.is_read_only() || self.is_pptx_mark_as_final() || self.is_pptx_read_only_blocked() {
+            return false;
+        }
+        let clip_text = cx.read_from_clipboard().and_then(|item| item.text());
+        let Some(pic) = crate::shell::native_shape_clipboard::cell_picture_for_text(clip_text.as_deref()) else {
+            return false;
+        };
+        if self.text_editing().is_some() {
+            self.end_text_edit(window, cx);
+        }
+        let size = self.presentation().size_of(self.slide());
+        let (mut w_emu, mut h_emu) = (pic.width_emu.max(1), pic.height_emu.max(1));
+        if w_emu > size.width || h_emu > size.height {
+            let k = (size.width as f64 / w_emu as f64).min(size.height as f64 / h_emu as f64).min(1.0);
+            w_emu = ((w_emu as f64 * k).round() as i64).max(1);
+            h_emu = ((h_emu as f64 * k).round() as i64).max(1);
+        }
+        let frame = EmuRect::new((size.width - w_emu) / 2, (size.height - h_emu) / 2, w_emu, h_emu);
+        let media = self.document.ids().add_media(pic.format, pic.data.clone());
+        self.resources.add_picture(media, pic.format, &pic.data);
+        let shape_id = self.document.ids().new_shape_id();
+        let shape = Shape::new(shape_id, frame, ShapeKind::Picture(ibis_doc_model::Picture::new(media)));
+        let slide = self.current_slide;
+        let index = self.slide().shapes.len();
+        self.run(vec![Command::InsertShape { slide, shapes: vec![(index, shape)] }], cx);
+        self.set_selection(vec![shape_id]);
+        cx.notify();
+        true
+    }
+
     /// Insert a screenshot of an available window (window snapshot).
     pub(crate) fn insert_screenshot_window(&mut self, cx: &mut Context<Self>) -> Option<ShapeId> {
         let (data, _, _) = ibis_formats::screenshot_snapshot(640, 360);
@@ -2254,6 +2274,10 @@ impl BaseEditor {
                     pic.soft_edge = Some(63_500);
                 }
             }
+            if pic.corner > 0 {
+                // Round corners are its shape now, not the one it was cut to (K0460).
+                pic.geometry = None;
+            }
             if pic == *picture { return None; }
             Some(Command::SetShapeKind { slide: self.current_slide, shape: shape.id, kind: Box::new(ShapeKind::Picture(pic)) })
         }).collect();
@@ -2423,7 +2447,7 @@ pub(crate) fn slide_clipboard() -> std::sync::MutexGuard<'static, Option<CopiedS
 /// the slide's (by kind: title, body…), else the first.
 fn matching_layout(presentation: &ibis_doc_model::Presentation, name: Option<&str>, slide: &ibis_doc_model::Slide) -> Option<ibis_doc_model::LayoutId> {
     let layouts = &presentation.layouts;
-    if let Some(found) = layouts.iter().find(|l| Some(l.name.as_str()) == name) {
+    if let Some(found) = presentation.layouts_in_use_first().find(|l| Some(l.name.as_str()) == name) {
         return Some(found.id);
     }
     let mut kinds: Vec<&str> = slide.placeholders.values().map(|p| p.placeholder.normalized()).filter(|k| !matches!(*k, "dt" | "ftr" | "sldNum" | "hdr")).collect();
@@ -2628,14 +2652,6 @@ impl BaseEditor {
             cmds.push(ibis_doc_model::Command::SetShowProperties { properties: props });
         }
         self.run(cmds, cx);
-    }
-
-    /// 読み取り専用推奨の情報バーを閉じて編集を有効にする。
-    pub(crate) fn dismiss_pptx_read_only(&mut self, cx: &mut Context<Self>) {
-        if self.is_presentation() {
-            self.shape_edit.read_only_dismissed = true;
-            cx.notify();
-        }
     }
 
     /// 最終版としてマークを設定・解除する。

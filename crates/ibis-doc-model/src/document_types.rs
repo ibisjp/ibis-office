@@ -865,6 +865,8 @@ pub enum PickerSubset {
     AuditDocuments,
     /// Windows "Open with" text-table override list (`.csv`, `.tsv`).
     OpenWithTextTablesDotted,
+    /// The files a host's page may hand over as bytes (`IbisOfficeHandle.openBytes`).
+    HostBytes,
 }
 
 pub fn subset_extensions(subset: PickerSubset) -> &'static [&'static str] {
@@ -886,6 +888,7 @@ pub fn subset_extensions(subset: PickerSubset) -> &'static [&'static str] {
         PickerSubset::CompareReadable => &[".xml", ".md", ".txt"],
         PickerSubset::AuditDocuments => &["pdf", "docx", "xlsx", "pptx", "docm", "xlsm", "pptm", "p7s", "p7m", "cms", "sig", "pem", "der", "cer", "crt", "txt"],
         PickerSubset::OpenWithTextTablesDotted => &[".csv", ".tsv"],
+        PickerSubset::HostBytes => &["csv", "tsv", "tab", "xlsx", "xlsm", "docx", "docm", "pptx", "pptm", "pdf"],
     }
 }
 

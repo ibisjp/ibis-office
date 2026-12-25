@@ -139,6 +139,12 @@ pptx.math.format-latex	*	the same in at least 12 of the 17 languages (a product 
 pptx.math.format-unicodemath	*	the same in at least 12 of the 17 languages (a product name, a unit, an abbreviation, a form of placeholders only), 2026-12-01
 pptx.media.compress-1080p	*	the same in at least 12 of the 17 languages (a product name, a unit, an abbreviation, a form of placeholders only), 2026-12-01
 pptx.media.compress-720p	*	the same in at least 12 of the 17 languages (a product name, a unit, an abbreviation, a form of placeholders only), 2026-12-01
+pptx.theme-fonts.arial	*	the same in at least 12 of the 17 languages (a product name, a unit, an abbreviation, a form of placeholders only), 2026-12-01
+pptx.theme-fonts.calibri	*	the same in at least 12 of the 17 languages (a product name, a unit, an abbreviation, a form of placeholders only), 2026-12-01
+pptx.theme-fonts.century-gothic	*	the same in at least 12 of the 17 languages (a product name, a unit, an abbreviation, a form of placeholders only), 2026-12-01
+pptx.theme-fonts.meiryo	*	the same in at least 12 of the 17 languages (a product name, a unit, an abbreviation, a form of placeholders only), 2026-12-01
+pptx.theme-fonts.office	*	the same in at least 12 of the 17 languages (a product name, a unit, an abbreviation, a form of placeholders only), 2026-12-01
+pptx.theme-fonts.times	*	the same in at least 12 of the 17 languages (a product name, a unit, an abbreviation, a form of placeholders only), 2026-12-01
 pptx.theme.effects.apex	*	the same in at least 12 of the 17 languages (a product name, a unit, an abbreviation, a form of placeholders only), 2026-12-01
 pptx.theme.effects.metro	*	the same in at least 12 of the 17 languages (a product name, a unit, an abbreviation, a form of placeholders only), 2026-12-01
 pptx.theme.effects.office-2007-2010	*	the same in at least 12 of the 17 languages (a product name, a unit, an abbreviation, a form of placeholders only), 2026-12-01
@@ -3283,3 +3289,4 @@ xlsx.print-panel.scale-100	pl	the same in this language's Office UI (K0129 revie
 xlsx.solver.relation	fr	the same in this language as in English (#456), 2026-12-16
 shell.marp-loss.line	id	the same in this language's Office UI (PowerPoint says Slide), 2026-12-18
 shell.marp-loss.line	pt	the same in this language's Office UI (PowerPoint says Slide), 2026-12-18
+window.open-in-ichitaro.name	*	product name (Ichitaro), K0293

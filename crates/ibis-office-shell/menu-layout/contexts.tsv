@@ -1,0 +1,983 @@
+# K0283: the menus that are not menus of the bar: the coloured tabs of each screen (ctx:<screen>:<ContextMenu>, shown when the selection is of their
+# kind), the menu of a button of the title row (title:Draw, the same on every screen) and the right-click menus (popup:). Their lines are commands of the
+# table (commands.rs), so each runs and is greyed as its menu bar item does. The columns and kinds: crates/ibis-office-shell/build_menu_layout.rs.
+menu	path	kind	id	label_key	note
+ctx:doc:TableDesign		cmd	docx.show-borders-and-shading		K0151: 線種と網かけ… first (the user, 12-03; added by hand, as #355's lines).
+ctx:doc:TableDesign		sep			
+ctx:doc:TableDesign		sub	docx.table.style	docx.table.style	
+ctx:doc:TableDesign	docx.table.style	cmd	docx.table.style.none		
+ctx:doc:TableDesign	docx.table.style	cmd	docx.table.style.table-grid		
+ctx:doc:TableDesign	docx.table.style	cmd	docx.table.style.item		
+ctx:doc:TableDesign		cmd	table.header-row		
+ctx:doc:TableDesign		cmd	table.total-row		
+ctx:doc:TableDesign		cmd	table.first-column		
+ctx:doc:TableDesign		cmd	table.last-column		
+ctx:doc:TableDesign		cmd	table.banded-rows		
+ctx:doc:TableDesign		cmd	table.banded-columns		
+ctx:doc:TableDesign		sep			
+ctx:doc:TableDesign		sub		menu.group.borders	
+ctx:doc:TableDesign	menu.group.borders	cmd	docx.cell.border.none		
+ctx:doc:TableLayout		sub	docx.table.select	docx.table.select	
+ctx:doc:TableLayout	docx.table.select	cmd	docx.table.select.cell		
+ctx:doc:TableLayout	docx.table.select	cmd	docx.table.select.column		
+ctx:doc:TableLayout	docx.table.select	cmd	docx.table.select.row		
+ctx:doc:TableLayout	docx.table.select	cmd	docx.table.select.table		
+ctx:doc:TableLayout		sep			
+ctx:doc:TableLayout		sub	edit.delete	edit.delete	
+ctx:doc:TableLayout	edit.delete	sub	docx.table.delete-cell	docx.table.delete-cell	
+ctx:doc:TableLayout	edit.delete/docx.table.delete-cell	cmd	docx.table.cell-delete.shift-left		
+ctx:doc:TableLayout	edit.delete/docx.table.delete-cell	cmd	docx.table.cell-delete.shift-up		
+ctx:doc:TableLayout		sep			
+ctx:doc:TableLayout		cmd	docx.table.split		
+ctx:doc:TableLayout		sep			
+ctx:doc:TableLayout		sub	docx.table.autofit	docx.table.autofit	
+ctx:doc:TableLayout	docx.table.autofit	cmd	docx.table.autofit-contents		
+ctx:doc:TableLayout	docx.table.autofit	cmd	docx.table.autofit-window		
+ctx:doc:TableLayout	docx.table.autofit	cmd	docx.table.autofit-fixed		
+ctx:doc:TableLayout		sub		menu.group.same-size	
+ctx:doc:TableLayout		sub		menu.group.align	
+ctx:doc:TableLayout		sub	docx.cell.direction	docx.cell.direction	
+ctx:doc:TableLayout	docx.cell.direction	cmd	docx.cell.direction.lrtb		
+ctx:doc:TableLayout	docx.cell.direction	cmd	docx.cell.direction.tbrl		
+ctx:doc:TableLayout	docx.cell.direction	cmd	docx.cell.direction.tblrv		
+ctx:doc:TableLayout	docx.cell.direction	cmd	docx.cell.direction.btlr		
+ctx:doc:TableLayout		sub	docx.cell.margins	docx.cell.margins	
+ctx:doc:TableLayout	docx.cell.margins	cmd	docx.cell.margins.normal		
+ctx:doc:TableLayout	docx.cell.margins	cmd	docx.cell.margins.none		
+ctx:doc:TableLayout	docx.cell.margins	cmd	docx.cell.margins.narrow		
+ctx:doc:TableLayout	docx.cell.margins	cmd	docx.cell.margins.wide		
+ctx:doc:TableLayout		cmd	docx.table.size		#355: 表のサイズ… (added by hand: the generator is stale, `appendix changed`; the appendix and menu-items.tsv have the line).
+ctx:doc:TableLayout		cmd	docx.table.gridlines		#355 R14: グリッド線の表示 (added by hand, as 表のサイズ: the appendix and menu-items.tsv have the line).
+ctx:doc:TableLayout		sep			
+ctx:doc:TableLayout		sub	docx.table.sort	docx.table.sort	
+ctx:doc:TableLayout	docx.table.sort	cmd	docx.table.sort.asc		
+ctx:doc:TableLayout	docx.table.sort	cmd	docx.table.sort.desc		
+ctx:doc:TableLayout	docx.table.sort	cmd	docx.table.sort.asc-all		
+ctx:doc:TableLayout	docx.table.sort	cmd	docx.table.sort.desc-all		
+ctx:doc:TableLayout		cmd	docx.table.repeat-header		
+ctx:doc:TableLayout		cmd	docx.table.formula		
+ctx:doc:ShapeFormat		sub		menu.group.change-shape	
+ctx:doc:ShapeFormat	menu.group.change-shape	cmd	shape.rect		
+ctx:doc:ShapeFormat		sep			
+ctx:doc:ShapeFormat		sub		menu.group.wordart-styles	
+ctx:doc:ShapeFormat		cmd	docx.picture.alt-text		
+ctx:doc:ShapeFormat		sep			
+ctx:doc:ShapeFormat		sub		menu.group.wrap-text	
+ctx:doc:ShapeFormat	menu.group.wrap-text	cmd	docx.picture.wrap.inline		
+ctx:doc:ShapeFormat	menu.group.wrap-text	cmd	docx.picture.wrap.tight		
+ctx:doc:ShapeFormat	menu.group.wrap-text	cmd	docx.picture.wrap.behind-text		
+ctx:doc:ShapeFormat	menu.group.wrap-text	cmd	docx.picture.wrap.in-front-of-text		
+ctx:doc:ShapeFormat		sub	arrange.bring-forward	arrange.bring-forward	
+ctx:doc:ShapeFormat	arrange.bring-forward	cmd	arrange.bring-to-front		
+ctx:doc:ShapeFormat		sub	arrange.send-backward	arrange.send-backward	
+ctx:doc:ShapeFormat	arrange.send-backward	cmd	arrange.send-to-back		
+ctx:doc:ShapeFormat		sub		menu.group.align	
+ctx:doc:ShapeFormat	menu.group.align	cmd	docx.picture.align.center		
+ctx:doc:ShapeFormat	menu.group.align	cmd	docx.picture.align-v.top		
+ctx:doc:ShapeFormat	menu.group.align	cmd	docx.picture.align-v.center		
+ctx:doc:ShapeFormat	menu.group.align	cmd	docx.picture.align-v.bottom		
+ctx:doc:ShapeFormat		sub	insert.group	insert.group	
+ctx:doc:ShapeFormat		sub		menu.group.rotate	
+ctx:doc:ShapeFormat		cmd	pptx.format-shape		
+ctx:doc:PictureFormat		cmd	docx.picture.replace		
+ctx:doc:PictureFormat		cmd	docx.picture.reset		
+ctx:doc:PictureFormat		sep			
+ctx:doc:PictureFormat		cmd	docx.picture.alt-text		
+ctx:doc:PictureFormat		sep			
+ctx:doc:PictureFormat		sub		menu.group.wrap-text	
+ctx:doc:PictureFormat	menu.group.wrap-text	cmd	docx.picture.wrap.inline		
+ctx:doc:PictureFormat	menu.group.wrap-text	cmd	docx.picture.wrap.tight		
+ctx:doc:PictureFormat	menu.group.wrap-text	cmd	docx.picture.wrap.behind-text		
+ctx:doc:PictureFormat	menu.group.wrap-text	cmd	docx.picture.wrap.in-front-of-text		
+ctx:doc:PictureFormat		sub	arrange.bring-forward	arrange.bring-forward	
+ctx:doc:PictureFormat	arrange.bring-forward	cmd	arrange.bring-to-front		
+ctx:doc:PictureFormat		sub	arrange.send-backward	arrange.send-backward	
+ctx:doc:PictureFormat	arrange.send-backward	cmd	arrange.send-to-back		
+ctx:doc:PictureFormat		sub		menu.group.align	
+ctx:doc:PictureFormat	menu.group.align	cmd	docx.picture.align.center		
+ctx:doc:PictureFormat	menu.group.align	cmd	docx.picture.align-v.top		
+ctx:doc:PictureFormat	menu.group.align	cmd	docx.picture.align-v.center		
+ctx:doc:PictureFormat	menu.group.align	cmd	docx.picture.align-v.bottom		
+ctx:doc:PictureFormat		sub	insert.group	insert.group	
+ctx:doc:PictureFormat		sub		menu.group.rotate	
+ctx:doc:PictureFormat		sep			
+ctx:doc:PictureFormat		sub		menu.group.crop	
+ctx:doc:PictureFormat	menu.group.crop	cmd	docx.picture.ratio		
+ctx:doc:PictureFormat	menu.group.crop	sub	docx.picture.crop-to-shape	docx.picture.crop-to-shape	
+ctx:doc:PictureFormat	menu.group.crop/docx.picture.crop-to-shape	cmd	docx.picture.crop-to-shape.rect		
+ctx:doc:PictureFormat	menu.group.crop/docx.picture.crop-to-shape	cmd	docx.picture.crop-to-shape.round-rect		
+ctx:doc:PictureFormat	menu.group.crop/docx.picture.crop-to-shape	cmd	docx.picture.crop-to-shape.ellipse		
+ctx:doc:PictureFormat	menu.group.crop/docx.picture.crop-to-shape	cmd	docx.picture.crop-to-shape.triangle		
+ctx:doc:PictureFormat	menu.group.crop/docx.picture.crop-to-shape	cmd	docx.picture.crop-to-shape.diamond		
+ctx:doc:PictureFormat	menu.group.crop/docx.picture.crop-to-shape	cmd	docx.picture.crop-to-shape.parallelogram		
+ctx:doc:PictureFormat	menu.group.crop/docx.picture.crop-to-shape	cmd	docx.picture.crop-to-shape.trapezoid		
+ctx:doc:PictureFormat	menu.group.crop/docx.picture.crop-to-shape	cmd	docx.picture.crop-to-shape.hexagon		
+ctx:doc:PictureFormat	menu.group.crop/docx.picture.crop-to-shape	cmd	docx.picture.crop-to-shape.octagon		
+ctx:doc:PictureFormat	menu.group.crop/docx.picture.crop-to-shape	cmd	docx.picture.crop-to-shape.heart		
+ctx:doc:PictureFormat	menu.group.crop/docx.picture.crop-to-shape	cmd	docx.picture.crop-to-shape.star5		
+ctx:doc:PictureFormat	menu.group.crop/docx.picture.crop-to-shape	cmd	docx.picture.crop-to-shape.cloud		
+ctx:doc:PictureFormat	menu.group.crop/docx.picture.crop-to-shape	cmd	docx.picture.crop-to-shape.arrow		
+ctx:doc:PictureFormat	menu.group.crop/docx.picture.crop-to-shape	cmd	docx.picture.crop-to-shape.teardrop		
+ctx:doc:PictureFormat	menu.group.crop/docx.picture.crop-to-shape	cmd	docx.picture.crop-to-shape.callout		
+ctx:doc:PictureFormat		cmd	docx.picture.size		
+ctx:doc:PictureFormat		cmd	pptx.format-shape		
+ctx:doc:ChartDesign		cmd	pptx.chart.data		
+ctx:doc:ChartFormat		cmd	docx.picture.alt-text		
+ctx:doc:ChartFormat		sep			
+ctx:doc:ChartFormat		cmd	arrange.bring-forward		
+ctx:doc:ChartFormat		cmd	arrange.send-backward		
+ctx:doc:Equation		sub	insert.equation	insert.equation	
+ctx:doc:Equation		sub		menu.group.convert	
+ctx:doc:Equation		sep			
+ctx:doc:Equation		sub		menu.group.symbols	
+ctx:doc:Equation		sep			
+ctx:doc:Equation		cmd	docx.math.struct.fraction		
+ctx:doc:Equation		cmd	docx.math.struct.script		
+ctx:doc:Equation		cmd	docx.math.struct.integral		
+ctx:doc:Equation		cmd	docx.math.struct.large-op		
+ctx:doc:Equation		cmd	docx.math.struct.brackets		
+ctx:doc:Equation		cmd	docx.math.struct.function		
+ctx:doc:Equation		cmd	docx.math.struct.accent		
+ctx:doc:Equation		cmd	docx.math.struct.matrix		
+ctx:doc:HeaderFooter		cmd	docx.page-number		
+ctx:doc:HeaderFooter		sep			
+ctx:doc:HeaderFooter		sub	docx.date	docx.date	
+ctx:doc:HeaderFooter	docx.date	cmd	docx.date.0		
+ctx:doc:HeaderFooter	docx.date	cmd	docx.date.1		
+ctx:doc:HeaderFooter	docx.date	cmd	docx.date.2		
+ctx:doc:HeaderFooter	docx.date	cmd	docx.date.3		
+ctx:doc:HeaderFooter	docx.date	cmd	docx.date.4		
+ctx:doc:HeaderFooter	docx.date	cmd	docx.date.5		
+ctx:doc:HeaderFooter	docx.date	cmd	docx.date.6		
+ctx:doc:HeaderFooter	docx.date	cmd	docx.date.7		
+ctx:doc:HeaderFooter	docx.date	sep			
+ctx:doc:HeaderFooter	docx.date	cmd	docx.date.update		
+ctx:doc:HeaderFooter		sub	docx.quick-parts	docx.quick-parts	
+ctx:doc:HeaderFooter	docx.quick-parts	cmd	docx.quick-parts.save-selection		
+ctx:doc:HeaderFooter	docx.quick-parts	cmd	docx.quick-parts.panel		
+ctx:doc:HeaderFooter	docx.quick-parts	cmd	docx.quick-parts.autotext		
+ctx:doc:HeaderFooter	docx.quick-parts	sub	docx.quick-parts.prop	docx.quick-parts.prop	
+ctx:doc:HeaderFooter	docx.quick-parts/docx.quick-parts.prop	cmd	docx.quick-parts.prop.title		
+ctx:doc:HeaderFooter	docx.quick-parts/docx.quick-parts.prop	cmd	docx.quick-parts.prop.author		
+ctx:doc:HeaderFooter	docx.quick-parts/docx.quick-parts.prop	cmd	docx.quick-parts.prop.subject		
+ctx:doc:HeaderFooter	docx.quick-parts/docx.quick-parts.prop	cmd	docx.quick-parts.prop.company		
+ctx:doc:HeaderFooter	docx.quick-parts/docx.quick-parts.prop	cmd	docx.quick-parts.prop.comments		
+ctx:doc:HeaderFooter	docx.quick-parts/docx.quick-parts.prop	cmd	docx.quick-parts.prop.createdate		
+ctx:doc:HeaderFooter	docx.quick-parts/docx.quick-parts.prop	cmd	docx.quick-parts.prop.savedate		
+ctx:doc:HeaderFooter	docx.quick-parts/docx.quick-parts.prop	cmd	docx.quick-parts.prop.page		
+ctx:doc:HeaderFooter	docx.quick-parts/docx.quick-parts.prop	cmd	docx.quick-parts.prop.numpages		
+ctx:doc:HeaderFooter	docx.quick-parts/docx.quick-parts.prop	cmd	docx.quick-parts.prop.filename		
+ctx:doc:HeaderFooter	docx.quick-parts	cmd	docx.quick-parts.field		
+ctx:doc:HeaderFooter	docx.quick-parts	cmd	docx.quick-parts.organizer		
+ctx:doc:HeaderFooter		sub	insert.image	insert.image	
+ctx:doc:HeaderFooter	insert.image	cmd	docx.picture.file		
+ctx:doc:HeaderFooter		sep			
+ctx:doc:HeaderFooter		cmd	docx.section.title-page		
+ctx:doc:HeaderFooter		cmd	docx.section.even-odd		
+ctx:doc:HeaderFooter		cmd	docx.section.show-document-text		
+ctx:doc:Outline		none			
+ctx:sheet:TableDesign		cmd	table.header-row		
+ctx:sheet:TableDesign		cmd	table.total-row		
+ctx:sheet:TableDesign		cmd	table.first-column		
+ctx:sheet:TableDesign		cmd	table.last-column		
+ctx:sheet:TableDesign		cmd	table.banded-rows		
+ctx:sheet:TableDesign		cmd	table.banded-columns		
+ctx:sheet:TableDesign		cmd	xlsx.table-filter-button		
+ctx:sheet:TableDesign		cmd	xlsx.table-resize		
+ctx:sheet:TableDesign		sep			
+ctx:sheet:TableDesign		cmd	xlsx.remove-duplicates		
+ctx:sheet:TableDesign		cmd	xlsx.table-to-range		
+ctx:sheet:TableDesign		sep			
+ctx:sheet:TableDesign		sub		menu.group.export	
+ctx:sheet:PivotAnalyze		sub		menu.group.group	
+ctx:sheet:PivotAnalyze	menu.group.group	cmd	xlsx.pivot-group		
+ctx:sheet:PivotAnalyze	menu.group.group	cmd	xlsx.pivot-ungroup		
+ctx:sheet:PivotAnalyze	menu.group.group	cmd	xlsx.pivot-collapse-field		
+ctx:sheet:PivotAnalyze	menu.group.group	cmd	xlsx.pivot-expand-field		
+ctx:sheet:PivotAnalyze	menu.group.group	cmd	xlsx.group-shapes.ungroup		
+ctx:sheet:PivotAnalyze		cmd	xlsx.pivot-insert-timeline		
+ctx:sheet:PivotAnalyze		sep			
+ctx:sheet:PivotAnalyze		sub		menu.group.refresh	
+ctx:sheet:PivotAnalyze	menu.group.refresh	cmd	xlsx.pivot-refresh		
+ctx:sheet:PivotAnalyze	menu.group.refresh	cmd	xlsx.pivot-refresh-all		
+ctx:sheet:PivotAnalyze		cmd	xlsx.pivot-options		
+ctx:sheet:PivotAnalyze		cmd	xlsx.pivot-value-settings		
+ctx:sheet:PivotAnalyze		cmd	xlsx.pivot-change-data-source		
+ctx:sheet:PivotAnalyze		sep			
+ctx:sheet:PivotAnalyze		sub	xlsx.clear-menu	xlsx.clear-menu	
+ctx:sheet:PivotAnalyze	xlsx.clear-menu	cmd	xlsx.clear-all		
+ctx:sheet:PivotAnalyze	xlsx.clear-menu	cmd	xlsx.clear-formats		
+ctx:sheet:PivotAnalyze	xlsx.clear-menu	cmd	xlsx.clear-contents		
+ctx:sheet:PivotAnalyze	xlsx.clear-menu	cmd	xlsx.clear-comments		
+ctx:sheet:PivotAnalyze	xlsx.clear-menu	cmd	xlsx.clear-hyperlinks		
+ctx:sheet:PivotAnalyze		sub	xlsx.pivot-select-menu	xlsx.pivot-select-menu	
+ctx:sheet:PivotAnalyze	xlsx.pivot-select-menu	cmd	xlsx.pivot-select-entire-table		
+ctx:sheet:PivotAnalyze	xlsx.pivot-select-menu	cmd	xlsx.pivot-select-values		
+ctx:sheet:PivotAnalyze	xlsx.pivot-select-menu	cmd	xlsx.pivot-select-labels		
+ctx:sheet:PivotAnalyze		cmd	xlsx.pivot-move		
+ctx:sheet:PivotAnalyze		sep			
+ctx:sheet:PivotAnalyze		sub		menu.group.calculations	
+ctx:sheet:PivotAnalyze	menu.group.calculations	cmd	xlsx.pivot-calculated-item		
+ctx:sheet:PivotAnalyze	menu.group.calculations	cmd	xlsx.pivot-calculated-field		
+ctx:sheet:PivotAnalyze		cmd	xlsx.insert-pivot-chart		
+ctx:sheet:PivotAnalyze		cmd	xlsx.recommended-pivots		
+ctx:sheet:PivotAnalyze		sub		menu.group.show	
+ctx:sheet:PivotAnalyze	menu.group.show	cmd	xlsx.pivot-drill-buttons		
+ctx:sheet:PivotDesign		cmd	xlsx.pivot-banded-rows		
+ctx:sheet:PivotDesign		cmd	xlsx.pivot-banded-columns		
+ctx:sheet:PivotDesign		cmd	xlsx.subtotal		
+ctx:sheet:PivotDesign		sub	xlsx.pivot-blank-rows-menu	xlsx.pivot-blank-rows-menu	
+ctx:sheet:PivotDesign	xlsx.pivot-blank-rows-menu	cmd	xlsx.pivot-insert-blank-line		
+ctx:sheet:PivotDesign	xlsx.pivot-blank-rows-menu	cmd	xlsx.pivot-remove-blank-line		
+ctx:sheet:PivotDesign		sep			
+ctx:sheet:PivotDesign		sub	xlsx.pivot-styles-menu	xlsx.pivot-styles-menu	
+ctx:sheet:PivotDesign	xlsx.pivot-styles-menu	cmd	xlsx.pivot-style.none		
+ctx:sheet:PivotDesign	xlsx.pivot-styles-menu	cmd	xlsx.pivot-style.light-1		
+ctx:sheet:PivotDesign	xlsx.pivot-styles-menu	cmd	xlsx.pivot-style.light-2		
+ctx:sheet:PivotDesign	xlsx.pivot-styles-menu	cmd	xlsx.pivot-style.light-8		
+ctx:sheet:PivotDesign	xlsx.pivot-styles-menu	cmd	xlsx.pivot-style.light-9		
+ctx:sheet:PivotDesign	xlsx.pivot-styles-menu	cmd	xlsx.pivot-style.light-16		
+ctx:sheet:PivotDesign	xlsx.pivot-styles-menu	cmd	xlsx.pivot-style.medium-1		
+ctx:sheet:PivotDesign	xlsx.pivot-styles-menu	cmd	xlsx.pivot-style.medium-2		
+ctx:sheet:PivotDesign	xlsx.pivot-styles-menu	cmd	xlsx.pivot-style.medium-7		
+ctx:sheet:PivotDesign	xlsx.pivot-styles-menu	cmd	xlsx.pivot-style.medium-9		
+ctx:sheet:PivotDesign	xlsx.pivot-styles-menu	cmd	xlsx.pivot-style.medium-14		
+ctx:sheet:PivotDesign	xlsx.pivot-styles-menu	cmd	xlsx.pivot-style.dark-1		
+ctx:sheet:PivotDesign	xlsx.pivot-styles-menu	cmd	xlsx.pivot-style.dark-3		
+ctx:sheet:Sparkline		sub		menu.group.edit-data	
+ctx:sheet:Sparkline		sep			
+ctx:sheet:Sparkline		cmd	xlsx.sparkline-column		
+ctx:sheet:Sparkline		cmd	xlsx.sparkline-winloss		
+ctx:sheet:Sparkline		sep			
+ctx:sheet:Sparkline		cmd	xlsx.sparkline-first-point		
+ctx:sheet:Sparkline		cmd	xlsx.sparkline-last-point		
+ctx:sheet:Sparkline		cmd	xlsx.sparkline-markers		
+ctx:sheet:Sparkline		sep			
+ctx:sheet:Sparkline		sub	xlsx.sparkline-marker-colors	xlsx.sparkline-marker-colors	
+ctx:sheet:Sparkline	xlsx.sparkline-marker-colors	sub-dynamic	xlsx.sparkline-marker-color-negative	xlsx.sparkline-marker-color-negative	
+ctx:sheet:Sparkline	xlsx.sparkline-marker-colors	sub-dynamic	xlsx.sparkline-marker-color-markers	xlsx.sparkline-marker-color-markers	
+ctx:sheet:Sparkline	xlsx.sparkline-marker-colors	sub-dynamic	xlsx.sparkline-marker-color-high	xlsx.sparkline-marker-color-high	
+ctx:sheet:Sparkline	xlsx.sparkline-marker-colors	sub-dynamic	xlsx.sparkline-marker-color-low	xlsx.sparkline-marker-color-low	
+ctx:sheet:Sparkline	xlsx.sparkline-marker-colors	sub-dynamic	xlsx.sparkline-marker-color-first	xlsx.sparkline-marker-color-first	
+ctx:sheet:Sparkline	xlsx.sparkline-marker-colors	sub-dynamic	xlsx.sparkline-marker-color-last	xlsx.sparkline-marker-color-last	
+ctx:sheet:Sparkline		sub		menu.group.axes	
+ctx:sheet:Sparkline		sep			
+ctx:sheet:Sparkline		sub	xlsx.group-shapes	xlsx.group-shapes	
+ctx:sheet:Sparkline	xlsx.group-shapes	cmd	xlsx.group-shapes.group		
+ctx:sheet:Sparkline		cmd	xlsx.group-shapes.ungroup		
+ctx:sheet:Sparkline		sub	xlsx.clear-menu	xlsx.clear-menu	
+ctx:sheet:Sparkline	xlsx.clear-menu	cmd	xlsx.clear-all		
+ctx:sheet:Sparkline	xlsx.clear-menu	cmd	xlsx.clear-formats		
+ctx:sheet:Sparkline	xlsx.clear-menu	cmd	xlsx.clear-contents		
+ctx:sheet:Sparkline	xlsx.clear-menu	cmd	xlsx.clear-comments		
+ctx:sheet:Sparkline	xlsx.clear-menu	cmd	xlsx.clear-hyperlinks		
+ctx:sheet:Slicer		cmd	xlsx.slicer-settings		
+ctx:sheet:Slicer		sep			
+ctx:sheet:Slicer		cmd	arrange.bring-forward		
+ctx:sheet:Slicer		cmd	arrange.send-backward		
+ctx:sheet:Slicer		sub	xlsx.align	xlsx.align	
+ctx:sheet:Slicer	xlsx.align	cmd	arrange.align-left		
+ctx:sheet:Slicer	xlsx.align	cmd	arrange.align-center		
+ctx:sheet:Slicer	xlsx.align	cmd	arrange.align-right		
+ctx:sheet:Slicer	xlsx.align	cmd	arrange.align-top		
+ctx:sheet:Slicer	xlsx.align	cmd	arrange.align-middle		
+ctx:sheet:Slicer	xlsx.align	cmd	arrange.align-bottom		
+ctx:sheet:Slicer	xlsx.align	sep			
+ctx:sheet:Slicer	xlsx.align	cmd	xlsx.distribute.horizontal		
+ctx:sheet:Slicer	xlsx.align	cmd	xlsx.distribute.vertical		
+ctx:sheet:Slicer		sub	xlsx.group-shapes	xlsx.group-shapes	
+ctx:sheet:Slicer	xlsx.group-shapes	cmd	xlsx.group-shapes.group		
+ctx:sheet:Slicer	xlsx.group-shapes	cmd	xlsx.group-shapes.ungroup		
+ctx:sheet:Slicer		sep			
+ctx:sheet:Slicer		sub	xlsx.paper-size	xlsx.paper-size	
+ctx:sheet:Slicer	xlsx.paper-size	cmd	page.paper-a4		
+ctx:sheet:Slicer	xlsx.paper-size	cmd	page.paper-a3		
+ctx:sheet:Slicer	xlsx.paper-size	cmd	page.paper-b5		
+ctx:sheet:Slicer	xlsx.paper-size	cmd	page.paper-letter		
+ctx:sheet:ShapeFormat		sub	xlsx.change-shape	xlsx.change-shape	
+ctx:sheet:ShapeFormat	xlsx.change-shape	cmd	xlsx.change-shape.rect		
+ctx:sheet:ShapeFormat	xlsx.change-shape	cmd	xlsx.change-shape.round-rect		
+ctx:sheet:ShapeFormat	xlsx.change-shape	cmd	xlsx.change-shape.ellipse		
+ctx:sheet:ShapeFormat	xlsx.change-shape	cmd	xlsx.change-shape.triangle		
+ctx:sheet:ShapeFormat	xlsx.change-shape	cmd	xlsx.change-shape.rt-triangle		
+ctx:sheet:ShapeFormat	xlsx.change-shape	cmd	xlsx.change-shape.diamond		
+ctx:sheet:ShapeFormat	xlsx.change-shape	cmd	xlsx.change-shape.pentagon		
+ctx:sheet:ShapeFormat	xlsx.change-shape	cmd	xlsx.change-shape.hexagon		
+ctx:sheet:ShapeFormat	xlsx.change-shape	cmd	xlsx.change-shape.right-arrow		
+ctx:sheet:ShapeFormat	xlsx.change-shape	cmd	xlsx.change-shape.left-arrow		
+ctx:sheet:ShapeFormat	xlsx.change-shape	cmd	xlsx.change-shape.up-arrow		
+ctx:sheet:ShapeFormat	xlsx.change-shape	cmd	xlsx.change-shape.down-arrow		
+ctx:sheet:ShapeFormat	xlsx.change-shape	cmd	xlsx.change-shape.star5		
+ctx:sheet:ShapeFormat	xlsx.change-shape	cmd	xlsx.change-shape.callout		
+ctx:sheet:ShapeFormat	xlsx.change-shape	cmd	xlsx.change-shape.cloud		
+ctx:sheet:ShapeFormat	xlsx.change-shape	cmd	xlsx.change-shape.heart		
+ctx:sheet:ShapeFormat		sep			
+ctx:sheet:ShapeFormat		cmd	xlsx.shape-fill		
+ctx:sheet:ShapeFormat		sub-dynamic	xlsx.shape-stroke	xlsx.shape-stroke	
+ctx:sheet:ShapeFormat	xlsx.shape-stroke	sub	xlsx.shape-stroke.width	xlsx.shape-stroke.width	
+ctx:sheet:ShapeFormat	xlsx.shape-stroke/xlsx.shape-stroke.width	cmd	xlsx.shape-stroke.width-0-5		
+ctx:sheet:ShapeFormat	xlsx.shape-stroke/xlsx.shape-stroke.width	cmd	xlsx.shape-stroke.width-0-75		
+ctx:sheet:ShapeFormat	xlsx.shape-stroke/xlsx.shape-stroke.width	cmd	xlsx.shape-stroke.width-1-5		
+ctx:sheet:ShapeFormat	xlsx.shape-stroke/xlsx.shape-stroke.width	cmd	xlsx.shape-stroke.width-2-25		
+ctx:sheet:ShapeFormat	xlsx.shape-stroke/xlsx.shape-stroke.width	cmd	xlsx.shape-stroke.width-3		
+ctx:sheet:ShapeFormat	xlsx.shape-stroke/xlsx.shape-stroke.width	cmd	xlsx.shape-stroke.width-4-5		
+ctx:sheet:ShapeFormat	xlsx.shape-stroke/xlsx.shape-stroke.width	cmd	xlsx.shape-stroke.width-6		
+ctx:sheet:ShapeFormat	xlsx.shape-stroke	sub	xlsx.shape-stroke.dash	xlsx.shape-stroke.dash	
+ctx:sheet:ShapeFormat	xlsx.shape-stroke/xlsx.shape-stroke.dash	cmd	xlsx.shape-stroke.dash-solid		
+ctx:sheet:ShapeFormat	xlsx.shape-stroke/xlsx.shape-stroke.dash	cmd	xlsx.shape-stroke.dash-dash		
+ctx:sheet:ShapeFormat	xlsx.shape-stroke/xlsx.shape-stroke.dash	cmd	xlsx.shape-stroke.dash-dot		
+ctx:sheet:ShapeFormat	xlsx.shape-stroke/xlsx.shape-stroke.dash	cmd	xlsx.shape-stroke.dash-dash-dot		
+ctx:sheet:ShapeFormat		sub	xlsx.shape-effect	xlsx.shape-effect	
+ctx:sheet:ShapeFormat	xlsx.shape-effect	cmd	xlsx.shape-effect.shadow-none		
+ctx:sheet:ShapeFormat	xlsx.shape-effect	cmd	xlsx.shape-effect.shadow-bottom-right		
+ctx:sheet:ShapeFormat	xlsx.shape-effect	cmd	xlsx.shape-effect.shadow-right		
+ctx:sheet:ShapeFormat	xlsx.shape-effect	cmd	xlsx.shape-effect.shadow-soft		
+ctx:sheet:ShapeFormat		sep			
+ctx:sheet:ShapeFormat		sub	xlsx.insert.wordart-styles	xlsx.insert.wordart-styles	
+ctx:sheet:ShapeFormat	xlsx.insert.wordart-styles	cmd	xlsx.insert.wordart.style1		
+ctx:sheet:ShapeFormat	xlsx.insert.wordart-styles	cmd	xlsx.insert.wordart.style2		
+ctx:sheet:ShapeFormat	xlsx.insert.wordart-styles	cmd	xlsx.insert.wordart.style3		
+ctx:sheet:ShapeFormat	xlsx.insert.wordart-styles	cmd	xlsx.insert.wordart.style4		
+ctx:sheet:ShapeFormat	xlsx.insert.wordart-styles	cmd	xlsx.insert.wordart.style5		
+ctx:sheet:ShapeFormat	xlsx.insert.wordart-styles	cmd	xlsx.insert.wordart.style6		
+ctx:sheet:ShapeFormat		cmd	xlsx.alt-text		
+ctx:sheet:ShapeFormat		sep			
+ctx:sheet:ShapeFormat		sub	arrange.bring-forward	arrange.bring-forward	
+ctx:sheet:ShapeFormat	arrange.bring-forward	cmd	arrange.bring-to-front		
+ctx:sheet:ShapeFormat		sub	arrange.send-backward	arrange.send-backward	
+ctx:sheet:ShapeFormat	arrange.send-backward	cmd	arrange.send-to-back		
+ctx:sheet:ShapeFormat		sub	xlsx.align	xlsx.align	
+ctx:sheet:ShapeFormat	xlsx.align	cmd	arrange.align-left		
+ctx:sheet:ShapeFormat	xlsx.align	cmd	arrange.align-center		
+ctx:sheet:ShapeFormat	xlsx.align	cmd	arrange.align-right		
+ctx:sheet:ShapeFormat	xlsx.align	cmd	arrange.align-top		
+ctx:sheet:ShapeFormat	xlsx.align	cmd	arrange.align-middle		
+ctx:sheet:ShapeFormat	xlsx.align	cmd	arrange.align-bottom		
+ctx:sheet:ShapeFormat	xlsx.align	sep			
+ctx:sheet:ShapeFormat	xlsx.align	cmd	xlsx.distribute.horizontal		
+ctx:sheet:ShapeFormat	xlsx.align	cmd	xlsx.distribute.vertical		
+ctx:sheet:ShapeFormat		sub	xlsx.group-shapes	xlsx.group-shapes	
+ctx:sheet:ShapeFormat	xlsx.group-shapes	cmd	xlsx.group-shapes.group		
+ctx:sheet:ShapeFormat	xlsx.group-shapes	cmd	xlsx.group-shapes.ungroup		
+ctx:sheet:ShapeFormat		sub		menu.group.rotate	
+ctx:sheet:ShapeFormat		sep			
+ctx:sheet:ShapeFormat		sub	xlsx.paper-size	xlsx.paper-size	
+ctx:sheet:ShapeFormat	xlsx.paper-size	cmd	page.paper-a4		
+ctx:sheet:ShapeFormat	xlsx.paper-size	cmd	page.paper-a3		
+ctx:sheet:ShapeFormat	xlsx.paper-size	cmd	page.paper-b5		
+ctx:sheet:ShapeFormat	xlsx.paper-size	cmd	page.paper-letter		
+ctx:sheet:PictureFormat		cmd	xlsx.picture.remove-background		
+ctx:sheet:PictureFormat		sub		menu.group.adjust	
+ctx:sheet:PictureFormat		sub	xlsx.picture.compress	xlsx.picture.compress	
+ctx:sheet:PictureFormat	xlsx.picture.compress	cmd	xlsx.picture.compress.print		
+ctx:sheet:PictureFormat	xlsx.picture.compress	cmd	xlsx.picture.compress.web		
+ctx:sheet:PictureFormat	xlsx.picture.compress	cmd	xlsx.picture.compress.email		
+ctx:sheet:PictureFormat	xlsx.picture.compress	sep			
+ctx:sheet:PictureFormat	xlsx.picture.compress	cmd	xlsx.picture.compress.delete-crop		
+ctx:sheet:PictureFormat		cmd	xlsx.picture.reset		
+ctx:sheet:PictureFormat		sep			
+ctx:sheet:PictureFormat		cmd	xlsx.alt-text		
+ctx:sheet:PictureFormat		sep			
+ctx:sheet:PictureFormat		sub	arrange.bring-forward	arrange.bring-forward	
+ctx:sheet:PictureFormat	arrange.bring-forward	cmd	arrange.bring-to-front		
+ctx:sheet:PictureFormat		sub	arrange.send-backward	arrange.send-backward	
+ctx:sheet:PictureFormat	arrange.send-backward	cmd	arrange.send-to-back		
+ctx:sheet:PictureFormat		sub	xlsx.align	xlsx.align	
+ctx:sheet:PictureFormat	xlsx.align	cmd	arrange.align-left		
+ctx:sheet:PictureFormat	xlsx.align	cmd	arrange.align-center		
+ctx:sheet:PictureFormat	xlsx.align	cmd	arrange.align-right		
+ctx:sheet:PictureFormat	xlsx.align	cmd	arrange.align-top		
+ctx:sheet:PictureFormat	xlsx.align	cmd	arrange.align-middle		
+ctx:sheet:PictureFormat	xlsx.align	cmd	arrange.align-bottom		
+ctx:sheet:PictureFormat	xlsx.align	sep			
+ctx:sheet:PictureFormat	xlsx.align	cmd	xlsx.distribute.horizontal		
+ctx:sheet:PictureFormat	xlsx.align	cmd	xlsx.distribute.vertical		
+ctx:sheet:PictureFormat		sub	xlsx.group-shapes	xlsx.group-shapes	
+ctx:sheet:PictureFormat	xlsx.group-shapes	cmd	xlsx.group-shapes.group		
+ctx:sheet:PictureFormat	xlsx.group-shapes	cmd	xlsx.group-shapes.ungroup		
+ctx:sheet:PictureFormat		sub		menu.group.rotate	
+ctx:sheet:PictureFormat		sep			
+ctx:sheet:PictureFormat		sub	xlsx.crop	xlsx.crop	
+ctx:sheet:PictureFormat	xlsx.crop	cmd	xlsx.crop.mode		
+ctx:sheet:PictureFormat	xlsx.crop	sep			
+ctx:sheet:PictureFormat	xlsx.crop	cmd	xlsx.crop.left		
+ctx:sheet:PictureFormat	xlsx.crop	cmd	xlsx.crop.right		
+ctx:sheet:PictureFormat	xlsx.crop	cmd	xlsx.crop.top		
+ctx:sheet:PictureFormat	xlsx.crop	cmd	xlsx.crop.bottom		
+ctx:sheet:PictureFormat	xlsx.crop	cmd	xlsx.crop.center		
+ctx:sheet:PictureFormat	xlsx.crop	sep			
+ctx:sheet:PictureFormat	xlsx.crop	cmd	xlsx.crop.reset		
+ctx:sheet:PictureFormat		sub	xlsx.paper-size	xlsx.paper-size	
+ctx:sheet:PictureFormat	xlsx.paper-size	cmd	page.paper-a4		
+ctx:sheet:PictureFormat	xlsx.paper-size	cmd	page.paper-a3		
+ctx:sheet:PictureFormat	xlsx.paper-size	cmd	page.paper-b5		
+ctx:sheet:PictureFormat	xlsx.paper-size	cmd	page.paper-letter		
+ctx:sheet:ChartDesign		sub		menu.group.add-chart-element	
+ctx:sheet:ChartDesign	menu.group.add-chart-element	cmd	xlsx.chart-trendline		
+ctx:sheet:ChartDesign		sub	xlsx.chart-quick-layout	xlsx.chart-quick-layout	
+ctx:sheet:ChartDesign	xlsx.chart-quick-layout	cmd	xlsx.chart-quick-layout-1		
+ctx:sheet:ChartDesign	xlsx.chart-quick-layout	cmd	xlsx.chart-quick-layout-2		
+ctx:sheet:ChartDesign	xlsx.chart-quick-layout	cmd	xlsx.chart-quick-layout-3		
+ctx:sheet:ChartDesign	xlsx.chart-quick-layout	cmd	xlsx.chart-quick-layout-4		
+ctx:sheet:ChartDesign	xlsx.chart-quick-layout	cmd	xlsx.chart-quick-layout-5		
+ctx:sheet:ChartDesign	xlsx.chart-quick-layout	cmd	xlsx.chart-quick-layout-6		
+ctx:sheet:ChartDesign	xlsx.chart-quick-layout	cmd	xlsx.chart-quick-layout-7		
+ctx:sheet:ChartDesign	xlsx.chart-quick-layout	cmd	xlsx.chart-quick-layout-8		
+ctx:sheet:ChartDesign	xlsx.chart-quick-layout	cmd	xlsx.chart-quick-layout-9		
+ctx:sheet:ChartDesign	xlsx.chart-quick-layout	cmd	xlsx.chart-quick-layout-10		
+ctx:sheet:ChartDesign		sep			
+ctx:sheet:ChartDesign		cmd	xlsx.chart.select-data		
+ctx:sheet:ChartDesign		cmd	xlsx.chart-switch-row-column		
+ctx:sheet:ChartDesign		sep			
+ctx:sheet:ChartDesign		cmd	xlsx.move-chart		
+ctx:sheet:ChartDesign		cmd	xlsx.chart.save-template		
+ctx:sheet:ChartFormat		sub		menu.group.chart-elements	
+ctx:sheet:ChartFormat		cmd	xlsx.chart.select-data		
+ctx:sheet:ChartFormat		cmd	xlsx.chart-format		
+ctx:sheet:ChartFormat		sep			
+ctx:sheet:ChartFormat		sub	xlsx.change-shape	xlsx.change-shape	
+ctx:sheet:ChartFormat	xlsx.change-shape	cmd	xlsx.change-shape.rect		
+ctx:sheet:ChartFormat	xlsx.change-shape	cmd	xlsx.change-shape.round-rect		
+ctx:sheet:ChartFormat	xlsx.change-shape	cmd	xlsx.change-shape.ellipse		
+ctx:sheet:ChartFormat	xlsx.change-shape	cmd	xlsx.change-shape.triangle		
+ctx:sheet:ChartFormat	xlsx.change-shape	cmd	xlsx.change-shape.rt-triangle		
+ctx:sheet:ChartFormat	xlsx.change-shape	cmd	xlsx.change-shape.diamond		
+ctx:sheet:ChartFormat	xlsx.change-shape	cmd	xlsx.change-shape.pentagon		
+ctx:sheet:ChartFormat	xlsx.change-shape	cmd	xlsx.change-shape.hexagon		
+ctx:sheet:ChartFormat	xlsx.change-shape	cmd	xlsx.change-shape.right-arrow		
+ctx:sheet:ChartFormat	xlsx.change-shape	cmd	xlsx.change-shape.left-arrow		
+ctx:sheet:ChartFormat	xlsx.change-shape	cmd	xlsx.change-shape.up-arrow		
+ctx:sheet:ChartFormat	xlsx.change-shape	cmd	xlsx.change-shape.down-arrow		
+ctx:sheet:ChartFormat	xlsx.change-shape	cmd	xlsx.change-shape.star5		
+ctx:sheet:ChartFormat	xlsx.change-shape	cmd	xlsx.change-shape.callout		
+ctx:sheet:ChartFormat	xlsx.change-shape	cmd	xlsx.change-shape.cloud		
+ctx:sheet:ChartFormat	xlsx.change-shape	cmd	xlsx.change-shape.heart		
+ctx:sheet:ChartFormat		cmd	xlsx.shape-fill		
+ctx:sheet:ChartFormat		sub-dynamic	xlsx.shape-stroke	xlsx.shape-stroke	
+ctx:sheet:ChartFormat	xlsx.shape-stroke	sub	xlsx.shape-stroke.width	xlsx.shape-stroke.width	
+ctx:sheet:ChartFormat	xlsx.shape-stroke/xlsx.shape-stroke.width	cmd	xlsx.shape-stroke.width-0-5		
+ctx:sheet:ChartFormat	xlsx.shape-stroke/xlsx.shape-stroke.width	cmd	xlsx.shape-stroke.width-0-75		
+ctx:sheet:ChartFormat	xlsx.shape-stroke/xlsx.shape-stroke.width	cmd	xlsx.shape-stroke.width-1-5		
+ctx:sheet:ChartFormat	xlsx.shape-stroke/xlsx.shape-stroke.width	cmd	xlsx.shape-stroke.width-2-25		
+ctx:sheet:ChartFormat	xlsx.shape-stroke/xlsx.shape-stroke.width	cmd	xlsx.shape-stroke.width-3		
+ctx:sheet:ChartFormat	xlsx.shape-stroke/xlsx.shape-stroke.width	cmd	xlsx.shape-stroke.width-4-5		
+ctx:sheet:ChartFormat	xlsx.shape-stroke/xlsx.shape-stroke.width	cmd	xlsx.shape-stroke.width-6		
+ctx:sheet:ChartFormat	xlsx.shape-stroke	sub	xlsx.shape-stroke.dash	xlsx.shape-stroke.dash	
+ctx:sheet:ChartFormat	xlsx.shape-stroke/xlsx.shape-stroke.dash	cmd	xlsx.shape-stroke.dash-solid		
+ctx:sheet:ChartFormat	xlsx.shape-stroke/xlsx.shape-stroke.dash	cmd	xlsx.shape-stroke.dash-dash		
+ctx:sheet:ChartFormat	xlsx.shape-stroke/xlsx.shape-stroke.dash	cmd	xlsx.shape-stroke.dash-dot		
+ctx:sheet:ChartFormat	xlsx.shape-stroke/xlsx.shape-stroke.dash	cmd	xlsx.shape-stroke.dash-dash-dot		
+ctx:sheet:ChartFormat		sub	xlsx.shape-effect	xlsx.shape-effect	
+ctx:sheet:ChartFormat	xlsx.shape-effect	cmd	xlsx.shape-effect.shadow-none		
+ctx:sheet:ChartFormat	xlsx.shape-effect	cmd	xlsx.shape-effect.shadow-bottom-right		
+ctx:sheet:ChartFormat	xlsx.shape-effect	cmd	xlsx.shape-effect.shadow-right		
+ctx:sheet:ChartFormat	xlsx.shape-effect	cmd	xlsx.shape-effect.shadow-soft		
+ctx:sheet:ChartFormat		sub	xlsx.insert.wordart-styles	xlsx.insert.wordart-styles	
+ctx:sheet:ChartFormat	xlsx.insert.wordart-styles	cmd	xlsx.insert.wordart.style1		
+ctx:sheet:ChartFormat	xlsx.insert.wordart-styles	cmd	xlsx.insert.wordart.style2		
+ctx:sheet:ChartFormat	xlsx.insert.wordart-styles	cmd	xlsx.insert.wordart.style3		
+ctx:sheet:ChartFormat	xlsx.insert.wordart-styles	cmd	xlsx.insert.wordart.style4		
+ctx:sheet:ChartFormat	xlsx.insert.wordart-styles	cmd	xlsx.insert.wordart.style5		
+ctx:sheet:ChartFormat	xlsx.insert.wordart-styles	cmd	xlsx.insert.wordart.style6		
+ctx:sheet:ChartFormat		cmd	xlsx.alt-text		
+ctx:sheet:ChartFormat		sep			
+ctx:sheet:ChartFormat		cmd	arrange.bring-forward		
+ctx:sheet:ChartFormat		cmd	arrange.send-backward		
+ctx:sheet:ChartFormat		sub	xlsx.align	xlsx.align	
+ctx:sheet:ChartFormat	xlsx.align	cmd	arrange.align-left		
+ctx:sheet:ChartFormat	xlsx.align	cmd	arrange.align-center		
+ctx:sheet:ChartFormat	xlsx.align	cmd	arrange.align-right		
+ctx:sheet:ChartFormat	xlsx.align	cmd	arrange.align-top		
+ctx:sheet:ChartFormat	xlsx.align	cmd	arrange.align-middle		
+ctx:sheet:ChartFormat	xlsx.align	cmd	arrange.align-bottom		
+ctx:sheet:ChartFormat	xlsx.align	sep			
+ctx:sheet:ChartFormat	xlsx.align	cmd	xlsx.distribute.horizontal		
+ctx:sheet:ChartFormat	xlsx.align	cmd	xlsx.distribute.vertical		
+ctx:sheet:ChartFormat		sep			
+ctx:sheet:ChartFormat		sub	xlsx.paper-size	xlsx.paper-size	
+ctx:sheet:ChartFormat	xlsx.paper-size	cmd	page.paper-a4		
+ctx:sheet:ChartFormat	xlsx.paper-size	cmd	page.paper-a3		
+ctx:sheet:ChartFormat	xlsx.paper-size	cmd	page.paper-b5		
+ctx:sheet:ChartFormat	xlsx.paper-size	cmd	page.paper-letter		
+ctx:slide:ShapeFormat		sub	pptx.merge	pptx.merge	
+ctx:slide:ShapeFormat	pptx.merge	cmd	pptx.merge.union		
+ctx:slide:ShapeFormat	pptx.merge	cmd	pptx.merge.combine		
+ctx:slide:ShapeFormat	pptx.merge	cmd	pptx.merge.fragment		
+ctx:slide:ShapeFormat	pptx.merge	cmd	pptx.merge.intersect		
+ctx:slide:ShapeFormat	pptx.merge	cmd	pptx.merge.subtract		
+ctx:slide:ShapeFormat		sub		menu.group.change-shape	
+ctx:slide:ShapeFormat	menu.group.change-shape	cmd	shape.rect		
+ctx:slide:ShapeFormat		cmd	pptx.edit-points		
+ctx:slide:ShapeFormat		sep			
+ctx:slide:ShapeFormat		cmd	pptx.fill.custom		
+ctx:slide:ShapeFormat		sub	pptx.shadow	pptx.shadow	
+ctx:slide:ShapeFormat	pptx.shadow	cmd	pptx.shadow.none		
+ctx:slide:ShapeFormat	pptx.shadow	cmd	pptx.shadow.right		
+ctx:slide:ShapeFormat	pptx.shadow	cmd	pptx.shadow.diagonal		
+ctx:slide:ShapeFormat	pptx.shadow	cmd	pptx.shadow.soft		
+ctx:slide:ShapeFormat		sep			
+ctx:slide:ShapeFormat		sub	pptx.insert.wordart-styles	pptx.insert.wordart-styles	
+ctx:slide:ShapeFormat	pptx.insert.wordart-styles	cmd	pptx.insert.wordart.style1		
+ctx:slide:ShapeFormat	pptx.insert.wordart-styles	cmd	pptx.insert.wordart.style2		
+ctx:slide:ShapeFormat	pptx.insert.wordart-styles	cmd	pptx.insert.wordart.style3		
+ctx:slide:ShapeFormat	pptx.insert.wordart-styles	cmd	pptx.insert.wordart.style4		
+ctx:slide:ShapeFormat	pptx.insert.wordart-styles	cmd	pptx.insert.wordart.style5		
+ctx:slide:ShapeFormat	pptx.insert.wordart-styles	cmd	pptx.insert.wordart.style6		
+ctx:slide:ShapeFormat	pptx.insert.wordart-styles	sub-dynamic	pptx.text-outline	pptx.text-outline	
+ctx:slide:ShapeFormat	pptx.insert.wordart-styles/pptx.text-outline	sub	pptx.text-outline.weight	pptx.text-outline.weight	
+ctx:slide:ShapeFormat	pptx.insert.wordart-styles/pptx.text-outline/pptx.text-outline.weight	cmd	pptx.text-outline.0-5pt		
+ctx:slide:ShapeFormat	pptx.insert.wordart-styles/pptx.text-outline/pptx.text-outline.weight	cmd	pptx.text-outline.1pt		
+ctx:slide:ShapeFormat	pptx.insert.wordart-styles/pptx.text-outline/pptx.text-outline.weight	cmd	pptx.text-outline.1-5pt		
+ctx:slide:ShapeFormat	pptx.insert.wordart-styles/pptx.text-outline/pptx.text-outline.weight	cmd	pptx.text-outline.2-25pt		
+ctx:slide:ShapeFormat	pptx.insert.wordart-styles/pptx.text-outline/pptx.text-outline.weight	cmd	pptx.text-outline.3pt		
+ctx:slide:ShapeFormat	pptx.insert.wordart-styles/pptx.text-outline/pptx.text-outline.weight	cmd	pptx.text-outline.4-5pt		
+ctx:slide:ShapeFormat	pptx.insert.wordart-styles/pptx.text-outline/pptx.text-outline.weight	cmd	pptx.text-outline.6pt		
+ctx:slide:ShapeFormat	pptx.insert.wordart-styles	sub	pptx.text.warp	pptx.text.warp	
+ctx:slide:ShapeFormat	pptx.insert.wordart-styles/pptx.text.warp	cmd	pptx.text.warp.none		
+ctx:slide:ShapeFormat	pptx.insert.wordart-styles/pptx.text.warp	sep			
+ctx:slide:ShapeFormat	pptx.insert.wordart-styles/pptx.text.warp	cmd	pptx.text.warp.plain		
+ctx:slide:ShapeFormat	pptx.insert.wordart-styles/pptx.text.warp	cmd	pptx.text.warp.arch-up		
+ctx:slide:ShapeFormat	pptx.insert.wordart-styles/pptx.text.warp	cmd	pptx.text.warp.arch-down		
+ctx:slide:ShapeFormat	pptx.insert.wordart-styles/pptx.text.warp	cmd	pptx.text.warp.circle		
+ctx:slide:ShapeFormat	pptx.insert.wordart-styles/pptx.text.warp	cmd	pptx.text.warp.button		
+ctx:slide:ShapeFormat	pptx.insert.wordart-styles/pptx.text.warp	cmd	pptx.text.warp.curve-up		
+ctx:slide:ShapeFormat	pptx.insert.wordart-styles/pptx.text.warp	cmd	pptx.text.warp.curve-down		
+ctx:slide:ShapeFormat	pptx.insert.wordart-styles/pptx.text.warp	cmd	pptx.text.warp.wave1		
+ctx:slide:ShapeFormat	pptx.insert.wordart-styles/pptx.text.warp	cmd	pptx.text.warp.wave2		
+ctx:slide:ShapeFormat	pptx.insert.wordart-styles/pptx.text.warp	cmd	pptx.text.warp.double-wave1		
+ctx:slide:ShapeFormat	pptx.insert.wordart-styles/pptx.text.warp	cmd	pptx.text.warp.inflate		
+ctx:slide:ShapeFormat	pptx.insert.wordart-styles/pptx.text.warp	cmd	pptx.text.warp.deflate		
+ctx:slide:ShapeFormat	pptx.insert.wordart-styles/pptx.text.warp	cmd	pptx.text.warp.stop		
+ctx:slide:ShapeFormat	pptx.insert.wordart-styles/pptx.text.warp	cmd	pptx.text.warp.triangle		
+ctx:slide:ShapeFormat	pptx.insert.wordart-styles/pptx.text.warp	cmd	pptx.text.warp.triangle-inverted		
+ctx:slide:ShapeFormat	pptx.insert.wordart-styles/pptx.text.warp	cmd	pptx.text.warp.chevron		
+ctx:slide:ShapeFormat	pptx.insert.wordart-styles/pptx.text.warp	cmd	pptx.text.warp.chevron-inverted		
+ctx:slide:ShapeFormat	pptx.insert.wordart-styles/pptx.text.warp	cmd	pptx.text.warp.fade-right		
+ctx:slide:ShapeFormat	pptx.insert.wordart-styles/pptx.text.warp	cmd	pptx.text.warp.fade-left		
+ctx:slide:ShapeFormat	pptx.insert.wordart-styles/pptx.text.warp	cmd	pptx.text.warp.fade-up		
+ctx:slide:ShapeFormat	pptx.insert.wordart-styles/pptx.text.warp	cmd	pptx.text.warp.fade-down		
+ctx:slide:ShapeFormat		cmd	pptx.text.insets-custom		The panel with the internal margins, the text scale and the number and the space of the columns (spinners).
+ctx:slide:ShapeFormat		sub	pptx.text.columns	pptx.text.columns	
+ctx:slide:ShapeFormat	pptx.text.columns	cmd	pptx.text.columns.1		
+ctx:slide:ShapeFormat	pptx.text.columns	cmd	pptx.text.columns.2		
+ctx:slide:ShapeFormat	pptx.text.columns	cmd	pptx.text.columns.3		
+ctx:slide:ShapeFormat	pptx.text.columns	cmd	pptx.text.columns.4		
+ctx:slide:ShapeFormat	pptx.text.columns	sep			
+ctx:slide:ShapeFormat	pptx.text.columns	sub	pptx.text.columns.spacing	pptx.text.columns.spacing	
+ctx:slide:ShapeFormat	pptx.text.columns/pptx.text.columns.spacing	cmd	pptx.text.columns.spacing.0		
+ctx:slide:ShapeFormat	pptx.text.columns/pptx.text.columns.spacing	cmd	pptx.text.columns.spacing.0-5cm		
+ctx:slide:ShapeFormat	pptx.text.columns/pptx.text.columns.spacing	cmd	pptx.text.columns.spacing.1cm		
+ctx:slide:ShapeFormat	pptx.text.columns/pptx.text.columns.spacing	cmd	pptx.text.columns.spacing.2cm		
+ctx:slide:ShapeFormat		cmd	paragraph.reading-order-left-to-right		
+ctx:slide:ShapeFormat		cmd	paragraph.reading-order-right-to-left		
+ctx:slide:ShapeFormat		cmd	pptx.alt-text		
+ctx:slide:ShapeFormat		cmd	pptx.default-shape		
+ctx:slide:ShapeFormat		sep			
+ctx:slide:ShapeFormat		sub	arrange.bring-forward	arrange.bring-forward	
+ctx:slide:ShapeFormat	arrange.bring-forward	cmd	arrange.bring-to-front		
+ctx:slide:ShapeFormat		sub	arrange.send-backward	arrange.send-backward	
+ctx:slide:ShapeFormat	arrange.send-backward	cmd	arrange.send-to-back		
+ctx:slide:ShapeFormat		sub	pptx.align	pptx.align	
+ctx:slide:ShapeFormat	pptx.align	cmd	arrange.align-left		
+ctx:slide:ShapeFormat	pptx.align	cmd	arrange.align-center		
+ctx:slide:ShapeFormat	pptx.align	cmd	arrange.align-right		
+ctx:slide:ShapeFormat	pptx.align	sep			
+ctx:slide:ShapeFormat	pptx.align	cmd	arrange.align-top		
+ctx:slide:ShapeFormat	pptx.align	cmd	arrange.align-middle		
+ctx:slide:ShapeFormat	pptx.align	cmd	arrange.align-bottom		
+ctx:slide:ShapeFormat	pptx.align	sep			
+ctx:slide:ShapeFormat	pptx.align	cmd	pptx.align.to-slide		
+ctx:slide:ShapeFormat		sub	pptx.group	pptx.group	
+ctx:slide:ShapeFormat	pptx.group	cmd	pptx.ungroup		
+ctx:slide:ShapeFormat		sub	pptx.rotate	pptx.rotate	
+ctx:slide:ShapeFormat	pptx.rotate	cmd	pptx.rotate.right		
+ctx:slide:ShapeFormat	pptx.rotate	cmd	pptx.rotate.left		
+ctx:slide:ShapeFormat	pptx.rotate	sep			
+ctx:slide:ShapeFormat	pptx.rotate	cmd	pptx.rotate.flip-h		
+ctx:slide:ShapeFormat	pptx.rotate	cmd	pptx.rotate.flip-v		
+ctx:slide:ShapeFormat		sep			
+ctx:slide:ShapeFormat		cmd	pptx.format-shape		
+ctx:slide:ShapeFormat		cmd	pptx.frame.settings		
+ctx:slide:ShapeFormat		cmd	pptx.wrap.ignore		
+ctx:slide:ShapeFormat		sub	pptx.chain.menu	pptx.chain.menu	
+ctx:slide:ShapeFormat	pptx.chain.menu	cmd	pptx.chain.link		
+ctx:slide:ShapeFormat	pptx.chain.menu	cmd	pptx.chain.unlink		
+ctx:slide:ShapeFormat	pptx.chain.menu	cmd	pptx.chain.next		
+ctx:slide:ShapeFormat	pptx.chain.menu	cmd	pptx.chain.previous		
+ctx:slide:PictureFormat		sub		menu.group.adjust	
+ctx:slide:PictureFormat	menu.group.adjust	sub	pptx.picture.artistic-effect	pptx.picture.artistic-effect	
+ctx:slide:PictureFormat	menu.group.adjust/pptx.picture.artistic-effect	cmd	pptx.picture.artistic.none		
+ctx:slide:PictureFormat	menu.group.adjust/pptx.picture.artistic-effect	cmd	pptx.picture.artistic.marker		
+ctx:slide:PictureFormat	menu.group.adjust/pptx.picture.artistic-effect	cmd	pptx.picture.artistic.chalk-sketch		
+ctx:slide:PictureFormat	menu.group.adjust/pptx.picture.artistic-effect	cmd	pptx.picture.artistic.crisscross-etching		
+ctx:slide:PictureFormat	menu.group.adjust/pptx.picture.artistic-effect	cmd	pptx.picture.artistic.pencil-grayscale		
+ctx:slide:PictureFormat	menu.group.adjust/pptx.picture.artistic-effect	cmd	pptx.picture.artistic.pencil-sketch		
+ctx:slide:PictureFormat	menu.group.adjust/pptx.picture.artistic-effect	cmd	pptx.picture.artistic.line-drawing		
+ctx:slide:PictureFormat	menu.group.adjust/pptx.picture.artistic-effect	cmd	pptx.picture.artistic.watercolor-sponge		
+ctx:slide:PictureFormat	menu.group.adjust/pptx.picture.artistic-effect	cmd	pptx.picture.artistic.paint-brush		
+ctx:slide:PictureFormat	menu.group.adjust/pptx.picture.artistic-effect	cmd	pptx.picture.artistic.paint-strokes		
+ctx:slide:PictureFormat	menu.group.adjust/pptx.picture.artistic-effect	cmd	pptx.picture.artistic.blur		
+ctx:slide:PictureFormat	menu.group.adjust/pptx.picture.artistic-effect	cmd	pptx.picture.artistic.glow-diffused		
+ctx:slide:PictureFormat	menu.group.adjust/pptx.picture.artistic-effect	cmd	pptx.picture.artistic.glow-edges		
+ctx:slide:PictureFormat	menu.group.adjust/pptx.picture.artistic-effect	cmd	pptx.picture.artistic.glass		
+ctx:slide:PictureFormat	menu.group.adjust/pptx.picture.artistic-effect	cmd	pptx.picture.artistic.pastels-smooth		
+ctx:slide:PictureFormat	menu.group.adjust/pptx.picture.artistic-effect	cmd	pptx.picture.artistic.plastic-wrap		
+ctx:slide:PictureFormat	menu.group.adjust/pptx.picture.artistic-effect	cmd	pptx.picture.artistic.mosaic-bubbles		
+ctx:slide:PictureFormat	menu.group.adjust/pptx.picture.artistic-effect	cmd	pptx.picture.artistic.texturizer		
+ctx:slide:PictureFormat	menu.group.adjust/pptx.picture.artistic-effect	cmd	pptx.picture.artistic.film-grain		
+ctx:slide:PictureFormat	menu.group.adjust/pptx.picture.artistic-effect	cmd	pptx.picture.artistic.cutout		
+ctx:slide:PictureFormat	menu.group.adjust/pptx.picture.artistic-effect	cmd	pptx.picture.artistic.photocopy		
+ctx:slide:PictureFormat	menu.group.adjust/pptx.picture.artistic-effect	cmd	pptx.picture.artistic.cement		
+ctx:slide:PictureFormat	menu.group.adjust/pptx.picture.artistic-effect	cmd	pptx.picture.artistic.light-screen		
+ctx:slide:PictureFormat		cmd	pptx.picture.compress		
+ctx:slide:PictureFormat		cmd	pptx.3d-model.panel		
+ctx:slide:PictureFormat		sep			
+ctx:slide:PictureFormat		cmd	pptx.alt-text		
+ctx:slide:PictureFormat		sep			
+ctx:slide:PictureFormat		sub	arrange.bring-forward	arrange.bring-forward	
+ctx:slide:PictureFormat	arrange.bring-forward	cmd	arrange.bring-to-front		
+ctx:slide:PictureFormat		sub	arrange.send-backward	arrange.send-backward	
+ctx:slide:PictureFormat	arrange.send-backward	cmd	arrange.send-to-back		
+ctx:slide:PictureFormat		sub	pptx.align	pptx.align	
+ctx:slide:PictureFormat	pptx.align	cmd	arrange.align-left		
+ctx:slide:PictureFormat	pptx.align	cmd	arrange.align-center		
+ctx:slide:PictureFormat	pptx.align	cmd	arrange.align-right		
+ctx:slide:PictureFormat	pptx.align	sep			
+ctx:slide:PictureFormat	pptx.align	cmd	arrange.align-top		
+ctx:slide:PictureFormat	pptx.align	cmd	arrange.align-middle		
+ctx:slide:PictureFormat	pptx.align	cmd	arrange.align-bottom		
+ctx:slide:PictureFormat	pptx.align	sep			
+ctx:slide:PictureFormat	pptx.align	cmd	pptx.align.to-slide		
+ctx:slide:PictureFormat		sub	pptx.group	pptx.group	
+ctx:slide:PictureFormat	pptx.group	cmd	pptx.ungroup		
+ctx:slide:PictureFormat		sub	pptx.rotate	pptx.rotate	
+ctx:slide:PictureFormat	pptx.rotate	cmd	pptx.rotate.right		
+ctx:slide:PictureFormat	pptx.rotate	cmd	pptx.rotate.left		
+ctx:slide:PictureFormat	pptx.rotate	sep			
+ctx:slide:PictureFormat	pptx.rotate	cmd	pptx.rotate.flip-h		
+ctx:slide:PictureFormat	pptx.rotate	cmd	pptx.rotate.flip-v		
+ctx:slide:PictureFormat		sep			
+ctx:slide:PictureFormat		sub	pptx.chrome.crop-picture	menu.group.crop	
+ctx:slide:PictureFormat	menu.group.crop	cmd	pptx.crop.mode		
+ctx:slide:PictureFormat	menu.group.crop	sub	pptx.crop.aspect	pptx.crop.aspect	
+ctx:slide:PictureFormat	menu.group.crop/pptx.crop.aspect	cmd	pptx.crop.aspect.1-1		
+ctx:slide:PictureFormat	menu.group.crop/pptx.crop.aspect	sep			
+ctx:slide:PictureFormat	menu.group.crop/pptx.crop.aspect	sub	pptx.crop.aspect.portrait	pptx.crop.aspect.portrait	
+ctx:slide:PictureFormat	menu.group.crop/pptx.crop.aspect/pptx.crop.aspect.portrait	cmd	pptx.crop.aspect.2-3		
+ctx:slide:PictureFormat	menu.group.crop/pptx.crop.aspect/pptx.crop.aspect.portrait	cmd	pptx.crop.aspect.3-4		
+ctx:slide:PictureFormat	menu.group.crop/pptx.crop.aspect/pptx.crop.aspect.portrait	cmd	pptx.crop.aspect.3-5		
+ctx:slide:PictureFormat	menu.group.crop/pptx.crop.aspect/pptx.crop.aspect.portrait	cmd	pptx.crop.aspect.4-5		
+ctx:slide:PictureFormat	menu.group.crop/pptx.crop.aspect/pptx.crop.aspect.portrait	cmd	pptx.crop.aspect.9-16		
+ctx:slide:PictureFormat	menu.group.crop/pptx.crop.aspect	sub	pptx.crop.aspect.landscape	pptx.crop.aspect.landscape	
+ctx:slide:PictureFormat	menu.group.crop/pptx.crop.aspect/pptx.crop.aspect.landscape	cmd	pptx.crop.aspect.3-2		
+ctx:slide:PictureFormat	menu.group.crop/pptx.crop.aspect/pptx.crop.aspect.landscape	cmd	pptx.crop.aspect.4-3		
+ctx:slide:PictureFormat	menu.group.crop/pptx.crop.aspect/pptx.crop.aspect.landscape	cmd	pptx.crop.aspect.5-3		
+ctx:slide:PictureFormat	menu.group.crop/pptx.crop.aspect/pptx.crop.aspect.landscape	cmd	pptx.crop.aspect.5-4		
+ctx:slide:PictureFormat	menu.group.crop/pptx.crop.aspect/pptx.crop.aspect.landscape	cmd	pptx.crop.aspect.16-9		
+ctx:slide:PictureFormat	menu.group.crop/pptx.crop.aspect/pptx.crop.aspect.landscape	cmd	pptx.crop.aspect.16-10		
+ctx:slide:PictureFormat	menu.group.crop	sub	pptx.crop.shape	pptx.crop.shape	
+ctx:slide:PictureFormat	menu.group.crop/pptx.crop.shape	cmd	pptx.crop.shape.rect		
+ctx:slide:PictureFormat	menu.group.crop/pptx.crop.shape	cmd	pptx.crop.shape.round-small		
+ctx:slide:PictureFormat	menu.group.crop/pptx.crop.shape	cmd	pptx.crop.shape.round-medium		
+ctx:slide:PictureFormat	menu.group.crop/pptx.crop.shape	cmd	pptx.crop.shape.round-large		
+ctx:slide:PictureFormat	menu.group.crop/pptx.crop.shape	cmd	pptx.crop.shape.round-full		
+ctx:slide:PictureFormat	menu.group.crop	sep			
+ctx:slide:PictureFormat	menu.group.crop	cmd	pptx.crop.left		
+ctx:slide:PictureFormat	menu.group.crop	cmd	pptx.crop.right		
+ctx:slide:PictureFormat	menu.group.crop	cmd	pptx.crop.top		
+ctx:slide:PictureFormat	menu.group.crop	cmd	pptx.crop.bottom		
+ctx:slide:PictureFormat	menu.group.crop	cmd	pptx.crop.center		
+ctx:slide:PictureFormat	menu.group.crop	sep			
+ctx:slide:PictureFormat	menu.group.crop	cmd	pptx.crop.custom		
+ctx:slide:PictureFormat		sub	pptx.wrap.menu	pptx.wrap.menu	
+ctx:slide:PictureFormat	pptx.wrap.menu	cmd	pptx.wrap.none		
+ctx:slide:PictureFormat	pptx.wrap.menu	cmd	pptx.wrap.square		
+ctx:slide:PictureFormat	pptx.wrap.menu	cmd	pptx.wrap.top-bottom		
+ctx:slide:PictureFormat	pptx.wrap.menu	sep			
+ctx:slide:PictureFormat	pptx.wrap.menu	cmd	pptx.wrap.margin-0		
+ctx:slide:PictureFormat	pptx.wrap.menu	cmd	pptx.wrap.margin-2		
+ctx:slide:PictureFormat	pptx.wrap.menu	cmd	pptx.wrap.margin-5		
+ctx:slide:PictureFormat	pptx.wrap.menu	cmd	pptx.wrap.margin-10		
+ctx:slide:TableDesign		cmd	table.header-row		
+ctx:slide:TableDesign		cmd	table.total-row		
+ctx:slide:TableDesign		cmd	table.banded-rows		
+ctx:slide:TableDesign		cmd	table.first-column		
+ctx:slide:TableDesign		cmd	table.last-column		
+ctx:slide:TableDesign		cmd	table.banded-columns		
+ctx:slide:TableDesign		sep			
+ctx:slide:TableDesign		sub	table.borders	table.borders	
+ctx:slide:TableDesign	table.borders	cmd	table.borders.all		
+ctx:slide:TableDesign	table.borders	cmd	table.borders.none		
+ctx:slide:TableDesign	table.borders	sep			
+ctx:slide:TableDesign	table.borders	cmd	table.borders.outside		
+ctx:slide:TableDesign	table.borders	cmd	table.borders.inside		
+ctx:slide:TableDesign	table.borders	sep			
+ctx:slide:TableDesign	table.borders	cmd	table.borders.top		
+ctx:slide:TableDesign	table.borders	cmd	table.borders.bottom		
+ctx:slide:TableDesign	table.borders	cmd	table.borders.left		
+ctx:slide:TableDesign	table.borders	cmd	table.borders.right		
+ctx:slide:TableDesign	table.borders	sep			
+ctx:slide:TableDesign	table.borders	cmd	table.borders.diagonal-down		
+ctx:slide:TableDesign	table.borders	cmd	table.borders.diagonal-up		
+ctx:slide:TableDesign	table.borders	sep			
+ctx:slide:TableDesign	table.borders	sub	table.borders.weight	table.borders.weight	
+ctx:slide:TableDesign	table.borders/table.borders.weight	cmd	table.borders.0-5pt		
+ctx:slide:TableDesign	table.borders/table.borders.weight	cmd	table.borders.1pt		
+ctx:slide:TableDesign	table.borders/table.borders.weight	cmd	table.borders.1-5pt		
+ctx:slide:TableDesign	table.borders/table.borders.weight	cmd	table.borders.2-25pt		
+ctx:slide:TableDesign	table.borders/table.borders.weight	cmd	table.borders.3pt		
+ctx:slide:TableDesign	table.borders/table.borders.weight	cmd	table.borders.4-5pt		
+ctx:slide:TableDesign	table.borders/table.borders.weight	cmd	table.borders.6pt		
+ctx:slide:TableDesign	table.borders	sub-dynamic	table.borders.color	table.borders.color	
+ctx:slide:TableDesign		sep			
+ctx:slide:TableDesign		sub	pptx.insert.wordart-styles	pptx.insert.wordart-styles	
+ctx:slide:TableDesign	pptx.insert.wordart-styles	cmd	pptx.insert.wordart.style1		
+ctx:slide:TableDesign	pptx.insert.wordart-styles	cmd	pptx.insert.wordart.style2		
+ctx:slide:TableDesign	pptx.insert.wordart-styles	cmd	pptx.insert.wordart.style3		
+ctx:slide:TableDesign	pptx.insert.wordart-styles	cmd	pptx.insert.wordart.style4		
+ctx:slide:TableDesign	pptx.insert.wordart-styles	cmd	pptx.insert.wordart.style5		
+ctx:slide:TableDesign	pptx.insert.wordart-styles	cmd	pptx.insert.wordart.style6		
+ctx:slide:TableLayout		cmd	table.insert-above		
+ctx:slide:TableLayout		cmd	table.insert-below		
+ctx:slide:TableLayout		cmd	table.insert-left		
+ctx:slide:TableLayout		cmd	table.insert-right		
+ctx:slide:TableLayout		cmd	table.remove-row		
+ctx:slide:TableLayout		cmd	table.remove-column		
+ctx:slide:TableLayout		cmd	table.merge		
+ctx:slide:TableLayout		cmd	table.split		
+ctx:slide:TableLayout		cmd	table.cell-size		
+ctx:slide:TableLayout		cmd	table.distribute-rows		
+ctx:slide:TableLayout		cmd	table.distribute-columns		
+ctx:slide:TableLayout		sub		menu.group.select	
+ctx:slide:TableLayout		sep			
+ctx:slide:TableLayout		cmd	edit.delete		
+ctx:slide:TableLayout		sep			
+ctx:slide:TableLayout		sub	pptx.align	pptx.align	
+ctx:slide:TableLayout	pptx.align	cmd	arrange.align-left		
+ctx:slide:TableLayout	pptx.align	cmd	arrange.align-center		
+ctx:slide:TableLayout	pptx.align	cmd	arrange.align-right		
+ctx:slide:TableLayout	pptx.align	sep			
+ctx:slide:TableLayout	pptx.align	cmd	arrange.align-top		
+ctx:slide:TableLayout	pptx.align	cmd	arrange.align-middle		
+ctx:slide:TableLayout	pptx.align	cmd	arrange.align-bottom		
+ctx:slide:TableLayout	pptx.align	sep			
+ctx:slide:TableLayout	pptx.align	cmd	pptx.align.to-slide		
+ctx:slide:TableLayout		sep			
+ctx:slide:TableLayout		cmd	arrange.bring-forward		
+ctx:slide:TableLayout		cmd	arrange.send-backward		
+ctx:slide:ChartDesign		sub	pptx.smartart.color	pptx.smartart.color	
+ctx:slide:ChartDesign	pptx.smartart.color	cmd	pptx.smartart.color.colorful		
+ctx:slide:ChartDesign	pptx.smartart.color	cmd	pptx.smartart.color.accent1		
+ctx:slide:ChartDesign	pptx.smartart.color	cmd	pptx.smartart.color.accent2		
+ctx:slide:ChartDesign	pptx.smartart.color	cmd	pptx.smartart.color.accent3		
+ctx:slide:ChartDesign	pptx.smartart.color	cmd	pptx.smartart.color.outline		
+ctx:slide:ChartDesign		sep			
+ctx:slide:ChartDesign		cmd	pptx.chart.data		
+ctx:slide:ChartFormat		sub	pptx.insert.wordart-styles	pptx.insert.wordart-styles	
+ctx:slide:ChartFormat	pptx.insert.wordart-styles	cmd	pptx.insert.wordart.style1		
+ctx:slide:ChartFormat	pptx.insert.wordart-styles	cmd	pptx.insert.wordart.style2		
+ctx:slide:ChartFormat	pptx.insert.wordart-styles	cmd	pptx.insert.wordart.style3		
+ctx:slide:ChartFormat	pptx.insert.wordart-styles	cmd	pptx.insert.wordart.style4		
+ctx:slide:ChartFormat	pptx.insert.wordart-styles	cmd	pptx.insert.wordart.style5		
+ctx:slide:ChartFormat	pptx.insert.wordart-styles	cmd	pptx.insert.wordart.style6		
+ctx:slide:ChartFormat		cmd	pptx.alt-text		
+ctx:slide:ChartFormat		sep			
+ctx:slide:ChartFormat		cmd	arrange.bring-forward		
+ctx:slide:ChartFormat		cmd	arrange.send-backward		
+ctx:slide:ChartFormat		sub	pptx.align	pptx.align	
+ctx:slide:ChartFormat	pptx.align	cmd	arrange.align-left		
+ctx:slide:ChartFormat	pptx.align	cmd	arrange.align-center		
+ctx:slide:ChartFormat	pptx.align	cmd	arrange.align-right		
+ctx:slide:ChartFormat	pptx.align	sep			
+ctx:slide:ChartFormat	pptx.align	cmd	arrange.align-top		
+ctx:slide:ChartFormat	pptx.align	cmd	arrange.align-middle		
+ctx:slide:ChartFormat	pptx.align	cmd	arrange.align-bottom		
+ctx:slide:ChartFormat	pptx.align	sep			
+ctx:slide:ChartFormat	pptx.align	cmd	pptx.align.to-slide		
+ctx:slide:SmartArtDesign		cmd	pptx.smartart.add-shape		
+ctx:slide:SmartArtDesign		cmd	pptx.smartart.promote		
+ctx:slide:SmartArtDesign		cmd	pptx.smartart.demote		
+ctx:slide:SmartArtDesign		cmd	pptx.smartart.move-up		
+ctx:slide:SmartArtDesign		cmd	pptx.smartart.move-down		
+ctx:slide:SmartArtDesign		sep			
+ctx:slide:SmartArtDesign		sub	pptx.smartart.change-layout	pptx.smartart.change-layout	
+ctx:slide:SmartArtDesign	pptx.smartart.change-layout	cmd	pptx.smartart.layout.list		
+ctx:slide:SmartArtDesign	pptx.smartart.change-layout	cmd	pptx.smartart.layout.vlist		
+ctx:slide:SmartArtDesign	pptx.smartart.change-layout	cmd	pptx.smartart.layout.process		
+ctx:slide:SmartArtDesign	pptx.smartart.change-layout	cmd	pptx.smartart.layout.chevron		
+ctx:slide:SmartArtDesign	pptx.smartart.change-layout	cmd	pptx.smartart.layout.cycle		
+ctx:slide:SmartArtDesign	pptx.smartart.change-layout	cmd	pptx.smartart.layout.hierarchy		
+ctx:slide:SmartArtDesign	pptx.smartart.change-layout	cmd	pptx.smartart.layout.relationship		
+ctx:slide:SmartArtDesign	pptx.smartart.change-layout	cmd	pptx.smartart.layout.matrix		
+ctx:slide:SmartArtDesign	pptx.smartart.change-layout	cmd	pptx.smartart.layout.pyramid		
+ctx:slide:SmartArtDesign	pptx.smartart.change-layout	cmd	pptx.smartart.layout.picture		
+ctx:slide:SmartArtDesign		sub	pptx.smartart.color	pptx.smartart.color	
+ctx:slide:SmartArtDesign	pptx.smartart.color	cmd	pptx.smartart.color.colorful		
+ctx:slide:SmartArtDesign	pptx.smartart.color	cmd	pptx.smartart.color.accent1		
+ctx:slide:SmartArtDesign	pptx.smartart.color	cmd	pptx.smartart.color.accent2		
+ctx:slide:SmartArtDesign	pptx.smartart.color	cmd	pptx.smartart.color.accent3		
+ctx:slide:SmartArtDesign	pptx.smartart.color	cmd	pptx.smartart.color.outline		
+ctx:slide:SmartArtDesign		sep			
+ctx:slide:SmartArtDesign		sub		menu.group.convert	
+ctx:slide:SmartArtDesign	menu.group.convert	cmd	pptx.picture.convert-to-shape		
+ctx:slide:SmartArtFormat		sub	pptx.insert.wordart-styles	pptx.insert.wordart-styles	
+ctx:slide:SmartArtFormat	pptx.insert.wordart-styles	cmd	pptx.insert.wordart.style1		
+ctx:slide:SmartArtFormat	pptx.insert.wordart-styles	cmd	pptx.insert.wordart.style2		
+ctx:slide:SmartArtFormat	pptx.insert.wordart-styles	cmd	pptx.insert.wordart.style3		
+ctx:slide:SmartArtFormat	pptx.insert.wordart-styles	cmd	pptx.insert.wordart.style4		
+ctx:slide:SmartArtFormat	pptx.insert.wordart-styles	cmd	pptx.insert.wordart.style5		
+ctx:slide:SmartArtFormat	pptx.insert.wordart-styles	cmd	pptx.insert.wordart.style6		
+ctx:slide:SmartArtFormat		sep			
+ctx:slide:SmartArtFormat		cmd	pptx.alt-text		
+ctx:slide:SmartArtFormat		cmd	arrange.bring-forward		
+ctx:slide:SmartArtFormat		cmd	arrange.send-backward		
+ctx:slide:SmartArtFormat		sub	pptx.align	pptx.align	
+ctx:slide:SmartArtFormat	pptx.align	cmd	arrange.align-left		
+ctx:slide:SmartArtFormat	pptx.align	cmd	arrange.align-center		
+ctx:slide:SmartArtFormat	pptx.align	cmd	arrange.align-right		
+ctx:slide:SmartArtFormat	pptx.align	sep			
+ctx:slide:SmartArtFormat	pptx.align	cmd	arrange.align-top		
+ctx:slide:SmartArtFormat	pptx.align	cmd	arrange.align-middle		
+ctx:slide:SmartArtFormat	pptx.align	cmd	arrange.align-bottom		
+ctx:slide:SmartArtFormat	pptx.align	sep			
+ctx:slide:SmartArtFormat	pptx.align	cmd	pptx.align.to-slide		
+ctx:slide:VideoFormat		cmd	pptx.video.reset-effects		
+ctx:slide:VideoFormat		sep			
+ctx:slide:VideoFormat		sub	pptx.video.styles	pptx.video.styles	
+ctx:slide:VideoFormat	pptx.video.styles	cmd	pptx.video.style.none		
+ctx:slide:VideoFormat	pptx.video.styles	sep			
+ctx:slide:VideoFormat	pptx.video.styles	cmd	pptx.video.style.simple-white		
+ctx:slide:VideoFormat	pptx.video.styles	cmd	pptx.video.style.simple-black		
+ctx:slide:VideoFormat	pptx.video.styles	cmd	pptx.video.style.rounded		
+ctx:slide:VideoFormat	pptx.video.styles	cmd	pptx.video.style.rounded-frame		
+ctx:slide:VideoFormat	pptx.video.styles	cmd	pptx.video.style.shadow		
+ctx:slide:VideoFormat	pptx.video.styles	cmd	pptx.video.style.reflection		
+ctx:slide:VideoFormat	pptx.video.styles	cmd	pptx.video.style.rounded-reflection		
+ctx:slide:VideoFormat	pptx.video.styles	cmd	pptx.video.style.rounded-shadow		
+ctx:slide:VideoFormat	pptx.video.styles	cmd	pptx.video.style.soft-edge		
+ctx:slide:VideoFormat		sub	pptx.video.shape	pptx.video.shape	
+ctx:slide:VideoFormat	pptx.video.shape	cmd	pptx.crop.shape.rect		
+ctx:slide:VideoFormat	pptx.video.shape	cmd	pptx.crop.shape.round-small		
+ctx:slide:VideoFormat	pptx.video.shape	cmd	pptx.crop.shape.round-medium		
+ctx:slide:VideoFormat	pptx.video.shape	cmd	pptx.crop.shape.round-large		
+ctx:slide:VideoFormat	pptx.video.shape	cmd	pptx.crop.shape.round-full		
+ctx:slide:VideoFormat		sep			
+ctx:slide:VideoFormat		sub	pptx.media.compress	pptx.media.compress	
+ctx:slide:VideoFormat	pptx.media.compress	cmd	pptx.media.compress-1080p		
+ctx:slide:VideoFormat	pptx.media.compress	cmd	pptx.media.compress-720p		
+ctx:slide:VideoFormat	pptx.media.compress	cmd	pptx.media.compress-480p		
+ctx:slide:VideoFormat	pptx.media.compress	cmd	pptx.media.optimize-compatibility		
+ctx:slide:VideoFormat		cmd	pptx.alt-text		
+ctx:slide:VideoFormat		cmd	arrange.bring-forward		
+ctx:slide:VideoFormat		cmd	arrange.send-backward		
+ctx:slide:VideoFormat		sub	pptx.align	pptx.align	
+ctx:slide:VideoFormat	pptx.align	cmd	arrange.align-left		
+ctx:slide:VideoFormat	pptx.align	cmd	arrange.align-center		
+ctx:slide:VideoFormat	pptx.align	cmd	arrange.align-right		
+ctx:slide:VideoFormat	pptx.align	sep			
+ctx:slide:VideoFormat	pptx.align	cmd	arrange.align-top		
+ctx:slide:VideoFormat	pptx.align	cmd	arrange.align-middle		
+ctx:slide:VideoFormat	pptx.align	cmd	arrange.align-bottom		
+ctx:slide:VideoFormat	pptx.align	sep			
+ctx:slide:VideoFormat	pptx.align	cmd	pptx.align.to-slide		
+ctx:slide:VideoFormat		sub	pptx.clip.trim	pptx.clip.trim	
+ctx:slide:VideoFormat	pptx.clip.trim	cmd	pptx.clip.trim.none		
+ctx:slide:VideoFormat	pptx.clip.trim	cmd	pptx.clip.trim.start-1s		
+ctx:slide:VideoFormat	pptx.clip.trim	cmd	pptx.clip.trim.start-2s		
+ctx:slide:VideoFormat	pptx.clip.trim	cmd	pptx.clip.trim.start-5s		
+ctx:slide:VideoFormat	pptx.clip.trim	cmd	pptx.clip.trim.first-5s		
+ctx:slide:VideoFormat	pptx.clip.trim	cmd	pptx.clip.trim.first-10s		
+ctx:slide:VideoFormat		sub	pptx.wrap.menu	pptx.wrap.menu	
+ctx:slide:VideoFormat	pptx.wrap.menu	cmd	pptx.wrap.none		
+ctx:slide:VideoFormat	pptx.wrap.menu	cmd	pptx.wrap.square		
+ctx:slide:VideoFormat	pptx.wrap.menu	cmd	pptx.wrap.top-bottom		
+ctx:slide:VideoFormat	pptx.wrap.menu	sep			
+ctx:slide:VideoFormat	pptx.wrap.menu	cmd	pptx.wrap.margin-0		
+ctx:slide:VideoFormat	pptx.wrap.menu	cmd	pptx.wrap.margin-2		
+ctx:slide:VideoFormat	pptx.wrap.menu	cmd	pptx.wrap.margin-5		
+ctx:slide:VideoFormat	pptx.wrap.menu	cmd	pptx.wrap.margin-10		
+ctx:slide:VideoPlayback		cmd	pptx.clip.play		
+ctx:slide:VideoPlayback		sep			
+ctx:slide:VideoPlayback		cmd	pptx.clip.bookmark.add		
+ctx:slide:VideoPlayback		sep			
+ctx:slide:VideoPlayback		sub	pptx.clip.volume	pptx.clip.volume	
+ctx:slide:VideoPlayback	pptx.clip.volume	cmd	pptx.clip.volume.high		
+ctx:slide:VideoPlayback	pptx.clip.volume	cmd	pptx.clip.volume.medium		
+ctx:slide:VideoPlayback	pptx.clip.volume	cmd	pptx.clip.volume.low		
+ctx:slide:VideoPlayback	pptx.clip.volume	cmd	pptx.clip.volume.mute		
+ctx:slide:VideoPlayback		sub	pptx.clip.start	pptx.clip.start	
+ctx:slide:VideoPlayback	pptx.clip.start	cmd	pptx.clip.start.on-click		
+ctx:slide:VideoPlayback	pptx.clip.start	cmd	pptx.clip.start.auto		
+ctx:slide:VideoPlayback		cmd	pptx.clip.fullscreen		
+ctx:slide:VideoPlayback		cmd	pptx.clip.loop		
+ctx:slide:VideoPlayback		cmd	pptx.clip.rewind		
+ctx:slide:VideoPlayback		sep			
+ctx:slide:VideoPlayback		cmd	pptx.clip.caption.add		
+ctx:slide:SlideMaster		cmd	edit.delete		
+ctx:slide:SlideMaster		cmd	pptx.layout.master.rename		
+title:Draw		cmd	draw.select		The Draw button's menu (the pens are one group; what a screen cannot do is grey with its reason; draw_menu.rs makes the commands).
+title:Draw		cmd	draw.lasso		
+title:Draw		sub		draw.pen	
+title:Draw	draw.pen	cmd	draw.pen.black		
+title:Draw	draw.pen	cmd	draw.pen.pencil		
+title:Draw	draw.pen	cmd	draw.pen.highlighter		
+title:Draw	draw.pen	cmd	draw.pen.add		
+title:Draw		cmd	draw.eraser		
+title:Draw		cmd	draw.ruler		
+title:Draw		sep			
+title:Draw		cmd	draw.to-shape		
+title:Draw		cmd	draw.to-math		
+title:Draw		cmd	draw.canvas		
+title:Draw		sep			
+title:Draw		cmd	draw.replay		
+title:Draw		cmd	draw.hide-ink		
+title:Draw		sep			
+title:Draw		cmd	draw.ink-panel		
+popup:doc-body		cmd	edit.cut		The right-click menu of a document's text (Word's: cut, copy, paste and the paste options, the font, the paragraph, the bullets, the link and the comment).
+popup:doc-body		cmd	edit.copy		
+popup:doc-body		cmd	edit.paste		
+popup:doc-body		sub	docx.paste-special	docx.paste-special	
+popup:doc-body	docx.paste-special	cmd	docx.paste-special.keep-source		
+popup:doc-body	docx.paste-special	cmd	docx.paste-special.match-format		
+popup:doc-body	docx.paste-special	cmd	docx.paste-special.text-only		
+popup:doc-body	docx.paste-special	cmd	docx.paste-special.format-only		
+popup:doc-body	docx.paste-special	cmd	docx.paste-special.markdown		
+popup:doc-body	docx.paste-special	sub	docx.options.paste-default	docx.options.paste-default	
+popup:doc-body	docx.paste-special/docx.options.paste-default	cmd	docx.options.paste-default.keep-source		
+popup:doc-body	docx.paste-special/docx.options.paste-default	cmd	docx.options.paste-default.merge-format		
+popup:doc-body	docx.paste-special/docx.options.paste-default	cmd	docx.options.paste-default.text-only		
+popup:doc-body		sep			The font and paragraph lines are put after this line by doc_body_popup_entries, from FormatEditor::body_popup_lines: they are the Home toolbar's buttons' only.
+popup:doc-body		cmd	docx.bullet.toggle		
+popup:doc-body		cmd	docx.list.toggle		
+popup:doc-body		cmd	docx.text.ruby		ルビ… under the numbered list (GitHub issue #380, the user, issues F272).
+popup:doc-body		sep			
+popup:doc-body		cmd	insert.link		
+popup:doc-body		cmd	insert.comment		
+popup:doc-body		sep			
+popup:doc-body		cmd	edit.select-all		
+popup:doc-body-table-first		cmd	docx.show-borders-and-shading		Before doc-body when the caret is in a table: 線種と網かけ… is the first line of a table's right-click menu (K0151, the user 12-03).
+popup:doc-body-table-first		sep			
+popup:doc-body-table		sep			Added to doc-body when the caret is in a table (Word's table lines of the right-click menu).
+popup:doc-body-table		sub		insert.table	
+popup:doc-body-table	insert.table	cmd	docx.table.row-above		
+popup:doc-body-table	insert.table	cmd	docx.table.row-below		
+popup:doc-body-table	insert.table	cmd	docx.table.column-left		
+popup:doc-body-table	insert.table	cmd	docx.table.column-right		
+popup:doc-body-table	insert.table	sep			
+popup:doc-body-table	insert.table	cmd	docx.table.delete-row		
+popup:doc-body-table	insert.table	cmd	docx.table.delete-column		
+popup:doc-body-table	insert.table	cmd	docx.table.delete		
+popup:doc-body-table	insert.table	sep			
+popup:doc-body-table	insert.table	cmd	docx.table.equal-columns		
+popup:doc-body-table	insert.table	cmd	docx.table.equal-rows		
+popup:doc-body-table	insert.table	cmd	docx.table.autofit		
+popup:doc-body-table		cmd	docx.table.select		
+popup:doc-body-table		cmd	docx.table.size		#355: 表のサイズ… (Word: 表のプロパティ): the panel of the column width and the row height.
+popup:doc-body-table		cmd	docx.table.gridlines		#355 R14: グリッド線の表示 (Word: 表のレイアウト > グリッド線の表示).
+popup:doc-body-picture		sep			Added to doc-body when a picture is selected.
+popup:doc-body-picture		cmd	docx.picture.wrap		
+popup:doc-body-picture		cmd	docx.picture.alt-text		
+popup:ruby-preview-base		cmd	edit.copy		The ruby dialog's preview, right-clicked over its bases (K0211 R12, R14): under the dialog's own 分割 and 結合 and a line, the common copy.
+popup:ruby-preview-ruby		cmd	edit.cut		The ruby dialog's preview, right-clicked over its rubies (K0211 R13, R14): the common cut, copy and paste.
+popup:ruby-preview-ruby		cmd	edit.copy		
+popup:ruby-preview-ruby		cmd	edit.paste		

@@ -6,14 +6,15 @@
 //! document, spreadsheet and presentation screens alike).
 //!
 //! What is looked at is only the file as it was opened: whether the signature value and the digests of the parts the signature
-//! covers agree with the file, and (stage 2) whether the signing certificate is trusted, which the operating system judges
-//! (`signature_trust`). Time stamps, and whether the signature covers the whole document are not looked at, and the report says so. A file changed here is checked by saving it and opening the saved file again.
+//! covers agree with the file, whether the signing certificate is trusted (judged by the operating system via `signature_trust`),
+//! and any RFC 3161 XAdES signature time-stamps (imprint, TSA signature, time, and TSA certificate trust). A file changed here is
+//! checked by saving it and opening the saved file again.
 
 use std::rc::Rc;
 
 use gpui_kit::*;
 use crate::signature_trust::{self, Trust};
-use ibis_formats::ibis_ooxml::signature::{Check, Inspection, Malformed, Reason, SignatureReport, Status};
+use ibis_formats::ibis_ooxml::signature::{Check, Inspection, Malformed, Reason, SignatureReport, Status, TimestampReport};
 
 use crate::editor::BaseEditor;
 use crate::format::with_format;
@@ -32,7 +33,7 @@ pub struct SignatureState {
 
 /// What is about to be written.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(crate) enum SignatureWay {
+pub enum SignatureWay {
     /// 保存, 名前を付けて保存, コピーを作成: the file with the edits made; invalid only if something was edited.
     Save,
     /// A format that does not carry signatures (PDF, images, OpenDocument, a slide show or template, without macros).
@@ -56,7 +57,7 @@ impl BaseEditor {
     /// Before writing the file: if it is signed and what is written would not carry valid signatures, ask (OK or キャンセル) and
     /// return true; the caller stops, and `again` runs the same action once OK is answered (the question is not asked twice for the
     /// file). Returns false when there is nothing to ask. Every way of writing the document starts here.
-    pub(crate) fn confirm_signature_loss(
+    pub fn confirm_signature_loss(
         &mut self,
         way: SignatureWay,
         window: &mut Window,
@@ -131,18 +132,32 @@ impl BaseEditor {
         let inspection = source.inspect_signatures();
         // The report is shown at once with the certificates "being checked"; the system's judgment (it may fetch revocation lists,
         // a few seconds) is made off the screen's thread and fills the lines in.
-        let certificates: Vec<Vec<Vec<u8>>> = match &inspection {
-            Inspection::Signed(reports) => reports.iter().map(|r| r.certificates.clone()).collect(),
+        let targets: Vec<(Vec<Vec<u8>>, Vec<Vec<Vec<u8>>>)> = match &inspection {
+            Inspection::Signed(reports) => reports
+                .iter()
+                .map(|r| (r.certificates.clone(), r.timestamps.iter().map(|ts| if ts.status == Status::Malformed { Vec::new() } else { ts.certificates.clone() }).collect()))
+                .collect(),
             _ => Vec::new(),
         };
         let title = text("shell.signature.report.title");
-        let pending = vec![None; certificates.len()];
+        let pending: Vec<SignatureTrust> = targets.iter().map(|(_, tss)| SignatureTrust { signer: None, timestamps: vec![None; tss.len()] }).collect();
         self.show_alert(title.clone(), report_text(&inspection, &pending).into(), cx);
-        if certificates.is_empty() {
+        if targets.is_empty() {
             return;
         }
         cx.spawn(async move |this, cx| {
-            let trusts = cx.background_executor().spawn(async move { certificates.iter().map(|c| Some(signature_trust::evaluate(c))).collect::<Vec<_>>() }).await;
+            let trusts = cx
+                .background_executor()
+                .spawn(async move {
+                    targets
+                        .iter()
+                        .map(|(signer, tss)| SignatureTrust {
+                            signer: Some(signature_trust::evaluate(signer)),
+                            timestamps: tss.iter().map(|c| (!c.is_empty()).then(|| signature_trust::evaluate_tsa(c))).collect(),
+                        })
+                        .collect::<Vec<_>>()
+                })
+                .await;
             this.update(cx, |this, cx| {
                 // Only if this report is still the one on the screen.
                 if this.alert.as_ref().is_some_and(|(t, _)| *t == title) {
@@ -155,16 +170,24 @@ impl BaseEditor {
     }
 }
 
+/// Trust judgments for one signature and each of its RFC 3161 time-stamps (`None` while being checked).
+#[derive(Clone, Debug, Default)]
+pub(crate) struct SignatureTrust {
+    pub(crate) signer: Option<Trust>,
+    pub(crate) timestamps: Vec<Option<Trust>>,
+}
+
 /// The words of the report for what `ibis_ooxml::signature::inspect` found.
-/// `trusts[i]` is the system's judgment of signature `i`'s certificate, or `None` while it is being made.
-pub(crate) fn report_text(inspection: &Inspection, trusts: &[Option<Trust>]) -> String {
+/// `trusts[i]` holds the system's judgment of signature `i`'s signer and TSA certificates.
+pub(crate) fn report_text(inspection: &Inspection, trusts: &[SignatureTrust]) -> String {
     let mut lines: Vec<String> = Vec::new();
     match inspection {
         Inspection::Unsigned => lines.push(text("shell.signature.report.none").to_string()),
         Inspection::Malformed(why) => lines.push(format("shell.signature.report.broken", &[("reason", &malformed_word(why))])),
         Inspection::Signed(reports) => {
+            let empty = SignatureTrust::default();
             for (i, report) in reports.iter().enumerate() {
-                lines.extend(signature_lines(i + 1, report, trusts.get(i).copied().flatten()));
+                lines.extend(signature_lines(i + 1, report, trusts.get(i).unwrap_or(&empty)));
             }
             // With several signatures: the parts none of them lists, as a line of its own (GitHub issue #232, R9).
             let by_none = ibis_formats::ibis_ooxml::signature::uncovered_by_every_signature(reports);
@@ -178,7 +201,7 @@ pub(crate) fn report_text(inspection: &Inspection, trusts: &[Option<Trust>]) -> 
     lines.join("\n")
 }
 
-fn signature_lines(n: usize, report: &SignatureReport, trust: Option<Trust>) -> Vec<String> {
+fn signature_lines(n: usize, report: &SignatureReport, trust: &SignatureTrust) -> Vec<String> {
     let mut lines = Vec::new();
     let result = match (report.status, &report.malformed) {
         (Status::Consistent, _) => text("shell.signature.result.consistent").to_string(),
@@ -195,7 +218,24 @@ fn signature_lines(n: usize, report: &SignatureReport, trust: Option<Trust>) -> 
         lines.push(format("shell.signature.report.value", &[("state", &check_word(value))]));
     }
     if report.malformed.is_none() {
-        lines.push(format("shell.signature.report.trust", &[("state", &trust_word(trust))]));
+        lines.push(format("shell.signature.report.trust", &[("state", &trust_word(trust.signer))]));
+        if report.timestamps.is_empty() {
+            lines.push(text("shell.signature.report.timestamp-none").to_string());
+        } else {
+            for (ti, ts) in report.timestamps.iter().enumerate() {
+                let state = timestamp_state_word(ts);
+                if let Some(gen_time) = &ts.gen_time {
+                    let display_time = format_utc_display(gen_time);
+                    lines.push(format("shell.signature.report.timestamp", &[("time", &display_time), ("state", &state)]));
+                } else {
+                    lines.push(format("shell.signature.report.timestamp-no-time", &[("state", &state)]));
+                }
+                if ts.status != Status::Malformed && !ts.certificates.is_empty() {
+                    let tsa_trust = trust.timestamps.get(ti).copied().flatten();
+                    lines.push(format("shell.signature.report.timestamp-tsa-trust", &[("state", &trust_word(tsa_trust))]));
+                }
+            }
+        }
     }
     if !report.references.is_empty() {
         let matched = report.references.iter().filter(|r| r.check == Check::Match).count();
@@ -270,9 +310,35 @@ fn check_word(check: &Check) -> String {
                     Reason::BadKey => text("shell.signature.reason.bad-key"),
                     Reason::TargetMissing => text("shell.signature.reason.target-missing"),
                     Reason::NotXml => text("shell.signature.reason.not-xml"),
+                    Reason::BadToken => text("shell.signature.reason.bad-token"),
                 },
             )],
         ),
+    }
+}
+
+/// Format an RFC 3339 UTC string (`"2026-12-18T09:37:13Z"`) for display (`"2026-12-18 09:37:13 UTC"`).
+fn format_utc_display(rfc3339: &str) -> String {
+    if let Some(stripped) = rfc3339.strip_suffix('Z') {
+        format!("{} UTC", stripped.replacen('T', " ", 1))
+    } else {
+        rfc3339.to_string()
+    }
+}
+
+fn timestamp_state_word(ts: &TimestampReport) -> String {
+    match ts.status {
+        Status::Consistent => text("shell.signature.check.match").to_string(),
+        Status::Mismatch => text("shell.signature.check.mismatch").to_string(),
+        Status::Malformed => text("shell.signature.timestamp.malformed").to_string(),
+        Status::Unsupported => {
+            let which = if matches!(ts.imprint, Check::Unsupported(_)) { &ts.imprint } else { &ts.tsa_signature };
+            check_word(which)
+        }
+        Status::Uninspectable => {
+            let which = if matches!(ts.imprint, Check::Uninspectable(_)) { &ts.imprint } else { &ts.tsa_signature };
+            check_word(which)
+        }
     }
 }
 

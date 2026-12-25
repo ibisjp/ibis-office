@@ -77,6 +77,7 @@ const FIND_HOOKS: crate::shell::find_fields::FindHooks = crate::shell::find_fiel
     step: |this, previous, _, cx| {
         this.sheet_find_step(!previous, cx);
     },
+    line_breaks: true,
 };
 
 /// Check if `text` matches `query` under the given `options`.
@@ -723,7 +724,13 @@ impl BaseEditor {
             .on_action(cx.listener(|this, _: &super::sheet_ui::OpenSheetFind, window, cx| this.open_sheet_find(window, cx)))
             .on_action(cx.listener(|this, _: &crate::shell::find::OpenReplace, window, cx| this.open_sheet_find_as(true, window, cx)))
             .on_action(cx.listener(|this, _: &super::sheet_ui::SheetFindNext, window, cx| this.sheet_find_shortcut(true, window, cx)))
-            .on_action(cx.listener(|this, _: &super::sheet_ui::SheetFindPrevious, window, cx| this.sheet_find_shortcut(false, window, cx)));
+            .on_action(cx.listener(|this, _: &super::sheet_ui::SheetFindPrevious, window, cx| this.sheet_find_shortcut(false, window, cx)))
+            .on_action(cx.listener(|this, _: &super::sheet_ui::SheetFindLineBreak, window, cx| {
+                // Composing (or no field with the keys), the key goes on to the IME and the rest (#458 T21).
+                if !this.sheet_state().and_then(|s| s.find.as_ref()).is_some_and(|find| find.put_line_break(window, cx)) {
+                    cx.propagate();
+                }
+            }));
         Some(SidebarPanel { title: "_shell.find-and-replace".into(), body: body.into_any_element() })
     }
 }

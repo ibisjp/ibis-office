@@ -721,7 +721,7 @@ pub fn comment_author() -> ibis_doc_model::flow_command::CommentAuthor {
 pub(crate) fn now_utc() -> String {
     // To the minute, as Word writes `w:date` (`…:00Z`): the keystrokes of one typing are in one revision, not a
     // new one each time the second changes.
-    let secs = (crate::clock::unix_millis() / 60_000 * 60) as i64;
+    let secs = (crate::clock::wall_millis() / 60_000 * 60) as i64;
     let (days, rest) = (secs.div_euclid(86_400), secs.rem_euclid(86_400));
     // Days since 1970-01-01 to a civil date (Howard Hinnant's algorithm).
     let z = days + 719_468;

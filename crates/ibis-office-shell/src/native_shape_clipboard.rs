@@ -461,7 +461,7 @@ mod platform {
     }
 }
 #[cfg(feature = "scenarios")]
-thread_local! {static SIMULATED:std::cell::RefCell<Option<Option<Vec<u8>>>>=const{std::cell::RefCell::new(None)};}
+ibis_tls::thread_local! {static SIMULATED:std::cell::RefCell<Option<Option<Vec<u8>>>>=const{std::cell::RefCell::new(None)};}
 #[cfg(feature = "scenarios")]
 pub fn simulate(bytes: Option<Vec<u8>>) {
     SIMULATED.with(|s| *s.borrow_mut() = Some(bytes));
@@ -485,6 +485,7 @@ pub fn read() -> Option<Vec<u8>> {
     platform::read()
 }
 pub(crate) fn write(bytes: &[u8], text: Option<&str>) -> bool {
+    set_cell_picture(None);
     #[cfg(feature = "scenarios")]
     if SIMULATED.with(|s| s.borrow().is_some()) {
         simulate(Some(bytes.to_vec()));
@@ -506,9 +507,12 @@ pub fn clear_simulated() {
 
 // The HTML a scenario's fake clipboard holds (`Some(None)`: a clipboard with no HTML), and what a copy wrote.
 #[cfg(feature = "scenarios")]
-thread_local! {static SIMULATED_HTML:std::cell::RefCell<Option<Option<String>>>=const{std::cell::RefCell::new(None)};}
+ibis_tls::thread_local! {static SIMULATED_HTML:std::cell::RefCell<Option<Option<String>>>=const{std::cell::RefCell::new(None)};}
 #[cfg(feature = "scenarios")]
 pub fn simulate_html(html: Option<String>) {
+    if html.is_none() {
+        set_cell_picture(None);
+    }
     SIMULATED_HTML.with(|s| *s.borrow_mut() = Some(html));
 }
 /// The HTML table of cells on the clipboard (Excel's `public.html` / "HTML Format").
@@ -559,7 +563,7 @@ pub fn write_xml_spreadsheet(xml: &str) -> bool {
 
 // The embedded worksheet a scenario's fake clipboard holds (`Some(None)`: none), and what a copy wrote.
 #[cfg(feature = "scenarios")]
-thread_local! {static SIMULATED_EMBED:std::cell::RefCell<Option<Option<Vec<u8>>>>=const{std::cell::RefCell::new(None)};}
+ibis_tls::thread_local! {static SIMULATED_EMBED:std::cell::RefCell<Option<Option<Vec<u8>>>>=const{std::cell::RefCell::new(None)};}
 #[cfg(feature = "scenarios")]
 pub fn simulate_embed_source(bytes: Option<Vec<u8>>) {
     SIMULATED_EMBED.with(|s| *s.borrow_mut() = Some(bytes));
@@ -584,10 +588,10 @@ pub fn write_embed_source(bytes: &[u8]) -> bool {
 
 // What a scenario's copy as a picture put on its fake clipboard: the SVG and the PDF beside the picture.
 #[cfg(feature = "scenarios")]
-thread_local! {static WRITTEN_VECTOR:std::cell::RefCell<Option<(String,Option<Vec<u8>>)>>=const{std::cell::RefCell::new(None)};}
+ibis_tls::thread_local! {static WRITTEN_VECTOR:std::cell::RefCell<Option<(String,Option<Vec<u8>>)>>=const{std::cell::RefCell::new(None)};}
 // The vector picture a scenario's fake clipboard holds for a paste (the formats a real clipboard names `svg` or `pdf`).
 #[cfg(feature = "scenarios")]
-thread_local! {static SIMULATED_VECTOR:std::cell::RefCell<Option<(&'static str,Vec<u8>)>>=const{std::cell::RefCell::new(None)};}
+ibis_tls::thread_local! {static SIMULATED_VECTOR:std::cell::RefCell<Option<(&'static str,Vec<u8>)>>=const{std::cell::RefCell::new(None)};}
 #[cfg(feature = "scenarios")]
 pub fn simulate_vector(picture: Option<(&'static str, Vec<u8>)>) {
     SIMULATED_VECTOR.with(|s| *s.borrow_mut() = picture);
@@ -779,10 +783,11 @@ fn draw_image_fallback(
         shapes: Vec<ibis_doc_model::Shape>,
         resources: Rc<Resources>,
         scale: f32,
+        background: Hsla,
     }
     impl Render for Drawing {
         fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
-            div().relative().size_full().bg(white()).children(
+            div().relative().size_full().bg(self.background).children(
                 self.shapes
                     .iter()
                     .map(|s| shape_element(s, s.frame, self.scale, &self.resources, None)),
@@ -806,6 +811,7 @@ fn draw_image_fallback(
     app.allow_parking();
     app.update(crate::app_hooks::app_init);
     let resources = Rc::new(app.update(|cx| Resources::new(presentation, cx)));
+    let _drawing = crate::render::drawn_once::begin();
     resources.preload.wait_every_picture();
     let window = app
         .open_window(
@@ -815,20 +821,60 @@ fn draw_image_fallback(
                     shapes,
                     resources,
                     scale,
+                    background: white(),
                 })
             },
         )
         .ok()?;
-    for _ in 0..3 {
-        app.run_until_parked();
-        app.update_window(window.into(), |_, window, _| window.refresh())
-            .ok()?;
-    }
-    let rgba = app.capture_screenshot(window.into()).ok()?;
+    // The drawing has no background of its own: what the shapes do not cover, and the transparent parts of a picture, are transparent for the
+    // programs it is pasted into (as Office puts it: GitHub issue #493). The renderers draw on an opaque target, so it is drawn on white and on
+    // black, and each pixel's alpha and colour come from the two (`over_white_and_black`).
+    let mut capture = |background: Hsla| -> Option<image::RgbaImage> {
+        app.update_window(window.into(), |view, _, cx| {
+            if let Ok(view) = view.downcast::<Drawing>() {
+                view.update(cx, |d, cx| {
+                    d.background = background;
+                    cx.notify();
+                });
+            }
+        })
+        .ok()?;
+        for _ in 0..3 {
+            app.run_until_parked();
+            app.update_window(window.into(), |_, window, _| window.refresh())
+                .ok()?;
+        }
+        app.capture_screenshot(window.into()).ok()
+    };
+    let on_white = capture(white())?;
+    let on_black = capture(black())?;
+    let rgba = over_white_and_black(&on_white, &on_black)?;
     let mut bytes = std::io::Cursor::new(Vec::new());
     rgba.write_to(&mut bytes, image::ImageFormat::Png).ok()?;
     Some(Image::from_bytes(ImageFormat::Png, bytes.into_inner()))
 }
+/// The picture with its transparency from the same drawing on white (`white`) and on black (`black`): a pixel of colour `c` and alpha `a` is
+/// `c * a + 255 * (1 - a)` on white and `c * a` on black, so `a = 1 - (white - black) / 255` and `c = black / a` (each channel; the alpha is the
+/// mean of the three). `None` when the two are not the same size.
+#[cfg(not(target_family = "wasm"))]
+pub fn over_white_and_black(white: &image::RgbaImage, black: &image::RgbaImage) -> Option<image::RgbaImage> {
+    if white.dimensions() != black.dimensions() {
+        return None;
+    }
+    let mut out = image::RgbaImage::new(white.width(), white.height());
+    for ((o, w), b) in out.pixels_mut().zip(white.pixels()).zip(black.pixels()) {
+        let gap: i32 = (0..3).map(|i| i32::from(w[i]) - i32::from(b[i])).sum();
+        let alpha = (255 - (gap + 1) / 3).clamp(0, 255) as u32;
+        *o = if alpha == 0 {
+            image::Rgba([0, 0, 0, 0])
+        } else {
+            let colour = |v: u8| ((u32::from(v) * 255 + alpha / 2) / alpha).min(255) as u8;
+            image::Rgba([colour(b[0]), colour(b[1]), colour(b[2]), alpha as u8])
+        };
+    }
+    Some(out)
+}
+
 // Opt-in OS integration check; the caller saves/restores the user's pasteboard.
 #[cfg(all(target_os = "macos", feature = "scenarios"))]
 pub fn verify_system_formats(image: &Image, native: &[u8]) {
@@ -895,4 +941,53 @@ pub fn html_of_bytes(bytes: &[u8]) -> Option<String> {
         }
     }
     Some(text.to_string())
+}
+
+/// Picture snapshot of spreadsheet cells copied on the spreadsheet screen, held alongside the clipboard's plain text
+/// so the presentation screen can paste the copied cells as a non-editable picture (#480) even after the workbook closes.
+#[derive(Clone, Debug)]
+pub struct CopiedCellPicture {
+    pub text: String,
+    pub data: Vec<u8>,
+    pub format: ibis_doc_model::MediaFormat,
+    pub width_emu: i64,
+    pub height_emu: i64,
+}
+
+ibis_tls::thread_local! {
+    static CELL_PICTURE: std::cell::RefCell<Option<CopiedCellPicture>> = const { std::cell::RefCell::new(None) };
+}
+
+/// Compare two clipboard strings ignoring `\r` vs `\n` line-ending normalization.
+fn normalized_clipboard_text_eq(a: &str, b: &str) -> bool {
+    a.bytes().filter(|&b| b != b'\r').eq(b.bytes().filter(|&b| b != b'\r'))
+}
+
+/// Store or clear the picture snapshot for the cells most recently copied on the spreadsheet screen.
+pub fn set_cell_picture(picture: Option<CopiedCellPicture>) {
+    CELL_PICTURE.with(|cell| *cell.borrow_mut() = picture);
+}
+
+/// Whether a copied-cells picture snapshot is currently held.
+pub fn has_cell_picture() -> bool {
+    CELL_PICTURE.with(|cell| cell.borrow().is_some())
+}
+
+/// Clear the stored cell picture snapshot if the current clipboard text no longer matches what was copied.
+pub fn sync_cell_picture_clipboard(clipboard_text: Option<&str>) {
+    CELL_PICTURE.with(|cell| {
+        let stale = cell
+            .borrow()
+            .as_ref()
+            .is_some_and(|pic| clipboard_text.is_none_or(|t| !normalized_clipboard_text_eq(&pic.text, t)));
+        if stale {
+            *cell.borrow_mut() = None;
+        }
+    });
+}
+
+/// Return the stored cell picture snapshot if the current clipboard text matches what was copied; clear it otherwise.
+pub fn cell_picture_for_text(clipboard_text: Option<&str>) -> Option<CopiedCellPicture> {
+    sync_cell_picture_clipboard(clipboard_text);
+    CELL_PICTURE.with(|cell| cell.borrow().clone())
 }

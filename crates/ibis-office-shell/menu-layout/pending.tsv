@@ -1,0 +1,179 @@
+# K0283: the registered commands whose place in the menus the user has not decided yet (tasks/doc/design/K0283-ids-not-placed.tsv, 2026-12-18 and 12-19).
+# They are on no line of menu-layout/*.tsv: the menu search and the keys reach them. The list only gets shorter (scripts/lint-menu-layout.py (f)):
+# a new command gets its line in the layout, or a line of not-shown.tsv with why. When the user places one, its line goes in the layout and it leaves this list.
+id	screen	reason
+arrange.move-diagram-shapes	pdf	undecided (K0283-ids-not-placed.tsv); suggested: 編集 (Office の［ホーム］▸ 編集)
+docx.bullet	doc	undecided (K0283-ids-not-placed.tsv); suggested: ホーム相当（書式） (Word の［ホーム］▸ フォント・段落)
+docx.caption.equation	doc	undecided (K0283-ids-not-placed.tsv); suggested: 挿入 (Office の［挿入］)
+docx.caption.figure	doc	undecided (K0283-ids-not-placed.tsv); suggested: 挿入 (Office の［挿入］)
+docx.caption.table	doc	undecided (K0283-ids-not-placed.tsv); suggested: 挿入 (Office の［挿入］)
+docx.comments.show	doc	undecided (K0283-ids-not-placed.tsv); suggested: 挿入 (Office の［挿入］)
+docx.edit.autocorrect	doc	undecided (K0283-ids-not-placed.tsv); suggested: 編集 (Office の［ホーム］▸ 編集)
+docx.edit.drag-select	doc	undecided (K0283-ids-not-placed.tsv); suggested: 編集 (Office の［ホーム］▸ 編集)
+docx.file.convert	doc	undecided (K0283-ids-not-placed.tsv); suggested: ホーム相当（書式） (Word の［ホーム］▸ フォント・段落)
+docx.file.repair	doc	undecided (K0283-ids-not-placed.tsv); suggested: ファイル ▸ オプション（設定）／校閲 (Office ではファイル ▸ オプション、または校閲)
+docx.format-brush.apply	doc	undecided (K0283-ids-not-placed.tsv); suggested: ホーム相当（書式） (Word の［ホーム］▸ フォント・段落)
+docx.format-brush.cancel	doc	undecided (K0283-ids-not-placed.tsv); suggested: ホーム相当（書式） (Word の［ホーム］▸ フォント・段落)
+docx.format-brush.lock	doc	undecided (K0283-ids-not-placed.tsv); suggested: ホーム相当（書式） (Word の［ホーム］▸ フォント・段落)
+docx.heading-numbers	doc	undecided (K0283-ids-not-placed.tsv); suggested: ホーム相当（書式） (Word の［ホーム］▸ フォント・段落)
+docx.ink	doc	undecided (K0283-ids-not-placed.tsv); suggested: 挿入 (Office の［挿入］)
+docx.insert.icon-categories	doc	undecided (K0283-ids-not-placed.tsv); suggested: 挿入 (Office の［挿入］)
+docx.insert.wordart-styles	doc	undecided (K0283-ids-not-placed.tsv); suggested: 挿入 (Office の［挿入］)
+docx.kinsoku.mode	doc	undecided (K0283-ids-not-placed.tsv); suggested: ホーム相当（書式） (Word の［ホーム］▸ フォント・段落)
+docx.list	doc	undecided (K0283-ids-not-placed.tsv); suggested: ホーム相当（書式） (Word の［ホーム］▸ フォント・段落)
+docx.master-doc	doc	undecided (K0283-ids-not-placed.tsv); suggested: 表示 (Word の［表示］)
+docx.math.convert	doc	undecided (K0283-ids-not-placed.tsv); suggested: 挿入 (Office の［挿入］)
+docx.math.structures	doc	undecided (K0283-ids-not-placed.tsv); suggested: 挿入 (Office の［挿入］)
+docx.notes.separator-endnote	doc	undecided (K0283-ids-not-placed.tsv, added 12-19); 12-18 の数え方（items_mut(...).push の行）から漏れていた：insert や let で受けてから push していた。今もバーに出ない（12-19 の移す前のバーの写しで確かめた）
+docx.notes.separator-footnote	doc	undecided (K0283-ids-not-placed.tsv, added 12-19); 12-18 の数え方（items_mut(...).push の行）から漏れていた：insert や let で受けてから push していた。今もバーに出ない（12-19 の移す前のバーの写しで確かめた）
+docx.notes.to-endnotes	doc	undecided (K0283-ids-not-placed.tsv); suggested: 挿入 (Office の［挿入］)
+docx.notes.to-footnotes	doc	undecided (K0283-ids-not-placed.tsv); suggested: 挿入 (Office の［挿入］)
+docx.options.font-embedding	doc	undecided (K0283-ids-not-placed.tsv, added 12-19); 12-18 の数え方（items_mut(...).push の行）から漏れていた：insert や let で受けてから push していた。今もバーに出ない（12-19 の移す前のバーの写しで確かめた）
+docx.options.user-info	doc	undecided (K0283-ids-not-placed.tsv); suggested: ファイル ▸ オプション（設定）／校閲 (Office ではファイル ▸ オプション、または校閲)
+docx.page	doc	undecided (K0283-ids-not-placed.tsv); suggested: ホーム相当（書式） (Word の［ホーム］▸ フォント・段落)
+docx.page-number.position	doc	undecided (K0283-ids-not-placed.tsv); suggested: 挿入 (Office の［挿入］)
+docx.paragraph.pagination	doc	undecided (K0283-ids-not-placed.tsv); suggested: ホーム相当（書式） (Word の［ホーム］▸ フォント・段落)
+docx.picture.align-distribute	doc	undecided (K0283-ids-not-placed.tsv); suggested: 図の形式（色付き） (Word の［図の形式］タブにある)
+docx.picture.align-h	doc	undecided (K0283-ids-not-placed.tsv); suggested: 図の形式（色付き） (Word の［図の形式］タブにある)
+docx.picture.align-v	doc	undecided (K0283-ids-not-placed.tsv); suggested: 図の形式（色付き） (Word の［図の形式］タブにある)
+docx.picture.allow-overlap	doc	undecided (K0283-ids-not-placed.tsv); suggested: 図の形式（色付き） (Word の［図の形式］タブにある)
+docx.picture.artistic-effects	doc	undecided (K0283-ids-not-placed.tsv); suggested: 図の形式（色付き） (Word の［図の形式］タブにある)
+docx.picture.border	doc	undecided (K0283-ids-not-placed.tsv); suggested: 図の形式（色付き） (Word の［図の形式］タブにある)
+docx.picture.compress	doc	undecided (K0283-ids-not-placed.tsv); suggested: 図の形式（色付き） (Word の［図の形式］タブにある)
+docx.picture.crop-mode	doc	undecided (K0283-ids-not-placed.tsv); suggested: 図の形式（色付き） (Word の［図の形式］タブにある)
+docx.picture.decorative	doc	undecided (K0283-ids-not-placed.tsv); suggested: 図の形式（色付き） (Word の［図の形式］タブにある)
+docx.picture.distance	doc	undecided (K0283-ids-not-placed.tsv); suggested: 図の形式（色付き） (Word の［図の形式］タブにある)
+docx.picture.effects	doc	undecided (K0283-ids-not-placed.tsv); suggested: 図の形式（色付き） (Word の［図の形式］タブにある)
+docx.picture.fix-position-on-page	doc	undecided (K0283-ids-not-placed.tsv); suggested: 図の形式（色付き） (Word の［図の形式］タブにある)
+docx.picture.layout-in-cell	doc	undecided (K0283-ids-not-placed.tsv); suggested: 図の形式（色付き） (Word の［図の形式］タブにある)
+docx.picture.lock-anchor	doc	undecided (K0283-ids-not-placed.tsv); suggested: 図の形式（色付き） (Word の［図の形式］タブにある)
+docx.picture.move-with-text	doc	undecided (K0283-ids-not-placed.tsv); suggested: 図の形式（色付き） (Word の［図の形式］タブにある)
+docx.picture.recolor	doc	undecided (K0283-ids-not-placed.tsv); suggested: 図の形式（色付き） (Word の［図の形式］タブにある)
+docx.picture.remove-background	doc	undecided (K0283-ids-not-placed.tsv); suggested: 図の形式（色付き） (Word の［図の形式］タブにある)
+docx.picture.saturation	doc	undecided (K0283-ids-not-placed.tsv); suggested: 図の形式（色付き） (Word の［図の形式］タブにある)
+docx.picture.soft-edge	doc	undecided (K0283-ids-not-placed.tsv); suggested: 図の形式（色付き） (Word の［図の形式］タブにある)
+docx.picture.styles	doc	undecided (K0283-ids-not-placed.tsv); suggested: 図の形式（色付き） (Word の［図の形式］タブにある)
+docx.picture.zorder	doc	undecided (K0283-ids-not-placed.tsv); suggested: 図の形式（色付き） (Word の［図の形式］タブにある)
+docx.print-settings	doc	undecided (K0283-ids-not-placed.tsv); suggested: ファイル ▸ オプション（設定）／校閲 (Office ではファイル ▸ オプション、または校閲)
+docx.read-aloud	doc	undecided (K0283-ids-not-placed.tsv); suggested: ファイル ▸ オプション（設定）／校閲 (Office ではファイル ▸ オプション、または校閲)
+docx.screen-reader	doc	undecided (K0283-ids-not-placed.tsv); suggested: ファイル ▸ オプション（設定）／校閲 (Office ではファイル ▸ オプション、または校閲)
+docx.section	doc	undecided (K0283-ids-not-placed.tsv); suggested: ホーム相当（書式） (Word の［ホーム］▸ フォント・段落)
+docx.shape.align-text	doc	undecided (K0283-ids-not-placed.tsv); suggested: 図形の書式（色付き） (Word の［図形の書式］タブにある)
+docx.shape.edit-shape	doc	undecided (K0283-ids-not-placed.tsv); suggested: 図形の書式（色付き） (Word の［図形の書式］タブにある)
+docx.shape.group	doc	undecided (K0283-ids-not-placed.tsv); suggested: 図形の書式（色付き） (Word の［図形の書式］タブにある)
+docx.shape.text-effects	doc	undecided (K0283-ids-not-placed.tsv); suggested: 図形の書式（色付き） (Word の［図形の書式］タブにある)
+docx.shape.ungroup	doc	undecided (K0283-ids-not-placed.tsv); suggested: 図形の書式（色付き） (Word の［図形の書式］タブにある)
+docx.shape.wordart-styles	doc	undecided (K0283-ids-not-placed.tsv); suggested: 図形の書式（色付き） (Word の［図形の書式］タブにある)
+docx.table	doc	undecided (K0283-ids-not-placed.tsv); suggested: テーブル レイアウト（色付き） (Word の［レイアウト］（表ツール）にある)
+docx.table-of-authorities.mark	doc	undecided (K0283-ids-not-placed.tsv, added 12-19); 12-18 の数え方（items_mut(...).push の行）から漏れていた：insert や let で受けてから push していた。今もバーに出ない（12-19 の移す前のバーの写しで確かめた）
+docx.table-of-contents.from-entries	doc	undecided (K0283-ids-not-placed.tsv); suggested: テーブル レイアウト（色付き） (Word の［レイアウト］（表ツール）にある)
+docx.table-of-contents.levels	doc	undecided (K0283-ids-not-placed.tsv, added 12-19); 12-18 の数え方（items_mut(...).push の行）から漏れていた：insert や let で受けてから push していた。今もバーに出ない（12-19 の移す前のバーの写しで確かめた）
+docx.table-of-contents.manual	doc	undecided (K0283-ids-not-placed.tsv); suggested: テーブル レイアウト（色付き） (Word の［レイアウト］（表ツール）にある)
+docx.table-of-contents.mark-entry	doc	undecided (K0283-ids-not-placed.tsv); suggested: テーブル レイアウト（色付き） (Word の［レイアウト］（表ツール）にある)
+docx.track	doc	undecided (K0283-ids-not-placed.tsv); suggested: ファイル ▸ オプション（設定）／校閲 (Office ではファイル ▸ オプション、または校閲)
+docx.view.marks-options	doc	undecided (K0283-ids-not-placed.tsv); suggested: 表示 (Word の［表示］)
+docx.view.mini-toolbar	doc	undecided (K0283-ids-not-placed.tsv); suggested: 表示 (Word の［表示］)
+docx.view.screentips	doc	undecided (K0283-ids-not-placed.tsv); suggested: 表示 (Word の［表示］)
+docx.view.view-mode	doc	undecided (K0283-ids-not-placed.tsv); suggested: 表示 (Word の［表示］)
+edit.replace-fonts	doc	undecided (K0283-ids-not-placed.tsv, added 12-19); 12-18 の数え方（items_mut(...).push の行）から漏れていた：insert や let で受けてから push していた。今もバーに出ない（12-19 の移す前のバーの写しで確かめた）
+edit.set-shape-label	pdf	undecided (K0283-ids-not-placed.tsv); suggested: 編集 (Office の［ホーム］▸ 編集)
+pptx.3d-depth	slide	undecided (K0283-ids-not-placed.tsv); suggested: 図形の書式（色付き） (PowerPoint の［図形の書式］▸ 図形の効果)
+pptx.3d-rotation	slide	undecided (K0283-ids-not-placed.tsv); suggested: 図形の書式（色付き） (PowerPoint の［図形の書式］▸ 図形の効果)
+pptx.audio-link	slide	undecided (K0283-ids-not-placed.tsv); suggested: 挿入 (PowerPoint のメディアのタブにある)
+pptx.background.custom	slide	undecided (K0283-ids-not-placed.tsv); suggested: デザイン (PowerPoint の［デザイン］▸ 背景の書式設定)
+pptx.background.custom-path	slide	undecided (K0283-ids-not-placed.tsv); suggested: デザイン (PowerPoint の［デザイン］▸ 背景の書式設定)
+pptx.background.custom-pattern	slide	undecided (K0283-ids-not-placed.tsv); suggested: デザイン (PowerPoint の［デザイン］▸ 背景の書式設定)
+pptx.background.picture	slide	undecided (K0283-ids-not-placed.tsv); suggested: デザイン (PowerPoint の［デザイン］▸ 背景の書式設定)
+pptx.bevel	slide	undecided (K0283-ids-not-placed.tsv); suggested: 図形の書式（色付き） (PowerPoint の［図形の書式］▸ 図形の効果)
+pptx.chart-actions	slide	undecided (K0283-ids-not-placed.tsv); suggested: 表示しない一覧 (サブメニューの入れ物。中の項目を色付きのタブ（グラフのデザイン・書式など）に置き、入れ物は置かない)
+pptx.chart.axis-menu	slide	undecided (K0283-ids-not-placed.tsv); suggested: 表示しない一覧 (サブメニューの入れ物。中の項目を色付きのタブ（グラフのデザイン・書式など）に置き、入れ物は置かない)
+pptx.chart.bubble-scale-menu	slide	undecided (K0283-ids-not-placed.tsv); suggested: 表示しない一覧 (サブメニューの入れ物。中の項目を色付きのタブ（グラフのデザイン・書式など）に置き、入れ物は置かない)
+pptx.chart.error-bars-menu	slide	undecided (K0283-ids-not-placed.tsv); suggested: 表示しない一覧 (サブメニューの入れ物。中の項目を色付きのタブ（グラフのデザイン・書式など）に置き、入れ物は置かない)
+pptx.chart.first-angle-menu	slide	undecided (K0283-ids-not-placed.tsv); suggested: 表示しない一覧 (サブメニューの入れ物。中の項目を色付きのタブ（グラフのデザイン・書式など）に置き、入れ物は置かない)
+pptx.chart.hole-size-menu	slide	undecided (K0283-ids-not-placed.tsv); suggested: 表示しない一覧 (サブメニューの入れ物。中の項目を色付きのタブ（グラフのデザイン・書式など）に置き、入れ物は置かない)
+pptx.chart.labels-menu	slide	undecided (K0283-ids-not-placed.tsv); suggested: 表示しない一覧 (サブメニューの入れ物。中の項目を色付きのタブ（グラフのデザイン・書式など）に置き、入れ物は置かない)
+pptx.chart.legend-menu	slide	undecided (K0283-ids-not-placed.tsv); suggested: 表示しない一覧 (サブメニューの入れ物。中の項目を色付きのタブ（グラフのデザイン・書式など）に置き、入れ物は置かない)
+pptx.chart.palette-menu	slide	undecided (K0283-ids-not-placed.tsv); suggested: 表示しない一覧 (サブメニューの入れ物。中の項目を色付きのタブ（グラフのデザイン・書式など）に置き、入れ物は置かない)
+pptx.chart.plot-area-menu	slide	undecided (K0283-ids-not-placed.tsv); suggested: 表示しない一覧 (サブメニューの入れ物。中の項目を色付きのタブ（グラフのデザイン・書式など）に置き、入れ物は置かない)
+pptx.chart.scatter-smooth-menu	slide	undecided (K0283-ids-not-placed.tsv); suggested: 表示しない一覧 (サブメニューの入れ物。中の項目を色付きのタブ（グラフのデザイン・書式など）に置き、入れ物は置かない)
+pptx.chart.series-format-menu	slide	undecided (K0283-ids-not-placed.tsv); suggested: 表示しない一覧 (サブメニューの入れ物。中の項目を色付きのタブ（グラフのデザイン・書式など）に置き、入れ物は置かない)
+pptx.chart.style-menu	slide	undecided (K0283-ids-not-placed.tsv); suggested: 表示しない一覧 (サブメニューの入れ物。中の項目を色付きのタブ（グラフのデザイン・書式など）に置き、入れ物は置かない)
+pptx.chart.title-menu	slide	undecided (K0283-ids-not-placed.tsv); suggested: 表示しない一覧 (サブメニューの入れ物。中の項目を色付きのタブ（グラフのデザイン・書式など）に置き、入れ物は置かない)
+pptx.chart.trendline-menu	slide	undecided (K0283-ids-not-placed.tsv); suggested: 表示しない一覧 (サブメニューの入れ物。中の項目を色付きのタブ（グラフのデザイン・書式など）に置き、入れ物は置かない)
+pptx.chrome.begin-arrow	slide	undecided (K0283-ids-not-placed.tsv); suggested: 図形の書式（色付き） (図形の書式)
+pptx.chrome.end-arrow	slide	undecided (K0283-ids-not-placed.tsv); suggested: 図形の書式（色付き） (図形の書式)
+pptx.clip.caption.clear	slide	undecided (K0283-ids-not-placed.tsv); suggested: ビデオ／オーディオの再生（色付き） (PowerPoint のメディアのタブにある)
+pptx.clip.playback	slide	undecided (K0283-ids-not-placed.tsv); suggested: ビデオ／オーディオの再生（色付き） (PowerPoint のメディアのタブにある)
+pptx.fill.custom-path	slide	undecided (K0283-ids-not-placed.tsv); suggested: ホーム相当（書式） (PowerPoint の［ホーム］)
+pptx.fill.custom-pattern	slide	undecided (K0283-ids-not-placed.tsv); suggested: ホーム相当（書式） (PowerPoint の［ホーム］)
+pptx.fill.picture	slide	undecided (K0283-ids-not-placed.tsv); suggested: ホーム相当（書式） (PowerPoint の［ホーム］)
+pptx.find-menu	slide	undecided (K0283-ids-not-placed.tsv); suggested: 表示しない一覧 (サブメニューの入れ物。中の項目を色付きのタブ（グラフのデザイン・書式など）に置き、入れ物は置かない)
+pptx.format-copy-menu	slide	undecided (K0283-ids-not-placed.tsv); suggested: 表示しない一覧 (サブメニューの入れ物。中の項目を色付きのタブ（グラフのデザイン・書式など）に置き、入れ物は置かない)
+pptx.frame-actions	slide	undecided (K0283-ids-not-placed.tsv); suggested: 表示しない一覧 (サブメニューの入れ物。中の項目を色付きのタブ（グラフのデザイン・書式など）に置き、入れ物は置かない)
+pptx.glow	slide	undecided (K0283-ids-not-placed.tsv); suggested: ホーム相当（書式） (PowerPoint の［ホーム］)
+pptx.glow-actions	slide	undecided (K0283-ids-not-placed.tsv); suggested: 表示しない一覧 (サブメニューの入れ物。中の項目を色付きのタブ（グラフのデザイン・書式など）に置き、入れ物は置かない)
+pptx.glow.custom	slide	undecided (K0283-ids-not-placed.tsv); suggested: ホーム相当（書式） (PowerPoint の［ホーム］)
+pptx.gradient-actions	slide	undecided (K0283-ids-not-placed.tsv); suggested: 表示しない一覧 (サブメニューの入れ物。中の項目を色付きのタブ（グラフのデザイン・書式など）に置き、入れ物は置かない)
+pptx.insert.zoom	slide	undecided (K0283-ids-not-placed.tsv); suggested: 挿入 (Office の［挿入］)
+pptx.insets-actions	slide	undecided (K0283-ids-not-placed.tsv); suggested: 表示しない一覧 (サブメニューの入れ物。中の項目を色付きのタブ（グラフのデザイン・書式など）に置き、入れ物は置かない)
+pptx.menu.animation	slide	undecided (K0283-ids-not-placed.tsv); suggested: ホーム相当（書式） (PowerPoint の［ホーム］)
+pptx.new-slide-layout	slide	undecided (K0283-ids-not-placed.tsv, added 12-19); 12-18 の数え方（items_mut(...).push の行）から漏れていた：insert や let で受けてから push していた。今もバーに出ない（12-19 の移す前のバーの写しで確かめた）
+pptx.paragraph-actions	slide	undecided (K0283-ids-not-placed.tsv); suggested: 表示しない一覧 (サブメニューの入れ物。中の項目を色付きのタブ（グラフのデザイン・書式など）に置き、入れ物は置かない)
+pptx.paragraph.settings	slide	undecided (K0283-ids-not-placed.tsv); suggested: ファイル ▸ オプション（設定）／校閲 (Office ではファイル ▸ オプション、または校閲)
+pptx.picture.color	slide	undecided (K0283-ids-not-placed.tsv); suggested: ホーム相当（書式） (PowerPoint の［ホーム］)
+pptx.picture.correction	slide	undecided (K0283-ids-not-placed.tsv); suggested: ホーム相当（書式） (PowerPoint の［ホーム］)
+pptx.picture.remove-background	slide	undecided (K0283-ids-not-placed.tsv); suggested: ホーム相当（書式） (PowerPoint の［ホーム］)
+pptx.picture.reset-colors	slide	undecided (K0283-ids-not-placed.tsv); suggested: ホーム相当（書式） (PowerPoint の［ホーム］)
+pptx.reflection	slide	undecided (K0283-ids-not-placed.tsv); suggested: ホーム相当（書式） (PowerPoint の［ホーム］)
+pptx.review.accept	slide	undecided (K0283-ids-not-placed.tsv); suggested: 校閲 (PowerPoint の［校閲］▸ 比較)
+pptx.review.accept-all	slide	undecided (K0283-ids-not-placed.tsv); suggested: 校閲 (PowerPoint の［校閲］▸ 比較)
+pptx.review.end-review	slide	undecided (K0283-ids-not-placed.tsv); suggested: 校閲 (PowerPoint の［校閲］▸ 比較)
+pptx.review.reject	slide	undecided (K0283-ids-not-placed.tsv); suggested: 校閲 (PowerPoint の［校閲］▸ 比較)
+pptx.review.reject-all	slide	undecided (K0283-ids-not-placed.tsv); suggested: 校閲 (PowerPoint の［校閲］▸ 比較)
+pptx.section-actions	slide	undecided (K0283-ids-not-placed.tsv); suggested: 表示しない一覧 (サブメニューの入れ物。中の項目を色付きのタブ（グラフのデザイン・書式など）に置き、入れ物は置かない)
+pptx.shadow-actions	slide	undecided (K0283-ids-not-placed.tsv); suggested: 表示しない一覧 (サブメニューの入れ物。中の項目を色付きのタブ（グラフのデザイン・書式など）に置き、入れ物は置かない)
+pptx.shadow.custom	slide	undecided (K0283-ids-not-placed.tsv); suggested: ホーム相当（書式） (PowerPoint の［ホーム］)
+pptx.show-settings-actions	slide	undecided (K0283-ids-not-placed.tsv); suggested: 表示しない一覧 (サブメニューの入れ物。中の項目を色付きのタブ（グラフのデザイン・書式など）に置き、入れ物は置かない)
+pptx.slide-size-actions	slide	undecided (K0283-ids-not-placed.tsv); suggested: 表示しない一覧 (サブメニューの入れ物。中の項目を色付きのタブ（グラフのデザイン・書式など）に置き、入れ物は置かない)
+pptx.soft-edge	slide	undecided (K0283-ids-not-placed.tsv); suggested: ホーム相当（書式） (PowerPoint の［ホーム］)
+pptx.table-style	slide	undecided (K0283-ids-not-placed.tsv); suggested: ホーム相当（書式） (PowerPoint の［ホーム］)
+pptx.table-style-options	slide	undecided (K0283-ids-not-placed.tsv); suggested: ファイル ▸ オプション（設定）／校閲 (Office ではファイル ▸ オプション、または校閲)
+pptx.text-body	slide	undecided (K0283-ids-not-placed.tsv); suggested: ホーム相当（書式） (PowerPoint の［ホーム］)
+pptx.text.shadow	slide	undecided (K0283-ids-not-placed.tsv); suggested: ホーム相当（書式） (PowerPoint の［ホーム］)
+pptx.text.wordart-styles	slide	undecided (K0283-ids-not-placed.tsv); suggested: ホーム相当（書式） (PowerPoint の［ホーム］)
+pptx.timing-actions	slide	undecided (K0283-ids-not-placed.tsv); suggested: 表示しない一覧 (サブメニューの入れ物。中の項目を色付きのタブ（グラフのデザイン・書式など）に置き、入れ物は置かない)
+pptx.trust-center	slide	undecided (K0283-ids-not-placed.tsv); suggested: ファイル ▸ オプション（設定）／校閲 (Office ではファイル ▸ オプション、または校閲)
+pptx.video-link	slide	undecided (K0283-ids-not-placed.tsv); suggested: 挿入 (PowerPoint のメディアのタブにある)
+pptx.zoom.background	slide	undecided (K0283-ids-not-placed.tsv); suggested: ホーム相当（書式） (PowerPoint の［ホーム］)
+pptx.zoom.change-image	slide	undecided (K0283-ids-not-placed.tsv); suggested: ホーム相当（書式） (PowerPoint の［ホーム］)
+pptx.zoom.duration	slide	undecided (K0283-ids-not-placed.tsv); suggested: ホーム相当（書式） (PowerPoint の［ホーム］)
+pptx.zoom.reset-image	slide	undecided (K0283-ids-not-placed.tsv); suggested: ホーム相当（書式） (PowerPoint の［ホーム］)
+pptx.zoom.return-to-zoom	slide	undecided (K0283-ids-not-placed.tsv); suggested: ホーム相当（書式） (PowerPoint の［ホーム］)
+table.rows	slide	undecided (K0283-ids-not-placed.tsv); suggested: 表示しない一覧（理由を書く） (Office に対応する場所が無い)
+xlsx.autosum-menu	sheet	undecided (K0283-ids-not-placed.tsv, added 12-19); 12-18 の数え方（items_mut(...).push の行）から漏れていた：insert や let で受けてから push していた。今もバーに出ない（12-19 の移す前のバーの写しで確かめた）
+xlsx.chart-data-table	sheet	undecided (K0283-ids-not-placed.tsv, added 12-19); 12-18 の数え方（items_mut(...).push の行）から漏れていた：insert や let で受けてから push していた。今もバーに出ない（12-19 の移す前のバーの写しで確かめた）
+xlsx.chart-error-bars	sheet	undecided (K0283-ids-not-placed.tsv, added 12-19); 12-18 の数え方（items_mut(...).push の行）から漏れていた：insert や let で受けてから push していた。今もバーに出ない（12-19 の移す前のバーの写しで確かめた）
+xlsx.chart-palettes	sheet	undecided (K0283-ids-not-placed.tsv, added 12-19); 12-18 の数え方（items_mut(...).push の行）から漏れていた：insert や let で受けてから push していた。今もバーに出ない（12-19 の移す前のバーの写しで確かめた）
+xlsx.chart-styles	sheet	undecided (K0283-ids-not-placed.tsv, added 12-19); 12-18 の数え方（items_mut(...).push の行）から漏れていた：insert や let で受けてから push していた。今もバーに出ない（12-19 の移す前のバーの写しで確かめた）
+xlsx.chart-type	sheet	undecided (K0283-ids-not-placed.tsv, added 12-19); 12-18 の数え方（items_mut(...).push の行）から漏れていた：insert や let で受けてから push していた。今もバーに出ない（12-19 の移す前のバーの写しで確かめた）
+xlsx.clear-sparklines	sheet	undecided (K0283-ids-not-placed.tsv, added 12-19); 12-18 の数え方（items_mut(...).push の行）から漏れていた：insert や let で受けてから push していた。今もバーに出ない（12-19 の移す前のバーの写しで確かめた）
+xlsx.columns-menu	sheet	undecided (K0283-ids-not-placed.tsv, added 12-19); 12-18 の数え方（items_mut(...).push の行）から漏れていた：insert や let で受けてから push していた。今もバーに出ない（12-19 の移す前のバーの写しで確かめた）
+xlsx.comma-style	sheet	undecided (K0283-ids-not-placed.tsv, added 12-19); 12-18 の数え方（items_mut(...).push の行）から漏れていた：insert や let で受けてから push していた。今もバーに出ない（12-19 の移す前のバーの写しで確かめた）
+xlsx.compatibility-version	sheet	undecided (K0283-ids-not-placed.tsv, added 12-19); 12-18 の数え方（items_mut(...).push の行）から漏れていた：insert や let で受けてから push していた。今もバーに出ない（12-19 の移す前のバーの写しで確かめた）
+xlsx.format-as-table	sheet	undecided (K0283-ids-not-placed.tsv, added 12-19); 12-18 の数え方（items_mut(...).push の行）から漏れていた：insert や let で受けてから push していた。今もバーに出ない（12-19 の移す前のバーの写しで確かめた）
+xlsx.insert-control	sheet	undecided (K0283-ids-not-placed.tsv, added 12-19); 12-18 の数え方（items_mut(...).push の行）から漏れていた：insert や let で受けてから push していた。今もバーに出ない（12-19 の移す前のバーの写しで確かめた）
+xlsx.object-properties	sheet	undecided (K0283-ids-not-placed.tsv, added 12-19); 12-18 の数え方（items_mut(...).push の行）から漏れていた：insert や let で受けてから push していた。今もバーに出ない（12-19 の移す前のバーの写しで確かめた）
+xlsx.order	sheet	undecided (K0283-ids-not-placed.tsv, added 12-19); 12-18 の数え方（items_mut(...).push の行）から漏れていた：insert や let で受けてから push していた。今もバーに出ない（12-19 の移す前のバーの写しで確かめた）
+xlsx.picture.color	sheet	undecided (K0283-ids-not-placed.tsv, added 12-19); 12-18 の数え方（items_mut(...).push の行）から漏れていた：insert や let で受けてから push していた。今もバーに出ない（12-19 の移す前のバーの写しで確かめた）
+xlsx.picture.corner	sheet	undecided (K0283-ids-not-placed.tsv, added 12-19); 12-18 の数え方（items_mut(...).push の行）から漏れていた：insert や let で受けてから push していた。今もバーに出ない（12-19 の移す前のバーの写しで確かめた）
+xlsx.picture.correction	sheet	undecided (K0283-ids-not-placed.tsv, added 12-19); 12-18 の数え方（items_mut(...).push の行）から漏れていた：insert や let で受けてから push していた。今もバーに出ない（12-19 の移す前のバーの写しで確かめた）
+xlsx.rows-menu	sheet	undecided (K0283-ids-not-placed.tsv, added 12-19); 12-18 の数え方（items_mut(...).push の行）から漏れていた：insert や let で受けてから push していた。今もバーに出ない（12-19 の移す前のバーの写しで確かめた）
+xlsx.shape-textlink	sheet	undecided (K0283-ids-not-placed.tsv, added 12-19); 12-18 の数え方（items_mut(...).push の行）から漏れていた：insert や let で受けてから push していた。今もバーに出ない（12-19 の移す前のバーの写しで確かめた）
+xlsx.table-menu	sheet	undecided (K0283-ids-not-placed.tsv, added 12-19); 12-18 の数え方（items_mut(...).push の行）から漏れていた：insert や let で受けてから push していた。今もバーに出ない（12-19 の移す前のバーの写しで確かめた）
+xlsx.text-align	sheet	undecided (K0283-ids-not-placed.tsv, added 12-19); 12-18 の数え方（items_mut(...).push の行）から漏れていた：insert や let で受けてから push していた。今もバーに出ない（12-19 の移す前のバーの写しで確かめた）
+xlsx.text-box	sheet	undecided (K0283-ids-not-placed.tsv, added 12-19); 12-18 の数え方（items_mut(...).push の行）から漏れていた：insert や let で受けてから push していた。今もバーに出ない（12-19 の移す前のバーの写しで確かめた）
+xlsx.text-format	sheet	undecided (K0283-ids-not-placed.tsv, added 12-19); 12-18 の数え方（items_mut(...).push の行）から漏れていた：insert や let で受けてから push していた。今もバーに出ない（12-19 の移す前のバーの写しで確かめた）
+xlsx.text.warp	sheet	undecided (K0283-ids-not-placed.tsv, added 12-19); 12-18 の数え方（items_mut(...).push の行）から漏れていた：insert や let で受けてから push していた。今もバーに出ない（12-19 の移す前のバーの写しで確かめた）
+xlsx.text.wordart-styles	sheet	undecided (K0283-ids-not-placed.tsv, added 12-19); 12-18 の数え方（items_mut(...).push の行）から漏れていた：insert や let で受けてから push していた。今もバーに出ない（12-19 の移す前のバーの写しで確かめた）
+xlsx.view-code	sheet	undecided (K0283-ids-not-placed.tsv, added 12-19); 12-18 の数え方（items_mut(...).push の行）から漏れていた：insert や let で受けてから push していた。今もバーに出ない（12-19 の移す前のバーの写しで確かめた）
+xlsx.xml-map-properties	sheet	undecided (K0283-ids-not-placed.tsv, added 12-19); 12-18 の数え方（items_mut(...).push の行）から漏れていた：insert や let で受けてから push していた。今もバーに出ない（12-19 の移す前のバーの写しで確かめた）

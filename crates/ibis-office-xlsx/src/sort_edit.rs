@@ -78,15 +78,15 @@ fn range(text: &str) -> Option<CellRange> {
     })
 }
 fn column_input(
-    column: u32,
+    column: Option<u32>,
     window: &mut Window,
     cx: &mut Context<BaseEditor>,
 ) -> Entity<InputState> {
     let input = cx.new(|cx| InputState::new(window, cx).placeholder(crate::shell::i18n::text("_xlsx.column-a-b")));
-    let name = ibis_doc_model::cell_name(column, 0);
-    input.update(cx, |i, cx| {
-        i.set_value(name.strip_suffix('1').unwrap(), window, cx)
-    });
+    if let Some(column) = column {
+        let name = super::dedupe_edit::column_name(column);
+        input.update(cx, |i, cx| i.set_value(name, window, cx));
+    }
     watch_input(&input, window, cx);
     input
 }
@@ -121,6 +121,11 @@ impl BaseEditor {
   }
   self.sort_changed(cx);
  }
+ /// 削除: the level goes; the last one stays (a sort needs one).
+ pub(crate) fn delete_sort_level(&mut self,i:usize,cx:&mut Context<Self>){
+  if let Some(p)=self.wb_mut().sort_edit.as_mut(){if p.levels.len()<2||i>=p.levels.len(){return;}p.levels.remove(i);p.keys.remove(i);p.custom_lists.remove(i);}
+  self.sort_changed(cx);
+ }
  /// The column right of the one a level names (a letter or a heading), in the same form; None at the range's last column.
  fn next_sort_column_text(&self,level:&str,range:&str,header:bool)->Option<String>{
   let r=self.resolve_sort_range(range)?;
@@ -147,7 +152,7 @@ impl BaseEditor {
  pub fn open_sort_level(&mut self,index:Option<usize>,w:&mut Window,cx:&mut Context<Self>){
   self.cancel_table_reorder(w,cx);
   let new=index.is_none();
-  if new {let column=self.wb().sort_edit.as_ref().and_then(|p|self.resolve_sort_range(&p.range.read(cx).value()).map(|r|(r.first_column+p.levels.len()as u32).min(r.last_column))).unwrap_or(0);let Some(p)=self.wb_mut().sort_edit.as_mut()else{return;};let input=column_input(column,w,cx);let list=custom_list_input(w,cx);p.levels.push((input,true));p.keys.push(LevelKey::Value);p.custom_lists.push(list);}
+  if new {let column=self.wb().sort_edit.as_ref().and_then(|p|self.resolve_sort_range(&p.range.read(cx).value()).map(|r|(r.first_column+p.levels.len()as u32).min(r.last_column))).unwrap_or(0);let Some(p)=self.wb_mut().sort_edit.as_mut()else{return;};let input=column_input(Some(column),w,cx);let list=custom_list_input(w,cx);p.levels.push((input,true));p.keys.push(LevelKey::Value);p.custom_lists.push(list);}
   if new{self.sort_changed(cx);}
   let Some(p)=self.wb_mut().sort_edit.as_mut()else{return;};let index=index.unwrap_or(p.levels.len()-1);let Some((field,asc))=p.levels.get(index)else{return;};
   p.editor=Some(SortLevelEdit{index,new,original:(field.read(cx).value().to_string(),*asc,p.keys[index].clone(),p.custom_lists[index].read(cx).value().to_string())});p.picking=None;p.keying=None;p.custom_open=None;cx.notify();
@@ -161,86 +166,15 @@ impl BaseEditor {
 }
 #[ibis_office_macros::editor_ext(SortEdit2)]
 impl BaseEditor {
-    pub(crate) fn sort_by_selected_cell_color(&mut self, cx: &mut Context<Self>) {
-        if self.protection_refuses(super::protection::Guarded::Sort, cx) {
-            return;
-        }
-        self.commit_cell_edit(cx);
-        let Some((range, column, header)) = self.sort_selection() else { return };
-        let color = self.current_style().fill;
-        self.run_sheet(
-            vec![Command::Sheet(SheetCommand::SortByKeys {
-                sheet: self.current_slide,
-                range,
-                keys: vec![(
-                    column,
-                    ibis_doc_model::sheet_command::SortBy::CellColor { color, top: true },
-                )],
-                header,
-                match_case: false,
-            })],
-            cx,
-        );
-    }
-
-    pub(crate) fn sort_by_selected_font_color(&mut self, cx: &mut Context<Self>) {
-        if self.protection_refuses(super::protection::Guarded::Sort, cx) {
-            return;
-        }
-        self.commit_cell_edit(cx);
-        let Some((range, column, header)) = self.sort_selection() else { return };
-        let style = self.current_style();
-        let color = (style.color.0 != 0).then_some(style.color);
-        self.run_sheet(
-            vec![Command::Sheet(SheetCommand::SortByKeys {
-                sheet: self.current_slide,
-                range,
-                keys: vec![(
-                    column,
-                    ibis_doc_model::sheet_command::SortBy::FontColor { color, top: true },
-                )],
-                header,
-                match_case: false,
-            })],
-            cx,
-        );
-    }
-
-    pub(crate) fn sort_by_selected_icon(&mut self, cx: &mut Context<Self>) {
-        if self.protection_refuses(super::protection::Guarded::Sort, cx) {
-            return;
-        }
-        self.commit_cell_edit(cx);
-        let Some((column, row)) = self.current_cell() else { return };
-        let Some((range, _, header)) = self.sort_selection() else { return };
-        let Some((_, sheet)) = self.current_sheet() else { return };
-        let Some((icon_set, icon_id)) = ibis_doc_model::sheet_command::cell_icon(sheet, row, column) else {
-            return;
-        };
-        self.run_sheet(
-            vec![Command::Sheet(SheetCommand::SortByKeys {
-                sheet: self.current_slide,
-                range,
-                keys: vec![(
-                    column,
-                    ibis_doc_model::sheet_command::SortBy::Icon {
-                        icon_set,
-                        icon_id,
-                        top: true,
-                    },
-                )],
-                header,
-                match_case: false,
-            })],
-            cx,
-        );
-    }
-
+    /// 並べ替え…: the pane, on what is to be sorted (`start_sort`, which may ask first).
     pub fn open_sort_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        self.commit_cell_edit(cx);
-        let Some((r, column, header)) = self.sort_selection() else {
-            return;
-        };
+        if let Some(target) = self.start_sort(super::sort_range::SortJob::Pane, cx) {
+            self.open_sort_panel_on(target, window, cx);
+        }
+    }
+
+    pub(crate) fn open_sort_panel_on(&mut self, target: super::sort_range::SortTarget, window: &mut Window, cx: &mut Context<Self>) {
+        let (r, header) = (target.range, target.header);
         let input = cx.new(|cx| InputState::new(window, cx).placeholder("A1:C10"));
         input.update(cx, |i, cx| {
             i.set_value(
@@ -258,7 +192,8 @@ impl BaseEditor {
         let custom_inp = custom_list_input(window, cx);
         let panel = SortPanel {editor:None,reorder:Default::default(),
             range: input,
-            levels: vec![(column_input(column, window, cx), true)],
+            // The key is for the user to choose, as in Excel (K0397): no column yet, but for a value alone.
+            levels: vec![(column_input((r.first_row == r.last_row && r.first_column == r.last_column).then_some(r.first_column), window, cx), true)],
             keys: vec![LevelKey::Value],
             custom_lists: vec![custom_inp],
             custom_open: None,
@@ -344,6 +279,22 @@ impl BaseEditor {
             self.sort_error(&crate::shell::i18n::text("_xlsx.enter-a-valid-cell-range"), cx);
             return;
         };
+        // The sheet may have been protected since the pane opened.
+        if self.protection_refuses(super::protection::Guarded::Sort, cx) {
+            self.sort_error(&crate::shell::i18n::text(super::protection::REFUSED), cx);
+            return;
+        }
+        let Some(p) = self.sheet_state().and_then(|s| s.sort_edit.as_ref()) else {
+            return;
+        };
+        // A level with no column yet: the real-time update waits for it. (The button says that it needs one, below.)
+        if live && p.levels.iter().any(|(column, _)| column.read(cx).value().trim().is_empty()) {
+            if let Some(p) = self.wb_mut().sort_edit.as_mut() {
+                p.error.clear();
+            }
+            cx.notify();
+            return;
+        }
         let Some((_, sheet)) = self.current_sheet() else {
             return;
         };
@@ -352,6 +303,10 @@ impl BaseEditor {
             || (p.header && r.first_row == r.last_row)
         {
             self.sort_error(&crate::shell::i18n::text("_xlsx.check-the-range-and-headers"), cx);
+            return;
+        }
+        if let Some(why) = self.cells_refuse_sort(r, p.header) {
+            self.sort_error(&crate::shell::i18n::text(why), cx);
             return;
         }
         let mut keys = Vec::new();
@@ -790,7 +745,7 @@ impl BaseEditor {
             let header=["_xlsx.column","_xlsx.cell-values","xlsx.order"].into_iter().map(|key|TableCell::text(crate::shell::i18n::text(key))).collect::<Vec<_>>();
             // What each row shows, worked out once: (column, the key's label, the order's label).
             let items:std::rc::Rc<Vec<(String,&'static str,&'static str)>>=std::rc::Rc::new(p.levels.iter().enumerate().map(|(i,(column,ascending))|{
-                let name=column.read(cx).value().to_string();let kind=match p.keys.get(i){Some(LevelKey::CellColor(_))=>"xlsx.sort.key.cell-color",Some(LevelKey::FontColor(_))=>"xlsx.sort.key.font-color",Some(LevelKey::Icon(..))=>"xlsx.sort.key.icon",_=>"_xlsx.cell-values"};
+                let name=Some(column.read(cx).value().to_string()).filter(|n|!n.trim().is_empty()).unwrap_or_else(||crate::shell::i18n::text("_xlsx.select-column").to_string());let kind=match p.keys.get(i){Some(LevelKey::CellColor(_))=>"xlsx.sort.key.cell-color",Some(LevelKey::FontColor(_))=>"xlsx.sort.key.font-color",Some(LevelKey::Icon(..))=>"xlsx.sort.key.icon",_=>"_xlsx.cell-values"};
                 (name,kind,if *ascending{"_xlsx.ascending"}else{"_xlsx.descending"})
             }).collect());
             let (count,editor)=(items.len(),cx.weak_entity());
@@ -798,22 +753,25 @@ impl BaseEditor {
                 let (items,editor)=(items.clone(),editor.clone());
                 move|range:std::ops::Range<usize>,_:&mut Window,_:&mut App|->Vec<TableRow>{
                     range.filter_map(|i|items.get(i).cloned().map(|it|(i,it))).map(|(i,(name,kind,order))|{
-                        let (edit,copy,delete)=(editor.clone(),editor.clone(),editor.clone());
-                        let mut row=TableRow::new(vec![TableCell::text(name.clone()),TableCell::text(crate::shell::i18n::text(kind)),TableCell::text(crate::shell::i18n::text(order))])
+                        let edit=editor.clone();
+                        let row=TableRow::new(vec![TableCell::text(name.clone()),TableCell::text(crate::shell::i18n::text(kind)),TableCell::text(crate::shell::i18n::text(order))])
                             .draggable(i as u64,SharedString::from(name)).drop_between(i as u64)
-                            .action("sort-edit","edit",crate::shell::i18n::text("chart.ui.edit"),move|_,w,cx|{let _=edit.update(cx,|e,cx|e.open_sort_level(Some(i),w,cx));})
-                            .action("sort-copy","content_copy",crate::shell::i18n::text("xlsx.sort-copy-level"),move|_,w,cx|{let _=copy.update(cx,|e,cx|e.copy_sort_level(i,w,cx));});
-                        if count>1{row=row.action("sort-delete","delete",crate::shell::i18n::text("_shell.delete"),move|_,_,cx|{let _=delete.update(cx,|e,cx|{if let Some(p)=e.wb_mut().sort_edit.as_mut(){if p.levels.len()>1{p.levels.remove(i);p.keys.remove(i);p.custom_lists.remove(i);}}e.sort_changed(cx);});});}
+                            .action("sort-edit","edit",crate::shell::i18n::text("chart.ui.edit"),move|_,w,cx|{let _=edit.update(cx,|e,cx|e.open_sort_level(Some(i),w,cx));});
                         row
                     }).collect()
                 }
             };
-            let table=DataTable::reorder_list("sort-levels-table",vec![TableColumn::flex("column"),TableColumn::fixed("kind",96.),TableColumn::fixed("order",64.)],header,&reorder,count,build,|e,from,to,_,cx|{if let Some(p)=e.wb_mut().sort_edit.as_mut(){let level=p.levels.remove(from);p.levels.insert(to,level);let key=p.keys.remove(from);p.keys.insert(to,key);let custom=p.custom_lists.remove(from);p.custom_lists.insert(to,custom);}e.sort_changed(cx);},cx).row_actions(3).fit_rows(8);
+            let table=DataTable::reorder_list("sort-levels-table",vec![TableColumn::flex("column"),TableColumn::fixed("kind",96.),TableColumn::fixed("order",64.)],header,&reorder,count,build,|e,from,to,_,cx|{if let Some(p)=e.wb_mut().sort_edit.as_mut(){let level=p.levels.remove(from);p.levels.insert(to,level);let key=p.keys.remove(from);p.keys.insert(to,key);let custom=p.custom_lists.remove(from);p.custom_lists.insert(to,custom);}e.sort_changed(cx);},cx).row_actions(1).fit_rows(8);
             body=body.child(h_flex().w_full().justify_end().child(mark("add",chrome::action_button("sort-add").label(crate::shell::i18n::text("_xlsx.add-column")).on_click(cx.listener(|e,_,w,cx|e.open_sort_level(None,w,cx))).into_any_element()))).child(table);
         }
         body=body.children(crate::shell::chrome::panel_message(&p.error));
-        if editing.is_some(){let footer=crate::shell::chrome::action_bar().action(crate::shell::chrome::ActionDefinition::new("sort-level-ok", "", crate::shell::chrome::ActionButtonKind::Primary).label("OK").on_click(cx.listener(|e,_,w,cx|e.finish_sort_level(false,w,cx))))
-            .action(crate::shell::chrome::ActionDefinition::new("sort-level-cancel", "", crate::shell::chrome::ActionButtonKind::Normal).label(crate::shell::i18n::text("_shell.cancel")).on_click(cx.listener(|e,_,w,cx|e.finish_sort_level(true,w,cx))));
+        if let Some(at)=editing{
+            // OK, キャンセル, 複製, 削除 (the user's decision, K0397). A level being added has neither: キャンセル takes it away, and there is nothing to copy yet. The last level stays.
+            let (new,only)=(p.editor.as_ref().is_some_and(|e|e.new),p.levels.len()<2);
+            let footer=crate::shell::chrome::ActionBar::ok_cancel("sort-level",cx.listener(|e,_,w,cx|e.finish_sort_level(false,w,cx)),cx.listener(|e,_,w,cx|e.finish_sort_level(true,w,cx)))
+                .with_extra("sort-level-copy",crate::shell::i18n::text("edit.duplicate"),cx.listener(move|e,_,w,cx|{e.finish_sort_level(false,w,cx);e.copy_sort_level(at,w,cx);}))
+                .disabled_for("sort-level-copy",new)
+                .with_destructive_disabled("sort-level-delete",crate::shell::i18n::text("_shell.delete"),new||only,cx.listener(move|e,_,w,cx|{e.finish_sort_level(false,w,cx);e.delete_sort_level(at,cx);}));
             return Some(SidebarPanel::with_footer(crate::shell::i18n::text("xlsx.sort-level.edit"),body.into_any_element(),footer));}
         // Real-time update on: the sort follows every change, so the pane has no end-area button. Off: only the
         // 並べ替える button, which applies the settings (the pane stays open).

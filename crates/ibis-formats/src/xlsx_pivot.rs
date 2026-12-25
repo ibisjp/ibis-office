@@ -403,9 +403,9 @@ pub fn pivot_source(presentation: &ibis_doc_model::Presentation, sheet: &ibis_do
             if let Some(dn) = wb.names.iter().find(|n| n.name.eq_ignore_ascii_case(name)) {
                 let trimmed = dn.formula.trim().trim_start_matches('=');
                 if let Some(range) = crate::xlsx::parse_range(trimmed) {
-                    if let Some((sh_name, _)) = trimmed.split_once('!') {
-                        let clean_sh = sh_name.trim().trim_matches('\'');
-                        if let Some(slide) = presentation.slides.iter().find(|s| s.name.as_deref().is_some_and(|n| n.eq_ignore_ascii_case(clean_sh))) {
+                    if let Some((sh_name, _)) = trimmed.rsplit_once('!') {
+                        let clean_sh = ibis_calc::formula::unquote_sheet(sh_name);
+                        if let Some(slide) = presentation.slides.iter().find(|s| s.name.as_deref().is_some_and(|n| n.eq_ignore_ascii_case(&clean_sh))) {
                             if let Some(source_sheet) = slide.shapes.iter().find_map(|sh| if let ibis_doc_model::ShapeKind::Sheet(s) = &sh.kind { Some(s.clone()) } else { None }) {
                                 return Some(ibis_doc_model::pivot::source_data(&source_sheet, range));
                             }

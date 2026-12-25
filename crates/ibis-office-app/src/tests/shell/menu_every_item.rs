@@ -618,21 +618,21 @@ struct Fingerprint {
     windows: usize,
 }
 
-/// Editor and menu state without a full GPU pixel capture (used both by `fingerprint` and fast state-restore checks).
-fn state_fingerprint(s: &mut Scenario) -> (usize, u64) {
+/// Editor and menu state without a full GPU pixel capture: returns `(window_count, full_hash, hash_without_change_serial)`.
+fn state_fingerprint_parts(s: &mut Scenario) -> (usize, u64, u64) {
     let windows = s.window_count();
     if windows == 0 {
-        return (0, 0);
+        return (0, 0, 0);
     }
     // The lines of the bar: which are grey and which are checked (a toggle, a copied format that makes 書式の貼り付け available).
     let lines: Vec<(&'static str, bool, bool)> = bar_rows(s).into_iter().map(|r| (r.id, r.enabled, r.checked)).collect();
-    let state = s.with(|e, app| {
+    let (with_serial, without_serial) = s.with(|e, app| {
         let clipboard = app.read_from_clipboard().map(|c| format!("{c:?}"));
-        hash_of(&(
+        let core = hash_of(&(
             (lines, format!("{:?}", e.tool)),
             // A drawing tool the item armed (挿入 ▸ 図形 of a document: drag on the page to draw).
             e.doc_state().map(|s| format!("{:?}", (s.draw_table_mode, e.armed_kind()))),
-            (e.document.change_serial(), e.presentation().slides.len(), e.selected_ids(), e.text_editing().is_some()),
+            (e.presentation().slides.len(), e.selected_ids(), e.text_editing().is_some()),
             (e.is_dirty(), e.status.as_ref().map(|t| t.to_string()), e.menu_notice.as_ref().map(|t| t.to_string()), e.save_note.as_ref().map(|t| t.to_string())),
             e.status_texts().into_iter().map(|t| t.to_string()).collect::<Vec<_>>(),
             (
@@ -647,9 +647,16 @@ fn state_fingerprint(s: &mut Scenario) -> (usize, u64) {
                 e.dialog_is_modal(),
             ),
             clipboard,
-        ))
+        ));
+        (hash_of(&(core, e.document.change_serial())), core)
     });
-    (windows, state)
+    (windows, with_serial, without_serial)
+}
+
+/// Editor and menu state without a full GPU pixel capture (used both by `fingerprint` and fast state-restore checks).
+fn state_fingerprint(s: &mut Scenario) -> (usize, u64) {
+    let (windows, with_serial, _) = state_fingerprint_parts(s);
+    (windows, with_serial)
 }
 
 fn fingerprint(s: &mut Scenario) -> Fingerprint {
@@ -686,13 +693,69 @@ struct Screen {
     kind: Kind,
 }
 
-fn open_state(screen: &Screen, state: &State) -> Scenario {
+struct RawStateSnapshot {
+    presentation: ibis_doc_model::Presentation,
+    source: Option<std::sync::Arc<ibis_formats::Source>>,
+    name: gpui_kit::SharedString,
+    path: Option<std::path::PathBuf>,
+}
+
+fn open_state_with_raw(screen: &Screen, state: &State) -> (Scenario, RawStateSnapshot) {
     let (_, file, setup) = *state;
-    let mut s = Scenario::open(file.unwrap_or(screen.file));
-    s.size(1400., 900.);
+    let mut s = Scenario::open_sized(file.unwrap_or(screen.file), 1400.);
+    s.size_without_settle(1400., 900.);
+    let raw = s.with(|e, _| RawStateSnapshot {
+        presentation: e.presentation().clone(),
+        source: e.source.clone(),
+        name: e.file_name.clone().unwrap_or_default(),
+        path: e.path.clone(),
+    });
     setup(&mut s);
     s.settle();
-    s
+    (s, raw)
+}
+
+fn open_state(screen: &Screen, state: &State) -> Scenario {
+    open_state_with_raw(screen, state).0
+}
+
+/// Reload the pre-setup file into the existing window and re-run `setup`, avoiding OS window/GPU surface recreation and disk re-parse.
+/// Returns `Some(new_state_hash)` when every observable state field (aside from the monotonic `change_serial` counter) matches `baseline_core`.
+fn reload_state_in_place(s: &mut Scenario, state: &State, raw: &RawStateSnapshot, baseline_windows: usize, baseline_core: u64) -> Option<u64> {
+    if s.window_count() != 1 || s.with(|e, _| e.tabs.len() != 1 || e.ai_panel.is_some()) {
+        return None;
+    }
+    let pres = raw.presentation.clone();
+    let source = raw.source.clone();
+    let name = raw.name.clone();
+    let path = raw.path.clone();
+    s.update_without_settle(move |e, w, cx| {
+        e.close_menu(cx);
+        e.dismiss_alert(cx);
+        e.dismiss_panel_message(cx);
+        for _ in 0..4 {
+            if !e.dialog.active && e.dialog.key.is_none() && e.open_dialog_primary().is_none() {
+                break;
+            }
+            e.close_dialog(w, cx);
+        }
+        e.right_pane.shown = false;
+        e.status = None;
+        e.menu_notice = None;
+        e.save_note = None;
+        e.load(pres, name, w, cx);
+        if let Some(src) = source {
+            e.set_loaded_source(src);
+        }
+        e.set_file_path(path);
+        e.refresh_window_title(w);
+        w.focus(&e.focus_handle, cx);
+    });
+    s.settle();
+    (state.2)(s);
+    s.settle();
+    let (win, with_serial, without_serial) = state_fingerprint_parts(s);
+    (win == baseline_windows && without_serial == baseline_core).then_some(with_serial)
 }
 
 /// The fingerprint of the window once it has stopped changing by itself: it is drawn again (with nothing run) until two pictures in a
@@ -731,14 +794,31 @@ fn steady_or(s: &mut Scenario, what: &str, strict: bool) -> Fingerprint {
 
 /// Close what the item opened. `true` when the state is back as it was.
 fn restore(s: &mut Scenario, baseline: &Fingerprint) -> bool {
-    if s.window_count() == 0 {
+    if s.window_count() != baseline.windows || s.with(|e, _| e.is_dirty()) {
         return false;
     }
     for _ in 0..3 {
+        let open = s.with(|e, _| {
+            e.dialog.active
+                || e.dialog.key.is_some()
+                || e.open_dialog_primary().is_some()
+                || e.open_menu.is_some()
+                || e.text_editing().is_some()
+        });
+        if !open {
+            break;
+        }
         s.key("escape");
     }
-    s.update(|e, _, cx| e.close_menu(cx));
-    s.settle();
+    if s.with(|e, _| e.open_menu.is_some()) {
+        s.update(|e, _, cx| e.close_menu(cx));
+    }
+    if state_fingerprint(s) != (baseline.windows, baseline.state) {
+        return false;
+    }
+    if hash_of(&s.picture()) == baseline.pixels {
+        return true;
+    }
     &steady_or(s, "restore", false) == baseline
 }
 
@@ -869,7 +949,10 @@ fn primary_in_state(name: &str, state: &str, fresh: &dyn Fn() -> Scenario, repor
     let mut bad: Vec<String> = Vec::new();
     let mut handlers = bar_handlers(&mut s);
     let mut baseline_state = state_fingerprint(&mut s);
-    let (mut opened, mut pressed) = (0, 0);
+    // The pixels of a new window (each is the first file of its scenario, so they are all drawn alike): a window a dialog was opened in is used again only when it is
+    // back to the state AND the picture of a new one (K0291).
+    let baseline_pixels = hash_of(&s.picture());
+    let (mut opened, mut pressed, mut reused) = (0, 0, 0);
     for (key, path) in entries {
         let handler = if let Some(k) = key.strip_prefix("toolbar:") {
             let _ = k;
@@ -921,14 +1004,18 @@ fn primary_in_state(name: &str, state: &str, fresh: &dyn Fn() -> Scenario, repor
                 report.push_str(&format!("{}\t{status}\t{}\n", row_id, row.path));
             }
         }
-        if opened_this || !restore_state(&mut s, baseline_state) {
+        // K0291: a new window only when the one used is not as a new one would be (a new window for every dialog was most of the time). After a dialog,
+        // also its pixels: what the state does not hold (a scroll, a field left in the dialog's place) shows in them.
+        if !restore_state(&mut s, baseline_state) || (opened_this && hash_of(&s.picture()) != baseline_pixels) {
             drop(s);
             s = fresh();
             handlers = bar_handlers(&mut s);
             baseline_state = state_fingerprint(&mut s);
+        } else if opened_this {
+            reused += 1;
         }
     }
-    report.push_str(&format!("# dialogs opened {opened}, primary pressed {pressed}
+    report.push_str(&format!("# dialogs opened {opened}, primary pressed {pressed}, the window used again after {reused} of them
 "));
     let dir = crate::shell::scenario::repo_root().join("target/menu-audit");
     std::fs::create_dir_all(&dir).ok();
@@ -956,8 +1043,9 @@ fn run_screen_part(screen: &Screen, part: u32, parts: u32) {
     let mut no_handler: BTreeSet<String> = BTreeSet::new();
     for state in screen.states {
         let state_name = state.0;
-        let mut s = open_state(screen, state);
-        let baseline = steady(&mut s, &format!("{}: the state {state_name}", screen.name));
+        let (mut s, raw) = open_state_with_raw(screen, state);
+        let mut baseline = steady(&mut s, &format!("{}: the state {state_name}", screen.name));
+        let mut baseline_core = state_fingerprint_parts(&mut s).2;
         let rows = bar_rows(&mut s);
         let mut seen = HashSet::new();
         let mut ids: Vec<Row> = Vec::new();
@@ -973,7 +1061,7 @@ fn run_screen_part(screen: &Screen, part: u32, parts: u32) {
                 ids.push(row);
             }
         }
-        let mut baseline = baseline;
+        let mut handlers = bar_handlers(&mut s);
         for row in ids {
             // Done in an earlier state.
             if outcomes.get(row.id).is_some_and(|o| o.acted.is_some()) {
@@ -982,29 +1070,56 @@ fn run_screen_part(screen: &Screen, part: u32, parts: u32) {
             if row.id == "help.update-log" {
                 use_own_update_log();
             }
-            let Some(handler) = handler_of(&mut s, row.id) else { continue };
+            let Some(handler) = handlers.get(row.id).cloned().or_else(|| handler_of(&mut s, row.id)) else { continue };
             eprintln!("[{}:{}] {}", screen.name, state_name, row.id);
             crate::shell::external::take_launched();
             s.update(|e, w, cx| handler(e, w, cx));
-            let after = steady_or(&mut s, "", false);
             // Opening a page or another app is acting too (the test run's gate records it instead of starting it: K0036's
             // ヘルプ > ソースコード opens the project's page).
-            let acted = after != baseline || !crate::shell::external::take_launched().is_empty();
+            let launched = !crate::shell::external::take_launched().is_empty();
+            let (windows, state_fp) = state_fingerprint(&mut s);
+            // Skip full GPU pixel capture when state, window count, or external launch already proves the item acted;
+            // only fall back to `steady_or` pixel comparison when none of those changed.
+            let (acted, changed) = if launched || windows != baseline.windows || state_fp != baseline.state {
+                let mut why = Vec::new();
+                if state_fp != baseline.state {
+                    why.push("state");
+                }
+                if windows != baseline.windows {
+                    why.push("windows");
+                }
+                if launched && why.is_empty() {
+                    why.push("external");
+                }
+                (true, why.join("+"))
+            } else {
+                let after = steady_or(&mut s, "", false);
+                let acted = after != baseline;
+                let changed = [(after.pixels != baseline.pixels, "pixels"), (after.state != baseline.state, "state"), (after.windows != baseline.windows, "windows")]
+                    .iter().filter(|(c, _)| *c).map(|(_, n)| *n).collect::<Vec<_>>().join("+");
+                (acted, changed)
+            };
             let o = outcomes.entry(row.id).or_default();
             o.label = row.label.clone();
             o.path = row.path.clone();
             o.ran.push(state_name);
             if acted {
                 o.acted = Some(state_name);
-                o.changed = [(after.pixels != baseline.pixels, "pixels"), (after.state != baseline.state, "state"), (after.windows != baseline.windows, "windows")]
-                    .iter().filter(|(c, _)| *c).map(|(_, n)| *n).collect::<Vec<_>>().join("+");
+                o.changed = changed;
             }
             if !restore(&mut s, &baseline) {
-                // The item changed the document or left a window: a fresh copy of the state.
-                drop(s);
+                // The item changed the document or left a window: reload in place when clean, else open a fresh window.
                 let _ = ibis_office_base::picture_cache::take_dropped();
-                s = open_state(screen, state);
-                baseline = steady(&mut s, "a fresh state");
+                if let Some(new_state) = reload_state_in_place(&mut s, state, &raw, baseline.windows, baseline_core) {
+                    baseline.state = new_state;
+                } else {
+                    drop(s);
+                    let _ = ibis_office_base::picture_cache::take_dropped();
+                    s = open_state(screen, state);
+                    baseline = steady(&mut s, "a fresh state");
+                    baseline_core = state_fingerprint_parts(&mut s).2;
+                }
+                handlers = bar_handlers(&mut s);
             }
         }
         drop(s);
@@ -1503,6 +1618,16 @@ fn toolbar_ids(items: &[crate::shell::chrome::ToolItem], out: &mut BTreeMap<&'st
     }
 }
 
+/// The states only the static audit opens: a Markdown document has a line of its own (表示 > Markdown のソース, K0282), in the documents'
+/// screen and, for Marp's slides, in the presentations'.
+fn markdown_state(kind: Kind) -> &'static [State] {
+    match kind {
+        Kind::Document => &[("markdown", Some("test/editing/save-as-sample.md"), none)],
+        Kind::Presentation => &[("markdown slides", Some("test/editing/issue404/basic.md"), none)],
+        _ => &[],
+    }
+}
+
 fn static_audit(screen: &Screen) {
     let mut problems: Vec<String> = Vec::new();
     // The other way: the commands of the table (the old menus' items) that no line of the bar (its menus, its context menus, the Draw menu)
@@ -1525,7 +1650,7 @@ fn static_audit(screen: &Screen) {
     let mut idle_labels: BTreeSet<String> = BTreeSet::new();
     let mut all_rows: HashMap<&'static str, BTreeSet<String>> = HashMap::new();
     let mut by_label: HashMap<String, BTreeSet<&'static str>> = HashMap::new();
-    for state in screen.states {
+    for state in screen.states.iter().chain(markdown_state(screen.kind)) {
         let mut s = open_state(screen, state);
         s.with(|e, _| {
             let menus = e.menus_unpruned();

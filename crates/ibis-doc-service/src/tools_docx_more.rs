@@ -195,7 +195,7 @@ fn insert_page_number(service: &mut Service, args: &Value) -> Result<Value, Tool
             let (paragraph, offset) = match blocks.as_slice() {
                 [] => {
                     let new = flow.new_id();
-                    commands.push(FlowCommand::AddHeader { footer });
+                    commands.extend(ibis_formats::builtin_styles::add_header_commands(flow, footer));
                     (new, 0usize)
                 }
                 _ => {
@@ -363,7 +363,7 @@ fn set_header_or_footer(service: &mut Service, args: &Value, footer: bool) -> Re
         [] => {
             // The new paragraph's id is the next free one (`new_id` is the largest in the document and one more).
             let new = flow.new_id();
-            commands.push(FlowCommand::AddHeader { footer });
+            commands.extend(ibis_formats::builtin_styles::add_header_commands(flow, footer));
             new
         }
         [Block::Paragraph(p)] => {
@@ -461,7 +461,7 @@ fn apply_revisions(service: &mut Service, args: &Value) -> Result<Value, ToolErr
         return Err(ToolError::new("unsupported_operation", "the document's change tracking is locked"));
     }
     let range = if args.get("range").is_some_and(|r| !r.is_null()) { Some(range_of(flow, args)?) } else { None };
-    let commands = flow_command::resolve_revisions(flow, range, accept);
+    let commands = flow_command::resolve_revisions_everywhere(flow, range, accept, None).unwrap_or_default();
     if commands.is_empty() {
         return Ok(edited(id, open, json!({ "changed": false }), Vec::new()));
     }

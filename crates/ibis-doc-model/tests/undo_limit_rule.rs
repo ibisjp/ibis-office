@@ -64,7 +64,7 @@ fn issue350_every_push_goes_through_the_budget() {
     // The budget a test sets is in this crate's tests only.
     let lines: Vec<&str> = text.lines().map(str::trim).collect();
     let at = lines.iter().position(|l| l.starts_with("pub(crate) static TEST_HISTORY_BUDGET")).expect("the test budget");
-    assert!(lines[at - 1] == "thread_local! {" && lines[at - 2] == "#[cfg(test)]", "T03: the test budget is in cfg(test) only");
+    assert!(lines[at - 1] == "ibis_tls::thread_local! {" && lines[at - 2] == "#[cfg(test)]", "T03: the test budget is in cfg(test) only");
     for (n, line) in lines.iter().enumerate() {
         if line.contains("TEST_HISTORY_BUDGET") && n != at && !line.starts_with("//") {
             assert!(lines[n.saturating_sub(3)..n].contains(&"#[cfg(test)]"), "T03: the test budget is read under cfg(test) only: line {}", n + 1);
@@ -140,7 +140,9 @@ fn issue350_byte_arrays_are_counted_by_their_length() {
             if let Some(rest) = t.strip_prefix("pub struct ").or_else(|| t.strip_prefix("struct ")).or_else(|| t.strip_prefix("pub(crate) struct ")) {
                 current_struct = rest.split(|c: char| !c.is_alphanumeric() && c != '_').next().unwrap_or("").to_string();
             }
-            let bytes_field = !t.starts_with("//") && !t.contains("fn ") && !t.starts_with("let ") && t.contains(':') && ["Arc<[u8]>", "Vec<u8>", "Box<[u8]>"].iter().any(|b| t.split_once(':').is_some_and(|(_, ty)| ty.contains(b)));
+            // A `static` is no field of a struct: no command holds it (variant_clusters.rs: the reader of the installed dictionary, a function's bytes).
+            let item = t.trim_start_matches("pub ").trim_start_matches("pub(crate) ");
+            let bytes_field = !t.starts_with("//") && !t.contains("fn ") && !t.starts_with("let ") && !item.starts_with("static ") && t.contains(':') && ["Arc<[u8]>", "Vec<u8>", "Box<[u8]>"].iter().any(|b| t.split_once(':').is_some_and(|(_, ty)| ty.contains(b)));
             if !bytes_field {
                 continue;
             }

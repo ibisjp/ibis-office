@@ -367,7 +367,7 @@ docx.toolbar.subtitle	Untertitel
 docx.toolbar.heading-1	Überschrift 1
 docx.toolbar.heading-2	Überschrift 2
 docx.toolbar.heading-3	Überschrift 3
-docx.toolbar.automatic-black	Automatisch (Schwarz)
+docx.toolbar.automatic-color	Automatisch
 docx.toolbar.bright-green	Hellgrün
 docx.toolbar.pink	Pink
 docx.toolbar.gray-25-percent	Grau 25 %
@@ -845,6 +845,7 @@ docx.design.theme-fonts.arial	Arial
 docx.design.theme-fonts.times	Times New Roman
 docx.design.theme-fonts.century-gothic	Century Gothic
 docx.design.theme-fonts.meiryo	Meiryo
+docx.design.theme-fonts.customize	Schriftarten anpassen…
 docx.design.set-as-default	Als Standard festlegen
 docx.design.set-as-default.done	Die aktuellen Formatvorlagen und das Design wurden als Standard für neue Dokumente festgelegt.
 docx.toolbar.right-left-text-direction	Schreibrichtung von rechts nach links
@@ -921,9 +922,6 @@ docx.read-only-recommended	Schreibgeschützt empfohlen
 docx.infobar.final.title	Als endgültig markiert
 docx.infobar.final.message	Ein Autor hat dieses Dokument als endgültig markiert, um Bearbeitungen zu vermeiden.
 docx.infobar.final.edit-anyway	Trotzdem bearbeiten
-docx.infobar.readonly.title	Schreibgeschützt empfohlen
-docx.infobar.readonly.message	Der Autor bittet darum, das Dokument schreibgeschützt zu öffnen, solange keine Änderungen nötig sind.
-docx.infobar.readonly.enable-editing	Bearbeitung aktivieren
 docx.infobar.readmode.title	Leseansicht
 docx.infobar.readmode.message	Das Dokument wird im Schreibschutzmodus angezeigt.
 docx.infobar.readmode.exit	Zurück zum Druck-Layout
@@ -2462,3 +2460,12 @@ docx.borders-shading.table	Tabelle
 docx.borders-shading.paragraph	Absatz
 docx.ruby-panel.help-mouse	Wähle im Vorschaubereich den Basistext aus und verbinde ihn durch Rechtsklick. Wird die rote senkrechte Linie angezeigt, kannst du durch Rechtsklick teilen.
 docx.ruby-panel.help-touch	Wähle im Vorschaubereich den Basistext aus und verbinde ihn durch langes Drücken. Wird die rote senkrechte Linie angezeigt, kannst du durch langes Drücken teilen.
+docx.export-fhir-json	HL7-FHIR-Dokument (.json)…
+docx.fhir-exported	HL7-FHIR-Bundle exportiert: {path}
+docx.white-space.hide-tooltip	Doppelklicken, um Leerraum auszublenden
+docx.white-space.show-tooltip	Doppelklicken, um Leerraum einzublenden
+docx.shape.cannot-group-chart	Ein Diagramm kann nicht mit anderen Formen gruppiert werden
+docx.find.text-boxes-not-recorded	Text in Textfeldern kann nicht ersetzt werden, während Änderungen nachverfolgt werden. Schalten Sie die Änderungsnachverfolgung aus und versuchen Sie es erneut.
+docx.table.sort-merged	Diese Zeilen können nicht sortiert werden, weil einige ihrer Zellen verbunden sind. Teilen Sie die senkrecht verbundenen Zellen.
+docx.text-box.table-rows-stay	Zeilen und Zellen einer Tabelle in einem Textfeld können nicht durch Bearbeiten des Textes geändert werden
+docx.controls-made-rich	Gespeichert. Diese reinen Textsteuerelemente enthielten Unzulässiges (z. B. einen Link) und wurden in Rich-Text umgewandelt: {controls}

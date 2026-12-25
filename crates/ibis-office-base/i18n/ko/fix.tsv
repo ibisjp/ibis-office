@@ -182,6 +182,7 @@ fix.help-panels.sample	샘플
 fix.help-panels.urgent	긴급
 fix.help-panels.silver	은색
 docx.style.new	새 스타일…
+docx.style.menu	스타일 메뉴
 fix.style-new.new-style	새 스타일
 fix.style-new.paragraph	단락
 fix.style-new.style-based	다음을 기준으로 한 스타일
@@ -209,8 +210,11 @@ fix.symbols.circled-numbers-units	원 숫자 및 단위
 fix.symbols.symbols-special-characters	기호 및 특수 문자
 about.version	버전 {version}
 about.license	AGPL-3.0-only 또는 상업용 라이선스에 따라 제공됩니다.
+about.privacy	개인정보 처리방침
 about.hwp-spec-credit	본 제품은 한글과컴퓨터의 한글 문서 파일(.hwp) 공개 문서를 참고하여 개발하였습니다.
 about.update-available	새 버전을 사용할 수 있습니다.
+about.downloaded-licenses	다운로드한 항목의 라이선스
+about.licenses	포함된 구성 요소의 라이선스
 fix.picture-panel.rotate-flip	회전 및 대칭
 fix.picture-panel.rotate-left-90	왼쪽으로 90° 회전
 fix.picture-panel.rotate-right-90	오른쪽으로 90° 회전
@@ -471,6 +475,7 @@ fix.update.no	아니요
 fix.update.failed	ibisOffice를 업데이트할 수 없습니다.
 fix.update.failed.detail	다운로드 페이지에서 다시 내려받아 설치하십시오: {url}
 fix.update.translocated.detail	ibisOffice.app을 응용 프로그램 폴더로 옮긴 후 다시 열면 자동으로 업데이트할 수 있습니다.
+fix.update.not-writable.detail	쓰기 권한이 없습니다. 관리자에게 문의하십시오.
 fix.update.setting	시작할 때 업데이트 확인
 fix.update.setting.note	더 새로운 버전이 있으면 ibisOffice가 내려받은 후 업데이트할지 묻습니다.
 fix.update.log-path	업데이트 기록: {log}

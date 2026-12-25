@@ -242,20 +242,26 @@ fn m8_no_shortcut_shown() {
 }
 
 /// M9 (K0076 3): the keys are found through the menus' `shortcut`s (`run_menu_shortcut`), so hiding the text must not take them away: the
-/// lines keep their shortcuts, and ⌘Z undoes, ⌘Shift+Z redoes, ⌘S saves (a file, as the line does).
+/// lines keep their shortcuts but for the commands of several windows ([`OF_SEVERAL_WINDOWS`]), and ⌘Z undoes, ⌘Shift+Z redoes, ⌘S saves (a file, as the line does).
 fn m9_keys_still_work() {
-    let desktop: Vec<usize> = KINDS
+    /// The lines with a key that a phone does not have, by name (K0327: one window; a second one ended in a panic on Android).
+    const OF_SEVERAL_WINDOWS: [&str; 7] = ["window.list", "window.next", "window.previous", "window.new-window", "docx.new-window", "xlsx.new-window", "window.close-all"];
+    let with_key = |s: &mut Scenario| {
+        let mut lines: Vec<_> = lines_of_the_editor(s).into_iter().filter(|(id, _, _)| *id != "file.quit").filter_map(|(id, _, key)| Some((id, key?))).collect();
+        lines.sort();
+        lines
+    };
+    let desktop: Vec<Vec<(&str, &str)>> = KINDS
         .iter()
         .map(|&kind| {
             let mut s = document(kind);
-            lines_of_the_editor(&mut s).iter().filter(|(id, _, key)| key.is_some() && *id != "file.quit").count()
+            with_key(&mut s).into_iter().filter(|(id, _)| !OF_SEVERAL_WINDOWS.contains(id)).collect()
         })
         .collect();
     let _mobile = ForcedMobileOs::new();
     for (n, kind) in KINDS.into_iter().enumerate() {
         let mut s = document(kind);
-        let with_key = lines_of_the_editor(&mut s).iter().filter(|(id, _, key)| key.is_some() && *id != "file.quit").count();
-        assert_eq!(with_key, desktop[n], "{kind:?}: the lines keep the shortcuts the keys are found by");
+        assert_eq!(with_key(&mut s), desktop[n], "{kind:?}: the lines keep the shortcuts the keys are found by");
         s.update(|e, _, _| e.keyboard_closed = false);
         edit(&mut s, kind);
         assert!(s.with(|e, _| e.document.can_undo()), "{kind:?}: setup");

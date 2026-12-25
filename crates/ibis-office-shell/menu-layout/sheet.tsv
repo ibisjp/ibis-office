@@ -1,0 +1,657 @@
+# K0283: the menu bar of the spreadsheet screen (XLSX): the one place that says where a menu line is. build.rs makes the Rust tables from it.
+# menu: a menu of the bar (MenuId); its coloured tabs are in contexts.tsv (ctx:sheet:<ContextMenu>). path: the submenus a line is in (their label_key, / between).
+# kind: cmd, cmd-as (id under the words label_key), sep, sub (id may be empty; label_key its words), planned (label_key: menu_planned.tsv),
+# cmd-or-planned, dynamic (id: OpenWindows or Sidebars), none (a menu with no lines yet). note: why the line is there. Lines in the order of the menu.
+# All the kinds: crates/ibis-office-shell/build_menu_layout.rs.
+menu	path	kind	id	label_key	note
+File		cmd	file.start-window		The start window first (the user, K0002, 2026-11-12).
+File		sep			
+File		sub	file.new	file.new	
+File	file.new	cmd	file.new.document		
+File	file.new	cmd	file.new.workbook		
+File	file.new	cmd	file.new.presentation		
+File	file.new	cmd	file.new.diagram		
+File	file.new	cmd	xlsx.new-from-template		
+File		cmd	file.open		
+File		cmd	xlsx.refresh-sbom-review		
+File		cmd	xlsx.show-sbom-actions		
+File		sub-dynamic	file.recent	file.recent	
+File	file.recent	planned		menu.planned.sheet.file.1	
+File		sep			
+File		cmd	file.save		
+File		cmd	file.save-as		
+File		cmd	file.copy		
+File		cmd	xlsx.recover-unsaved		
+File		cmd-as	xlsx.open-and-repair	menu.as.sheet.xlsx.open-and-repair	
+File		sep			
+File		sub	file.export	file.export	
+File	file.export	cmd-or-planned	file.export.pdf	menu.planned.sheet.file.2	
+File	file.export	cmd	file.export.png		
+File	file.export	cmd	file.export.gif		
+File	file.export	cmd	file.export.svg		
+File	file.export	cmd-or-planned	xlsx.export-csv	menu.planned.sheet.file.3	
+File	file.export	cmd	xlsx.export-csv-sjis		
+File	file.export	cmd-or-planned	xlsx.export-tsv	menu.planned.sheet.file.4	
+File	file.export	cmd-as	xlsx.export-html	xlsx.export-html	
+File	file.export	cmd	xlsx.export-ods		
+File	file.export	cmd	xlsx.export-xltx		
+File	file.export	cmd	xlsx.export-without-macros		
+File	file.export	cmd	xlsx.export-xls		
+File		cmd	file.print		
+File		cmd-or-planned	window.open-in-office	menu.planned.sheet.file.5	
+File		sep			
+File		cmd	file.info		
+File		sub		menu.group.protect-workbook	
+File	menu.group.protect-workbook	cmd	file.protect		
+File	menu.group.protect-workbook	cmd-or-planned	xlsx.protect-sheet	menu.planned.sheet.file.6	
+File	menu.group.protect-workbook	cmd-or-planned	xlsx.protect-workbook	menu.planned.sheet.file.7	
+File	menu.group.protect-workbook	cmd	xlsx.read-only-recommended		
+File		sub		menu.group.workbook-options	
+File	menu.group.workbook-options	cmd-as	xlsx.autorecover-settings	menu.as.sheet.xlsx.autorecover-settings	
+File	menu.group.workbook-options	cmd-or-planned	xlsx.backup-save-settings	menu.planned.sheet.file.9	
+File	menu.group.workbook-options	planned		menu.planned.sheet.file.10	
+File	menu.group.workbook-options	cmd	xlsx.error-options		
+File	menu.group.workbook-options	planned		menu.planned.sheet.file.11	
+File		sep			
+File		cmd	tools.settings		
+File		cmd	file.close		
+File		cmd	file.quit		
+Edit		cmd	edit.undo		
+Edit		cmd	edit.redo		
+Edit		sep			
+Edit		cmd	edit.cut		
+Edit		sub		menu.group.copy	
+Edit	menu.group.copy	cmd	edit.copy		
+Edit	menu.group.copy	cmd	xlsx.copy-as-picture		
+Edit		cmd	edit.paste		
+Edit		sub	xlsx.paste-special	xlsx.paste-special	
+Edit	xlsx.paste-special	cmd	xlsx.paste-special-dialog		
+Edit	xlsx.paste-special	sep			
+Edit	xlsx.paste-special	cmd	xlsx.paste-all		
+Edit	xlsx.paste-special	cmd	xlsx.paste-formulas		
+Edit	xlsx.paste-special	cmd	xlsx.paste-values		
+Edit	xlsx.paste-special	cmd	xlsx.paste-formats		
+Edit	xlsx.paste-special	cmd	xlsx.paste-comments		
+Edit	xlsx.paste-special	cmd	xlsx.paste-validation		
+Edit	xlsx.paste-special	cmd	xlsx.paste-all-except-borders		
+Edit	xlsx.paste-special	cmd	xlsx.paste-column-widths		
+Edit	xlsx.paste-special	cmd	xlsx.paste-formulas-and-number-formats		
+Edit	xlsx.paste-special	cmd	xlsx.paste-values-and-number-formats		
+Edit	xlsx.paste-special	cmd	xlsx.paste-transpose		
+Edit	xlsx.paste-special	cmd	xlsx.paste-link		
+Edit	xlsx.paste-special	cmd	xlsx.paste-picture		
+Edit	xlsx.paste-special	cmd	xlsx.paste-linked-picture		
+Edit	xlsx.paste-special	sep			
+Edit	xlsx.paste-special	cmd	xlsx.paste-add		
+Edit	xlsx.paste-special	cmd	xlsx.paste-subtract		
+Edit	xlsx.paste-special	cmd	xlsx.paste-multiply		
+Edit	xlsx.paste-special	cmd	xlsx.paste-divide		
+Edit	xlsx.paste-special	sep			
+Edit	xlsx.paste-special	cmd	xlsx.paste-skip-blanks		
+Edit		cmd	edit.copy-format		
+Edit		cmd	edit.paste-format		
+Edit		sep			
+Edit		cmd	edit.select-all		
+Edit		cmd	edit.find-replace		
+Edit		cmd	edit.go-to		
+Edit		sub		menu.group.select	
+Edit	menu.group.select	cmd	xlsx.select-formulas		
+Edit	menu.group.select	cmd	xlsx.select-constants		
+Edit	menu.group.select	cmd	xlsx.select-blanks		
+Edit	menu.group.select	cmd	xlsx.select-conditional-formats		
+Edit	menu.group.select	cmd	xlsx.select-data-validation		
+Edit	menu.group.select	cmd	xlsx.select-visible-cells		
+Edit	menu.group.select	cmd-or-planned	xlsx.select-objects	menu.planned.sheet.edit.1	
+Edit		sep			
+Edit		sub	xlsx.fill-menu	xlsx.fill-menu	
+Edit	xlsx.fill-menu	cmd	xlsx.fill-down		
+Edit	xlsx.fill-menu	cmd	xlsx.fill-right		
+Edit	xlsx.fill-menu	cmd	xlsx.fill-up		
+Edit	xlsx.fill-menu	cmd	xlsx.fill-left		
+Edit	xlsx.fill-menu	sep			
+Edit	xlsx.fill-menu	cmd	xlsx.series		
+Edit	xlsx.fill-menu	cmd	xlsx.flash-fill		
+Edit		sub	xlsx.clear-menu	xlsx.clear-menu	
+Edit	xlsx.clear-menu	cmd	xlsx.clear-all		
+Edit	xlsx.clear-menu	cmd	xlsx.clear-formats		
+Edit	xlsx.clear-menu	cmd-or-planned	xlsx.clear-contents	menu.planned.sheet.edit.2	
+Edit	xlsx.clear-menu	cmd	xlsx.clear-comments		
+Edit	xlsx.clear-menu	cmd	xlsx.clear-hyperlinks		
+Edit		sub	xlsx.insert-cells-menu	xlsx.insert-cells-menu	
+Edit	xlsx.insert-cells-menu	cmd	xlsx.insert-row-above		
+Edit	xlsx.insert-cells-menu	cmd	xlsx.insert-row-below		
+Edit	xlsx.insert-cells-menu	cmd	xlsx.insert-column-left		
+Edit	xlsx.insert-cells-menu	cmd	xlsx.insert-column-right		
+Edit	xlsx.insert-cells-menu	cmd	xlsx.insert-cells		
+Edit	xlsx.insert-cells-menu	cmd	xlsx.insert-cells-right		
+Edit		sub	xlsx.delete-menu	xlsx.delete-menu	
+Edit	xlsx.delete-menu	cmd	xlsx.delete-row		
+Edit	xlsx.delete-menu	cmd	xlsx.delete-column		
+Edit	xlsx.delete-menu	cmd	xlsx.delete-cells		
+Edit	xlsx.delete-menu	cmd	xlsx.delete-cells-left		
+Edit		sub		menu.group.rows-columns	
+Edit	menu.group.rows-columns	cmd	xlsx.column-width		
+Edit	menu.group.rows-columns	cmd	xlsx.row-height		
+Edit	menu.group.rows-columns	cmd-or-planned	xlsx.autofit-row-height	menu.planned.sheet.edit.3	
+Edit	menu.group.rows-columns	cmd-or-planned	xlsx.autofit-column-width	menu.planned.sheet.edit.4	
+Edit	menu.group.rows-columns	cmd-as	xlsx.hide-rows	menu.as.sheet.xlsx.hide-rows	
+Edit	menu.group.rows-columns	cmd-as	xlsx.hide-columns	menu.as.sheet.xlsx.hide-columns	
+Edit		sub	xlsx.sheet-menu	xlsx.sheet-menu	
+Edit	xlsx.sheet-menu	cmd-as	xlsx.insert-sheet	menu.as.sheet.xlsx.insert-sheet	
+Edit	xlsx.sheet-menu	sep			
+Edit	xlsx.sheet-menu	cmd	xlsx.rename-sheet		
+Edit	xlsx.sheet-menu	cmd-or-planned	xlsx.tab-colors	menu.planned.sheet.edit.8	
+Edit	xlsx.sheet-menu	cmd	xlsx.duplicate-sheet		
+Edit	xlsx.sheet-menu	cmd	xlsx.move-sheet-left		
+Edit	xlsx.sheet-menu	cmd	xlsx.move-sheet-right		
+Edit	xlsx.sheet-menu	cmd	xlsx.move-sheet-first		
+Edit	xlsx.sheet-menu	cmd	xlsx.move-sheet-last		
+Edit	xlsx.sheet-menu	cmd	xlsx.move-copy-sheet		
+Edit	xlsx.sheet-menu	cmd	xlsx.hide-sheet		
+Edit	xlsx.sheet-menu	cmd-or-planned	xlsx.unhide-sheet	menu.planned.sheet.edit.7	
+Edit	xlsx.sheet-menu	cmd-or-planned	xlsx.delete-sheet	menu.planned.sheet.edit.9	
+Insert		cmd	xlsx.insert-table		
+Insert		sub	xlsx.pivot-insert	xlsx.pivot-insert	
+Insert	xlsx.pivot-insert	cmd	xlsx.recommended-pivots		
+Insert		sub	insert.chart	insert.chart	
+Insert	insert.chart	cmd	xlsx.recommended-charts		
+Insert	insert.chart	sep			
+Insert	insert.chart	cmd	pptx.insert-chart.column		
+Insert	insert.chart	cmd	pptx.insert-chart.stacked-column		
+Insert	insert.chart	cmd	pptx.insert-chart.percent-stacked-column		
+Insert	insert.chart	cmd	pptx.insert-chart.3d-clustered-column		
+Insert	insert.chart	cmd	pptx.insert-chart.3d-stacked-column		
+Insert	insert.chart	cmd	pptx.insert-chart.3d-percent-stacked-column		
+Insert	insert.chart	cmd	pptx.insert-chart.3d-column		
+Insert	insert.chart	sep			
+Insert	insert.chart	cmd	pptx.insert-chart.bar		
+Insert	insert.chart	cmd	pptx.insert-chart.stacked-bar		
+Insert	insert.chart	cmd	pptx.insert-chart.percent-stacked-bar		
+Insert	insert.chart	cmd	pptx.insert-chart.3d-clustered-bar		
+Insert	insert.chart	cmd	pptx.insert-chart.3d-stacked-bar		
+Insert	insert.chart	cmd	pptx.insert-chart.3d-percent-stacked-bar		
+Insert	insert.chart	sep			
+Insert	insert.chart	cmd	pptx.insert-chart.line		
+Insert	insert.chart	cmd	pptx.insert-chart.stacked-line		
+Insert	insert.chart	cmd	pptx.insert-chart.percent-stacked-line		
+Insert	insert.chart	cmd	pptx.insert-chart.3d-line		
+Insert	insert.chart	sep			
+Insert	insert.chart	cmd	pptx.insert-chart.area		
+Insert	insert.chart	cmd	pptx.insert-chart.stacked-area		
+Insert	insert.chart	cmd	pptx.insert-chart.percent-stacked-area		
+Insert	insert.chart	cmd	pptx.insert-chart.3d-area		
+Insert	insert.chart	cmd	pptx.insert-chart.3d-stacked-area		
+Insert	insert.chart	cmd	pptx.insert-chart.3d-percent-stacked-area		
+Insert	insert.chart	sep			
+Insert	insert.chart	cmd	pptx.insert-chart.pie		
+Insert	insert.chart	cmd	pptx.insert-chart.3d-pie		
+Insert	insert.chart	cmd	pptx.insert-chart.doughnut		
+Insert	insert.chart	cmd	pptx.insert-chart.pie-of-pie		
+Insert	insert.chart	cmd	pptx.insert-chart.bar-of-pie		
+Insert	insert.chart	sep			
+Insert	insert.chart	cmd	pptx.insert-chart.scatter		
+Insert	insert.chart	cmd	pptx.insert-chart.scatter-smooth		
+Insert	insert.chart	cmd	pptx.insert-chart.scatter-lines		
+Insert	insert.chart	cmd	pptx.insert-chart.bubble		
+Insert	insert.chart	sep			
+Insert	insert.chart	cmd	pptx.chrome.radar		
+Insert	insert.chart	cmd	pptx.chrome.filled-radar		
+Insert	insert.chart	sep			
+Insert	insert.chart	cmd	pptx.insert-chart.stock-hlc		
+Insert	insert.chart	cmd	pptx.insert-chart.stock-ohlc		
+Insert	insert.chart	cmd	pptx.insert-chart.stock-vhlc		
+Insert	insert.chart	cmd	pptx.insert-chart.stock-vohlc		
+Insert	insert.chart	sep			
+Insert	insert.chart	cmd	pptx.insert-chart.surface-3d		
+Insert	insert.chart	cmd	pptx.insert-chart.surface-3d-wireframe		
+Insert	insert.chart	cmd	pptx.insert-chart.contour		
+Insert	insert.chart	cmd	pptx.insert-chart.contour-wireframe		
+Insert	insert.chart	sep			
+Insert	insert.chart	cmd	pptx.insert-chart.combo-column-line		
+Insert	insert.chart	cmd	pptx.insert-chart.combo-column-line-secondary		
+Insert	insert.chart	cmd	pptx.insert-chart.combo-area-column		
+Insert	insert.chart	cmd	pptx.insert-chart.waterfall		
+Insert	insert.chart	cmd	pptx.insert-chart.histogram		
+Insert	insert.chart	cmd	pptx.insert-chart.pareto		
+Insert	insert.chart	cmd	pptx.insert-chart.funnel		
+Insert	insert.chart	cmd	pptx.insert-chart.box-whisker		
+Insert	insert.chart	cmd	pptx.insert-chart.treemap		
+Insert	insert.chart	cmd	pptx.insert-chart.sunburst		
+Insert	insert.chart	planned		menu.planned.sheet.insert.1	
+Insert		sub	xlsx.sparklines	xlsx.sparklines	
+Insert	xlsx.sparklines	cmd	xlsx.sparkline-line		
+Insert	xlsx.sparklines	cmd	xlsx.sparkline-column		
+Insert	xlsx.sparklines	cmd	xlsx.sparkline-winloss		
+Insert	xlsx.sparklines	sep			
+Insert	xlsx.sparklines	sub	xlsx.sparkline-styles	xlsx.sparkline-styles	
+Insert	xlsx.sparklines/xlsx.sparkline-styles	cmd	xlsx.sparkline-style-1		
+Insert	xlsx.sparklines/xlsx.sparkline-styles	cmd	xlsx.sparkline-style-2		
+Insert	xlsx.sparklines/xlsx.sparkline-styles	cmd	xlsx.sparkline-style-3		
+Insert	xlsx.sparklines/xlsx.sparkline-styles	cmd	xlsx.sparkline-style-4		
+Insert	xlsx.sparklines/xlsx.sparkline-styles	cmd	xlsx.sparkline-style-5		
+Insert	xlsx.sparklines/xlsx.sparkline-styles	cmd	xlsx.sparkline-style-6		
+Insert	xlsx.sparklines	sub-dynamic	xlsx.sparkline-colors	xlsx.sparkline-colors	
+Insert	xlsx.sparklines	sub	xlsx.sparkline-marker-colors	xlsx.sparkline-marker-colors	
+Insert	xlsx.sparklines/xlsx.sparkline-marker-colors	sub-dynamic	xlsx.sparkline-marker-color-negative	xlsx.sparkline-marker-color-negative	
+Insert	xlsx.sparklines/xlsx.sparkline-marker-colors	sub-dynamic	xlsx.sparkline-marker-color-markers	xlsx.sparkline-marker-color-markers	
+Insert	xlsx.sparklines/xlsx.sparkline-marker-colors	sub-dynamic	xlsx.sparkline-marker-color-high	xlsx.sparkline-marker-color-high	
+Insert	xlsx.sparklines/xlsx.sparkline-marker-colors	sub-dynamic	xlsx.sparkline-marker-color-low	xlsx.sparkline-marker-color-low	
+Insert	xlsx.sparklines/xlsx.sparkline-marker-colors	sub-dynamic	xlsx.sparkline-marker-color-first	xlsx.sparkline-marker-color-first	
+Insert	xlsx.sparklines/xlsx.sparkline-marker-colors	sub-dynamic	xlsx.sparkline-marker-color-last	xlsx.sparkline-marker-color-last	
+Insert	xlsx.sparklines	sub	xlsx.sparkline-weight	xlsx.sparkline-weight	
+Insert	xlsx.sparklines/xlsx.sparkline-weight	cmd	xlsx.sparkline-weight-75		
+Insert	xlsx.sparklines/xlsx.sparkline-weight	cmd	xlsx.sparkline-weight-100		
+Insert	xlsx.sparklines/xlsx.sparkline-weight	cmd	xlsx.sparkline-weight-150		
+Insert	xlsx.sparklines/xlsx.sparkline-weight	cmd	xlsx.sparkline-weight-225		
+Insert	xlsx.sparklines	sub	xlsx.sparkline-points	xlsx.sparkline-points	
+Insert	xlsx.sparklines/xlsx.sparkline-points	cmd	xlsx.sparkline-high-point		
+Insert	xlsx.sparklines/xlsx.sparkline-points	cmd	xlsx.sparkline-low-point		
+Insert	xlsx.sparklines/xlsx.sparkline-points	cmd	xlsx.sparkline-negative-points		
+Insert	xlsx.sparklines/xlsx.sparkline-points	cmd	xlsx.sparkline-first-point		
+Insert	xlsx.sparklines/xlsx.sparkline-points	cmd	xlsx.sparkline-last-point		
+Insert	xlsx.sparklines/xlsx.sparkline-points	cmd	xlsx.sparkline-markers		
+Insert	xlsx.sparklines	sub	xlsx.sparkline-empty-cells	xlsx.sparkline-empty-cells	
+Insert	xlsx.sparklines/xlsx.sparkline-empty-cells	cmd	xlsx.sparkline-empty-gap		
+Insert	xlsx.sparklines/xlsx.sparkline-empty-cells	cmd	xlsx.sparkline-empty-zero		
+Insert	xlsx.sparklines/xlsx.sparkline-empty-cells	cmd	xlsx.sparkline-empty-span		
+Insert	xlsx.sparklines	sub	xlsx.sparkline-display-hidden	xlsx.sparkline-display-hidden	
+Insert	xlsx.sparklines/xlsx.sparkline-display-hidden	cmd	xlsx.sparkline-display-hidden-on		
+Insert	xlsx.sparklines/xlsx.sparkline-display-hidden	cmd	xlsx.sparkline-display-hidden-off		
+Insert	xlsx.sparklines	sub	xlsx.sparkline-date-axis-menu	xlsx.sparkline-date-axis-menu	
+Insert	xlsx.sparklines/xlsx.sparkline-date-axis-menu	cmd	xlsx.sparkline-date-axis-on		
+Insert	xlsx.sparklines/xlsx.sparkline-date-axis-menu	cmd	xlsx.sparkline-date-axis-off		
+Insert	xlsx.sparklines/xlsx.sparkline-date-axis-menu	sep			
+Insert	xlsx.sparklines/xlsx.sparkline-date-axis-menu	cmd	xlsx.sparkline-show-axis		
+Insert	xlsx.sparklines/xlsx.sparkline-date-axis-menu	cmd	xlsx.sparkline-right-to-left		
+Insert	xlsx.sparklines/xlsx.sparkline-date-axis-menu	sep			
+Insert	xlsx.sparklines/xlsx.sparkline-date-axis-menu	cmd	xlsx.sparkline-min-individual		
+Insert	xlsx.sparklines/xlsx.sparkline-date-axis-menu	cmd	xlsx.sparkline-min-group		
+Insert	xlsx.sparklines/xlsx.sparkline-date-axis-menu	cmd	xlsx.sparkline-min-custom		
+Insert	xlsx.sparklines/xlsx.sparkline-date-axis-menu	sep			
+Insert	xlsx.sparklines/xlsx.sparkline-date-axis-menu	cmd	xlsx.sparkline-max-individual		
+Insert	xlsx.sparklines/xlsx.sparkline-date-axis-menu	cmd	xlsx.sparkline-max-group		
+Insert	xlsx.sparklines/xlsx.sparkline-date-axis-menu	cmd	xlsx.sparkline-max-custom		
+Insert	xlsx.sparklines	sep			
+Insert	xlsx.sparklines	cmd	xlsx.sparkline-group		
+Insert	xlsx.sparklines	cmd	xlsx.sparkline-ungroup		
+Insert		cmd	xlsx.insert-slicer		
+Insert		cmd	xlsx.insert-timeline		
+Insert		sep			
+Insert		cmd	insert.text-box		
+Insert		sub	insert.image	insert.image	
+Insert	insert.image	cmd	xlsx.insert-picture-in-cell		
+Insert	insert.image	cmd-or-planned	xlsx.insert-picture-over-cells	menu.planned.sheet.insert.2	
+Insert	insert.image	cmd	xlsx.camera-tool		
+Insert	insert.image	planned		menu.planned.sheet.insert.3	
+Insert	insert.image	cmd	xlsx.3d-model		
+Insert	insert.image	sub	xlsx.screenshot	xlsx.screenshot	
+Insert	insert.image/xlsx.screenshot	cmd	xlsx.screenshot.available-windows		
+Insert	insert.image/xlsx.screenshot	cmd	xlsx.screenshot.clipping		
+Insert	insert.image/xlsx.screenshot	cmd	xlsx.screenshot.clipboard		
+Insert	insert.image	cmd	insert.medical-image		
+Insert		sub-dynamic	insert.shape	menu.group.shapes	The shared gallery of pictures (K0031, as the document's K0006): the lines and every shape, four to a row, under the menu's words.
+Insert		sub	insert.smartart	insert.smartart	
+Insert	insert.smartart	cmd	pptx.insert.smartart.list		
+Insert	insert.smartart	cmd	pptx.insert.smartart.vlist		
+Insert	insert.smartart	sep			
+Insert	insert.smartart	cmd	pptx.insert.smartart.process		
+Insert	insert.smartart	cmd	pptx.insert.smartart.chevron		
+Insert	insert.smartart	sep			
+Insert	insert.smartart	cmd	pptx.insert.smartart.cycle		
+Insert	insert.smartart	cmd	pptx.insert.smartart.hierarchy		
+Insert	insert.smartart	cmd	pptx.insert.smartart.relationship		
+Insert	insert.smartart	cmd	pptx.insert.smartart.matrix		
+Insert	insert.smartart	cmd	pptx.insert.smartart.pyramid		
+Insert	insert.smartart	cmd	pptx.insert.smartart.picture		
+Insert		sep			
+Insert		cmd	insert.link		
+Insert		cmd	insert.comment		
+Insert		sep			
+Insert		planned		menu.planned.sheet.insert.5	
+Insert		sub		menu.group.text	
+Insert	menu.group.text	cmd	xlsx.header-footer		
+Insert	menu.group.text	cmd	xlsx.insert.wordart		
+Insert	menu.group.text	cmd	insert.signature-line		
+Insert	menu.group.text	planned		menu.planned.sheet.insert.6	
+Insert		cmd	insert.symbol		
+Insert		cmd	xlsx.insert-cell-checkbox		The cell check box (Microsoft 365's, #32) on the Insert menu itself, just above Controls (the user, J3 of the issue sheet, 2026-11-12): Controls holds the form controls.
+Insert		sub		menu.group.controls	
+Insert	menu.group.controls	cmd	xlsx.insert-control.checkbox		
+Insert	menu.group.controls	cmd	xlsx.insert-control.button		
+Insert	menu.group.controls	cmd	xlsx.insert-control.dropdown		
+Insert	menu.group.controls	cmd	xlsx.insert-control.radio		
+Insert	menu.group.controls	sep			
+Insert	menu.group.controls	cmd	xlsx.design-mode		
+Insert	menu.group.controls	cmd	xlsx.control-properties		
+Insert		sub		menu.group.media	
+Insert	menu.group.media	cmd-as	insert.video	menu.as.sheet.insert.video	
+Insert	menu.group.media	cmd-as	insert.audio	menu.as.sheet.insert.audio	
+PageLayout		cmd-as	xlsx.theme-palette	menu.as.sheet.xlsx.theme-palette	
+PageLayout		sub	xlsx.theme-fonts	xlsx.theme-fonts	
+PageLayout	xlsx.theme-fonts	cmd	xlsx.theme-fonts.office		
+PageLayout	xlsx.theme-fonts	cmd	xlsx.theme-fonts.calibri		
+PageLayout	xlsx.theme-fonts	cmd	xlsx.theme-fonts.arial		
+PageLayout	xlsx.theme-fonts	cmd	xlsx.theme-fonts.times		
+PageLayout	xlsx.theme-fonts	cmd	xlsx.theme-fonts.century-gothic		
+PageLayout	xlsx.theme-fonts	cmd	xlsx.theme-fonts.meiryo		
+PageLayout	xlsx.theme-fonts	cmd	xlsx.theme-fonts.customize		
+PageLayout		sub	xlsx.theme-effects	menu.as.sheet.xlsx.theme-effects	
+PageLayout	menu.as.sheet.xlsx.theme-effects	cmd	xlsx.theme-effects.office		
+PageLayout	menu.as.sheet.xlsx.theme-effects	cmd	xlsx.theme-effects.office-2007-2010		
+PageLayout	menu.as.sheet.xlsx.theme-effects	cmd	xlsx.theme-effects.metro		
+PageLayout	menu.as.sheet.xlsx.theme-effects	cmd	xlsx.theme-effects.aspect		
+PageLayout	menu.as.sheet.xlsx.theme-effects	cmd	xlsx.theme-effects.apex		
+PageLayout	menu.as.sheet.xlsx.theme-effects	cmd	xlsx.theme-effects.slate		
+PageLayout	menu.as.sheet.xlsx.theme-effects	cmd	xlsx.theme-effects.median		
+PageLayout	menu.as.sheet.xlsx.theme-effects	cmd	xlsx.theme-effects.glossy		
+PageLayout	menu.as.sheet.xlsx.theme-effects	cmd	xlsx.theme-effects.bubbles		
+PageLayout	menu.as.sheet.xlsx.theme-effects	cmd	xlsx.theme-effects.shadow		
+PageLayout		sep			
+PageLayout		cmd	file.page-setup		
+PageLayout		sub	xlsx.margins	xlsx.margins	
+PageLayout	xlsx.margins	cmd	xlsx.margins-normal		
+PageLayout	xlsx.margins	cmd	xlsx.margins-wide		
+PageLayout	xlsx.margins	cmd	xlsx.margins-narrow		
+PageLayout	xlsx.margins	sep			
+PageLayout	xlsx.margins	cmd	xlsx.margins-custom		
+PageLayout		sub	xlsx.page-orientation	xlsx.page-orientation	
+PageLayout	xlsx.page-orientation	cmd	xlsx.orientation-portrait		
+PageLayout	xlsx.page-orientation	cmd	xlsx.orientation-landscape		
+PageLayout		sub	xlsx.paper-size	xlsx.paper-size	
+PageLayout	xlsx.paper-size	cmd-or-planned	page.paper-a4	menu.planned.sheet.pagelayout.1	
+PageLayout	xlsx.paper-size	cmd-or-planned	page.paper-a3	menu.planned.sheet.pagelayout.2	
+PageLayout	xlsx.paper-size	cmd-or-planned	page.paper-b5	menu.planned.sheet.pagelayout.3	
+PageLayout	xlsx.paper-size	cmd-or-planned	page.paper-letter	menu.planned.sheet.pagelayout.4	
+PageLayout		sub	xlsx.print-area-menu	xlsx.print-area-menu	
+PageLayout	xlsx.print-area-menu	cmd	xlsx.set-print-area		
+PageLayout	xlsx.print-area-menu	cmd	xlsx.print-area-add		
+PageLayout	xlsx.print-area-menu	cmd	xlsx.clear-print-area		
+PageLayout		sub		menu.group.page-breaks	
+PageLayout	menu.group.page-breaks	cmd	xlsx.page-break		
+PageLayout	menu.group.page-breaks	planned		menu.planned.sheet.pagelayout.5	
+PageLayout	menu.group.page-breaks	planned		menu.planned.sheet.pagelayout.6	
+PageLayout		planned		menu.planned.sheet.pagelayout.7	
+PageLayout		sub	xlsx.print-titles	xlsx.print-titles	
+PageLayout	xlsx.print-titles	cmd	xlsx.print-titles-dialog		
+PageLayout	xlsx.print-titles	cmd	xlsx.print-titles-set-rows		
+PageLayout	xlsx.print-titles	cmd	xlsx.print-titles-clear		
+PageLayout		sep			
+PageLayout		sub	xlsx.scale-to-fit	xlsx.scale-to-fit	
+PageLayout	xlsx.scale-to-fit	cmd	xlsx.scale-width-auto		
+PageLayout	xlsx.scale-to-fit	cmd	xlsx.scale-width-1		
+PageLayout	xlsx.scale-to-fit	cmd	xlsx.scale-width-2		
+PageLayout	xlsx.scale-to-fit	sep			
+PageLayout	xlsx.scale-to-fit	cmd	xlsx.scale-height-auto		
+PageLayout	xlsx.scale-to-fit	cmd	xlsx.scale-height-1		
+PageLayout	xlsx.scale-to-fit	cmd	xlsx.scale-height-2		
+PageLayout	xlsx.scale-to-fit	sep			
+PageLayout	xlsx.scale-to-fit	cmd	xlsx.print-scale-100		
+PageLayout	xlsx.scale-to-fit	cmd	xlsx.print-scale-80		
+PageLayout	xlsx.scale-to-fit	cmd	xlsx.scale-50		
+PageLayout		sub		menu.group.gridlines	
+PageLayout	menu.group.gridlines	cmd-as	xlsx.gridlines	menu.as.sheet.xlsx.gridlines	
+PageLayout	menu.group.gridlines	planned		menu.planned.sheet.pagelayout.9	
+PageLayout		sub		menu.group.headings	
+PageLayout	menu.group.headings	planned		menu.planned.sheet.pagelayout.10	
+PageLayout	menu.group.headings	planned		menu.planned.sheet.pagelayout.11	
+Formulas		cmd	xlsx.insert-function		
+Formulas		sub		menu.group.autosum	
+Formulas	menu.group.autosum	cmd	xlsx.autosum		
+Formulas	menu.group.autosum	cmd	xlsx.autosum.average		
+Formulas	menu.group.autosum	cmd	xlsx.autosum.count		
+Formulas	menu.group.autosum	cmd	xlsx.autosum.max		
+Formulas	menu.group.autosum	cmd	xlsx.autosum.min		
+Formulas		sub	xlsx.recent-functions	menu.as.sheet.xlsx.recent-functions	
+Formulas	menu.as.sheet.xlsx.recent-functions	cmd	xlsx.fn.sum		
+Formulas	menu.as.sheet.xlsx.recent-functions	cmd	xlsx.fn.average		
+Formulas	menu.as.sheet.xlsx.recent-functions	cmd	xlsx.fn.if		
+Formulas	menu.as.sheet.xlsx.recent-functions	cmd	xlsx.fn.count		
+Formulas	menu.as.sheet.xlsx.recent-functions	cmd	xlsx.fn.max		
+Formulas	menu.as.sheet.xlsx.recent-functions	cmd	xlsx.fn.min		
+Formulas	menu.as.sheet.xlsx.recent-functions	cmd	xlsx.fn.vlookup		
+Formulas	menu.as.sheet.xlsx.recent-functions	cmd	xlsx.fn.xlookup		
+Formulas		sub		menu.group.function-library	
+Formulas	menu.group.function-library	sub	xlsx.financial-functions	menu.as.sheet.xlsx.financial-functions	
+Formulas	menu.group.function-library/menu.as.sheet.xlsx.financial-functions	cmd	xlsx.fn.pmt		
+Formulas	menu.group.function-library/menu.as.sheet.xlsx.financial-functions	cmd	xlsx.fn.fv		
+Formulas	menu.group.function-library/menu.as.sheet.xlsx.financial-functions	cmd	xlsx.fn.pv		
+Formulas	menu.group.function-library/menu.as.sheet.xlsx.financial-functions	cmd	xlsx.fn.npv		
+Formulas	menu.group.function-library/menu.as.sheet.xlsx.financial-functions	cmd	xlsx.fn.irr		
+Formulas	menu.group.function-library/menu.as.sheet.xlsx.financial-functions	cmd	xlsx.fn.rate		
+Formulas	menu.group.function-library/menu.as.sheet.xlsx.financial-functions	cmd	xlsx.fn.nper		
+Formulas	menu.group.function-library	sub	xlsx.logical-functions	menu.as.sheet.xlsx.logical-functions	
+Formulas	menu.group.function-library/menu.as.sheet.xlsx.logical-functions	cmd	xlsx.fn.ifs		
+Formulas	menu.group.function-library/menu.as.sheet.xlsx.logical-functions	cmd	xlsx.fn.iferror		
+Formulas	menu.group.function-library/menu.as.sheet.xlsx.logical-functions	cmd	xlsx.fn.and		
+Formulas	menu.group.function-library/menu.as.sheet.xlsx.logical-functions	cmd	xlsx.fn.or		
+Formulas	menu.group.function-library/menu.as.sheet.xlsx.logical-functions	cmd	xlsx.fn.not		
+Formulas	menu.group.function-library	sub	xlsx.text-functions	menu.as.sheet.xlsx.text-functions	
+Formulas	menu.group.function-library/menu.as.sheet.xlsx.text-functions	cmd	xlsx.fn.concat		
+Formulas	menu.group.function-library/menu.as.sheet.xlsx.text-functions	cmd	xlsx.fn.text		
+Formulas	menu.group.function-library/menu.as.sheet.xlsx.text-functions	cmd	xlsx.fn.left		
+Formulas	menu.group.function-library/menu.as.sheet.xlsx.text-functions	cmd	xlsx.fn.right		
+Formulas	menu.group.function-library/menu.as.sheet.xlsx.text-functions	cmd	xlsx.fn.mid		
+Formulas	menu.group.function-library/menu.as.sheet.xlsx.text-functions	cmd	xlsx.fn.len		
+Formulas	menu.group.function-library/menu.as.sheet.xlsx.text-functions	cmd	xlsx.fn.trim		
+Formulas	menu.group.function-library/menu.as.sheet.xlsx.text-functions	cmd	xlsx.fn.substitute		
+Formulas	menu.group.function-library	cmd-or-planned	xlsx.datetime-functions	menu.planned.sheet.formulas.5	
+Formulas	menu.group.function-library	sub	xlsx.lookup-functions	menu.as.sheet.xlsx.lookup-functions	
+Formulas	menu.group.function-library/menu.as.sheet.xlsx.lookup-functions	cmd	xlsx.fn.hlookup		
+Formulas	menu.group.function-library/menu.as.sheet.xlsx.lookup-functions	cmd	xlsx.fn.index		
+Formulas	menu.group.function-library/menu.as.sheet.xlsx.lookup-functions	cmd	xlsx.fn.match		
+Formulas	menu.group.function-library/menu.as.sheet.xlsx.lookup-functions	cmd	xlsx.fn.xmatch		
+Formulas	menu.group.function-library/menu.as.sheet.xlsx.lookup-functions	cmd	xlsx.fn.filter		
+Formulas	menu.group.function-library/menu.as.sheet.xlsx.lookup-functions	cmd	xlsx.fn.unique		
+Formulas	menu.group.function-library/menu.as.sheet.xlsx.lookup-functions	cmd	xlsx.fn.sort		
+Formulas	menu.group.function-library	sub	xlsx.math-functions	menu.as.sheet.xlsx.math-functions	
+Formulas	menu.group.function-library/menu.as.sheet.xlsx.math-functions	cmd	xlsx.fn.sumif		
+Formulas	menu.group.function-library/menu.as.sheet.xlsx.math-functions	cmd	xlsx.fn.sumifs		
+Formulas	menu.group.function-library/menu.as.sheet.xlsx.math-functions	cmd	xlsx.fn.round		
+Formulas	menu.group.function-library/menu.as.sheet.xlsx.math-functions	cmd	xlsx.fn.roundup		
+Formulas	menu.group.function-library/menu.as.sheet.xlsx.math-functions	cmd	xlsx.fn.rounddown		
+Formulas	menu.group.function-library/menu.as.sheet.xlsx.math-functions	cmd	xlsx.fn.abs		
+Formulas	menu.group.function-library/menu.as.sheet.xlsx.math-functions	cmd	xlsx.fn.product		
+Formulas	menu.group.function-library/menu.as.sheet.xlsx.math-functions	cmd	xlsx.fn.mod		
+Formulas	menu.group.function-library	sub	xlsx.other-functions	xlsx.other-functions	
+Formulas	menu.group.function-library/xlsx.other-functions	cmd	xlsx.fn.countif		
+Formulas	menu.group.function-library/xlsx.other-functions	cmd	xlsx.fn.countifs		
+Formulas	menu.group.function-library/xlsx.other-functions	cmd	xlsx.fn.averageif		
+Formulas	menu.group.function-library/xlsx.other-functions	cmd	xlsx.fn.median		
+Formulas	menu.group.function-library/xlsx.other-functions	cmd	xlsx.fn.stdev-s		
+Formulas	menu.group.function-library/xlsx.other-functions	cmd	xlsx.fn.isblank		
+Formulas	menu.group.function-library/xlsx.other-functions	cmd	xlsx.fn.iserror		
+Formulas		sep			
+Formulas		cmd	xlsx.name-manager		
+Formulas		cmd	xlsx.define-name		
+Formulas		sub	xlsx.use-in-formula	xlsx.use-in-formula	
+Formulas	xlsx.use-in-formula	cmd	xlsx.use-in-formula-paste		
+Formulas		sub	xlsx.create-from-selection	xlsx.create-from-selection	
+Formulas	xlsx.create-from-selection	cmd	xlsx.create-names-top-row		
+Formulas	xlsx.create-from-selection	cmd	xlsx.create-names-left-col		
+Formulas	xlsx.create-from-selection	cmd	xlsx.create-names-both		
+Formulas		sep			
+Formulas		cmd	xlsx.trace-precedents		
+Formulas		cmd	xlsx.trace-dependents		
+Formulas		sub	xlsx.remove-arrows	xlsx.remove-arrows	
+Formulas	xlsx.remove-arrows	cmd	xlsx.remove-all-arrows		
+Formulas	xlsx.remove-arrows	cmd	xlsx.remove-precedent-arrows		
+Formulas	xlsx.remove-arrows	cmd	xlsx.remove-dependent-arrows		
+Formulas		cmd	xlsx.show-formulas		
+Formulas		cmd	xlsx.evaluate-formula		
+Formulas		sep			
+Formulas		cmd	xlsx.calculate-now		
+Formulas		cmd	xlsx.calculate-sheet		
+Formulas		sub	xlsx.calculate-options	xlsx.calculate-options	
+Formulas	xlsx.calculate-options	cmd	xlsx.calculate-auto		
+Formulas	xlsx.calculate-options	cmd	xlsx.calculate-auto-no-table		
+Formulas	xlsx.calculate-options	cmd	xlsx.calculate-manual		
+Formulas	xlsx.calculate-options	cmd-as	xlsx.precision-as-displayed	menu.as.sheet.xlsx.precision-as-displayed	
+Formulas	xlsx.calculate-options	cmd	xlsx.iterative-calculation		
+Data		sub	xlsx.get-data	xlsx.get-data	
+Data	xlsx.get-data	planned		menu.planned.sheet.data.1	
+Data	xlsx.get-data	cmd	xlsx.query-from-table		
+Data	xlsx.get-data	cmd	xlsx.import-text		
+Data	xlsx.get-data	cmd	xlsx.query-from-parquet		
+Data	xlsx.get-data	cmd	xlsx.query-from-parquet-folder		
+Data	xlsx.get-data	cmd	xlsx.query-from-json-lines		
+Data	xlsx.get-data	cmd	xlsx.query-from-json-array		
+Data	xlsx.get-data	cmd	xlsx.query-from-delimited		
+Data	xlsx.get-data	cmd	xlsx.query-from-arrow-ipc		
+Data	xlsx.get-data	cmd	xlsx.query-from-avro		
+Data	xlsx.get-data	cmd	xlsx.query-from-sqlite		
+Data	xlsx.get-data	cmd	xlsx.query-from-sql		
+Data	xlsx.get-data	cmd	xlsx.refresh-sql-queries		
+Data	xlsx.get-data	cmd	xlsx.query-blank		
+Data	xlsx.get-data	cmd	xlsx.apply-medical-master		GitHub issue #246: an opened receipt's codes named from a master CSV.
+Data	xlsx.get-data	planned		menu.planned.sheet.data.2	
+Data		cmd	xlsx.queries		
+Data		cmd	xlsx.external-links		
+Data		sub	xlsx.pivot-refresh-all	xlsx.pivot-refresh-all	
+Data	xlsx.pivot-refresh-all	cmd-or-planned	xlsx.pivot-refresh	menu.planned.sheet.data.3	
+Data	xlsx.pivot-refresh-all	planned		menu.planned.sheet.data.4	
+Data		sep			
+Data		cmd	xlsx.sort		
+Data		cmd-as	xlsx.sort-descending	menu.as.sheet.xlsx.sort-descending	
+Data		cmd	xlsx.sort-manage		
+Data		cmd	xlsx.filter		
+Data		cmd	xlsx.clear-filter		
+Data		sub		menu.group.advanced-filter	
+Data	menu.group.advanced-filter	cmd	xlsx.reapply-filter		
+Data	menu.group.advanced-filter	cmd	xlsx.advanced-filter		
+Data		sep			
+Data		cmd	xlsx.text-to-columns		
+Data		cmd	xlsx.remove-duplicates		
+Data		sub		menu.group.data-validation	
+Data	menu.group.data-validation	cmd	xlsx.validation		
+Data	menu.group.data-validation	cmd-or-planned	xlsx.validation.circle-invalid	menu.planned.sheet.data.7	
+Data	menu.group.data-validation	cmd-or-planned	xlsx.validation.clear-circles	menu.planned.sheet.data.8	
+Data		cmd	xlsx.consolidate		
+Data		sep			
+Data		sub		menu.group.what-if	
+Data	menu.group.what-if	cmd	xlsx.scenario-manager		
+Data	menu.group.what-if	cmd	xlsx.goal-seek		
+Data	menu.group.what-if	cmd	xlsx.data-table		
+Data		cmd	xlsx.forecast-sheet		
+Data		cmd	xlsx.solver		
+Data		sep			
+Data		cmd	xlsx.group		
+Data		cmd	xlsx.ungroup		
+Data		cmd	xlsx.subtotal		
+Data		sub		menu.group.show-detail	
+Data	menu.group.show-detail	cmd	xlsx.pivot-show-details		
+Data	menu.group.show-detail	cmd	xlsx.expand		
+Data	menu.group.show-detail	cmd	xlsx.collapse		
+Data		sub		menu.group.outline-settings	
+Data	menu.group.outline-settings	cmd	xlsx.outline-summary-below		
+Data	menu.group.outline-settings	cmd	xlsx.outline-summary-right		
+Data		sep			
+Data		cmd	xlsx.data-analysis		
+Data		cmd	xlsx.show-verifiable-credentials		
+Review		cmd	xlsx.protect-sheet		K0055: the protection first, then the proofing, then the checks, then the notes.
+Review		cmd	xlsx.allow-edit-ranges		
+Review		cmd	xlsx.lock-cells		
+Review		cmd	xlsx.hide-formulas		
+Review		sep			
+Review		cmd	xlsx.spelling.check		
+Review		cmd	xlsx.thesaurus		
+Review		cmd	tools.dictionary		
+Review		planned		menu.planned.sheet.review.1	
+Review		planned		menu.planned.sheet.review.2	
+Review		cmd	xlsx.autocorrect		
+Review		sep			
+Review		cmd	review.accessibility-check		
+Review		cmd	xlsx.machine-readability-check		
+Review		cmd	xlsx.medical-data-check		GitHub issue #246: dates in a Japanese era and names written with variant characters.
+Review		cmd	review.pii-check		
+Review		cmd	review.compatibility-check		
+Review		sep			
+Review		cmd-or-planned	xlsx.new-note	menu.planned.sheet.review.3	
+Review		sub	insert.comment	insert.comment	
+Review	insert.comment	cmd	xlsx.delete-comment		
+Review	insert.comment	cmd-or-planned	xlsx.previous-comment	menu.planned.sheet.review.4	
+Review	insert.comment	cmd-or-planned	xlsx.next-comment	menu.planned.sheet.review.5	
+Review		sub	xlsx.select-notes	xlsx.select-notes	
+Review	xlsx.select-notes	cmd	xlsx.show-all-notes		
+Review	xlsx.select-notes	planned		menu.planned.sheet.review.6	
+Review		sep			
+Review		cmd	xlsx.hide-ink		
+View		cmd	xlsx.normal-view		
+View		cmd	xlsx.page-break-preview		
+View		cmd	xlsx.page-layout		
+View		cmd	xlsx.custom-views		
+View		sep			
+View		cmd	xlsx.ruler		
+View		cmd	xlsx.formula-bar		
+View		cmd	xlsx.headings		
+View		cmd	xlsx.show-zeros		
+View		cmd	xlsx.toggle-phonetic		
+View		cmd	xlsx.phonetic-edit		
+View		sep			
+View		sub	xlsx.freeze-panes	xlsx.freeze-panes	
+View	xlsx.freeze-panes	cmd	xlsx.freeze-at-selection		
+View	xlsx.freeze-panes	cmd	xlsx.freeze-top-row		
+View	xlsx.freeze-panes	cmd	xlsx.freeze-first-column		
+View	xlsx.freeze-panes	cmd	xlsx.unfreeze-panes		
+View		sub	view.zoom	view.zoom	
+View	view.zoom	cmd	view.zoom-in		
+View	view.zoom	cmd	view.zoom-out		
+View	view.zoom	sep			
+View	view.zoom	cmd	view.zoom-400		
+View	view.zoom	cmd	view.zoom-200		
+View	view.zoom	cmd	view.zoom-100		
+View	view.zoom	cmd	view.zoom-66		
+View	view.zoom	cmd	view.zoom-50		
+View	view.zoom	cmd	view.zoom-33		
+View	view.zoom	sep			
+View	view.zoom	cmd	view.zoom-fit		
+View	view.zoom	sep			
+View	view.zoom	cmd	view.zoom-dialog		
+View	view.zoom	planned		menu.planned.sheet.view.1	
+View	view.zoom	planned		menu.planned.sheet.view.2	
+View	view.zoom	cmd	xlsx.zoom-selection		
+View		sep			
+View		cmd	view.print-colors		
+View		cmd	view.menus		
+View		sep			
+View		cmd	xlsx.open-vba-editor		
+View		cmd	xlsx.open-vba-macros		
+View		cmd	xlsx.record-macro		
+Window		cmd	window.list		
+Window		cmd	window.next		
+Window		cmd	window.previous		
+Window		sep			
+Window		dynamic	Sidebars		
+Window		sep			
+Window		cmd	window.new-window		
+Window		sub		menu.group.arrange-windows	
+Window	menu.group.arrange-windows	cmd	window.tile-side-by-side		
+Window	menu.group.arrange-windows	cmd	window.tile-stacked		
+Window	menu.group.arrange-windows	cmd	window.cascade		
+Window	menu.group.arrange-windows	cmd	window.arrange-all		
+Window	menu.group.arrange-windows	sep			
+Window	menu.group.arrange-windows	cmd	window.merge-all-windows		
+Window	menu.group.arrange-windows	cmd	window.move-tab-to-new-window		
+Window		sub		menu.group.view-side-by-side	
+Window	menu.group.view-side-by-side	cmd-or-planned	view.side-by-side	menu.planned.sheet.window.1	
+Window	menu.group.view-side-by-side	cmd-as	xlsx.sync-scrolling	menu.as.sheet.xlsx.sync-scrolling	
+Window	menu.group.view-side-by-side	cmd-as	xlsx.reset-window-position	menu.as.sheet.xlsx.reset-window-position	
+Window		cmd	xlsx.split		
+Window		cmd-as	xlsx.hide-window	menu.as.sheet.xlsx.hide-window	
+Window		cmd-as	xlsx.unhide-window	menu.as.sheet.xlsx.unhide-window	
+Window		sep			
+Window		cmd	view.fullscreen		
+Window		cmd	window.bring-all-front		
+Window		cmd	window.close-all		
+Window		sep			
+Window		dynamic	OpenWindows		
+Help		cmd	help.search		
+Help		cmd	help.help		
+Help		cmd	help.shortcuts		
+Help		sep			
+Help		cmd	help.check-update		
+Help		cmd	help.update-log		
+Help		cmd	help.register-desktop		
+Help		cmd	help.setup		
+Help		sep			
+Help		cmd	help.source-code		
+Help		cmd	help.about		

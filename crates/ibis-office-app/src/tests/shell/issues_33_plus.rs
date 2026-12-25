@@ -211,6 +211,9 @@ fn chart_settings_switch() {
         for (cell,value) in [("A1","x"),("B1","y"),("A2","1"),("B2","2"),("A3","2"),("B3","4")]{s.click_cell(cell);s.enter(value,"enter");}
         s
     };
+    // The new chart goes below the data (K0236): under A1:B18 of rows 20 pt high its middle is about 790 px down, under the status bar of a window
+    // 800 high (the right click then fell on the status bar, and no menu opened). The window is made tall enough for the whole chart.
+    s.size(1200., 1000.);
     s.update(|e,w,cx|e.go_to_reference(if fixture.exists(){"A1:B18"}else{"A1:B3"},w,cx));
     s.menu("pptx.insert-chart.line");
     let chart = s.with(|e, _| {
@@ -224,6 +227,8 @@ fn chart_settings_switch() {
     s.key("cmd-1");
     let index = s.with(|e, _| e.slide().shapes.iter().position(|s| s.id == chart).unwrap());
     let at = s.shape_position(index);
+    let view = s.with(|e, _| e.workspace_bounds.expect("the sheet's bounds"));
+    assert!(view.contains(&gpui_kit::point(gpui_kit::px(at.0), gpui_kit::px(at.1))), "the chart's middle {at:?} is in the sheet's view {view:?}");
     s.right_click(at);
     let bounds = crate::shell::scenario::button_probe::bounds("menu-item-xlsx.chart-format")
         .expect("chart context menu format row");

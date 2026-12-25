@@ -20,7 +20,7 @@ use crate::Error;
 const REL_HYPERLINK: &str = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink";
 const REL_SLIDE: &str = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide";
 
-thread_local! {
+ibis_tls::thread_local! {
     static LINK_IDS: RefCell<HashMap<SlideLink, String>> = RefCell::new(HashMap::new());
 }
 

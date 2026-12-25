@@ -201,16 +201,18 @@ fn open_desktop_file(s: &mut Scenario, path: &Path) {
     let before = s.with(|e, _| (e.has_document, e.file_name.clone()));
     let p = path.to_path_buf();
     s.update(|e, w, cx| e.open_path(p, None, w, cx));
-    for _ in 0..80 {
+    // Read in the background: up to a minute on a busy computer (1.2 s was not enough beside two builds, and the test then looked at the document before).
+    let ready = (0..4000).any(|_| {
         s.settle();
         let ready = s.with(|e, _| {
             !e.loading && e.has_document && (!before.0 || e.file_name != before.1 || e.path.as_deref() == Some(path))
         });
-        if ready {
-            break;
+        if !ready {
+            std::thread::sleep(std::time::Duration::from_millis(15));
         }
-        std::thread::sleep(std::time::Duration::from_millis(15));
-    }
+        ready
+    });
+    assert!(ready, "{}: not opened", path.display());
     s.settle();
 }
 

@@ -41,6 +41,9 @@ impl BaseEditor {
             if res.is_ok() {
                 self.sync_peers(cx);
             }
+            if matches!(res, Err(ibis_doc_model::EditError::TextBoxTable)) {
+                self.show_toast(crate::shell::i18n::text("docx.text-box.table-rows-stay"), cx);
+            }
             res.is_ok()
         } else {
             self.run_flow(vec![cmd], cx)

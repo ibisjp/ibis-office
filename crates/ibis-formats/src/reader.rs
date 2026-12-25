@@ -86,35 +86,41 @@ pub(crate) fn read_with_package(package: &Package) -> Result<(Presentation, crat
         }
         chain.push((slide.clone(), layout, master, theme));
     }
-    // Masters used by slides, or (for a valid 0-slide presentation, K0160 R13-R14) directly from `p:sldMasterIdLst`.
+    // Every master of `p:sldMasterIdLst` in its order, also one no slide uses, as PowerPoint lists them (K0509; and the only ones of a valid 0-slide presentation, K0160 R13-R14); then those
+    // of slides that the list leaves out.
     let mut masters_for_layouts: Vec<(String, Option<String>)> = Vec::new();
-    for (_, _, master, theme) in &chain {
-        if !masters_for_layouts.iter().any(|(m, _)| m == master) {
-            masters_for_layouts.push((master.clone(), theme.clone()));
+    let listed = child(root, "sldMasterIdLst")
+        .into_iter()
+        .flat_map(|list| children(list, "sldMasterId"))
+        .filter_map(attr_rid)
+        .filter_map(|rid| main_rels.get(rid).filter(|r| r.kind == REL_SLIDE_MASTER && !r.external).map(|r| r.target.clone()));
+    for master in listed.chain(chain.iter().map(|(_, _, master, _)| master.clone())) {
+        if masters_for_layouts.iter().any(|(m, _)| *m == master) {
+            continue;
+        }
+        let read = || -> Result<_, Error> {
+            let theme = package.related(&master, REL_THEME)?;
+            let mut texts = Vec::new();
+            for part in [Some(&master), theme.as_ref()].into_iter().flatten().filter(|part| !xml.contains_key(*part)) {
+                let text = package.read_xml(part)?;
+                parse(part, &text)?;
+                package.relationships(part)?;
+                texts.push((part.clone(), text));
+            }
+            Ok((theme, texts))
+        };
+        match read() {
+            Ok((theme, texts)) => {
+                xml.extend(texts);
+                masters_for_layouts.push((master, theme));
+            }
+            // A master no slide uses that cannot be read is left out of the list, as its layouts are; without a slide there is nothing else to show.
+            Err(_) if !slide_parts.is_empty() => continue,
+            Err(err) => return Err(err),
         }
     }
-    if slide_parts.is_empty() {
-        let master_parts: Vec<String> = child(root, "sldMasterIdLst")
-            .into_iter()
-            .flat_map(|list| children(list, "sldMasterId"))
-            .filter_map(attr_rid)
-            .filter_map(|rid| main_rels.get(rid).filter(|r| r.kind == REL_SLIDE_MASTER && !r.external).map(|r| r.target.clone()))
-            .collect();
-        if master_parts.is_empty() {
-            return Err(Error::new("スライドがありません"));
-        }
-        for master in master_parts {
-            if masters_for_layouts.iter().any(|(m, _)| m == &master) {
-                continue;
-            }
-            let theme = package.related(&master, REL_THEME)?;
-            for part in [Some(&master), theme.as_ref()].into_iter().flatten() {
-                if !xml.contains_key(part) {
-                    xml.insert(part.clone(), package.read_xml(part)?);
-                }
-            }
-            masters_for_layouts.push((master, theme));
-        }
+    if masters_for_layouts.is_empty() {
+        return Err(Error::new("スライドがありません"));
     }
     // Every layout of the masters, for new slides and "apply layout", in each master's order.
     let mut layouts: Vec<(String, String, Option<String>)> = Vec::new();
@@ -130,8 +136,11 @@ pub(crate) fn read_with_package(package: &Package) -> Result<(Presentation, crat
             .collect();
         for layout in ordered {
             if !xml.contains_key(&layout) {
-                // A layout that cannot be read is left out of the list.
+                // A layout that cannot be read is left out of the list: a damaged one that no slide uses does not keep the file from opening.
                 let Ok(text) = package.read_xml(&layout) else { continue };
+                if parse(&layout, &text).is_err() || package.relationships(&layout).is_err() {
+                    continue;
+                }
                 xml.insert(layout.clone(), text);
             }
             layouts.push((layout, master.clone(), theme.clone()));
@@ -172,7 +181,8 @@ pub(crate) fn read_with_package(package: &Package) -> Result<(Presentation, crat
         let slide_rels = package.relationships(slide)?;
         for rel in slide_rels.values().filter(|r| !r.external && r.kind.ends_with("/diagramData")) {
             let Ok(data) = package.read_xml(&rel.target) else { continue };
-            let Some(id) = data.split("dataModelExt").nth(1).and_then(|s| s.split("relId=\"").nth(1)).and_then(|s| s.split('"').next()) else { continue };
+            let Some(id) = crate::package::diagram_drawing_id(&data) else { continue };
+            let id = id.as_str();
             let Some(drawing) = slide_rels.get(id).filter(|r| !r.external && r.kind.ends_with("/diagramDrawing")).map(|r| r.target.clone()) else { continue };
             if let Ok(text) = package.read_xml(&drawing) {
                 diagram_drawings.insert(rel.target.clone(), drawing.clone());
@@ -366,8 +376,9 @@ pub(crate) fn read_with_package(package: &Package) -> Result<(Presentation, crat
     }
     reader.presentation.first_slide_number = first;
     reader.presentation.notes_size = notes_size;
-    // ヘッダーとフッター's marks: the presentation's, and the first master's `p:hf` (each kind shown unless stated).
-    let primary_master = masters_for_layouts.first();
+    // ヘッダーとフッター's marks: the presentation's, and the `p:hf` of the first slide's master (each kind shown unless stated).
+    let first_used = chain.first().map(|(_, _, master, theme)| (master, theme));
+    let primary_master = first_used.or_else(|| masters_for_layouts.first().map(|(master, theme)| (master, theme)));
     let hf = primary_master.and_then(|(master, _)| child(docs[master.as_str()].root_element(), "hf"));
     let shown = |name: &str| hf.and_then(|h| attr_bool(h, name)).unwrap_or(true);
     reader.presentation.header_footer = ibis_doc_model::model::HeaderFooterMarks {
@@ -396,6 +407,10 @@ pub(crate) fn read_with_package(package: &Package) -> Result<(Presentation, crat
     }
     reader.presentation.fonts = embedded_fonts(&package, root, &main_rels);
     reader.presentation.show_properties = read_show_properties(&package, &main, &main_rels);
+    // 「常に読み取り専用で開く」 where PowerPoint has it (#460): presProps.xml. (ibisOffice 0.8.12's form in presentation.xml is read below.)
+    if pres_props_read_only_recommended(&package, &main_rels) {
+        reader.presentation.read_only_recommended = true;
+    }
     // Custom shows (目的別スライド ショー, p:custShowLst)
     let slide_by_rel_id: HashMap<&str, ibis_doc_model::SlideId> = slide_refs
         .iter()
@@ -701,6 +716,20 @@ fn read_object_defaults<'d, 'i>(theme_node: Node<'d, 'i>, colors: &Colors) -> ib
 
 const REL_PRES_PROPS: &str = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/presProps";
 
+/// Whether presProps.xml has 「常に読み取り専用で開く」 as PowerPoint writes it (#460): `p:extLst/p:ext[@uri="{1BD7E111-...}"]/p1710:readonlyRecommended`, `val` 1
+/// or true (no `val`: on).
+fn pres_props_read_only_recommended(package: &Package, rels: &HashMap<String, crate::package::Relationship>) -> bool {
+    let target = rels.values().find(|r| !r.external && r.kind == REL_PRES_PROPS).map(|r| r.target.clone()).unwrap_or_else(|| "ppt/presProps.xml".to_string());
+    let Ok(data) = package.read(&target) else { return false };
+    let Ok(text) = ibis_ooxml::xml::decode(&data) else { return false };
+    let Ok(doc) = roxmltree::Document::parse(&text) else { return false };
+    let Some(ext_lst) = doc.root_element().children().find(|n| n.is_element() && n.tag_name().name() == "extLst") else { return false };
+    ext_lst.children().filter(|n| n.is_element() && n.tag_name().name() == "ext").flat_map(|ext| ext.children().filter(|n| n.is_element() && n.tag_name().name() == "readonlyRecommended")).any(|n| {
+        let val = n.attribute("val").unwrap_or("1");
+        val == "1" || val.eq_ignore_ascii_case("true")
+    })
+}
+
 fn read_show_properties(package: &Package, _main: &str, rels: &HashMap<String, crate::package::Relationship>) -> ibis_doc_model::ShowProperties {
     use ibis_doc_model::{ShowProperties, ShowSlideRange, ShowType};
     let target = rels
@@ -711,10 +740,10 @@ fn read_show_properties(package: &Package, _main: &str, rels: &HashMap<String, c
     let Ok(data) = package.read(&target) else {
         return ShowProperties::default();
     };
-    let Ok(text) = std::str::from_utf8(&data) else {
+    let Ok(text) = ibis_ooxml::xml::decode(&data) else {
         return ShowProperties::default();
     };
-    let Ok(doc) = roxmltree::Document::parse(text) else {
+    let Ok(doc) = roxmltree::Document::parse(&text) else {
         return ShowProperties::default();
     };
     let Some(show_pr) = doc.descendants().find(|n| n.is_element() && n.tag_name().name() == "showPr") else {
@@ -1648,7 +1677,14 @@ impl<'p, 'd, 'i> Reader<'p, 'd, 'i> {
             // A hidden shape of the slide is read (選択ウィンドウ shows it), not drawn;
             // hidden groups and frames, shapes in groups, and those of layouts
             // and masters, are left out.
-            if hidden && !(level == Level::Slide && parent.tag_name().name() == "spTree" && matches!(node.tag_name().name(), "sp" | "cxnSp" | "pic")) {
+            // One of a sheet is read too, in a group as well (K0380: hidden, saved and opened again it was gone from the list); the shape a
+            // form control or an embedded object keeps for older programs (`a14:compatExt`) is not one.
+            let listed = match parent.tag_name().name() {
+                "spTree" => true,
+                "twoCellAnchor" | "oneCellAnchor" | "absoluteAnchor" | "grpSp" => self.sheet_text && !node.descendants().any(|n| n.is_element() && n.tag_name().name() == "compatExt"),
+                _ => false,
+            };
+            if hidden && !(level == Level::Slide && listed && matches!(node.tag_name().name(), "sp" | "cxnSp" | "pic")) {
                 continue;
             }
             // Layout and master placeholders are templates, not content.
@@ -1756,6 +1792,7 @@ impl<'p, 'd, 'i> Reader<'p, 'd, 'i> {
                 shape: shape.id,
                 drawing: ctx.slide.name.clone(),
                 c_nv_pr_id: native.to_string(),
+                source: None,
             });
         }
         if let Some(name) = c_nv_pr.and_then(|n| n.attribute("name")).filter(|n| !n.is_empty()) {
@@ -2493,7 +2530,7 @@ fn parse_artistic_effect(blip: Node) -> Option<ibis_doc_model::ArtisticEffect> {
                     for level in &mut levels.levels {
                         if level.run.east_asian.is_none() {
                             level.run.east_asian = theme.typeface("+mn-ea");
-                            level.run.japanese = theme.empty_east_asian_japanese("+mn-ea");
+                            level.run.theme_east_asian = Some(theme.east_asian_faces(false));
                         }
                     }
                 }
@@ -2522,7 +2559,7 @@ fn parse_artistic_effect(blip: Node) -> Option<ibis_doc_model::ArtisticEffect> {
                 if major || (level.run.latin.is_none() && level.run.east_asian.is_none()) {
                     level.run.latin = theme.typeface(if major { "+mj-lt" } else { "+mn-lt" });
                     level.run.east_asian = theme.east_asian_typeface(major);
-                    level.run.japanese = None;
+                    level.run.theme_east_asian = Some(theme.east_asian_faces(major));
                 }
             }
         }
@@ -2890,6 +2927,7 @@ fn parse_artistic_effect(blip: Node) -> Option<ibis_doc_model::ArtisticEffect> {
                 space_before_exact: matches!(props.space_before, Some(Spacing::Percent(_))),
                 space_after: if i + 1 == count { spacing(&props.space_after) } else { 0 },
                 line_break: i > 0,
+                table_row: false,
                 level,
                 tabs: props.tabs.clone().unwrap_or_default(),
                 default_tab: props.default_tab.filter(|&v| v != 914_400),
@@ -3455,7 +3493,7 @@ pub(crate) async fn read_xlsx_core(package: &Package<'_>, records: Option<&[Vec<
         .values()
         .filter(|r| !r.external && r.kind.ends_with("/customXml"))
         .filter_map(|r| package.read(&r.target).ok())
-        .filter_map(|bytes| String::from_utf8(bytes).ok())
+        .filter_map(|bytes| ibis_ooxml::xml::decode(&bytes).ok().map(|text| text.into_owned()))
         .find(|text| text.contains("https://ibis.ne.jp/ibisoffice/queries"))
         .and_then(|text| {
             let doc = roxmltree::Document::parse(&text).ok()?;
@@ -3509,18 +3547,23 @@ pub(crate) async fn read_xlsx_core(package: &Package<'_>, records: Option<&[Vec<
         .and_then(|xml| parse("richValueRel", &xml).ok().map(|d| elements(d.root_element()).filter(|n| n.tag_name().name() == "rel").filter_map(|n| attr_rid(n).map(str::to_string)).collect()))
         .unwrap_or_default();
     let rich_rel_rels = rich_rel_part.as_ref().and_then(|p| package.relationships(p).ok()).unwrap_or_default();
-    let sheets: Vec<(String, String, Option<ibis_doc_model::CellRange>)> = child(root, "sheets")
+    // The shown sheets, then the hidden ones (K0331: read the same way, with their drawings, links, tables…, and put aside as hidden by
+    // `assemble`): the pages of the shown ones keep their places, the hidden ones' come after them.
+    let (shown_sheets, hidden_sheets): (Vec<_>, Vec<_>) = child(root, "sheets")
         .into_iter()
         .flat_map(|s| children(s, "sheet"))
         .enumerate()
-        .filter(|(_, s)| !matches!(attr(*s, "state"), Some("hidden" | "veryHidden")))
         .filter_map(|(index, s)| {
             let rel = attr_rid(s).and_then(|rid| main_rels.get(rid))?;
-            (rel.kind == REL_WORKSHEET && !rel.external)
-                .then(|| (attr(s, "name").unwrap_or("").to_string(), rel.target.clone(), print_areas.get(&index).copied()))
+            (rel.kind == REL_WORKSHEET && !rel.external).then(|| {
+                let hidden = matches!(attr(s, "state"), Some("hidden" | "veryHidden"));
+                (hidden, (attr(s, "name").unwrap_or("").to_string(), rel.target.clone(), print_areas.get(&index).copied()))
+            })
         })
-        .collect();
-    if sheets.is_empty() {
+        .partition(|(hidden, _)| !*hidden);
+    let shown_count = shown_sheets.len();
+    let sheets: Vec<(String, String, Option<ibis_doc_model::CellRange>)> = shown_sheets.into_iter().chain(hidden_sheets).map(|(_, s)| s).collect();
+    if shown_count == 0 {
         return Err(Error::new("シートがありません"));
     }
     // The sheet the file shows (`workbookView/@activeTab`, counting every sheet), among those read: the first where it is hidden.
@@ -3629,7 +3672,8 @@ pub(crate) async fn read_xlsx_core(package: &Package<'_>, records: Option<&[Vec<
         presentation.slides.push(slide);
     }
     if let Some(staging) = staging {
-        staging.set_total(sheets.len());
+        // The hidden sheets are read last and not shown while they are (`BookPiece`s are the shown sheets').
+        staging.set_total(shown_count);
     }
     // The workbook's own things, after its sheets: `whole` when every sheet is read, else (the model opening shows, staged) what needs no
     // sheet but those read.
@@ -3725,7 +3769,7 @@ pub(crate) async fn read_xlsx_core(package: &Package<'_>, records: Option<&[Vec<
                     })),
                 _ => None,
             };
-            workbook.sheets.push(ibis_doc_model::WorkbookSheet { name: name.clone(), state: *state, slide, hidden, other: part.is_none() });
+            workbook.sheets.push(ibis_doc_model::WorkbookSheet { name: name.clone(), state: *state, slide, hidden, other: part.is_none(), hidden_shapes: Vec::new() });
         }
         // Sheets selected together (a group, 作業グループ): `tabSelected` on more than one sheet's view (GitHub issue #238). One selected sheet is the
         // ordinary case (the present sheet), and is not a group.
@@ -3735,9 +3779,8 @@ pub(crate) async fn read_xlsx_core(package: &Package<'_>, records: Option<&[Vec<
             .filter(|(_, (_, _, part))| {
                 // `sheetView` comes before the rows (the schema's order): the start of the sheet holds it, the rest need not be unpacked.
                 part.as_ref().and_then(|p| package.read_head(p, 1 << 16)).is_some_and(|bytes| {
-                    let text = String::from_utf8_lossy(&bytes);
-                    let at = text.find("<sheetView ");
-                    at.and_then(|at| text[at..].find('>').map(|end| &text[at..at + end])).is_some_and(|tag| tag.contains("tabSelected=\"1\"") || tag.contains("tabSelected=\"true\""))
+                    let text = ibis_ooxml::xml::decode_lossy(&bytes);
+                    ibis_ooxml::xml::start_tag_attr(&text, "sheetView", "tabSelected").is_some_and(|v| matches!(v.trim(), "1" | "true"))
                 })
             })
             .map(|(i, _)| i)
@@ -3774,6 +3817,25 @@ pub(crate) async fn read_xlsx_core(package: &Package<'_>, records: Option<&[Vec<
         // 書き込みパスワード（fileSharing）: the salted hash, or the old 16-bit one (`reservationPassword`).
         if let Some(f) = child(root, "fileSharing") {
             presentation.modify_verifier = modify_verifier(None, attr(f, "algorithmName"), attr(f, "spinCount"), attr(f, "saltValue"), attr(f, "hashValue"), attr(f, "reservationPassword"));
+            // 「常に読み取り専用で開く」 (#460: Excel's `readOnlyRecommended`, a boolean: `1` or `true`).
+            presentation.read_only_recommended = attr(f, "readOnlyRecommended").is_some_and(|v| v == "1" || v.eq_ignore_ascii_case("true"));
+        }
+        // The hidden sheets' pages, read as the shown ones are (K0331), are put aside: the sheet as hidden content, the page's other shapes
+        // (drawings, charts, pictures, controls) to come back when it is shown (`StructureEdit::HideSheet`).
+        for entry in &mut workbook.sheets {
+            if entry.state == ibis_doc_model::SheetState::Visible {
+                continue;
+            }
+            let Some(id) = entry.slide.take() else { continue };
+            let Some(at) = presentation.slides.iter().position(|s| s.id == id) else { continue };
+            let page = presentation.slides.remove(at);
+            for shape in page.shapes {
+                match shape.kind {
+                    ShapeKind::Sheet(sheet) if entry.hidden.is_none() => entry.hidden = (whole || !*sheet.unread).then_some(sheet),
+                    ShapeKind::Sheet(_) => {}
+                    _ => entry.hidden_shapes.push(shape),
+                }
+            }
         }
         presentation.workbook = Some(std::sync::Arc::new(workbook));
         presentation.typeface_traits = xlsx::read_typeface_traits(styles_doc.as_ref().map(|d| d.root_element()), &sheet_colors);
@@ -4010,7 +4072,8 @@ pub(crate) async fn read_xlsx_core(package: &Package<'_>, records: Option<&[Vec<
             let drawing_rels = package.relationships(drawing)?;
             for rel in drawing_rels.values().filter(|r| !r.external && r.kind.ends_with("/diagramData")) {
                 let Ok(data) = package.read_xml(&rel.target) else { continue };
-                let Some(id) = data.split("dataModelExt").nth(1).and_then(|s| s.split("relId=\"").nth(1)).and_then(|s| s.split('"').next()) else { continue };
+                let Some(id) = crate::package::diagram_drawing_id(&data) else { continue };
+                let id = id.as_str();
                 let Some(shapes) = drawing_rels.get(id).filter(|r| !r.external && r.kind.ends_with("/diagramDrawing")).map(|r| r.target.clone()) else { continue };
                 if let Ok(text) = package.read_xml(&shapes) {
                     diagram_drawings.insert(rel.target.clone(), shapes.clone());
@@ -4555,7 +4618,10 @@ pub(crate) async fn read_xlsx_core(package: &Package<'_>, records: Option<&[Vec<
         slide.aspect_locked = std::mem::take(&mut reader.slide_aspect);
         slide.shape_formulas = std::mem::take(&mut reader.slide_formulas);
         chart_sources.append(&mut reader.chart_sources);
-        xlsx_shape_sources.append(&mut reader.xlsx_shape_sources);
+        for mut source in std::mem::take(&mut reader.xlsx_shape_sources) {
+            source.source = reader.sources.shapes.get(&source.shape).cloned();
+            xlsx_shape_sources.push(source);
+        }
         let new_cell_images: Vec<ibis_doc_model::CellImage> = if let Some(first) = slide.shapes.first() {
             if let ShapeKind::Sheet(sheet) = &first.kind {
                 let xs = sheet.column_offsets();
@@ -4598,7 +4664,7 @@ pub(crate) async fn read_xlsx_core(package: &Package<'_>, records: Option<&[Vec<
                 assemble(&mut first, false);
                 crate::save::staged::mark_calc_waiting(&mut first.slides[number]);
                 staging.set_first(first, make_map(chart_sources.clone(), xlsx_shape_sources.clone()));
-            } else {
+            } else if number < shown_count {
                 let mut slide = presentation.slides[number].clone();
                 crate::save::staged::mark_calc_waiting(&mut slide);
                 staging.push(crate::save::staged::BookPiece { position: number, slide, media: presentation.media[media_before..].to_vec(), ids_to: presentation.next_free_id() });

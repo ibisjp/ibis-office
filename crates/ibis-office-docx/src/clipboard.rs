@@ -18,7 +18,7 @@ struct Fragment {
     paragraphs: Vec<FlowParagraph>,
     source: ibis_doc_model::Presentation,
 }
-thread_local! {
+ibis_tls::thread_local! {
     static TEXT_CLIPBOARD: RefCell<Option<(String, String, Vec<FlowRun>)>> = const { RefCell::new(None) };
     static CLIPBOARD: RefCell<Option<Fragment>> = const { RefCell::new(None) };
 }
@@ -81,7 +81,7 @@ impl BaseEditor {
                 commands.push(FlowCommand::InsertRun { at, run: Box::new(r) });
                 let to = FlowPos::new(at.para, at.offset + len);
                 if track {
-                    let revision = ibis_doc_model::Revision { kind:ibis_doc_model::RevisionKind::Insert, author:who.author.clone(), date:who.date.clone() };
+                    let revision = ibis_doc_model::Revision { kind:ibis_doc_model::RevisionKind::Insert, author:who.author.clone(), date:who.date.clone(), also: None };
                     commands.push(FlowCommand::MarkRevision { from:at,to,revision:Some(revision) });
                 }
                 at = to;
@@ -94,11 +94,13 @@ impl BaseEditor {
             let to = FlowPos::new(at.para, at.offset + len);
             commands.push(FlowCommand::SetLink { from: at, to, link: r.link });
             if track {
-                let revision = ibis_doc_model::Revision { kind:ibis_doc_model::RevisionKind::Insert, author:who.author.clone(), date:who.date.clone() };
+                let revision = ibis_doc_model::Revision { kind:ibis_doc_model::RevisionKind::Insert, author:who.author.clone(), date:who.date.clone(), also: None };
                 commands.push(FlowCommand::MarkRevision { from:at,to,revision:Some(revision) });
             }
             at = to;
         }
+        // What takes the place of a selection beside a content control is beside it too, as what is typed there (K0433): the deletion and what is pasted are one command.
+        let commands = if start != end { vec![FlowCommand::Many(commands)] } else { commands };
         if self.run_flow(commands, cx) {
             self.set_caret(at, false, cx);
             self.scroll_to_caret(cx);
@@ -172,7 +174,7 @@ impl BaseEditor {
                     commands.push(FlowCommand::InsertRun { at, run: Box::new(run) });
                     let to = FlowPos::new(at.para, at.offset + len);
                     if track {
-                        let revision = ibis_doc_model::Revision { kind: ibis_doc_model::RevisionKind::Insert, author: who.author.clone(), date: who.date.clone() };
+                        let revision = ibis_doc_model::Revision { kind: ibis_doc_model::RevisionKind::Insert, author: who.author.clone(), date: who.date.clone(), also: None };
                         commands.push(FlowCommand::MarkRevision { from: at, to, revision: Some(revision) });
                     }
                     at = to;
@@ -192,11 +194,13 @@ impl BaseEditor {
             let to = FlowPos::new(at.para, at.offset + len);
             commands.push(FlowCommand::SetLink { from: at, to, link: r.link });
             if track {
-                let revision = ibis_doc_model::Revision { kind: ibis_doc_model::RevisionKind::Insert, author: who.author.clone(), date: who.date.clone() };
+                let revision = ibis_doc_model::Revision { kind: ibis_doc_model::RevisionKind::Insert, author: who.author.clone(), date: who.date.clone(), also: None };
                 commands.push(FlowCommand::MarkRevision { from: at, to, revision: Some(revision) });
             }
             at = to;
         }
+        // What takes the place of a selection beside a content control is beside it too, as what is typed there (K0433): the deletion and what is pasted are one command.
+        let commands = if start != end { vec![FlowCommand::Many(commands)] } else { commands };
         if self.run_flow(commands, cx) {
             self.set_caret(at, false, cx);
             self.scroll_to_caret(cx);
@@ -291,6 +295,7 @@ impl BaseEditor {
             p.direct.num_id = Some(p.list.map_or(0, |list| nums[&list.num_id]));
             p.direct.level = p.list.map(|list| list.level);
             for r in &mut p.runs {
+                ibis_doc_model::bound_controls::unbind(r);
                 r.format = resolved_format(r);
                 r.char_style = r.char_style.as_ref().and_then(|id| styles.get(id).cloned());
                 if let FlowRunKind::Picture { media, .. } | FlowRunKind::PictureControl { media, .. } = &mut r.kind {
@@ -570,7 +575,7 @@ pub(super) fn resolved_format(r: &FlowRun) -> RunFormat {
     RunFormat { font_theme: None, east_asian_font_theme: None, h_ansi_font_theme: None, cs_font_theme: None, font: s.font.clone(), h_ansi_font: s.h_ansi_font.clone(), east_asian_font: s.east_asian_font.clone(), cs_font: s.cs_font.clone(), east_asia_hint: Some(s.east_asia_hint), size: Some(s.size), cs_size: s.cs_size,
         bold: Some(s.bold), cs_bold: Some(s.cs_bold), italic: Some(s.italic), cs_italic: Some(s.cs_italic), rtl: Some(s.rtl), complex_script: Some(s.complex_script), underline: Some(s.underline), underline_style: Some(s.underline_style),
         underline_color: Some(s.underline_color), strike: Some(s.strike), double_strike: Some(s.double_strike), caps: Some(s.caps), small_caps: Some(s.small_caps),
-        color: Some(s.color), theme_color: r.format.theme_color.clone(), highlight: Some(s.highlight), shd_pattern: None, effects: None, border: Some(s.border.clone()),
+        color: Some(s.color), color_auto: s.color_auto, theme_color: r.format.theme_color.clone(), highlight: Some(s.highlight), shd_pattern: None, effects: None, border: Some(s.border.clone()),
         position: Some(s.position), raise: Some(s.raise), spacing: Some(s.spacing), scale: Some(s.scale), fit_text: Some(s.fit_text), hidden: r.format.hidden, spec_vanish: r.format.spec_vanish, web_hidden: r.format.web_hidden, kern: Some(s.kern.unwrap_or(0)), emphasis: Some(s.emphasis), combine: s.combine.map(Some), tate_chu_yoko: Some(s.tate_chu_yoko), tate_chu_yoko_fit: Some(s.tate_chu_yoko_fit), no_break: r.format.no_break,
         outline: Some(s.outline), shadow: Some(s.shadow), emboss: Some(s.emboss), imprint: Some(s.imprint), no_proof: r.format.no_proof,
         lang: r.format.lang.clone(), lang_east_asia: r.format.lang_east_asia.clone(), lang_bidi: r.format.lang_bidi.clone(),

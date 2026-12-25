@@ -204,6 +204,8 @@ fn ks5_docx_marked_end() {
 /// KS6: a long composing text whose current clause (the thick underline) is in the middle: the whole clause is in the view, sideways and vertically; where the clause
 /// is wider than the view its left edge is (the design's rule).
 fn ks6_docx_thick_clause() {
+    // The scenario works the window with a mouse's events, which turn the use of the window to mouse: the setting fixes it to touch (K0113, as KS1 and KS5).
+    let _touch = ibis_office_base::touch_mode::ForcedTouch::new();
     let mut s = docx_with_caret_in_the_hidden_band();
     s.update(|e, w, cx| e.set_zoom(Some(2.0), w, cx));
     s.settle();
@@ -357,6 +359,8 @@ fn ks11_pptx_zoomed() {
 
 /// KS12: the slide fits the window (the default zoom): with the keyboard up the text of a box low on the slide is in view (the slide may be fitted again to the shorter body).
 fn ks12_pptx_fit() {
+    // A phone: its bars are at the bottom, under the keyboard (a desktop's narrow window keeps them on top, #459, and this one has no height left for the slide).
+    let _phone = crate::shell::mobile_os::ForcedMobileOs::new();
     let mut s = pptx_with_a_text_box(None, 560.);
     keyboard(&mut s, PHONE_KEYBOARD);
     let (v, c) = (view(&mut s), caret_rect(&mut s));

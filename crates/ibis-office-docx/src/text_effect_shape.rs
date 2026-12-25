@@ -109,8 +109,12 @@ pub(crate) fn effect_item(res: &Resources, e: &TextEffects, x0: f32, y_base: f32
         shadow
     });
     // The radius of a text's glow is scaled by the size of the text (`text_glow_scale`, fitted to Windows PowerPoint's glow of text; Word's glow of text is the same engine's).
+    // A zero-radius glow (`<w14:glow w14:rad="0">`) emits nothing rather than triggering a degenerate `blur_shadow` raster every frame (#461 E).
     let glow_scale = crate::render::rich_text::text_glow_scale(size);
-    auto.glow = e.glow.map(|(radius, rgb, alpha)| (Color { rgb, alpha: ibis_doc_model::Alpha::from_u8(alpha), theme: None }, (radius as f32 * glow_scale).round() as i64));
+    auto.glow = e.glow.and_then(|(radius, rgb, alpha)| {
+        let scaled = (radius as f32 * glow_scale).round() as i64;
+        (scaled > 0).then_some((Color { rgb, alpha: ibis_doc_model::Alpha::from_u8(alpha), theme: None }, scaled))
+    });
     // (The bevel is not drawn: Word's PDF of a bevelled text is the plain text.)
     let shape = Shape::new(ShapeId(0), EmuRect::new(0, 0, w_emu, h_emu), ShapeKind::Auto(auto));
     let mut items = vec![Item::Shape { shape: Box::new(shape), x: x0, y: top, w: width, h: height }];

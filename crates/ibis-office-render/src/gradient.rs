@@ -439,7 +439,7 @@ fn cached_gradient_bands(
     px_per_unit: f32,
     powerpoint: bool,
 ) -> std::rc::Rc<Vec<(Vec<Vec<Pt>>, Hsla)>> {
-    thread_local! {
+    ibis_tls::thread_local! {
         static CACHE: std::cell::RefCell<std::collections::HashMap<u64, CachedGradient>> =
             std::cell::RefCell::new(std::collections::HashMap::new());
     }

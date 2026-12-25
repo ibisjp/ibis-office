@@ -367,7 +367,7 @@ docx.toolbar.subtitle	Sottotitolo
 docx.toolbar.heading-1	Titolo 1
 docx.toolbar.heading-2	Titolo 2
 docx.toolbar.heading-3	Titolo 3
-docx.toolbar.automatic-black	Automatico (nero)
+docx.toolbar.automatic-color	Automatico
 docx.toolbar.bright-green	Verde brillante
 docx.toolbar.pink	Rosa
 docx.toolbar.gray-25-percent	Grigio 25%
@@ -845,6 +845,7 @@ docx.design.theme-fonts.arial	Arial
 docx.design.theme-fonts.times	Times New Roman
 docx.design.theme-fonts.century-gothic	Century Gothic
 docx.design.theme-fonts.meiryo	Meiryo
+docx.design.theme-fonts.customize	Personalizza caratteri…
 docx.design.set-as-default	Imposta come predefinito
 docx.design.set-as-default.done	Stili e tema correnti impostati come predefiniti per i nuovi documenti.
 docx.toolbar.right-left-text-direction	Direzione testo da destra a sinistra
@@ -921,9 +922,6 @@ docx.read-only-recommended	Consigliato di sola lettura
 docx.infobar.final.title	Contrassegnato come finale
 docx.infobar.final.message	Un autore ha contrassegnato questo documento come finale per scoraggiarne la modifica.
 docx.infobar.final.edit-anyway	Modifica comunque
-docx.infobar.readonly.title	Consigliato di sola lettura
-docx.infobar.readonly.message	L'autore chiede di aprire questo documento in sola lettura, a meno che non sia necessario apportare modifiche.
-docx.infobar.readonly.enable-editing	Abilita modifica
 docx.infobar.readmode.title	Modalità lettura
 docx.infobar.readmode.message	Il documento è visualizzato in modalità di sola lettura.
 docx.infobar.readmode.exit	Torna al layout di stampa
@@ -2462,3 +2460,12 @@ docx.borders-shading.table	Tabella
 docx.borders-shading.paragraph	Paragrafo
 docx.ruby-panel.help-mouse	Seleziona il testo base nell'anteprima e uniscilo con il clic destro. Quando è visualizzata la linea verticale rossa, dividilo con il clic destro.
 docx.ruby-panel.help-touch	Seleziona il testo base nell'anteprima e uniscilo con la pressione prolungata. Quando è visualizzata la linea verticale rossa, dividilo con la pressione prolungata.
+docx.export-fhir-json	Documento HL7 FHIR (.json)…
+docx.fhir-exported	Bundle HL7 FHIR esportato: {path}
+docx.white-space.hide-tooltip	Fare doppio clic per nascondere gli spazi vuoti
+docx.white-space.show-tooltip	Fare doppio clic per mostrare gli spazi vuoti
+docx.shape.cannot-group-chart	Impossibile raggruppare un grafico con altre forme
+docx.find.text-boxes-not-recorded	Impossibile sostituire il testo delle caselle di testo mentre le revisioni vengono registrate. Disattivare le revisioni e riprovare.
+docx.table.sort-merged	Impossibile ordinare queste righe perché alcune celle sono unite. Dividere le celle unite in verticale.
+docx.text-box.table-rows-stay	Le righe e le celle di una tabella in una casella di testo non possono essere modificate modificando il testo
+docx.controls-made-rich	Salvato. Questi controlli di solo testo contenevano elementi non ammessi (ad esempio un collegamento) e sono stati convertiti in testo RTF: {controls}

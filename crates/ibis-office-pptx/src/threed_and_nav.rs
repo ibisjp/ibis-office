@@ -18,7 +18,7 @@ use ibis_doc_model::{
 };
 
 use crate::animation_ui;
-use crate::shell::chrome::{MenuId, MenuItem, Menus, SidebarPanel};
+use crate::shell::chrome::{MenuItem, Menus, SidebarPanel};
 
 /// The narrowest the zoom, width and height tracks of the 3D model pane are drawn; a row goes to two lines (the slider on the full width) before the track gets narrower.
 const THREED_SLIDER_TRACK: Pixels = px(100.);
@@ -1263,32 +1263,28 @@ impl BaseEditor {
 
 /// Append menu items to `Menus` without modifying `pptx/chrome.rs`.
 pub(crate) fn append_menus(_editor: &BaseEditor, menus: &mut Menus) {
-    menus.items_mut(MenuId::Format).push(
+    menus.register(
         MenuItem::tr("pptx.3d-model.panel")
             .on(|this, w, cx| {
                 this.open_3d_model_panel(w, cx);
             })
-            .into(),
     );
-    menus.items_mut(MenuId::Slide).push(
+    menus.register(
         MenuItem::tr("pptx.record-preview")
             .on(|this, _, cx| {
                 this.open_record_preview_panel(cx);
             })
-            .into(),
     );
-    menus.items_mut(MenuId::Tools).push(
+    menus.register(
         MenuItem::tr("pptx.screen-reader")
             .on(|this, _, cx| {
                 this.open_pptx_screen_reader_panel(cx);
             })
-            .into(),
     );
-    menus.items_mut(MenuId::Tools).push(
+    menus.register(
         MenuItem::tr("pptx.trust-center")
             .on(|this, _, cx| {
                 this.open_pptx_trust_center_panel(cx);
             })
-            .into(),
     );
 }

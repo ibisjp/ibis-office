@@ -7,7 +7,7 @@
 //! Not the same as `BaseEditor::is_touch_device` (a finger on a computer's window also counts there): a computer with a touch screen
 //! keeps its menus.
 
-thread_local! {
+ibis_tls::thread_local! {
     static FORCED: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
     static FORCED_ANDROID: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
     static FORCED_SINGLE_WINDOW: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
@@ -21,6 +21,13 @@ pub fn is_android_os() -> bool {
 /// Whether the app runs on iOS or Android (or a scenario made it so with `force`).
 pub fn is_mobile_os() -> bool {
     FORCED.with(std::cell::Cell::get) || is_android_os() || cfg!(target_os = "ios")
+}
+
+/// The one place that says whether this edition has the features that talk to a server: the AIアシスタント, the download of fonts and the verifiable credentials. The first
+/// Android edition has none of them (K0301, the user's decision of 2026-12-23); every other system has them as before. Every entry (the title row, the menus and their
+/// search, the keys, the settings, the bar of a PDF, the start) and the call each of them ends in ask this.
+pub fn has_online_features() -> bool {
+    !is_android_os()
 }
 
 /// Pure decision of whether one window alternates between the start view and the open document (K0128):

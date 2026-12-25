@@ -53,7 +53,8 @@ fn the_font_table_is_read() {
     let opened = ibis_formats::open(docx_with_font_table()).unwrap();
     let flow = opened.presentation.flow.as_deref().unwrap();
     let mincho = &flow.font_table["Mincho Test"];
-    assert_eq!(mincho.alt_names, ["ＭＳ 明朝", "Hiragino Mincho ProN"]);
+    // One name, commas and all, as Word reads the value (K0192).
+    assert_eq!(mincho.alt_names, ["ＭＳ 明朝, Hiragino Mincho ProN"]);
     assert_eq!(mincho.charset, Some(0x80));
     assert_eq!((mincho.family.as_str(), mincho.pitch.as_str(), mincho.panose.as_str()), ("roman", "fixed", "02020609040205080304"));
     assert_eq!(flow.font_table["Embedded Test"].family, "swiss");
@@ -88,7 +89,7 @@ fn saving_keeps_the_font_table_and_its_fonts() {
     }
     let again = ibis_formats::open(saved).unwrap();
     assert_eq!(again.presentation.fonts.len(), 1);
-    assert_eq!(again.presentation.flow.as_deref().unwrap().font_table["Mincho Test"].alt_names.len(), 2);
+    assert_eq!(again.presentation.flow.as_deref().unwrap().font_table["Mincho Test"].alt_names, ["ＭＳ 明朝, Hiragino Mincho ProN"]);
 }
 
 /// The company's own test files this file reads (`test/<folder>`): in a tree that has none of them the tests say so and end (`ibis_doc_model::test_fixture`, GitHub issue #348).

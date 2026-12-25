@@ -81,6 +81,18 @@ pub(crate) fn pages_of(file: &str) -> std::sync::Arc<Pagination> {
     s.with(|e, _| super::flow_layout::pages(e.flow().expect("a document"), &e.resources))
 }
 
+/// The open document laid out as Windows Word lays it out (`WordSystem::Windows`) on any system: for the tests whose expectations are Windows Word's XPS and PDFs.
+/// Word for Mac's line of 游明朝 and 游ゴシック is another (1.3 times their `hhea` height, `flow_layout`'s `mac_word_office_hhea`, #400 item 6), so on a Mac these
+/// tests would compare Word for Mac's line with Windows Word's.
+pub(crate) fn pages_as_windows_word(s: &mut Scenario) -> std::sync::Arc<Pagination> {
+    s.update(|e, _, _| {
+        e.resources.word_system = crate::render::shape_view::WordSystem::Windows;
+        // (What was laid out when the file was opened, as Word for this system's, is forgotten.)
+        super::flow_layout::forget_document(e.presentation());
+    });
+    s.with(|e, _| super::flow_layout::pages(e.flow().expect("a document"), &e.resources))
+}
+
 
 const GOTHIC: &str = r#"<w:rFonts w:ascii="游ゴシック" w:hAnsi="游ゴシック" w:eastAsia="游ゴシック" w:cs="游ゴシック"/>"#;
 
@@ -123,7 +135,8 @@ fn keep_next_heading_goes_with_a_paragraph_widow_control_moves() {
     body += &p(&format!("<w:keepNext w:val=\"1\"/>{ppr}"), GOTHIC, "見出し");
     body += &format!(r#"<w:p><w:pPr>{ppr}</w:pPr><w:r><w:rPr>{GOTHIC}</w:rPr><w:t>一行目</w:t></w:r><w:r><w:br/></w:r><w:r><w:rPr>{GOTHIC}</w:rPr><w:t>二行目</w:t></w:r></w:p>"#);
     body += &p(ppr, GOTHIC, "後ろの文");
-    let pg = pages_of(&make("keepnext", &body));
+    // (On a Mac too: Word for Mac's line of 游ゴシック is lower, and there all of it is on one page.)
+    let pg = pages_as_windows_word(&mut Scenario::open(&make("keepnext", &body)));
     assert_eq!(pg.pages.len(), 2, "two pages");
     near(y_of(&pg, 0, "本文の文37"), 716.74, 0.25, "the last line of the first page");
     assert!(lines(&pg, 0).iter().all(|l| !l.1.starts_with("見出し")), "the heading is not at the foot of the first page");
@@ -253,17 +266,20 @@ fn x_of(p: &Pagination, n: usize, start: &str) -> f32 {
 }
 
 /// Item 3, by how a paragraph came first in a page's column (Word's XPS, compatibility modes 12, 14, 15; a paragraph with 20 pt before is at 83.16 pt
-/// when it loses it and 103.16 when it keeps it): `pageBreakBefore` loses it in mode 15 only (and in 12 and 14 when the paragraph before has space
-/// after); the first paragraph of a section and of the document keeps it; the top of a second column loses it.
+/// when it loses it and 103.16 when it keeps it): `pageBreakBefore` loses it in mode 15 only; in 12 and 14 it keeps its space before less the space
+/// after of the paragraph before, max(B - A, 0): 20 pt after takes all of it (Word's XPS, `tasks/doc/requests/2026-11-14-191-word-result.md` line 44),
+/// 12 pt after leaves 8 (91.16; Windows Word 16.0.20625's PDFs, `test/fixtures/k0192-0814/word.tsv`, `first-14` `pbb`: 6 after 12 before +6.02, 10 after
+/// 24 before +13.94); the first paragraph of a section and of the document keeps it; the top of a second column loses it.
 fn space_before_at_the_top_of_a_page_by_how_it_got_there() {
     let base = r#"<w:widowControl w:val="0"/><w:spacing w:before="0" w:after="0" w:line="280" w:lineRule="exact"/>"#;
-    let after = r#"<w:widowControl w:val="0"/><w:spacing w:before="0" w:after="240" w:line="280" w:lineRule="exact"/>"#;
+    let after = r#"<w:widowControl w:val="0"/><w:spacing w:before="0" w:after="400" w:line="280" w:lineRule="exact"/>"#;
+    let less_after = r#"<w:widowControl w:val="0"/><w:spacing w:before="0" w:after="240" w:line="280" w:lineRule="exact"/>"#;
     let spaced = r#"<w:widowControl w:val="0"/><w:spacing w:before="400" w:after="0" w:line="280" w:lineRule="exact"/>"#;
     let paged = format!("<w:pageBreakBefore/>{spaced}");
-    for (mode, prev, want) in [(15, base, 83.16), (14, base, 103.16), (12, base, 103.16), (14, after, 83.16)] {
+    for (mode, prev, want) in [(15, base, 83.16), (14, base, 103.16), (12, base, 103.16), (14, after, 83.16), (14, less_after, 91.16)] {
         let body = p(prev, "", "前") + &p(&paged, "", "頁");
         let pg = pages_of(&make_mode(&format!("pbb{mode}"), &body, "", mode));
-        near(y_of(&pg, 1, "頁"), want, 0.25, &format!("pageBreakBefore in mode {mode}"));
+        near(y_of(&pg, 1, "頁"), want, 0.25, &format!("pageBreakBefore in mode {mode} after {prev}"));
     }
     // The document's first paragraph keeps it; so does the first one of a section that starts a page.
     let pg = pages_of(&make("first", &p(spaced, "", "最初")));

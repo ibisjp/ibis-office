@@ -13,7 +13,7 @@ use std::path::{Path, PathBuf};
 /// and the count is one `Cell` in a thread-local: the other tests are not slowed.
 struct CountingAllocator;
 
-thread_local! {
+ibis_tls::thread_local! {
     static BIG_BYTES: Cell<u64> = const { Cell::new(0) };
 }
 

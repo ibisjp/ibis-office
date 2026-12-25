@@ -5,10 +5,12 @@
 //!
 //! Kept in a text file with one path per line, under the user's application
 //! data directory (`~/Library/Application Support/ibisOffice/recent-files.txt`
-//! on macOS). A missing or unreadable file is an empty list; a failed write
-//! is logged and otherwise ignored.
+//! on macOS). A missing file is an empty list; one that cannot be
+//! read just now is shown as one, and is not written over (`kept_file`).
 
 use std::path::{Path, PathBuf};
+
+use crate::kept_file;
 
 /// How many files the list keeps.
 pub(crate) const MAX_RECENT: usize = 20;
@@ -36,8 +38,12 @@ pub struct Entry {
 /// The stored items, most recent first (a line is `path`, or `path<TAB>reference`: a list written before references are read as it is).
 pub fn load_entries() -> Vec<Entry> {
     let Some(store) = store_path() else { return Vec::new() };
-    // (A list stored with the extended-length form of Windows paths is read in the plain one.)
-    std::fs::read_to_string(&store).map(|text| parse_entries(&text)).unwrap_or_default().into_iter().map(|e| Entry { path: crate::plain_path::plain(&e.path), reference: e.reference }).collect()
+    plain_entries(&kept_file::read_text(&store).ok().flatten().unwrap_or_default())
+}
+
+/// The items of the file's text. (A list stored with the extended-length form of Windows paths is read in the plain one.)
+fn plain_entries(text: &str) -> Vec<Entry> {
+    parse_entries(text).into_iter().map(|e| Entry { path: crate::plain_path::plain(&e.path), reference: e.reference }).collect()
 }
 
 /// The reference of the item for `path`, if it has one.
@@ -62,11 +68,9 @@ pub fn save_target(entry: &Entry) -> SaveTarget {
 
 /// Put `path` first with the `reference` the system gave for the original file (the list keeps one reference per path; a later `add` of the same path keeps it).
 pub fn add_with_reference(path: &Path, reference: &str) -> Vec<PathBuf> {
-    let mut entries = load_entries();
     let path = crate::plain_path::canonical(path).unwrap_or_else(|_| path.to_path_buf());
-    push_entry(&mut entries, Entry { path, reference: (!reference.is_empty() && !reference.contains(['\n', '\r', '\t'])).then(|| reference.to_string()) });
-    save_entries(&entries);
-    entries.into_iter().map(|e| e.path).collect()
+    let reference = (!reference.is_empty() && !reference.contains(['\n', '\r', '\t'])).then(|| reference.to_string());
+    change_stored(move |entries| push_entry(entries, Entry { path: path.clone(), reference: reference.clone() }))
 }
 
 /// For the scenarios (the scenarios' own data folder): each starts with no file opened lately (what an earlier scenario opened or saved is a card in the next start window,
@@ -79,49 +83,51 @@ pub fn reset_for_test() {
 
 /// Put `path` first in the stored list and return the new list.
 pub fn add(path: &Path) -> Vec<PathBuf> {
-    let mut entries = load_entries();
     // The absolute path, so the same file opened from different working
     // directories is one entry.
     let path = crate::plain_path::canonical(path).unwrap_or_else(|_| path.to_path_buf());
     // The reference an earlier open of this path left stays with it.
-    let reference = entries.iter().find(|e| e.path == path).and_then(|e| e.reference.clone());
-    push_entry(&mut entries, Entry { path, reference });
-    save_entries(&entries);
-    entries.into_iter().map(|e| e.path).collect()
+    change_stored(move |entries| {
+        let reference = entries.iter().find(|e| e.path == path).and_then(|e| e.reference.clone());
+        push_entry(entries, Entry { path: path.clone(), reference });
+    })
 }
 
 /// Remove only the history entry; never delete the user's file.
 pub(crate) fn remove(path: &Path) -> Vec<PathBuf> {
-    let mut entries = load_entries();
-    entries.retain(|entry| entry.path != path);
-    save_entries(&entries);
+    let path = path.to_path_buf();
+    change_stored(move |entries| entries.retain(|entry| entry.path != path))
+}
+
+/// Change the stored list and return its paths (a change that cannot be written holds until it can: `kept_file`).
+fn change_stored(change: impl Fn(&mut Vec<Entry>) + Send + Sync + 'static) -> Vec<PathBuf> {
+    // A failure is not dropped silently (K0170 Q5): where the data folder is not known (a phone with no `HOME`) the log says so.
+    let entries = change_entries(store_path().as_deref(), change).unwrap_or_else(|err| {
+        log::warn!("recent files not saved: {err}");
+        load_entries()
+    });
     entries.into_iter().map(|e| e.path).collect()
 }
 
-fn save_entries(list: &[Entry]) {
-    // A failure is not dropped silently (K0170 Q5): where the data folder is not known (a phone with no `HOME`) or the file cannot be written, the log says so.
-    if let Err(err) = write_entries(store_path().as_deref(), list) {
-        log::warn!("recent files not saved: {err}");
-    }
-}
-
-/// Write the items to `store` (the reason in words when there is no place to write it or it cannot be written): one line each, `path` or `path<TAB>reference`.
-fn write_entries(store: Option<&Path>, list: &[Entry]) -> Result<(), String> {
+/// Change the items of `store`, from what the file has now (another window or process may have added one), and return them (the reason in words when there is no place to write them or they cannot be written). One line
+/// each, `path` or `path<TAB>reference`.
+fn change_entries(store: Option<&Path>, change: impl Fn(&mut Vec<Entry>) + Send + Sync + 'static) -> Result<Vec<Entry>, String> {
     let Some(store) = store else { return Err("the data folder of the app is not known".into()) };
-    let mut text = String::new();
-    for entry in list {
-        text.push_str(&entry.path.to_string_lossy());
-        if let Some(reference) = &entry.reference {
-            text.push('\t');
-            text.push_str(reference);
+    let _ = kept_file::change(store, move |text| {
+        let mut entries = plain_entries(text);
+        change(&mut entries);
+        let mut text = String::new();
+        for entry in &entries {
+            text.push_str(&kept_file::part(&entry.path.to_string_lossy(), &['\t', '\r']));
+            if let Some(reference) = &entry.reference {
+                text.push('\t');
+                text.push_str(reference);
+            }
+            text.push('\n');
         }
-        text.push('\n');
-    }
-    let result = match store.parent() {
-        Some(dir) => std::fs::create_dir_all(dir).and_then(|()| std::fs::write(store, text)),
-        None => std::fs::write(store, text),
-    };
-    result.map_err(|err| format!("{}: {err}", store.display()))
+        Some(text)
+    });
+    Ok(plain_entries(&kept_file::held(store).unwrap_or_default()))
 }
 
 fn parse_entries(text: &str) -> Vec<Entry> {
@@ -132,17 +138,14 @@ fn parse_entries(text: &str) -> Vec<Entry> {
                 Some((path, reference)) => (path, Some(reference.to_string()).filter(|r| !r.is_empty())),
                 None => (line, None),
             };
-            push_entry(&mut list, Entry { path: PathBuf::from(path), reference });
+            push_entry(&mut list, Entry { path: PathBuf::from(kept_file::whole(path)), reference });
         }
     }
     list
 }
 
-/// Move or insert the item at the front, keeping at most [`MAX_RECENT`] (a path with a line break or a tab cannot be stored in a line).
+/// Move or insert the item at the front, keeping at most [`MAX_RECENT`].
 fn push_entry(list: &mut Vec<Entry>, entry: Entry) {
-    if entry.path.to_string_lossy().contains(['\n', '\r', '\t']) {
-        return;
-    }
     list.retain(|e| e.path != entry.path);
     list.insert(0, entry);
     list.truncate(MAX_RECENT);
@@ -163,10 +166,10 @@ mod tests {
     /// K0170 KR3 (Q5): no data folder is an error that `save` logs, not a silent return; a folder that can be made is written.
     #[test]
     fn kr3_a_missing_store_is_an_error_that_is_logged_not_dropped() {
-        assert!(write_entries(None, &[entry("/a.docx")]).is_err());
+        assert!(change_entries(None, |list| list.push(entry("/a.docx"))).is_err());
         let dir = std::env::temp_dir().join(format!("ibis-k0170-kr3-{}", std::process::id())); // temp-ok: the unit test's own folder
         let store = dir.join("deep").join("recent-files.txt");
-        write_entries(Some(&store), &[entry("/a.docx"), entry("/b.docx")]).unwrap();
+        change_entries(Some(&store), |list| list.extend([entry("/a.docx"), entry("/b.docx")])).unwrap();
         assert_eq!(paths(&parse_entries(&std::fs::read_to_string(&store).unwrap())), [PathBuf::from("/a.docx"), PathBuf::from("/b.docx")]);
         let _ = std::fs::remove_dir_all(&dir);
     }
@@ -216,13 +219,16 @@ mod tests {
         assert_eq!(entries[2], Entry { path: "/old.docx".into(), reference: None });
         let dir = std::env::temp_dir().join(format!("ibis-k0170-p08-{}", std::process::id())); // temp-ok: the unit test's own folder
         let store = dir.join("recent-files.txt");
-        write_entries(Some(&store), &entries).unwrap();
-        assert_eq!(parse_entries(&std::fs::read_to_string(&store).unwrap()), entries);
+        let stored = entries.clone();
+        change_entries(Some(&store), move |list| *list = entries.clone()).unwrap();
+        assert_eq!(parse_entries(&std::fs::read_to_string(&store).unwrap()), stored);
+        // A path with a tab is not read as a path and a reference.
+        let store = dir.join("tab.txt");
+        let odd = Entry { path: "/a\tb\nc.docx".into(), reference: Some("r".into()) };
+        let kept = odd.clone();
+        assert_eq!(change_entries(Some(&store), move |list| push_entry(list, kept.clone())).unwrap(), [odd.clone()]);
+        assert_eq!(parse_entries(&std::fs::read_to_string(&store).unwrap()), [odd]);
         let _ = std::fs::remove_dir_all(&dir);
-        // A path with a tab cannot be stored (it would be read as a reference).
-        let mut list = Vec::new();
-        push_entry(&mut list, Entry { path: "/a\tb.docx".into(), reference: None });
-        assert!(list.is_empty());
     }
 
     /// K0170 P12: opening an item saves to its original reference, never to the path of a copy the app holds; an item with no reference saves to its path.
@@ -242,9 +248,10 @@ mod tests {
     /// The save goes to the original resolved from that record when the in-memory map is empty (a restarted app).
     #[test]
     fn p08_p09_the_originals_are_kept_across_restarts() {
-        let java = app_source("apps/android/src/jp/ne/ibis/ibisOffice/IbisActivity.java");
+        // The phone apps' code is in apps/, which the public tree leaves out: skipped there.
+        let Some(java) = ibis_doc_model::test_fixture::app_text("apps/android/src/jp/ne/ibis/ibisOffice/IbisActivity.java") else { return };
         assert!(java.contains("takePersistableUriPermission") && java.contains("getSharedPreferences(ORIGINALS_PREFS") && java.contains("Uri uri = originalOf(localPath);"));
-        let ios = app_source("apps/ios/main.m");
+        let ios = ibis_doc_model::test_fixture::app_text("apps/ios/main.m").expect("apps/ is here");
         assert!(ios.contains("bookmarkDataWithOptions") && ios.contains("URLByResolvingBookmarkData") && ios.contains("NSURL *url = IbisOriginalOf(localPath);"));
     }
 
@@ -252,10 +259,18 @@ mod tests {
     /// it again from the original (the recent list too: the old copy is never opened), a copy that cannot be made says why, and the copy is deleted when the document is closed.
     #[test]
     fn p07_the_copy_is_temporary_and_made_from_the_original_at_each_open() {
-        let java = app_source("apps/android/src/jp/ne/ibis/ibisOffice/IbisActivity.java");
-        assert!(java.contains("public String refreshFromOriginal") && java.contains("public void releaseWorkingCopy") && java.contains("getContentResolver().openInputStream(uri)"));
-        let ios = app_source("apps/ios/main.m");
-        assert!(ios.contains("int ibis_ios_refresh_from_original") && ios.contains("void ibis_ios_release_working_copy") && ios.contains("dataWithContentsOfURL:url"));
+        // The phone apps' side (apps/, which the public tree leaves out: skipped there; the shell's side below is checked everywhere): each makes the copy
+        // again from the original and releases it; the copy path is named by the original (a hash); at the start the copies of an earlier run are deleted
+        // (once per process, so a re-created screen with a document open keeps its copy), the originals stay.
+        if let Some(java) = ibis_doc_model::test_fixture::app_text("apps/android/src/jp/ne/ibis/ibisOffice/IbisActivity.java") {
+            let ios = ibis_doc_model::test_fixture::app_text("apps/ios/main.m").expect("apps/ is here");
+            assert!(java.contains("public String refreshFromOriginal") && java.contains("public void releaseWorkingCopy") && java.contains("getContentResolver().openInputStream(uri)"));
+            assert!(ios.contains("int ibis_ios_refresh_from_original") && ios.contains("void ibis_ios_release_working_copy") && ios.contains("dataWithContentsOfURL:url"));
+            assert!(java.contains("originalHash(uri)") && ios.contains("CC_SHA1") && ios.contains("static NSString *IbisKey"));
+            assert!(java.contains("private static String key(String path)") && java.contains("getCanonicalPath()") && java.contains("sweepWorkingCopies();") && java.contains("workingCopiesSwept") && java.contains("deleteTree(new File(getFilesDir(), \"opened\"))"));
+            assert!(ios.contains("removeItemAtPath:[docs stringByAppendingPathComponent:@\"opened\"]"));
+            assert!(ios.find("removeItemAtPath:[docs stringByAppendingPathComponent:@\"opened\"]").unwrap() < ios.find("[[IbisViewController alloc] init]").unwrap());
+        }
         // Every open from the user's side (the recent list included) goes through the refresh, before the document is opened and not at all when it cannot be read.
         let guard = app_source("crates/ibis-office-shell/src/open_guard.rs");
         let refresh = guard.find("working_copy::refresh_from_original(&path)").expect("open_path_or_raise refreshes the copy");
@@ -263,13 +278,8 @@ mod tests {
         assert!(guard.contains("shell.open-original-unreadable"));
         // The copy goes when the document is closed.
         assert!(app_source("crates/ibis-office-shell/src/editor.rs").contains("crate::working_copy::release(&path)"));
-        // The copy path is named by the original (a hash), so opening the file again is the same recent item; a window closed by its own button releases the copy too.
-        assert!(java.contains("originalHash(uri)") && ios.contains("CC_SHA1") && ios.contains("static NSString *IbisKey"));
+        // A window closed by its own button releases the copy too.
         assert!(app_source("crates/ibis-office-shell/src/editor.rs").contains("goes with the window"));
-        // At the start of the app the working copies of an earlier run are deleted (once per process, so a re-created screen with a document open keeps its copy); the originals stay.
-        assert!(java.contains("private static String key(String path)") && java.contains("getCanonicalPath()") && java.contains("sweepWorkingCopies();") && java.contains("workingCopiesSwept") && java.contains("deleteTree(new File(getFilesDir(), \"opened\"))"));
-        assert!(ios.contains("removeItemAtPath:[docs stringByAppendingPathComponent:@\"opened\"]"));
-        assert!(ios.find("removeItemAtPath:[docs stringByAppendingPathComponent:@\"opened\"]").unwrap() < ios.find("[[IbisViewController alloc] init]").unwrap());
         // The reason is a sentence of the user's language, in every language.
         for lang in ibis_office_base::i18n::Language::ALL.iter().map(|l| l.code()) {
             let tsv = app_source(&format!("crates/ibis-office-base/i18n/{lang}/shell.tsv"));

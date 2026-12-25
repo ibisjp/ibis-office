@@ -16,7 +16,6 @@ use production_source::production;
 const ALLOWED: &[(&str, &str)] = &[
     ("ibis-office-render/src/cmyk_jpeg.rs", "the one place"),
     ("ibis-pixels/src/lib.rs", "the shrinking decoders under the one place: the preloader takes a CMYK JPEG out before them"),
-    ("ibis-vsdx/src/bitmap.rs", "the size only: the picture is kept as its file and drawn by the one place"),
     ("ibis-formats/src/wpd.rs", "WordPerfect's embedded raster, made a PNG as it is read (#377)"),
     ("ibis-formats/src/hangul_structure.rs", "the HWP reader's fitting of a picture"),
     ("ibis-office-shell/src/file_actions.rs", "the program's own frames, for a GIF"),

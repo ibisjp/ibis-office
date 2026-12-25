@@ -183,11 +183,11 @@ impl BuildingBlock {
 }
 
 fn escape_field(s: &str) -> String {
-    s.replace('\\', "\\\\").replace('\t', "\\t").replace('\n', "\\n")
+    s.replace('\\', "\\\\").replace('\t', "\\t").replace('\n', "\\n").replace('\r', "\\r")
 }
 
 fn unescape_field(s: &str) -> String {
-    s.replace("\\n", "\n").replace("\\t", "\t").replace("\\\\", "\\")
+    crate::shell::kept_file::unescape(s)
 }
 
 pub(crate) fn encode_building_blocks(blocks: &[BuildingBlock]) -> String {
@@ -242,18 +242,19 @@ pub(crate) fn default_building_blocks() -> Vec<BuildingBlock> {
 /// グローバル（全文書共通）の文書パーツ読込
 pub(crate) fn load_global_building_blocks() -> Vec<BuildingBlock> {
     if let Some(data) = crate::shell::settings::get(GLOBAL_BUILDING_BLOCKS_KEY) {
-        let entries = decode_building_blocks(&data);
-        if !entries.is_empty() {
-            return entries;
-        }
+        // (None at all is what the user chose by deleting them, not "not set".)
+        return decode_building_blocks(&data);
     }
     default_building_blocks()
 }
 
-/// グローバル（全文書共通）の文書パーツ保存
-pub(crate) fn save_global_building_blocks(blocks: &[BuildingBlock]) {
-    let data = encode_building_blocks(blocks);
-    crate::shell::settings::set(GLOBAL_BUILDING_BLOCKS_KEY, &data);
+/// グローバル（全文書共通）の文書パーツを `f` で変えて保存（ほかのウィンドウの変更も残る）。今の一覧から変え、保存の時にまた今の一覧へ当てる。
+pub(crate) fn change_global_building_blocks(f: impl Fn(&mut Vec<BuildingBlock>) + Send + Sync + 'static) {
+    crate::shell::settings::update(GLOBAL_BUILDING_BLOCKS_KEY, move |data| {
+        let mut blocks = data.map_or_else(default_building_blocks, |d| decode_building_blocks(&d));
+        f(&mut blocks);
+        Some(encode_building_blocks(&blocks))
+    });
 }
 
 /// 文書限定の文書パーツ読込 (doc_variables)
@@ -481,25 +482,13 @@ impl BaseEditor {
         // スコープに応じた永続化
         match block.scope {
             BuildingBlockScope::Global => {
-                let mut globals = load_global_building_blocks();
-                if is_new {
-                    if let Some(pos) = globals.iter().position(|x| x.name.eq_ignore_ascii_case(&block.name)) {
-                        globals[pos] = block.clone();
-                    } else {
-                        globals.push(block.clone());
-                    }
-                } else {
-                    if original_scope == BuildingBlockScope::Global {
-                        if let Some(pos) = globals.iter().position(|x| x.name.eq_ignore_ascii_case(&original_name)) {
-                            globals[pos] = block.clone();
-                        } else {
-                            globals.push(block.clone());
-                        }
-                    } else {
-                        globals.push(block.clone());
-                    }
-                }
-                save_global_building_blocks(&globals);
+                // The block of this name (a new one), or of the name it had here.
+                let replaces = if is_new { Some(block.name.clone()) } else { (original_scope == BuildingBlockScope::Global).then(|| original_name.clone()) };
+                let block = block.clone();
+                change_global_building_blocks(move |globals| match globals.iter().position(|x| replaces.as_ref().is_some_and(|name| x.name.eq_ignore_ascii_case(name))) {
+                    Some(at) => globals[at] = block.clone(),
+                    None => globals.push(block.clone()),
+                });
             }
             BuildingBlockScope::Document => {
                 if let Some(doc) = self.flow().cloned() {
@@ -569,9 +558,8 @@ impl BaseEditor {
     pub(crate) fn quick_parts_delete_block(&mut self, name: &str, scope: BuildingBlockScope, cx: &mut Context<Self>) {
         match scope {
             BuildingBlockScope::Global => {
-                let mut globals = load_global_building_blocks();
-                globals.retain(|b| !b.name.eq_ignore_ascii_case(name));
-                save_global_building_blocks(&globals);
+                let name = name.to_string();
+                change_global_building_blocks(move |globals| globals.retain(|b| !b.name.eq_ignore_ascii_case(&name)));
             }
             BuildingBlockScope::Document => {
                 if let Some(doc) = self.flow().cloned() {

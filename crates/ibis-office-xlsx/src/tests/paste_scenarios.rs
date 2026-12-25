@@ -46,7 +46,8 @@ const METHODS: &[(&str, &str)] = &[("paste", "貼り付け（Ctrl+V）"), ("spec
 
 pub(super) fn scenarios() {
     let (expected, _, refused) = truth_of("test/fixtures/xlsx-truth/xlsx-paste-scenarios-excel.tsv");
-    let mut s = super::new_sheet();
+    let mut slot = Some(super::new_sheet());
+    let mut cases = 0;
     crate::native_shape_clipboard::simulate_html(None);
     crate::native_shape_clipboard::simulate_embed_source(None);
     let mut rows = Vec::new();
@@ -61,14 +62,22 @@ pub(super) fn scenarios() {
             for &(method, method_name) in METHODS {
                 let key = format!("{name}|{method}");
                 let Some(want) = expected.get(&key) else { continue };
+                // A fresh workbook every ten cases (as `paste_more`): each case adds a sheet, and every edit of a workbook keeps all of it for the undo (K0291: the
+                // 200 cases in one workbook took 150 s, the time growing with the sheets). Each case still starts on a new sheet of its own.
+                if cases % 10 == 9 {
+                    drop(slot.take());
+                    slot = Some(super::new_sheet());
+                }
+                cases += 1;
+                let s = slot.as_mut().unwrap();
                 s.menu("xlsx.insert-sheet");
-                setup_with(&mut s, preset);
-                let (baseline, _) = snapshot(&mut s);
+                setup_with(s, preset);
+                let (baseline, _) = snapshot(s);
                 s.click_cell("A1");
-                s.update(move |e, _, _| e.set_selected_ranges(&[copied]));
-                s.update(|e, _, cx| e.copy_cells(false, cx));
+                s.update_without_settle(move |e, _, _| e.set_selected_ranges(&[copied]));
+                s.update_without_settle(|e, _, cx| e.copy_cells(false, cx));
                 if external {
-                    s.update(|e, _, _| {
+                    s.update_without_settle(|e, _, _| {
                         if let Some(state) = e.sheet_state_mut() {
                             state.clip = None;
                         }
@@ -77,7 +86,7 @@ pub(super) fn scenarios() {
                 let areas: Vec<CellRange> = dest.iter().map(|&(r0, c0, r1, c1)| range(r0, c0, r1, c1)).collect();
                 s.click_cell("E5");
                 let areas2 = areas.clone();
-                s.update(move |e, _, _| e.set_selected_ranges(&areas2));
+                s.update_without_settle(move |e, _, _| e.set_selected_ranges(&areas2));
                 let ptype = match method {
                     "values" => Some(PasteType::Values),
                     "formats" => Some(PasteType::Formats),
@@ -89,13 +98,13 @@ pub(super) fn scenarios() {
                     Some(paste_type) => e.apply_paste_special_options(PasteSpecialOptions { paste_type, operation: PasteOp::None, skip_blanks: false, transpose: false }, cx),
                     None => e.paste_cells(false, cx),
                 });
-                let (got, _) = snapshot(&mut s);
+                let (got, _) = snapshot(s);
                 let mut diffs = differences(want, &got);
                 if refused.contains(&key) && got != baseline && diffs.is_empty() {
                     diffs.push("Excel refuses, the sheet changed".to_string());
                 }
                 s.key("cmd-z");
-                let (after_undo, _) = snapshot(&mut s);
+                let (after_undo, _) = snapshot(s);
                 if got != baseline && after_undo != baseline {
                     diffs.push("undo does not restore the sheet".to_string());
                 }

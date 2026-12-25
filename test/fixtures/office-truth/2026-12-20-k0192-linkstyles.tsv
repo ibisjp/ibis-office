@@ -1,0 +1,28 @@
+# K0192 (#400), d-400-linkstyles: Windows Word 16.0.20625 (Japanese UI, the PC's fresh Normal.dotm), 2026-12-20, PDFs of tasks/scratch/k0192-ls/in/*.docx;
+# made by test/fixtures/k0192-linkstyles/extract_truth.py. ls0 no linkStyles; ls1 linkStyles; ls2 linkStyles, no theme; ls3 linkStyles, docDefaults Tahoma; ls4 linkStyles, Normal Tahoma 15 pt.
+probe	text	family	pdf_size	baseline_pt	x0_pt	width_pt
+ls0	BodyText	Arial	11.04	82.32	72.02	46.51
+ls0	HeadText	CourierNew	20.04	110.30	72.02	96.02
+ls0	MineText	Georgia	14.04	130.94	72.02	59.53
+ls0	TitleText	Verdana	18.00	161.42	72.02	78.21
+ls0	BodyTwo	Arial	11.04	185.18	72.02	45.86
+ls1	BodyText	Arial	10.56	81.84	72.02	43.35
+ls1	HeadText	CourierNew	20.04	100.70	72.02	96.02
+ls1	MineText	Georgia	14.04	119.54	72.02	59.53
+ls1	TitleText	Verdana	18.00	140.78	72.02	75.15
+ls1	BodyTwo	Arial	10.56	154.34	72.02	43.27
+ls2	BodyText	YuMincho	10.56	84.50	72.02	44.18
+ls2	HeadText	CourierNew	20.04	106.22	72.02	96.02
+ls2	MineText	Georgia	14.04	125.06	72.02	59.53
+ls2	TitleText	Verdana	18.00	146.30	72.02	75.15
+ls2	BodyTwo	YuMincho	10.56	162.50	72.02	43.68
+ls3	BodyText	Arial	10.56	81.84	72.02	43.35
+ls3	HeadText	CourierNew	20.04	100.70	72.02	96.02
+ls3	MineText	Georgia	14.04	119.54	72.02	59.53
+ls3	TitleText	Verdana	18.00	140.78	72.02	75.15
+ls3	BodyTwo	Arial	10.56	154.34	72.02	43.27
+ls4	BodyText	Arial	10.56	81.84	72.02	43.35
+ls4	HeadText	CourierNew	20.04	100.70	72.02	96.02
+ls4	MineText	Georgia	14.04	119.54	72.02	59.53
+ls4	TitleText	Verdana	18.00	140.78	72.02	75.15
+ls4	BodyTwo	Arial	10.56	154.34	72.02	43.27

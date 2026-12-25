@@ -186,6 +186,7 @@ fix.help-panels.sample	VOORBEELD
 fix.help-panels.urgent	DRINGEND
 fix.help-panels.silver	Zilver
 docx.style.new	Nieuwe stijl…
+docx.style.menu	Stijlmenu
 fix.style-new.new-style	Nieuwe stijl
 fix.style-new.paragraph	Alinea
 fix.style-new.style-based	Gebaseerd op
@@ -213,8 +214,11 @@ fix.symbols.circled-numbers-units	Omcirkelde getallen en eenheden
 fix.symbols.symbols-special-characters	Symbolen en speciale tekens
 about.version	Versie {version}
 about.license	Beschikbaar onder AGPL-3.0-only of een commerciële licentie.
+about.privacy	Privacybeleid
 about.hwp-spec-credit	HWP-import is gebaseerd op de gepubliceerde specificatie van Hancom.
 about.update-available	Er is een nieuwe versie beschikbaar.
+about.downloaded-licenses	Licenties van gedownloade items
+about.licenses	Licenties van meegeleverde onderdelen
 fix.picture-panel.rotate-flip	Draaien en spiegelen
 fix.picture-panel.rotate-left-90	90° linksom draaien
 fix.picture-panel.rotate-right-90	90° rechtsom draaien
@@ -475,6 +479,7 @@ fix.update.no	Nee
 fix.update.failed	ibisOffice kon niet worden bijgewerkt.
 fix.update.failed.detail	Download en installeer het opnieuw van de downloadpagina: {url}
 fix.update.translocated.detail	Verplaats ibisOffice.app naar de map Programma's en open het opnieuw; dan kan het zichzelf automatisch bijwerken.
+fix.update.not-writable.detail	U hebt geen schrijfrechten. Neem contact op met uw beheerder.
 fix.update.setting	Bij het starten controleren op updates
 fix.update.setting.note	Als er een nieuwere versie is, downloadt ibisOffice die en vraagt of u wilt bijwerken.
 fix.update.log-path	Updatelogboek: {log}

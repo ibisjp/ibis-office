@@ -28,33 +28,33 @@ Mục tiêu của chúng tôi rất đơn giản: một tài liệu được t�
 <table>
   <tr>
     <td align="center" valign="top">
-      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.13/ibisOffice-0.8.13-Windows.zip">
+      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.14/ibisOffice-0.8.14-Windows.zip">
         <img src="../asset/download-windows.svg" alt="Tải về cho Windows" height="54">
       </a><br>
-      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.13/ibisOffice-0.8.13-Windows.zip"><code>ibisOffice-0.8.13-Windows.zip</code></a><br>
+      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.14/ibisOffice-0.8.14-Windows.zip"><code>ibisOffice-0.8.14-Windows.zip</code></a><br>
       <small>Windows 10 / 11 (64-bit)</small><br>
       <small>ARM64: xem liên kết bên dưới</small>
     </td>
     <td align="center" valign="top">
-      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.13/ibisOffice-0.8.13-macOS.zip">
+      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.14/ibisOffice-0.8.14-macOS.zip">
         <img src="../asset/download-mac.svg" alt="Tải về cho Mac" height="54">
       </a><br>
-      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.13/ibisOffice-0.8.13-macOS.zip"><code>ibisOffice-0.8.13-macOS.zip</code></a><br>
+      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.14/ibisOffice-0.8.14-macOS.zip"><code>ibisOffice-0.8.14-macOS.zip</code></a><br>
       <small>macOS 11 trở lên (Apple silicon)</small>
     </td>
     <td align="center" valign="top">
-      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.13/ibisOffice-0.8.13-Linux.AppImage">
+      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.14/ibisOffice-0.8.14-Linux.AppImage">
         <img src="../asset/download-linux.svg" alt="Tải về cho Linux" height="54">
       </a><br>
-      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.13/ibisOffice-0.8.13-Linux.AppImage"><code>ibisOffice-0.8.13-Linux.AppImage</code></a><br>
+      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.14/ibisOffice-0.8.14-Linux.AppImage"><code>ibisOffice-0.8.14-Linux.AppImage</code></a><br>
       <small>Linux x86_64</small>
     </td>
   </tr>
 </table>
 
-- **Windows**: tải và giải nén `ibisOffice-0.8.13-Windows.zip`, sau đó chạy `ibisOffice.exe` trong thư mục `ibisOffice`. Trên máy tính Windows on ARM (Snapdragon và các loại khác), hãy dùng tương tự với [`ibisOffice-0.8.10-Windows-arm64.zip`](https://github.com/ibisjp/ibis-office/releases/download/v0.8.10/ibisOffice-0.8.10-Windows-arm64.zip).
-- **macOS**: tải và giải nén `ibisOffice-0.8.13-macOS.zip`, sau đó chuyển `ibisOffice.app` vào thư mục Applications.
-- **Linux**: tải `ibisOffice-0.8.13-Linux.AppImage`, cho phép chạy như một chương trình (`chmod +x`) rồi nhấp đúp. Chạy được trên các bản phân phối Linux máy tính phổ biến (glibc 2.31 trở lên: Ubuntu, Debian, Fedora, Arch Linux, v.v.). Không cần cài đặt hay FUSE.
+- **Windows**: tải và giải nén `ibisOffice-0.8.14-Windows.zip`, sau đó chạy `ibisOffice.exe` trong thư mục `ibisOffice`. Trên máy tính Windows on ARM (Snapdragon và các loại khác), hãy dùng tương tự với [`ibisOffice-0.8.14-Windows-arm64.zip`](https://github.com/ibisjp/ibis-office/releases/download/v0.8.14/ibisOffice-0.8.14-Windows-arm64.zip).
+- **macOS**: tải và giải nén `ibisOffice-0.8.14-macOS.zip`, sau đó chuyển `ibisOffice.app` vào thư mục Applications.
+- **Linux**: tải `ibisOffice-0.8.14-Linux.AppImage`, cho phép chạy như một chương trình (`chmod +x`) rồi nhấp đúp. Chạy được trên các bản phân phối Linux máy tính phổ biến (glibc 2.31 trở lên: Ubuntu, Debian, Fedora, Arch Linux, v.v.). Không cần cài đặt hay FUSE.
   Trên NixOS, xem [ibisOffice on NixOS](nixos.md) (chỉ có tiếng Anh).
 - **Dùng thử phiên bản web**: mở [playground](https://ibisjp.github.io/ibis-office/) trong trình duyệt — không cần cài đặt (trình duyệt có hỗ trợ WebGPU). Mở các tài liệu mẫu Word, Excel và PowerPoint và dùng thử ngay.
 - **Nhật ký thay đổi**: xem [CHANGELOG.md](../CHANGELOG.md) để biết ghi chú phát hành và các cập nhật gần đây.
@@ -84,7 +84,7 @@ ibisOffice hướng tới trở thành bộ ứng dụng văn phòng mã nguồn
 - **Tài liệu (.docx)**: đoạn văn và kiểu, danh sách dấu đầu dòng và đánh số, bảng, cột, văn bản dọc, ruby và kiểu chữ Đông Á, chú thích cuối trang và cuối tài liệu, tiêu đề đầu và chân trang, trường (số trang, mục lục, bảng chỉ mục, tham chiếu chéo), công thức (OMML, LaTeX, UnicodeMath), hình dạng, hình ảnh, biểu đồ, SmartArt, chú thích bằng bút mực, theo dõi thay đổi và nhận xét, trộn thư, điều khiển nội dung, bảo vệ tài liệu, và chuyển đổi định dạng (.doc, .rtf, .odt, .html, .txt, .pdf).
 - **Bảng tính (.xlsx)**: hơn 500 hàm bảng tính, mảng động và tràn kết quả, `LET` và `LAMBDA`, tham chiếu có cấu trúc và tham chiếu 3D, định dạng có điều kiện (thanh dữ liệu, thang màu, bộ biểu tượng), định dạng số (bao gồm niên hiệu Nhật Bản và định dạng tùy chỉnh), văn bản định dạng và chú âm (furigana) trong ô, AutoFilter, sắp xếp nhiều cột, bảng, PivotTable và PivotChart, bộ lọc nhanh (slicer) và dòng thời gian, biểu đồ 2D/3D và biểu đồ từ Office 2016 trở lên (Waterfall, Treemap, Sunburst, Histogram, Pareto, Box & Whisker, Funnel), sparkline, điều khiển biểu mẫu, chú thích bằng bút mực, xác thực dữ liệu, Flash Fill, hợp nhất, tổng phụ, phân tích What-If (Goal Seek, Data Table, Scenario Manager, Forecast Sheet, Solver), bảng dữ liệu Power Query, nhận xét theo chuỗi và ghi chú, bảo vệ trang tính và sổ làm việc, và chuyển đổi định dạng (.xls, .ods, .csv, .tsv, .txt, .html, .dif, .slk, .pdf).
 - **Bài trình bày (.pptx)**: slide master, bố cục, chủ đề và biến thể, kích thước slide tùy chỉnh, phần, tiêu đề đầu và chân trang, ghi chú người thuyết trình và tài liệu phát tay; hình dạng (cả 187 hình học xác định sẵn của ECMA-376, thao tác gộp logic, chỉnh sửa đỉnh, xoay 3D, vát cạnh và đùn), WordArt và hiệu ứng văn bản, công thức, bảng, biểu đồ, SmartArt, hình ảnh (cắt theo hình, hiệu ứng nghệ thuật, xóa nền), mô hình 3D, video và âm thanh (cắt, mờ dần, dấu trang, phụ đề chú thích), chú thích bằng bút mực, nút hành động và liên kết thu phóng; hoạt ảnh (xuất hiện, nhấn mạnh, biến mất, đường chuyển động, trình kích hoạt, các bước xây dựng biểu đồ và SmartArt), chuyển đổi slide (bao gồm Morph và hiệu ứng âm thanh), trình chiếu và Chế độ trình bày (hai màn hình, máy nhắc chữ, bút laser và chú thích bằng bút), trình chiếu tùy chỉnh, xem trước diễn tập và ghi hình, nhận xét, so sánh bài trình bày, trình kiểm tra khả năng truy cập, mã hóa bằng mật khẩu, và chuyển đổi/xuất định dạng (.ppt, .odp, .ppsx, .potx, .pdf, .png, .gif động).
-- **Tệp có macro** (.docm, .xlsm, .pptm) cũng được mở và lưu. Macro không bao giờ được chạy; chúng được giữ nguyên.
+- **Tệp có macro** (.docm, .xlsm, .pptm) cũng được mở và lưu. Trên Windows, macOS và Linux, macro VBA của sổ làm việc có thể được chạy, chỉnh sửa và gỡ lỗi sau khi bạn nhấn **Bật macro**; trước đó không macro nào được chạy. Tính năng này đang ở giai đoạn thử nghiệm. Macro trong tài liệu và bản trình bày, cùng mọi macro trong trình duyệt và trên điện thoại, được giữ nguyên và không được chạy.
 
 ### Tương thích được đo lường, không phải ước lượng bằng mắt
 
@@ -191,7 +191,7 @@ npm install @ibisjp/ibis-office
 
 Gói [`@ibisjp/ibis-office`](https://www.npmjs.com/package/@ibisjp/ibis-office) chứa trình soạn thảo và bộ nạp mà trang của bạn nhập vào. `npx ibis-office-copy public/ibisoffice` sao chép trình soạn thảo vào thư mục mà máy chủ của bạn phục vụ, và `npm update` lấy bản phát hành tiếp theo. Nếu không dùng npm, hãy dùng tệp nén bên dưới.
 
-Phiên bản trình duyệt là một tập hợp các tệp tĩnh. Tải [`ibisOffice-0.8.13-Web.zip`](https://github.com/ibisjp/ibis-office/releases/download/v0.8.13/ibisOffice-0.8.13-Web.zip) (phiên bản trình duyệt của [v0.8.13](https://github.com/ibisjp/ibis-office/releases/tag/v0.8.13)), kiểm tra bằng [SHA-256](https://github.com/ibisjp/ibis-office/releases/download/v0.8.13/ibisOffice-0.8.13-Web.zip.sha256) và đặt lên máy chủ web của riêng bạn. Trang của bạn tải nó trong một `iframe` và cung cấp cho ibisOffice một vài hàm (liệt kê, mở và lưu tệp); hệ thống của bạn giữ tệp, đăng nhập và quyền truy cập, còn trình soạn thảo chạy trong trình duyệt của người truy cập.
+Phiên bản trình duyệt là một tập hợp các tệp tĩnh. Tải [`ibisOffice-0.8.14-Web.zip`](https://github.com/ibisjp/ibis-office/releases/download/v0.8.14/ibisOffice-0.8.14-Web.zip) (phiên bản trình duyệt của [v0.8.14](https://github.com/ibisjp/ibis-office/releases/tag/v0.8.14)), kiểm tra bằng [SHA-256](https://github.com/ibisjp/ibis-office/releases/download/v0.8.14/ibisOffice-0.8.14-Web.zip.sha256) và đặt lên máy chủ web của riêng bạn. Trang của bạn tải nó trong một `iframe` và cung cấp cho ibisOffice một vài hàm (liệt kê, mở và lưu tệp); hệ thống của bạn giữ tệp, đăng nhập và quyền truy cập, còn trình soạn thảo chạy trong trình duyệt của người truy cập.
 
 [Nhúng phiên bản web](web-embedding.md) (chỉ có tiếng Anh) có phần tải về và kiểm tra, thiết lập tối thiểu (đặt tệp ở đâu, cấu hình máy chủ, trang nhỏ nhất mở được tài liệu) và mọi tùy chọn, hàm và sự kiện.
 

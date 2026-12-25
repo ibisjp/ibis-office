@@ -1,0 +1,105 @@
+screen	menu	path	id	way	how	reached
+drawing	File		file.start-window	mouse	click+click	windows 1->2 | windows placed ([(0, 0, 1900, 1000, false), (416, 140, 1088, 800, false)], Some(1))
+drawing	File		file.start-window	keys	alt+enter	windows 1->2 | windows placed ([(0, 0, 1900, 1000, false), (416, 140, 1088, 800, false)], Some(1))
+drawing	File	新規作成	file.new.document	mouse	click+click	drawn +["align-24", "align-center-22", "align-left-21", "align-right-23", "bold-11", "bullets-33", "bullets-33-menu", "checklist-32", "clear…#74e0f68d030b7ddd | saved bytes not saved (.svg の形式では保存できません。別の形式（.docx など）で保存してください。) | status ["ページ 1 / 1", "文字数 0", "挿入", ""] | selection Some(0..0) | marks +["-docx.columns.separator", "-docx.cross-reference.none", "-docx.line-numbers.distance-10", "-docx.line-numbers.distance-5", "-docx.l…#e7821547de45840b
+drawing	File	新規作成	file.new.document	keys	alt+enter	drawn +["align-24", "align-center-22", "align-left-21", "align-right-23", "bold-11", "bullets-33", "bullets-33-menu", "checklist-32", "clear…#74e0f68d030b7ddd | saved bytes not saved (.svg の形式では保存できません。別の形式（.docx など）で保存してください。) | status ["ページ 1 / 1", "文字数 0", "挿入", ""] | selection Some(0..0) | marks +["-docx.columns.separator", "-docx.cross-reference.none", "-docx.line-numbers.distance-10", "-docx.line-numbers.distance-5", "-docx.l…#e7821547de45840b
+drawing	File	新規作成	file.new.workbook	mouse	click+click	pane None | drawn +["align-center-28", "align-left-27", "align-right-29", "bold-14", "border-color-23", "border-color-23-menu", "borders-24", "borders-2…#65db30e4aa894d2c | saved bytes not saved (.svg の形式では保存できません。別の形式（.docx など）で保存してください。) | status ["シート 1 / 1", ""] | selection Some(0..0) | marks +["-menu.planned.sheet.data.1", "-menu.planned.sheet.data.2", "-menu.planned.sheet.data.4", "-menu.planned.sheet.file.1", "-menu.plann…#4de5a56531ff9fe2 | sheet marks (trace arrows, invalid circles, a tab renamed) Some((0, false, false))
+drawing	File	新規作成	file.new.workbook	keys	alt+enter	pane None | drawn +["align-center-28", "align-left-27", "align-right-29", "bold-14", "border-color-23", "border-color-23-menu", "borders-24", "borders-2…#65db30e4aa894d2c | saved bytes not saved (.svg の形式では保存できません。別の形式（.docx など）で保存してください。) | status ["シート 1 / 1", ""] | selection Some(0..0) | marks +["-menu.planned.sheet.data.1", "-menu.planned.sheet.data.2", "-menu.planned.sheet.data.4", "-menu.planned.sheet.file.1", "-menu.plann…#4de5a56531ff9fe2 | sheet marks (trace arrows, invalid circles, a tab renamed) Some((0, false, false))
+drawing	File	新規作成	file.new.presentation	mouse	click+click	pane None | drawn +["background-10", "doc-tab-1", "doc-tab-close-1", "doc-tab-name-1", "format-paint-2", "insert-image-6", "insert-image-6-menu", "inser…#3f6b8003c8cff1d3 | saved bytes not saved (.svg の形式では保存できません。別の形式（.docx など）で保存してください。) | status ["スライド 1 / 1", ""] | marks +["-edit.delete", "-menu.planned.slide.design.4", "-menu.planned.slide.edit.1", "-menu.planned.slide.edit.4", "-menu.planned.slide.edi…#193a3d0c39b0a58f
+drawing	File	新規作成	file.new.presentation	keys	alt+enter	pane None | drawn +["background-10", "doc-tab-1", "doc-tab-close-1", "doc-tab-name-1", "format-paint-2", "insert-image-6", "insert-image-6-menu", "inser…#3f6b8003c8cff1d3 | saved bytes not saved (.svg の形式では保存できません。別の形式（.docx など）で保存してください。) | status ["スライド 1 / 1", ""] | marks +["-edit.delete", "-menu.planned.slide.design.4", "-menu.planned.slide.edit.1", "-menu.planned.slide.edit.4", "-menu.planned.slide.edi…#193a3d0c39b0a58f
+drawing	File	新規作成	file.new.diagram	mouse	click+click	drawn +["doc-tab-1", "doc-tab-close-1", "doc-tab-name-1"] -[] | marks +["✓window.open.1"] -["-window.bring-all-front", "-window.move-tab-to-new-window", "-window.next", "-window.previous", "✓window.open.0"]
+drawing	File	新規作成	file.new.diagram	keys	alt+enter	drawn +["doc-tab-1", "doc-tab-close-1", "doc-tab-name-1"] -[] | marks +["✓window.open.1"] -["-window.bring-all-front", "-window.move-tab-to-new-window", "-window.next", "-window.previous", "✓window.open.0"]
+drawing	File		file.open	mouse	click+click	asked for a path: files true folders false several false [PathFilter { label: "対応するすべてのファイル", extensions: ["docx", "docm", "dotx", "dotm", "…#3da6d5c1d5767960
+drawing	File		file.open	keys	alt+enter	asked for a path: files true folders false several false [PathFilter { label: "対応するすべてのファイル", extensions: ["docx", "docm", "dotx", "dotm", "…#3da6d5c1d5767960
+drawing	File	最近使ったファイル	file.recent.none	-	-	disabled
+drawing	File	最近使ったファイル	menu.planned.doc.file.1	-	-	disabled
+drawing	File		file.save	mouse	click+click	asked where to save: Some("図面 1.vsdx") [SaveFormat { label: "Visio 図面 (.vsdx)", extensions: ["vsdx"] }]
+drawing	File		file.save	keys	alt+enter	asked where to save: Some("図面 1.vsdx") [SaveFormat { label: "Visio 図面 (.vsdx)", extensions: ["vsdx"] }]
+drawing	File		file.save-as	mouse	click+click	asked where to save: Some("図面 1.vsdx") [SaveFormat { label: "Visio 図面 (.vsdx)", extensions: ["vsdx"] }]
+drawing	File		file.save-as	keys	alt+enter	asked where to save: Some("図面 1.vsdx") [SaveFormat { label: "Visio 図面 (.vsdx)", extensions: ["vsdx"] }]
+drawing	File		file.copy	mouse	click+click	asked where to save: Some("図面 1 のコピー.vsdx") []
+drawing	File		file.copy	keys	alt+enter	asked where to save: Some("図面 1 のコピー.vsdx") []
+drawing	File	書き出し	file.export.pdf	mouse	click+click	asked where to save: Some("図面 1.pdf") []
+drawing	File	書き出し	file.export.pdf	keys	alt+enter	asked where to save: Some("図面 1.pdf") []
+drawing	File	書き出し	file.export.png	mouse	click+click	asked where to save: Some("図面 1.png") []
+drawing	File	書き出し	file.export.png	keys	alt+enter	asked where to save: Some("図面 1.png") []
+drawing	File	書き出し	file.export.gif	mouse	click+click	asked where to save: Some("図面 1.gif") []
+drawing	File	書き出し	file.export.gif	keys	alt+enter	asked where to save: Some("図面 1.gif") []
+drawing	File	書き出し	file.export.svg	-	-	no handler
+drawing	File	書き出し	menu.planned.doc.file.6	-	-	disabled
+drawing	File		file.page-setup	mouse	click+click	dialog Some("Some(\"vsdx_page_setup_dialog\") ページ設定") | pane Some("vsdx_page_setup_dialog") | drawn +["dialog-cancel", "panel-close", "vsdx-page-height-box", "vsdx-page-height-down", "vsdx-page-height-up", "vsdx-page-landscape", "vsdx…#afd6a992f170ef5c | marks +["-edit.copy", "-edit.copy-format", "-edit.cut", "-edit.find-replace", "-edit.paste", "-edit.paste-format", "-edit.select-all", "-fil…#959cab784717cc6b
+drawing	File		file.page-setup	keys	alt+enter	dialog Some("Some(\"vsdx_page_setup_dialog\") ページ設定") | pane Some("vsdx_page_setup_dialog") | drawn +["dialog-cancel", "panel-close", "vsdx-page-height-box", "vsdx-page-height-down", "vsdx-page-height-up", "vsdx-page-landscape", "vsdx…#afd6a992f170ef5c | marks +["-edit.copy", "-edit.copy-format", "-edit.cut", "-edit.find-replace", "-edit.paste", "-edit.paste-format", "-edit.select-all", "-fil…#959cab784717cc6b
+drawing	File		file.print	mouse	click+click	launch open <home>/AppData/Local/ibisOffice/temp/print-*/図面 1.pdf in the PDF app | status ["ページ 1 / 1", "PDF を既定のアプリで開きました"]
+drawing	File		file.print	keys	alt+enter	launch open <home>/AppData/Local/ibisOffice/temp/print-*/図面 1.pdf in the PDF app | status ["ページ 1 / 1", "PDF を既定のアプリで開きました"]
+drawing	File		window.open-in-office	-	-	disabled
+drawing	File		file.info	-	-	no handler
+drawing	File	ドキュメントの保護	file.protect	mouse	click+click	dialog Some("Some(\"password_dialog\") パスワードで保護") | pane Some("password_dialog") | drawn +["dialog-cancel", "panel-close", "password-ok"] -[] | marks +["-edit.copy", "-edit.copy-format", "-edit.cut", "-edit.find-replace", "-edit.paste", "-edit.paste-format", "-edit.select-all", "-fil…#959cab784717cc6b
+drawing	File	ドキュメントの保護	file.protect	keys	alt+enter	dialog Some("Some(\"password_dialog\") パスワードで保護") | pane Some("password_dialog") | drawn +["dialog-cancel", "panel-close", "password-ok"] -[] | marks +["-edit.copy", "-edit.copy-format", "-edit.cut", "-edit.find-replace", "-edit.paste", "-edit.paste-format", "-edit.select-all", "-fil…#959cab784717cc6b
+drawing	File	文書のオプション	menu.planned.doc.file.8	-	-	disabled
+drawing	File	文書のオプション	menu.planned.doc.file.9	-	-	disabled
+drawing	File	文書のオプション	menu.planned.doc.file.10	-	-	disabled
+drawing	File		file.close	mouse	click+click	the window closed
+drawing	File		file.close	keys	alt+enter	the window closed
+drawing	File		file.quit	mouse	click+click	quit asked | the window closed
+drawing	File		file.quit	keys	alt+enter	quit asked | the window closed
+drawing	Edit		edit.undo	-	-	disabled
+drawing	Edit		edit.redo	-	-	disabled
+drawing	Edit		edit.cut	-	-	no handler
+drawing	Edit	コピー	edit.copy	-	-	no handler
+drawing	Edit		edit.paste	-	-	no handler
+drawing	Edit		edit.copy-format	-	-	no handler
+drawing	Edit		edit.paste-format	-	-	no handler
+drawing	Edit		edit.select-all	-	-	no handler
+drawing	Edit	選択	menu.planned.doc.edit.1	-	-	disabled
+drawing	Edit	選択	menu.planned.doc.edit.2	-	-	disabled
+drawing	Edit		edit.find-replace	-	-	no handler
+drawing	Insert	画像	vsdx.picture.file	mouse	click+click	asked for a path: files true folders false several false []
+drawing	Insert	画像	vsdx.picture.file	keys	alt+enter	asked for a path: files true folders false several false []
+drawing	Window		window.list	mouse	click+click	window list open true
+drawing	Window		window.list	keys	alt+enter	window list open true
+drawing	Window		window.next	-	-	disabled
+drawing	Window		window.previous	-	-	disabled
+drawing	Window	ウィンドウを整列	window.tile-side-by-side	mouse	click+click	windows placed ([(0, 0, 1920, 1080, false)], None)
+drawing	Window	ウィンドウを整列	window.tile-side-by-side	keys	alt+enter	windows placed ([(0, 0, 1920, 1080, false)], None)
+drawing	Window	ウィンドウを整列	window.tile-stacked	mouse	click+click	windows placed ([(0, 0, 1920, 1080, false)], None)
+drawing	Window	ウィンドウを整列	window.tile-stacked	keys	alt+enter	windows placed ([(0, 0, 1920, 1080, false)], None)
+drawing	Window	ウィンドウを整列	window.cascade	mouse	click+click	windows placed ([(0, 0, 1536, 864, false)], None)
+drawing	Window	ウィンドウを整列	window.cascade	keys	alt+enter	windows placed ([(0, 0, 1536, 864, false)], None)
+drawing	Window	ウィンドウを整列	window.merge-all-windows	-	-	disabled
+drawing	Window	ウィンドウを整列	window.move-tab-to-new-window	-	-	disabled
+drawing	Window	並べて比較	menu.planned.doc.window.1	-	-	disabled
+drawing	Window		view.fullscreen	mouse	click+click	windows placed ([(0, 0, 1900, 1000, true)], None)
+drawing	Window		view.fullscreen	keys	alt+enter	windows placed ([(0, 0, 1900, 1000, true)], None)
+drawing	Window		window.bring-all-front	-	-	disabled
+drawing	Window		window.close-all	mouse	click+click	the window closed
+drawing	Window		window.close-all	keys	alt+enter	the window closed
+drawing	Window		window.open.0	mouse	click+click	windows placed ([(0, 0, 1900, 1000, false)], Some(0))
+drawing	Window		window.open.0	keys	alt+enter	windows placed ([(0, 0, 1900, 1000, false)], Some(0))
+drawing	Help		help.search	mouse	click+click	drawn +["NamedInteger(\"searchable-item-menu-search\", 1)", "NamedInteger(\"searchable-item-menu-search\", 10)", "NamedInteger(\"searchable-…#b9274a02630824f4
+drawing	Help		help.search	keys	alt+enter	drawn +["NamedInteger(\"searchable-item-menu-search\", 1)", "NamedInteger(\"searchable-item-menu-search\", 10)", "NamedInteger(\"searchable-…#b9274a02630824f4
+drawing	Help		help.help	-	-	no handler
+drawing	Help		help.shortcuts	-	-	no handler
+drawing	Help		help.check-update	mouse	click+click	checked for updates
+drawing	Help		help.check-update	keys	alt+enter	checked for updates
+drawing	Help		help.update-log	mouse	click+click	windows 1->2 | marks +[] -["-window.bring-all-front", "-window.merge-all-windows", "-window.next", "-window.previous"] | windows placed ([(0, 0, 1900, 1000, false), (320, 140, 1280, 800, false)], Some(1))
+drawing	Help		help.update-log	keys	alt+enter	windows 1->2 | marks +[] -["-window.bring-all-front", "-window.merge-all-windows", "-window.next", "-window.previous"] | windows placed ([(0, 0, 1900, 1000, false), (320, 140, 1280, 800, false)], Some(1))
+drawing	Help		help.setup	mouse	click+click	dialog Some("Some(\"font_setup_dialog\") セットアップ") | pane Some("font_setup_dialog") | drawn +["font-setup-all", "font-setup-check-0", "font-setup-check-1", "font-setup-check-2", "font-setup-check-3", "font-setup-check-4", "fon…#d783ed1dee25f2f0 | marks +["-edit.copy", "-edit.copy-format", "-edit.cut", "-edit.find-replace", "-edit.paste", "-edit.paste-format", "-edit.select-all", "-fil…#959cab784717cc6b
+drawing	Help		help.setup	keys	alt+enter	dialog Some("Some(\"font_setup_dialog\") セットアップ") | pane Some("font_setup_dialog") | drawn +["font-setup-all", "font-setup-check-0", "font-setup-check-1", "font-setup-check-2", "font-setup-check-3", "font-setup-check-4", "fon…#d783ed1dee25f2f0 | marks +["-edit.copy", "-edit.copy-format", "-edit.cut", "-edit.find-replace", "-edit.paste", "-edit.paste-format", "-edit.select-all", "-fil…#959cab784717cc6b
+drawing	Help		help.source-code	mouse	click+click	launch url https://github.com/ibisjp/ibis-office
+drawing	Help		help.source-code	keys	alt+enter	launch url https://github.com/ibisjp/ibis-office
+drawing	Help		help.about	mouse	click+click	drawn +["about-close", "about-powered", "about-privacy", "about-url"] -[]
+drawing	Help		help.about	keys	alt+enter	drawn +["about-close", "about-powered", "about-privacy", "about-url"] -[]
+drawing	title:Draw		draw.select	-	-	disabled
+drawing	title:Draw		draw.lasso	-	-	disabled
+drawing	title:Draw	ペン	draw.pen.black	-	-	disabled
+drawing	title:Draw	ペン	draw.pen.pencil	-	-	disabled
+drawing	title:Draw	ペン	draw.pen.highlighter	-	-	disabled
+drawing	title:Draw	ペン	draw.pen.add	-	-	no handler
+drawing	title:Draw		draw.eraser	-	-	disabled
+drawing	title:Draw		draw.ruler	-	-	disabled
+drawing	title:Draw		draw.to-shape	-	-	disabled
+drawing	title:Draw		draw.to-math	-	-	disabled
+drawing	title:Draw		draw.canvas	-	-	disabled
+drawing	title:Draw		draw.replay	-	-	disabled
+drawing	title:Draw		draw.hide-ink	-	-	disabled
+drawing	title:Draw		draw.ink-panel	-	-	no handler

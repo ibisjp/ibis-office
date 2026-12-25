@@ -994,7 +994,9 @@ impl BaseEditor {
     fn insert_sheet_picture_impl(&mut self, name: &str, data: Vec<u8>, paste: bool, drop_at: Option<((i64, i64), EmuRect, usize)>, cx: &mut Context<Self>) -> Option<ShapeId> {
         let stamp = crate::shell::paste_placement::stamp(&data);
         let format = ibis_doc_model::MediaFormat::from_path(name);
-        let (w, h) = crate::shell::shape_items::validated_picture_size(format, &data)?;
+        // A photo's EXIF tag turns it (K0303): placed as it is seen.
+        let turn = ibis_formats::photo::PhotoTurn::of(format, &data);
+        let (w, h) = turn.sides(crate::shell::shape_items::validated_picture_size(format, &data)?);
         let (x, y) = self.sheet_insertion_origin();
         // 96 DPI: 1 px = 9,525 EMU. A pasted picture keeps that size, as Excel pastes it (a 1282x801 screenshot
         // comes in at 961.4x600.7 pt on Excel for Windows: test/github-issue/103). A picture inserted from a file is
@@ -1031,6 +1033,7 @@ impl BaseEditor {
             soft_edge: None, geometry: None, effects: Default::default(), tile: None, fill_rect: None, artistic_effect: None };
         let mut shape = Shape::new(id, frame, ShapeKind::Picture(picture));
         if paste{self.position_sheet_paste(std::slice::from_mut(&mut shape),stamp);}
+        turn.turn(&mut shape);
         let slide = self.current_slide;
         let index = self.slide().shapes.len();
         self.run_sheet(vec![Command::InsertShape { slide, shapes: vec![(index, shape)] }], cx);
@@ -2049,8 +2052,8 @@ pub(crate) fn parse_shape_formula_range(raw: &str) -> Option<(Option<String>, ib
     if s.is_empty() {
         return None;
     }
-    let (sheet_name, cell_part) = if let Some((sheet_part, rest)) = s.split_once('!') {
-        let sheet_name = sheet_part.trim().trim_matches('\'').trim().to_string();
+    let (sheet_name, cell_part) = if let Some((sheet_part, rest)) = s.rsplit_once('!') {
+        let sheet_name = ibis_calc::formula::unquote_sheet(sheet_part);
         (Some(sheet_name), rest.trim())
     } else {
         (None, s)

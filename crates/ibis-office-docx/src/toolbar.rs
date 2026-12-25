@@ -8,7 +8,7 @@
 use gpui_kit::*;
 use ibis_doc_model::{FlowAlign, Rgb, StyleKind};
 
-use crate::shell::chrome::{Handler, MenuEntry, MenuId, MenuItem, Menus, Submenu, ToolButton, ToolItem};
+use crate::shell::chrome::{Handler, MenuEntry, MenuItem, Menus, Submenu, ToolButton, ToolItem};
 use crate::shell::editor::BaseEditor;
 use crate::ext::*;
 
@@ -29,7 +29,7 @@ const STYLES: &[(&str, &str, &str)] = &[
 
 /// Text colours offered (Word's standard colours).
 pub(super) const COLORS: &[(&str, &str, u32)] = &[
-    ("docx.color.black", "docx.toolbar.automatic-black", 0x000000),
+    ("docx.color.black", "docx.toolbar.automatic-color", 0x000000),
     ("docx.color.dark-red", "_shell.dark-red", 0xc00000),
     ("docx.color.red", "_shell.red", 0xff0000),
     ("docx.color.orange", "_shell.orange", 0xffc000),
@@ -288,8 +288,9 @@ const XREF_IDS: [&str; 50] = [
     "docx.cross-reference.41", "docx.cross-reference.42", "docx.cross-reference.43", "docx.cross-reference.44", "docx.cross-reference.45", "docx.cross-reference.46", "docx.cross-reference.47", "docx.cross-reference.48", "docx.cross-reference.49", "docx.cross-reference.50",
 ];
 
+/// (K0283: traced in the scenarios: `chrome::traced`.)
 fn handler(f: impl Fn(&mut BaseEditor, &mut Window, &mut Context<BaseEditor>) + 'static) -> Handler {
-    std::rc::Rc::new(f)
+    crate::shell::chrome::traced("", f)
 }
 
 /// A style's sample in the style list (#296 (3)): its name written the way the style writes (its typeface, size, bold, italic and colour; the size kept between 11 and 16 px so
@@ -472,45 +473,31 @@ pub(crate) fn toolbar_right(editor: &BaseEditor) -> Vec<ToolItem> {
     let style = current.as_ref().map(|(_, s)| s.clone());
     let doc = editor.flow().cloned();
     let caret_paragraph = editor.ordered_selection().and_then(|(s, _)| doc.as_deref().and_then(|d| ibis_doc_model::flow_command::paragraph(d, s.para)));
-    let (shape_align, shape_list_kind) = editor
-        .active_shape_text_target()
-        .and_then(|(at, range, _)| {
-            let p = editor.paragraph_of(at.para)?;
-            let mut offset = 0;
-            for run in &p.runs {
-                if offset == at.offset
-                    && let ibis_doc_model::FlowRunKind::Shape(shape) = &run.kind
-                {
-                    let body = match &shape.kind {
-                        ibis_doc_model::ShapeKind::Auto(a) => a.text.as_ref(),
-                        ibis_doc_model::ShapeKind::TextBox(b) => Some(b),
-                        _ => None,
-                    }?;
-                    let idx = range.map(|(from, _)| *body.paragraphs_in(from, from).start()).unwrap_or(0);
-                    let para = body.paragraphs.get(idx);
-                    let ta = para.and_then(|pr| pr.align).unwrap_or(body.style.align);
-                    let fa = match ta {
-                        ibis_doc_model::TextAlign::Left => FlowAlign::Left,
-                        ibis_doc_model::TextAlign::Center => FlowAlign::Center,
-                        ibis_doc_model::TextAlign::Right => FlowAlign::Right,
-                        ibis_doc_model::TextAlign::Justify => FlowAlign::Justify,
-                        ibis_doc_model::TextAlign::Distributed => FlowAlign::Distribute,
-                    };
-                    let lk = para.and_then(|pr| pr.bullet.as_ref()).map(|b| b.auto.is_none());
-                    return Some((Some(fa), lk));
-                }
-                offset += run.len();
-            }
-            None
-        })
-        .unwrap_or((None, None));
-    let align = shape_align.or_else(|| caret_paragraph.map(|p| p.align));
+    let align = editor.current_paragraph_align();
     let contextual_spacing = caret_paragraph.map_or(false, |p| p.contextual_spacing);
-    let list_kind = shape_list_kind.or_else(|| caret_paragraph.and_then(|p| p.list).and_then(|l| doc.as_deref()?.styles.numbering.level(l.num_id, 0).map(|x| x.format == "bullet")));
+    // (In a box, its paragraph's alone: with none, not the list of the paragraph the box is anchored in.)
+    let list_kind = match editor.active_shape_first_paragraph() {
+        Some((body, i)) => body.paragraphs.get(i).and_then(|p| p.bullet.as_ref()).map(|b| b.auto.is_none()),
+        None => caret_paragraph.and_then(|p| p.list).and_then(|l| doc.as_deref()?.styles.numbering.level(l.num_id, 0).map(|x| x.format == "bullet")),
+    };
 
-    let style_menu: Vec<MenuEntry> = STYLES
-        .iter()
-        .map(|&(item_id, label, name)| {
+    // K0286: 「スタイルメニュー」submenu at the top of the style dropdown holds the four style commands
+    // (更新, 変更…, 新しい…, 文字スタイルの解除 last) so they stay reachable regardless of style count.
+    let style_menu_commands: Vec<MenuEntry> = vec![
+        {
+            let label = match editor.caret_style_name() {
+                Some(name) => crate::shell::i18n::format("docx.toolbar.update-name-match-selection", &[("name", &style_display_name(&name))]),
+                None => crate::shell::i18n::text("docx.toolbar.update-style-match-selection").to_string(),
+            };
+            MenuItem::new("docx.style.update", label).disabled(!editing).on(|this, _, cx| this.update_style_to_match(cx)).into()
+        },
+        MenuItem::tr("docx.style.modify").disabled(!editing).on(|this, window, cx| this.open_style_edit(window, cx)).into(),
+        MenuItem::tr("docx.style.new").disabled(!editing).on(|this, window, cx| this.open_new_style_panel(window, cx)).into(),
+        MenuEntry::Separator,
+        MenuItem::tr("docx.cstyle.clear").disabled(!editing).on(|this, _, cx| this.apply_char_style(None, cx)).into(),
+    ];
+    let style_menu: Vec<MenuEntry> = std::iter::once(MenuItem::tr("docx.style.menu").icon("style").disabled(!editing).submenu(style_menu_commands).into())
+        .chain(STYLES.iter().map(|&(item_id, label, name)| {
             let id = doc.as_deref().and_then(|d| d.styles.paragraph_style_named(name).map(str::to_string));
             let id = id.or_else(|| doc.as_deref().and_then(|d| d.styles.styles.iter().find(|(_, s)| s.kind == StyleKind::Paragraph && s.name == name).map(|(i, _)| i.clone())));
             let label = crate::shell::i18n::text(label);
@@ -522,7 +509,7 @@ pub(crate) fn toolbar_right(editor: &BaseEditor) -> Vec<ToolItem> {
                 // A style Word has and the document does not: pressing it writes Word's definition into the document and applies it (K0144).
                 (None, name) => item.on(move |this, _, cx| this.apply_named_style(Some(name), cx)).into(),
             }
-        })
+        }))
         .chain({
             // The document's own paragraph styles (見出し 4, 引用文, …).
             let current = style_label(editor);
@@ -549,18 +536,6 @@ pub(crate) fn toolbar_right(editor: &BaseEditor) -> Vec<ToolItem> {
         })
         // The document's character styles (fix: style_new.rs).
         .chain(super::style_new::char_style_entries(editor))
-        .chain([
-            MenuEntry::Separator,
-            {
-                let label = match editor.caret_style_name() {
-                    Some(name) => crate::shell::i18n::format("docx.toolbar.update-name-match-selection", &[("name", &style_display_name(&name))]),
-                    None => crate::shell::i18n::text("docx.toolbar.update-style-match-selection").to_string(),
-                };
-                MenuItem::new("docx.style.update", label).disabled(!editing).on(|this, _, cx| this.update_style_to_match(cx)).into()
-            },
-            MenuItem::tr("docx.style.modify").disabled(!editing).on(|this, window, cx| this.open_style_edit(window, cx)).into(),
-            MenuItem::tr("docx.style.new").disabled(!editing).on(|this, window, cx| this.open_new_style_panel(window, cx)).into(),
-        ])
         .collect();
     let font = editor.selection_font_label();
     let leading = vec![
@@ -591,11 +566,14 @@ pub(crate) fn toolbar_right(editor: &BaseEditor) -> Vec<ToolItem> {
     // colours), the standard colours, "自動".
     let color_menu: Vec<MenuEntry> = {
         use crate::shell::color_palette::{Palette, PickColor, Swatch};
-        let pick: PickColor = std::rc::Rc::new(|this, c, _, cx| this.set_text_color(c.unwrap_or(Rgb(0)), cx));
+        let pick: PickColor = std::rc::Rc::new(|this, c, _, cx| match c {
+            Some(c) => this.set_text_color(c, cx),
+            None => this.set_auto_text_color(cx),
+        });
         let current = style.as_ref().map(|s| s.color).filter(|_| cur_theme_color.is_none());
         let theme: Vec<Vec<Swatch>> = text_theme_rows(editor, cur_theme_color.as_ref(), current, false);
         let standard: Vec<Swatch> = COLORS[1..].iter().map(|&(item_id, name, c)| Swatch::with_id(item_id, Rgb(c), crate::shell::i18n::text(name), current == Some(Rgb(c)), &pick)).collect();
-        let none = MenuItem::new("docx.color.black", crate::shell::i18n::text("docx.toolbar.automatic-black")).icon("format_color_reset").checked(current == Some(Rgb(0))).on(|this, _, cx| this.set_text_color(Rgb(0), cx));
+        let none = MenuItem::new("docx.color.black", crate::shell::i18n::text("docx.toolbar.automatic-color")).icon("format_color_reset").checked(style.as_ref().is_some_and(|s| s.color_auto) && cur_theme_color.is_none()).on(|this, _, cx| this.set_auto_text_color(cx));
         let more = MenuItem::tr("docx.color.custom").on(|this, window, cx| this.open_color_edit(false, window, cx));
         vec![MenuEntry::Palette(Palette { none: Some(none), theme, standard, pick: Some(pick), more: Some(more), button: None, current:None })]
     };
@@ -612,13 +590,7 @@ pub(crate) fn toolbar_right(editor: &BaseEditor) -> Vec<ToolItem> {
     };
     let spacing = |id: &'static str, label: &'static str, m: f32| -> MenuEntry { MenuItem::new(id, crate::shell::chrome::number_text(label)).on(move |this, _, cx| this.set_line_spacing(m, cx)).into() };
     let _color = style.as_ref().map_or(0, |s| s.color.0);
-    let current_text_align = align.map(|a| match a {
-        FlowAlign::Left => ibis_doc_model::TextAlign::Left,
-        FlowAlign::Center => ibis_doc_model::TextAlign::Center,
-        FlowAlign::Right => ibis_doc_model::TextAlign::Right,
-        FlowAlign::Justify => ibis_doc_model::TextAlign::Justify,
-        FlowAlign::Distribute => ibis_doc_model::TextAlign::Distributed,
-    });
+    let current_text_align = align.map(ibis_doc_model::TextAlign::from);
     let [align_l, align_c, align_r, align_drop] = crate::shell::chrome::align_h_toolbar_items(
         current_text_align,
         editing,
@@ -1206,46 +1178,19 @@ pub(crate) fn toolbar_right(editor: &BaseEditor) -> Vec<ToolItem> {
 }
 
 /// Connect the menus' items the document can do.
-/// Put `new` at the end of the submenu `id` (in whatever menu it is).
-// limit-ok: walks the menu tree the program builds in its own code (a few levels), not data of a file
-fn push_into(entries: &mut Vec<MenuEntry>, id: &str, new: MenuEntry) -> Result<(), MenuEntry> {
-    let mut new = new;
-    for e in entries.iter_mut() {
-        if let MenuEntry::Submenu(sub) = e {
-            if sub.id == id {
-                sub.items.push(new);
-                return Ok(());
-            }
-            match push_into(&mut sub.items, id, new) {
-                Ok(()) => return Ok(()),
-                Err(back) => new = back,
-            }
-        }
-    }
-    Err(new)
-}
-
 pub(crate) fn menus(_editor: &BaseEditor, menus: &mut Menus) {
     // ファイル > 新規 > テンプレートから新規作成… (DOCX-FILE-002)
-    let mut template_entry: MenuEntry = MenuItem::tr("docx.new-from-template").icon("dashboard_customize").on(|this, window, cx| this.new_from_template(window, cx)).into();
-    for (_, entries) in menus.menus.iter_mut() {
-        match push_into(entries, "file.new", template_entry) {
-            Ok(()) => break,
-            Err(back) => template_entry = back,
-        }
-    }
-    menus.items_mut(MenuId::Format).push(MenuItem::tr("pptx.chart.data").icon("bar_chart").disabled(!_editor.can_edit_doc_chart()).on(|e, w, cx| e.open_doc_chart_panel(w, cx)).into());
-    menus.items_mut(MenuId::Format).push(_editor.doc_chart_type_entry());
-    menus.fill_submenu("insert.chart", super::chart_insert::chart_items());
-    menus.fill_submenu("insert.smartart", crate::insert_objects::docx_smartart_insert_items());
-    menus.fill_submenu(
-        "tools.spelling",
-        vec![
+    let template_entry: MenuEntry = MenuItem::tr("docx.new-from-template").icon("dashboard_customize").on(|this, window, cx| this.new_from_template(window, cx)).into();
+    menus.register(template_entry);
+    menus.register(MenuItem::tr("pptx.chart.data").icon("bar_chart").disabled(!_editor.can_edit_doc_chart()).on(|e, w, cx| e.open_doc_chart_panel(w, cx)));
+    menus.register(_editor.doc_chart_type_entry());
+    menus.register_all(super::chart_insert::chart_items());
+    menus.register_all(crate::insert_objects::docx_smartart_insert_items());
+    menus.register_all(vec![
             MenuItem::tr("docx.review.spelling-grammar").icon("spellcheck").shortcut("F7").on(|e, w, cx| e.open_doc_spelling(w, cx)).into(),
             MenuItem::tr("pptx.spelling.check").icon("spellcheck").on(|e, w, cx| e.open_doc_spelling(w, cx)).into(),
             MenuItem::tr("docx.review.thesaurus").icon("menu_book").shortcut("⇧F7").on(|e, w, cx| e.open_thesaurus_panel(w, cx)).into(),
-        ],
-    );
+        ]);
     menus.connect("docx.review.spelling-grammar", |this, window, cx| this.open_doc_spelling(window, cx));
     menus.connect("docx.review.thesaurus", |this, window, cx| this.open_thesaurus_panel(window, cx));
     menus.connect("insert.symbol", |this, _, cx| this.open_symbols(cx));
@@ -1307,26 +1252,19 @@ pub(crate) fn menus(_editor: &BaseEditor, menus: &mut Menus) {
             .into(),
         Submenu::tr("docx.options.paste-default", "settings", paste_default_submenu).into(),
     ];
-    menus.items_mut(MenuId::Tools).push(MenuItem::tr("docx.autocorrect-options").icon("spellcheck").on(|this, window, cx| this.open_doc_autocorrect_panel(window, cx)).into());
-    menus.items_mut(MenuId::Tools).push(MenuItem::tr("docx.autorecover-settings").icon("history").on(|this, window, cx| this.open_doc_autorecover_settings(window, cx)).into());
-    menus.items_mut(MenuId::File).push(MenuItem::tr("docx.recover-unsaved").icon("restore_page").on(|this, _, cx| this.open_doc_recover_unsaved(cx)).into());
+    menus.register(MenuItem::tr("docx.autocorrect-options").icon("spellcheck").on(|this, window, cx| this.open_doc_autocorrect_panel(window, cx)));
     let drawing_table = _editor.doc_state().is_some_and(|s| s.draw_table_mode);
-    menus.items_mut(MenuId::Insert).push(MenuItem::tr("docx.insert.draw-table").icon("border_style").checked(drawing_table).on(|this, _, cx| this.toggle_draw_table(cx)).into());
-    let edit = menus.items_mut(MenuId::Edit);
-    let copy_at = edit.iter().position(|e| matches!(e, MenuEntry::Item(i) if i.id == "edit.copy")).map_or(edit.len(), |i| i + 1);
-    edit.insert(copy_at, MenuItem::tr("docx.edit.copy-markdown").icon("content_copy").on(|this, _, cx| { this.copy_as_markdown(cx); }).into());
-    let at = edit.iter().position(|e| matches!(e, MenuEntry::Item(i) if i.id == "edit.paste-format")).map_or(edit.len(), |i| i + 1);
-    edit.insert(at, Submenu::tr("docx.paste-special", "content_paste", paste_special_submenu).into());
+    menus.register(MenuItem::tr("docx.insert.draw-table").icon("border_style").checked(drawing_table).on(|this, _, cx| this.toggle_draw_table(cx)));
+    menus.register(MenuItem::tr("docx.edit.copy-markdown").icon("content_copy").on(|this, _, cx| { this.copy_as_markdown(cx); }));
+    menus.register(Submenu::tr("docx.paste-special", "content_paste", paste_special_submenu));
     let autocorrect_on = !_editor.doc_state().is_some_and(|s| s.autocorrect_off);
-    edit.push(MenuItem::tr("docx.edit.autocorrect").checked(autocorrect_on).on(|this, _, cx| this.toggle_autocorrect(cx)).into());
+    menus.register(MenuItem::tr("docx.edit.autocorrect").checked(autocorrect_on).on(|this, _, cx| this.toggle_autocorrect(cx)));
     let overtype = _editor.is_overtype();
-    edit.push(
-        MenuItem::tr("docx.edit.overtype")
+    menus.register(MenuItem::tr("docx.edit.overtype")
             .checked(overtype)
             .shortcut("Ins")
             .on(|this, _, cx| this.toggle_overtype(cx))
-            .into(),
-    );
+            );
     let drag_select_subitems: Vec<MenuEntry> = vec![
         MenuItem::tr("docx.edit.drag-drop")
             .checked(_editor.is_drag_drop_text_editing_enabled())
@@ -1337,43 +1275,28 @@ pub(crate) fn menus(_editor: &BaseEditor, menus: &mut Menus) {
             .on(|this, _, cx| this.toggle_auto_select_entire_word(cx))
             .into(),
     ];
-    edit.push(Submenu::tr("docx.edit.drag-select", "touch_app", drag_select_subitems).into());
-    let find_at = edit.iter().position(|e| matches!(e, MenuEntry::Item(i) if i.id == "edit.find-replace")).map_or(edit.len(), |i| i + 1);
-    edit.insert(
-        find_at,
-        MenuItem::tr("docx.find.next")
+    menus.register(Submenu::tr("docx.edit.drag-select", "touch_app", drag_select_subitems));
+    menus.register(MenuItem::tr("docx.find.next")
             .shortcut("⌘G")
             .on(|this, _, cx| this.find_next_in_direction(cx))
-            .into(),
-    );
-    edit.insert(
-        find_at + 1,
-        MenuItem::tr("docx.find.previous")
+            );
+    menus.register(MenuItem::tr("docx.find.previous")
             .shortcut("⇧⌘G")
             .on(|this, _, cx| this.find_next(false, cx))
-            .into(),
-    );
-    edit.insert(
-        find_at + 2,
-        MenuItem::tr("edit.go-to")
+            );
+    menus.register(MenuItem::tr("edit.go-to")
             .shortcut("⌥⌘G")
             .on(|this, window, cx| this.open_go_to_panel(window, cx))
-            .into(),
-    );
+            );
 
     // 編集 > フォントの置換… (PowerPoint's ホーム > 編集 > 置換 > フォントの置換, after 検索と置換 and its neighbours).
-    edit.insert(
-        find_at + 3,
-        MenuItem::tr("edit.replace-fonts").icon("font_download").on(|this, window, cx| this.open_replace_fonts_panel(window, cx)).into(),
-    );
+    menus.register(MenuItem::tr("edit.replace-fonts").icon("font_download").on(|this, window, cx| this.open_replace_fonts_panel(window, cx)));
     menus.connect("edit.replace-fonts", |this, window, cx| this.open_replace_fonts_panel(window, cx));
     menus.connect("docx.find.next", |this, _, cx| this.find_next_in_direction(cx));
     menus.connect("docx.find.previous", |this, _, cx| this.find_next(false, cx));
 
     menus.connect("docx.insert.draw-table", |this, _, cx| this.toggle_draw_table(cx));
     menus.connect("docx.backup-always", |this, _, cx| this.toggle_doc_backup(cx));
-    menus.connect("docx.autorecover-settings", |this, window, cx| this.open_doc_autorecover_settings(window, cx));
-    menus.connect("docx.recover-unsaved", |this, _, cx| this.open_doc_recover_unsaved(cx));
     menus.connect("docx.autocorrect-options", |this, window, cx| this.open_doc_autocorrect_panel(window, cx));
     menus.connect("docx.edit.autocorrect", |this, _, cx| this.toggle_autocorrect(cx));
     menus.connect("docx.edit.overtype", |this, _, cx| this.toggle_overtype(cx));
@@ -1470,58 +1393,35 @@ pub(crate) fn menus(_editor: &BaseEditor, menus: &mut Menus) {
     menus.connect("docx.file.repair", |this, window, cx| this.open_docx_repair_panel(window, cx));
     menus.connect("docx.template.attach", |this, window, cx| this.open_docx_template_panel(window, cx));
 
-    let file = menus.items_mut(MenuId::File);
-    let at = file.iter().position(|e| matches!(e, MenuEntry::Item(i) if i.id == "file.info")).map_or(file.len(), |i| i + 1);
-    file.insert(at, MenuItem::tr("docx.backup-always").icon("backup").checked(super::backup::backup_enabled()).on(|this, _, cx| this.toggle_doc_backup(cx)).into());
-    file.insert(
-        at,
-        MenuItem::tr("docx.mark-as-final")
+    menus.register(MenuItem::tr("docx.backup-always").icon("backup").checked(super::backup::backup_enabled()).on(|this, _, cx| this.toggle_doc_backup(cx)));
+    menus.register(MenuItem::tr("docx.mark-as-final")
             .icon("lock")
             .checked(_editor.is_mark_as_final())
             .on(|this, _, cx| this.toggle_mark_as_final(cx))
-            .into(),
-    );
-    file.insert(
-        at + 1,
-        MenuItem::tr("docx.read-only-recommended")
+            );
+    menus.register(MenuItem::tr("docx.read-only-recommended")
             .icon("visibility")
             .checked(_editor.is_read_only_recommended())
             .on(|this, _, cx| this.toggle_read_only_recommended(cx))
-            .into(),
-    );
-    file.insert(
-        at + 2,
-        MenuItem::tr("docx.inspect-document")
+            );
+    menus.register(MenuItem::tr("docx.inspect-document")
             .icon("find_in_page")
             .on(|this, window, cx| this.open_doc_inspect_panel(window, cx))
-            .into(),
-    );
-    file.insert(
-        at + 3,
-        MenuItem::tr("review.compatibility-check")
+            );
+    menus.register(MenuItem::tr("review.compatibility-check")
             .icon("rule")
             .on(|this, window, cx| this.open_doc_compatibility_panel(window, cx))
-            .into(),
-    );
-    file.insert(
-        at + 4,
-        MenuItem::tr("docx.file.convert")
+            );
+    menus.register(MenuItem::tr("docx.file.convert")
             .icon("upgrade")
             .disabled(!_editor.is_docx_compatibility_mode())
             .on(|this, _, cx| this.convert_docx_to_current_format(cx))
-            .into(),
-    );
-    let print_at = file.iter().position(|e| matches!(e, MenuEntry::Item(i) if i.id == "file.print")).map_or(file.len(), |i| i + 1);
-    file.insert(
-        print_at,
-        MenuItem::tr("docx.print-settings")
+            );
+    menus.register(MenuItem::tr("docx.print-settings")
             .icon("tune")
             .on(|this, window, cx| this.open_doc_print_panel(window, cx))
-            .into(),
-    );
-    file.insert(
-        print_at + 1,
-        Submenu::tr(
+            );
+    menus.register(Submenu::tr(
             "docx.print-options",
             "print",
             vec![
@@ -1547,8 +1447,7 @@ pub(crate) fn menus(_editor: &BaseEditor, menus: &mut Menus) {
                     .into(),
             ],
         )
-        .into(),
-    );
+        );
     let cur_dpi = _editor.default_image_dpi();
     let res_items = vec![
         MenuItem::tr("docx.options.image.res-high-fidelity")
@@ -1572,9 +1471,7 @@ pub(crate) fn menus(_editor: &BaseEditor, menus: &mut Menus) {
             .on(|this, _, cx| this.set_default_image_dpi(Some(96), cx))
             .into(),
     ];
-    file.insert(
-        print_at + 1,
-        Submenu::tr(
+    menus.register(Submenu::tr(
             "docx.options.image-quality",
             "image",
             vec![
@@ -1598,8 +1495,7 @@ pub(crate) fn menus(_editor: &BaseEditor, menus: &mut Menus) {
                 .into(),
             ],
         )
-        .into(),
-    );
+        );
 
     let cur_freq = _editor.save_frequency();
     let is_disabled = _editor.is_autorecover_disabled_for_doc();
@@ -1633,9 +1529,7 @@ pub(crate) fn menus(_editor: &BaseEditor, menus: &mut Menus) {
             .on(|this, _, cx| this.toggle_autorecover_disabled_for_doc(cx))
             .into(),
     ];
-    file.insert(
-        print_at + 2,
-        Submenu::tr(
+    menus.register(Submenu::tr(
             "docx.options.autorecover",
             "history",
             vec![
@@ -1654,8 +1548,13 @@ pub(crate) fn menus(_editor: &BaseEditor, menus: &mut Menus) {
                     .into(),
             ],
         )
-        .into(),
-    );
+        );
+
+    // K0283: registered after the File submenu above, as they were (the File menu came before Tools): the first entry of an id is the
+    // one the menus and the menu search show (`CommandRegistry`), so the submenu's line (icon `settings`) stays the one shown. (Their `.on` is the
+    // same as the `connect` they had, which is not needed.)
+    menus.register(MenuItem::tr("docx.autorecover-settings").icon("history").on(|this, window, cx| this.open_doc_autorecover_settings(window, cx)));
+    menus.register(MenuItem::tr("docx.recover-unsaved").icon("restore_page").on(|this, _, cx| this.open_doc_recover_unsaved(cx)));
 
     let embed_fonts = _editor.is_embed_true_type_fonts();
     let save_subset = _editor.is_save_subset_fonts();
@@ -1664,9 +1563,7 @@ pub(crate) fn menus(_editor: &BaseEditor, menus: &mut Menus) {
     let use_fe = _editor.is_use_fe_layout();
     let shift_ret = _editor.is_do_not_expand_shift_return();
 
-    file.insert(
-        print_at + 3,
-        Submenu::tr(
+    menus.register(Submenu::tr(
             "docx.options.font-embedding",
             "font_download",
             vec![
@@ -1684,8 +1581,7 @@ pub(crate) fn menus(_editor: &BaseEditor, menus: &mut Menus) {
                     .into(),
             ],
         )
-        .into(),
-    );
+        );
 
     let compat_modes = vec![
         MenuItem::tr("docx.options.compat.mode-word2013")
@@ -1706,9 +1602,7 @@ pub(crate) fn menus(_editor: &BaseEditor, menus: &mut Menus) {
             .into(),
     ];
 
-    file.insert(
-        print_at + 4,
-        Submenu::tr(
+    menus.register(Submenu::tr(
             "docx.options.compatibility",
             "tune",
             vec![
@@ -1723,24 +1617,17 @@ pub(crate) fn menus(_editor: &BaseEditor, menus: &mut Menus) {
                     .into(),
             ],
         )
-        .into(),
-    );
+        );
 
-    file.insert(
-        print_at + 5,
-        MenuItem::tr("docx.file.repair")
+    menus.register(MenuItem::tr("docx.file.repair")
             .icon("cleaning_services")
             .disabled(super::repair::damaged_document().is_none())
             .on(|this, window, cx| this.open_docx_repair_damaged(window, cx))
-            .into(),
-    );
-    file.insert(
-        print_at + 6,
-        MenuItem::tr("docx.template.attach")
+            );
+    menus.register(MenuItem::tr("docx.template.attach")
             .icon("extension")
             .on(|this, window, cx| this.open_docx_template_panel(window, cx))
-            .into(),
-    );
+            );
 
 
     // Format conversion is a File > Export choice, not a separate settings screen.
@@ -1752,9 +1639,11 @@ pub(crate) fn menus(_editor: &BaseEditor, menus: &mut Menus) {
         ("docx.file.export.odt", "docx.convert.format.odt", ibis_formats::docx_convert::DocxConvertFormat::Odt),
         ("docx.file.export.md", "docx.convert.format.md", ibis_formats::docx_convert::DocxConvertFormat::Markdown),
     ] {
-        let entry = MenuItem::new(id, crate::shell::i18n::text(key)).icon("description")
+        let entry: MenuEntry = MenuItem::new(id, crate::shell::i18n::text(key)).icon("description")
             .on(move |editor, window, cx| editor.export_docx_format_dialog(format, window, cx)).into();
-        let _ = push_into(menus.items_mut(MenuId::File), "file.export", entry);
+        {
+            menus.register(entry);
+        }
     }
 
     menus.connect("tools.word-count", |this, window, cx| this.open_word_count_panel(window, cx));
@@ -1910,19 +1799,17 @@ pub(crate) fn menus(_editor: &BaseEditor, menus: &mut Menus) {
     for &(id, preset) in &super::picture_panel::PICTURE_CROP_SHAPES {
         menus.connect(id, move |this, _, cx| this.crop_picture_to_shape(preset, cx));
     }
-    menus.items_mut(MenuId::Format).push(MenuItem::tr("docx.format-brush.apply")
+    menus.register(MenuItem::tr("docx.format-brush.apply")
         .disabled(!_editor.doc_state().is_some_and(|s| s.format_brush.is_some()))
-        .on(|this, _, cx| this.finish_doc_format_brush(cx)).into());
-    menus.items_mut(MenuId::Format).push(MenuItem::tr("docx.format-brush.lock")
+        .on(|this, _, cx| this.finish_doc_format_brush(cx)));
+    menus.register(MenuItem::tr("docx.format-brush.lock")
         .checked(_editor.doc_state().is_some_and(|s| s.format_brush.as_ref().is_some_and(|b| b.persistent)))
-        .on(|this, _, cx| this.toggle_doc_format_brush_persistent(cx)).into());
-    menus.items_mut(MenuId::Format).push(MenuItem::tr("docx.format-brush.cancel")
+        .on(|this, _, cx| this.toggle_doc_format_brush_persistent(cx)));
+    menus.register(MenuItem::tr("docx.format-brush.cancel")
         .disabled(!_editor.doc_state().is_some_and(|s| s.format_brush.is_some()))
-        .on(|this, _, cx| this.cancel_doc_format_brush(cx)).into());
-    for entry in menus.items_mut(MenuId::Format) {
-        if let MenuEntry::Submenu(sub)=entry && sub.id=="format.borders" {
-            sub.items=super::paragraph_decorations::menu(_editor);
-        }
+        .on(|this, _, cx| this.cancel_doc_format_brush(cx)));
+    if let Some(sub) = menus.submenu_mut("format.borders") {
+        sub.items=super::paragraph_decorations::menu(_editor);
     }
     menus.connect("docx.picture.replace", |this, window, cx| this.doc_pick_replacement_picture(window, cx));
     for &(id, _, wrap) in PICTURE_WRAPS {
@@ -1987,20 +1874,20 @@ pub(crate) fn menus(_editor: &BaseEditor, menus: &mut Menus) {
     menus.connect("docx.master-doc.merge", |this, _, cx| { this.merge_adjacent_subdocuments(cx); });
     menus.connect("docx.master-doc.split", |this, _, cx| { this.split_subdocument_at_caret(cx); });
     if menus.find_mut("docx.navigation-pane").is_none() {
-        menus.items_mut(MenuId::View).push(MenuItem::tr("docx.navigation-pane")
+        menus.register(MenuItem::tr("docx.navigation-pane")
             .icon("toc")
             .checked(_editor.outline_open)
             .on(|this, _, cx| {
                 this.outline_open = !this.outline_open;
                 cx.notify();
-            }).into());
+            }));
     }
-    menus.items_mut(MenuId::View).push(MenuItem::tr("docx.show-form-fill")
+    menus.register(MenuItem::tr("docx.show-form-fill")
         .icon("edit_note")
-        .on(|this, window, cx| this.open_form_fill(window, cx)).into());
-    menus.items_mut(MenuId::View).push(MenuItem::tr("docx.selection-pane")
+        .on(|this, window, cx| this.open_form_fill(window, cx)));
+    menus.register(MenuItem::tr("docx.selection-pane")
         .icon("layers")
-        .on(|this, _, cx| this.open_selection_pane(cx)).into());
+        .on(|this, _, cx| this.open_selection_pane(cx)));
     {
         let subs_count = _editor.subdocuments().len();
         let caret_sub = _editor.subdocument_at_caret();
@@ -2035,8 +1922,8 @@ pub(crate) fn menus(_editor: &BaseEditor, menus: &mut Menus) {
                 .on(|this, _, cx| { this.split_subdocument_at_caret(cx); })
                 .into(),
         ];
-        menus.items_mut(MenuId::View).push(
-            crate::shell::chrome::Submenu::tr("docx.master-doc", "account_tree", master_doc_items).into(),
+        menus.register(
+            crate::shell::chrome::Submenu::tr("docx.master-doc", "account_tree", master_doc_items)
         );
     }
     let marks_subitems: Vec<MenuEntry> = vec![
@@ -2069,20 +1956,18 @@ pub(crate) fn menus(_editor: &BaseEditor, menus: &mut Menus) {
             .on(|this, _, cx| this.toggle_show_object_anchors(cx))
             .into(),
     ];
-    menus.items_mut(MenuId::View).push(crate::shell::chrome::Submenu::tr("docx.view.marks-options", "notes", marks_subitems).into());
-    menus.items_mut(MenuId::View).push(MenuItem::tr("docx.view.dark-page").icon("dark_mode").checked(_editor.is_dark_page()).on(|this, _, cx| this.toggle_dark_page(cx)).into());
-    menus.items_mut(MenuId::View).push(
+    menus.register(crate::shell::chrome::Submenu::tr("docx.view.marks-options", "notes", marks_subitems));
+    menus.register(MenuItem::tr("docx.view.dark-page").icon("dark_mode").checked(_editor.is_dark_page()).on(|this, _, cx| this.toggle_dark_page(cx)));
+    menus.register(
         MenuItem::tr("docx.view.immersive-reader")
             .icon("menu_book")
             .checked(_editor.is_immersive_reader_enabled())
             .on(|this, window, cx| this.toggle_immersive_reader(window, cx))
-            .into(),
     );
-    menus.items_mut(MenuId::View).push(
+    menus.register(
         MenuItem::tr("docx.view.mini-toolbar")
             .checked(_editor.is_mini_toolbar_enabled())
             .on(|this, _, cx| this.toggle_mini_toolbar(cx))
-            .into(),
     );
     {
         use crate::screentip::ScreenTipStyle;
@@ -2101,43 +1986,43 @@ pub(crate) fn menus(_editor: &BaseEditor, menus: &mut Menus) {
                 .on(|this, _, cx| this.set_screentip_style(ScreenTipStyle::DontShowScreenTips, cx))
                 .into(),
         ];
-        menus.items_mut(MenuId::View).push(
-            crate::shell::chrome::Submenu::tr("docx.view.screentips", "help", screentip_subitems).into(),
+        menus.register(
+            crate::shell::chrome::Submenu::tr("docx.view.screentips", "help", screentip_subitems)
         );
     }
-    menus.items_mut(MenuId::Format).push(MenuItem::tr("docx.selection-pane")
+    menus.register(MenuItem::tr("docx.selection-pane")
         .icon("layers")
-        .on(|this, _, cx| this.open_selection_pane(cx)).into());
+        .on(|this, _, cx| this.open_selection_pane(cx)));
     // 図形の書式設定… (the right-click's first item) in the menus too, so the command search finds it as on the other two screens (GitHub issue #365 T8).
-    menus.items_mut(MenuId::Format).push(MenuItem::tr(crate::shell::shape_format_pane::SHAPE_FORMAT_ITEM).icon("format_shapes")
-        .disabled(_editor.text_box_at_caret().is_none() && _editor.picture_at_caret().is_none()).on(|this,window,cx|this.open_doc_shape_format(window,cx)).into());
-    menus.items_mut(MenuId::Format).push(MenuItem::tr("docx.picture.size")
-        .disabled(_editor.picture_at_caret().is_none()).on(|this,window,cx|this.open_picture_size(window,cx)).into());
-    menus.items_mut(MenuId::Format).push(MenuItem::new("docx.picture.crop-mode", "_shell.crop-mode")
-        .icon("crop").disabled(!_editor.can_crop_mode()).on(|this,window,cx|this.begin_crop_mode(window,cx)).into());
-    menus.items_mut(MenuId::Format).push(MenuItem::tr("docx.picture.alt-text")
-        .disabled(_editor.picture_at_caret().is_none()).on(|this,window,cx|this.open_picture_alt_text(window,cx)).into());
+    menus.register(MenuItem::tr(crate::shell::shape_format_pane::SHAPE_FORMAT_ITEM).icon("format_shapes")
+        .disabled(_editor.text_box_at_caret().is_none() && _editor.picture_at_caret().is_none()).on(|this,window,cx|this.open_doc_shape_format(window,cx)));
+    menus.register(MenuItem::tr("docx.picture.size")
+        .disabled(_editor.picture_at_caret().is_none()).on(|this,window,cx|this.open_picture_size(window,cx)));
+    menus.register(MenuItem::new("docx.picture.crop-mode", "_shell.crop-mode")
+        .icon("crop").disabled(!_editor.can_crop_mode()).on(|this,window,cx|this.begin_crop_mode(window,cx)));
+    menus.register(MenuItem::tr("docx.picture.alt-text")
+        .disabled(_editor.picture_at_caret().is_none()).on(|this,window,cx|this.open_picture_alt_text(window,cx)));
     let has_pic = _editor.picture_at_caret().is_some();
     let pic_dec = _editor.picture_decorative_at_caret().unwrap_or(false);
-    menus.items_mut(MenuId::Format).push(MenuItem::tr("docx.picture.decorative")
+    menus.register(MenuItem::tr("docx.picture.decorative")
         .disabled(!has_pic)
         .checked(has_pic && pic_dec)
-        .on(|this, _, cx| this.toggle_picture_decorative(cx)).into());
-    menus.items_mut(MenuId::Format).push(MenuItem::tr("docx.picture.replace")
+        .on(|this, _, cx| this.toggle_picture_decorative(cx)));
+    menus.register(MenuItem::tr("docx.picture.replace")
         .icon("swap_horiz")
         .disabled(!has_pic)
-        .on(|this,window,cx|this.doc_pick_replacement_picture(window,cx)).into());
-    menus.items_mut(MenuId::Format).push(MenuItem::tr("docx.picture.reset")
+        .on(|this,window,cx|this.doc_pick_replacement_picture(window,cx)));
+    menus.register(MenuItem::tr("docx.picture.reset")
         .icon("reset_image")
         .disabled(!has_pic)
-        .on(|this, _, cx| this.reset_picture(cx)).into());
-    menus.items_mut(MenuId::Format).push(MenuItem::tr("docx.picture.compress")
+        .on(|this, _, cx| this.reset_picture(cx)));
+    menus.register(MenuItem::tr("docx.picture.compress")
         .icon("image")
-        .on(|this, window, cx| this.open_docx_compress_panel(window, cx)).into());
-    menus.items_mut(MenuId::Format).push(MenuItem::tr("docx.picture.ratio")
+        .on(|this, window, cx| this.open_docx_compress_panel(window, cx)));
+    menus.register(MenuItem::tr("docx.picture.ratio")
         .disabled(!_editor.doc_state().is_some_and(|s|s.picture_edit.is_some()))
         .checked(_editor.doc_state().is_some_and(|s|s.picture_edit.as_ref().is_some_and(|e|e.keep_ratio)))
-        .on(|this,_,cx|this.toggle_picture_ratio(cx)).into());
+        .on(|this,_,cx|this.toggle_picture_ratio(cx)));
     let pic_stroke = _editor.picture_stroke_at_caret();
     let border_none_item = MenuItem::tr("docx.picture.border.none")
         .disabled(!has_pic)
@@ -2225,7 +2110,7 @@ pub(crate) fn menus(_editor: &BaseEditor, menus: &mut Menus) {
         crate::shell::chrome::Submenu::tr("docx.picture.border.color", "palette", color_items).into(),
         crate::shell::chrome::Submenu::tr("docx.picture.border.dash", "border_style", dash_items).into(),
     ];
-    menus.items_mut(MenuId::Format).push(crate::shell::chrome::Submenu::tr("docx.picture.border", "border_all", border_menu).into());
+    menus.register(crate::shell::chrome::Submenu::tr("docx.picture.border", "border_all", border_menu));
 
     let geom_preset_now = _editor.picture_geometry_preset_at_caret();
     let crop_to_shape_items: Vec<MenuEntry> = super::picture_panel::PICTURE_CROP_SHAPES.iter().map(|&(id, preset)| {
@@ -2239,7 +2124,7 @@ pub(crate) fn menus(_editor: &BaseEditor, menus: &mut Menus) {
             .on(move |this, _, cx| this.crop_picture_to_shape(preset, cx))
             .into()
     }).collect();
-    menus.items_mut(MenuId::Format).push(crate::shell::chrome::Submenu::tr("docx.picture.crop-to-shape", "crop", crop_to_shape_items).into());
+    menus.register(crate::shell::chrome::Submenu::tr("docx.picture.crop-to-shape", "crop", crop_to_shape_items));
 
     let look_now = _editor.picture_look_at_caret();
     let duotone_now = look_now.as_ref().and_then(|l| l.duotone);
@@ -2267,7 +2152,7 @@ pub(crate) fn menus(_editor: &BaseEditor, menus: &mut Menus) {
             .on(move |this, _, cx| this.recolor_picture(recolor, cx))
             .into()
     }).collect();
-    menus.items_mut(MenuId::Format).push(crate::shell::chrome::Submenu::tr("docx.picture.recolor", "palette", recolor_items).into());
+    menus.register(crate::shell::chrome::Submenu::tr("docx.picture.recolor", "palette", recolor_items));
 
     let sat_items: Vec<MenuEntry> = PICTURE_SATURATIONS.iter().map(|&(id, sat)| {
         let is_selected = match sat {
@@ -2280,7 +2165,7 @@ pub(crate) fn menus(_editor: &BaseEditor, menus: &mut Menus) {
             .on(move |this, _, cx| this.set_picture_saturation(sat, cx))
             .into()
     }).collect();
-    menus.items_mut(MenuId::Format).push(crate::shell::chrome::Submenu::tr("docx.picture.saturation", "palette", sat_items).into());
+    menus.register(crate::shell::chrome::Submenu::tr("docx.picture.saturation", "palette", sat_items));
 
     let soft_items: Vec<MenuEntry> = PICTURE_SOFT_EDGES.iter().map(|&(id, soft)| {
         let is_selected = soft_now == soft;
@@ -2290,7 +2175,7 @@ pub(crate) fn menus(_editor: &BaseEditor, menus: &mut Menus) {
             .on(move |this, _, cx| this.set_picture_soft_edge(soft, cx))
             .into()
     }).collect();
-    menus.items_mut(MenuId::Format).push(crate::shell::chrome::Submenu::tr("docx.picture.soft-edge", "blur_on", soft_items).into());
+    menus.register(crate::shell::chrome::Submenu::tr("docx.picture.soft-edge", "blur_on", soft_items));
     let cur_wrap = _editor.picture_wrap_at_caret();
     let cur_anchor = _editor.picture_floating_at_caret();
     let cur_dist = cur_anchor.as_ref().map(|a| [a.dist_l, a.dist_r, a.dist_t, a.dist_b]);
@@ -2352,44 +2237,39 @@ pub(crate) fn menus(_editor: &BaseEditor, menus: &mut Menus) {
             .into()
     }).collect();
 
-    menus.items_mut(MenuId::Format).push(crate::shell::chrome::Submenu::tr("docx.picture.wrap", "wrap_text", wrap_items).into());
-    menus.items_mut(MenuId::Format).push(crate::shell::chrome::Submenu::tr("docx.picture.distance", "space_bar", dist_items).into());
-    menus.items_mut(MenuId::Format).push(crate::shell::chrome::Submenu::tr("docx.picture.align-h", "format_align_center", align_items).into());
-    menus.items_mut(MenuId::Format).push(crate::shell::chrome::Submenu::tr("docx.picture.align-v", "vertical_align_center", align_v_items).into());
-    menus.items_mut(MenuId::Format).push(
+    menus.register(crate::shell::chrome::Submenu::tr("docx.picture.wrap", "wrap_text", wrap_items));
+    menus.register(crate::shell::chrome::Submenu::tr("docx.picture.distance", "space_bar", dist_items));
+    menus.register(crate::shell::chrome::Submenu::tr("docx.picture.align-h", "format_align_center", align_items));
+    menus.register(crate::shell::chrome::Submenu::tr("docx.picture.align-v", "vertical_align_center", align_v_items));
+    menus.register(
         MenuItem::tr("docx.picture.move-with-text")
             .disabled(!has_pic || !is_floating_pic)
             .checked(has_pic && is_floating_pic && cur_anchor.as_ref().is_some_and(|a| a.moves_with_text()))
             .on(|this, _, cx| this.set_picture_move_with_text(true, cx))
-            .into(),
     );
-    menus.items_mut(MenuId::Format).push(
+    menus.register(
         MenuItem::tr("docx.picture.fix-position-on-page")
             .disabled(!has_pic || !is_floating_pic)
             .checked(has_pic && is_floating_pic && cur_anchor.as_ref().is_some_and(|a| !a.moves_with_text()))
             .on(|this, _, cx| this.set_picture_move_with_text(false, cx))
-            .into(),
     );
-    menus.items_mut(MenuId::Format).push(
+    menus.register(
         MenuItem::tr("docx.picture.allow-overlap")
             .disabled(!has_pic || !is_floating_pic)
             .checked(has_pic && cur_anchor.as_ref().is_some_and(|a| a.allow_overlap))
             .on(|this, _, cx| this.toggle_picture_allow_overlap(cx))
-            .into(),
     );
-    menus.items_mut(MenuId::Format).push(
+    menus.register(
         MenuItem::tr("docx.picture.lock-anchor")
             .disabled(!has_pic || !is_floating_pic)
             .checked(has_pic && cur_anchor.as_ref().is_some_and(|a| a.locked))
             .on(|this, _, cx| this.toggle_picture_locked(cx))
-            .into(),
     );
-    menus.items_mut(MenuId::Format).push(
+    menus.register(
         MenuItem::tr("docx.picture.layout-in-cell")
             .disabled(!has_pic || !is_floating_pic)
             .checked(has_pic && cur_anchor.as_ref().is_some_and(|a| a.layout_in_cell))
             .on(|this, _, cx| this.toggle_picture_layout_in_cell(cx))
-            .into(),
     );
     let zorder_items: Vec<MenuEntry> = PICTURE_ZORDERS.iter().map(|&(id, _, action)| {
         MenuItem::tr(id)
@@ -2397,7 +2277,7 @@ pub(crate) fn menus(_editor: &BaseEditor, menus: &mut Menus) {
             .on(move |this, _, cx| this.reorder_picture_zorder(action, cx))
             .into()
     }).collect();
-    menus.items_mut(MenuId::Format).push(crate::shell::chrome::Submenu::tr("docx.picture.zorder", "flip_to_front", zorder_items).into());
+    menus.register(crate::shell::chrome::Submenu::tr("docx.picture.zorder", "flip_to_front", zorder_items));
 
     let align_distribute_items: Vec<MenuEntry> = vec![
         MenuItem::tr("docx.picture.align.left")
@@ -2451,7 +2331,7 @@ pub(crate) fn menus(_editor: &BaseEditor, menus: &mut Menus) {
             .on(|this, _, cx| this.set_picture_align_relative("page", cx))
             .into(),
     ];
-    menus.items_mut(MenuId::Format).push(crate::shell::chrome::Submenu::tr("docx.picture.align-distribute", "align_horizontal_center", align_distribute_items).into());
+    menus.register(crate::shell::chrome::Submenu::tr("docx.picture.align-distribute", "align_horizontal_center", align_distribute_items));
 
     let cur_shape_anchor = _editor.caret_shape_anchor().unwrap_or(ibis_doc_model::VerticalAnchor::Top);
     let shape_has_text = _editor.text_box_at_caret().is_some_and(|i| i.has_text);
@@ -2475,404 +2355,402 @@ pub(crate) fn menus(_editor: &BaseEditor, menus: &mut Menus) {
             .on(|this, _, cx| this.set_shape_anchor(ibis_doc_model::VerticalAnchor::Bottom, cx))
             .into(),
     ];
-    menus.items_mut(MenuId::Format).push(crate::shell::chrome::Submenu::tr("docx.shape.align-text", "vertical_align_center", shape_align_items).into());
+    menus.register(crate::shell::chrome::Submenu::tr("docx.shape.align-text", "vertical_align_center", shape_align_items));
 
     super::shape_picture_tools::register_menus(menus, _editor);
 
     let editing = _editor.ordered_selection().is_some();
     let text_format = _editor.current_format().map(|(f, _)| f);
     let text_style = _editor.current_format().map(|(_, s)| s);
-    for entry in menus.items_mut(MenuId::Format) {
-        if let MenuEntry::Submenu(sub) = entry && sub.id == "format.text" {
-            let types = underline_type_items(text_style.as_ref().map(|s| (s.underline, s.underline_style)), editing);
-            sub.items.push(crate::shell::chrome::Submenu::tr("docx.underline.types", "format_underlined", types).into());
-            let colors: Vec<MenuEntry> = {
-                use crate::shell::color_palette::{Palette, PickColor, Swatch, theme_rows};
-                let pick: PickColor = std::rc::Rc::new(|this, c, _, cx| this.set_underline_color(c, cx));
-                let cur_u = text_style.as_ref().and_then(|s| s.underline_color);
-                let mut theme = theme_rows(&theme_ten(_editor), &pick, cur_u);
-                if !editing {
-                    for s in theme.iter_mut().flatten() {
-                        s.item = s.item.clone().disabled(true);
-                    }
+    if let Some(sub) = menus.submenu_mut("format.text") {
+        let types = underline_type_items(text_style.as_ref().map(|s| (s.underline, s.underline_style)), editing);
+        sub.items.push(crate::shell::chrome::Submenu::tr("docx.underline.types", "format_underlined", types).into());
+        let colors: Vec<MenuEntry> = {
+            use crate::shell::color_palette::{Palette, PickColor, Swatch, theme_rows};
+            let pick: PickColor = std::rc::Rc::new(|this, c, _, cx| this.set_underline_color(c, cx));
+            let cur_u = text_style.as_ref().and_then(|s| s.underline_color);
+            let mut theme = theme_rows(&theme_ten(_editor), &pick, cur_u);
+            if !editing {
+                for s in theme.iter_mut().flatten() {
+                    s.item = s.item.clone().disabled(true);
                 }
-                let standard: Vec<Swatch> = [
-                    ("docx.underline.black", "_shell.black", 0u32),
-                    ("docx.underline.red", "_shell.red", 0xff0000),
-                    ("docx.underline.blue", "_shell.blue", 0x0000ff),
-                    ("docx.underline.green", "_shell.green", 0x008000),
-                ]
-                .into_iter()
-                .map(|(id, label, value)| Swatch {
-                    rgb: Rgb(value),
-                    item: MenuItem::new(id, crate::shell::i18n::text(label))
-                        .disabled(!editing)
-                        .checked(text_style.as_ref().is_some_and(|s| s.underline_color == Some(Rgb(value))))
-                        .on(move |this, _, cx| this.set_underline_color(Some(Rgb(value)), cx)),
+            }
+            let standard: Vec<Swatch> = [
+                ("docx.underline.black", "_shell.black", 0u32),
+                ("docx.underline.red", "_shell.red", 0xff0000),
+                ("docx.underline.blue", "_shell.blue", 0x0000ff),
+                ("docx.underline.green", "_shell.green", 0x008000),
+            ]
+            .into_iter()
+            .map(|(id, label, value)| Swatch {
+                rgb: Rgb(value),
+                item: MenuItem::new(id, crate::shell::i18n::text(label))
+                    .disabled(!editing)
+                    .checked(text_style.as_ref().is_some_and(|s| s.underline_color == Some(Rgb(value))))
+                    .on(move |this, _, cx| this.set_underline_color(Some(Rgb(value)), cx)),
+            })
+            .collect();
+            let none = MenuItem::tr("docx.underline.auto")
+                .disabled(!editing)
+                .checked(text_style.as_ref().is_some_and(|s| s.underline_color.is_none()))
+                .on(|this, _, cx| this.set_underline_color(None, cx));
+            let more = MenuItem::tr("docx.underline.custom")
+                .disabled(!editing)
+                .on(|this, window, cx| this.open_color_edit(true, window, cx));
+            vec![MenuEntry::Palette(Palette {
+                none: Some(none),
+                theme,
+                standard,
+                pick: Some(pick),
+                more: Some(more),
+                button: None, current:None,
+            })]
+        };
+        sub.items.push(crate::shell::chrome::Submenu::tr("docx.underline.colors", "format_color_text", colors).into());
+        let text_colors: Vec<MenuEntry> = {
+            use crate::shell::color_palette::{Palette, PickColor, Swatch};
+            let pick: PickColor = std::rc::Rc::new(|this, c, _, cx| match c {
+                Some(c) => this.set_text_color(c, cx),
+                None => this.set_auto_text_color(cx),
+            });
+            let cur_theme_color = text_format.as_ref().and_then(|f| f.theme_color.clone());
+            let current = text_style.as_ref().map(|s| s.color).filter(|_| cur_theme_color.is_none());
+            let theme: Vec<Vec<Swatch>> = text_theme_rows(_editor, cur_theme_color.as_ref(), current, !editing);
+            let standard: Vec<Swatch> = COLORS[1..]
+                .iter()
+                .map(|&(id, label, val)| {
+                    let is_checked = text_style.as_ref().is_some_and(|s| s.color == Rgb(val)) && cur_theme_color.is_none();
+                    Swatch {
+                        rgb: Rgb(val),
+                        item: MenuItem::new(id, crate::shell::i18n::text(label))
+                            .checked(is_checked)
+                            .disabled(!editing)
+                            .on(move |this, _, cx| this.set_text_color(Rgb(val), cx)),
+                    }
                 })
                 .collect();
-                let none = MenuItem::tr("docx.underline.auto")
+            let none = MenuItem::new("docx.format.text.color.black", crate::shell::i18n::text("docx.toolbar.automatic-color"))
+                .checked(text_style.as_ref().is_some_and(|s| s.color_auto) && cur_theme_color.is_none())
+                .disabled(!editing)
+                .on(|this, _, cx| this.set_auto_text_color(cx));
+            let more = MenuItem::tr("docx.format.text.color.custom")
+                .disabled(!editing)
+                .on(|this, window, cx| this.open_color_edit(false, window, cx));
+            vec![MenuEntry::Palette(Palette {
+                none: Some(none),
+                theme,
+                standard,
+                pick: Some(pick),
+                more: Some(more),
+                button: None, current:None,
+            })]
+        };
+        sub.items.push(crate::shell::chrome::Submenu::new("docx.format.text.colors", "format_color_text", crate::shell::i18n::text("docx.toolbar.automatic"), text_colors).into());
+        sub.items.push(MenuItem::tr("docx.text.strike").checked(text_style.as_ref().is_some_and(|s| s.strike)).disabled(!editing)
+            .on(|this, _, cx| this.toggle_strike(cx)).into());
+        sub.items.push(MenuItem::tr("docx.text.double-strike").checked(text_style.as_ref().is_some_and(|s| s.double_strike)).disabled(!editing)
+            .on(|this, _, cx| this.toggle_double_strike(cx)).into());
+        sub.items.push(MenuItem::tr("docx.text.caps").checked(text_style.as_ref().is_some_and(|s| s.caps)).disabled(!editing)
+            .on(|this, _, cx| this.toggle_caps(cx)).into());
+        sub.items.push(MenuItem::tr("docx.text.small-caps").checked(text_style.as_ref().is_some_and(|s| s.small_caps)).disabled(!editing)
+            .on(|this, _, cx| this.toggle_small_caps(cx)).into());
+        sub.items.push(MenuItem::tr("docx.text.hidden").checked(text_style.as_ref().is_some_and(|s| s.hidden))
+            .shortcut(if cfg!(target_os = "macos") { "⌘⇧X" } else { "Ctrl+Shift+H" })
+            .disabled(!editing)
+            .on(|this, _, cx| this.toggle_hidden(cx)).into());
+        sub.items.push(MenuItem::tr("docx.text.outline").checked(text_style.as_ref().is_some_and(|s| s.outline)).disabled(!editing)
+            .on(|this, _, cx| this.toggle_outline(cx)).into());
+        sub.items.push(MenuItem::tr("docx.text.shadow").checked(text_style.as_ref().is_some_and(|s| s.shadow)).disabled(!editing)
+            .on(|this, _, cx| this.toggle_shadow(cx)).into());
+        sub.items.push(MenuItem::tr("docx.text.emboss").checked(text_style.as_ref().is_some_and(|s| s.emboss)).disabled(!editing)
+            .on(|this, _, cx| this.toggle_emboss(cx)).into());
+        sub.items.push(MenuItem::tr("docx.text.imprint").checked(text_style.as_ref().is_some_and(|s| s.imprint)).disabled(!editing)
+            .on(|this, _, cx| this.toggle_imprint(cx)).into());
+        for (id, label, position) in [("docx.text.superscript", "docx.chrome.superscript", ibis_doc_model::VerticalPosition::Superscript),
+            ("docx.text.subscript", "docx.chrome.subscript", ibis_doc_model::VerticalPosition::Subscript)] {
+            sub.items.push(MenuItem::new(id, crate::shell::i18n::text(label)).checked(text_style.as_ref().is_some_and(|s| s.position == position)).disabled(!editing)
+                .on(move |this, _, cx| this.toggle_text_position(position, cx)).into());
+        }
+        sub.items.push(MenuItem::tr("docx.text.baseline").checked(text_style.as_ref().is_some_and(|s| s.position == ibis_doc_model::VerticalPosition::Baseline)).disabled(!editing)
+            .on(|this, _, cx| this.apply_run_change(ibis_doc_model::RunChange::Position(ibis_doc_model::VerticalPosition::Baseline), cx)).into());
+        sub.items.push(MenuItem::new("docx.text.ruby", crate::shell::i18n::text("docx.toolbar.phonetic-guide")).disabled(!editing).on(|this, window, cx| this.open_ruby(window, cx)).into());
+        sub.items.push(MenuItem::new("docx.text.fit-text", crate::shell::i18n::text("docx.fit-text.title")).disabled(!editing).on(|e,w,cx|e.open_fit_text(w,cx)).into());
+        // 文字の囲み線 (Word's ホーム > 文字の囲み線).
+        sub.items.push(
+            MenuItem::tr("docx.text.border")
+                .checked(text_style.as_ref().is_some_and(|s| s.border.is_some()))
+                .disabled(!editing)
+                .on(|this, _, cx| this.toggle_character_border(cx))
+                .into(),
+        );
+        // 文字の網かけ (Word's ホーム > 文字の網かけ).
+        sub.items.push(
+            MenuItem::tr("docx.text.shading")
+                .checked(text_style.as_ref().is_some_and(|s| s.highlight == Some(ibis_doc_model::Rgb(0xd9d9d9))))
+                .disabled(!editing)
+                .on(|this, _, cx| this.toggle_character_shading(cx))
+                .into(),
+        );
+        // 文字種の変換 (Word's ホーム > 文字種の変換).
+        {
+            use ibis_doc_model::CaseConversion;
+            let cases: Vec<MenuEntry> = vec![
+                MenuItem::tr("docx.text.case.sentence")
                     .disabled(!editing)
-                    .checked(text_style.as_ref().is_some_and(|s| s.underline_color.is_none()))
-                    .on(|this, _, cx| this.set_underline_color(None, cx));
-                let more = MenuItem::tr("docx.underline.custom")
+                    .on(|this, _, cx| this.convert_case(CaseConversion::Sentence, cx))
+                    .into(),
+                MenuItem::tr("docx.text.case.lower")
                     .disabled(!editing)
-                    .on(|this, window, cx| this.open_color_edit(true, window, cx));
-                vec![MenuEntry::Palette(Palette {
-                    none: Some(none),
-                    theme,
-                    standard,
-                    pick: Some(pick),
-                    more: Some(more),
-                    button: None, current:None,
-                })]
-            };
-            sub.items.push(crate::shell::chrome::Submenu::tr("docx.underline.colors", "format_color_text", colors).into());
-            let text_colors: Vec<MenuEntry> = {
-                use crate::shell::color_palette::{Palette, PickColor, Swatch};
-                let pick: PickColor = std::rc::Rc::new(|this, c, _, cx| this.set_text_color(c.unwrap_or(Rgb(0)), cx));
-                let cur_theme_color = text_format.as_ref().and_then(|f| f.theme_color.clone());
-                let current = text_style.as_ref().map(|s| s.color).filter(|_| cur_theme_color.is_none());
-                let theme: Vec<Vec<Swatch>> = text_theme_rows(_editor, cur_theme_color.as_ref(), current, !editing);
-                let standard: Vec<Swatch> = COLORS[1..]
-                    .iter()
-                    .map(|&(id, label, val)| {
-                        let is_checked = text_style.as_ref().is_some_and(|s| s.color == Rgb(val)) && cur_theme_color.is_none();
-                        Swatch {
-                            rgb: Rgb(val),
-                            item: MenuItem::new(id, crate::shell::i18n::text(label))
-                                .checked(is_checked)
-                                .disabled(!editing)
-                                .on(move |this, _, cx| this.set_text_color(Rgb(val), cx)),
+                    .on(|this, _, cx| this.convert_case(CaseConversion::Lower, cx))
+                    .into(),
+                MenuItem::tr("docx.text.case.upper")
+                    .disabled(!editing)
+                    .on(|this, _, cx| this.convert_case(CaseConversion::Upper, cx))
+                    .into(),
+                MenuItem::tr("docx.text.case.title")
+                    .disabled(!editing)
+                    .on(|this, _, cx| this.convert_case(CaseConversion::Title, cx))
+                    .into(),
+                MenuItem::tr("docx.text.case.toggle")
+                    .disabled(!editing)
+                    .on(|this, _, cx| this.convert_case(CaseConversion::Toggle, cx))
+                    .into(),
+                MenuEntry::Separator,
+                MenuItem::tr("docx.text.case.half-width")
+                    .disabled(!editing)
+                    .on(|this, _, cx| this.convert_case(CaseConversion::HalfWidth, cx))
+                    .into(),
+                MenuItem::tr("docx.text.case.full-width")
+                    .disabled(!editing)
+                    .on(|this, _, cx| this.convert_case(CaseConversion::FullWidth, cx))
+                    .into(),
+                MenuEntry::Separator,
+                MenuItem::tr("docx.text.case.katakana")
+                    .disabled(!editing)
+                    .on(|this, _, cx| this.convert_case(CaseConversion::Katakana, cx))
+                    .into(),
+                MenuItem::tr("docx.text.case.hiragana")
+                    .disabled(!editing)
+                    .on(|this, _, cx| this.convert_case(CaseConversion::Hiragana, cx))
+                    .into(),
+            ];
+            sub.items.push(crate::shell::chrome::Submenu::tr("docx.text.case", "match_case", cases).into());
+        }
+        // 囲い文字 (Word's ホーム > 囲い文字).
+        {
+            let mut enclosures: Vec<MenuEntry> = vec![
+                MenuItem::tr("docx.text.enclose.none").disabled(!editing).on(|this, _, cx| this.clear_enclosed_character(cx)).into(),
+            ];
+            enclosures.extend(
+                [("docx.text.enclose.circle", '○'), ("docx.text.enclose.square", '□'), ("docx.text.enclose.triangle", '△'), ("docx.text.enclose.diamond", '◇')]
+                    .into_iter()
+                    .map(|(id, c)| MenuItem::new(id, c.to_string()).disabled(!editing).on(move |this, _, cx| this.enclose_character(c, cx)).into())
+            );
+            sub.items.push(crate::shell::chrome::Submenu::new("docx.text.enclose", "text_fields", crate::shell::i18n::text("docx.toolbar.enclose-characters"), enclosures).into());
+        }
+        // 組み文字 (Word's 拡張書式 > 組み文字).
+        {
+            use ibis_doc_model::Combine;
+            let combines: Vec<MenuEntry> = [
+                ("docx.text.combine.none", "docx.toolbar.none-2", None),
+                ("docx.text.combine.plain", "docx.toolbar.no-brackets", Some(Combine::Plain)),
+                ("docx.text.combine.round", "( )", Some(Combine::Round)),
+                ("docx.text.combine.square", "[ ]", Some(Combine::Square)),
+                ("docx.text.combine.angle", "< >", Some(Combine::Angle)),
+                ("docx.text.combine.curly", "{ }", Some(Combine::Curly)),
+            ]
+            .into_iter()
+            .map(|(id, label, c)| {
+                MenuItem::new(id, crate::shell::i18n::text(label))
+                    .checked(text_style.as_ref().is_some_and(|s| s.combine == c))
+                    .disabled(!editing)
+                    .on(move |this, _, cx| this.apply_run_change(ibis_doc_model::RunChange::Combine(c), cx))
+                    .into()
+            })
+            .collect();
+            sub.items.push(crate::shell::chrome::Submenu::new("docx.text.combine", "text_fields", crate::shell::i18n::text("docx.toolbar.combine-characters"), combines).into());
+        }
+        // 縦中横 (Word's 拡張書式 > 縦中横).
+        {
+            let on = text_style.as_ref().is_some_and(|s| s.tate_chu_yoko);
+            sub.items.push(
+                MenuItem::new("docx.text.tate-chu-yoko", crate::shell::i18n::text("docx.toolbar.horizontal-vertical"))
+                    .checked(on)
+                    .disabled(!editing && _editor.active_shape_text_target().is_none())
+                    .on(move |this, w, cx| {
+                        // In a text box's text the command opens its dialog (行の幅に合わせる); in the body it switches the setting.
+                        if !this.open_tate_chu_yoko(w, cx) {
+                            this.apply_run_change(ibis_doc_model::RunChange::HorizontalInVertical(!on), cx)
                         }
                     })
-                    .collect();
-                let none = MenuItem::new("docx.format.text.color.black", crate::shell::i18n::text("docx.toolbar.automatic-black"))
-                    .checked(text_style.as_ref().is_some_and(|s| s.color == Rgb(0)) && cur_theme_color.is_none())
-                    .disabled(!editing)
-                    .on(|this, _, cx| this.set_text_color(Rgb(0), cx));
-                let more = MenuItem::tr("docx.format.text.color.custom")
-                    .disabled(!editing)
-                    .on(|this, window, cx| this.open_color_edit(false, window, cx));
-                vec![MenuEntry::Palette(Palette {
-                    none: Some(none),
-                    theme,
-                    standard,
-                    pick: Some(pick),
-                    more: Some(more),
-                    button: None, current:None,
-                })]
-            };
-            sub.items.push(crate::shell::chrome::Submenu::new("docx.format.text.colors", "format_color_text", crate::shell::i18n::text("docx.toolbar.automatic"), text_colors).into());
-            sub.items.push(MenuItem::tr("docx.text.strike").checked(text_style.as_ref().is_some_and(|s| s.strike)).disabled(!editing)
-                .on(|this, _, cx| this.toggle_strike(cx)).into());
-            sub.items.push(MenuItem::tr("docx.text.double-strike").checked(text_style.as_ref().is_some_and(|s| s.double_strike)).disabled(!editing)
-                .on(|this, _, cx| this.toggle_double_strike(cx)).into());
-            sub.items.push(MenuItem::tr("docx.text.caps").checked(text_style.as_ref().is_some_and(|s| s.caps)).disabled(!editing)
-                .on(|this, _, cx| this.toggle_caps(cx)).into());
-            sub.items.push(MenuItem::tr("docx.text.small-caps").checked(text_style.as_ref().is_some_and(|s| s.small_caps)).disabled(!editing)
-                .on(|this, _, cx| this.toggle_small_caps(cx)).into());
-            sub.items.push(MenuItem::tr("docx.text.hidden").checked(text_style.as_ref().is_some_and(|s| s.hidden))
-                .shortcut(if cfg!(target_os = "macos") { "⌘⇧X" } else { "Ctrl+Shift+H" })
-                .disabled(!editing)
-                .on(|this, _, cx| this.toggle_hidden(cx)).into());
-            sub.items.push(MenuItem::tr("docx.text.outline").checked(text_style.as_ref().is_some_and(|s| s.outline)).disabled(!editing)
-                .on(|this, _, cx| this.toggle_outline(cx)).into());
-            sub.items.push(MenuItem::tr("docx.text.shadow").checked(text_style.as_ref().is_some_and(|s| s.shadow)).disabled(!editing)
-                .on(|this, _, cx| this.toggle_shadow(cx)).into());
-            sub.items.push(MenuItem::tr("docx.text.emboss").checked(text_style.as_ref().is_some_and(|s| s.emboss)).disabled(!editing)
-                .on(|this, _, cx| this.toggle_emboss(cx)).into());
-            sub.items.push(MenuItem::tr("docx.text.imprint").checked(text_style.as_ref().is_some_and(|s| s.imprint)).disabled(!editing)
-                .on(|this, _, cx| this.toggle_imprint(cx)).into());
-            for (id, label, position) in [("docx.text.superscript", "docx.chrome.superscript", ibis_doc_model::VerticalPosition::Superscript),
-                ("docx.text.subscript", "docx.chrome.subscript", ibis_doc_model::VerticalPosition::Subscript)] {
-                sub.items.push(MenuItem::new(id, crate::shell::i18n::text(label)).checked(text_style.as_ref().is_some_and(|s| s.position == position)).disabled(!editing)
-                    .on(move |this, _, cx| this.toggle_text_position(position, cx)).into());
-            }
-            sub.items.push(MenuItem::tr("docx.text.baseline").checked(text_style.as_ref().is_some_and(|s| s.position == ibis_doc_model::VerticalPosition::Baseline)).disabled(!editing)
-                .on(|this, _, cx| this.apply_run_change(ibis_doc_model::RunChange::Position(ibis_doc_model::VerticalPosition::Baseline), cx)).into());
-            sub.items.push(MenuItem::new("docx.text.ruby", crate::shell::i18n::text("docx.toolbar.phonetic-guide")).disabled(!editing).on(|this, window, cx| this.open_ruby(window, cx)).into());
-            sub.items.push(MenuItem::new("docx.text.fit-text", crate::shell::i18n::text("docx.fit-text.title")).disabled(!editing).on(|e,w,cx|e.open_fit_text(w,cx)).into());
-            // 文字の囲み線 (Word's ホーム > 文字の囲み線).
-            sub.items.push(
-                MenuItem::tr("docx.text.border")
-                    .checked(text_style.as_ref().is_some_and(|s| s.border.is_some()))
-                    .disabled(!editing)
-                    .on(|this, _, cx| this.toggle_character_border(cx))
                     .into(),
             );
-            // 文字の網かけ (Word's ホーム > 文字の網かけ).
-            sub.items.push(
-                MenuItem::tr("docx.text.shading")
-                    .checked(text_style.as_ref().is_some_and(|s| s.highlight == Some(ibis_doc_model::Rgb(0xd9d9d9))))
-                    .disabled(!editing)
-                    .on(|this, _, cx| this.toggle_character_shading(cx))
-                    .into(),
-            );
-            // 文字種の変換 (Word's ホーム > 文字種の変換).
-            {
-                use ibis_doc_model::CaseConversion;
-                let cases: Vec<MenuEntry> = vec![
-                    MenuItem::tr("docx.text.case.sentence")
-                        .disabled(!editing)
-                        .on(|this, _, cx| this.convert_case(CaseConversion::Sentence, cx))
-                        .into(),
-                    MenuItem::tr("docx.text.case.lower")
-                        .disabled(!editing)
-                        .on(|this, _, cx| this.convert_case(CaseConversion::Lower, cx))
-                        .into(),
-                    MenuItem::tr("docx.text.case.upper")
-                        .disabled(!editing)
-                        .on(|this, _, cx| this.convert_case(CaseConversion::Upper, cx))
-                        .into(),
-                    MenuItem::tr("docx.text.case.title")
-                        .disabled(!editing)
-                        .on(|this, _, cx| this.convert_case(CaseConversion::Title, cx))
-                        .into(),
-                    MenuItem::tr("docx.text.case.toggle")
-                        .disabled(!editing)
-                        .on(|this, _, cx| this.convert_case(CaseConversion::Toggle, cx))
-                        .into(),
-                    MenuEntry::Separator,
-                    MenuItem::tr("docx.text.case.half-width")
-                        .disabled(!editing)
-                        .on(|this, _, cx| this.convert_case(CaseConversion::HalfWidth, cx))
-                        .into(),
-                    MenuItem::tr("docx.text.case.full-width")
-                        .disabled(!editing)
-                        .on(|this, _, cx| this.convert_case(CaseConversion::FullWidth, cx))
-                        .into(),
-                    MenuEntry::Separator,
-                    MenuItem::tr("docx.text.case.katakana")
-                        .disabled(!editing)
-                        .on(|this, _, cx| this.convert_case(CaseConversion::Katakana, cx))
-                        .into(),
-                    MenuItem::tr("docx.text.case.hiragana")
-                        .disabled(!editing)
-                        .on(|this, _, cx| this.convert_case(CaseConversion::Hiragana, cx))
-                        .into(),
-                ];
-                sub.items.push(crate::shell::chrome::Submenu::tr("docx.text.case", "match_case", cases).into());
-            }
-            // 囲い文字 (Word's ホーム > 囲い文字).
-            {
-                let mut enclosures: Vec<MenuEntry> = vec![
-                    MenuItem::tr("docx.text.enclose.none").disabled(!editing).on(|this, _, cx| this.clear_enclosed_character(cx)).into(),
-                ];
-                enclosures.extend(
-                    [("docx.text.enclose.circle", '○'), ("docx.text.enclose.square", '□'), ("docx.text.enclose.triangle", '△'), ("docx.text.enclose.diamond", '◇')]
-                        .into_iter()
-                        .map(|(id, c)| MenuItem::new(id, c.to_string()).disabled(!editing).on(move |this, _, cx| this.enclose_character(c, cx)).into())
-                );
-                sub.items.push(crate::shell::chrome::Submenu::new("docx.text.enclose", "text_fields", crate::shell::i18n::text("docx.toolbar.enclose-characters"), enclosures).into());
-            }
-            // 組み文字 (Word's 拡張書式 > 組み文字).
-            {
-                use ibis_doc_model::Combine;
-                let combines: Vec<MenuEntry> = [
-                    ("docx.text.combine.none", "docx.toolbar.none-2", None),
-                    ("docx.text.combine.plain", "docx.toolbar.no-brackets", Some(Combine::Plain)),
-                    ("docx.text.combine.round", "( )", Some(Combine::Round)),
-                    ("docx.text.combine.square", "[ ]", Some(Combine::Square)),
-                    ("docx.text.combine.angle", "< >", Some(Combine::Angle)),
-                    ("docx.text.combine.curly", "{ }", Some(Combine::Curly)),
-                ]
+        }
+        // 傍点 (Word's フォント > 傍点).
+        {
+            use ibis_doc_model::EmphasisMark;
+            let marks: Vec<MenuEntry> = [("docx.text.emphasis.none", "docx.toolbar.none", EmphasisMark::None), ("docx.text.emphasis.dot", "docx.toolbar.dot", EmphasisMark::Dot), ("docx.text.emphasis.comma", "docx.toolbar.comma", EmphasisMark::Comma), ("docx.text.emphasis.circle", "docx.toolbar.circle", EmphasisMark::Circle), ("docx.text.emphasis.under-dot", "docx.toolbar.under-dot", EmphasisMark::UnderDot)]
                 .into_iter()
-                .map(|(id, label, c)| {
+                .map(|(id, label, mark)| {
                     MenuItem::new(id, crate::shell::i18n::text(label))
-                        .checked(text_style.as_ref().is_some_and(|s| s.combine == c))
+                        .checked(text_style.as_ref().is_some_and(|s| s.emphasis == mark))
                         .disabled(!editing)
-                        .on(move |this, _, cx| this.apply_run_change(ibis_doc_model::RunChange::Combine(c), cx))
+                        .on(move |this, _, cx| this.apply_run_change(ibis_doc_model::RunChange::Emphasis(mark), cx))
                         .into()
                 })
                 .collect();
-                sub.items.push(crate::shell::chrome::Submenu::new("docx.text.combine", "text_fields", crate::shell::i18n::text("docx.toolbar.combine-characters"), combines).into());
+            sub.items.push(crate::shell::chrome::Submenu::new("docx.text.emphasis", "text_fields", crate::shell::i18n::text("docx.toolbar.emphasis-mark"), marks).into());
+        }
+        sub.items.push(MenuEntry::Separator);
+
+        let scales = [
+            ("docx.text.scale-200", "200%", 200),
+            ("docx.text.scale-150", "150%", 150),
+            ("docx.text.scale-100", "docx.toolbar.100-percent-normal", 100),
+            ("docx.text.scale-90", "90%", 90),
+            ("docx.text.scale-80", "80%", 80),
+            ("docx.text.scale-66", "66%", 66),
+            ("docx.text.scale-50", "50%", 50),
+            ("docx.text.scale-33", "33%", 33),
+        ];
+        let scale_items: Vec<MenuEntry> = scales.iter().map(|&(id, label, value)| MenuItem::new(id, crate::shell::i18n::text(label))
+            .checked(text_style.as_ref().is_some_and(|s| s.scale == value)).disabled(!editing)
+            .on(move |this, _, cx| this.set_character_scale(if value == 100 { None } else { Some(value) }, cx)).into()).collect();
+        sub.items.push(crate::shell::chrome::Submenu::tr("docx.text.scale_menu", "aspect_ratio", scale_items).into());
+
+        let spacings: &[(&str, &str, ibis_doc_model::Emu)] = &[
+            ("docx.text.spacing-normal", "docx.toolbar.normal-0-pt", 0),
+            ("docx.text.spacing-expand-05", "docx.toolbar.expanded-plus-0-5-pt", 6_350),
+            ("docx.text.spacing-expand-1", "docx.toolbar.expanded-plus-1-pt", 12_700),
+            ("docx.text.spacing-expand-15", "docx.toolbar.expanded-plus-1-5-pt", 19_050),
+            ("docx.text.spacing-expand-2", "docx.toolbar.expanded-plus-2-pt", 25_400),
+            ("docx.text.spacing-expand-3", "docx.toolbar.expanded-plus-3-pt", 38_100),
+            ("docx.text.spacing-expand-4", "docx.toolbar.expanded-plus-4-pt", 50_800),
+            ("docx.text.spacing-condense-05", "docx.toolbar.condensed-0-5-pt", -6_350),
+            ("docx.text.spacing-condense-1", "docx.toolbar.condensed-1-pt", -12_700),
+            ("docx.text.spacing-condense-15", "docx.toolbar.condensed-1-5-pt", -19_050),
+            ("docx.text.spacing-condense-2", "docx.toolbar.condensed-2-pt", -25_400),
+        ];
+        let mut spacing_items: Vec<MenuEntry> = Vec::new();
+        for &(id, label, value) in spacings {
+            if id == "docx.text.spacing-expand-05" || id == "docx.text.spacing-condense-05" {
+                spacing_items.push(MenuEntry::Separator);
             }
-            // 縦中横 (Word's 拡張書式 > 縦中横).
-            {
-                let on = text_style.as_ref().is_some_and(|s| s.tate_chu_yoko);
-                sub.items.push(
-                    MenuItem::new("docx.text.tate-chu-yoko", crate::shell::i18n::text("docx.toolbar.horizontal-vertical"))
-                        .checked(on)
-                        .disabled(!editing && _editor.active_shape_text_target().is_none())
-                        .on(move |this, w, cx| {
-                            // In a text box's text the command opens its dialog (行の幅に合わせる); in the body it switches the setting.
-                            if !this.open_tate_chu_yoko(w, cx) {
-                                this.apply_run_change(ibis_doc_model::RunChange::HorizontalInVertical(!on), cx)
-                            }
-                        })
-                        .into(),
-                );
-            }
-            // 傍点 (Word's フォント > 傍点).
-            {
-                use ibis_doc_model::EmphasisMark;
-                let marks: Vec<MenuEntry> = [("docx.text.emphasis.none", "docx.toolbar.none", EmphasisMark::None), ("docx.text.emphasis.dot", "docx.toolbar.dot", EmphasisMark::Dot), ("docx.text.emphasis.comma", "docx.toolbar.comma", EmphasisMark::Comma), ("docx.text.emphasis.circle", "docx.toolbar.circle", EmphasisMark::Circle), ("docx.text.emphasis.under-dot", "docx.toolbar.under-dot", EmphasisMark::UnderDot)]
-                    .into_iter()
-                    .map(|(id, label, mark)| {
-                        MenuItem::new(id, crate::shell::i18n::text(label))
-                            .checked(text_style.as_ref().is_some_and(|s| s.emphasis == mark))
-                            .disabled(!editing)
-                            .on(move |this, _, cx| this.apply_run_change(ibis_doc_model::RunChange::Emphasis(mark), cx))
-                            .into()
-                    })
-                    .collect();
-                sub.items.push(crate::shell::chrome::Submenu::new("docx.text.emphasis", "text_fields", crate::shell::i18n::text("docx.toolbar.emphasis-mark"), marks).into());
-            }
-            sub.items.push(MenuEntry::Separator);
+            spacing_items.push(MenuItem::new(id, crate::shell::i18n::text(label))
+                .checked(text_style.as_ref().is_some_and(|s| s.spacing == value)).disabled(!editing)
+                .on(move |this, _, cx| this.set_character_spacing(if value == 0 { None } else { Some(value) }, cx)).into());
+        }
+        sub.items.push(crate::shell::chrome::Submenu::tr("docx.text.spacing_menu", "horizontal_distribute", spacing_items).into());
 
-            let scales = [
-                ("docx.text.scale-200", "200%", 200),
-                ("docx.text.scale-150", "150%", 150),
-                ("docx.text.scale-100", "docx.toolbar.100-percent-normal", 100),
-                ("docx.text.scale-90", "90%", 90),
-                ("docx.text.scale-80", "80%", 80),
-                ("docx.text.scale-66", "66%", 66),
-                ("docx.text.scale-50", "50%", 50),
-                ("docx.text.scale-33", "33%", 33),
-            ];
-            let scale_items: Vec<MenuEntry> = scales.iter().map(|&(id, label, value)| MenuItem::new(id, crate::shell::i18n::text(label))
-                .checked(text_style.as_ref().is_some_and(|s| s.scale == value)).disabled(!editing)
-                .on(move |this, _, cx| this.set_character_scale(if value == 100 { None } else { Some(value) }, cx)).into()).collect();
-            sub.items.push(crate::shell::chrome::Submenu::tr("docx.text.scale_menu", "aspect_ratio", scale_items).into());
+        let kerns = [
+            ("docx.text.kern-none", "fix.toolbar.none-0-pt", Some(0)),
+            ("docx.text.kern-1", "fix.toolbar.1-pt-above", Some(2)),
+            ("docx.text.kern-10", "fix.toolbar.10-pt-above", Some(20)),
+            ("docx.text.kern-12", "fix.toolbar.12-pt-above-default", Some(24)),
+            ("docx.text.kern-14", "fix.toolbar.14-pt-above", Some(28)),
+            ("docx.text.kern-16", "fix.toolbar.16-pt-above", Some(32)),
+            ("docx.text.kern-18", "fix.toolbar.18-pt-above", Some(36)),
+        ];
+        let mut kern_items: Vec<MenuEntry> = kerns.iter().map(|&(id, label, value)| MenuItem::new(id, crate::shell::i18n::text(label))
+            .checked(text_format.as_ref().is_some_and(|f| f.kern == value)).disabled(!editing)
+            .on(move |this, _, cx| this.set_character_kerning(value, cx)).into()).collect();
+        kern_items.push(MenuEntry::Separator);
+        kern_items.push(MenuItem::new("docx.text.kern-clear", crate::shell::i18n::text("fix.toolbar.clear-setting"))
+            .checked(text_format.as_ref().is_some_and(|f| f.kern.is_none())).disabled(!editing)
+            .on(|this, _, cx| this.set_character_kerning(None, cx)).into());
+        sub.items.push(crate::shell::chrome::Submenu::tr("docx.text.kern_menu", "font_download", kern_items).into());
 
-            let spacings: &[(&str, &str, ibis_doc_model::Emu)] = &[
-                ("docx.text.spacing-normal", "docx.toolbar.normal-0-pt", 0),
-                ("docx.text.spacing-expand-05", "docx.toolbar.expanded-plus-0-5-pt", 6_350),
-                ("docx.text.spacing-expand-1", "docx.toolbar.expanded-plus-1-pt", 12_700),
-                ("docx.text.spacing-expand-15", "docx.toolbar.expanded-plus-1-5-pt", 19_050),
-                ("docx.text.spacing-expand-2", "docx.toolbar.expanded-plus-2-pt", 25_400),
-                ("docx.text.spacing-expand-3", "docx.toolbar.expanded-plus-3-pt", 38_100),
-                ("docx.text.spacing-expand-4", "docx.toolbar.expanded-plus-4-pt", 50_800),
-                ("docx.text.spacing-condense-05", "docx.toolbar.condensed-0-5-pt", -6_350),
-                ("docx.text.spacing-condense-1", "docx.toolbar.condensed-1-pt", -12_700),
-                ("docx.text.spacing-condense-15", "docx.toolbar.condensed-1-5-pt", -19_050),
-                ("docx.text.spacing-condense-2", "docx.toolbar.condensed-2-pt", -25_400),
-            ];
-            let mut spacing_items: Vec<MenuEntry> = Vec::new();
-            for &(id, label, value) in spacings {
-                if id == "docx.text.spacing-expand-05" || id == "docx.text.spacing-condense-05" {
-                    spacing_items.push(MenuEntry::Separator);
-                }
-                spacing_items.push(MenuItem::new(id, crate::shell::i18n::text(label))
-                    .checked(text_style.as_ref().is_some_and(|s| s.spacing == value)).disabled(!editing)
-                    .on(move |this, _, cx| this.set_character_spacing(if value == 0 { None } else { Some(value) }, cx)).into());
-            }
-            sub.items.push(crate::shell::chrome::Submenu::tr("docx.text.spacing_menu", "horizontal_distribute", spacing_items).into());
+        // OpenType の機能 (Word's フォント > 詳細設定 > OpenType の機能: DOCX-FONT-016).
+        {
+            use ibis_doc_model::{Ligatures, NumberForm, NumberSpacing, RunChange};
 
-            let kerns = [
-                ("docx.text.kern-none", "fix.toolbar.none-0-pt", Some(0)),
-                ("docx.text.kern-1", "fix.toolbar.1-pt-above", Some(2)),
-                ("docx.text.kern-10", "fix.toolbar.10-pt-above", Some(20)),
-                ("docx.text.kern-12", "fix.toolbar.12-pt-above-default", Some(24)),
-                ("docx.text.kern-14", "fix.toolbar.14-pt-above", Some(28)),
-                ("docx.text.kern-16", "fix.toolbar.16-pt-above", Some(32)),
-                ("docx.text.kern-18", "fix.toolbar.18-pt-above", Some(36)),
-            ];
-            let mut kern_items: Vec<MenuEntry> = kerns.iter().map(|&(id, label, value)| MenuItem::new(id, crate::shell::i18n::text(label))
-                .checked(text_format.as_ref().is_some_and(|f| f.kern == value)).disabled(!editing)
-                .on(move |this, _, cx| this.set_character_kerning(value, cx)).into()).collect();
-            kern_items.push(MenuEntry::Separator);
-            kern_items.push(MenuItem::new("docx.text.kern-clear", crate::shell::i18n::text("fix.toolbar.clear-setting"))
-                .checked(text_format.as_ref().is_some_and(|f| f.kern.is_none())).disabled(!editing)
-                .on(|this, _, cx| this.set_character_kerning(None, cx)).into());
-            sub.items.push(crate::shell::chrome::Submenu::tr("docx.text.kern_menu", "font_download", kern_items).into());
-
-            // OpenType の機能 (Word's フォント > 詳細設定 > OpenType の機能: DOCX-FONT-016).
-            {
-                use ibis_doc_model::{Ligatures, NumberForm, NumberSpacing, RunChange};
-
-                let lig_items: Vec<MenuEntry> = [
-                    ("docx.text.opentype.ligatures.none", Ligatures::None),
-                    ("docx.text.opentype.ligatures.standard", Ligatures::Standard),
-                    ("docx.text.opentype.ligatures.standard-contextual", Ligatures::StandardContextual),
-                    ("docx.text.opentype.ligatures.historical-discretional", Ligatures::HistoricalDiscretional),
-                    ("docx.text.opentype.ligatures.all", Ligatures::All),
-                ]
-                .into_iter()
-                .map(|(id, lig)| {
-                    MenuItem::tr(id)
-                        .checked(text_style.as_ref().is_some_and(|s| s.ligatures == lig))
-                        .disabled(!editing)
-                        .on(move |this, _, cx| this.apply_run_change(RunChange::Ligatures(lig), cx))
-                        .into()
-                })
-                .collect();
-
-                let spacing_items: Vec<MenuEntry> = [
-                    ("docx.text.opentype.num-spacing.default", NumberSpacing::Default),
-                    ("docx.text.opentype.num-spacing.proportional", NumberSpacing::Proportional),
-                    ("docx.text.opentype.num-spacing.tabular", NumberSpacing::Tabular),
-                ]
-                .into_iter()
-                .map(|(id, spacing)| {
-                    MenuItem::tr(id)
-                        .checked(text_style.as_ref().is_some_and(|s| s.num_spacing == spacing))
-                        .disabled(!editing)
-                        .on(move |this, _, cx| this.apply_run_change(RunChange::NumberSpacing(spacing), cx))
-                        .into()
-                })
-                .collect();
-
-                let form_items: Vec<MenuEntry> = [
-                    ("docx.text.opentype.num-form.default", NumberForm::Default),
-                    ("docx.text.opentype.num-form.lining", NumberForm::Lining),
-                    ("docx.text.opentype.num-form.old-style", NumberForm::OldStyle),
-                ]
-                .into_iter()
-                .map(|(id, form)| {
-                    MenuItem::tr(id)
-                        .checked(text_style.as_ref().is_some_and(|s| s.num_form == form))
-                        .disabled(!editing)
-                        .on(move |this, _, cx| this.apply_run_change(RunChange::NumberForm(form), cx))
-                        .into()
-                })
-                .collect();
-
-                let cntxt_on = text_style.as_ref().is_some_and(|s| s.contextual_alternates);
-                let cntxt_item = MenuItem::tr("docx.text.opentype.cntxt-alts")
-                    .checked(cntxt_on)
+            let lig_items: Vec<MenuEntry> = [
+                ("docx.text.opentype.ligatures.none", Ligatures::None),
+                ("docx.text.opentype.ligatures.standard", Ligatures::Standard),
+                ("docx.text.opentype.ligatures.standard-contextual", Ligatures::StandardContextual),
+                ("docx.text.opentype.ligatures.historical-discretional", Ligatures::HistoricalDiscretional),
+                ("docx.text.opentype.ligatures.all", Ligatures::All),
+            ]
+            .into_iter()
+            .map(|(id, lig)| {
+                MenuItem::tr(id)
+                    .checked(text_style.as_ref().is_some_and(|s| s.ligatures == lig))
                     .disabled(!editing)
-                    .on(move |this, _, cx| this.apply_run_change(RunChange::ContextualAlternates(!cntxt_on), cx))
-                    .into();
+                    .on(move |this, _, cx| this.apply_run_change(RunChange::Ligatures(lig), cx))
+                    .into()
+            })
+            .collect();
 
-                let opentype_entries = vec![
-                    crate::shell::chrome::Submenu::tr("docx.text.opentype.ligatures", "font_download", lig_items).into(),
-                    crate::shell::chrome::Submenu::tr("docx.text.opentype.num-spacing", "horizontal_distribute", spacing_items).into(),
-                    crate::shell::chrome::Submenu::tr("docx.text.opentype.num-form", "pin", form_items).into(),
-                    MenuEntry::Separator,
-                    cntxt_item,
-                ];
-                sub.items.push(crate::shell::chrome::Submenu::tr("docx.text.opentype", "text_fields", opentype_entries).into());
-            }
+            let spacing_items: Vec<MenuEntry> = [
+                ("docx.text.opentype.num-spacing.default", NumberSpacing::Default),
+                ("docx.text.opentype.num-spacing.proportional", NumberSpacing::Proportional),
+                ("docx.text.opentype.num-spacing.tabular", NumberSpacing::Tabular),
+            ]
+            .into_iter()
+            .map(|(id, spacing)| {
+                MenuItem::tr(id)
+                    .checked(text_style.as_ref().is_some_and(|s| s.num_spacing == spacing))
+                    .disabled(!editing)
+                    .on(move |this, _, cx| this.apply_run_change(RunChange::NumberSpacing(spacing), cx))
+                    .into()
+            })
+            .collect();
+
+            let form_items: Vec<MenuEntry> = [
+                ("docx.text.opentype.num-form.default", NumberForm::Default),
+                ("docx.text.opentype.num-form.lining", NumberForm::Lining),
+                ("docx.text.opentype.num-form.old-style", NumberForm::OldStyle),
+            ]
+            .into_iter()
+            .map(|(id, form)| {
+                MenuItem::tr(id)
+                    .checked(text_style.as_ref().is_some_and(|s| s.num_form == form))
+                    .disabled(!editing)
+                    .on(move |this, _, cx| this.apply_run_change(RunChange::NumberForm(form), cx))
+                    .into()
+            })
+            .collect();
+
+            let cntxt_on = text_style.as_ref().is_some_and(|s| s.contextual_alternates);
+            let cntxt_item = MenuItem::tr("docx.text.opentype.cntxt-alts")
+                .checked(cntxt_on)
+                .disabled(!editing)
+                .on(move |this, _, cx| this.apply_run_change(RunChange::ContextualAlternates(!cntxt_on), cx))
+                .into();
+
+            let opentype_entries = vec![
+                crate::shell::chrome::Submenu::tr("docx.text.opentype.ligatures", "font_download", lig_items).into(),
+                crate::shell::chrome::Submenu::tr("docx.text.opentype.num-spacing", "horizontal_distribute", spacing_items).into(),
+                crate::shell::chrome::Submenu::tr("docx.text.opentype.num-form", "pin", form_items).into(),
+                MenuEntry::Separator,
+                cntxt_item,
+            ];
+            sub.items.push(crate::shell::chrome::Submenu::tr("docx.text.opentype", "text_fields", opentype_entries).into());
         }
     }
-    let align = _editor.ordered_selection().and_then(|(s, _)| _editor.flow().and_then(|d| ibis_doc_model::flow_command::paragraph(d, s.para).map(|p| p.align)));
+    let align = _editor.current_paragraph_align();
     let contextual_spacing = _editor.ordered_selection().and_then(|(s, _)| _editor.flow().and_then(|d| ibis_doc_model::flow_command::paragraph(d, s.para).map(|p| p.contextual_spacing))).unwrap_or(false);
-    for entry in menus.items_mut(MenuId::Format) {
-        let MenuEntry::Submenu(sub) = entry else { continue };
-        if sub.id == "format.align" {
-            for (id, shortcut, value) in [("align.left", "⌘L", FlowAlign::Left), ("align.center", "⌘E", FlowAlign::Center),
-                ("align.right", "⌘R", FlowAlign::Right), ("align.justify", "⌘J", FlowAlign::Justify), ("align.distribute", "⇧⌘J", FlowAlign::Distribute)] {
-                let item = if value == FlowAlign::Distribute { MenuItem::new(id, crate::shell::i18n::text("docx.align.distribute-line")) } else { MenuItem::tr(id) };
-                sub.items.push(item.shortcut(shortcut).checked(align == Some(value)).disabled(!editing).on(move |this, _, cx| this.set_alignment(value, cx)).into());
-            }
-            sub.items.push(MenuItem::new("docx.align.fit-text", crate::shell::i18n::text("docx.fit-text.title")).disabled(!editing).on(|e, w, cx| e.open_fit_text(w, cx)).into());
-            sub.items.push(MenuEntry::Separator);
-            sub.items.push(MenuItem::new("docx.paragraph.details", crate::shell::i18n::text("docx.paragraph.details#2")).disabled(!editing || _editor.genko_fixes_text_size())
-                .on(|this, window, cx| this.open_paragraph_edit(None, window, cx)).into());
-            sub.items.push(MenuItem::new("docx.tabs", crate::shell::i18n::text("docx.paragraph-panel.tabs")).disabled(!editing)
-                .on(|this, window, cx| this.open_tab_edit(window, cx)).into());
+    if let Some(sub) = menus.submenu_mut("format.align") {
+        for (id, shortcut, value) in [("align.left", "⌘L", FlowAlign::Left), ("align.center", "⌘E", FlowAlign::Center),
+            ("align.right", "⌘R", FlowAlign::Right), ("align.justify", "⌘J", FlowAlign::Justify), ("align.distribute", "⇧⌘J", FlowAlign::Distribute)] {
+            let item = if value == FlowAlign::Distribute { MenuItem::new(id, crate::shell::i18n::text("docx.align.distribute-line")) } else { MenuItem::tr(id) };
+            sub.items.push(item.shortcut(shortcut).checked(align == Some(value)).disabled(!editing).on(move |this, _, cx| this.set_alignment(value, cx)).into());
         }
-        if sub.id == "format.spacing" {
-            for (id, label, rule) in [("docx.line.multiple", "docx.toolbar.multiple", super::paragraph_panel::LineRule::Multiple),
-                ("docx.line.atleast", "docx.toolbar.least", super::paragraph_panel::LineRule::AtLeast),
-                ("docx.line.exact", "docx.toolbar.exactly", super::paragraph_panel::LineRule::Exact)] {
-                sub.items.push(MenuItem::new(id, crate::shell::i18n::text(label)).disabled(!editing || _editor.genko_fixes_text_size()).on(move |this, window, cx| this.open_paragraph_edit(Some(rule), window, cx)).into());
-            }
-            sub.items.push(MenuEntry::Separator);
-            sub.items.push(MenuItem::new("docx.spacing.contextual", crate::shell::i18n::text("fix.toolbar.don-t-add-space-between")).checked(contextual_spacing).disabled(!editing).on(move |this, _, cx| this.apply_para_change(ibis_doc_model::ParaChange::ContextualSpacing(!contextual_spacing), cx)).into());
+        sub.items.push(MenuItem::new("docx.align.fit-text", crate::shell::i18n::text("docx.fit-text.title")).disabled(!editing).on(|e, w, cx| e.open_fit_text(w, cx)).into());
+        sub.items.push(MenuEntry::Separator);
+        sub.items.push(MenuItem::new("docx.paragraph.details", crate::shell::i18n::text("docx.paragraph.details#2")).disabled(!editing || _editor.genko_fixes_text_size())
+            .on(|this, window, cx| this.open_paragraph_edit(None, window, cx)).into());
+        sub.items.push(MenuItem::new("docx.tabs", crate::shell::i18n::text("docx.paragraph-panel.tabs")).disabled(!editing)
+            .on(|this, window, cx| this.open_tab_edit(window, cx)).into());
+    }
+    if let Some(sub) = menus.submenu_mut("format.spacing") {
+        for (id, label, rule) in [("docx.line.multiple", "docx.toolbar.multiple", super::paragraph_panel::LineRule::Multiple),
+            ("docx.line.atleast", "docx.toolbar.least", super::paragraph_panel::LineRule::AtLeast),
+            ("docx.line.exact", "docx.toolbar.exactly", super::paragraph_panel::LineRule::Exact)] {
+            sub.items.push(MenuItem::new(id, crate::shell::i18n::text(label)).disabled(!editing || _editor.genko_fixes_text_size()).on(move |this, window, cx| this.open_paragraph_edit(Some(rule), window, cx)).into());
         }
+        sub.items.push(MenuEntry::Separator);
+        sub.items.push(MenuItem::new("docx.spacing.contextual", crate::shell::i18n::text("fix.toolbar.don-t-add-space-between")).checked(contextual_spacing).disabled(!editing).on(move |this, _, cx| this.apply_para_change(ibis_doc_model::ParaChange::ContextualSpacing(!contextual_spacing), cx)).into());
     }
     menus.connect("docx.page-break", |this, _, cx| this.insert_page_break(cx));
     menus.connect("docx.column-break", |this, _, cx| this.type_text("\u{e}", cx));
@@ -2898,8 +2776,6 @@ pub(crate) fn menus(_editor: &BaseEditor, menus: &mut Menus) {
     });
     // 目次の更新 and its levels, after 目次.
     {
-        let entries = menus.items_mut(MenuId::Insert);
-        let at = entries.iter().position(|e| matches!(e, MenuEntry::Item(i) if i.id == "docx.table-of-contents")).map_or(entries.len(), |i| i + 1);
         let levels: Vec<MenuEntry> = [(1u32, "docx.table-of-contents.levels-1", "docx.toolbar.up-heading-1"), (2, "docx.table-of-contents.levels-2", "docx.toolbar.up-heading-2"), (3, "docx.table-of-contents.levels-3", "docx.toolbar.up-heading-3"), (4, "docx.table-of-contents.levels-4", "docx.toolbar.up-heading-4")]
             .into_iter()
             .map(|(n, id, label)| MenuItem::new(id, crate::shell::i18n::text(label)).on(move |this, _, cx| this.update_toc(Some((1, n)), cx)).into())
@@ -2909,10 +2785,9 @@ pub(crate) fn menus(_editor: &BaseEditor, menus: &mut Menus) {
             MenuItem::tr("docx.table-of-contents.update-page-numbers-only").on(|this, _, cx| { this.update_toc_page_numbers_only(cx); }).into(),
             MenuItem::tr("docx.table-of-contents.update-entire-table").on(|this, _, cx| this.update_toc(None, cx)).into(),
         ];
-        entries.insert(at, MenuItem::tr("docx.table-of-contents.manual").on(|this, _, cx| this.insert_manual_toc(cx)).into());
-        let at = at + 1;
-        entries.insert(at, crate::shell::chrome::Submenu::tr("docx.table-of-contents.update-menu", "refresh", update_subitems).into());
-        entries.insert(at + 1, crate::shell::chrome::Submenu::tr("docx.table-of-contents.levels", "toc", levels).into());
+        menus.register(MenuItem::tr("docx.table-of-contents.manual").on(|this, _, cx| this.insert_manual_toc(cx)));
+        menus.register(crate::shell::chrome::Submenu::tr("docx.table-of-contents.update-menu", "refresh", update_subitems));
+        menus.register(crate::shell::chrome::Submenu::tr("docx.table-of-contents.levels", "toc", levels));
         let tof_items: Vec<MenuEntry> = vec![
             MenuItem::tr("docx.table-of-figures.figure").on(|this, _, cx| {
                 let is_en = crate::shell::i18n::language() != crate::shell::i18n::Language::Japanese;
@@ -2927,13 +2802,11 @@ pub(crate) fn menus(_editor: &BaseEditor, menus: &mut Menus) {
                 this.insert_table_of_figures(&if is_en { "Equation".to_string() } else { crate::shell::i18n::text("insert.equation").to_string() }, cx);
             }).into(),
         ];
-        entries.insert(at + 2, crate::shell::chrome::Submenu::tr("docx.table-of-figures", "table_chart", tof_items).into());
+        menus.register(crate::shell::chrome::Submenu::tr("docx.table-of-figures", "table_chart", tof_items));
     }
     // 挿入 > 図表番号・相互参照・フィールドの更新 (after 図表目次).
     {
         let captions = _editor.flow().map(|d| ibis_doc_model::flow_command::captions(d)).unwrap_or_default();
-        let entries = menus.items_mut(MenuId::Insert);
-        let at = entries.iter().position(|e| matches!(e, MenuEntry::Submenu(s) if s.id == "docx.table-of-figures")).map_or(entries.len(), |i| i + 1);
         let mut references: Vec<MenuEntry> = vec![
             MenuItem::tr("docx.cross-reference.dialog").on(|this, window, cx| this.open_cross_reference_panel(window, cx)).into(),
             crate::shell::chrome::MenuEntry::Separator,
@@ -2943,36 +2816,34 @@ pub(crate) fn menus(_editor: &BaseEditor, menus: &mut Menus) {
         } else {
             references.extend(captions.into_iter().enumerate().take(50).map(|(i, (id, _, text))| MenuItem::new(XREF_IDS[i.min(XREF_IDS.len() - 1)], text).on(move |this, _, cx| this.insert_cross_reference(id, cx)).into()));
         };
-        entries.insert(at, MenuItem::tr("docx.caption.figure").on(|this, _, cx| this.insert_caption(&crate::shell::i18n::text("docx.common.figure"), cx)).into());
-        entries.insert(at + 1, MenuItem::tr("docx.caption.table").on(|this, _, cx| this.insert_caption(&crate::shell::i18n::text("insert.table"), cx)).into());
-        entries.insert(at + 2, MenuItem::tr("docx.caption.equation").on(|this, _, cx| this.insert_caption(&crate::shell::i18n::text("insert.equation"), cx)).into());
-        entries.insert(at + 3, MenuItem::tr("docx.caption.insert").on(|this, window, cx| this.open_caption_panel(window, cx)).into());
-        entries.insert(at + 4, crate::shell::chrome::Submenu::tr("docx.cross-reference", "link", references).into());
+        menus.register(MenuItem::tr("docx.caption.figure").on(|this, _, cx| this.insert_caption(&crate::shell::i18n::text("docx.common.figure"), cx)));
+        menus.register(MenuItem::tr("docx.caption.table").on(|this, _, cx| this.insert_caption(&crate::shell::i18n::text("insert.table"), cx)));
+        menus.register(MenuItem::tr("docx.caption.equation").on(|this, _, cx| this.insert_caption(&crate::shell::i18n::text("insert.equation"), cx)));
+        menus.register(MenuItem::tr("docx.caption.insert").on(|this, window, cx| this.open_caption_panel(window, cx)));
+        menus.register(crate::shell::chrome::Submenu::tr("docx.cross-reference", "link", references));
         let showing_codes = _editor.flow().is_some_and(|d| d.show_field_codes);
-        entries.insert(at + 5, MenuItem::tr("docx.fields.insert").shortcut("⌘F9").on(|this, window, cx| this.open_field_panel(window, cx)).into());
-        entries.insert(at + 6, MenuItem::tr("docx.fields.edit").on(|this, window, cx| this.open_field_panel(window, cx)).into());
-        entries.insert(at + 7, MenuItem::tr("docx.fields.update").shortcut("F9").on(|this, _, cx| this.update_fields(false, cx)).into());
-        entries.insert(at + 8, MenuItem::tr("docx.fields.unlink").shortcut("⇧⌘F9").on(|this, _, cx| this.unlink_fields(cx)).into());
-        entries.insert(at + 9, MenuItem::tr("docx.fields.toggle").shortcut("⇧F9").on(|this, _, cx| this.toggle_field_codes(cx)).into());
-        entries.insert(at + 10, MenuItem::tr("docx.fields.toggle-all").shortcut("⌥F9").checked(showing_codes).on(|this, _, cx| this.toggle_all_field_codes(cx)).into());
-        entries.insert(at + 11, MenuItem::tr("docx.fields.lock").shortcut("⌘F11").on(|this, _, cx| this.lock_fields(true, cx)).into());
-        entries.insert(at + 12, MenuItem::tr("docx.fields.unlock").shortcut("⇧⌘F11").on(|this, _, cx| this.lock_fields(false, cx)).into());
+        menus.register(MenuItem::tr("docx.fields.insert").shortcut("⌘F9").on(|this, window, cx| this.open_field_panel(window, cx)));
+        menus.register(MenuItem::tr("docx.fields.edit").on(|this, window, cx| this.open_field_panel(window, cx)));
+        menus.register(MenuItem::tr("docx.fields.update").shortcut("F9").on(|this, _, cx| this.update_fields(false, cx)));
+        menus.register(MenuItem::tr("docx.fields.unlink").shortcut("⇧⌘F9").on(|this, _, cx| this.unlink_fields(cx)));
+        menus.register(MenuItem::tr("docx.fields.toggle").shortcut("⇧F9").on(|this, _, cx| this.toggle_field_codes(cx)));
+        menus.register(MenuItem::tr("docx.fields.toggle-all").shortcut("⌥F9").checked(showing_codes).on(|this, _, cx| this.toggle_all_field_codes(cx)));
+        menus.register(MenuItem::tr("docx.fields.lock").shortcut("⌘F11").on(|this, _, cx| this.lock_fields(true, cx)));
+        menus.register(MenuItem::tr("docx.fields.unlock").shortcut("⇧⌘F11").on(|this, _, cx| this.lock_fields(false, cx)));
     }
     // 挿入 > 脚注・文末脚注 (after the cross-references' items).
     {
         let has_footnotes = _editor.flow().is_some_and(|d| !d.footnotes.is_empty());
         let has_endnotes = _editor.flow().is_some_and(|d| !d.endnotes.is_empty());
-        let entries = menus.items_mut(MenuId::Insert);
-        let at = entries.iter().position(|e| matches!(e, MenuEntry::Item(i) if i.id == "docx.fields.unlock")).map_or(entries.len(), |i| i + 1);
-        entries.insert(at, MenuItem::tr("docx.footnote").icon("notes").shortcut("⌥⌘F").on(|this, _, cx| this.insert_note(false, cx)).into());
-        entries.insert(at + 1, MenuItem::tr("docx.endnote").shortcut("⌥⌘E").on(|this, _, cx| this.insert_note(true, cx)).into());
-        entries.insert(at + 2, MenuItem::tr("docx.footnote.next").on(|this, _, cx| this.go_to_note(false, true, cx)).into());
-        entries.insert(at + 3, MenuItem::tr("docx.footnote.previous").on(|this, _, cx| this.go_to_note(false, false, cx)).into());
-        entries.insert(at + 4, MenuItem::tr("docx.notes.show").on(|this, _, cx| this.show_note(cx)).into());
-        entries.insert(at + 2, MenuItem::tr("docx.notes.to-endnotes").disabled(!has_footnotes).on(|this, _, cx| this.convert_notes(true, cx)).into());
-        entries.insert(at + 3, MenuItem::tr("docx.notes.to-footnotes").disabled(!has_endnotes).on(|this, _, cx| this.convert_notes(false, cx)).into());
-        entries.insert(at + 7, MenuItem::tr("docx.notes.settings").on(|this, window, cx| this.open_notes_panel(window, cx)).into());
-        entries.insert(at + 5, MenuItem::tr("docx.bookmark").on(|this, window, cx| this.open_bookmark_panel(window, cx)).into());
+        menus.register(MenuItem::tr("docx.footnote").icon("notes").shortcut("⌥⌘F").on(|this, _, cx| this.insert_note(false, cx)));
+        menus.register(MenuItem::tr("docx.endnote").shortcut("⌥⌘E").on(|this, _, cx| this.insert_note(true, cx)));
+        menus.register(MenuItem::tr("docx.footnote.next").on(|this, _, cx| this.go_to_note(false, true, cx)));
+        menus.register(MenuItem::tr("docx.footnote.previous").on(|this, _, cx| this.go_to_note(false, false, cx)));
+        menus.register(MenuItem::tr("docx.notes.show").on(|this, _, cx| this.show_note(cx)));
+        menus.register(MenuItem::tr("docx.notes.to-endnotes").disabled(!has_footnotes).on(|this, _, cx| this.convert_notes(true, cx)));
+        menus.register(MenuItem::tr("docx.notes.to-footnotes").disabled(!has_endnotes).on(|this, _, cx| this.convert_notes(false, cx)));
+        menus.register(MenuItem::tr("docx.notes.settings").on(|this, window, cx| this.open_notes_panel(window, cx)));
+        menus.register(MenuItem::tr("docx.bookmark").on(|this, window, cx| this.open_bookmark_panel(window, cx)));
         // 注の区切り線: the line above the footnotes and above the endnotes.
         use ibis_doc_model::NoteSeparator as Sep;
         let separators = _editor.flow().map(|d| d.note_separators).unwrap_or_default();
@@ -2983,8 +2854,8 @@ pub(crate) fn menus(_editor: &BaseEditor, menus: &mut Menus) {
                 .map(|(id, end_id, kind)| MenuItem::new(if endnote { end_id } else { id }, crate::shell::i18n::text(id)).checked(current == kind).on(move |this, _, cx| this.set_note_separator(endnote, kind, cx)).into())
                 .collect()
         };
-        entries.insert(at + 6, crate::shell::chrome::Submenu::tr("docx.notes.separator-footnote", "horizontal_rule", items(false)).into());
-        entries.insert(at + 7, crate::shell::chrome::Submenu::tr("docx.notes.separator-endnote", "horizontal_rule", items(true)).into());
+        menus.register(crate::shell::chrome::Submenu::tr("docx.notes.separator-footnote", "horizontal_rule", items(false)));
+        menus.register(crate::shell::chrome::Submenu::tr("docx.notes.separator-endnote", "horizontal_rule", items(true)));
     }
     // 挿入 > 日付と時刻 (after フィールドの更新): the time now in Word's
     // Japanese pictures, as text or (自動的に更新する) a DATE/TIME field.
@@ -3006,9 +2877,7 @@ pub(crate) fn menus(_editor: &BaseEditor, menus: &mut Menus) {
                 })
                 .into(),
         );
-        let entries = menus.items_mut(MenuId::Insert);
-        let at = entries.iter().position(|e| matches!(e, MenuEntry::Item(i) if i.id == "docx.fields.unlock")).map_or(entries.len(), |i| i + 1);
-        entries.insert(at, crate::shell::chrome::Submenu::tr("docx.date", "schedule", items).into());
+        menus.register(crate::shell::chrome::Submenu::tr("docx.date", "schedule", items));
     }
     // ツール > 変更履歴 (Word's 校閲): recording, 承諾・却下, how it is shown.
     {
@@ -3092,7 +2961,7 @@ pub(crate) fn menus(_editor: &BaseEditor, menus: &mut Menus) {
             MenuItem::tr("docx.compare.fields").checked(_editor.doc_state().is_none_or(|s| s.compare_options.fields)).on(|this, _, cx| this.toggle_compare_option(7, cx)).into(),
             MenuItem::tr("docx.track.change-user-name").icon("person").on(|this, window, cx| this.open_user_info_panel(window, cx)).into(),
         ];
-        menus.items_mut(MenuId::Tools).push(crate::shell::chrome::Submenu::tr("docx.track", "rate_review", menu).into());
+        menus.register(crate::shell::chrome::Submenu::tr("docx.track", "rate_review", menu));
         {
             let protection = _editor.document_protection();
             let formatting_protected = _editor.is_formatting_protected();
@@ -3144,7 +3013,7 @@ pub(crate) fn menus(_editor: &BaseEditor, menus: &mut Menus) {
                     .on(|this, _, cx| this.stop_protection(cx))
                     .into(),
             ];
-            menus.items_mut(MenuId::Tools).push(crate::shell::chrome::Submenu::tr("docx.protect", "security", protect_menu).into());
+            menus.register(crate::shell::chrome::Submenu::tr("docx.protect", "security", protect_menu));
         }
         // ツール > 言語: the language of the selected text (w:lang) and default language (w:themeFontLang), as Word's 校正言語の設定.
         {
@@ -3209,31 +3078,33 @@ pub(crate) fn menus(_editor: &BaseEditor, menus: &mut Menus) {
                     .on(move |this, _, cx| this.apply_run_change(ibis_doc_model::RunChange::NoProofing(!no_proof), cx))
                     .into(),
             );
-            menus.items_mut(MenuId::Tools).push(crate::shell::chrome::Submenu::tr("docx.language", "translate", languages).into());
+            menus.register(crate::shell::chrome::Submenu::tr("docx.language", "translate", languages));
         }
-        menus.items_mut(MenuId::Tools).push(MenuItem::tr("docx.mail-merge").icon("mail").on(|this, window, cx| this.open_merge(window, cx)).into());
+        menus.register(MenuItem::tr("docx.mail-merge").icon("mail").on(|this, window, cx| this.open_merge(window, cx)));
         // 差し込み文書's lines that open the panel at a step or a choice of it (the menu redesign, 2026-11-11).
-        menus.items_mut(MenuId::Tools).push(MenuItem::tr("docx.merge.envelopes").icon("mail").on(|this, window, cx| this.open_merge_kind("envelopes", window, cx)).into());
-        menus.items_mut(MenuId::Tools).push(MenuItem::tr("docx.merge.labels").icon("label").on(|this, window, cx| this.open_merge_kind("mailingLabels", window, cx)).into());
-        menus.items_mut(MenuId::Tools).push(MenuItem::tr("docx.merge.select-recipients").icon("group_work").on(|this, window, cx| this.open_merge_recipients(window, cx)).into());
-        menus.items_mut(MenuId::Tools).push(MenuItem::tr("docx.merge.insert-field").icon("text_fields").on(|this, window, cx| this.open_merge_step(super::merge_panel::MergeStep::Compose, window, cx)).into());
-        menus.items_mut(MenuId::Tools).push(MenuItem::tr("docx.merge.preview").icon("visibility").checked(_editor.merge_preview_on()).on(|this, window, cx| this.toggle_merge_preview(window, cx)).into());
-        menus.items_mut(MenuId::Tools).push(MenuItem::tr("docx.merge.print").icon("print").on(|this, window, cx| this.print_merged_documents(window, cx)).into());
-        menus.items_mut(MenuId::Tools).push(MenuItem::tr("docx.merge.export-pdf").icon("picture_as_pdf").on(|this, window, cx| this.export_merged_pdf(window, cx)).into());
-        menus.items_mut(MenuId::Tools).push(MenuItem::tr("docx.merge.match-fields").icon("sync_alt").on(|this, _, cx| this.toggle_match_fields(cx)).into());
-        menus.items_mut(MenuId::Tools).push(MenuItem::tr("docx.merge.auto-match-fields").icon("auto_fix_high").on(|this, _, cx| this.auto_match_merge_fields(cx)).into());
-        menus.items_mut(MenuId::Tools).push(MenuItem::tr("docx.merge.clear-match-fields").icon("close").on(|this, _, cx| this.clear_merge_field_map(cx)).into());
-        menus.items_mut(MenuId::Tools).push(MenuItem::tr("docx.merge.check-errors").icon("fact_check").on(|this, _, cx| { this.check_merge_errors(cx); }).into());
-        menus.items_mut(MenuId::Tools).push(MenuItem::tr("review.accessibility-check").icon("accessibility").on(|this, _, cx| this.open_accessibility_panel(cx)).into());
-        menus.items_mut(MenuId::Tools).push(MenuItem::tr("docx.inspect-document").icon("find_in_page").on(|this, window, cx| this.open_doc_inspect_panel(window, cx)).into());
-        menus.items_mut(MenuId::Tools).push(crate::shell::pii_check::pii_check_item().into());
-        menus.items_mut(MenuId::Tools).push(crate::shell::dicom_dialog::insert_medical_image_item().into());
-        menus.items_mut(MenuId::Tools).push(MenuItem::tr("review.compatibility-check").icon("rule").on(|this, window, cx| this.open_doc_compatibility_panel(window, cx)).into());
-        menus.items_mut(MenuId::Tools).push(MenuItem::tr("docx.print-settings").icon("tune").on(|this, window, cx| this.open_doc_print_panel(window, cx)).into());
-        menus.items_mut(MenuId::Tools).push(MenuItem::tr("docx.reference.source-manager").icon("manage_accounts").on(|this, window, cx| this.open_source_manager_panel(window, cx)).into());
-        menus.items_mut(MenuId::Tools).push(MenuItem::tr("docx.options.user-info").icon("person").on(|this, window, cx| this.open_user_info_panel(window, cx)).into());
-        menus.items_mut(MenuId::Tools).push(MenuItem::tr("docx.file.repair").icon("cleaning_services").disabled(super::repair::damaged_document().is_none()).on(|this, window, cx| this.open_docx_repair_damaged(window, cx)).into());
-        menus.items_mut(MenuId::Tools).push(MenuItem::tr("docx.template.attach").icon("extension").on(|this, window, cx| this.open_docx_template_panel(window, cx)).into());
+        menus.register(MenuItem::tr("docx.merge.envelopes").icon("mail").on(|this, window, cx| this.open_merge_kind("envelopes", window, cx)));
+        menus.register(MenuItem::tr("docx.merge.labels").icon("label").on(|this, window, cx| this.open_merge_kind("mailingLabels", window, cx)));
+        menus.register(MenuItem::tr("docx.merge.select-recipients").icon("group_work").on(|this, window, cx| this.open_merge_recipients(window, cx)));
+        menus.register(MenuItem::tr("docx.merge.insert-field").icon("text_fields").on(|this, window, cx| this.open_merge_step(super::merge_panel::MergeStep::Compose, window, cx)));
+        menus.register(MenuItem::tr("docx.merge.preview").icon("visibility").checked(_editor.merge_preview_on()).on(|this, window, cx| this.toggle_merge_preview(window, cx)));
+        menus.register(MenuItem::tr("docx.merge.print").icon("print").on(|this, window, cx| this.print_merged_documents(window, cx)));
+        menus.register(MenuItem::tr("docx.merge.export-pdf").icon("picture_as_pdf").on(|this, window, cx| this.export_merged_pdf(window, cx)));
+        menus.register(MenuItem::tr("docx.merge.match-fields").icon("sync_alt").on(|this, _, cx| this.toggle_match_fields(cx)));
+        menus.register(MenuItem::tr("docx.merge.auto-match-fields").icon("auto_fix_high").on(|this, _, cx| this.auto_match_merge_fields(cx)));
+        menus.register(MenuItem::tr("docx.merge.clear-match-fields").icon("close").on(|this, _, cx| this.clear_merge_field_map(cx)));
+        menus.register(MenuItem::tr("docx.merge.check-errors").icon("fact_check").on(|this, _, cx| { this.check_merge_errors(cx); }));
+        menus.register(MenuItem::tr("review.accessibility-check").icon("accessibility").on(|this, _, cx| this.open_accessibility_panel(cx)));
+        menus.register(MenuItem::tr("docx.inspect-document").icon("find_in_page").on(|this, window, cx| this.open_doc_inspect_panel(window, cx)));
+        menus.register(crate::shell::pii_check::pii_check_item());
+        menus.register(crate::shell::dicom_dialog::insert_medical_image_item());
+        // ファイル > 書き出し > HL7 FHIR 文書（.json）… (GitHub issue #246): the document written back as a FHIR Bundle.
+        menus.register(MenuItem::tr("docx.export-fhir-json").icon("description").on(|this, window, cx| this.export_fhir_json(window, cx)));
+        menus.register(MenuItem::tr("review.compatibility-check").icon("rule").on(|this, window, cx| this.open_doc_compatibility_panel(window, cx)));
+        menus.register(MenuItem::tr("docx.print-settings").icon("tune").on(|this, window, cx| this.open_doc_print_panel(window, cx)));
+        menus.register(MenuItem::tr("docx.reference.source-manager").icon("manage_accounts").on(|this, window, cx| this.open_source_manager_panel(window, cx)));
+        menus.register(MenuItem::tr("docx.options.user-info").icon("person").on(|this, window, cx| this.open_user_info_panel(window, cx)));
+        menus.register(MenuItem::tr("docx.file.repair").icon("cleaning_services").disabled(super::repair::damaged_document().is_none()).on(|this, window, cx| this.open_docx_repair_damaged(window, cx)));
+        menus.register(MenuItem::tr("docx.template.attach").icon("extension").on(|this, window, cx| this.open_docx_template_panel(window, cx)));
     }
     menus.connect("docx.protect.formatting", |this, _, cx| {
         let next = !this.is_formatting_protected();
@@ -3354,32 +3225,10 @@ pub(crate) fn menus(_editor: &BaseEditor, menus: &mut Menus) {
             "docx.view.draft",
             "docx.view.focus",
         ];
-        let view_items = menus.items_mut(MenuId::View);
-        let already_grouped = view_items.iter().any(|e| {
-            matches!(e, MenuEntry::Submenu(sub) if sub.items.iter().any(|i| matches!(i, MenuEntry::Item(it) if VIEW_MODE_IDS.contains(&it.id))))
-        });
-        if !already_grouped {
-            let mut mode_items = Vec::new();
-            let mut insert_idx = None;
-            let mut idx = 0;
-            while idx < view_items.len() {
-                let is_mode_item = matches!(&view_items[idx], MenuEntry::Item(it) if VIEW_MODE_IDS.contains(&it.id));
-                if is_mode_item {
-                    if insert_idx.is_none() {
-                        insert_idx = Some(idx);
-                    }
-                    mode_items.push(view_items.remove(idx));
-                } else {
-                    idx += 1;
-                }
-            }
-            if !mode_items.is_empty() {
-                let pos = insert_idx.unwrap_or(0).min(view_items.len());
-                view_items.insert(
-                    pos,
-                    crate::shell::chrome::Submenu::tr("docx.view.view-mode", "chrome_reader_mode", mode_items).into(),
-                );
-            }
+        // Gathered in a submenu unless they already are in one (the layout shows the lines it names, K0283).
+        let mode_items = menus.take_items(&VIEW_MODE_IDS);
+        if !mode_items.is_empty() {
+            menus.register(crate::shell::chrome::Submenu::tr("docx.view.view-mode", "chrome_reader_mode", mode_items));
         }
     }
     menus.connect("docx.view.immersive-reader", |this, window, cx| this.toggle_immersive_reader(window, cx));
@@ -3392,22 +3241,13 @@ pub(crate) fn menus(_editor: &BaseEditor, menus: &mut Menus) {
     menus.connect("docx.view.page-width", |this, window, cx| this.zoom_page_width(window, cx));
     menus.connect("view.zoom-100", |this, window, cx| this.zoom_100_percent(window, cx));
     {
-        let win_items = menus.items_mut(MenuId::Window);
-        let has_id = |items: &[MenuEntry], id: &str| items.iter().any(|e| matches!(e, MenuEntry::Item(it) if it.id == id));
-        if has_id(win_items, "docx.new-window") {
-            win_items.retain(|e| !matches!(e, MenuEntry::Item(it) if it.id == "window.new-window"));
-        } else if let Some(MenuEntry::Item(it)) = win_items.iter_mut().find(|e| matches!(e, MenuEntry::Item(it) if it.id == "window.new-window")) {
-            it.id = "docx.new-window";
-        }
-        if has_id(win_items, "docx.arrange-all") {
-            win_items.retain(|e| !matches!(e, MenuEntry::Item(it) if it.id == "window.arrange-all"));
-        } else if let Some(MenuEntry::Item(it)) = win_items.iter_mut().find(|e| matches!(e, MenuEntry::Item(it) if it.id == "window.arrange-all")) {
-            it.id = "docx.arrange-all";
-        }
-        if has_id(win_items, "docx.split") || has_id(win_items, "docx.remove-split") {
-            win_items.retain(|e| !matches!(e, MenuEntry::Item(it) if it.id == "window.split"));
-        } else if let Some(MenuEntry::Item(it)) = win_items.iter_mut().find(|e| matches!(e, MenuEntry::Item(it) if it.id == "window.split")) {
-            it.id = if _editor.is_document_split() { "docx.remove-split" } else { "docx.split" };
+        // The document's own window commands stand for the shell's.
+        for (shell_id, own, own_split) in [("window.new-window", "docx.new-window", None), ("window.arrange-all", "docx.arrange-all", None), ("window.split", "docx.split", Some("docx.remove-split"))] {
+            if menus.has(own) || own_split.is_some_and(|id| menus.has(id)) {
+                menus.remove_items(shell_id);
+            } else if let Some(it) = menus.find_mut(shell_id) {
+                it.id = if own_split.is_some() && _editor.is_document_split() { "docx.remove-split" } else { own };
+            }
         }
     }
     menus.connect("docx.new-window", |this, _window, cx| this.new_window(cx));
@@ -3507,11 +3347,9 @@ pub(crate) fn menus(_editor: &BaseEditor, menus: &mut Menus) {
         this.toggle_form_design_mode(cx);
     });
     {
-        let entries = menus.items_mut(MenuId::Insert);
-        let at = entries.iter().position(|e| matches!(e, MenuEntry::Item(i) if i.id == "insert.comment")).map_or(entries.len(), |i| i + 1);
-        entries.insert(at, MenuItem::tr("docx.comments.show").icon("comment").on(|this, window, cx| this.open_comments(window, cx)).into());
-        entries.insert(at + 1, MenuItem::tr("docx.comments.next").on(|this, _, cx| this.go_to_comment(true, cx)).into());
-        entries.insert(at + 2, MenuItem::tr("docx.comments.previous").on(|this, _, cx| this.go_to_comment(false, cx)).into());
+        menus.register(MenuItem::tr("docx.comments.show").icon("comment").on(|this, window, cx| this.open_comments(window, cx)));
+        menus.register(MenuItem::tr("docx.comments.next").on(|this, _, cx| this.go_to_comment(true, cx)));
+        menus.register(MenuItem::tr("docx.comments.previous").on(|this, _, cx| this.go_to_comment(false, cx)));
     }
     menus.connect("edit.find-replace", |this, window, cx| this.open_find(window, cx));
     menus.connect("edit.go-to", |this, window, cx| this.open_go_to_panel(window, cx));
@@ -3562,9 +3400,9 @@ pub(crate) fn menus(_editor: &BaseEditor, menus: &mut Menus) {
     menus.connect("docx.design.style-set", |this, _, cx| this.set_document_style_set(ibis_doc_model::StyleSetPreset::Default, cx));
     for preset in &crate::editing::DOCX_THEME_FONTS_PRESETS {
         let pid = preset.id;
-        menus.connect(preset.action_id, move |this, _, cx| this.apply_docx_theme_fonts(pid, cx));
+        menus.connect(preset.docx_command, move |this, _, cx| this.apply_docx_theme_fonts(pid, cx));
     }
-    menus.connect("docx.design.theme-fonts", |this, _, cx| this.apply_docx_theme_fonts("office", cx));
+    menus.connect("docx.design.theme-fonts.customize", |this, window, cx| this.open_theme_fonts_panel(window, cx));
     for preset in &crate::editing::DOCX_THEME_EFFECTS_PRESETS {
         let pid = preset.id;
         menus.connect(preset.action_id, move |this, _, cx| this.apply_docx_theme_effects(pid, cx));
@@ -3639,9 +3477,7 @@ pub(crate) fn menus(_editor: &BaseEditor, menus: &mut Menus) {
             MenuEntry::Separator,
             MenuItem::tr("docx.page-number.current").icon("navigation").on(|this, _, cx| this.insert_page_number_at(PageNumberPosition::Current, cx)).into(),
         ];
-        let entries = menus.items_mut(MenuId::Insert);
-        let at = entries.iter().position(|e| matches!(e, MenuEntry::Item(i) if i.id == "docx.page-number")).map_or(entries.len(), |i| i + 1);
-        entries.insert(at, crate::shell::chrome::Submenu::tr("docx.page-number.position", "format_shapes", pos_items).into());
+        menus.register(crate::shell::chrome::Submenu::tr("docx.page-number.position", "format_shapes", pos_items));
     }
     menus.connect("docx.section.page-start-continue", |this, _, cx| this.set_page_number_start(None, cx));
     menus.connect("docx.section.page-start-1", |this, _, cx| this.set_page_number_start(Some(1), cx));
@@ -3667,52 +3503,44 @@ pub(crate) fn menus(_editor: &BaseEditor, menus: &mut Menus) {
     {
         let editing = _editor.ordered_selection().is_some();
         let covers: Vec<MenuEntry> = ["docx.cover.1", "docx.cover.2", "docx.cover.3"].into_iter().enumerate().map(|(i, id)| MenuItem::tr(id).disabled(!editing).on(move |this, _, cx| this.insert_cover_page(i, cx)).into()).collect();
-        let entries = menus.items_mut(MenuId::Insert);
-        let at = entries.iter().position(|e| matches!(e, MenuEntry::Item(i) if i.id == "docx.page-break")).map_or(0, |i| i + 1);
-        entries.insert(at, crate::shell::chrome::Submenu::tr("docx.cover", "description", covers).into());
+        menus.register(crate::shell::chrome::Submenu::tr("docx.cover", "description", covers));
     }
     // 挿入 > 白紙のページ (after 改ページ).
     {
         let editing = _editor.ordered_selection().is_some();
-        let entries = menus.items_mut(MenuId::Insert);
-        let at = entries.iter().position(|e| matches!(e, MenuEntry::Item(i) if i.id == "docx.page-break")).map_or(0, |i| i + 1);
-        entries.insert(at, MenuItem::tr("docx.blank-page").disabled(!editing).on(|this, _, cx| this.type_text("\u{c}\n\u{c}", cx)).into());
+        menus.register(MenuItem::tr("docx.blank-page").disabled(!editing).on(|this, _, cx| this.type_text("\u{c}\n\u{c}", cx)));
     }
     // 挿入 > セクション区切り (after 改ページ).
     {
         let enabled=_editor.can_insert_section_break();
-        let entries = menus.items_mut(MenuId::Insert);
-        let at = entries.iter().position(|e| matches!(e, MenuEntry::Item(i) if i.id == "docx.page-break")).map_or(0, |i| i + 1);
-        entries.insert(at, MenuItem::tr("docx.section-next").disabled(!enabled).on(|this, _, cx| this.insert_section_break(ibis_doc_model::SectionBreak::NextPage, cx)).into());
-        entries.insert(at + 1, MenuItem::tr("docx.section-continuous").disabled(!enabled).on(|this, _, cx| this.insert_section_break(ibis_doc_model::SectionBreak::Continuous, cx)).into());
-        entries.insert(at + 2, MenuItem::tr("docx.section-odd").disabled(!enabled).on(|this, _, cx| this.insert_section_break(ibis_doc_model::SectionBreak::OddPage, cx)).into());
-        entries.insert(at + 3, MenuItem::tr("docx.section-even").disabled(!enabled).on(|this, _, cx| this.insert_section_break(ibis_doc_model::SectionBreak::EvenPage, cx)).into());
+        menus.register(MenuItem::tr("docx.section-next").disabled(!enabled).on(|this, _, cx| this.insert_section_break(ibis_doc_model::SectionBreak::NextPage, cx)));
+        menus.register(MenuItem::tr("docx.section-continuous").disabled(!enabled).on(|this, _, cx| this.insert_section_break(ibis_doc_model::SectionBreak::Continuous, cx)));
+        menus.register(MenuItem::tr("docx.section-odd").disabled(!enabled).on(|this, _, cx| this.insert_section_break(ibis_doc_model::SectionBreak::OddPage, cx)));
+        menus.register(MenuItem::tr("docx.section-even").disabled(!enabled).on(|this, _, cx| this.insert_section_break(ibis_doc_model::SectionBreak::EvenPage, cx)));
     }
     // 挿入 > 索引, 索引登録.
     {
         let editing = _editor.ordered_selection().is_some();
-        let entries = menus.items_mut(MenuId::Insert);
-        let at = entries.iter().position(|e| matches!(e, MenuEntry::Item(i) if i.id == "docx.table-of-contents")).map_or(entries.len(), |i| i + 1);
-        entries.insert(at, MenuItem::tr("docx.index").icon("list_alt").disabled(!editing).on(|this, _, cx| this.insert_index(cx)).into());
-        entries.insert(at + 1, MenuItem::tr("docx.index.mark").icon("bookmark_add").disabled(!editing).on(|this, _, cx| this.mark_index_entry(cx)).into());
+        menus.register(MenuItem::tr("docx.index").icon("list_alt").disabled(!editing).on(|this, _, cx| this.insert_index(cx)));
+        menus.register(MenuItem::tr("docx.index.mark").icon("bookmark_add").disabled(!editing).on(|this, _, cx| this.mark_index_entry(cx)));
         let levels: Vec<MenuEntry> = [("docx.table-of-contents.mark-level-1", 1u32), ("docx.table-of-contents.mark-level-2", 2), ("docx.table-of-contents.mark-level-3", 3)]
             .into_iter()
             .map(|(id, n)| MenuItem::tr(id).disabled(!editing).on(move |this, _, cx| this.mark_toc_entry(n, cx)).into())
             .collect();
-        entries.insert(at + 2, crate::shell::chrome::Submenu::tr("docx.table-of-contents.mark-entry", "bookmark_add", levels).into());
-        entries.insert(at + 3, MenuItem::tr("docx.table-of-contents.from-entries").icon("toc").disabled(!editing).on(|this, _, cx| this.insert_toc_from_entries(cx)).into());
+        menus.register(crate::shell::chrome::Submenu::tr("docx.table-of-contents.mark-entry", "bookmark_add", levels));
+        menus.register(MenuItem::tr("docx.table-of-contents.from-entries").icon("toc").disabled(!editing).on(|this, _, cx| this.insert_toc_from_entries(cx)));
         let categories: Vec<MenuEntry> = [("docx.table-of-authorities.mark-category-1", 1u32), ("docx.table-of-authorities.mark-category-2", 2), ("docx.table-of-authorities.mark-category-3", 3), ("docx.table-of-authorities.mark-category-4", 4), ("docx.table-of-authorities.mark-category-5", 5), ("docx.table-of-authorities.mark-category-6", 6)]
             .into_iter()
             .map(|(id, n)| MenuItem::tr(id).disabled(!editing).on(move |this, _, cx| this.mark_citation(n, cx)).into())
             .collect();
-        entries.insert(at + 4, crate::shell::chrome::Submenu::tr("docx.table-of-authorities.mark", "bookmark_add", categories).into());
-        entries.insert(at + 5, MenuItem::tr("docx.table-of-authorities").icon("list_alt").disabled(!editing).on(|this, _, cx| this.insert_toa(cx)).into());
+        menus.register(crate::shell::chrome::Submenu::tr("docx.table-of-authorities.mark", "bookmark_add", categories));
+        menus.register(MenuItem::tr("docx.table-of-authorities").icon("list_alt").disabled(!editing).on(|this, _, cx| this.insert_toa(cx)));
         // 参考資料 ▸ 引用文献一覧 ▸ 引用文献一覧の更新: the table made again from the TA fields (does nothing when the document has none).
-        entries.insert(at + 6, MenuItem::tr("docx.table-of-authorities.update").icon("refresh").disabled(!editing).on(|this, _, cx| this.update_toa(cx)).into());
-        entries.insert(at + 7, MenuItem::tr("docx.reference.insert-citation").icon("format_quote").disabled(!editing).on(|this, _, cx| this.insert_citation_at_selection(cx)).into());
-        entries.insert(at + 8, MenuItem::tr("docx.reference.bibliography").icon("auto_stories").disabled(!editing).on(|this, _, cx| this.insert_bibliography(cx)).into());
-        entries.insert(at + 9, MenuItem::tr("docx.reference.bibliography.update").icon("refresh").disabled(!editing).on(|this, _, cx| this.update_bibliography(cx)).into());
-        entries.insert(at + 10, MenuItem::tr("docx.reference.source-manager").icon("manage_accounts").disabled(!editing).on(|this, window, cx| this.open_source_manager_panel(window, cx)).into());
+        menus.register(MenuItem::tr("docx.table-of-authorities.update").icon("refresh").disabled(!editing).on(|this, _, cx| this.update_toa(cx)));
+        menus.register(MenuItem::tr("docx.reference.insert-citation").icon("format_quote").disabled(!editing).on(|this, _, cx| this.insert_citation_at_selection(cx)));
+        menus.register(MenuItem::tr("docx.reference.bibliography").icon("auto_stories").disabled(!editing).on(|this, _, cx| this.insert_bibliography(cx)));
+        menus.register(MenuItem::tr("docx.reference.bibliography.update").icon("refresh").disabled(!editing).on(|this, _, cx| this.update_bibliography(cx)));
+        menus.register(MenuItem::tr("docx.reference.source-manager").icon("manage_accounts").disabled(!editing).on(|this, window, cx| this.open_source_manager_panel(window, cx)));
     }
     // 挿入 > 図形: the shared grid of pictures (`shell::shape_items::shape_tile_items`, K0031), drawn on the page.
     {
@@ -3727,22 +3555,16 @@ pub(crate) fn menus(_editor: &BaseEditor, menus: &mut Menus) {
             };
             this.arm_draw_shape(kind, cx);
         }
-        for entry in menus.items_mut(MenuId::Insert) {
-            if let MenuEntry::Submenu(sub) = entry
-                && sub.id == "insert.shape"
-            {
-                sub.items = crate::shell::shape_items::shape_tile_items(editing, draw);
-            }
+        if let Some(sub) = menus.submenu_mut("insert.shape") {
+            sub.items = crate::shell::shape_items::shape_tile_items(editing, draw);
         }
     }
     // 挿入 > テキスト ボックス (a text box at the caret) and its text.
     {
         let editing = _editor.ordered_selection().is_some();
         let can_edit = _editor.text_box_at_caret().is_some();
-        let entries = menus.items_mut(MenuId::Insert);
-        if let Some(at) = entries.iter().position(|e| matches!(e, MenuEntry::Item(i) if i.id == "insert.text-box")) {
-            entries[at] = MenuItem::tr("insert.text-box").icon("text_fields").disabled(!editing).on(|this, _, cx| this.arm_draw_shape(super::draw_table::DrawKind::TextBox, cx)).into();
-            entries.insert(at + 1, MenuItem::new("docx.textbox.edit", crate::shell::i18n::text("docx.toolbar.shape-text-box-format")).disabled(!can_edit).on(|this, window, cx| this.open_text_box(window, cx)).into());
+        if menus.replace("insert.text-box", MenuItem::tr("insert.text-box").icon("text_fields").disabled(!editing).on(|this, _, cx| this.arm_draw_shape(super::draw_table::DrawKind::TextBox, cx))) {
+            menus.register(MenuItem::new("docx.textbox.edit", crate::shell::i18n::text("docx.toolbar.shape-text-box-format")).disabled(!can_edit).on(|this, window, cx| this.open_text_box(window, cx)));
         }
     }
     // 挿入 > ドロップ キャップ
@@ -3774,9 +3596,7 @@ pub(crate) fn menus(_editor: &BaseEditor, menus: &mut Menus) {
             crate::shell::chrome::Submenu::tr("docx.drop-cap.lines", "format_line_spacing", lines_items).into(),
             crate::shell::chrome::Submenu::tr("docx.drop-cap.distance", "space_bar", dist_items).into(),
         ];
-        let entries = menus.items_mut(MenuId::Insert);
-        let at = entries.iter().position(|e| matches!(e, MenuEntry::Item(i) if i.id == "docx.textbox.edit" || i.id == "insert.text-box")).map_or(entries.len(), |i| i + 1);
-        entries.insert(at, crate::shell::chrome::Submenu::tr("docx.drop-cap", "format_size", drop_cap_sub).into());
+        menus.register(crate::shell::chrome::Submenu::tr("docx.drop-cap", "format_size", drop_cap_sub));
     }
     // 挿入 > クイック パーツ
     {
@@ -3801,9 +3621,7 @@ pub(crate) fn menus(_editor: &BaseEditor, menus: &mut Menus) {
             MenuItem::tr("docx.quick-parts.field").icon("code").disabled(!editing).on(|this, window, cx| this.open_field_panel(window, cx)).into(),
             MenuItem::tr("docx.quick-parts.organizer").disabled(!editing).on(|this, window, cx| this.open_quick_parts_panel(window, cx)).into(),
         ];
-        let entries = menus.items_mut(MenuId::Insert);
-        let at = entries.iter().position(|e| matches!(e, MenuEntry::Submenu(s) if s.id == "docx.drop-cap")).map_or(entries.len(), |i| i + 1);
-        entries.insert(at, crate::shell::chrome::Submenu::tr("docx.quick-parts", "auto_awesome", qp_items).into());
+        menus.register(crate::shell::chrome::Submenu::tr("docx.quick-parts", "auto_awesome", qp_items));
     }
     // 挿入 > 数式: 組込数式、数式パネル、構造、変換
     {
@@ -3839,41 +3657,30 @@ pub(crate) fn menus(_editor: &BaseEditor, menus: &mut Menus) {
             MenuItem::tr("docx.math.convert.display").disabled(!editing).on(|this, _, cx| { this.convert_docx_math_mode(false, cx); }).into(),
             MenuItem::tr("docx.math.convert.inline").disabled(!editing).on(|this, _, cx| { this.convert_docx_math_mode(false, cx); }).into(),
         ];
-        let entries = menus.items_mut(MenuId::Insert);
-        if let Some(at) = entries.iter().position(|e| matches!(e, MenuEntry::Item(i) if i.id == "insert.equation")) {
-            entries[at] = MenuItem::tr("insert.equation").icon("functions").disabled(!editing).on(|this, window, cx| this.open_docx_math_panel(window, cx)).into();
-            entries.insert(at + 1, crate::shell::chrome::Submenu::tr("docx.math.builtin", "functions", builtin_items).into());
-            entries.insert(at + 2, crate::shell::chrome::Submenu::tr("docx.math.structures", "functions", struct_items).into());
-            entries.insert(at + 3, crate::shell::chrome::Submenu::tr("docx.math.convert", "transform", convert_items).into());
+        if menus.replace("insert.equation", MenuItem::tr("insert.equation").icon("functions").disabled(!editing).on(|this, window, cx| this.open_docx_math_panel(window, cx))) {
+            menus.register(crate::shell::chrome::Submenu::tr("docx.math.builtin", "functions", builtin_items));
+            menus.register(crate::shell::chrome::Submenu::tr("docx.math.structures", "functions", struct_items));
+            menus.register(crate::shell::chrome::Submenu::tr("docx.math.convert", "transform", convert_items));
         }
     }
     // 挿入 > 画像 > ファイルから…
-    for entry in menus.items_mut(MenuId::Insert) {
-        if let MenuEntry::Submenu(sub) = entry
-            && sub.id == "insert.image"
-        {
-            sub.items.push(MenuItem::tr("docx.picture.file").icon("upload_file").on(|this, window, cx| this.doc_pick_picture(window, cx)).into());
-        }
+    {
+        menus.register(MenuItem::tr("docx.picture.file").icon("upload_file").on(|this, window, cx| this.doc_pick_picture(window, cx)));
     }
     // 挿入 > 表: tables of a few sizes.
-    for entry in menus.items_mut(MenuId::Insert) {
-        if let MenuEntry::Submenu(sub) = entry
-            && sub.id == "insert.table"
-        {
-            for (id, label, rows, cols) in [("docx.table.insert-2x2", "2 × 2", 2, 2), ("docx.table.insert-3x3", "3 × 3", 3, 3), ("docx.table.insert-4x4", "4 × 4", 4, 4), ("docx.table.insert-5x3", "docx.toolbar.5-rows-times-3-columns", 5, 3)] {
-                sub.items.push(MenuItem::new(id, crate::shell::i18n::text(label)).on(move |this, _, cx| this.insert_table(rows, cols, cx)).into());
-            }
+    {
+        for (id, label, rows, cols) in [("docx.table.insert-2x2", "2 × 2", 2, 2), ("docx.table.insert-3x3", "3 × 3", 3, 3), ("docx.table.insert-4x4", "4 × 4", 4, 4), ("docx.table.insert-5x3", "docx.toolbar.5-rows-times-3-columns", 5, 3)] {
+            menus.register(MenuItem::new(id, crate::shell::i18n::text(label)).on(move |this, _, cx| this.insert_table(rows, cols, cx)));
         }
     }
     // 挿入 > アイコン, SmartArt, クイック パーツ, ワードアート, 署名欄
     {
         let editing = _editor.ordered_selection().is_some();
-        let entries = menus.items_mut(MenuId::Insert);
-        entries.push(MenuItem::tr("docx.insert.icon").icon("category").disabled(!editing).on(|this, _, cx| { this.doc_insert_icon("auto_awesome", cx); }).into());
-        entries.push(crate::shell::chrome::Submenu::tr("docx.insert.icon-categories", "category", crate::insert_objects::docx_icon_insert_items()).into());
-        entries.push(MenuItem::tr("docx.insert.wordart").icon("title").disabled(!editing).on(|this, _, cx| { this.doc_insert_wordart(0, None, cx); }).into());
-        entries.push(crate::shell::chrome::Submenu::tr("docx.insert.wordart-styles", "title", crate::insert_objects::docx_wordart_insert_items()).into());
-        entries.push(MenuItem::tr("insert.signature-line").icon("draw").disabled(!editing).on(|this, _, cx| { this.doc_insert_signature_line("", "", cx); }).into());
+        menus.register(MenuItem::tr("docx.insert.icon").icon("category").disabled(!editing).on(|this, _, cx| { this.doc_insert_icon("auto_awesome", cx); }));
+        menus.register(crate::shell::chrome::Submenu::tr("docx.insert.icon-categories", "category", crate::insert_objects::docx_icon_insert_items()));
+        menus.register(MenuItem::tr("docx.insert.wordart").icon("title").disabled(!editing).on(|this, _, cx| { this.doc_insert_wordart(0, None, cx); }));
+        menus.register(crate::shell::chrome::Submenu::tr("docx.insert.wordart-styles", "title", crate::insert_objects::docx_wordart_insert_items()));
+        menus.register(MenuItem::tr("insert.signature-line").icon("draw").disabled(!editing).on(|this, _, cx| { this.doc_insert_signature_line("", "", cx); }));
     }
     // 表示形式 > 表: rows, columns and the table, where the caret is in one.
     let in_table = _editor.can_select_table();
@@ -4258,7 +4065,7 @@ pub(crate) fn menus(_editor: &BaseEditor, menus: &mut Menus) {
         table_menu.push(MenuEntry::Separator);
         table_menu.push(crate::shell::chrome::Submenu::new("docx.table.look", "table", crate::shell::i18n::text("docx.toolbar.table-style-options"), items).into());
     }
-    menus.items_mut(MenuId::Format).push(crate::shell::chrome::Submenu::tr("docx.table", "table", table_menu).into());
+    menus.register(crate::shell::chrome::Submenu::tr("docx.table", "table", table_menu));
     // 表示形式 > 箇条書き / 番号付きリスト
     let caret_para = _editor.ordered_selection().and_then(|(s, _)| _editor.flow().and_then(|d| ibis_doc_model::flow_command::paragraph(d, s.para).cloned()));
     let editing = caret_para.is_some();
@@ -4357,8 +4164,8 @@ pub(crate) fn menus(_editor: &BaseEditor, menus: &mut Menus) {
         })
         .into(),
     ];
-    menus.items_mut(MenuId::Format).push(crate::shell::chrome::Submenu::tr("docx.bullet", "format_list_bulleted", bullet_menu).into());
-    menus.items_mut(MenuId::Format).push(crate::shell::chrome::Submenu::tr("docx.list", "format_list_numbered", list_menu).into());
+    menus.register(crate::shell::chrome::Submenu::tr("docx.bullet", "format_list_bulleted", bullet_menu));
+    menus.register(crate::shell::chrome::Submenu::tr("docx.list", "format_list_numbered", list_menu));
     // 表示形式 > 改ページと改行 (Word's 段落 > 改ページと改行).
     let (keep_next, keep_lines, break_before, contextual_spacing, widow_control, suppress_line_numbers, suppress_auto_hyphens, overflow_punct, auto_space_letters, auto_space_digits, kinsoku, word_wrap, bidi, snap_to_grid) =
         caret_para.as_ref().map_or((false, false, false, false, true, false, false, true, true, true, true, true, false, true), |p| {
@@ -4383,14 +4190,14 @@ pub(crate) fn menus(_editor: &BaseEditor, menus: &mut Menus) {
         flag("docx.paragraph.bidi", "docx.toolbar.right-left-text-direction", bidi, ibis_doc_model::ParaChange::Bidi),
         flag("docx.paragraph.snap-to-grid", "docx.toolbar.snap-grid", snap_to_grid, ibis_doc_model::ParaChange::SnapToGrid),
     ];
-    menus.items_mut(MenuId::Format).push(crate::shell::chrome::Submenu::tr("docx.paragraph.pagination", "insert_page_break", pagination).into());
+    menus.register(crate::shell::chrome::Submenu::tr("docx.paragraph.pagination", "insert_page_break", pagination));
     let strict_kinsoku = _editor.strict_kinsoku();
     let kinsoku_mode: Vec<MenuEntry> = vec![
         MenuItem::new("docx.kinsoku.mode.normal", crate::shell::i18n::text("docx.kinsoku.mode.normal")).checked(!strict_kinsoku).on(|this, _, cx| this.set_kinsoku_preset(false, cx)).into(),
         MenuItem::new("docx.kinsoku.mode.strict", crate::shell::i18n::text("docx.kinsoku.mode.strict")).checked(strict_kinsoku).on(|this, _, cx| this.set_kinsoku_preset(true, cx)).into(),
     ];
-    menus.items_mut(MenuId::Format).push(crate::shell::chrome::Submenu::tr("docx.kinsoku.mode", "format_align_left", kinsoku_mode).into());
-    menus.items_mut(MenuId::Format).push(MenuItem::tr("docx.kinsoku.menu").icon("tune").on(|this, window, cx| this.open_kinsoku_panel(window, cx)).into());
+    menus.register(crate::shell::chrome::Submenu::tr("docx.kinsoku.mode", "format_align_left", kinsoku_mode));
+    menus.register(MenuItem::tr("docx.kinsoku.menu").icon("tune").on(|this, window, cx| this.open_kinsoku_panel(window, cx)));
     menus.connect("docx.kinsoku.menu", |this, window, cx| this.open_kinsoku_panel(window, cx));
     menus.connect("docx.kinsoku.mode.normal", |this, _, cx| this.set_kinsoku_preset(false, cx));
     menus.connect("docx.kinsoku.mode.strict", |this, _, cx| this.set_kinsoku_preset(true, cx));
@@ -4402,7 +4209,7 @@ pub(crate) fn menus(_editor: &BaseEditor, menus: &mut Menus) {
     menus.connect("docx.paragraph.word-wrap", |this, _, cx| this.toggle_word_wrap(cx));
     menus.connect("docx.paragraph.bidi", |this, _, cx| this.toggle_bidi(cx));
     menus.connect("docx.paragraph.snap-to-grid", |this, _, cx| this.toggle_snap_to_grid(cx));
-    menus.items_mut(MenuId::Format).push(MenuItem::tr("docx.heading-numbers").icon("format_list_numbered").on(|this, _, cx| this.number_headings(cx)).into());
+    menus.register(MenuItem::tr("docx.heading-numbers").icon("format_list_numbered").on(|this, _, cx| this.number_headings(cx)));
     {
         let editing = _editor.ordered_selection().is_some();
         let outline: Vec<MenuEntry> = vec![
@@ -4417,7 +4224,7 @@ pub(crate) fn menus(_editor: &BaseEditor, menus: &mut Menus) {
             MenuItem::tr("docx.outline.collapse-all").disabled(!editing).on(|this, _, cx| this.set_all_headings_collapsed(true, cx)).into(),
             MenuItem::tr("docx.outline.expand-all").disabled(!editing).on(|this, _, cx| this.set_all_headings_collapsed(false, cx)).into(),
         ];
-        menus.items_mut(MenuId::Format).extend(outline);
+        menus.register_all(outline);
     }
     // 表示形式 > ページ設定: the orientation, the paper and the margins
     // (Word's レイアウト > 印刷の向き・サイズ・余白).
@@ -4656,6 +4463,7 @@ pub(crate) fn menus(_editor: &BaseEditor, menus: &mut Menus) {
                         .on(move |this, _, cx| this.apply_docx_theme_fonts(preset.id, cx))
                         .into()
                 })
+                .chain(std::iter::once(MenuItem::tr("docx.design.theme-fonts.customize").icon("tune").on(|this, window, cx| this.open_theme_fonts_panel(window, cx)).into()))
                 .collect();
             crate::shell::chrome::Submenu::tr("docx.design.theme-fonts", "font_download", tf_menu).into()
         },
@@ -4721,7 +4529,7 @@ pub(crate) fn menus(_editor: &BaseEditor, menus: &mut Menus) {
             crate::shell::chrome::Submenu::tr("docx.page.color", "format_color_fill", page_color_menu).into()
         },
     ];
-    menus.items_mut(MenuId::Format).push(crate::shell::chrome::Submenu::tr("docx.page", "crop_landscape", page_menu).into());
+    menus.register(crate::shell::chrome::Submenu::tr("docx.page", "crop_landscape", page_menu));
     // 表示形式 > セクション (Word's ヘッダーとフッター タブ and ページ番号の書式).
     {
         use ibis_doc_model::PartKind;
@@ -4827,7 +4635,7 @@ pub(crate) fn menus(_editor: &BaseEditor, menus: &mut Menus) {
             fmt("docx.section.format-upper-letter", "docx.toolbar.page-number-b-c-2", Some("upperLetter")),
             crate::shell::chrome::Submenu::tr("docx.section.chapter", "format_list_numbered", chapter_items).into(),
         ];
-        menus.items_mut(MenuId::Format).push(crate::shell::chrome::Submenu::tr("docx.section", "view_agenda", menu).into());
+        menus.register(crate::shell::chrome::Submenu::tr("docx.section", "view_agenda", menu));
     }
 
     // 挿入 > アイコン, SmartArt, クイック パーツ, ワードアート, 署名欄の connect
@@ -4938,33 +4746,31 @@ pub(crate) fn menus(_editor: &BaseEditor, menus: &mut Menus) {
                 })
                 .into(),
         ];
-        menus.items_mut(MenuId::Insert).push(
-            crate::shell::chrome::Submenu::tr("docx.ink", "draw", ink_items).into(),
+        menus.register(
+            crate::shell::chrome::Submenu::tr("docx.ink", "draw", ink_items)
         );
     }
 
     // スクリーンリーダーの操作・読み上げ・リボンとクイックアクセスのカスタマイズ (DOCX-ACCESS-007, DOCX-ACCESS-009, DOCX-CLOUD-020)
-    menus.items_mut(MenuId::Tools).push(
+    // K0283: the View menu's line first (no shortcut shown), as when View came before Tools: the first entry of an id is the one shown.
+    menus.register(
+        MenuItem::tr("docx.read-aloud")
+            .icon("record_voice_over")
+            .checked(_editor.is_docx_read_aloud_open())
+            .on(|this, _, cx| this.open_docx_read_aloud(cx))
+    );
+    menus.register(
         MenuItem::tr("docx.read-aloud")
             .icon("record_voice_over")
             .shortcut("⌥⌘Space")
             .checked(_editor.is_docx_read_aloud_open())
             .on(|this, _, cx| this.open_docx_read_aloud(cx))
-            .into(),
     );
-    menus.items_mut(MenuId::Tools).push(
+    menus.register(
         MenuItem::tr("docx.screen-reader")
             .icon("accessibility_new")
             .checked(_editor.is_docx_screen_reader_open())
             .on(|this, _, cx| this.open_docx_screen_reader_panel(cx))
-            .into(),
-    );
-    menus.items_mut(MenuId::View).push(
-        MenuItem::tr("docx.read-aloud")
-            .icon("record_voice_over")
-            .checked(_editor.is_docx_read_aloud_open())
-            .on(|this, _, cx| this.open_docx_read_aloud(cx))
-            .into(),
     );
     menus.connect("docx.read-aloud", |this, _, cx| this.open_docx_read_aloud(cx));
     menus.connect("docx.screen-reader", |this, _, cx| this.open_docx_screen_reader_panel(cx));

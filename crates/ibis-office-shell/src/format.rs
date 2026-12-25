@@ -23,6 +23,7 @@
 //! from the shell: a change to the shell, made once, through the core担当.
 
 use std::ops::Range;
+use std::time::Duration;
 
 use gpui_kit::*;
 use ibis_doc_model::{EmuRect, Presentation, SlideId};
@@ -39,6 +40,25 @@ pub enum FindEscape {
 
 use crate::chrome::{Menus, SidebarPanel, ToolItem};
 use crate::editor::{BaseEditor, WorkspaceContent};
+
+/// How long the window's thread works on opening a file before the window has its turn: a long task by the W3C's Long Tasks API, and a quarter of the 200 ms a window may take to answer
+/// (#418 D2, K0426).
+pub const WINDOW_TURN: Duration = Duration::from_millis(50);
+
+/// How far a format is with preparing a file it opens in turns (`FormatEditor::prepare_model_in_turns`): what the format keeps between them, never looked into by the shell. Dropped with the
+/// file when it is closed first.
+#[derive(Default)]
+pub struct PrepareProgress(Option<Box<dyn std::any::Any>>);
+
+impl PrepareProgress {
+    /// The format's own, made on the first turn.
+    pub fn of<T: Default + 'static>(&mut self) -> &mut T {
+        if !self.0.as_ref().is_some_and(|p| p.is::<T>()) {
+            self.0 = Some(Box::new(T::default()));
+        }
+        self.0.as_mut().and_then(|p| p.downcast_mut()).expect("made above")
+    }
+}
 
 /// A dialog the format asks the sidebar to show over the window (besides the panel of the open command): `footer_from_sidebar` takes
 /// the footer the sidebar's own panel left, `resets_panel_mode` puts the sidebar's panel back to a plain sidebar panel afterwards.
@@ -290,6 +310,17 @@ pub struct OfficeApp {
     pub logo_svg: &'static [u8],
 }
 
+impl OfficeApp {
+    /// Localized display name for dialogs (e.g. `一太郎` in Japanese / Traditional Chinese for Ichitaro, K0293).
+    pub fn display_name(&self) -> SharedString {
+        if self.setting_key == crate::foreign::ICHITARO_APP.setting_key {
+            crate::i18n::text("window.open-in-ichitaro.name")
+        } else {
+            SharedString::from(self.name)
+        }
+    }
+}
+
 /// What a format's editor provides to the shell. The defaults are a
 /// presentation's behaviour.
 pub trait FormatEditor {
@@ -338,12 +369,30 @@ pub trait FormatEditor {
     /// (see `BaseEditor::workspace_content`).
     fn workspace_content(editor: &BaseEditor, workspace: Size<Pixels>) -> WorkspaceContent;
 
-    /// Where to scroll vertically when the zoom changes, if the format
-    /// keeps its own place (a document's page); `None` keeps the point
-    /// under the anchor, as a slide does (and nothing special when fitting).
-    fn zoom_scroll_y(_editor: &BaseEditor, _before: &WorkspaceContent, _after: &WorkspaceContent, _old: Pixels, _view: Pixels, _anchor: Pixels) -> Option<Pixels> {
+    /// Format-specific zoom anchor point (relative to the workspace's top-left corner) when
+    /// zooming without a pointer position (menu, shortcut, status bar, fit). `None` falls back
+    /// to the workspace center (`#470`).
+    fn zoom_anchor(_editor: &BaseEditor, _ws: Bounds<Pixels>) -> Option<Point<Pixels>> {
         None
     }
+
+    /// Full 2D scroll offset when the zoom changes, if the format lays out multiple pages
+    /// (a document's flow); `None` keeps the point under `anchor` with uniform scaling
+    /// (`zoom_axis_offset`), as a slide or worksheet does.
+    fn zoom_scroll_offset(
+        _editor: &BaseEditor,
+        _before: &WorkspaceContent,
+        _after: &WorkspaceContent,
+        _old: Point<Pixels>,
+        _ws: Bounds<Pixels>,
+        _anchor: Point<Pixels>,
+    ) -> Option<Point<Pixels>> {
+        None
+    }
+
+    /// Post-zoom scroll adjustment run only for non-pointer zooms (`anchor == None`, `#470`),
+    /// e.g. bringing an off-screen or frozen-adjacent active cell cleanly into view on a sheet.
+    fn after_zoom_scroll(_editor: &mut BaseEditor) {}
 
     /// PageDown / PageUp: whether the format handled it (else the slide turns).
     fn step_page(_editor: &mut BaseEditor, _forward: bool, _window: &mut Window, _cx: &mut Context<BaseEditor>) -> bool {
@@ -454,6 +503,11 @@ pub trait FormatEditor {
         false
     }
 
+    /// The part of `view` (what the keyboard leaves of the body) that what is typed into can be seen in: a worksheet's headers and frozen rows cover its top.
+    fn typing_view(_editor: &BaseEditor, view: Bounds<Pixels>) -> Bounds<Pixels> {
+        view
+    }
+
     /// The format brings what is typed into in view by its own scrolling (the worksheet's current cell, which it knows how to scroll to with the headers in mind): whether it did
     /// (then the body's scroll is not moved by the generic way).
     fn reveal_input_by_itself(_editor: &mut BaseEditor, _view: Bounds<Pixels>) -> bool {
@@ -535,6 +589,11 @@ pub trait FormatEditor {
     /// The small panel that stands in for the dialog while a range is picked.
     fn range_pick_panel(_editor: &mut BaseEditor, _cx: &mut Context<BaseEditor>) -> Option<SidebarPanel> {
         None
+    }
+
+    /// Android's Back, when the format has something of its own over the document that it closes first (a slide show): true if it did.
+    fn back(_editor: &mut BaseEditor, _window: &mut Window, _cx: &mut Context<BaseEditor>) -> bool {
+        false
     }
 
     /// Closing the dialog (× or Escape) when the format has its own way of doing so for the dialog shown (a dialog that goes back
@@ -858,6 +917,17 @@ pub trait FormatEditor {
         false
     }
 
+    /// Text the format keeps out of the document until it is finished (a workbook's cell being typed into) has its own steps: whether Undo and Redo have one there.
+    /// `None`: nothing is being typed, the document's history is the one.
+    fn typed_history(_editor: &BaseEditor) -> Option<(bool, bool)> {
+        None
+    }
+
+    /// Undo (`back`) or Redo in that text. True when it was taken there: the document is then left as it is.
+    fn step_typed_history(_editor: &mut BaseEditor, _back: bool, _cx: &mut Context<BaseEditor>) -> bool {
+        false
+    }
+
     /// Undo or redo has changed the document: before the window brings its zoom and selection up to date.
     fn history_applied_early(_editor: &mut BaseEditor, _window: &mut Window, _cx: &mut Context<BaseEditor>) {}
 
@@ -975,6 +1045,12 @@ pub trait FormatEditor {
     /// The open model by default.
     fn model_for_save(editor: &BaseEditor) -> std::borrow::Cow<'_, Presentation> {
         std::borrow::Cow::Borrowed(editor.presentation())
+    }
+
+    /// The model a save would write (`model_for_save`) with what is typed and not yet entered in it (a workbook's cell or note being edited), for the recovery copy a phone needs when it puts the app
+    /// in the background: the editing itself goes on as it is. `None` when nothing is typed that the document does not have.
+    fn model_with_unentered(_editor: &BaseEditor) -> Option<Presentation> {
+        None
     }
 
     /// The file at `_path` is about to be written over (`BaseEditor::save_to`): the format keeps a backup copy of what
@@ -1382,7 +1458,7 @@ pub trait FormatEditor {
     /// Add to or connect the menus: the shell has put in the items every
     /// format shares and placeholders (disabled until connected, ids in
     /// `shell/chrome_defaults.rs`); connect them with `menus.connect(id, …)`
-    /// or add items with `menus.items_mut(MenuId::…)`.
+    /// or register commands with `menus.register(…)` (where they show is a line of `menu-layout/<screen>.tsv`, K0283).
     fn menus(_editor: &BaseEditor, _menus: &mut Menus) {}
 
     /// The menus the bar shows for this document (`ScreenMenus::bar` of the format's screen by default). A format that opens another kind of file in
@@ -1448,6 +1524,19 @@ pub trait FormatEditor {
     /// shown (a document's pages and fields, a workbook's pivot tables and row heights). Every format is asked, each does its own;
     /// `reloaded` is false for the first window of a file. `file_name` is the file's name, if it has one.
     fn prepare_model(_presentation: &mut Presentation, _resources: &crate::render::shape_view::Resources, _text_system: &TextSystem, _file_name: Option<&str>, _reloaded: bool) {}
+
+    /// `prepare_model` (`reloaded`) of a file being opened, for up to a turn of the window's thread (`WINDOW_TURN`), so that the window draws and takes keys in between (K0426). Called with the
+    /// same `progress` until it returns true: until then the presentation is not shown and nothing else reads it. A format whose files are quickly prepared does it in one go.
+    fn prepare_model_in_turns(
+        presentation: &mut Presentation,
+        resources: &crate::render::shape_view::Resources,
+        text_system: &TextSystem,
+        file_name: Option<&str>,
+        _progress: &mut PrepareProgress,
+    ) -> bool {
+        Self::prepare_model(presentation, resources, text_system, file_name, true);
+        true
+    }
 
     /// The Home tab's command list gets these buttons after the toolbar's own (a presentation: its title-bar menus).
     fn menu_buttons(_editor: &BaseEditor) -> Vec<ToolItem> {
@@ -1532,7 +1621,17 @@ pub trait FormatDriver: Sync {
     fn initial_zoom(&self, _editor: &BaseEditor) -> Option<f32>;
     fn narrow_open_zoom(&self, _editor: &BaseEditor, _view_width: f32) -> Option<f32>;
     fn workspace_content(&self, editor: &BaseEditor, workspace: Size<Pixels>) -> WorkspaceContent;
-    fn zoom_scroll_y(&self, _editor: &BaseEditor, _before: &WorkspaceContent, _after: &WorkspaceContent, _old: Pixels, _view: Pixels, _anchor: Pixels) -> Option<Pixels>;
+    fn zoom_anchor(&self, _editor: &BaseEditor, _ws: Bounds<Pixels>) -> Option<Point<Pixels>>;
+    fn zoom_scroll_offset(
+        &self,
+        _editor: &BaseEditor,
+        _before: &WorkspaceContent,
+        _after: &WorkspaceContent,
+        _old: Point<Pixels>,
+        _ws: Bounds<Pixels>,
+        _anchor: Point<Pixels>,
+    ) -> Option<Point<Pixels>>;
+    fn after_zoom_scroll(&self, _editor: &mut BaseEditor);
     fn step_page(&self, _editor: &mut BaseEditor, _forward: bool, _window: &mut Window, _cx: &mut Context<BaseEditor>) -> bool;
     fn show_page(&self, _editor: &mut BaseEditor, _slide: SlideId, _window: &mut Window, _cx: &mut Context<BaseEditor>) -> bool;
     fn page_changed(&self, _editor: &mut BaseEditor, _from: SlideId, _to: SlideId);
@@ -1553,6 +1652,7 @@ pub trait FormatDriver: Sync {
     fn ime_thick_clause(&self, _editor: &BaseEditor) -> Option<Range<usize>>;
     fn input_place(&self, _editor: &BaseEditor) -> Option<Bounds<Pixels>>;
     fn typing_outside_the_body(&self, _editor: &BaseEditor, _window: &Window, _cx: &App) -> bool;
+    fn typing_view(&self, _editor: &BaseEditor, _view: Bounds<Pixels>) -> Bounds<Pixels>;
     fn reveal_input_by_itself(&self, _editor: &mut BaseEditor, _view: Bounds<Pixels>) -> bool;
     fn tap_on_text_field(&self, _editor: &BaseEditor, _point: Point<Pixels>) -> bool;
     fn text_for_range(&self, _editor: &mut BaseEditor, _range: Range<usize>, _adjusted: &mut Option<Range<usize>>, _window: &mut Window, _cx: &mut Context<BaseEditor>) -> Option<String>;
@@ -1571,6 +1671,7 @@ pub trait FormatDriver: Sync {
     fn range_pick_active(&self, _editor: &BaseEditor) -> bool;
     fn finish_range_pick(&self, _editor: &mut BaseEditor, _accept: bool, _window: &mut Window, _cx: &mut Context<BaseEditor>);
     fn range_pick_panel(&self, _editor: &mut BaseEditor, _cx: &mut Context<BaseEditor>) -> Option<SidebarPanel>;
+    fn back(&self, _editor: &mut BaseEditor, _window: &mut Window, _cx: &mut Context<BaseEditor>) -> bool;
     fn close_dialog(&self, _editor: &mut BaseEditor, _window: &mut Window, _cx: &mut Context<BaseEditor>) -> bool;
     fn discard_dialog(&self, _editor: &mut BaseEditor, _key: &'static str);
     fn keeps_sidebar_after_dialog(&self, _editor: &BaseEditor) -> bool;
@@ -1636,6 +1737,8 @@ pub trait FormatDriver: Sync {
     fn replace_fonts(&self, _editor: &mut BaseEditor, _target: &str, _replacement: &str, _cx: &mut Context<BaseEditor>) -> usize;
     fn page_when_current_gone(&self, _editor: &BaseEditor) -> Option<SlideId>;
     fn history_held(&self, _editor: &BaseEditor) -> bool;
+    fn typed_history(&self, _editor: &BaseEditor) -> Option<(bool, bool)>;
+    fn step_typed_history(&self, _editor: &mut BaseEditor, _back: bool, _cx: &mut Context<BaseEditor>) -> bool;
     fn history_applied_early(&self, _editor: &mut BaseEditor, _window: &mut Window, _cx: &mut Context<BaseEditor>);
     fn history_applied(&self, _editor: &mut BaseEditor, _cx: &mut Context<BaseEditor>);
     fn modifiers_changed(&self, _editor: &mut BaseEditor, _event: &ModifiersChangedEvent, _cx: &mut Context<BaseEditor>);
@@ -1664,6 +1767,7 @@ pub trait FormatDriver: Sync {
     fn file_opened(&self, _editor: &mut BaseEditor);
     fn save_refused(&self, _editor: &BaseEditor) -> Option<String>;
     fn model_for_save<'a>(&self, _editor: &'a BaseEditor) -> std::borrow::Cow<'a, Presentation>;
+    fn model_with_unentered(&self, _editor: &BaseEditor) -> Option<Presentation>;
     #[cfg(not(target_family = "wasm"))]
     fn backup_before_write(&self, _editor: &BaseEditor, _path: &std::path::Path);
     fn selected_pages(&self, _editor: &BaseEditor) -> Vec<SlideId>;
@@ -1755,6 +1859,14 @@ pub trait FormatDriver: Sync {
     fn toolbar_scene(&self, _editor: &BaseEditor) -> &'static str;
     fn menu_items(&self, _editor: &BaseEditor, _part: crate::chrome::MenuPart) -> Vec<crate::chrome::MenuEntry>;
     fn prepare_model(&self, _presentation: &mut Presentation, _resources: &crate::render::shape_view::Resources, _text_system: &TextSystem, _file_name: Option<&str>, _reloaded: bool);
+    fn prepare_model_in_turns(
+        &self,
+        presentation: &mut Presentation,
+        resources: &crate::render::shape_view::Resources,
+        text_system: &TextSystem,
+        file_name: Option<&str>,
+        progress: &mut PrepareProgress,
+    ) -> bool;
     fn menu_buttons(&self, _editor: &BaseEditor) -> Vec<ToolItem>;
     fn dialog(&self, _editor: &mut BaseEditor, _window: &mut Window, _cx: &mut Context<BaseEditor>) -> Option<SidebarPanel>;
     fn sidebar(&self, _editor: &mut BaseEditor, _window: &mut Window, _cx: &mut Context<BaseEditor>) -> Option<SidebarPanel>;
@@ -1816,8 +1928,22 @@ impl<F: FormatEditor> FormatDriver for Driver<F> {
     fn workspace_content(&self, editor: &BaseEditor, workspace: Size<Pixels>) -> WorkspaceContent {
         F::workspace_content(editor, workspace)
     }
-    fn zoom_scroll_y(&self, _editor: &BaseEditor, _before: &WorkspaceContent, _after: &WorkspaceContent, _old: Pixels, _view: Pixels, _anchor: Pixels) -> Option<Pixels> {
-        F::zoom_scroll_y(_editor, _before, _after, _old, _view, _anchor)
+    fn zoom_anchor(&self, _editor: &BaseEditor, _ws: Bounds<Pixels>) -> Option<Point<Pixels>> {
+        F::zoom_anchor(_editor, _ws)
+    }
+    fn zoom_scroll_offset(
+        &self,
+        _editor: &BaseEditor,
+        _before: &WorkspaceContent,
+        _after: &WorkspaceContent,
+        _old: Point<Pixels>,
+        _ws: Bounds<Pixels>,
+        _anchor: Point<Pixels>,
+    ) -> Option<Point<Pixels>> {
+        F::zoom_scroll_offset(_editor, _before, _after, _old, _ws, _anchor)
+    }
+    fn after_zoom_scroll(&self, _editor: &mut BaseEditor) {
+        F::after_zoom_scroll(_editor)
     }
     fn step_page(&self, _editor: &mut BaseEditor, _forward: bool, _window: &mut Window, _cx: &mut Context<BaseEditor>) -> bool {
         F::step_page(_editor, _forward, _window, _cx)
@@ -1879,6 +2005,9 @@ impl<F: FormatEditor> FormatDriver for Driver<F> {
     fn typing_outside_the_body(&self, _editor: &BaseEditor, _window: &Window, _cx: &App) -> bool {
         F::typing_outside_the_body(_editor, _window, _cx)
     }
+    fn typing_view(&self, _editor: &BaseEditor, _view: Bounds<Pixels>) -> Bounds<Pixels> {
+        F::typing_view(_editor, _view)
+    }
     fn reveal_input_by_itself(&self, _editor: &mut BaseEditor, _view: Bounds<Pixels>) -> bool {
         F::reveal_input_by_itself(_editor, _view)
     }
@@ -1932,6 +2061,9 @@ impl<F: FormatEditor> FormatDriver for Driver<F> {
     }
     fn range_pick_panel(&self, _editor: &mut BaseEditor, _cx: &mut Context<BaseEditor>) -> Option<SidebarPanel> {
         F::range_pick_panel(_editor, _cx)
+    }
+    fn back(&self, _editor: &mut BaseEditor, _window: &mut Window, _cx: &mut Context<BaseEditor>) -> bool {
+        F::back(_editor, _window, _cx)
     }
     fn close_dialog(&self, _editor: &mut BaseEditor, _window: &mut Window, _cx: &mut Context<BaseEditor>) -> bool {
         F::close_dialog(_editor, _window, _cx)
@@ -2125,6 +2257,12 @@ impl<F: FormatEditor> FormatDriver for Driver<F> {
     fn history_held(&self, _editor: &BaseEditor) -> bool {
         F::history_held(_editor)
     }
+    fn typed_history(&self, _editor: &BaseEditor) -> Option<(bool, bool)> {
+        F::typed_history(_editor)
+    }
+    fn step_typed_history(&self, _editor: &mut BaseEditor, _back: bool, _cx: &mut Context<BaseEditor>) -> bool {
+        F::step_typed_history(_editor, _back, _cx)
+    }
     fn history_applied_early(&self, _editor: &mut BaseEditor, _window: &mut Window, _cx: &mut Context<BaseEditor>) {
         F::history_applied_early(_editor, _window, _cx)
     }
@@ -2203,6 +2341,9 @@ impl<F: FormatEditor> FormatDriver for Driver<F> {
     }
     fn model_for_save<'a>(&self, _editor: &'a BaseEditor) -> std::borrow::Cow<'a, Presentation> {
         F::model_for_save(_editor)
+    }
+    fn model_with_unentered(&self, _editor: &BaseEditor) -> Option<Presentation> {
+        F::model_with_unentered(_editor)
     }
     #[cfg(not(target_family = "wasm"))]
     fn backup_before_write(&self, _editor: &BaseEditor, _path: &std::path::Path) {
@@ -2466,6 +2607,16 @@ impl<F: FormatEditor> FormatDriver for Driver<F> {
     }
     fn prepare_model(&self, _presentation: &mut Presentation, _resources: &crate::render::shape_view::Resources, _text_system: &TextSystem, _file_name: Option<&str>, _reloaded: bool) {
         F::prepare_model(_presentation, _resources, _text_system, _file_name, _reloaded)
+    }
+    fn prepare_model_in_turns(
+        &self,
+        presentation: &mut Presentation,
+        resources: &crate::render::shape_view::Resources,
+        text_system: &TextSystem,
+        file_name: Option<&str>,
+        progress: &mut PrepareProgress,
+    ) -> bool {
+        F::prepare_model_in_turns(presentation, resources, text_system, file_name, progress)
     }
     fn menu_buttons(&self, _editor: &BaseEditor) -> Vec<ToolItem> {
         F::menu_buttons(_editor)

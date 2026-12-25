@@ -91,6 +91,19 @@ fn t08_refused_with_a_reason() {
             // The window goes on: a menu still opens.
             s.key("escape");
             s.settle();
+            if !shown {
+                // The app remembers the last damaged file for the File menu's 「修復」, until it opens: the scenarios after this one have the line grey again.
+                std::fs::write(&path, &good).unwrap();
+                let mut shown = open(&mut s, path).0;
+                for _ in 0..100 {
+                    if shown {
+                        break;
+                    }
+                    s.wait(100);
+                    shown = s.with(|e, _| e.has_document);
+                }
+                assert!(shown, "{ext} {case}: the whole file opens in its place");
+            }
             drop(s);
         }
     }

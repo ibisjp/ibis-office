@@ -40,6 +40,8 @@ const MIMETYPE: &str = "application/vnd.oasis.opendocument.spreadsheet";
 /// Excel/OOXML worksheet grid bounds (ECMA-376 §18.2): 16,384 columns (`A`..`XFD`) and 1,048,576 rows (`1`..`1048576`).
 const MAX_SHEET_COLS: u32 = 16_384;
 const MAX_SHEET_ROWS: u32 = 1_048_576;
+/// The letters of the last column (`MAX_SHEET_COLS`).
+const LAST_COLUMN: &str = "XFD";
 
 /// Parse a non-negative integer span attribute (`number-matrix-*-spanned`, `number-*-spanned`) clamped to `1..=max` without overflowing on huge digits (e.g. `u32::MAX` / `usize::MAX`).
 fn parse_span(v: &str, max: u32) -> Option<u32> {
@@ -679,6 +681,41 @@ fn sheet_range_prefix(a: &str, b: &str) -> String {
     }
 }
 
+/// The `table:cell-range-address` of a name as its reference in a workbook (`Sheet1!$B$3:$D$9`); `None` without a sheet.
+fn named_range_text(range: &str) -> Option<String> {
+    let (a_str, b_opt) = split_range_colon(range);
+    let (sheet_a, cell_a) = split_reference(a_str);
+    let sheet_a = sheet_a?;
+    let Some(b_str) = b_opt else { return Some(format!("{}!{cell_a}", sheet_ref(&sheet_a))) };
+    let (sheet_b, cell_b) = split_reference(b_str);
+    Some(match sheet_b.filter(|b| b != &sheet_a) {
+        Some(b) if cell_a == cell_b => format!("{}{cell_a}", sheet_range_prefix(&sheet_a, &b)),
+        Some(b) => format!("{}{}", sheet_range_prefix(&sheet_a, &b), cells_text(&cell_a, &cell_b)),
+        None => format!("{}!{}", sheet_ref(&sheet_a), cells_text(&cell_a, &cell_b)),
+    })
+}
+
+/// The cells `a` to `b` as Excel says them: a whole column or row as one (`whole_lines`).
+fn cells_text(a: &str, b: &str) -> String {
+    whole_lines(a, b).unwrap_or_else(|| format!("{a}:{b}"))
+}
+
+/// The cells `a` to `b` as whole columns or rows when they are: all the rows of the sheet are whole columns (`$B$1:$C$1048576` is `$B:$C`), all its columns whole rows (`$A$3:$XFD$4` is `$3:$4`, and so
+/// is the whole sheet, `$1:$1048576`). Excel writes a whole column or row in an .ods with its first and last cells, and reads it as one again (K0461; measured, `tasks/doc/test-design/K0422.md` D1).
+fn whole_lines(a: &str, b: &str) -> Option<String> {
+    // The column and the row of a cell, each with its `$`.
+    let parts = |cell: &str| {
+        let row = cell.rfind(|c: char| c.is_ascii_alphabetic()).map_or(0, |at| at + 1);
+        (cell[..row].to_string(), cell[row..].to_string())
+    };
+    let ((a_column, a_row), (b_column, b_row)) = (parts(a), parts(b));
+    let is = |part: &str, name: &str| part.trim_start_matches('$').eq_ignore_ascii_case(name);
+    if is(&a_column, "A") && is(&b_column, LAST_COLUMN) && !a_row.is_empty() && !b_row.is_empty() {
+        return Some(format!("{a_row}:{b_row}"));
+    }
+    (is(&a_row, "1") && is(&b_row, &MAX_SHEET_ROWS.to_string()) && !a_column.is_empty() && !b_column.is_empty()).then(|| format!("{a_column}:{b_column}"))
+}
+
 /// A formula of the document (`of:=SUM([.A1:.A3];2)`) as an Excel formula without the `=`.
 fn formula_to_excel(text: &str) -> String {
     let t = text.trim();
@@ -688,9 +725,41 @@ fn formula_to_excel(text: &str) -> String {
     let mut out = String::with_capacity(t.len());
     let mut i = 0;
     let mut array_depth = 0;
+    // Of each open parenthesis: whether it holds the arguments of a function, where its last argument starts in `out`, and whether that one joins references.
+    let mut parens: Vec<(bool, usize, bool)> = Vec::new();
+    // `SUM([.A1]~[.B2])`: the joined references of an argument are in their own parentheses in Excel.
+    let close_argument = |out: &mut String, paren: &(bool, usize, bool)| {
+        if let (true, start, true) = *paren {
+            out.insert(start, '(');
+            out.push(')');
+        }
+    };
     while i < chars.len() {
         let c = chars[i];
         match c {
+            '(' => {
+                let call = i > 0 && (chars[i - 1].is_alphanumeric() || matches!(chars[i - 1], '_' | '.' | ')'));
+                out.push('(');
+                parens.push((call, out.len(), false));
+                i += 1;
+            }
+            ')' => {
+                if let Some(paren) = parens.pop() {
+                    close_argument(&mut out, &paren);
+                }
+                out.push(')');
+                i += 1;
+            }
+            // The union of references (ODF 1.3 part 4, 6.4.13).
+            '~' => {
+                if let Some(paren) = parens.last_mut() {
+                    paren.2 = true;
+                }
+                out.push(',');
+                i += 1;
+            }
+            // `$$` marks a name (ODF 1.3 part 4, 5.11).
+            '$' if chars.get(i + 1) == Some(&'$') => i += 2,
             '"' => {
                 // A string: copied, a doubled quote inside stays.
                 out.push('"');
@@ -758,7 +827,13 @@ fn formula_to_excel(text: &str) -> String {
                 i += 1;
             }
             ';' => {
-                out.push(if array_depth > 0 { ',' } else { ',' });
+                if array_depth == 0
+                    && let Some(paren) = parens.last_mut()
+                {
+                    close_argument(&mut out, paren);
+                    *paren = (paren.0, out.len() + 1, false);
+                }
+                out.push(',');
                 i += 1;
             }
             '|' if array_depth > 0 => {
@@ -1807,20 +1882,7 @@ pub fn to_xlsx(data: &[u8]) -> Result<Vec<u8>, Error> {
     for expressions in children(spreadsheet, TABLE, "named-expressions") {
         for n in children(expressions, TABLE, "named-range") {
             let (Some(name), Some(range)) = (attr(n, TABLE, "name"), attr(n, TABLE, "cell-range-address")) else { continue };
-            let (a_str, b_opt) = split_range_colon(range);
-            let (sheet_a, cell_a) = split_reference(a_str);
-            let text = match (sheet_a, b_opt) {
-                (Some(s), Some(b_str)) => {
-                    let (sheet_b, cell_b) = split_reference(b_str);
-                    if let Some(sb) = sheet_b.filter(|sb| sb != &s) {
-                        if cell_a == cell_b { format!("{}{cell_a}", sheet_range_prefix(&s, &sb)) } else { format!("{}{cell_a}:{cell_b}", sheet_range_prefix(&s, &sb)) }
-                    } else {
-                        format!("{}!{cell_a}:{cell_b}", sheet_ref(&s))
-                    }
-                }
-                (Some(s), None) => format!("{}!{cell_a}", sheet_ref(&s)),
-                _ => continue,
-            };
+            let Some(text) = named_range_text(range) else { continue };
             names_xml.push_str(&format!("<definedName name=\"{}\">{}</definedName>", esc(name), esc(&text)));
         }
         for n in children(expressions, TABLE, "named-expression") {
@@ -1888,37 +1950,20 @@ pub fn to_xlsx(data: &[u8]) -> Result<Vec<u8>, Error> {
             }
             for n in children(expressions, TABLE, "named-range") {
                 let (Some(name), Some(range)) = (attr(n, TABLE, "name"), attr(n, TABLE, "cell-range-address")) else { continue };
-                let Some(text) = range_text(range, used_rows.get(i).copied().unwrap_or(1)) else { continue };
                 if name == "Print_Area" {
-                    print_area = Some(text);
+                    print_area = range_text(range, used_rows.get(i).copied().unwrap_or(1)).or(print_area);
                 } else if name == "Print_Titles" {
                     // Excel writes the title rows as `$A$r1:$XFD$r2` and the title columns as `$A$1:$C$1048576` (whole-sheet
                     // extent on the other axis); the workbook name is `_xlnm.Print_Titles` with `$r1:$r2` / `$A:$C`.
                     let (a_str, b_opt) = split_range_colon(range);
-                    if let (Some(s), a, Some(b_str)) = {
-                        let (s, a) = split_reference(a_str);
-                        (s, a, b_opt)
-                    } {
-                        let (_, b) = split_reference(b_str);
-                        let split = |c: &str| {
-                            let c = c.trim_start_matches('$');
-                            let col: String = c.chars().take_while(|x| x.is_ascii_alphabetic()).collect();
-                            let row: String = c[col.len()..].trim_start_matches('$').to_string();
-                            (col, row)
-                        };
-                        let ((ac, ar), (bc, br)) = (split(&a), split(&b));
-                        let titles = if bc.eq_ignore_ascii_case("XFD") && ac.eq_ignore_ascii_case("A") {
-                            Some(format!("{}!${ar}:${br}", sheet_ref(&s)))
-                        } else if br == "1048576" && ar == "1" {
-                            Some(format!("{}!${ac}:${bc}", sheet_ref(&s)))
-                        } else {
-                            None
-                        };
-                        if titles.is_some() {
-                            print_titles = titles;
-                        }
+                    if let ((Some(s), a), Some(b_str)) = (split_reference(a_str), b_opt)
+                        && let Some(lines) = whole_lines(&a, &split_reference(b_str).1)
+                    {
+                        // (The titles are fixed, whatever the file says.)
+                        let fixed: Vec<String> = lines.split(':').map(|line| format!("${}", line.trim_start_matches('$'))).collect();
+                        print_titles = Some(format!("{}!{}", sheet_ref(&s), fixed.join(":")));
                     }
-                } else {
+                } else if let Some(text) = named_range_text(range) {
                     names_xml.push_str(&format!("<definedName name=\"{}\" localSheetId=\"{i}\">{}</definedName>", esc(name), esc(&text)));
                 }
             }
@@ -2013,6 +2058,9 @@ mod tests {
         assert_eq!(formula_to_excel("of:=[.B2]*[$Sheet2.C3]+1"), "B2*Sheet2!C3+1");
         assert_eq!(formula_to_excel("of:=IF([.A1]>0;\"a;b\";\"c\")"), "IF(A1>0,\"a;b\",\"c\")");
         assert_eq!(formula_to_excel("of:=SUM(['My Sheet'.A1:.B2])"), "SUM('My Sheet'!A1:B2)");
+        assert_eq!(formula_to_excel("of:=[Data.$A$1]~[Data.B2]"), "Data!$A$1,Data!B2");
+        assert_eq!(formula_to_excel("of:=AREAS(([.A1]~[.B2]))+SUM([.A1]~[.B2];3;[.C1]~[.C3])"), "AREAS((A1,B2))+SUM((A1,B2),3,(C1,C3))");
+        assert_eq!(formula_to_excel("of:=$$Rate+1&\"$$~\""), "Rate+1&\"$$~\"");
         assert_eq!(formula_to_excel("of:=SUM({1;2|3;4})"), "SUM({1,2;3,4})");
         assert_eq!(formula_to_excel("of:=COM.MICROSOFT.CONCAT([.A1];[.B1])"), "CONCAT(A1,B1)");
         assert_eq!(formula_to_excel("of:=LEN(COM.MICROSOFT.SINGLE([.A1:.A3]))"), "LEN(_xlfn.SINGLE(A1:A3))");
@@ -2100,6 +2148,56 @@ mod tests {
         let part = ibis_formats::test_files::part_text(&xlsx, "xl/charts/chart1.xml").expect("the chart part");
         assert!(part.contains("<c:formatCode>") && part.contains("pcs&quot;</c:formatCode>"), "the values keep the cells' format: {part}");
         assert!(part.contains(r#"<c:numFmt formatCode="0.0%" sourceLinked="0"/>"#), "the labels' percentage format: {part}");
+    }
+
+    /// K0461: only the whole height or width of the sheet is a whole column or row, and each part keeps its `$`.
+    #[test]
+    fn k0461_whole_columns_and_rows_of_a_name() {
+        for (range, expected) in [
+            ("Sheet1.$B$1:Sheet1.$C$1048576", Some("Sheet1!$B:$C")),
+            ("Sheet1.B$1:.$C1048576", Some("Sheet1!B:$C")),
+            ("Sheet1.$A$3:Sheet1.$XFD$4", Some("Sheet1!$3:$4")),
+            ("Sheet1.$A3:.$XFD$4", Some("Sheet1!3:$4")),
+            ("Sheet1.$A$1:Sheet1.$XFD$1048576", Some("Sheet1!$1:$1048576")),
+            ("Sheet1.$B$2:Sheet1.$C$1048576", Some("Sheet1!$B$2:$C$1048576")),
+            ("Sheet1.$B$3:Sheet1.$XFD$4", Some("Sheet1!$B$3:$XFD$4")),
+            ("Sheet1.$B:.$C", Some("Sheet1!$B:$C")),
+            ("Sheet1.$B$3", Some("Sheet1!$B$3")),
+            ("$Sheet1.$B$1:$Sheet3.$C$1048576", Some("Sheet1:Sheet3!$B:$C")),
+            (".$B$3", None),
+        ] {
+            assert_eq!(named_range_text(range).as_deref(), expected, "{range}");
+        }
+    }
+
+    /// K0461: a name of one sheet that spans several sheets keeps them all, as one of the workbook does; the print area still ends at the last row in use, and the print titles are whole rows.
+    #[test]
+    fn k0461_the_names_of_one_sheet() {
+        let ranges = |list: &[(&str, &str)]| {
+            let names: String = list.iter().map(|(name, range)| format!(r#"<table:named-range table:name="{name}" table:base-cell-address="Sheet1.$A$1" table:cell-range-address="{range}"/>"#)).collect();
+            format!("<table:named-expressions>{names}</table:named-expressions>")
+        };
+        let row = r#"<table:table-row><table:table-cell office:value-type="float" office:value="1"/></table:table-row>"#;
+        let across = "Sheet1.$B$3:Sheet3.$C$4";
+        let own = ranges(&[("Own", across), ("Column", "Sheet1.$B$1:Sheet1.$C$1048576"), ("Print_Area", "Sheet1.$A$1:Sheet1.$B$1048576"), ("Print_Titles", "Sheet1.$A$1:Sheet1.$XFD$2")]);
+        let content = format!(
+            r#"<office:document-content xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:table="urn:oasis:names:tc:opendocument:xmlns:table:1.0"><office:body><office:spreadsheet><table:table table:name="Sheet1">{row}{row}{row}{own}</table:table><table:table table:name="Sheet2">{row}</table:table><table:table table:name="Sheet3">{row}</table:table>{}</office:spreadsheet></office:body></office:document-content>"#,
+            ranges(&[("Book", across)])
+        );
+        let mut zip = ibis_ooxml::zip::Writer::new();
+        let meta = ibis_ooxml::zip::EntryMeta::new();
+        zip.add("mimetype", meta, MIMETYPE.as_bytes()).unwrap();
+        zip.add("content.xml", meta, content.as_bytes()).unwrap();
+        let workbook = ibis_formats::test_files::part_text(&to_xlsx(&zip.finish().unwrap()).unwrap(), "xl/workbook.xml").expect("the workbook part");
+        for expected in [
+            r#"<definedName name="Book">Sheet1:Sheet3!$B$3:$C$4</definedName>"#,
+            r#"<definedName name="Own" localSheetId="0">Sheet1:Sheet3!$B$3:$C$4</definedName>"#,
+            r#"<definedName name="Column" localSheetId="0">Sheet1!$B:$C</definedName>"#,
+            r#"<definedName name="_xlnm.Print_Area" localSheetId="0">Sheet1!$A$1:$B$3</definedName>"#,
+            r#"<definedName name="_xlnm.Print_Titles" localSheetId="0">Sheet1!$1:$2</definedName>"#,
+        ] {
+            assert!(workbook.contains(expected), "{expected}: {workbook}");
+        }
     }
 
     /// With `ODS_OUT` set, the workbooks made from the test files are written there (to be checked with the validator).

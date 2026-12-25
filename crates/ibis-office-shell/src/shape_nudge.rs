@@ -29,9 +29,9 @@ pub struct ArrowKeys {
     pub alt: bool,
 }
 
-/// EMU in an inch. One screen pixel is that over the pixels an inch has on this screen at the zoom shown: ibisOffice draws 100% at 72 pixels an inch (a point is a pixel: `px_per_inch_at_100`
-/// of the format, `PX_PER_INCH_AT_100`), where Word, Excel and PowerPoint draw it at 96, so a pixel here is 12 700 EMU at 100%, not Office's 9 525 (the user's check of #327 on the real window: ten
-/// presses moved a shape 7 pixels, because the step was Office's pixel, 0.75 pt, in a view where a point is a pixel). What T13 measured is *a pixel a press*, not a length.
+/// EMU in an inch. One screen pixel is that over the pixels an inch has on this screen at the zoom shown (`px_per_inch_at_100`
+/// of the format, [`crate::editor::PX_PER_INCH_AT_100`]): 96 on Windows, Linux and the Web (9 525 EMU at 100%, matching Word, Excel and PowerPoint on Windows),
+/// and 72 on macOS, iOS and Android (12 700 EMU at 100%, matching Office for Mac; #431). What T13 measured is *a pixel a press*, not a fixed length.
 const EMU_PER_INCH: f64 = 914_400.0;
 
 /// How much Shift and an arrow changes a size by (measured: a width of 100 becomes 110 with Right and 90.9 with Left, a height of 60 becomes 66 with Up and 54.5 with Down).

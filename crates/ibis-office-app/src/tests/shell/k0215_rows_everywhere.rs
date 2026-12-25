@@ -14,6 +14,33 @@ thread_local! {
     static RULE: RefCell<Vec<String>> = const { RefCell::new(Vec::new()) };
     static MOTION: RefCell<Vec<String>> = const { RefCell::new(Vec::new()) };
     static SEEN: RefCell<(usize, usize, usize)> = const { RefCell::new((0, 0, 0)) };
+    /// The scenario clock's time (ms) the next `motion` starts from: the clock only goes forward over the run, so a highlight that moved in an earlier
+    /// `motion` (its start kept by the control) is never seen as starting again.
+    static CLOCK: Cell<u64> = const { Cell::new(0) };
+}
+
+/// T40's time (K0291): the highlight's movement goes by the scenario's clock (`clock::Instant`), moved by hand as much as the real time that was slept
+/// before, so the frames read are the same ones (at the press, 30 % of the way, after the end) without waiting for them. The clock is the machine's again
+/// after `motion`.
+struct MotionClock;
+impl MotionClock {
+    fn on() -> Self {
+        ibis_office_base::clock::use_test_clock(true);
+        ibis_office_base::clock::advance_test_clock(CLOCK.with(Cell::get));
+        MotionClock
+    }
+    /// `ms` milliseconds pass for the movement (and the app's timers), and what they asked for is run.
+    fn pass(&self, s: &mut Scenario, ms: u64) {
+        CLOCK.with(|c| c.set(c.get() + ms));
+        s.advance_ms(ms);
+    }
+}
+impl Drop for MotionClock {
+    fn drop(&mut self) {
+        // A second past every movement begun in this `motion`.
+        CLOCK.with(|c| c.set(c.get() + 1000));
+        ibis_office_base::clock::use_test_clock(false);
+    }
 }
 
 pub(crate) fn active() -> bool {
@@ -28,7 +55,7 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
 fn rows(s: &mut Scenario) -> Vec<row_probe::RowRecord> {
     row_probe::start();
     for _ in 0..2 {
-        s.update(|_, _, cx| cx.notify());
+        s.update_without_settle(|_, _, cx| cx.notify());
         s.settle();
     }
     let rows = row_probe::rows();
@@ -61,6 +88,11 @@ fn near(a: Bounds<Pixels>, b: Bounds<Pixels>) -> bool {
 fn motion(s: &mut Scenario, what: &str) {
     let seconds = crate::shell::chrome::motion::SELECTION_SECONDS;
     let highlights: Vec<String> = buttons::all().into_iter().filter(|k| k.starts_with("segment-highlight-")).collect();
+    if highlights.is_empty() {
+        return;
+    }
+    let clock = MotionClock::on();
+    let wait = |s: &mut Scenario, ms: f32| clock.pass(s, ms as u64);
     for key in highlights {
         let Some(start) = buttons::bounds(&key) else { continue };
         // A pane in view behind a modal dialog (K0247) takes no press: its controls are tried with the pane's own screen.
@@ -74,8 +106,8 @@ fn motion(s: &mut Scenario, what: &str) {
             && s.with(|e, _| e.dialog.bounds).is_some_and(|d| start.origin.y + start.size.height > d.origin.y + d.size.height - s.with(|e, _| e.dialog.footer_height) - px(5.))
         {
             buttons::click(s, chosen);
-            std::thread::sleep(std::time::Duration::from_millis((seconds * 1000.) as u64 + 30));
-            s.update(|_, _, cx| cx.notify());
+            wait(s, seconds * 1000. + 30.);
+            s.update_without_settle(|_, _, cx| cx.notify());
             s.settle();
         }
         let Some(start) = buttons::bounds(&key) else { continue };
@@ -87,20 +119,21 @@ fn motion(s: &mut Scenario, what: &str) {
         // The item chosen now, pressed again afterwards: the screen is left as it was for the catalog's next screen.
         let original = buttons::all().into_iter().filter(|k| !k.starts_with("segment-")).find(|k| buttons::bounds(k).is_some_and(|b| near(b, start)));
         SEEN.with(|n| n.borrow_mut().2 += 1);
-        // The movement takes real time and a press draws the whole window: on a busy machine the first frame after the press can come when the movement is over. Such a try says
-        // nothing about the movement, so the control is put back and pressed again, three times at most. A highlight that jumps is at the end in every one of them.
+        // A try where neither the frame of the press nor the one 30 % of the time later is on the way says nothing about the movement (when it went by the machine's clock, a busy
+        // machine drew the first frame after the press when the movement was over): the control is put back and pressed again, three times at most. A highlight that jumps is at
+        // the end in every one of them.
         let mut left = 3;
         loop {
             left -= 1;
             buttons::click(s, &id);
             // The frame drawn by the press, then one about 30 % of the time later: one of them is on the way.
             let shown = buttons::bounds(&key);
-            std::thread::sleep(std::time::Duration::from_millis((seconds * 300.) as u64));
-            s.update(|_, _, cx| cx.notify());
+            wait(s, seconds * 300.);
+            s.update_without_settle(|_, _, cx| cx.notify());
             s.settle();
             let middle = buttons::bounds(&key);
-            std::thread::sleep(std::time::Duration::from_millis((seconds * 1000.) as u64 + 30));
-            s.update(|_, _, cx| cx.notify());
+            wait(s, seconds * 1000. + 30.);
+            s.update_without_settle(|_, _, cx| cx.notify());
             s.settle();
             let end = buttons::bounds(&key);
             let target = buttons::bounds(&id).unwrap_or(target);
@@ -119,14 +152,14 @@ fn motion(s: &mut Scenario, what: &str) {
                 break;
             };
             buttons::click(s, original);
-            std::thread::sleep(std::time::Duration::from_millis((seconds * 1000.) as u64 + 30));
+            wait(s, seconds * 1000. + 30.);
             s.settle();
         }
         if let Some(original) = original
             && buttons::bounds(&original).is_some()
         {
             buttons::click(s, &original);
-            std::thread::sleep(std::time::Duration::from_millis((seconds * 1000.) as u64 + 30));
+            wait(s, seconds * 1000. + 30.);
             s.settle();
         }
     }
@@ -165,6 +198,7 @@ fn run() {
     RULE.with(|v| v.borrow_mut().clear());
     MOTION.with(|v| v.borrow_mut().clear());
     SEEN.with(|n| *n.borrow_mut() = (0, 0, 0));
+    CLOCK.with(|c| c.set(0));
     ACTIVE.with(|v| v.set(true));
     super::panel_catalog::dump_all_right_panels();
     let (labelled, unlabelled, moved) = SEEN.with(|n| *n.borrow());

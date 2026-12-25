@@ -17,7 +17,7 @@ const CHART: &str = "urn:oasis:names:tc:opendocument:xmlns:chart:1.0";
 const STYLE: &str = super::STYLE;
 const OFFICE: &str = super::OFFICE;
 
-thread_local! {
+ibis_tls::thread_local! {
     /// The number format codes of the charts' axes (`style:data-style-name` of an axis whose `chart:link-data-style-to-source` is false), the index of an axis's format being 1000 + the
     /// place here: the workbook of an ODF chart has no format table of its own for the chart's `Axis::format` to name.
     static AXIS_FORMATS: std::cell::RefCell<Vec<String>> = const { std::cell::RefCell::new(Vec::new()) };

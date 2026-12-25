@@ -34,6 +34,7 @@ pub(crate) mod menu_items;
 /// The screen's rows of the sidebar table.
 pub(crate) mod sidebars;
 pub mod cell_edit;
+pub(crate) mod cell_edit_history;
 pub(crate) mod clipboard;
 pub(crate) mod clipboard_html;
 pub mod sheet_html;
@@ -58,6 +59,7 @@ pub(crate) mod validation;
 pub mod conditional;
 pub(crate) mod conditional_edit;
 pub(crate) mod sort_edit;
+pub(crate) mod sort_range;
 pub(crate) mod dedupe_edit;
 pub(crate) mod edit_panels;
 pub(crate) mod phonetic;
@@ -78,6 +80,10 @@ pub use crate::shell::legacy_password as password;
 pub(crate) mod protection;
 pub(crate) mod series;
 pub(crate) mod goal_seek;
+/// On-demand loader for the `ibis_vba` dynamic library (GitHub issue #252; links `ibis-vba-abi` only).
+pub mod vba_loader;
+pub mod vba_bridge;
+pub mod vba_ui;
 pub(crate) mod data_table;
 pub(crate) mod custom_format;
 pub(crate) mod fill;
@@ -175,6 +181,7 @@ pub mod threaded_comments;
 pub(crate) mod accessibility_panel;
 pub(crate) mod machine_readability;
 pub(crate) mod machine_readability_panel;
+pub(crate) mod medical_data;
 pub(crate) mod verifiable_credential_keys;
 pub mod verifiable_credentials;
 pub(crate) mod compatibility_panel;
@@ -380,6 +387,16 @@ pub struct State {
     /// The scroll the file left the first sheet at, put in force when the workspace has been laid out (`xlsx/view_position.rs`:
     /// before that the content has no size, and the scroll would be held at the top).
     pub(crate) pending_view_scroll: Option<Point<Pixels>>,
+    /// Whether VBA macros are enabled for this open workbook (defaults to false; #252 T18).
+    pub vba_macros_enabled: bool,
+    /// Pending external ADODB connection string awaiting explicit InfoBar user approval (#252 D2).
+    pub vba_external_adodb_pending: Option<String>,
+    /// Whether the user explicitly allowed external ADODB connections in this session (#252 D2).
+    pub vba_external_adodb_approved: bool,
+    /// Active workbook VBA project modules buffered for VBE editing / `.xlsm` save (#252 Phase 3).
+    pub vba_project_modules: Vec<vba_ui::VbaModuleDraft>,
+    /// Active macro recording session (`表示 > マクロの記録`, #252 T29).
+    pub vba_recording: Option<vba_ui::VbaRecordingState>,
 }
 
 pub(crate) const STATUS_SUMMARY_AVG: u8 = 1 << 0;
@@ -436,6 +453,8 @@ pub fn key_bindings() -> Vec<KeyBinding> {
         KeyBinding::new("f3", SheetFindNext, c),
         KeyBinding::new("f3", SheetFindNext, p),
         KeyBinding::new("shift-f3", SheetFindPrevious, p),
+        // Ctrl+J in the find panel's fields puts a line break, as Excel for Windows does (#458; on a Mac too, ⌃J: the fields have no other use for it).
+        KeyBinding::new("ctrl-j", SheetFindLineBreak, p),
         KeyBinding::new(&m("a"), SelectAllCells, c),
         KeyBinding::new("enter", CellEnter, c),
         KeyBinding::new("ctrl-enter", CellFillSelection, c),
@@ -612,6 +631,11 @@ impl crate::shell::format::GestureView for State {
             scroll_from_file: _,
             tab_strip_bounds: _,
             pending_view_scroll: _,
+            vba_macros_enabled: _,
+            vba_external_adodb_pending: _,
+            vba_external_adodb_approved: _,
+            vba_project_modules: _,
+            vba_recording: _,
         } = self;
         GestureSnapshot {
             cells: cells.clone(),
@@ -670,6 +694,13 @@ impl BaseEditor {
         self.format_state_mut::<State>()
     }
 
+    /// For the scenarios (K0283): what the sheet shows that no edit records: the trace arrows (how many), the invalid data's circles (shown or
+    /// not), a tab's name being edited.
+    #[cfg(feature = "scenarios")]
+    pub fn sheet_marks_for_test(&self) -> Option<(usize, bool, bool)> {
+        self.sheet_state().map(|s| (s.trace_arrows.len(), s.validation_circles, s.jump.renaming.is_some()))
+    }
+
     /// For the scenarios (K0073): the sheet's pop-up menu (a cell's, a header's, a tab's) is open; `close_sheet_popup` closes it.
     #[cfg(feature = "scenarios")]
     pub fn sheet_popup_open(&self) -> bool {
@@ -704,31 +735,35 @@ impl BaseEditor {
         let (_, sheet) = self.current_sheet()?;
         let (column, row) = self.current_cell()?;
         let (end_column, end_row) = self.sheet_state()?.cell_ends.get(&self.current_slide).copied().unwrap_or((column, row));
-        let mut range = ibis_doc_model::CellRange {
+        let range = ibis_doc_model::CellRange {
             first_row: row.min(end_row),
             first_column: column.min(end_column),
             last_row: row.max(end_row),
             last_column: column.max(end_column),
         };
-        // Merged ranges it cuts into are taken in whole, until none is left.
-        loop {
-            let grown = sheet.merges.iter().fold(range, |r, m| {
-                let meets = m.first_row <= r.last_row && m.last_row >= r.first_row && m.first_column <= r.last_column && m.last_column >= r.first_column;
-                if !meets {
-                    return r;
-                }
-                ibis_doc_model::CellRange {
-                    first_row: r.first_row.min(m.first_row),
-                    first_column: r.first_column.min(m.first_column),
-                    last_row: r.last_row.max(m.last_row),
-                    last_column: r.last_column.max(m.last_column),
-                }
-            });
-            if grown == range {
-                return Some(range);
+        Some(whole_merges(sheet, range))
+    }
+}
+
+/// `range` with the merged ranges it cuts into taken in whole, until none is left.
+pub(crate) fn whole_merges(sheet: &ibis_doc_model::Sheet, mut range: ibis_doc_model::CellRange) -> ibis_doc_model::CellRange {
+    loop {
+        let grown = sheet.merges.iter().fold(range, |r, m| {
+            let meets = m.first_row <= r.last_row && m.last_row >= r.first_row && m.first_column <= r.last_column && m.last_column >= r.first_column;
+            if !meets {
+                return r;
             }
-            range = grown;
+            ibis_doc_model::CellRange {
+                first_row: r.first_row.min(m.first_row),
+                first_column: r.first_column.min(m.first_column),
+                last_row: r.last_row.max(m.last_row),
+                last_column: r.last_column.max(m.last_column),
+            }
+        });
+        if grown == range {
+            return range;
         }
+        range = grown;
     }
 }
 
@@ -1024,6 +1059,14 @@ impl FormatEditor for Workbook {
         editor.sheet_state().is_some_and(|s| s.filter_panel.is_some())
     }
 
+    fn typed_history(editor: &BaseEditor) -> Option<(bool, bool)> {
+        editor.cell_edit_history()
+    }
+
+    fn step_typed_history(editor: &mut BaseEditor, back: bool, cx: &mut Context<BaseEditor>) -> bool {
+        editor.step_cell_edit_history(back, cx)
+    }
+
     fn history_applied_early(editor: &mut BaseEditor, window: &mut Window, cx: &mut Context<BaseEditor>) {
         editor.refresh_chart_source_field_after_history(window, cx);
     }
@@ -1282,6 +1325,10 @@ impl FormatEditor for Workbook {
         if crate::shell::settings_dialog::limited_grid() { limited_grid::with_names(model, crate::shell::settings_dialog::grid_default()) } else { model }
     }
 
+    fn model_with_unentered(editor: &BaseEditor) -> Option<Presentation> {
+        editor.workbook_with_unentered()
+    }
+
     /// The workbook's theme (`xlsx/theme_panel.rs`).
     fn palette_theme_colors(editor: &BaseEditor) -> [ibis_doc_model::Rgb; 10] {
         editor.current_theme_palette_colors()
@@ -1315,7 +1362,7 @@ impl FormatEditor for Workbook {
     }
 
     fn dialog_arrow_step(editor: &mut BaseEditor, step: i32, cx: &mut Context<BaseEditor>) -> bool {
-        editor.cells_dialog_step(step, cx)
+        editor.cells_dialog_step(step, cx) || editor.sort_ask_step(step, cx)
     }
 
     fn panel_message_shown(editor: &mut BaseEditor) {
@@ -1654,7 +1701,7 @@ impl FormatEditor for Workbook {
             _ => None,
         });
         conditional::apply_ahead(sheets.collect());
-        Box::new(State { range_pick: None, range_pick_click_release: false, cells: HashMap::new(), cell_ends: HashMap::new(), cell_drag: false, drag_scroll: None, drag_lines: Default::default(), deselect_drag: None, split_drag: None, jump: sheet_ui::CellJump::new(window, cx), cell_edit: None, bar_bounds: Default::default(), bar_marked_rect: Default::default(), bar_expanded: false, bar_visual_lines: Vec::new(), bar_caret_row:None, bar_shapes:Vec::new(), bar_scroll: ScrollHandle::new(), clip: None, copy_outline: false, header_geometry: Default::default(), grid_plus_focus: [cx.focus_handle().tab_stop(true), cx.focus_handle().tab_stop(true)], header_drag: None, timeline_drag: None, control_drag: None, ruler_margin_drag: None, header_select: None, header_hover: None, header_popup: None, fill_source: None, cell_move: None, table_resize: None, fill_copy: false, move_overwrite: None, tab_start: None, painter: None, names: None, validation: None, validation_warning: None, list_popup: None, validation_choices: None, validation_rejected: None, validation_message_bounds: None, filter_panel: None, comment_hover: None, note_card: Default::default(), comment_scroll: ScrollHandle::new(), comment_popup: Default::default(), table_dialog: None, chart_edit: None, last_fill: None, last_paste: None, find: None, spelling: None, link: None, page_setup: false, margin_message: None, margins_opened: None, print_panel: false, header_footer_edit: None, custom_format: None, format_tab: 0, conditional_edit: None, sort_edit: None, panels: Default::default(), links_notice: crate::shell::settings_dialog::links_warning_enabled() && presentation.workbook.as_ref().is_some_and(|w| w.external_books.iter().any(|b| !b.broken && !b.name.is_empty())), border_line: ibis_doc_model::BorderLine::Thin, border_color: ibis_doc_model::Rgb::BLACK, tab_drag: None, tab_scroll: ScrollHandle::new(), tab_reveal: None, tab_shown: None, tab_last_click: None, tab_plus_fixed: Default::default(), group: Vec::new(), right_key: None, pivot_pane: Default::default(), show_formula_bar: true, validation_circles: false, unlocked_ranges: HashSet::new(), trace_arrows: Vec::new(), calc_warmup_started: false, print_what: PrintWhat::ActiveSheet, always_create_backup: None, show_all_notes: false, design_mode: false, status_summary_mask: STATUS_SUMMARY_DEFAULT, sheet_scrolls: HashMap::new(), rows_ahead: None, scroll_from_file: HashSet::new(), tab_strip_bounds: Default::default(), pending_view_scroll: None })
+        Box::new(State { range_pick: None, range_pick_click_release: false, cells: HashMap::new(), cell_ends: HashMap::new(), cell_drag: false, drag_scroll: None, drag_lines: Default::default(), deselect_drag: None, split_drag: None, jump: sheet_ui::CellJump::new(window, cx), cell_edit: None, bar_bounds: Default::default(), bar_marked_rect: Default::default(), bar_expanded: false, bar_visual_lines: Vec::new(), bar_caret_row:None, bar_shapes:Vec::new(), bar_scroll: ScrollHandle::new(), clip: None, copy_outline: false, header_geometry: Default::default(), grid_plus_focus: [cx.focus_handle().tab_stop(true), cx.focus_handle().tab_stop(true)], header_drag: None, timeline_drag: None, control_drag: None, ruler_margin_drag: None, header_select: None, header_hover: None, header_popup: None, fill_source: None, cell_move: None, table_resize: None, fill_copy: false, move_overwrite: None, tab_start: None, painter: None, names: None, validation: None, validation_warning: None, list_popup: None, validation_choices: None, validation_rejected: None, validation_message_bounds: None, filter_panel: None, comment_hover: None, note_card: Default::default(), comment_scroll: ScrollHandle::new(), comment_popup: Default::default(), table_dialog: None, chart_edit: None, last_fill: None, last_paste: None, find: None, spelling: None, link: None, page_setup: false, margin_message: None, margins_opened: None, print_panel: false, header_footer_edit: None, custom_format: None, format_tab: 0, conditional_edit: None, sort_edit: None, panels: Default::default(), links_notice: crate::shell::settings_dialog::links_warning_enabled() && presentation.workbook.as_ref().is_some_and(|w| w.external_books.iter().any(|b| !b.broken && !b.name.is_empty())), border_line: ibis_doc_model::BorderLine::Thin, border_color: ibis_doc_model::Rgb::BLACK, tab_drag: None, tab_scroll: ScrollHandle::new(), tab_reveal: None, tab_shown: None, tab_last_click: None, tab_plus_fixed: Default::default(), group: Vec::new(), right_key: None, pivot_pane: Default::default(), show_formula_bar: true, validation_circles: false, unlocked_ranges: HashSet::new(), trace_arrows: Vec::new(), calc_warmup_started: false, print_what: PrintWhat::ActiveSheet, always_create_backup: None, show_all_notes: false, design_mode: false, status_summary_mask: STATUS_SUMMARY_DEFAULT, sheet_scrolls: HashMap::new(), rows_ahead: None, scroll_from_file: HashSet::new(), tab_strip_bounds: Default::default(), pending_view_scroll: None, vba_macros_enabled: false, vba_external_adodb_pending: None, vba_external_adodb_approved: false, vba_project_modules: Vec::new(), vba_recording: None })
     }
 
     /// A worksheet at its own zoom, as Excel shows it.
@@ -1807,6 +1854,16 @@ impl FormatEditor for Workbook {
         editor.page_content(workspace, page, before, after, true)
     }
 
+    /// Non-pointer zoom anchors on the active cell on unfrozen visible axes (`#470`).
+    fn zoom_anchor(editor: &BaseEditor, ws: Bounds<Pixels>) -> Option<Point<Pixels>> {
+        editor.sheet_zoom_anchor(ws)
+    }
+
+    /// Non-pointer zoom guarantees the active cell stays inside the visible unfrozen cell area (`#470`).
+    fn after_zoom_scroll(editor: &mut BaseEditor) {
+        editor.ensure_active_cell_visible_after_zoom();
+    }
+
     /// PageDown / PageUp scroll a screen (Control+PageDown changes sheets).
     fn step_page(editor: &mut BaseEditor, forward: bool, _: &mut Window, cx: &mut Context<BaseEditor>) -> bool {
         editor.scroll_sheet_page(forward, cx);
@@ -1936,10 +1993,23 @@ impl FormatEditor for Workbook {
         editor.cells_take_typing(window, cx)
     }
 
+    fn typing_view(editor: &BaseEditor, view: Bounds<Pixels>) -> Bounds<Pixels> {
+        let Some((_, sheet)) = editor.current_sheet() else { return view };
+        let headers = if sheet.headings { crate::shell::sheet_metrics::column_header_height(sheet) } else { 0.0 };
+        let frozen_rows = sheet.frozen.map_or(0, |(_, rows)| rows);
+        // A cell of the frozen rows does not scroll: it is seen below the headers. The others are seen below the frozen rows.
+        let covered = match editor.current_cell() {
+            Some((_, row)) if row >= frozen_rows => editor.workspace_content().and_then(|c| editor.frozen_split(c)).and_then(|(_, y)| y).unwrap_or(headers),
+            _ => headers,
+        };
+        let covered = px(covered.min(f32::from(view.size.height)));
+        Bounds::new(point(view.left(), view.top() + covered), size(view.size.width, view.size.height - covered))
+    }
+
     fn reveal_input_by_itself(editor: &mut BaseEditor, view: Bounds<Pixels>) -> bool {
-        // Before the cell's editor opens the current cell is brought in by the sheet's own scrolling (the headers and the frozen panes are not covered by it); the cell being typed into
-        // is the editor's box, which the generic way moves.
-        if editor.cell_edit().is_some() {
+        // Before the cell's editor (or a sheet shape's text edit) opens, the current cell is brought in by the sheet's own scrolling
+        // (the headers and the frozen panes are not covered by it); an active cell or text-box editor uses the generic caret-bounds scroll.
+        if editor.cell_edit().is_some() || editor.text_editing().is_some() {
             return false;
         }
         // The sheet's `scroll_cell_into_view` keeps the cell off the bottom edge by a scroll bar's room only; the room the keyboard's top should have is the margin: the part of the body
@@ -1947,6 +2017,8 @@ impl FormatEditor for Workbook {
         editor.scroll_cell_into_view();
         let Some(place) = Self::input_place(editor) else { return true };
         let over = f32::from(place.bottom()) - (f32::from(view.bottom()) - crate::shell::keyboard_scroll::MARGIN);
+        // (Not so far that the cell goes under the headers: a phone on its side leaves about one row.)
+        let over = over.min(f32::from(place.top()) - f32::from(Self::typing_view(editor, view).top()));
         if over > 0.0 {
             let offset = editor.workspace_scroll.offset();
             editor.workspace_scroll.set_offset(point(offset.x, offset.y - px(over)));
@@ -2127,7 +2199,8 @@ impl FormatEditor for Workbook {
         }
         // The data grid embedded in a chart's pane (its data lives on one sheet) shows no sheet tabs; a workbook
         // with several sheets (one that was read, whose series point into more than one) shows them, to reach and add sheets.
-        let tabs = editor.shows_sheet_tabs();
+        // (Over a phone's keyboard, with a few rows to see, the tabs' row is the cells'.)
+        let tabs = editor.shows_sheet_tabs() && !editor.typing_room_is_low();
         let mut body = body.child(div().flex().flex_row().flex_1().min_h_0().child(editor.render_workspace(window, cx)));
         if show_formula_bar && formula_bar_low {
             body = body.child(editor.render_formula_bar(window, cx));

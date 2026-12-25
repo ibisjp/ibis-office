@@ -56,6 +56,78 @@ pub fn stacked_by_default(op: &str) -> bool {
     !matches!(op, "∫" | "∬" | "∭" | "∮" | "∯" | "∰")
 }
 
+/// Mathematical alphabet style for Unicode Mathematical Alphanumeric Symbols (U+1D400–U+1D7FF and Letterlike Symbols).
+/// Shared by the LaTeX reader (`\mathbf`, `\mathbb`, `\mathcal`, `\mathscr`, `\mathfrak`) and the OMML reader (`<m:scr>`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum MathAlphabet {
+    Bold,
+    DoubleStruck,
+    Script,
+    Fraktur,
+}
+
+/// Map a character into its Unicode Mathematical Alphanumeric Symbol for `style` (or leave it unchanged if none exists).
+pub fn map_math_alphabet_char(c: char, style: MathAlphabet) -> char {
+    match style {
+        MathAlphabet::Bold => match c {
+            'A'..='Z' => char::from_u32(0x1D400 + (c as u32 - 'A' as u32)).unwrap_or(c),
+            'a'..='z' => char::from_u32(0x1D41A + (c as u32 - 'a' as u32)).unwrap_or(c),
+            '0'..='9' => char::from_u32(0x1D7CE + (c as u32 - '0' as u32)).unwrap_or(c),
+            'Α'..='Ω' => char::from_u32(0x1D6A8 + (c as u32 - 'Α' as u32)).unwrap_or(c),
+            '∇' => '\u{1D6C1}',
+            'α'..='ω' => char::from_u32(0x1D6C2 + (c as u32 - 'α' as u32)).unwrap_or(c),
+            '∂' => '\u{1D6DB}',
+            'ϵ' => '\u{1D6DC}',
+            'ϑ' => '\u{1D6DD}',
+            'ϰ' => '\u{1D6DE}',
+            'ϕ' => '\u{1D6DF}',
+            'ϱ' => '\u{1D6E0}',
+            'ϖ' => '\u{1D6E1}',
+            _ => c,
+        },
+        MathAlphabet::Script => match c {
+            'l' => 'ℓ', // Word saves `\ell` as `<m:scr m:val="script"/><m:t>l</m:t>` (U+2113).
+            'B' => '\u{212C}',
+            'E' => '\u{2130}',
+            'F' => '\u{2131}',
+            'H' => '\u{210B}',
+            'I' => '\u{2110}',
+            'L' => '\u{2112}',
+            'M' => '\u{2133}',
+            'R' => '\u{211B}',
+            'e' => '\u{212F}',
+            'g' => '\u{210A}',
+            'o' => '\u{2134}',
+            'A'..='Z' => char::from_u32(0x1D49C + (c as u32 - 'A' as u32)).unwrap_or(c),
+            'a'..='z' => char::from_u32(0x1D4B6 + (c as u32 - 'a' as u32)).unwrap_or(c),
+            _ => c,
+        },
+        MathAlphabet::DoubleStruck => match c {
+            'C' => '\u{2102}',
+            'H' => '\u{210D}',
+            'N' => '\u{2115}',
+            'P' => '\u{2119}',
+            'Q' => '\u{211A}',
+            'R' => '\u{211D}',
+            'Z' => '\u{2124}',
+            'A'..='Z' => char::from_u32(0x1D538 + (c as u32 - 'A' as u32)).unwrap_or(c),
+            'a'..='z' => char::from_u32(0x1D552 + (c as u32 - 'a' as u32)).unwrap_or(c),
+            '0'..='9' => char::from_u32(0x1D7D8 + (c as u32 - '0' as u32)).unwrap_or(c),
+            _ => c,
+        },
+        MathAlphabet::Fraktur => match c {
+            'C' => '\u{212D}',
+            'H' => '\u{210C}',
+            'I' => '\u{2111}',
+            'R' => '\u{211C}',
+            'Z' => '\u{2128}',
+            'A'..='Z' => char::from_u32(0x1D504 + (c as u32 - 'A' as u32)).unwrap_or(c),
+            'a'..='z' => char::from_u32(0x1D51E + (c as u32 - 'a' as u32)).unwrap_or(c),
+            _ => c,
+        },
+    }
+}
+
 const SUPER: &str = "⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁼⁽⁾ⁿⁱ";
 const SUPER_FROM: &str = "0123456789+-=()ni";
 const SUB: &str = "₀₁₂₃₄₅₆₇₈₉₊₋₌₍₎ₙᵢ";
@@ -131,21 +203,8 @@ impl Math {
     /// Convert the formula to standard LaTeX math syntax.
     pub fn to_latex(&self) -> String {
         match self {
-            Math::Text(t) => {
-                let mut out = String::new();
-                for c in t.chars() {
-                    match crate::latex::latex_command_of(c) {
-                        Some(cmd) => {
-                            out.push('\\');
-                            out.push_str(cmd);
-                            out.push(' ');
-                        }
-                        None => out.push(c),
-                    }
-                }
-                out
-            }
-            Math::Row(items) => items.iter().map(Math::to_latex).collect(),
+            Math::Text(t) => text_to_latex(t),
+            Math::Row(items) => row_to_latex(items),
             Math::Frac { num, den, kind } => match kind {
                 FracKind::Bar => format!(r"\frac{{{}}}{{{}}}", num.to_latex().trim(), den.to_latex().trim()),
                 FracKind::NoBar => format!(r"\nobarfrac{{{}}}{{{}}}", num.to_latex().trim(), den.to_latex().trim()),
@@ -153,7 +212,17 @@ impl Math {
                 FracKind::Linear => format!(r"\lfrac{{{}}}{{{}}}", num.to_latex().trim(), den.to_latex().trim()),
             },
             Math::Script { base, sub, sup } => {
-                let mut out = base.to_latex().trim().to_string();
+                let raw_base = base.to_latex();
+                let trimmed = raw_base.trim();
+                let mut out = if trimmed.is_empty() {
+                    "{}".to_string()
+                } else if matches!(base.as_ref(), Math::Row(_) | Math::Script { .. })
+                    || matches!(base.as_ref(), Math::Text(t) if t.chars().count() > 1)
+                {
+                    format!("{{{trimmed}}}")
+                } else {
+                    trimmed.to_string()
+                };
                 if let Some(s) = sub {
                     out.push_str(&format!(r"_{{{}}}", s.to_latex().trim()));
                 }
@@ -166,7 +235,7 @@ impl Math {
                 None => format!(r"\sqrt{{{}}}", body.to_latex().trim()),
                 Some(d) => format!(r"\sqrt[{}]{{{}}}", d.to_latex().trim(), body.to_latex().trim()),
             },
-            Math::Nary { op, sub, sup, body, .. } => {
+            Math::Nary { op, sub, sup, body, stacked } => {
                 let op_cmd = match op.as_str() {
                     "∑" => r"\sum",
                     "∏" => r"\prod",
@@ -175,13 +244,20 @@ impl Math {
                     "∬" => r"\iint",
                     "∭" => r"\iiint",
                     "∮" => r"\oint",
+                    "∯" => r"\oiint",
+                    "∰" => r"\oiiint",
                     "⋃" => r"\bigcup",
                     "⋂" => r"\bigcap",
                     "⋁" => r"\bigvee",
                     "⋀" => r"\bigwedge",
+                    "⨁" => r"\bigoplus",
+                    "⨂" => r"\bigotimes",
                     _ => op.as_str(),
                 };
                 let mut out = op_cmd.to_string();
+                if *stacked != stacked_by_default(op) {
+                    out.push_str(if *stacked { r"\limits" } else { r"\nolimits" });
+                }
                 if let Some(s) = sub {
                     out.push_str(&format!(r"_{{{}}}", s.to_latex().trim()));
                 }
@@ -192,6 +268,8 @@ impl Math {
                 if !b.is_empty() {
                     out.push(' ');
                     out.push_str(&b);
+                } else if out.ends_with(|c: char| c.is_ascii_alphabetic()) {
+                    out.push(' ');
                 }
                 out
             }
@@ -207,7 +285,10 @@ impl Math {
                     "(" => r"\left(",
                     "[" => r"\left[",
                     "|" => r"\left|",
+                    "‖" => r"\left\|",
                     "⟨" => r"\left\langle ",
+                    "⌊" => r"\left\lfloor ",
+                    "⌈" => r"\left\lceil ",
                     "" => r"\left.",
                     other => other,
                 };
@@ -216,19 +297,42 @@ impl Math {
                     ")" => r"\right)",
                     "]" => r"\right]",
                     "|" => r"\right|",
+                    "‖" => r"\right\|",
                     "⟩" => r"\right\rangle",
+                    "⌋" => r"\right\rfloor",
+                    "⌉" => r"\right\rceil",
                     "" => r"\right.",
                     other => other,
                 };
                 format!("{left}{inner}{right}")
             }
             Math::Function { name, arg } => {
-                // The name with its limit (`m:limLow`) or scripts: `\lim_{n}`, `\log_{2}` (#399).
-                let command = |m: &Math| format!(r"\{}", m.linear().replace('\u{2009}', ""));
+                // The name with its limit (`m:limLow`) or scripts: `\lim_{n}`, `\log_{2}`, `\operatorname{tr}` (#399, #403).
+                let format_base = |m: &Math, star: bool| -> String {
+                    let plain = m.linear().replace('\u{2009}', "");
+                    if matches!(m, Math::Text(_)) && crate::latex::latex_reads_function(&plain) {
+                        format!(r"\{plain}")
+                    } else if star {
+                        format!(r"\operatorname*{{{}}}", m.to_latex().trim())
+                    } else {
+                        format!(r"\operatorname{{{}}}", m.to_latex().trim())
+                    }
+                };
                 let n = match name.as_ref() {
-                    Math::Mark { base, mark, over: false } if !matches!(mark.as_str(), "\u{332}" | "_") => format!("{}_{{{mark}}}", command(base)),
+                    Math::Mark { base, mark, over: false } if !matches!(mark.as_str(), "\u{332}" | "_") => {
+                        let lim = if mark.starts_with("█(") && mark.ends_with(')') {
+                            if let Math::EqArray(rows) = parse_linear(mark) {
+                                format!(r"\substack{{{}}}", rows.iter().map(|r| r.to_latex().trim().to_string()).collect::<Vec<_>>().join(r" \\ "))
+                            } else {
+                                text_to_latex(mark)
+                            }
+                        } else {
+                            text_to_latex(mark)
+                        };
+                        format!("{}_{{{lim}}}", format_base(base, true))
+                    }
                     Math::Script { base, sub, sup } => {
-                        let mut s = command(base);
+                        let mut s = format_base(base, false);
                         if let Some(b) = sub {
                             s += &format!("_{{{}}}", b.to_latex().trim());
                         }
@@ -237,16 +341,15 @@ impl Math {
                         }
                         s
                     }
-                    other => command(other),
+                    other => format_base(other, false),
                 };
-                let n = n.trim_start_matches('\\').to_string();
                 let a = arg.to_latex().trim().to_string();
                 if a.starts_with(r"\left(") || a.starts_with('(') {
-                    format!(r"\{n}{a}")
+                    format!("{n}{a}")
                 } else if a.is_empty() {
-                    format!(r"\{n}")
+                    n
                 } else {
-                    format!(r"\{n}{{{a}}}")
+                    format!("{n}{{{a}}}")
                 }
             }
             Math::Mark { base, mark, over } => {
@@ -258,6 +361,7 @@ impl Math {
                         "→" => format!(r"\overrightarrow{{{b}}}"),
                         "←" => format!(r"\overleftarrow{{{b}}}"),
                         "↔" => format!(r"\overleftrightarrow{{{b}}}"),
+                        "⏞" => format!(r"\overbrace{{{b}}}"),
                         "\u{20DB}" => format!(r"\dddot{{{b}}}"),
                         "\u{20DC}" => format!(r"\ddddot{{{b}}}"),
                         "\u{305}" => format!(r"\bar{{{b}}}"),
@@ -265,10 +369,33 @@ impl Math {
                         "˙" | "\u{307}" => format!(r"\dot{{{b}}}"),
                         "¨" | "\u{308}" => format!(r"\ddot{{{b}}}"),
                         "~" | "\u{303}" => format!(r"\tilde{{{b}}}"),
+                        "\u{301}" => format!(r"\acute{{{b}}}"),
+                        "\u{300}" => format!(r"\grave{{{b}}}"),
+                        "\u{30C}" => format!(r"\check{{{b}}}"),
+                        "\u{306}" => format!(r"\breve{{{b}}}"),
+                        _ if matches!(base.as_ref(), Math::Text(t) if t == "→") => format!(r"\xrightarrow{{{}}}", text_to_latex(mark).trim()),
+                        _ if matches!(base.as_ref(), Math::Text(t) if t == "←") => format!(r"\xleftarrow{{{}}}", text_to_latex(mark).trim()),
                         _ => format!(r"\overline{{{b}}}"),
                     }
                 } else {
-                    format!(r"\underline{{{b}}}")
+                    match mark.as_str() {
+                        "⏟" => format!(r"\underbrace{{{b}}}"),
+                        "→" => format!(r"\underrightarrow{{{b}}}"),
+                        "←" => format!(r"\underleftarrow{{{b}}}"),
+                        "↔" => format!(r"\underleftrightarrow{{{b}}}"),
+                        "\u{332}" | "_" => format!(r"\underline{{{b}}}"),
+                        _ => {
+                            if let Math::Mark { base: inner, mark: above, over: true } = base.as_ref() {
+                                if matches!(inner.as_ref(), Math::Text(t) if t == "→") {
+                                    return format!(r"\xrightarrow[{}]{{{}}}", text_to_latex(mark).trim(), text_to_latex(above).trim());
+                                }
+                                if matches!(inner.as_ref(), Math::Text(t) if t == "←") {
+                                    return format!(r"\xleftarrow[{}]{{{}}}", text_to_latex(mark).trim(), text_to_latex(above).trim());
+                                }
+                            }
+                            format!(r"\underline{{{b}}}")
+                        }
+                    }
                 }
             }
             Math::Matrix(rows) => {
@@ -371,7 +498,132 @@ impl Math {
 }
 
 const FUNCTIONS: [&str; 16] = ["sin", "cos", "tan", "cot", "sec", "csc", "arcsin", "arccos", "arctan", "sinh", "cosh", "tanh", "log", "ln", "exp", "lim"];
-const NARY: &str = "∑∏∐∫∬∭∮∯∰⋃⋂⋁⋀";
+const NARY: &str = "∑∏∐∫∬∭∮∯∰⋃⋂⋁⋀⨁⨂";
+
+/// Serialize a `Math::Text` payload back to LaTeX: unknown commands (`\cmd[...]{...}`) kept verbatim,
+/// literal braces and spaces escaped so `parse_latex` reconstructs the exact `Math::Text`.
+fn text_to_latex(t: &str) -> String {
+    let chars: Vec<char> = t.chars().collect();
+    let mut out = String::with_capacity(t.len());
+    let mut i = 0;
+    while i < chars.len() {
+        let c = chars[i];
+        if c == '\\' && chars.get(i + 1).is_some_and(|n| n.is_ascii_alphabetic()) {
+            // Preserve unknown LaTeX commands and their balanced `[...]` / `{...}` groups verbatim (Q1 A, #403).
+            out.push(c);
+            i += 1;
+            while i < chars.len() && chars[i].is_ascii_alphabetic() {
+                out.push(chars[i]);
+                i += 1;
+            }
+            loop {
+                let open = match chars.get(i).copied() {
+                    Some('[') => ('[', ']'),
+                    Some('{') => ('{', '}'),
+                    _ => break,
+                };
+                let mut depth = 0usize;
+                while i < chars.len() {
+                    let ch = chars[i];
+                    out.push(ch);
+                    i += 1;
+                    if ch == '\\' && i < chars.len() {
+                        out.push(chars[i]);
+                        i += 1;
+                        continue;
+                    }
+                    if ch == open.0 {
+                        depth += 1;
+                    } else if ch == open.1 {
+                        depth = depth.saturating_sub(1);
+                        if depth == 0 {
+                            break;
+                        }
+                    }
+                }
+            }
+            continue;
+        }
+        i += 1;
+        match c {
+            '{' => out.push_str(r"\{"),
+            '}' => out.push_str(r"\}"),
+            ' ' => out.push_str(r"\quad "),
+            other => match crate::latex::latex_command_of(other) {
+                Some(cmd) => {
+                    out.push('\\');
+                    out.push_str(cmd);
+                    out.push(' ');
+                }
+                None => out.push(other),
+            },
+        }
+    }
+    out
+}
+
+/// Extract the argument `m` from a `\pmod{m}` delimiter node `Delimited("(", ")", [Row([Text("mod"), Text("\u{2005}"), m])])`.
+fn pmod_arg(item: &Math) -> Option<&Math> {
+    if let Math::Delimited { open, close, items, .. } = item
+        && open == "("
+        && close == ")"
+        && items.len() == 1
+        && let Math::Row(inner) = &items[0]
+        && inner.len() == 3
+        && matches!(&inner[0], Math::Text(m) if m == "mod")
+        && matches!(&inner[1], Math::Text(sp) if sp == "\u{2005}")
+    {
+        Some(&inner[2])
+    } else {
+        None
+    }
+}
+
+/// Serialize a `Math::Row` back to LaTeX, recognizing `\pmod{m}` and `\bmod` runs so their em/four-per-em spaces roundtrip.
+fn row_to_latex(items: &[Math]) -> String {
+    let mut out = String::new();
+    let mut i = 0;
+    let mut strip_leading_2005 = false;
+    while i < items.len() {
+        if let Math::Text(t) = &items[i] {
+            let slice = if strip_leading_2005 { t.strip_prefix('\u{2005}').unwrap_or(t) } else { t.as_str() };
+            strip_leading_2005 = false;
+            // `\pmod{m}`: trailing `\u{2003}` followed by `(mod\u{2005}m)`.
+            if let Some(prefix) = slice.strip_suffix('\u{2003}')
+                && let Some(arg) = items.get(i + 1).and_then(pmod_arg)
+            {
+                out.push_str(&text_to_latex(prefix));
+                out.push_str(&format!(r"\pmod{{{}}}", arg.to_latex().trim()));
+                i += 2;
+                continue;
+            }
+            // `\bmod arg`: trailing `\u{2005}`, `Function("mod", arg)`, leading `\u{2005}` on next text.
+            if let Some(prefix) = slice.strip_suffix('\u{2005}')
+                && let Some(Math::Function { name, arg }) = items.get(i + 1)
+                && matches!(name.as_ref(), Math::Text(m) if m == "mod")
+                && matches!(items.get(i + 2), Some(Math::Text(next)) if next.starts_with('\u{2005}'))
+            {
+                out.push_str(&text_to_latex(prefix));
+                let a = arg.to_latex().trim().to_string();
+                if a.is_empty() {
+                    out.push_str(r"\bmod ");
+                } else {
+                    out.push_str(&format!(r"\bmod {{{a}}}"));
+                }
+                i += 2;
+                strip_leading_2005 = true;
+                continue;
+            }
+            out.push_str(&text_to_latex(slice));
+            i += 1;
+            continue;
+        }
+        strip_leading_2005 = false;
+        out.push_str(&items[i].to_latex());
+        i += 1;
+    }
+    out
+}
 
 fn unscript(c: char, table_from: &str, table_to: &str) -> Option<char> {
     table_to.chars().position(|t| t == c).and_then(|i| table_from.chars().nth(i))
@@ -810,6 +1062,24 @@ mod tests {
 
         let sum = parse_linear(r"\sum_(i=1)^n x_i");
         assert!(sum.linear().starts_with("∑_(i=1)^n"));
+    }
+
+    #[test]
+    fn issue399b_r11_edge_cases() {
+        // R11: empty arguments, command at end of formula, EOF right after backslash, unclosed groups.
+        assert_eq!(parse_latex(r"\mathbb{}"), Math::Row(Vec::new()));
+        assert_eq!(parse_latex(r"\mathbf{}"), Math::Row(Vec::new()));
+        assert_eq!(parse_latex(r"\foo"), Math::Text(r"\foo".into()));
+        assert_eq!(parse_latex(r"x+\foo"), Math::Text(r"x+\foo".into()));
+        assert_eq!(parse_latex(r"\"), Math::Text(r"\".into()));
+        assert_eq!(parse_latex(r"\foo{unclosed"), Math::Text(r"\foo{unclosed".into()));
+        assert_eq!(parse_latex(r"\foo[opt"), Math::Text(r"\foo[opt".into()));
+        assert!(matches!(parse_latex(r"\substack{a\\b"), Math::EqArray(rows) if rows.len() == 2));
+        // Unknown command roundtrips cleanly through to_latex.
+        for raw in [r"\foo", r"\foo{a}{b}", r"\foo[x]{y}", r"\foo{a_{1}}"] {
+            let m = parse_latex(raw);
+            assert_eq!(parse_latex(&m.to_latex()), m, "roundtrip {raw}");
+        }
     }
 }
 

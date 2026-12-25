@@ -2,12 +2,11 @@
 // Copyright (c) ibis inc. and masanork (contributed under the ibisOffice CLA, https://github.com/ibisjp/ibis-office/issues/292)
 // Additional terms under AGPL-3.0 section 7(b): see NOTICE.
 
-use std::io::Cursor;
 
 use ibis_formats::zip::Archive;
 use ibis_ooxml::Relationship;
 use ibis_pdf::{DisplayCmd, PdfRect};
-use image::{ImageFormat, ImageReader};
+use image::ImageFormat;
 use roxmltree::Node;
 
 use super::{MAX_PART, Matrix, rel_id, relationships};
@@ -60,15 +59,11 @@ impl<'a, 'i> Bitmaps<'a, 'i> {
             .read_bounded(&target, MAX_PART.min(self.remaining_encoded))
             .ok()??;
         self.remaining_encoded -= bytes.len();
-        let format = match image::guess_format(&bytes).ok()? {
-            format @ (ImageFormat::Png | ImageFormat::Jpeg) => format,
-            _ => return None,
-        };
-        let reader = || ImageReader::with_format(Cursor::new(&bytes), format);
-        let (pixels_x, pixels_y) = reader().into_dimensions().ok()?;
-        if pixels_x == 0 || pixels_y == 0 || !ibis_formats::image_limit::within(pixels_x, pixels_y) {
+        if !matches!(image::guess_format(&bytes).ok()?, ImageFormat::Png | ImageFormat::Jpeg) {
             return None;
         }
+        // The one gate (K0298): a picture over the limit is kept too when its data can fill its size; it is read shrunk when it is drawn (`ibis_pixels::read_placed`).
+        let (pixels_x, pixels_y) = ibis_formats::image_limit::readable_size(&bytes)?;
         // The picture is kept as its file and read when it is drawn, at the size it is drawn at (no pixel budget: nothing is decoded here), placed by the page's matrix: whatever it
         // turns, mirrors or skews (`DisplayCmd::DrawPicture`).
         let (matrix, bounds) = placement(transform, (x, y, width, height))?;

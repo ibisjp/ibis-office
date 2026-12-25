@@ -5,10 +5,6 @@
 use ibis_quicklook::*;
 use std::path::PathBuf;
 
-fn root() -> PathBuf {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..")
-}
-
 fn scratch(name: &str, len: usize) -> PathBuf {
     let dir = PathBuf::from(env!("CARGO_TARGET_TMPDIR"));
     std::fs::create_dir_all(&dir).unwrap();
@@ -41,7 +37,7 @@ fn ql7_the_plist_lists_only_the_types_the_os_leaves() {
         "com.microsoft.powerpoint.ppt",
     ];
     for plist in PLISTS {
-        let text = std::fs::read_to_string(root().join(plist)).unwrap();
+        let Some(text) = ibis_doc_model::test_fixture::app_text(plist) else { return };
         let types = types_of(&text);
         assert!(!types.is_empty(), "{plist}");
         for t in &types {
@@ -56,7 +52,8 @@ fn ql7_the_plist_lists_only_the_types_the_os_leaves() {
 #[test]
 fn ql7_the_plist_lists_the_types_ibisoffice_draws() {
     for plist in ["apps/ios/quicklook/Info.plist", "apps/ios/quicklook/Info-thumbnail.plist"] {
-        let types = types_of(&std::fs::read_to_string(root().join(plist)).unwrap());
+        let Some(text) = ibis_doc_model::test_fixture::app_text(plist) else { return };
+        let types = types_of(&text);
         for want in [
             "public.tab-separated-values-text",
             "net.daringfireball.markdown",

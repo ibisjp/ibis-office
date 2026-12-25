@@ -451,7 +451,7 @@ pub(crate) fn write_validations(doc: &mut XmlDocument, rules: &[ibis_doc_model::
         for (name, f) in [("formula1", &r.formula1), ("formula2", &r.formula2)] {
             if let Some(f) = f {
                 let e = detached(doc, &format!("{prefix}{name}"));
-                doc.set_text(e, &ibis_calc::formula::to_file(f));
+                doc.set_text(e, &ibis_calc::formula::to_rule_file(f));
                 let n = doc.children(v).len();
                 doc.insert(v, n, e);
             }
@@ -1370,7 +1370,7 @@ pub(crate) fn write_conditional(doc: &mut XmlDocument, old_formats: &[ibis_doc_m
                 let original:Vec<_>=doc.children_named(node,"formula").filter(|&n|doc.namespace(n)==Some("http://schemas.openxmlformats.org/spreadsheetml/2006/main")).collect();
                 for (at,formula) in formulas.iter().enumerate() {
                     let n=if let Some(&n)=original.get(at) {n}else {let n=detached(doc,&format!("{prefix}formula"));if let Some(&last)=original.last(){doc.insert_after(last,n);}else{doc.insert(node,0,n);}n};
-                    doc.set_text(n,&ibis_calc::formula::to_file(formula));
+                    doc.set_text(n,&ibis_calc::formula::to_rule_file(formula));
                 }
                 for &n in original.iter().skip(formulas.len()) {doc.detach(n);}
             }
@@ -1388,13 +1388,15 @@ pub(crate) fn write_conditional(doc: &mut XmlDocument, old_formats: &[ibis_doc_m
             };
             let formula = |doc: &mut XmlDocument, f: &str| {
                 let x = add(doc, e, "formula");
-                doc.set_text(x, &ibis_calc::formula::to_file(f));
+                doc.set_text(x, &ibis_calc::formula::to_rule_file(f));
             };
             let cfvo = |doc: &mut XmlDocument, parent: NodeId, v: &CfValue| {
                 let x = add(doc, parent, "cfvo");
                 doc.set_attr(x, "type", &v.kind);
                 if let Some(val) = &v.value {
-                    doc.set_attr(x, "val", val);
+                    // (A formula of a rule written into the file whole.)
+                    let val = if v.kind == "formula" { ibis_calc::formula::to_rule_file(val) } else { val.clone() };
+                    doc.set_attr(x, "val", &val);
                 }
                 if !v.gte {
                     doc.set_attr(x, "gte", "0");
@@ -1411,7 +1413,7 @@ pub(crate) fn write_conditional(doc: &mut XmlDocument, old_formats: &[ibis_doc_m
                 CfKind::ColorScale(_) => "colorScale",
                 CfKind::DataBar { .. } => "dataBar",
                 CfKind::IconSet { .. } => "iconSet",
-                CfKind::Other => return Err(Error::new("未対応の条件付き書式の変更は保存できません")),
+                CfKind::Other => return Err(Error::refusal("未対応の条件付き書式の変更は保存できません")),
             };
             doc.set_attr(e, "type", kind);
             if let Some(id) = id {

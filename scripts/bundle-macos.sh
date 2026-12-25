@@ -51,16 +51,16 @@ for pair in "${REMAP_PAIRS[@]}"; do
   C_REMAP+="${C_REMAP:+ }-ffile-prefix-map=$pair"
 done
 if [[ -n $QUICK ]]; then
-  cargo build --release --locked -p ibis-office-app -p ibis-office-updater
+  cargo build --release --locked -p ibis-office-app -p ibis-office-updater -p ibis-vba-runtime
   BIN_DIR=target/release
 elif [[ "$PROFILE" == release ]]; then
   # The symbol table is dropped from what is distributed (dist-profile.sh, GitHub #357); the line tables and the function names go to a .dSYM beside the executable
   # (rustc runs dsymutil: split-debuginfo=packed), which is kept in work/dsym/<version>/ below for reading a crash log. The machine code does not change.
   # C/C++/ASM crates built via `cc` (e.g. ring) also receive C_REMAP via CFLAGS/CXXFLAGS/ASMFLAGS so their DWARF entries in the .dSYM carry no machine paths.
-  RUSTFLAGS="$REMAP" CFLAGS="$C_REMAP" CXXFLAGS="$C_REMAP" ASMFLAGS="$C_REMAP" CARGO_TARGET_DIR=target/dist CARGO_PROFILE_RELEASE_DEBUG=line-tables-only CARGO_PROFILE_RELEASE_SPLIT_DEBUGINFO=packed cargo build --release --locked -p ibis-office-app -p ibis-office-updater
+  RUSTFLAGS="$REMAP" CFLAGS="$C_REMAP" CXXFLAGS="$C_REMAP" ASMFLAGS="$C_REMAP" CARGO_TARGET_DIR=target/dist CARGO_PROFILE_RELEASE_DEBUG=line-tables-only CARGO_PROFILE_RELEASE_SPLIT_DEBUGINFO=packed cargo build --release --locked -p ibis-office-app -p ibis-office-updater -p ibis-vba-runtime
   BIN_DIR=target/dist/release
 else
-  cargo build --locked -p ibis-office-app -p ibis-office-updater
+  cargo build --locked -p ibis-office-app -p ibis-office-updater -p ibis-vba-runtime
   BIN_DIR=target/debug
 fi
 
@@ -73,7 +73,7 @@ VERSION=$(awk -F'\t' '$1 == "macOS" { sub(/\r$/, "", $2); print $2 }' crates/bui
 if [[ "$PROFILE" == release && -z $QUICK ]]; then
   DSYM_DIR="work/dsym/$VERSION"
   mkdir -p "$DSYM_DIR"
-  for d in "$BIN_DIR"/ibisOffice.dSYM "$BIN_DIR"/ibisOfficeUpdater.dSYM; do
+  for d in "$BIN_DIR"/ibisOffice.dSYM "$BIN_DIR"/ibisOfficeUpdater.dSYM "$BIN_DIR"/libibis_vba.dylib.dSYM; do
     # cp -RL: cargo's file in target/dist/release is a link into deps/, which would be dangling once target/dist is cleaned. Relocations/*.yml (dsymutil's record of the
     # binary it read, with its absolute path) is not needed to read a crash log, and it holds the path of this machine: it is not kept.
     if [[ -d $d ]]; then rm -rf "$DSYM_DIR/$(basename "$d")"; cp -RL "$d" "$DSYM_DIR/"; rm -rf "$DSYM_DIR/$(basename "$d")/Contents/Resources/Relocations"; else echo "warning: $d was not made (no .dSYM kept for it)" >&2; fi
@@ -82,12 +82,16 @@ fi
 
 APP=target/$PROFILE/ibisOffice.app
 rm -rf "$APP"
-mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
+mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Frameworks" "$APP/Contents/Resources"
 cp "$BIN_DIR/ibisOffice" "$APP/Contents/MacOS/ibisOffice"
 # The automatic update (todo-fix #35): ibisOffice starts the ibisOfficeUpdater of
 # the NEW app it downloaded, which swaps the apps. It is inside the signed (and
 # notarized) app, so it cannot be swapped for another.
 cp "$BIN_DIR/ibisOfficeUpdater" "$APP/Contents/MacOS/ibisOfficeUpdater"
+# On-demand VBA runtime library (GitHub issue #252): kept in Contents/Frameworks alongside libibis_quicklook.dylib.
+cp "$BIN_DIR/libibis_vba.dylib" "$APP/Contents/Frameworks/libibis_vba.dylib"
+# Its own name in it is the path it was built at, on this machine (cargo's default for a dylib): named as the other library here is.
+install_name_tool -id @rpath/libibis_vba.dylib "$APP/Contents/Frameworks/libibis_vba.dylib"
 cp crates/ibis-office-app/macos/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
 # The icons of the files ibisOffice opens (K0048): the blue document, green spreadsheet and orange presentation icons, which the
 # document types below name (made by scripts/gen-doc-icons.py).
@@ -158,6 +162,7 @@ fi
 
 # Ad-hoc signature so Apple Silicon runs the copied executables (the updater is
 # signed on its own first, then the app seals it).
+codesign --force --sign - "$APP/Contents/Frameworks/libibis_vba.dylib"
 codesign --force --sign - "$APP/Contents/MacOS/ibisOfficeUpdater"
 codesign --force --sign - "$APP"
 
@@ -166,7 +171,7 @@ codesign --force --sign - "$APP"
 touch "$APP"
 # GitHub #357: what is distributed (the .app and the .dSYMs kept for the release) has none of this machine's paths or names in it: the build fails if it has.
 if [[ "$PROFILE" == release && -z $QUICK ]]; then
-  scripts/check-symbol-paths.sh "$APP" "$DSYM_DIR"/ibisOffice.dSYM "$DSYM_DIR"/ibisOfficeUpdater.dSYM
+  scripts/check-symbol-paths.sh "$APP" "$DSYM_DIR"/ibisOffice.dSYM "$DSYM_DIR"/ibisOfficeUpdater.dSYM "$DSYM_DIR"/libibis_vba.dylib.dSYM
 fi
 /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -f "$APP" || true
 

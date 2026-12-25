@@ -4,6 +4,7 @@
 //! K0192 / #400: a header's lines under a shape that wraps the text above and below it (`wrapTopAndBottom`), in mode 15.
 //! The documents are `test/fixtures/k0192-header-band` (invented text), the numbers Windows Word's PDFs of them, 2026-12-17.
 
+#[cfg(windows)]
 use crate::docx_k0192_phase_h6::export_pdf_pages;
 
 /// A shape of 30 pt with 3.6 pt over and under it, 12.95 pt over its paragraph, at its top and 10 pt under it: the header's text starts under the shape, and the body's text under the header.

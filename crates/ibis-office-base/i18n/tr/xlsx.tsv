@@ -1,5 +1,5 @@
 # ibisOffice UI text (Turkish): xlsx. Key<TAB>text (shell/i18n.rs).
-xlsx.sort	Aralığı Sırala
+xlsx.sort	Artan Sırala
 xlsx.delete-row	Satırı Sil
 xlsx.delete-column	Sütunu Sil
 xlsx.delete-cells	Hücreleri Sil…
@@ -645,6 +645,7 @@ xlsx.sparkline-date-axis-menu	Tarih Ekseni
 xlsx.sparkline-date-axis-on	Tarih Eksenini Kullan
 xlsx.sparkline-date-axis-off	Genel Eksen (Eşit Aralıklı)
 xlsx.protect-workbook	Çalışma Kitabını Koru…
+xlsx.read-only-recommended	Salt Okunur Önerilir
 xlsx.unprotect-workbook	Çalışma Kitabının Korumasını Kaldır…
 _xlsx.protect-structure-and-windows	Yapıyı ve pencereleri koru
 _xlsx.protect	Koru
@@ -1146,6 +1147,7 @@ _xlsx.name-solid	{name} (Düz)
 _xlsx.name-reverse	{name} (Ters)
 _xlsx.could-not-create-the-folder-e	Klasör oluşturulamadı: {e}
 _xlsx.could-not-save-the-template-e	Şablon kaydedilemedi: {e}
+_xlsx.could-not-delete-the-template-e	Şablon silinemedi: {e}
 _xlsx.template-name-was-saved	“{name}” şablonu kaydedildi.
 _xlsx.could-not-load-the-template-e	Şablon yüklenemedi: {e}
 _xlsx.applied-template-name	“{name}” şablonu uygulandı.
@@ -2766,6 +2768,11 @@ xlsx.cf.edit-title	Koşullu biçimlendirme kuralını düzenle
 
 
 xlsx.sort-level.edit	Sıralama koşulunu düzenle
+xlsx.sort-ask.title	Sıralanacak aralığı seçin
+xlsx.sort-ask.message	Seçili hücrelerin yanında veri var. Neyi sıralamak istiyorsunuz?
+xlsx.sort-ask.expand	Yandaki verileri de sırala
+xlsx.sort-ask.selection	Yalnızca seçili hücreleri sırala
+xlsx.sort-merged	Birleştirilmiş hücreleri aynı boyutta olmadığı için bu aralık sıralanamıyor. Birleştirmeyi kaldırın veya aralığın tüm hücrelerini aynı boyutta birleştirin.
 
 xlsx.sort.has-header	İlk satırı üstbilgi olarak kullan
 
@@ -3287,3 +3294,60 @@ xlsx.ods-unkept.pivot-tables	PivotTable'lar
 xlsx.xls-unkept.cells-out-of-range	65.536 satır veya 256 sütunu aşan hücreler
 xlsx.xls-unkept.sparklines	mini grafikler
 xlsx.xls-unkept.tables	tablolar
+xlsx.apply-medical-master	Fatura kodlarını ana listeden adlandır…
+xlsx.medical-master.not-receipt	Bu çalışma kitabı açılmış bir fatura (RECEIPTC.UKE) değil. Adlar, faturadan açılan bir çalışma kitabının ayrıntı sayfasında verilir.
+xlsx.medical-master.no-names	Seçilen dosyada kod ve ad çifti yok (ilk sütunda kod, ikinci sütunda ad bulunan bir CSV veya TSV seçin). Hiçbir şey değiştirilmedi.
+xlsx.medical-master.no-match	Ana listede bu faturanın kodlarından hiçbiri yok (zaten aynı ada sahip olanlar hariç). Hiçbir şey değiştirilmedi.
+xlsx.medical-master.applied	Ana listeden adlandırılan satır: {count}
+xlsx.medical-master.read-failed	Dosya okunamadı: {error}
+xlsx.medical-data-check	Tıbbi Veri Kalitesini Denetle…
+xlsx.medical-check.clean	Japon dönemiyle yazılmış tarih ve değişken karakterlerle yazılmış ad bulunamadı.
+xlsx.medical-check.found	Denetlenecek hücre: {count}
+xlsx.medical-check.era-heading	Japon dönemiyle yazılmış tarihler (Batı takvimiyle yazılırsa diğer sistemler okuyabilir):
+xlsx.medical-check.variant-heading	Değişken karakterlerle yazılmış adlar (aynı kişi olabilir):
+xlsx.medical-check.hidden	 (gizli sayfa)
+xlsx.medical-check.more	{count} tane daha
+xlsx.vba.runtime-unavailable-title	VBA Çalışma Zamanı Kullanılamıyor
+xlsx.vba.runtime-unavailable	VBA çalışma zamanı (ibis_vba) bulunamadı veya sürümü eşleşmiyor. Lütfen ibisOffice uygulamasını yeniden yükleyin.
+xlsx.infobar.vba.title	Güvenlik Uyarısı
+xlsx.infobar.vba.message	Makrolar devre dışı bırakıldı. Yalnızca bu çalışma kitabına güveniyorsanız etkinleştirin.
+xlsx.infobar.vba.enable	Makroları Etkinleştir
+xlsx.infobar.vba-adodb.title	Harici Veri Bağlantısı Uyarısı
+xlsx.infobar.vba-adodb.message	Bir makro, çalışma kitabı klasörü dışındaki bir veritabanına bağlanmaya çalıştı.
+xlsx.infobar.vba-adodb.allow	Harici Bağlantıya İzin Ver
+xlsx.open-vba-editor	Visual Basic Düzenleyicisi…
+xlsx.open-vba-macros	Makrolar…
+xlsx.record-macro	Makro Kaydet
+xlsx.stop-recording-macro	Kaydı Durdur
+xlsx.vba.editor-title	Visual Basic Düzenleyicisi
+xlsx.vba.macros-title	Makrolar
+xlsx.vba.module	Modül
+xlsx.vba.code	Kod
+xlsx.vba.procedure	Yordam
+xlsx.vba.run	Çalıştır
+xlsx.vba.save-project	Projeyi Kaydet
+xlsx.vba.add-module	Modül Ekle
+xlsx.vba.delete-module	Modülü Sil
+xlsx.vba.complete	Kod Tamamlama
+xlsx.vba.module-actions	Modül İşlemleri
+xlsx.vba.immediate	Anlık Çıktı
+xlsx.vba.diagnostics	Tanılama
+xlsx.vba.no-errors	Sözdizimi hatası yok
+xlsx.vba.debug-start	Hata Ayıklamayı Başlat
+xlsx.vba.debug-step-in	İçine Adımla
+xlsx.vba.debug-step-over	Üzerinden Adımla
+xlsx.vba.debug-continue	Devam Et
+xlsx.vba.debug-stop	Durdur
+xlsx.vba.debug-breakpoint	Kesme Noktası Satırı
+xlsx.vba.debug-watch	İfadeyi Değerlendir
+xlsx.vba.debug-eval	Değerlendir
+xlsx.vba.debug-locals	Yerel Değişkenler
+xlsx.vba.sqlite-db	SQLite Veritabanı
+xlsx.vba.record-started	Makro kaydı başlatıldı
+xlsx.vba.record-stopped	Makro kaydı durduruldu
+xlsx.vba.save-as-xlsm-notice	VBA makrolarını korumak için makro etkin çalışma kitabı (.xlsm) olarak kaydedin.
+xlsx.vba.project-saved	VBA projesi çalışma kitabına kaydedildi
+xlsx.vba.read-only-blocked	Salt okunur bir çalışma kitabında makrolar düzenlenemez veya kaydedilemez.
+xlsx.vba.no-macros	Çalıştırılabilir makro yok
+xlsx.vba.macros-disabled	Bu çalışma kitabının makroları devre dışı olduğundan makro çalıştırılamıyor. Çalışma kitabına güveniyorsanız uyarı çubuğundaki “{enable}” düğmesine basın ve makroyu yeniden çalıştırın.
+xlsx.vba.userform-title	Kullanıcı Formu

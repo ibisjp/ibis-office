@@ -4,6 +4,7 @@
 //! The charts of a workbook follow its cells: after an edit each chart that reads cells (`Chart::cell_refs`) takes its
 //! series' names, categories and values from them again, as Excel redraws a chart when the cells it plots change.
 
+use std::collections::HashMap;
 use std::sync::Arc;
 
 use crate::chart::{Chart, Number, SeriesCells};
@@ -14,7 +15,7 @@ use crate::{CellValue, Presentation, ShapeKind};
 /// A sheet and a range: `Sheet1!$A$2:$A$5`, `'Sheet 1'!B2`.
 fn parse(reference: &str) -> Option<(String, (u32, u32, u32, u32))> {
     let (sheet, range) = reference.trim_start_matches('=').rsplit_once('!')?;
-    let name = sheet.strip_prefix('\'').and_then(|s| s.strip_suffix('\'')).map_or_else(|| sheet.to_string(), |s| s.replace("''", "'"));
+    let name = ibis_calc::formula::unquote_sheet(sheet);
     let (first, last) = range.split_once(':').unwrap_or((range, range));
     let (c0, r0) = address(first)?;
     let (c1, r1) = address(last)?;
@@ -55,6 +56,53 @@ fn cells<'a>(sheets: &'a [(String, Arc<Sheet>)], reference: &str, visible_only: 
         }
     }
     Some(out)
+}
+
+/// The cells of a series' categories by level, the innermost (the labels next to the axis) first: one level for a range of one row or column. A range of several rows and columns is a
+/// level a column (the last is the innermost) for values that stand in a column, a level a row for values in a row, as Excel reads it (`c:multiLvlStrRef`).
+fn category_cells<'a>(sheets: &'a [(String, Arc<Sheet>)], reference: &str, values: Option<&str>, visible_only: bool) -> Option<Vec<Vec<Option<&'a crate::sheet::SheetCell>>>> {
+    let (name, (r0, c0, r1, c1)) = parse(reference)?;
+    if r0 == r1 || c0 == c1 {
+        return Some(vec![cells(sheets, reference, visible_only)?]);
+    }
+    let sheet = sheets.iter().find(|(n, _)| *n == name || n.to_lowercase() == name.to_lowercase()).map(|(_, s)| s)?;
+    if u64::from(r1 - r0 + 1) * u64::from(c1 - c0 + 1) > 200_000 {
+        return None;
+    }
+    let in_columns = match values.and_then(parse).map(|(_, r)| r) {
+        Some((vr0, vc0, vr1, vc1)) if vc0 == vc1 && vr1 > vr0 => true,
+        Some((vr0, vc0, vr1, vc1)) if vr0 == vr1 && vc1 > vc0 => false,
+        _ => r1 - r0 >= c1 - c0,
+    };
+    let rows: Vec<u32> = (r0..=r1).filter(|row| !visible_only || !(sheet.hidden_rows.contains_key(row) || sheet.filtered_rows.contains(row))).collect();
+    let columns: Vec<u32> = (c0..=c1).filter(|column| !visible_only || !sheet.hidden_columns.contains_key(column)).collect();
+    let levels: Vec<Vec<_>> = if in_columns {
+        columns.iter().rev().map(|&column| rows.iter().map(|&row| sheet.cell(row, column)).collect()).collect()
+    } else {
+        rows.iter().rev().map(|&row| columns.iter().map(|&column| sheet.cell(row, column)).collect()).collect()
+    };
+    Some(if levels.is_empty() { vec![Vec::new()] } else { levels })
+}
+
+/// The labels of a series' categories (`reference`, for the values at `values`) by level, the innermost first, as the workbook's cells are now; `None` when they are not cells of it.
+pub fn category_labels(presentation: &Presentation, reference: &str, values: Option<&str>, visible_only: bool) -> Option<Vec<Vec<String>>> {
+    let named = if parse(reference).is_none() || values.is_some_and(|v| parse(v).is_none()) { named_references(presentation) } else { HashMap::new() };
+    let now = |r: &str| named.get(r).cloned().unwrap_or_else(|| r.to_string());
+    let levels = category_cells(&sheets_of(presentation), &now(reference), values.map(now).as_deref(), visible_only)?.into_iter().map(|level| level.into_iter().map(shown).collect()).collect();
+    Some(levels)
+}
+
+/// The groups of an outer level of the categories: each starts at a label and runs to the next one (first category, how many, name).
+pub fn level_groups(labels: &[String]) -> Vec<(usize, usize, String)> {
+    let starts: Vec<usize> = (0..labels.len()).filter(|&i| !labels[i].is_empty()).collect();
+    starts.iter().enumerate().map(|(k, &i)| (i, starts.get(k + 1).unwrap_or(&labels.len()) - i, labels[i].clone())).collect()
+}
+
+/// The outer levels of the categories (`levels`: all of them, the innermost first) on the category axis that shows them.
+pub fn set_category_levels(axes: &mut [crate::chart::Axis], levels: &[Vec<String>]) {
+    if let Some(axis) = axes.iter_mut().find(|a| a.kind == crate::chart::AxisKind::Category && !a.deleted) {
+        axis.category_levels = levels.iter().skip(1).map(|level| level_groups(level)).collect();
+    }
 }
 
 fn shown(cell: Option<&crate::sheet::SheetCell>) -> String {
@@ -125,25 +173,66 @@ pub fn link_charts_axis_formats(presentation: &mut Presentation) {
     }
 }
 
-/// `chart` read again from the cells its series name, `None` if nothing changed.
-fn refreshed(chart: &Chart, sheets: &[(String, Arc<Sheet>)]) -> Option<Chart> {
+/// What the references of the charts that are names (`[0]!Amounts`, `Sheet1!Amounts`) stand for now: the reference as the file has it, and
+/// the range (`Sheet1!$A$2:$A$5`) the name gives, which may be worked out (`OFFSET(..)`). A name that gives no range is not in it, nor is
+/// one of another workbook (`[1]!Amounts`).
+fn named_references(presentation: &Presentation) -> HashMap<String, String> {
+    let mut out = HashMap::new();
+    let Some(workbook) = presentation.workbook.as_deref() else { return out };
+    let charts = presentation.slides.iter().flat_map(|s| &s.shapes).chain(hidden_shapes(presentation)).filter_map(|sh| match &sh.kind {
+        ShapeKind::Chart(c) => Some(c),
+        _ => None,
+    });
+    let mut view = None;
+    for reference in charts.flat_map(|c| &c.cell_refs).flat_map(|r| [&r.name, &r.categories, &r.values, &r.sizes]).flatten() {
+        if parse(reference).is_some() || out.contains_key(reference) {
+            continue;
+        }
+        let Some((prefix, name)) = reference.trim_start_matches('=').rsplit_once('!') else { continue };
+        let prefix = ibis_calc::formula::unquote_sheet(prefix);
+        let sheet = match workbook.sheets.iter().position(|s| s.name.to_lowercase() == prefix.to_lowercase()) {
+            Some(i) => i,
+            // The workbook's own name: worked out from a sheet that has none of its own by that name.
+            None if prefix == "[0]" => (0..workbook.sheets.len()).find(|i| !workbook.names.iter().any(|n| n.sheet == Some(*i) && n.name.to_lowercase() == name.to_lowercase())).unwrap_or(0),
+            None => continue,
+        };
+        // Only a name: a formula is not what a series' reference holds.
+        if !workbook.names.iter().any(|n| n.name.to_lowercase() == name.to_lowercase()) {
+            continue;
+        }
+        let view = view.get_or_insert_with(|| crate::sheet_calc::BookView::new(presentation));
+        let Some(a) = ibis_calc::recalc::evaluate_area(view, (sheet, 0, 0), name) else { continue };
+        let Some(of) = workbook.sheets.get(a.sheet) else { continue };
+        let (first, last) = (crate::sheet::cell_name(a.first_column, a.first_row), crate::sheet::cell_name(a.last_column, a.last_row));
+        out.insert(reference.clone(), format!("'{}'!{first}:{last}", of.name.replace('\'', "''")));
+    }
+    out
+}
+
+/// `chart` read again from the cells its series name, `None` if nothing changed. `named`: `named_references`.
+fn refreshed(chart: &Chart, sheets: &[(String, Arc<Sheet>)], named: &HashMap<String, String>) -> Option<Chart> {
     let total: usize = chart.groups.iter().map(|g| g.series.len()).sum();
     if chart.ex.is_some() || chart.pivot_source.is_some() || chart.cell_refs.len() != total {
         return None;
     }
     let mut out = chart.clone();
     let scatter: Vec<bool> = out.groups.iter().flat_map(|g| g.series.iter().map(|_| matches!(g.kind, crate::chart::ChartType::Scatter { .. } | crate::chart::ChartType::Bubble { .. }))).collect();
-    let refs: &[SeriesCells] = &chart.cell_refs;
+    let now = |r: &Option<String>| r.as_ref().map(|r| named.get(r).unwrap_or(r).clone());
+    let refs: Vec<SeriesCells> = chart.cell_refs.iter().map(|r| SeriesCells { name: now(&r.name), categories: now(&r.categories), values: now(&r.values), sizes: now(&r.sizes) }).collect();
+    let refs: &[SeriesCells] = &refs;
+    let mut levels: Option<Vec<Vec<String>>> = None;
     for ((series, r), is_scatter) in out.groups.iter_mut().flat_map(|g| g.series.iter_mut()).zip(refs).zip(scatter) {
         if let Some(cells) = r.name.as_deref().and_then(|f| cells(sheets, f, false)) {
             series.name = cells.into_iter().map(shown).filter(|t| !t.is_empty()).collect::<Vec<_>>().join(" ");
         }
-        if let Some(cells) = r.categories.as_deref().and_then(|f| cells(sheets, f, chart.plot_vis_only)) {
-            if is_scatter {
+        if is_scatter {
+            if let Some(cells) = r.categories.as_deref().and_then(|f| cells(sheets, f, chart.plot_vis_only)) {
                 series.x_values = cells.into_iter().map(number).collect();
-            } else {
-                series.categories = cells.into_iter().map(shown).collect();
             }
+        } else if let Some(cells) = r.categories.as_deref().and_then(|f| category_cells(sheets, f, r.values.as_deref(), chart.plot_vis_only)) {
+            let labels: Vec<Vec<String>> = cells.into_iter().map(|level| level.into_iter().map(shown).collect()).collect();
+            series.categories = labels[0].clone();
+            levels.get_or_insert(labels);
         }
         if let Some(cells) = r.values.as_deref().and_then(|f| cells(sheets, f, chart.plot_vis_only)) {
             series.values = cells.into_iter().map(number).collect();
@@ -152,7 +241,13 @@ fn refreshed(chart: &Chart, sheets: &[(String, Arc<Sheet>)]) -> Option<Chart> {
             series.bubble_sizes = cells.into_iter().map(number).collect();
         }
     }
+    if let Some(levels) = levels {
+        set_category_levels(&mut out.axes, &levels);
+    }
+    // The axes' formats are of the cells the names stand for; the chart keeps its references as they are.
+    let own = std::mem::replace(&mut out.cell_refs, refs.to_vec());
     link_axis_formats(&mut out, sheets);
+    out.cell_refs = own;
     (out != *chart).then_some(out)
 }
 
@@ -208,22 +303,52 @@ pub fn rebuilt_ex(presentation: &Presentation, chart: &Chart) -> Chart {
     refreshed_ex(chart, &sheets).unwrap_or_else(|| chart.clone())
 }
 
+/// The shapes of the hidden sheets (`WorkbookSheet::hidden_shapes`).
+fn hidden_shapes(presentation: &Presentation) -> impl Iterator<Item = &crate::model::Shape> {
+    presentation.workbook.iter().flat_map(|w| w.sheets.iter()).flat_map(|ws| ws.hidden_shapes.iter())
+}
+
+/// The charts of the hidden sheets, as `new` gives them (`None`: as they are): they follow the cells as those of the shown sheets do
+/// (K0331: shown again, a chart is the same as when it was hidden).
+fn on_hidden_charts(presentation: &mut Presentation, new: &dyn Fn(&Chart) -> Option<Chart>) {
+    let Some(workbook) = presentation.workbook.as_ref() else { return };
+    let changes: Vec<(usize, usize, Chart)> = workbook
+        .sheets
+        .iter()
+        .enumerate()
+        .flat_map(|(wi, ws)| ws.hidden_shapes.iter().enumerate().map(move |(hi, sh)| (wi, hi, sh)))
+        .filter_map(|(wi, hi, sh)| match &sh.kind {
+            ShapeKind::Chart(chart) => new(chart).map(|c| (wi, hi, c)),
+            _ => None,
+        })
+        .collect();
+    if changes.is_empty() {
+        return;
+    }
+    let workbook = Arc::make_mut(presentation.workbook.as_mut().unwrap());
+    for (wi, hi, chart) in changes {
+        workbook.sheets[wi].hidden_shapes[hi].kind = ShapeKind::Chart(Box::new(chart));
+    }
+}
+
 /// Every chart of a sheet of the workbook that reads cells, drawn from them again.
 pub fn refresh_charts(presentation: &mut Presentation) {
     if presentation.workbook.is_none() {
         return;
     }
     // Quick out: no chart that follows cells.
-    let any = presentation.slides.iter().flat_map(|s| &s.shapes).any(|sh| matches!(&sh.kind, ShapeKind::Chart(c) if !c.cell_refs.is_empty() || c.ex_source.is_some()));
+    let any = presentation.slides.iter().flat_map(|s| &s.shapes).chain(hidden_shapes(presentation)).any(|sh| matches!(&sh.kind, ShapeKind::Chart(c) if !c.cell_refs.is_empty() || c.ex_source.is_some()));
     if !any {
         return;
     }
     let sheets = sheets_of(presentation);
+    let named = named_references(presentation);
+    on_hidden_charts(presentation, &|chart| refreshed(chart, &sheets, &named).or_else(|| refreshed_ex(chart, &sheets)));
     let mut changes: Vec<(usize, usize, Chart)> = Vec::new();
     for (si, slide) in presentation.slides.iter().enumerate() {
         for (hi, shape) in slide.shapes.iter().enumerate() {
             if let ShapeKind::Chart(chart) = &shape.kind {
-                if let Some(new) = refreshed(chart, &sheets).or_else(|| refreshed_ex(chart, &sheets)) {
+                if let Some(new) = refreshed(chart, &sheets, &named).or_else(|| refreshed_ex(chart, &sheets)) {
                     changes.push((si, hi, new));
                 }
             }
@@ -241,19 +366,21 @@ pub fn fill_charts_without_data(presentation: &mut Presentation) {
         return;
     }
     let empty = |c: &Chart| {
-        c.cell_refs.iter().zip(c.groups.iter().flat_map(|g| &g.series)).any(|(r, s)| (r.values.is_some() && s.values.iter().all(Option::is_none)) || (r.categories.is_some() && s.categories.is_empty() && s.x_values.is_empty()))
+        c.cell_refs.iter().zip(c.groups.iter().flat_map(|g| &g.series)).any(|(r, s)| (r.values.is_some() && s.values.iter().all(Option::is_none)) || (r.categories.is_some() && s.categories.iter().all(String::is_empty) && s.x_values.is_empty()))
     };
-    let wanted = presentation.slides.iter().flat_map(|s| &s.shapes).any(|sh| matches!(&sh.kind, ShapeKind::Chart(c) if empty(c)));
+    let wanted = presentation.slides.iter().flat_map(|s| &s.shapes).chain(hidden_shapes(presentation)).any(|sh| matches!(&sh.kind, ShapeKind::Chart(c) if empty(c)));
     if !wanted {
         return;
     }
     let sheets = sheets_of(presentation);
+    let named = named_references(presentation);
+    on_hidden_charts(presentation, &|chart| if empty(chart) { refreshed(chart, &sheets, &named) } else { None });
     let mut changes: Vec<(usize, usize, Chart)> = Vec::new();
     for (si, slide) in presentation.slides.iter().enumerate() {
         for (hi, shape) in slide.shapes.iter().enumerate() {
             if let ShapeKind::Chart(chart) = &shape.kind
                 && empty(chart)
-                && let Some(new) = refreshed(chart, &sheets)
+                && let Some(new) = refreshed(chart, &sheets, &named)
             {
                 changes.push((si, hi, new));
             }
@@ -264,30 +391,54 @@ pub fn fill_charts_without_data(presentation: &mut Presentation) {
     }
 }
 
-/// Rewrite all chart cell references (`cell_refs` and `ex_source`) in `presentation` using `f`.
+/// Rewrite all chart cell references (`cell_refs` and `ex_source`) in `presentation` using `f`: the charts of the hidden
+/// sheets as those of the shown ones.
 pub fn rewrite_chart_references(presentation: &mut Presentation, f: &dyn Fn(&str) -> String) {
     for slide in &mut presentation.slides {
         for shape in &mut slide.shapes {
-            if let ShapeKind::Chart(chart) = &mut shape.kind {
-                for r in &mut chart.cell_refs {
-                    for slot in [&mut r.name, &mut r.categories, &mut r.values, &mut r.sizes] {
-                        if let Some(s) = slot.as_mut() {
-                            let next = f(s);
-                            if next != *s {
-                                *s = next;
-                            }
-                        }
-                    }
-                }
-                if let Some(source) = chart.ex_source.as_ref() {
-                    if let Some(mut next_source) = source.0.rewrite_references(f) {
-                        next_source.1 = source.1;
-                        chart.ex_source = Some(next_source);
-                    }
-                }
+            if let ShapeKind::Chart(chart) = &mut shape.kind
+                && let Some(new) = with_references(chart, f)
+            {
+                **chart = new;
             }
         }
     }
+    on_hidden_charts(presentation, &|chart| with_references(chart, f));
+}
+
+/// The charts of pivot tables on sheet `old`, now called `new`: their pivot table's name (`Sheet1!PivotTable1`) with it (K0382).
+pub(crate) fn rename_pivot_sources(presentation: &mut Presentation, old: &str, new: &str) {
+    let renamed = |chart: &Chart| chart.pivot_source.as_deref().and_then(|p| crate::pivot::renamed_pivot_source(p, old, new));
+    for shape in presentation.slides.iter_mut().flat_map(|s| &mut s.shapes) {
+        if let ShapeKind::Chart(chart) = &mut shape.kind
+            && let Some(name) = renamed(chart)
+        {
+            chart.pivot_source = Some(name);
+        }
+    }
+    on_hidden_charts(presentation, &|chart| Some(Chart { pivot_source: Some(renamed(chart)?), ..chart.clone() }));
+}
+
+/// `chart` with its cell references passed through `f`; `None` where none of them changes.
+fn with_references(chart: &Chart, f: &dyn Fn(&str) -> String) -> Option<Chart> {
+    let mut refs = chart.cell_refs.clone();
+    for slot in refs.iter_mut().flat_map(|r| [&mut r.name, &mut r.categories, &mut r.values, &mut r.sizes]).flatten() {
+        *slot = f(slot);
+    }
+    let source = chart.ex_source.as_ref().and_then(|source| {
+        let mut next = source.0.rewrite_references(f)?;
+        next.1 = source.1;
+        Some(next)
+    });
+    if refs == chart.cell_refs && source.is_none() {
+        return None;
+    }
+    let mut new = chart.clone();
+    new.cell_refs = refs;
+    if source.is_some() {
+        new.ex_source = source;
+    }
+    Some(new)
 }
 
 /// The charts of the workbook no longer read cells (what they show stays as it is).

@@ -89,7 +89,8 @@ fn open_and_save_without_an_edit_keeps_every_part() {
         let Ok(loaded) = crate::read_file(&copy) else { continue };
         checked += 1;
         let shown: gpui_kit::SharedString = name.clone().into();
-        s.update(|e, window, cx| {
+        // Loaded, then drawn as a window draws a file it opened (one `settle`, K0291: not one more after the load and after the save).
+        s.update_without_settle(|e, window, cx| {
             e.load(loaded.presentation, shown, window, cx);
             e.set_loaded_source(loaded.source);
             e.set_file_path(Some(copy.clone()));
@@ -99,7 +100,7 @@ fn open_and_save_without_an_edit_keeps_every_part() {
         s.settle();
         // Under another name: a file with a password to modify refuses to be written over.
         let target = out.join(format!("app-saved-{name}"));
-        let saved = s.update(|e, window, _| e.save_to(target.clone(), window));
+        let saved = s.update_without_settle(|e, window, _| e.save_to(target.clone(), window));
         let outcome = match saved {
             Err(error) => Some(format!("save: {error}")),
             Ok(()) => {

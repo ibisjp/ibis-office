@@ -663,6 +663,17 @@ file.cannot-write	Nie można zapisać do {path}: {error}
 file.save-failed	Nie można zapisać: {error}
 file.save-failed-dialog	Nie udało się zapisać pliku.
 file.save-failed-detail	Szczegóły: {error}
+file.change-not-saved-yet	Ten dokument zawiera element, którego nie można jeszcze zapisać. ({error})
+file.change-not-saved-yet.undo	Tej zmiany nie można jeszcze zapisać. Cofnij ją, aby zapisać dokument. ({error})
+file.original.lost	Lokalizacja oryginalnego pliku nie jest już znana. Zapisz pod inną nazwą.
+file.original.missing	Nie znaleziono oryginalnego pliku. Zapisz pod inną nazwą.
+file.original.denied	Brak uprawnień do zapisu w oryginalnym pliku (można je też utracić po przeniesieniu lub usunięciu pliku). Zapisz pod inną nazwą.
+file.original.full	W miejscu zapisu brakuje wolnego miejsca.
+file.original.incomplete	Nie udało się zapisać pliku do końca.
+file.original.restored	Przywrócono poprzednią zawartość oryginalnego pliku.
+file.original.damaged	Oryginalny plik może być pusty lub niekompletny. Zapisz pod inną nazwą.
+file.partly-written	Wyeksportowano {written}, ale nie udało się wyeksportować {path}: {error}
+file.only-one-file	Na tym urządzeniu jeden eksport może zapisać tylko jeden plik.
 file.export-failed	Nie można wyeksportować: {error}
 file.new-failed	Nie można utworzyć nowego pliku: {error}
 file.copy-name	{name} — kopia.{ext}
@@ -779,6 +790,14 @@ shell.autorecover.deleted	Usunięto
 shell.autorecover.open-failed	Nie można otworzyć
 shell.autorecover.opened	Otwarto plik Autoodzyskiwania. Zapisz go pod nazwą
 shell.autorecover.recovered-name	[Odzyskany] {file_name}
+shell.kept-file.not-saved	Zmiana nie została jeszcze zapisana. Zapis zostanie automatycznie ponowiony.
+shell.kept-file.in-use	Inna aplikacja używa pliku lub nie masz uprawnień do zapisu.
+shell.kept-file.read-only	Plik jest tylko do odczytu.
+shell.kept-file.disk-full	Dysk jest pełny.
+shell.kept-file.broken	Część pliku jest uszkodzona i nie udało się jej odczytać. Odczytana część jest nadal używana.
+shell.kept-file.emptied	Plik był pusty, dlatego użyto wartości domyślnych.
+shell.kept-file.keys-lost	Plik chroniący klucze był uszkodzony i został utworzony ponownie. Wprowadź ponownie klucze API pozostałych połączeń.
+shell.kept-file.lost-at-quit	Ostatniej zmiany nie udało się zapisać przy poprzednim zamknięciu aplikacji.
 file.without-macros-done	Wyeksportowano bez makr: {path}
 settings.save	Zapisywanie
 settings.trust	Centrum zaufania
@@ -798,6 +817,7 @@ settings.trust.links-warning	Pokaż pasek ostrzeżenia, gdy otwieram skoroszyt p
 settings.trust.links-note	Wartości połączeń pozostają takie, jak przy ostatnim zapisie. Zaktualizuj je za pomocą paska lub polecenia Dane > Połączenia skoroszytu.
 settings.trust.macros	Makra
 settings.trust.macros-note	Makra VBA nie są uruchamiane. Plik z makrami (.xlsm i podobne) jest zapisywany z makrami bez zmian.
+settings.trust.macros-note-desktop	Otwarcie skoroszytu nie uruchamia jego makr VBA. Działają tylko makra skoroszytu, dla którego naciśnięto „{enable}” na pasku ostrzeżenia. Makra w dokumentach i prezentacjach nie są uruchamiane. Każdy plik jest zapisywany z makrami bez zmian.
 settings.qat.note	Wybierz polecenia do umieszczenia w wierszu tytułu nad paskiem narzędzi, obok przycisków Cofnij i Ponów. Wybór jest wspólny dla trzech formatów; polecenie, którego dokument nie ma, nie jest w nim pokazywane.
 settings.qat.order	Wybrane polecenia (kolejność)
 settings.qat.add	Dodaj
@@ -870,6 +890,8 @@ file.save-format.odp	Prezentacja OpenDocument (.odp)
 file.print-opened-pdf	Otwarto plik PDF w domyślnej aplikacji
 menu.window	Okno
 window.open-in-word	Otwórz w programie Word
+window.open-in-ichitaro	Otwórz w programie Ichitaro
+window.open-in-ichitaro.name	Ichitaro
 window.open-in-excel	Otwórz w programie Excel
 window.open-in-powerpoint	Otwórz w programie PowerPoint
 window.open-in-office.confirm-title	Potwierdź
@@ -896,6 +918,7 @@ hyperlink.remove	Usuń łącze
 autocorrect.tab.settings	Ustawienia
 autocorrect.tab.dictionary	Słownik zamian
 theme.custom-editor	Edytuj kolory niestandardowe
+theme.customize-fonts	Dostosuj czcionki
 theme.palette-list	Schematy kolorów
 math.editor.title	Równanie
 math.editor.hint	Wprowadź równanie w formacie UnicodeMath lub LaTeX
@@ -952,6 +975,7 @@ shell.comments.save-hint-other	Ctrl+Enter, aby zapisać
 shell.menu-search.history	Historia
 shell.menu-search.commands	Polecenia
 file.modify-locked-no-overwrite	Ten plik wymaga hasła do modyfikacji, więc nie można go zastąpić. Użyj polecenia Zapisz jako
+file.reading-again-no-overwrite	Plik został zmieniony w innej aplikacji i jest ponownie wczytywany. Zapisz ponownie po zakończeniu wczytywania
 start.update	Aktualizuj ibisOffice
 start.version	wer. {version}
 shell.open-failed.title	Nie można otworzyć pliku
@@ -1278,6 +1302,8 @@ shell.host-file.error-rename	Nie można zmienić nazwy pliku.
 shell.host-file.error-path-title	Nie można pobrać ścieżki
 shell.host-file.error-path	Nie można pobrać ścieżki.
 shell.infobar.host.readonly.title	Tylko do odczytu
+shell.infobar.read-only-recommended.message	Ten plik jest ustawiony do otwierania w trybie tylko do odczytu.
+shell.infobar.read-only-recommended.edit	Edytuj
 shell.infobar.host.readonly.message	Ten dokument jest tylko do odczytu.
 shell.infobar.host.save-as	Zapisz jako
 shell.infobar.host.notice.title	Powiadomienie
@@ -1292,6 +1318,9 @@ shell.web-pdf.pictures-skipped	W wersji przeglądarkowej ustawienia drukowania d
 shell.web-pdf.missing-glyphs#one	Nie można pobrać danych czcionki, więc w pliku PDF brakuje {count} znaku
 shell.web-pdf.missing-glyphs#few	Nie można pobrać danych czcionki, więc w pliku PDF brakuje {count} znaków
 shell.web-pdf.missing-glyphs#many	Nie można pobrać danych czcionki, więc w pliku PDF brakuje {count} znaków
+shell.web-pdf.missing-pictures#one	Nie można odczytać {count} obrazu, więc brakuje go w pliku PDF
+shell.web-pdf.missing-pictures#few	Nie można odczytać {count} obrazów, więc brakuje ich w pliku PDF
+shell.web-pdf.missing-pictures#many	Nie można odczytać {count} obrazów, więc brakuje ich w pliku PDF
 shell.host.export-not-allowed	Eksportowanie w tym formacie jest wyłączone.
 shell.host.local-save-refused	Plik nie został zapisany na tym komputerze.
 shell.infobar.signature.title	Podpis cyfrowy
@@ -1307,6 +1336,10 @@ shell.signature.report.head	Podpis {n} ({part}): {result}
 shell.signature.report.signer	  Podpisujący (nazwa zapisana w certyfikacie): {name}
 shell.signature.report.value	  Wartość podpisu: {state}
 shell.signature.report.trust	  Certyfikat: {state}
+shell.signature.report.timestamp	  Znacznik czasu: {time} ({state})
+shell.signature.report.timestamp-no-time	  Znacznik czasu: {state}
+shell.signature.report.timestamp-none	  Znacznik czasu: brak
+shell.signature.report.timestamp-tsa-trust	  Certyfikat urzędu znacznika czasu: {state}
 shell.signature.trust.checking	sprawdzanie...
 shell.signature.trust.trusted	zaufany (sprawdzony w magazynie zaufania systemu; brak problemów z łańcuchem, odwołaniem lub okresem ważności)
 shell.signature.trust.revocation-unknown	łańcuch jest zaufany, ale nie można sprawdzić odwołania
@@ -1325,12 +1358,13 @@ shell.signature.report.content-type-changed	  Części, których typ zawartości
 shell.signature.report.unlisted-relationships	  Relacje dodane po podpisaniu: {count} (Microsoft Office uznaje taki plik za nieprawidłowy)
 shell.signature.report.duplicate-names	  Plik ma dwie części, których nazwy różnią się tylko wielkością liter (niedozwolone w pakiecie): nie sprawdzono, która z nich jest podpisana
 shell.signature.report.uncovered-by-all	Części niewymienione w żadnym podpisie pliku: {count}
-shell.signature.report.notice	Sprawdzono: wartość podpisu, skróty części objętych podpisem oraz zaufanie do certyfikatu podpisującego (łańcuch, odwołanie i okres ważności, ocenione przez magazyn zaufania systemu). Nie sprawdzono znaczników czasu ani tego, czy podpis obejmuje cały dokument, więc nie jest to ocena ważności podpisu. Aby sprawdzić dokument po edycji, zapisz go i ponownie otwórz zapisany plik.
+shell.signature.report.notice	Co sprawdzono: wartość podpisu, skróty części objętych podpisem, zaufanie do certyfikatu podpisującego (łańcuch, unieważnienie i okres ważności, ocenione przez magazyn zaufania systemu) oraz ewentualne znaczniki czasu. Nie jest to prawna ocena ważności podpisu. Aby sprawdzić dokument po edycji, zapisz go i ponownie otwórz zapisany plik.
 shell.signature.result.consistent	wartość podpisu i skróty są zgodne
 shell.signature.result.mismatch	coś się nie zgadza (plik mógł zostać zmieniony po podpisaniu)
 shell.signature.result.unsupported	algorytm lub przekształcenie nie jest obsługiwane, więc nie można było sprawdzić niektórych części
 shell.signature.result.uninspectable	nie można było sprawdzić niektórych części
 shell.signature.result.malformed	podpis jest nieprawidłowo sformułowany ({reason})
+shell.signature.timestamp.malformed	nieprawidłowy format
 shell.signature.check.match	zgodny
 shell.signature.check.mismatch	niezgodny
 shell.signature.check.part-missing	brak części
@@ -1341,6 +1375,7 @@ shell.signature.reason.no-key	podpis nie ma certyfikatu ani klucza
 shell.signature.reason.bad-key	nie można odczytać certyfikatu
 shell.signature.reason.target-missing	obiekt docelowy nie istnieje
 shell.signature.reason.not-xml	to nie jest XML
+shell.signature.reason.bad-token	nie można odczytać tokenu znacznika czasu
 shell.signature.malformed.relationships	nie można odczytać części relacji
 shell.signature.malformed.origin-missing	są części podpisu, ale brak relacji do źródła podpisu
 shell.signature.malformed.origin-part-missing	brak części źródła podpisu
@@ -1591,6 +1626,10 @@ xdw.error.unsupported-drawing	Strona zawiera nieobsługiwany rysunek.
 xdw.error.limit	Ten dokument DocuWorks przekracza limity odczytu.
 settings.document.marks	Znaki formatowania
 settings.document.marks-note	Wybierz znaki formatowania, które okno dokumentu zawsze pokazuje. Przycisk ¶ pokazuje wszystkie, także te tutaj niewybrane.
+settings.document.dark-page.off	Wyłączony
+settings.document.dark-page.follow-appearance	Zgodnie z wyglądem
+settings.document.dark-page.always	Zawsze włączony
+settings.document.dark-page-note	Domyślne zachowanie opcji „Tryb ciemny (strona)” przy otwieraniu dokumentów. Drukowanie i eksport do PDF zawsze pozostają na białym papierze.
 settings.spreadsheet.sheet-list	Lista arkuszy
 settings.spreadsheet.sheet-list-search-min	Pokazuj pole wyszukiwania od tej liczby arkuszy
 settings.spreadsheet.sheet-list-search-min-unit	arkuszy
@@ -2131,6 +2170,9 @@ settings.multiple-files	Wiele plików
 settings.multiple-files.tab	Karty
 settings.multiple-files.window	Osobne okna
 settings.multiple-files.note	Wybierz, czy wiele plików ma być otwieranych jako karty w tym samym oknie, czy w osobnych oknach. Zmiany dotyczą kolejnych otwieranych plików.
+settings.startup-window-size	Rozmiar okna przy uruchomieniu
+settings.startup-window-size.start-fixed	Stałe okno startowe, zapamiętaj okna edycji
+settings.startup-window-size.remember-all	Zapamiętaj wszystkie
 tab.new	Nowa karta
 tab.new-menu	Nowa karta według typu
 tab.close	Zamknij kartę
@@ -2156,7 +2198,7 @@ _shell.import-notice-skipped-features	Pominięte nieobsługiwane elementy: {item
 tools.redact-pdf	Anonimizuj…
 pdf.redact.title	Anonimizacja PDF
 pdf.redact.presets	Szablony wykrywania
-pdf.redact.preset.my-number	Numer My Number
+pdf.redact.preset.my-number	Numer identyfikacyjny (My Number)
 pdf.redact.preset.corporate-number	Numer firmowy
 pdf.redact.preset.phone	Numer telefonu
 pdf.redact.preset.email	Adres e-mail
@@ -2249,4 +2291,16 @@ a11y.target.slide	Slajd {n}
 a11y.target.picture	Obraz
 a11y.target.shape	Kształt
 a11y.target.chart	Wykres
-quicklook.table-preview-limit	Podgląd pokazuje najwyżej 1000 wierszy.
+quicklook.table-preview-head#one	Podgląd pokazuje pierwszy {n} wiersz.
+quicklook.table-preview-head#few	Podgląd pokazuje pierwsze {n} wiersze.
+quicklook.table-preview-head#many	Podgląd pokazuje pierwszych {n} wierszy.
+dicom.profile.load	Wczytaj profil…
+dicom.profile.bad	Wybranego pliku nie można odczytać jako profilu anonimizacji (obiekt JSON). Ustawień nie zmieniono.
+dicom.profile.unreadable-tags	Tych tagów profilu nie można odczytać i nie zostaną usunięte: {tags}
+dicom.profile.outside	Obszary profilu poza obrazem (nie dodano): {count}
+dicom.profile.loaded	Wczytano profil: {name}
+settings.trust.vba-trusted	Zaufane skoroszyty z makrami
+settings.trust.vba-clear-all	Wyczyść wszystkie zaufane makra
+settings.trust.vba-cleared	Wyczyszczono wszystkie wpisy zaufanych makr.
+view.show-markdown-source	Pokaż źródło Markdown
+shell.host.read-only	Nie można zmodyfikować dokumentu otwartego tylko do odczytu

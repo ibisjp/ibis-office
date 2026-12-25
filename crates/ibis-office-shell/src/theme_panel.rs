@@ -69,9 +69,89 @@ fn leak(text: String) -> &'static str {
 pub struct ThemePanel {
     /// One input per colour of [`COLORS`] the theme has.
     pub colors: Vec<(&'static str, &'static str, Entity<InputState>)>,
-    /// Heading Latin, heading East Asian, body Latin, body East Asian.
-    pub fonts: [Entity<InputState>; 4],
+    /// Heading Latin, heading East Asian, body Latin, body East Asian, heading complex script, body complex script ([`font_inputs`]).
+    pub fonts: [Entity<InputState>; 6],
     pub error: Option<SharedString>,
+}
+
+/// The inputs of a theme's fonts, in the order of [`ThemePanel::fonts`].
+pub fn font_inputs(fonts: &ThemeFonts, window: &mut Window, cx: &mut Context<BaseEditor>) -> [Entity<InputState>; 6] {
+    let mut input = |v: &Option<String>| cx.new(|cx| InputState::new(window, cx).default_value(v.clone().unwrap_or_default()));
+    [
+        input(&fonts.major.latin),
+        input(&fonts.major.east_asian),
+        input(&fonts.minor.latin),
+        input(&fonts.minor.east_asian),
+        input(&fonts.major.complex),
+        input(&fonts.minor.complex),
+    ]
+}
+
+/// The theme's fonts as the inputs of `panel` say (an empty one: none); `None` where the file had no fonts and none are given.
+pub fn fonts_of_inputs(panel: &ThemePanel, old: Option<&ThemeFonts>, cx: &App) -> Option<ThemeFonts> {
+    let text = |i: usize| Some(panel.fonts[i].read(cx).value().trim().to_string()).filter(|t| !t.is_empty());
+    let fonts = ThemeFonts { major: FontSet { latin: text(0), east_asian: text(1), complex: text(4) }, minor: FontSet { latin: text(2), east_asian: text(3), complex: text(5) } };
+    Some(fonts).filter(|f| old.is_some() || *f != ThemeFonts::default())
+}
+
+/// A theme fonts preset of the design tab, the same in every format (Design → Fonts in Word, Page Layout → Fonts in Excel, Design → Variants → Fonts in
+/// PowerPoint), and the command of each format that gives it.
+pub struct ThemeFontsPreset {
+    pub id: &'static str,
+    pub label_key: &'static str,
+    pub docx_command: &'static str,
+    pub xlsx_command: &'static str,
+    pub pptx_command: &'static str,
+    pub major_latin: &'static str,
+    pub major_ea: &'static str,
+    pub minor_latin: &'static str,
+    pub minor_ea: &'static str,
+}
+
+macro_rules! fonts_preset {
+    ($id:literal, [$docx:literal, $xlsx:literal, $pptx:literal], $major_latin:literal, $major_ea:literal, $minor_latin:literal, $minor_ea:literal) => {
+        ThemeFontsPreset {
+            id: $id,
+            label_key: $docx,
+            docx_command: $docx,
+            xlsx_command: $xlsx,
+            pptx_command: $pptx,
+            major_latin: $major_latin,
+            major_ea: $major_ea,
+            minor_latin: $minor_latin,
+            minor_ea: $minor_ea,
+        }
+    };
+}
+
+/// The presets (the faces the document's and the workbook's lists had: the East Asian ones are Japanese).
+pub const THEME_FONTS_PRESETS: [ThemeFontsPreset; 6] = [
+    fonts_preset!("office", ["docx.design.theme-fonts.office", "xlsx.theme-fonts.office", "pptx.theme-fonts.office"], "Aptos Display", "Yu Gothic", "Aptos", "Yu Gothic"),
+    fonts_preset!("calibri", ["docx.design.theme-fonts.calibri", "xlsx.theme-fonts.calibri", "pptx.theme-fonts.calibri"], "Calibri Light", "Yu Gothic Light", "Calibri", "Yu Gothic"),
+    fonts_preset!("arial", ["docx.design.theme-fonts.arial", "xlsx.theme-fonts.arial", "pptx.theme-fonts.arial"], "Arial", "MS Gothic", "Arial", "MS PGothic"),
+    fonts_preset!("times", ["docx.design.theme-fonts.times", "xlsx.theme-fonts.times", "pptx.theme-fonts.times"], "Times New Roman", "MS Mincho", "Times New Roman", "MS PMincho"),
+    fonts_preset!("century-gothic", ["docx.design.theme-fonts.century-gothic", "xlsx.theme-fonts.century-gothic", "pptx.theme-fonts.century-gothic"], "Century Gothic", "Yu Gothic", "Century Gothic", "Yu Gothic"),
+    fonts_preset!("meiryo", ["docx.design.theme-fonts.meiryo", "xlsx.theme-fonts.meiryo", "pptx.theme-fonts.meiryo"], "Meiryo UI", "Meiryo UI", "Meiryo", "Meiryo"),
+];
+
+impl ThemeFontsPreset {
+    /// The theme's fonts this preset gives a file whose fonts are `current`. The East Asian faces of the presets are Japanese; in a UI of another East
+    /// Asian language (Chinese, Korean) the face is the one Office's file of the preset gives that language's script (GitHub #491,
+    /// `ibis_formats::theme_fonts`), and the file keeps its own when the files have none.
+    pub fn fonts(&self, current: Option<&ThemeFonts>) -> ThemeFonts {
+        let script = ibis_formats::ui_east_asian_script();
+        let east_asian = |preset: &str, major: bool, kept: Option<&String>| {
+            if script == "Jpan" {
+                Some(preset.to_string())
+            } else {
+                ibis_formats::theme_fonts::preset_script_face(self.id, script, major).map(str::to_string).or_else(|| kept.cloned())
+            }
+        };
+        ThemeFonts {
+            major: FontSet { latin: Some(self.major_latin.to_string()), east_asian: east_asian(self.major_ea, true, current.and_then(|f| f.major.east_asian.as_ref())), complex: None },
+            minor: FontSet { latin: Some(self.minor_latin.to_string()), east_asian: east_asian(self.minor_ea, false, current.and_then(|f| f.minor.east_asian.as_ref())), complex: None },
+        }
+    }
 }
 
 fn parse_hex(text: &str) -> Option<Rgb> {
@@ -82,6 +162,7 @@ fn parse_hex(text: &str) -> Option<Rgb> {
 impl BaseEditor {
     pub fn open_theme_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.theme_colors_ui.editing=false;
+        self.theme_colors_ui.fonts_only=false;
         self.end_text_edit(window, cx);
         let p = self.presentation();
         let have = p.theme_colors.clone();
@@ -97,13 +178,7 @@ impl BaseEditor {
         if colors.is_empty() {
             return self.set_status(crate::i18n::text("pptx.theme-panel.file-has-no-theme-colors").to_string(), cx);
         }
-        let font = |window: &mut Window, cx: &mut Context<Self>, v: &Option<String>| cx.new(|cx| InputState::new(window, cx).default_value(v.clone().unwrap_or_default()));
-        let fonts = [
-            font(window, cx, &fonts.major.latin),
-            font(window, cx, &fonts.major.east_asian),
-            font(window, cx, &fonts.minor.latin),
-            font(window, cx, &fonts.minor.east_asian),
-        ];
+        let fonts = font_inputs(&fonts, window, cx);
         if self.uses_shape_edit() {
             self.shape_edit.theme_panel = Some(ThemePanel { colors, fonts, error: None });
         }
@@ -221,13 +296,8 @@ impl BaseEditor {
                 entry.1 = rgb;
             }
         }
-        let text = |i: usize| Some(panel.fonts[i].read(cx).value().trim().to_string()).filter(|t| !t.is_empty());
         let old = self.presentation().theme_fonts.clone();
-        let fonts = ThemeFonts {
-            major: FontSet { latin: text(0), east_asian: text(1), complex: old.as_ref().and_then(|f| f.major.complex.clone()) },
-            minor: FontSet { latin: text(2), east_asian: text(3), complex: old.as_ref().and_then(|f| f.minor.complex.clone()) },
-        };
-        let fonts = Some(fonts).filter(|f| old.is_some() || *f != ThemeFonts::default());
+        let fonts = fonts_of_inputs(panel, old.as_ref(), cx);
         self.end_text_edit(window, cx);
         if colors != self.presentation().theme_colors || fonts != old {
             let commands = match &self.source {
@@ -307,6 +377,52 @@ impl BaseEditor {
     pub fn theme_panel(&mut self, cx: &mut Context<Self>) -> Option<SidebarPanel> {
         self.shared_theme_colors_panel(cx)
     }
+
+    /// Theme Fonts → Customize Fonts… (every format, GitHub #491): the theme's panel showing its heading and body fonts only (Latin, East Asian,
+    /// complex script), as Word's Create New Theme Fonts dialog; OK applies them through the format's own apply.
+    pub fn open_theme_fonts_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        crate::format::with_format!(self, theme_panel_open(self, window, cx));
+        self.theme_colors_ui.fonts_only = crate::format::with_format!(self, theme_panel(self)).is_some();
+        cx.notify();
+    }
+
+    /// The presentation's theme fonts preset (Design → Variants → Fonts).
+    pub fn apply_theme_fonts_preset(&mut self, preset_id: &str, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(preset) = THEME_FONTS_PRESETS.iter().find(|p| p.id == preset_id) else { return };
+        let old = self.presentation().theme_fonts.clone();
+        let fonts = Some(preset.fonts(old.as_ref()));
+        if fonts == old {
+            return;
+        }
+        let colors = self.presentation().theme_colors.clone();
+        self.end_text_edit(window, cx);
+        let commands = match &self.source {
+            Some(source) => source.retheme(self.presentation(), colors, fonts).map_err(|e| e.to_string()),
+            None => Ok(vec![Command::SetTheme { colors, fonts }]),
+        };
+        match commands {
+            Ok(commands) => self.run(commands, cx),
+            Err(err) => log::warn!("Could not change the theme fonts: {err}"),
+        }
+    }
+
+    /// Whether the presentation's theme has the preset's Latin faces.
+    pub fn is_theme_fonts_preset_active(&self, preset_id: &str) -> bool {
+        let Some(preset) = THEME_FONTS_PRESETS.iter().find(|p| p.id == preset_id) else { return false };
+        self.presentation().theme_fonts.as_ref().is_some_and(|f| f.major.latin.as_deref() == Some(preset.major_latin) && f.minor.latin.as_deref() == Some(preset.minor_latin))
+    }
+}
+
+/// The presentation's Theme Fonts list: the presets and Customize Fonts… (GitHub #491: the slides had none).
+pub fn theme_fonts_items(editor: &BaseEditor) -> Vec<MenuEntry> {
+    THEME_FONTS_PRESETS
+        .iter()
+        .map(|preset| {
+            let id = preset.id;
+            MenuItem::new(preset.pptx_command, crate::i18n::text(preset.label_key)).checked(editor.is_theme_fonts_preset_active(id)).on(move |e, w, cx| e.apply_theme_fonts_preset(id, w, cx)).into()
+        })
+        .chain(std::iter::once(MenuItem::tr("pptx.theme-fonts.customize").icon("tune").on(|e, w, cx| e.open_theme_fonts_panel(w, cx)).into()))
+        .collect()
 }
 
 pub fn theme_palette_items(editor: &BaseEditor) -> Vec<MenuEntry> {

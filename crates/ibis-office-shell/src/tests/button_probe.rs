@@ -61,6 +61,7 @@ impl Probe {
 }
 impl Drop for Probe {
     fn drop(&mut self) {
+        trace_only(false);
         ENABLED.with(|x| x.set(self.previous));
         DRY.with(|d|d.set(self.previous_dry));
         clear();
@@ -76,6 +77,22 @@ pub(crate) fn dispatched()->bool{
     DISPATCHED.with(|d|d.set(d.get()+1));
     DRY.with(Cell::get)
 }
+thread_local! {
+    static TRACE:std::cell::Cell<bool>=const{std::cell::Cell::new(false)};
+    static TRACED:std::cell::RefCell<Vec<String>>=const{std::cell::RefCell::new(Vec::new())};
+}
+/// K0283: presses are traced instead of run. A handler made by `chrome::traced` (`MenuItem::on`, `Menus::connect` and the formats' `handler`)
+/// says what it is (the id it was registered under and its closure's type: the crate, the module and the function that made it) and does nothing;
+/// what a press reached is read with [`take_traced`]. A handler made otherwise runs as it is and says nothing.
+pub fn trace_only(on:bool){TRACE.with(|t|t.set(on));TRACED.with(|t|t.borrow_mut().clear());}
+/// Whether a traced handler is to say what it is and not run.
+pub fn tracing()->bool{ENABLED.with(|x|x.get())&&TRACE.with(Cell::get)}
+/// A traced handler was reached.
+pub fn trace(origin:&str){TRACED.with(|t|t.borrow_mut().push(origin.to_string()));}
+/// How many traced handlers have been reached since the last `take_traced`.
+pub fn traced_len()->usize{TRACED.with(|t|t.borrow().len())}
+/// The handlers reached since the last call, in order.
+pub fn take_traced()->Vec<String>{TRACED.with(|t|std::mem::take(&mut *t.borrow_mut()))}
 /// How many presses have reached `chrome::dispatch` since the probe began.
 pub fn dispatch_count()->usize{DISPATCHED.with(Cell::get)}
 /// Presses are counted and their commands left undone (so a scenario can press every button, even those that open the system's dialogs).

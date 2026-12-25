@@ -13,7 +13,7 @@
 //! What cannot follow yet (tables, pivot tables, an array formula cut by
 //! the change) is an error, and nothing is written.
 
-use ibis_calc::formula::{Axis, adjust_references};
+use ibis_calc::formula::{Axis, adjust_name_references_in, adjust_references_in};
 use ibis_doc_model::sheet_ops::{StructureEdit, move_index, move_range};
 use ibis_doc_model::{CellRange, Presentation, Sheet, cell_name};
 use ibis_ooxml::{NodeId, Package, XmlDocument};
@@ -24,6 +24,7 @@ use crate::Error;
 
 const REL_DRAWING: &str = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/drawing";
 const REL_TABLE: &str = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/table";
+const REL_PIVOT_TABLE: &str = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/pivotTable";
 const REL_WORKSHEET: &str = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet";
 const REL_NS: &str = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
 const MAIN_NS: &str = "http://schemas.openxmlformats.org/spreadsheetml/2006/main";
@@ -119,6 +120,7 @@ pub(crate) fn replay(package: &mut Package, map: &mut SourceMap, before: &Presen
     let target = edit.sheet();
     let target_name = workbook.sheets.get(target).map(|s| s.name.clone()).ok_or_else(|| unsupported("このシートの行・列の挿入と削除"))?;
     let (axis, at, count) = edit.shift();
+    let sheets: Vec<String> = workbook.sheets.iter().map(|s| s.name.clone()).collect();
     for (index, part) in map.sheet_parts.iter().enumerate() {
         let Some(part) = part else { continue };
         let own = workbook.sheets[index].name.clone();
@@ -144,7 +146,7 @@ pub(crate) fn replay(package: &mut Package, map: &mut SourceMap, before: &Presen
             }
             let text = doc.text(f);
             if !text.is_empty() {
-                let new = adjust_references(&text, &own, &target_name, axis, at, count);
+                let new = adjust_references_in(&text, &sheets, &own, &target_name, axis, at, count);
                 if new != text {
                     doc.set_text(f, &new);
                 }
@@ -162,10 +164,10 @@ pub(crate) fn replay(package: &mut Package, map: &mut SourceMap, before: &Presen
             }
         }
         // Formulas of conditional formats and validations.
-        let texts: Vec<NodeId> = doc.descendants(root).into_iter().filter(|&n| matches!(doc.local_name(n), "formula" | "formula1" | "formula2")).collect();
+        let texts: Vec<NodeId> = doc.descendants(root).into_iter().filter(|&n| matches!(doc.local_name(n), "formula" | "formula1" | "formula2") && holds_formula(doc, n)).collect();
         for n in texts {
             let text = doc.text(n);
-            let new = adjust_references(&text, &own, &target_name, axis, at, count);
+            let new = adjust_references_in(&text, &sheets, &own, &target_name, axis, at, count);
             if new != text {
                 doc.set_text(n, &new);
             }
@@ -173,7 +175,7 @@ pub(crate) fn replay(package: &mut Package, map: &mut SourceMap, before: &Presen
         let points: Vec<_> = doc.descendants(root).into_iter().filter(|&n| doc.local_name(n) == "cfvo" && doc.attr(n, "type") == Some("formula")).collect();
         for n in points {
             if let Some(text) = doc.attr(n, "val").map(str::to_string) {
-                let new = adjust_references(&text, &own, &target_name, axis, at, count);
+                let new = adjust_references_in(&text, &sheets, &own, &target_name, axis, at, count);
                 if new != text { doc.set_attr(n, "val", &new); }
             }
         }
@@ -363,7 +365,7 @@ pub(crate) fn replay(package: &mut Package, map: &mut SourceMap, before: &Presen
                     for f in formulas {
                         let text = doc.text(f);
                         if !text.is_empty() {
-                            let new = adjust_references(&text, &target_name, &target_name, axis, at, count);
+                            let new = adjust_references_in(&text, &sheets, &target_name, &target_name, axis, at, count);
                             if new != text {
                                 doc.set_text(f, &new);
                             }
@@ -412,7 +414,7 @@ pub(crate) fn replay(package: &mut Package, map: &mut SourceMap, before: &Presen
         for n in names {
             let scope = doc.attr(n, "localSheetId").and_then(|v| v.parse::<usize>().ok()).and_then(|i| workbook.sheets.get(i)).map_or(target_name.clone(), |s| s.name.clone());
             let text = doc.text(n);
-            let new = adjust_references(&text, &scope, &target_name, axis, at, count);
+            let new = adjust_name_references_in(&text, &sheets, &scope, &target_name, axis, at, count);
             if new != text {
                 doc.set_text(n, &new);
             }
@@ -454,6 +456,20 @@ pub(crate) fn replay(package: &mut Package, map: &mut SourceMap, before: &Presen
             }
         }
     }
+    // Pivot tables: where they are on the changed sheet, and the cells they take their data from (K0382).
+    if let Some(Some(part)) = map.sheet_parts.get(target) {
+        let pivots: Vec<(String, String)> = package.relationships(part)?.into_iter().filter(|r| r.kind == REL_PIVOT_TABLE && !r.external).filter_map(|r| Some((r.id.clone(), r.target_part(part)?))).collect();
+        for (id, table) in pivots {
+            let doc = package.xml_mut(&table)?;
+            let Some(location) = doc.root_element().and_then(|root| doc.child(root, "location")) else { continue };
+            if !move_ref_attr(doc, location, "ref", axis, at, count) {
+                package.remove(&table);
+                let _ = package.remove_override(&table);
+                package.remove_relationship(part, &id)?;
+            }
+        }
+    }
+    super::pivots::follow_sources(package, &|f| adjust_references_in(f, &sheets, &target_name, &target_name, axis, at, count))?;
     // Charts' ranges.
     let charts: Vec<String> = package.names().filter(|n| n.starts_with("xl/charts/chart") && n.ends_with(".xml")).map(str::to_string).collect();
     for c in charts {
@@ -461,7 +477,8 @@ pub(crate) fn replay(package: &mut Package, map: &mut SourceMap, before: &Presen
         let Some(root) = original.root_element() else { continue };
         let refs: Vec<(NodeId, String)> = original.descendants(root).into_iter().filter(|&n| original.local_name(n) == "f").map(|n| (n, original.text(n))).collect();
         let changes: Vec<(NodeId, String)> = refs.into_iter().filter_map(|(n, t)| {
-            let new = adjust_references(&t, &target_name, &target_name, axis, at, count);
+            // (Of no sheet of its own: a chart names every sheet it reads, and one that reads another sheet is left as it is.)
+            let new = adjust_references_in(&t, &sheets, "", &target_name, axis, at, count);
             (new != t).then_some((n, new))
         }).collect();
         if changes.is_empty() {
@@ -585,6 +602,32 @@ fn change_sheet_xml(doc: &mut XmlDocument, root: NodeId, axis: Axis, at: u32, co
             }
         }
     }
+    // What Excel 2010 added, in the sheet's `extLst`: a rule about another sheet, a sparkline. Its cells are the text of an `xm:sqref`; where they are gone, so is it, and
+    // what held only it.
+    for n in doc.descendants(root) {
+        if doc.local_name(n) != "sqref" || !holds_formula(doc, n) {
+            continue;
+        }
+        let text = doc.text(n);
+        if let Some(new) = move_sqref(&text, axis, at, count) {
+            if new != text {
+                doc.set_text(n, &new);
+            }
+            continue;
+        }
+        let Some(mut gone) = doc.parent(n) else { continue };
+        while let Some(holder) = doc.parent(gone).filter(|&p| p != root) {
+            let left = doc.elements(holder).filter(|&c| c != gone && doc.local_name(c) == doc.local_name(gone)).count();
+            if left > 0 {
+                if doc.attr(holder, "count").is_some() {
+                    doc.set_attr(holder, "count", &left.to_string());
+                }
+                break;
+            }
+            gone = holder;
+        }
+        doc.detach(gone);
+    }
     if let Some(filter) = doc.child(root, "autoFilter")
         && !move_ref_attr(doc, filter, "ref", axis, at, count)
     {
@@ -627,6 +670,12 @@ fn change_sheet_xml(doc: &mut XmlDocument, root: NodeId, axis: Axis, at: u32, co
 
 // ----- Sheets added, deleted, renamed --------------------------------------
 
+/// Whether the element's own text is the formula. Of a rule about another sheet it is that of the `xm:f` inside (`x14:formula1`): that one is taken by itself, and
+/// writing the text of the outer one would take the `xm:f` away (Excel does not open the file).
+pub(super) fn holds_formula(doc: &XmlDocument, n: NodeId) -> bool {
+    doc.elements(n).next().is_none()
+}
+
 /// Every formula-bearing text of the workbook passed through `f`: cells'
 /// formulas, conditional formats' and validations' formulas of every
 /// sheet, the defined names and the charts' ranges.
@@ -643,7 +692,7 @@ fn rewrite_all(package: &mut Package, map: &SourceMap, f: &dyn Fn(&str) -> Strin
         let changes: Vec<(NodeId, String)> = original
             .descendants(root)
             .into_iter()
-            .filter(|&n| matches!(original.local_name(n), "f" | "formula" | "formula1" | "formula2" | "definedName"))
+            .filter(|&n| matches!(original.local_name(n), "f" | "formula" | "formula1" | "formula2" | "definedName") && holds_formula(&original, n))
             .filter_map(|n| {
                 let t = original.text(n);
                 let new = f(&t);
@@ -670,7 +719,7 @@ fn rewrite_all(package: &mut Package, map: &SourceMap, f: &dyn Fn(&str) -> Strin
             doc.set_attr(n, "val", &value);
         }
     }
-    Ok(())
+    super::pivots::follow_sources(package, f)
 }
 
 /// The workbook's `sheets` element and its `sheet` children.
@@ -709,6 +758,48 @@ fn shift_sheet_indexes(doc: &mut XmlDocument, index: usize, delta: i64) {
             }
         }
     }
+}
+
+/// Every window's active and first tabs, and every custom view's sheet, on a sheet of the workbook that shows (K0378): Excel does not open a workbook of one sheet whose `firstSheet` is 1
+/// (measured on Excel for Mac 2026-12-24), which is what the last of two sheets left when it was deleted. The nearest sheet before it that shows takes its place, or the first that does.
+pub(super) fn keep_views_on_sheets(package: &mut Package, workbook: &str) -> Result<(), Error> {
+    let doc = package.xml(workbook)?;
+    let (Some(root), Some((_, sheets))) = (doc.root_element(), sheet_elements(&doc)) else { return Ok(()) };
+    let visible: Vec<usize> = sheets.iter().enumerate().filter(|(_, s)| doc.attr(**s, "state").is_none_or(|s| s == "visible")).map(|(i, _)| i).collect();
+    let Some(&first) = visible.first() else { return Ok(()) };
+    let mut changes: Vec<(NodeId, &str, String)> = Vec::new();
+    let mut active = None;
+    for view in doc.child(root, "bookViews").into_iter().flat_map(|v| doc.children_named(v, "workbookView")) {
+        for attr in ["activeTab", "firstSheet"] {
+            let said = doc.attr(view, attr).and_then(|v| v.trim().parse::<usize>().ok()).unwrap_or(0);
+            let shown = if visible.contains(&said) { said } else { visible.iter().copied().rfind(|&i| i < said).unwrap_or(first) };
+            if attr == "activeTab" {
+                active.get_or_insert(shown);
+            }
+            // (Left out, it is the first sheet: a file whose first sheet is hidden is written that way by other programs, and opens.)
+            if shown != said && doc.attr(view, attr).is_some() {
+                changes.push((view, attr, shown.to_string()));
+            }
+        }
+    }
+    for view in doc.child(root, "customWorkbookViews").into_iter().flat_map(|v| doc.children_named(v, "customWorkbookView")) {
+        let there = doc.attr(view, "activeSheetId").is_none_or(|id| sheets.iter().any(|&s| doc.attr(s, "sheetId") == Some(id)));
+        if !there && let Some(id) = doc.attr(sheets[active.unwrap_or(first)], "sheetId") {
+            changes.push((view, "activeSheetId", id.to_string()));
+        }
+    }
+    if changes.is_empty() {
+        return Ok(());
+    }
+    let doc = package.xml_mut(workbook)?;
+    for (view, attr, value) in changes {
+        if value == "0" {
+            doc.remove_attr(view, attr);
+        } else {
+            doc.set_attr(view, attr, &value);
+        }
+    }
+    Ok(())
 }
 
 /// docProps/app.xml: the worksheet count and the sheet titles.
@@ -810,6 +901,7 @@ fn add_sheet(package: &mut Package, map: &mut SourceMap, index: usize, name: &st
 fn delete_sheet(package: &mut Package, map: &mut SourceMap, before: &Presentation, index: usize) -> Result<(), Error> {
     let workbook = before.workbook.as_deref().ok_or_else(|| unsupported("このシートの削除"))?;
     let name = workbook.sheets.get(index).map(|s| s.name.clone()).ok_or_else(|| unsupported("このシートの削除"))?;
+    let sheets: Vec<String> = workbook.sheets.iter().map(|s| s.name.clone()).collect();
     let part = map.sheet_parts.get(index).cloned().flatten();
     let sheet_id = map.sheet_ids.get(index).copied();
     // The sheet's element and relationship.
@@ -833,7 +925,7 @@ fn delete_sheet(package: &mut Package, map: &mut SourceMap, before: &Presentatio
         }
     }
     // References to it become #REF!.
-    rewrite_all(package, map, &|f| ibis_calc::formula::remove_sheet(f, &name))?;
+    rewrite_all(package, map, &|f| ibis_calc::formula::remove_sheet_in(f, &sheets, &name))?;
     // Its entries of the calculation chain.
     if let (Some(chain), Some(sid)) = (&map.calc_chain, sheet_id)
         && package.contains(chain)
@@ -998,7 +1090,17 @@ fn rename_sheet(package: &mut Package, map: &mut SourceMap, before: &Presentatio
     let element = *list.get(index).ok_or_else(|| Error::new("シートが見つかりません"))?;
     doc.set_attr(element, "name", name);
     let new = name.to_string();
-    rewrite_all(package, map, &|f| ibis_calc::formula::rename_sheet(f, &old, &new))?;
+    let sheets: Vec<String> = workbook.sheets.iter().map(|s| s.name.clone()).collect();
+    rewrite_all(package, map, &|f| ibis_calc::formula::rename_sheet_in(f, &sheets, &old, &new))?;
+    // The charts of its pivot tables name them with the sheet.
+    let charts: Vec<String> = package.names().filter(|n| n.starts_with("xl/charts/chart") && n.ends_with(".xml")).map(str::to_string).collect();
+    for part in charts {
+        let doc = package.xml(&part)?;
+        let Some(node) = doc.root_element().and_then(|root| doc.path(root, &["pivotSource", "name"])) else { continue };
+        if let Some(text) = ibis_doc_model::pivot::renamed_pivot_source(&doc.text(node), &old, &new) {
+            package.xml_mut(&part)?.set_text(node, &text);
+        }
+    }
     update_app(package, |names| {
         if let Some(n) = names.get_mut(index) {
             *n = new.clone();

@@ -5,7 +5,7 @@
 //! スプレッドシート, プレゼンテーション). It edits a copy of the orders of the format's scenes (`toolbar_layout`); OK keeps them in
 //! the settings, キャンセル and Esc drop them. While it is open the settings dialog is behind it (it is not drawn).
 //!
-//! Left: the commands to choose from (the menus' layout of the format, `menu_layout_data.rs`, folded by menu, with a search that
+//! Left: the commands to choose from (the menus' layout of the format, `menu-layout/*.tsv`, folded by menu, with a search that
 //! narrows them as it is typed). Right: the order of the scene being edited (`DataTable::reorder_list`). Under the scene's switch: the
 //! preview, drawn as the real toolbar is. The history (⌘Z) is the dialog's own.
 use std::collections::HashSet;
@@ -106,7 +106,7 @@ fn menu_commands(ext: &str) -> (Vec<SharedString>, Vec<Command>) {
             match item {
                 LayoutItem::Cmd(id) | LayoutItem::CmdOrPlanned { id, .. } => add(format!("{}{id}", layout::COMMAND), command_label(id), false, category, path, commands, seen),
                 LayoutItem::CmdAs { id, label_key } => add(format!("{}{id}", layout::COMMAND), command_label(label_key), false, category, path, commands, seen),
-                LayoutItem::Sub { id, label_key, items } => {
+                LayoutItem::Sub { id, label_key, items, .. } => {
                     let label = command_label(label_key);
                     if let Some(id) = id {
                         add(format!("{}{id}", layout::SUBMENU), label.clone(), true, category, path, commands, seen);
@@ -448,13 +448,16 @@ impl ToolbarCustomize {
     pub(crate) fn save(&self) {
         if self.ext == "qat" {
             let ids: Vec<String> = self.order_of(0).iter().filter_map(|k| k.strip_prefix(layout::COMMAND).map(str::to_string)).collect();
-            crate::qat::set(&ids);
+            let before: Vec<String> = self.original[0].iter().flatten().filter_map(|k| k.strip_prefix(layout::COMMAND).map(str::to_string)).collect();
+            crate::qat::set_from(&before, &ids);
             return;
         }
-        for (scene, order) in layout::scenes(self.ext).iter().zip(&self.orders) {
-            match order {
-                Some(keys) => layout::save(self.ext, scene.id, keys),
-                None => layout::reset(self.ext, scene.id),
+        // (A scene that was not touched is left as another window may have made it.)
+        for ((scene, order), before) in layout::scenes(self.ext).iter().zip(&self.orders).zip(&self.original).filter(|((_, order), before)| order != before) {
+            match (order, before) {
+                (Some(keys), None) => layout::save(self.ext, scene.id, keys),
+                (Some(keys), Some(before)) => layout::save_from(self.ext, scene.id, before, keys),
+                (None, _) => layout::reset(self.ext, scene.id),
             }
         }
     }
@@ -538,7 +541,7 @@ impl ToolbarCustomize {
 
 /// A key as the `&'static str` id of a button (each key once).
 fn static_id(key: &str) -> &'static str {
-    thread_local! {
+    ibis_tls::thread_local! {
         static IDS: std::cell::RefCell<std::collections::HashMap<String, &'static str>> = Default::default();
     }
     IDS.with(|ids| *ids.borrow_mut().entry(key.to_string()).or_insert_with(|| Box::leak(key.to_string().into_boxed_str())))
@@ -562,9 +565,17 @@ impl BaseEditor {
         commands.iter().filter_map(|c| c.key.strip_prefix(layout::COMMAND).map(str::to_string)).collect()
     }
 
+    /// The name the list and the row's button show for the command `id` in this window (for the scenarios): none when the menus do not have it.
+    pub fn quick_access_name(&self, id: &str) -> Option<SharedString> {
+        crate::chrome::quick_access_entry(&self.menus_for_buttons(), id).map(|entry| match entry {
+            crate::chrome::QuickAccess::Item(item) => item.label,
+            crate::chrome::QuickAccess::Menu(sub) => sub.label,
+        })
+    }
+
     /// The commands of the list that have no icon in this window's menus (the row shows a ring for them): their ids, with the submenu's own icon counted for a command whose menu entry has none.
     pub fn quick_access_without_icon(&self) -> Vec<String> {
-        let menus = self.menus();
+        let menus = self.menus_for_buttons();
         self.quick_access_candidates()
             .into_iter()
             .filter(|id| match crate::chrome::quick_access_entry(&menus, id) {
@@ -583,7 +594,7 @@ impl BaseEditor {
             return qat_catalog(None);
         }
         let (names, commands) = qat_catalog(Some(self.format_info().extension));
-        let menus = self.menus();
+        let menus = self.menus_for_buttons();
         let commands = commands
             .into_iter()
             .filter(|c| c.key.strip_prefix(layout::COMMAND).is_none_or(|id| crate::chrome::quick_access_entry(&menus, id).is_some()))
@@ -593,7 +604,7 @@ impl BaseEditor {
 
     /// Whether the toolbar's customization makes a button of the command `id` in this window (the menus have it).
     pub fn toolbar_command_is_a_button(&self, id: &str) -> bool {
-        layout::menu_button(&self.menus(), &format!("{}{id}", layout::COMMAND)).is_some()
+        layout::menu_button(&self.menus_for_buttons(), &format!("{}{id}", layout::COMMAND)).is_some()
     }
 
     /// Open the dialog for the format `ext` over the settings dialog.
@@ -604,7 +615,7 @@ impl BaseEditor {
         let mut state = ToolbarCustomize::new(ext, scene, catalog, window, cx);
         // The commands' icons are the open menus', for the format of the open document.
         if self.has_document && (self.format_info().extension == ext || ext == "qat") {
-            let menus = self.menus();
+            let menus = self.menus_for_buttons();
             let commands: Vec<Command> = state
                 .commands
                 .iter()
@@ -613,11 +624,11 @@ impl BaseEditor {
                     let id = c.key.split_once(':').map_or("", |(_, id)| id);
                     match crate::chrome::quick_access_entry(&menus, id) {
                         Some(crate::chrome::QuickAccess::Item(item)) => {
-                            c.label = item.label.clone();
+                            c.label = crate::chrome::menu_item_base_label(&item);
                             c.icon = item.icon.filter(|n| !n.is_empty());
                         }
                         Some(crate::chrome::QuickAccess::Menu(sub)) => {
-                            c.label = sub.label.clone();
+                            c.label = crate::i18n::text(&sub.label);
                             c.icon = sub.icon.filter(|n| !n.is_empty());
                         }
                         None => {}

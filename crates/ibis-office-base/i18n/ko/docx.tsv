@@ -367,7 +367,7 @@ docx.toolbar.subtitle	부제목
 docx.toolbar.heading-1	제목 1
 docx.toolbar.heading-2	제목 2
 docx.toolbar.heading-3	제목 3
-docx.toolbar.automatic-black	자동(검정)
+docx.toolbar.automatic-color	자동
 docx.toolbar.bright-green	밝은 녹색
 docx.toolbar.pink	분홍
 docx.toolbar.gray-25-percent	회색 25%
@@ -843,6 +843,7 @@ docx.design.theme-fonts.arial	Arial
 docx.design.theme-fonts.times	Times New Roman
 docx.design.theme-fonts.century-gothic	Century Gothic
 docx.design.theme-fonts.meiryo	메이리오
+docx.design.theme-fonts.customize	글꼴 사용자 지정…
 docx.design.set-as-default	기본값으로 설정
 docx.design.set-as-default.done	현재 스타일과 테마를 새 문서의 기본값으로 설정했습니다.
 docx.toolbar.right-left-text-direction	오른쪽에서 왼쪽으로 텍스트 방향
@@ -919,9 +920,6 @@ docx.read-only-recommended	읽기 전용 권장
 docx.infobar.final.title	최종본으로 표시됨
 docx.infobar.final.message	작성자가 편집을 자제하도록 이 문서를 최종본으로 표시했습니다.
 docx.infobar.final.edit-anyway	그래도 편집
-docx.infobar.readonly.title	읽기 전용 권장
-docx.infobar.readonly.message	변경할 내용이 없으면 읽기 전용으로 여는 것을 작성자가 권장합니다.
-docx.infobar.readonly.enable-editing	편집 사용
 docx.infobar.readmode.title	읽기 모드
 docx.infobar.readmode.message	이 문서는 읽기 전용 모드로 표시됩니다.
 docx.infobar.readmode.exit	인쇄 레이아웃으로 돌아가기
@@ -2439,3 +2437,12 @@ docx.borders-shading.table	표
 docx.borders-shading.paragraph	단락
 docx.ruby-panel.help-mouse	미리 보기에서 기준 글자를 선택하고 오른쪽 클릭으로 결합할 수 있습니다. 빨간 세로선이 표시되어 있을 때 오른쪽 클릭으로 분할할 수 있습니다.
 docx.ruby-panel.help-touch	미리 보기에서 기준 글자를 선택하고 길게 눌러서으로 결합할 수 있습니다. 빨간 세로선이 표시되어 있을 때 길게 눌러서으로 분할할 수 있습니다.
+docx.export-fhir-json	HL7 FHIR 문서(.json)…
+docx.fhir-exported	HL7 FHIR 번들을 내보냈습니다: {path}
+docx.white-space.hide-tooltip	두 번 클릭하여 공백 숨기기
+docx.white-space.show-tooltip	두 번 클릭하여 공백 표시
+docx.shape.cannot-group-chart	차트는 다른 도형과 그룹화할 수 없습니다
+docx.find.text-boxes-not-recorded	변경 내용을 추적하는 동안에는 텍스트 상자의 텍스트를 바꿀 수 없습니다. 변경 내용 추적을 끄고 다시 시도하세요.
+docx.table.sort-merged	병합된 셀이 있어 이 행들을 정렬할 수 없습니다. 위아래로 병합된 셀을 분할하세요.
+docx.text-box.table-rows-stay	텍스트 상자 안의 표의 행과 셀은 텍스트 편집으로 변경할 수 없습니다
+docx.controls-made-rich	저장했습니다. 텍스트 전용 컨트롤에 넣을 수 없는 항목(예: 링크)이 있어 서식 있는 텍스트로 바꾸었습니다: {controls}

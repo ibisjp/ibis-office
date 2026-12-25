@@ -11,7 +11,6 @@ use std::sync::Arc;
 
 use super::flow_layout::{Item, Pagination};
 use crate::shell::scenario::Scenario;
-use crate::ext::*;
 
 pub(crate) fn all() -> Vec<(&'static str, fn())> {
     vec![
@@ -86,8 +85,8 @@ fn make_with(name: &str, font: &str, half_points: u32, spacing: &str, grid: u32,
 }
 
 fn pages_of(file: &str) -> Arc<Pagination> {
-    let mut s = Scenario::open(file);
-    s.with(|e, _| super::flow_layout::pages(e.flow().expect("a document"), &e.resources))
+    // (Windows Word's: `pages_as_windows_word`.)
+    super::issue191_tests::pages_as_windows_word(&mut Scenario::open(file))
 }
 
 /// The baselines of the first kana of the three lines and of the paragraph after (あ か さ た).

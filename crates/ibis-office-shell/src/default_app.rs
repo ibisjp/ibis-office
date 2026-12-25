@@ -55,7 +55,7 @@ pub fn available_on(platform: Platform) -> bool {
     matches!(platform, Platform::Windows | Platform::Mac | Platform::Android | Platform::Linux)
 }
 
-thread_local! {
+ibis_tls::thread_local! {
     static FORCED_PLATFORM: std::cell::Cell<Option<Platform>> = const { std::cell::Cell::new(None) };
     static EXTRA_ROWS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
     static FORCED_MAC: RefCell<Option<Rc<dyn DefaultAppOs>>> = const { RefCell::new(None) };

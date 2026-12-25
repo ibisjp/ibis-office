@@ -341,7 +341,7 @@ pub(crate) fn keeps_at(sheet: &Sheet, rule: &Validation, value: &CellValue, row:
     cell.formula = None;
     with.put_cell(row, column, Some(cell));
     let shifted = ibis_calc::formula::shift(formula, row as i64 - base.0 as i64, column as i64 - base.1 as i64);
-    let book = super::conditional::OneSheet(&with);
+    let book = ibis_doc_model::sheet_calc::OneSheet(&with);
     match ibis_calc::recalc::evaluate(&book, (with.book_context.sheet_index, row, column), &shifted).0 {
         CellValue::Bool(b) => b,
         CellValue::Number(n) => n != 0.0,
@@ -452,6 +452,25 @@ impl BaseEditor {
         self.validation_list_items_at(rule, row, column)
     }
 
+    /// What a rule names for the cell (`row`, `column`): a defined name of one range is that range as it is for the cell (a reference without a `$` in
+    /// a name goes with the cell, K0475); anything else as it is written.
+    fn rule_range_text(&self, text: &str, row: u32, column: u32) -> String {
+        use ibis_calc::eval::Book as _;
+        let named = || {
+            let Ok(ibis_calc::formula::Expr::Name { sheet, name }) = ibis_calc::formula::parse(text) else { return None };
+            let view = ibis_doc_model::sheet_calc::BookView::new(self.presentation());
+            let scope = match &sheet {
+                Some(s) => Some(view.sheet_index(&s.first)?),
+                None => self.current_workbook_sheet_index(),
+            };
+            match ibis_calc::formula::name_at(&view.defined_name(&name, scope)?, (row, column)) {
+                Ok(ibis_calc::formula::Expr::Ref(area)) => Some(ibis_calc::formula::write_reference(&area)),
+                _ => None,
+            }
+        };
+        named().unwrap_or_else(|| text.to_string())
+    }
+
     /// The list of `rule` for the cell (`row`, `column`).
     pub(crate) fn validation_list_items_at(&self, rule: &Validation, row: u32, column: u32) -> Vec<String> {
         let Some(f) = rule.formula1.as_deref() else { return Vec::new() };
@@ -463,7 +482,7 @@ impl BaseEditor {
         // D2:E2 with `1-D3*2` reads E3 in E2).
         let moved = list_formula_at(rule, row, column);
         let clean = moved.as_str();
-        if let Ok(resolved) = self.resolve_range(clean) {
+        if let Ok(resolved) = self.resolve_range(&self.rule_range_text(clean, row, column)) {
             let mut out = Vec::new();
             for row in resolved.range.first_row..=resolved.range.last_row {
                 for column in resolved.range.first_column..=resolved.range.last_column {
@@ -500,13 +519,13 @@ impl BaseEditor {
                 return Some(n);
             }
             let clean = f.trim_start_matches('=').trim();
-            if let Ok(resolved) = self.resolve_range(clean) {
+            if let Ok(resolved) = self.resolve_range(&self.rule_range_text(clean, row, column)) {
                 if let Some(CellValue::Number(n)) = resolved.sheet.cell(resolved.range.first_row, resolved.range.first_column).map(|x| &x.value) {
                     return Some(*n);
                 }
             }
             let book = ibis_doc_model::sheet_calc::BookView::new(self.presentation());
-            let sheet_idx = self.presentation().slides.iter().position(|s| s.id == self.current_slide).unwrap_or(0);
+            let sheet_idx = self.presentation().workbook.as_ref().and_then(|w| w.sheets.iter().position(|s| s.slide == Some(self.current_slide))).unwrap_or(0);
             match ibis_calc::recalc::evaluate(&book, (sheet_idx, row, column), clean).0 {
                 CellValue::Number(n) => Some(n),
                 _ => None,

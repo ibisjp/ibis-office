@@ -10,6 +10,9 @@ pub use ibis_office_base::settings::get;
 /// K0214 (T1 / D30): how multiple files open on desktop (`"tab"` default, or `"window"`).
 pub const MULTIPLE_FILES_KEY: &str = "app.window.multiple-files";
 
+/// #424 (reopen): startup window sizing on desktop (`"start-fixed"` default, or `"remember-all"`).
+pub const STARTUP_WINDOW_SIZE_KEY: &str = "app.window.startup-size";
+
 /// K0261 (R20 / D9): global Web Layout page width setting (`"standard"`, `"wide"`, `"window"`, or custom pt number).
 pub const WEB_LAYOUT_PAGE_WIDTH_KEY: &str = "docx.web-layout.page-width";
 
@@ -221,6 +224,47 @@ impl Drop for MultipleFilesModeGuard {
     }
 }
 
+/// How the start window is sized on desktop (`設定 > 一般 > 起動時のウィンドウサイズ`, #424).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum StartupWindowSize {
+    /// Start window keeps its fixed layout width; editor windows remember bounds (default).
+    StartFixed,
+    /// Start window and editor windows share the remembered bounds (size, position, display).
+    RememberAll,
+}
+
+impl StartupWindowSize {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::StartFixed => "start-fixed",
+            Self::RememberAll => "remember-all",
+        }
+    }
+
+    pub fn parse(value: Option<&str>) -> Self {
+        match value.map(str::trim) {
+            Some("remember-all") => Self::RememberAll,
+            _ => Self::StartFixed,
+        }
+    }
+}
+
+/// Current setting for `設定 > 一般 > 起動時のウィンドウサイズ` (default: [`StartupWindowSize::StartFixed`]).
+pub fn startup_window_size() -> StartupWindowSize {
+    StartupWindowSize::parse(get(STARTUP_WINDOW_SIZE_KEY).as_deref())
+}
+
+/// Persist `設定 > 一般 > 起動時のウィンドウサイズ`.
+pub fn set_startup_window_size(mode: StartupWindowSize) {
+    set(STARTUP_WINDOW_SIZE_KEY, mode.as_str());
+}
+
+/// Whether start windows share the remembered document window size, position, and display (#424).
+/// Always `false` in single-window environments (iOS, Android, Web).
+pub fn remember_start_window_size() -> bool {
+    !crate::mobile_os::is_single_window() && startup_window_size() == StartupWindowSize::RememberAll
+}
+
 fn note_if_cached(key: &str) {
     if key == crate::settings_dialog::LIMITED_GRID_KEY {
         crate::settings_dialog::note_limited_grid_changed();
@@ -234,8 +278,14 @@ pub fn set(key: &str, value: &str) {
 }
 
 /// Update a user setting in place, invalidating derived caches when applicable.
-pub fn update(key: &str, f: impl FnOnce(Option<String>) -> Option<String>) {
+pub fn update(key: &str, f: impl Fn(Option<String>) -> Option<String> + Send + Sync + 'static) {
     ibis_office_base::settings::update(key, f);
+    note_if_cached(key);
+}
+
+/// Change the list a user setting keeps from `old`, as this window read it, to `new` (what another writer did to it meanwhile stays).
+pub fn update_list(key: &str, separator: char, old: &[String], new: &[String]) {
+    ibis_office_base::settings::update_list(key, separator, old, new);
     note_if_cached(key);
 }
 
@@ -331,5 +381,37 @@ mod tests {
         assert!(crate::settings_dialog::limited_grid());
         super::remove(key);
         assert!(!crate::settings_dialog::limited_grid(), "default is off after remove");
+    }
+
+    #[test]
+    fn startup_window_size_parse_and_single_window_guard() {
+        use super::{StartupWindowSize, remember_start_window_size, set_startup_window_size, startup_window_size};
+        assert_eq!(StartupWindowSize::parse(None), StartupWindowSize::StartFixed);
+        assert_eq!(StartupWindowSize::parse(Some("start-fixed")), StartupWindowSize::StartFixed);
+        assert_eq!(StartupWindowSize::parse(Some("remember-all")), StartupWindowSize::RememberAll);
+        assert_eq!(StartupWindowSize::parse(Some(" remember-all ")), StartupWindowSize::RememberAll);
+        for broken in ["", "x-unknown", "ALL-REMEMBERED", "REMEMBER-ALL", " ", "\u{3042}"] {
+            assert_eq!(StartupWindowSize::parse(Some(broken)), StartupWindowSize::StartFixed, "{broken:?}");
+        }
+        let _env = crate::test_env::settings_folder();
+        assert_eq!(startup_window_size(), StartupWindowSize::StartFixed);
+        assert!(!remember_start_window_size());
+        set_startup_window_size(StartupWindowSize::RememberAll);
+        assert_eq!(startup_window_size(), StartupWindowSize::RememberAll);
+        assert!(remember_start_window_size());
+        {
+            let _web = crate::mobile_os::ForcedSingleWindow::new();
+            assert!(!remember_start_window_size());
+        }
+        {
+            let _ios = crate::mobile_os::ForcedMobileOs::new();
+            assert!(!remember_start_window_size());
+        }
+        {
+            let _android = crate::mobile_os::ForcedAndroidOs::new();
+            assert!(!remember_start_window_size());
+        }
+        set_startup_window_size(StartupWindowSize::StartFixed);
+        assert!(!remember_start_window_size());
     }
 }

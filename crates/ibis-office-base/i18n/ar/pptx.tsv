@@ -875,6 +875,7 @@ pptx.timing-panel.transition-timing-slide-index	توقيت انتقال الشر
 pptx.copy-slide	نسخ الشريحة
 pptx.cut-slide	قص الشريحة
 pptx.paste-slide	لصق الشريحة
+pptx.paste-picture	صورة
 xlsx.new-note	ملاحظة جديدة
 xlsx.note-edit	تحرير الملاحظة
 xlsx.note-delete	حذف الملاحظة
@@ -1040,6 +1041,16 @@ pptx.theme-panel.heading-font-latin	خط العناوين (لاتيني)
 pptx.theme-panel.heading-font-east-asian	خط العناوين (آسيوي شرقي)
 pptx.theme-panel.body-font-latin	خط النص الأساسي (لاتيني)
 pptx.theme-panel.body-font-east-asian	خط النص الأساسي (آسيوي شرقي)
+pptx.theme-panel.heading-font-complex	خط العناوين (نص معقد)
+pptx.theme-panel.body-font-complex	خط النص الأساسي (نص معقد)
+pptx.theme-fonts	خطوط السمة
+pptx.theme-fonts.office	Office (Aptos)
+pptx.theme-fonts.calibri	Office 2007-2022 (Calibri)
+pptx.theme-fonts.arial	Arial
+pptx.theme-fonts.times	Times New Roman
+pptx.theme-fonts.century-gothic	Century Gothic
+pptx.theme-fonts.meiryo	Meiryo
+pptx.theme-fonts.customize	تخصيص الخطوط…
 pptx.theme-panel.theme-colors-fonts	ألوان السمة والخطوط
 chart.type.column	أعمدة متجمعة
 chart.type.column-stacked	أعمدة مكدّسة
@@ -1270,9 +1281,6 @@ pptx.infobar.final.edit-anyway	التحرير على أي حال
 pptx.infobar.legacy.title	[وضع التوافق] (PowerPoint 97-2003)
 pptx.infobar.legacy.message	فُتح هذا العرض التقديمي بالتنسيق القديم (وضع التوافق). حوّله إلى التنسيق الحالي لاستخدام جميع الميزات الجديدة.
 pptx.infobar.legacy.convert	التحويل إلى أحدث تنسيق
-pptx.infobar.readonly.title	يُوصى بالقراءة فقط
-pptx.infobar.readonly.message	يطلب المؤلف فتح هذا العرض التقديمي للقراءة فقط ما لم تكن بحاجة إلى إجراء تغييرات.
-pptx.infobar.readonly.enable-editing	تمكين التحرير
 pptx.properties-panel.presentation-properties	خصائص العرض التقديمي
 pptx.properties-panel.slides	الشرائح
 pptx.properties-panel.shapes	الأشكال

@@ -277,6 +277,10 @@ pub struct Resources {
     formats: HashMap<MediaId, MediaFormat>,
     sizes: HashMap<MediaId, (u32, u32)>,
     fonts: Fonts,
+    /// What `fonts` answered, by the typeface's name.
+    typefaces: crate::typeface_memo::TypefaceMemo,
+    /// The widest label of the charts' axes.
+    pub(crate) widest_labels: crate::chart_view::WidestLabels,
     text_system: Arc<TextSystem>,
     /// Invalidates worksheet layouts when document fonts/resources change.
     pub layout_generation: usize,
@@ -289,9 +293,12 @@ pub struct Resources {
     bitmaps: std::cell::RefCell<HashMap<String, Vec<u8>>>,
     /// What Word draws an underline and a strike from, in the installed font of a typeface (and of its bold) (`font_metrics::DecorationMetrics`).
     decoration: std::cell::RefCell<HashMap<(String, bool), Option<crate::font_metrics::DecorationMetrics>>>,
-    /// The web build's shaped widths of single characters (`text_width`), by font, size and character.
-    #[cfg(target_family = "wasm")]
-    char_widths: std::cell::RefCell<HashMap<(FontId, u32, char), f32>>,
+    /// Shaped widths of single characters (`text_width`), by font id, explicit fallbacks, size and character: the web build's, and those of a character
+    /// the font lacks. `Some(w)` means a glyph was found (including zero-width combining marks, `Some(0.0)`); `None` means no glyph was found (falls back to half an em).
+    char_widths: std::cell::RefCell<HashMap<(FontId, Option<gpui_kit::FontFallbacks>, u32, char), Option<f32>>>,
+    /// Box drawing and block element (`U+2500..=U+259F`) glyph coverage per resolved font family name
+    /// (independent of weight, slant, and size; K0279 U11).
+    box_drawing_coverage: std::cell::RefCell<HashMap<String, Arc<[bool; Self::BOX_DRAWING_COUNT]>>>,
     /// Draw as printed: sheets without their grid lines.
     pub print: bool,
     /// The slide show is drawn: an animated GIF plays (elsewhere it shows its first frame).
@@ -313,6 +320,8 @@ pub struct Resources {
     pub hide_document_text: bool,
     /// Word documents: the body is drawn faint while the header or footer is edited (the text is shown: `hide_document_text` off).
     pub dim_document_text: bool,
+    /// Word documents: hide header and footer items on screen while Print Layout white space is collapsed (#468; ignored when `print == true`).
+    pub hide_white_space: bool,
     /// A table's cells with no border drawn with a dashed grid line on the screen (Word's View Gridlines; never in print, PDF or an image; #355 R13).
     pub table_gridlines: bool,
     /// Word documents: the page is shown dark (表示 > ダークモード: a dark paper, the black of text and lines light), on the screen only.
@@ -366,6 +375,8 @@ pub struct Resources {
     theme_fonts: Option<ibis_doc_model::FontSet>,
     /// The frame of each video playing now, drawn in place of its poster.
     live: std::cell::RefCell<HashMap<MediaId, LiveFrame>>,
+    /// Counts the changes of `live`: a view that keeps what it drew (the edited slide's cached body) draws again when it moves (`live_generation`).
+    live_changes: std::cell::Cell<u64>,
     /// K0119 M6 (a test's reference): every picture is drawn by the way before the GPU took it (an SVG of the picture turned, cut and recoloured), not from its own texture on the
     /// GPU, so a test draws the same picture both ways and compares the pixels. Off but in the tests (`force_derived`).
     forced_derived: std::cell::Cell<bool>,
@@ -586,12 +597,12 @@ impl Resources {
         let pieces: Vec<crate::rich_text::Piece> = runs
             .iter()
             .map(|r| {
-                let style = self.with_theme_font(body.style.with_run(&r.style), &r.text);
+                let style = self.run_text_style(body, &r.style, &r.text);
                 let size = ibis_doc_model::autofit_font_size_pt(style.font_size_pt(), body.font_scale) * px_per_point * if r.style.baseline != 0 { 2.0 / 3.0 } else { 1.0 };
-                let font = self.fonts.font(&style);
+                let font = self.font(&style);
                 let (a, d) = self.metrics(&font);
                 // The advances of a typeface the PC lacks, as the text is drawn with (the caret and the boxes of its characters are where the drawing puts them).
-                let advance_table = style.font.as_deref().filter(|n| self.fonts.measured(n).is_none()).and_then(|n| crate::fallback_widths::fallback_advance_table(n, style.bold));
+                let advance_table = style.font.as_deref().filter(|n| self.measured(n).is_none()).and_then(|n| self.fallback_advance_table(n, style.bold, style.italic));
                 let sheet_line_em = if body.sheet_lines { self.sheet_line_em(&self.line_typeface(style.font.as_deref(), &font.family)).map(|(em, whole)| if whole && FIT_LINES.with(std::cell::Cell::get) { (self.sheet_fit_line_em(&self.line_typeface(style.font.as_deref(), &font.family)).unwrap_or(em), false) } else { (em, whole) }).map(|(em, whole)| crate::rich_text::SheetLine { em, whole, ascent: a * size, descent: d * size }) } else { None };
                 let word_line = if body.word_lines && !body.sheet_lines { self.sheet_line_em(&self.line_typeface(style.font.as_deref(), &font.family)).map(|(em, whole)| crate::rich_text::SheetLine { em, whole, ascent: a * size, descent: d * size }) } else { None };
                 crate::rich_text::Piece {
@@ -638,7 +649,7 @@ impl Resources {
         };
         let has_text = paragraph.runs.iter().any(|r| !r.text.is_empty());
         let first_line = if let Some(b) = paragraph.bullet.as_ref().filter(|_| has_text) {
-            let base = self.with_theme_font(body.style.with_run(&runs[0].style), &runs[0].text);
+            let base = self.run_text_style(body, &runs[0].style, &runs[0].text);
             (paragraph.indent + self.bullet_advance_emu(b, &base, first_size / px_per_point * (b.size as f32 / 100_000.0))).max(0)
         } else if paragraph.bullet.is_some() {
             0
@@ -784,8 +795,7 @@ impl Resources {
     }
 
     pub fn new(presentation: &Presentation, cx: &App) -> Self {
-        static NEXT_LAYOUT_GENERATION: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(1);
-        let layout_generation = NEXT_LAYOUT_GENERATION.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        let layout_generation = next_layout_generation();
         // (The text of metafile pictures is put by the metrics of the fonts: before the pictures are made.)
         crate::metafile_fonts::install(cx);
         crate::font_metrics::install_missing_face_metrics();
@@ -796,7 +806,8 @@ impl Resources {
         let mut images = HashMap::new();
         let mut sources = HashMap::new();
         for (id, (image, source)) in preload.prepared_now() {
-            if !ibis_formats::image_limit::bytes_within(&image.bytes) {
+            // K0298: the one gate; the source of a picture over the limit is made (shrunk) when it is asked for (`source`).
+            if !ibis_formats::image_limit::bytes_readable(&image.bytes) {
                 continue;
             }
             images.insert(id, image);
@@ -817,7 +828,7 @@ impl Resources {
         ibis_office_base::clock::debug_timing::report("resources: sizes", t);
         let t = ibis_office_base::clock::debug_timing::start();
         let mut fonts = Fonts::new(cx);
-        fonts.substitutions = presentation.font_substitutions.iter().map(|(k, v)| (k.clone(), v.clone())).collect();
+        fonts.substitutions = substitutions_of(presentation);
         // A presentation's text; Word's and Excel's draw such a typeface otherwise (`Fonts::family`).
         fonts.calibri_for_missing = presentation.flow.is_none() && presentation.workbook.is_none();
         fonts.docx_font_table = presentation.flow.as_ref().map(|f| f.font_table.clone());
@@ -867,6 +878,8 @@ impl Resources {
             formats,
             sizes,
             fonts,
+            typefaces: Default::default(),
+            widest_labels: Default::default(),
             text_system,
             layout_generation,
             metrics: Default::default(),
@@ -874,8 +887,8 @@ impl Resources {
             japanese: Default::default(),
             bitmaps: Default::default(),
             decoration: Default::default(),
-            #[cfg(target_family = "wasm")]
             char_widths: Default::default(),
+            box_drawing_coverage: Default::default(),
             print: false,
             animate_pictures: std::cell::Cell::new(false),
             live_gifs: Default::default(),
@@ -886,6 +899,7 @@ impl Resources {
             print_markup: true,
             hide_document_text: false,
             dim_document_text: false,
+            hide_white_space: false,
             table_gridlines: true,
             dark_page: false,
             web_layout_width_pt: None,
@@ -905,11 +919,36 @@ impl Resources {
             word_system: WordSystem::default(),
             theme_fonts: presentation.theme_fonts.as_ref().map(|t| t.minor.clone()),
             live: Default::default(),
+            live_changes: Default::default(),
             forced_derived: std::cell::Cell::new(false),
             sheets,
             edited_box: None,
             drawn_texts: Default::default(),
         }
+    }
+
+    /// The typefaces `presentation` has others drawn for (書体の代替, `font_substitutions`), as they are now: nothing is done when they are those this draws with, else what was kept of a typeface by
+    /// the name the document has is let go of and every layout made with this is an old one (`layout_generation`). Whether it was so (K0435: an open window went on with those of its opening).
+    /// What is kept by the font that is drawn (`metrics`, `char_widths`, `box_drawing_coverage`, the shaped lines) stays right.
+    pub fn follow_substitutions(&mut self, presentation: &Presentation) -> bool {
+        let (now, drawn) = (&presentation.font_substitutions, &self.fonts.substitutions);
+        if now.len() == drawn.len() && now.iter().all(|(name, other)| drawn.get(name) == Some(other)) {
+            return false;
+        }
+        self.fonts.substitutions = substitutions_of(presentation);
+        self.typefaces = Default::default();
+        self.widest_labels.forget();
+        self.row_metrics = Default::default();
+        self.japanese = Default::default();
+        self.bitmaps = Default::default();
+        self.decoration = Default::default();
+        self.forget_layouts();
+        true
+    }
+
+    /// Every layout made with this is an old one. (Not one more than the number was: that is the next `Resources`' own, or this one's next.)
+    pub fn forget_layouts(&mut self) {
+        self.layout_generation = next_layout_generation();
     }
 
     /// The frame of the video of clip `media` to draw now (`None`: its poster).
@@ -918,10 +957,22 @@ impl Resources {
         // picture-source-ok: the document's own picture of an image, with the compressed bytes shared with the model, or a derived one kept in a picture cache of `Resources`.
         // decode-ok: a video's live frame (BGRA from the player), not a picture of the file
         let frame=frame.and_then(|f|image::RgbaImage::from_raw(f.width,f.height,(*f.bgra).clone()).map(|bgra|Arc::new(RenderImage::new([image::Frame::new(bgra)])))); // picture-source-ok: a video's live frame, drawn once and not kept.
-        match frame {
-            Some(frame) => self.live.borrow_mut().insert(media, frame),
-            None => self.live.borrow_mut().remove(&media),
+        let changed = match frame {
+            Some(frame) => {
+                self.live.borrow_mut().insert(media, frame);
+                true
+            }
+            None => self.live.borrow_mut().remove(&media).is_some(),
         };
+        if changed {
+            self.live_changes.set(self.live_changes.get().wrapping_add(1));
+        }
+    }
+
+    /// How many times the videos' frames changed (`set_live_frame`): a cached view keyed by it shows each new frame (GitHub issue #497: the edited slide's body was kept
+    /// until an input changed its key, so a playing video stood still while the mouse did not move).
+    pub fn live_generation(&self) -> u64 {
+        self.live_changes.get()
     }
 
     /// Whether a frame of the video of clip `media` is being drawn.
@@ -998,9 +1049,10 @@ impl Resources {
             self.preload.add_inserted(ibis_doc_model::Media { id: media, format, data: data.clone() });
             return;
         }
-        self.add_source(media, image_format, data);
+        let drawn = ibis_formats::photo::as_stored(format, data);
+        self.add_source(media, image_format, &drawn);
         // picture-source-ok: the document's own picture of an image, with the compressed bytes shared with the model, or a derived one kept in a picture cache of `Resources`.
-        self.images.insert(media, Arc::new(Image::from_shared(image_format, data.clone())));
+        self.images.insert(media, Arc::new(Image::from_shared(image_format, drawn)));
     }
 
     /// The original pixel dimensions of `media`.
@@ -1044,20 +1096,15 @@ impl Resources {
             return ibis_formats::image_limit::bytes_within(&source.1).then(|| source.clone());
         }
         if let Some((_, Some(source))) = self.preload.prepared_one(media) {
-            if !ibis_formats::image_limit::bytes_within(&source.1) {
-                return None;
-            }
-            let source = crate::preload::ensure_svg_compatible_source(source);
+            // (The one gate is asked there: a picture over the limit is given shrunk to fit it, K0298.)
+            let source = crate::preload::svg_source(source)?;
             self.sources.borrow_mut().insert(media, source.clone());
             return Some(source);
         }
         // A picture put in after the file was opened straight into `images` (as the document's screen puts in its pictures, K0119 T5b): its own bytes, so that it is
         // turned, cut and shadowed as the slide's and the sheet's are (the shadow of its opaque parts, not of its frame).
         let image = self.images.get(&media)?;
-        if !ibis_formats::image_limit::bytes_within(&image.bytes) {
-            return None;
-        }
-        let source = (Self::encoding(image.format)?, image.bytes.clone());
+        let source = crate::preload::svg_source((Self::encoding(image.format)?, image.bytes.clone()))?;
         self.sources.borrow_mut().insert(media, source.clone());
         Some(source)
     }
@@ -1159,8 +1206,8 @@ impl Resources {
         }
         // An export draws each page once: a picture asked for bigger than it is held (decoded again at its own size, `Preload::note_shown`) is waited for, not drawn as
         // the grey box of a picture being read (K0119 T67: a document's picture with a negative crop was grey in its PDF).
-        // `wait_all` is there only where something waits for the pictures (an export, iOS); Android draws the picture when it is ready.
-        #[cfg(all(not(target_family = "wasm"), any(headless_export, target_os = "ios")))]
+        // `wait_all` is there only where something waits for the pictures (an export, iOS, Android's PDF made in the app, K0305 A13); a window draws the picture when it is ready.
+        #[cfg(all(not(target_family = "wasm"), any(headless_export, target_os = "ios", target_os = "android")))]
         if self.print && self.preload.is_reloading(media) {
             self.preload.wait_all();
         }
@@ -1179,12 +1226,17 @@ impl Resources {
                 if let Some(probe) = self.slide_probe.borrow_mut().as_mut() {
                     probe.pending_media.insert(media);
                 }
+                crate::drawn_once::waits(("media", media));
                 self.preload.is_reloading(media).then(|| body_picture::render(body_picture::reading()))
             }
             Err(()) => {
-                let image = self.images.get(&media).cloned().or_else(|| self.preload.prepared_one(media).map(|(img, _)| img))?;
+                let Some(image) = self.images.get(&media).cloned().or_else(|| self.preload.prepared_one(media).map(|(img, _)| img)) else {
+                    crate::drawn_once::lost(("media", media));
+                    return None;
+                };
                 // Never hand an oversized image (> MAX_SIDE) to GPUI or fallback decoders (K0192 / I1).
                 if !ibis_formats::image_limit::bytes_within(&image.bytes) {
+                    crate::drawn_once::lost(("media", media));
                     return None;
                 }
                 // A GIF put in after the file was opened plays in the slide show as one read from the file does.
@@ -1207,6 +1259,9 @@ impl Resources {
                 if self.formats.get(&media) == Some(&MediaFormat::Gif) {
                     if let Some(probe) = self.slide_probe.borrow_mut().as_mut() {
                         probe.ready_media.insert(media);
+                    }
+                    if crate::drawn_once::on() && !crate::preload::gif_opens(&image.bytes) {
+                        crate::drawn_once::lost(("media", media));
                     }
                     return Some(body_picture::file(image));
                 }
@@ -1272,7 +1327,6 @@ impl Resources {
         }
         // An export draws each page once and cannot wait for a thread's picture: one it did not make ahead (`rasterize_svg_pictures` makes those of the slides' shapes;
         // a flowing document's pictures are its pages') is made here, now, not left the grey box of a picture being read (K0119 T67b).
-        #[cfg(not(target_family = "wasm"))]
         if self.print && !self.broken_pictures.borrow().contains(&image.id()) {
             match crate::preload::rasterize_svg_now(&image, shown) {
                 Ok(raster) => {
@@ -1281,6 +1335,7 @@ impl Resources {
                 }
                 Err(err) => {
                     log::warn!("a picture made of an SVG could not be made: {err}");
+                    crate::drawn_once::lost(("image", image.id()));
                     self.broken_pictures.borrow_mut().insert(image.id());
                 }
             }
@@ -1329,7 +1384,7 @@ impl Resources {
     /// export does so before drawing: GPUI would rasterize them one after
     /// another (its headless executor runs on one thread), at the size of
     /// the picture itself.
-    #[cfg(any(headless_export, target_family = "wasm", target_os = "ios"))]
+    #[cfg(any(headless_export, target_family = "wasm", target_os = "ios", target_os = "android"))]
     pub fn rasterize_svg_pictures(&self, renderer: &SvgRenderer) {
         let mut images: Vec<Arc<Image>> = self.rotated.borrow().values().map(|(image, _)| image.clone()).collect();
         images.extend(self.clipped.borrow().values().cloned());
@@ -1389,19 +1444,44 @@ impl Resources {
     /// The typeface Word on Windows draws a character of typeface `name` with, where a Word document names one that Word's PC does not have (`Fonts::word_drawn_typeface`):
     /// a document's line heights and advances are those of the typeface drawn (K0275 §7). `None` where Word draws the typeface itself.
     pub fn word_drawn_typeface(&self, name: &str, east_asian: bool) -> Option<&'static str> {
-        self.fonts.word_drawn_typeface(name, east_asian)
+        self.typefaces.word_drawn[usize::from(east_asian)].get(name, || self.fonts.word_drawn_typeface(name, east_asian))
     }
 
     /// Whether the typeface `name` is installed (or embedded), under its own name or one this system gives it.
     pub fn has_typeface(&self, name: &str) -> bool {
-        self.fonts.available(name).is_some()
+        self.available(name).is_some()
+    }
+
+    /// Whether `name` is a Word document's typeface this Mac lacks itself (`Fonts::mac_word_lacks_itself`): Word for Mac draws it by the font table's altName or its own copy
+    /// of an Office typeface (#400). Always `false` on other systems.
+    pub fn mac_word_lacks_itself(&self, name: &str) -> bool {
+        self.typefaces.mac_word_lacks.get(name, || self.fonts.mac_word_lacks_itself(name))
+    }
+
+    /// The font table's altNames Word for Mac takes for a document's typeface the Mac lacks itself (`Fonts::mac_word_alt_names`); empty on other systems.
+    pub fn mac_word_alt_names(&self, name: &str) -> &[String] {
+        if self.mac_word_lacks_itself(name) { self.fonts.mac_alt_names_in_table(name) } else { &[] }
+    }
+
+    /// Whether the typeface `name` of a Word document is one of this Mac's own that Office does not ship (`Fonts::mac_own_typeface`): Word for Mac draws and measures it
+    /// as it is (#400). Always `false` on other systems.
+    pub fn mac_own_typeface(&self, name: &str) -> bool {
+        self.typefaces.mac_own.get(name, || self.fonts.mac_own_typeface(name))
+    }
+
+    /// The ascent and descent of `font` in ems as the text system gives them (CoreText on a Mac: `hhea`'s ascender and descender), not the Windows ones of its file
+    /// (`line_metrics`): what Word for Mac takes a line of a Mac's own typeface from (`mac_own_typeface`, #400).
+    pub fn system_ascent_descent(&self, font: &Font) -> (f32, f32) {
+        let id = self.text_system.resolve_font(font);
+        let em = px(1000.0);
+        (f32::from(self.text_system.ascent(id, em)).abs() / 1000.0, f32::from(self.text_system.descent(id, em)).abs() / 1000.0)
     }
 
     /// Whether the typeface `name` itself is here (installed or embedded, by any of its names), so that its file gives its measures: not where only a cross-system
     /// stand-in of another design is (K0273's Segoe UI drawn in Arial on a Mac), which `has_typeface` counts for drawing. Every measure read from a typeface's file,
     /// or taken from the tables of a typeface the PC lacks, asks this.
     pub fn has_typeface_itself(&self, name: &str) -> bool {
-        self.fonts.measured(name).is_some()
+        self.measured(name).is_some()
     }
 
     /// Whether a typeface picked from a font list goes to the East Asian slot too (Word sets an East Asian typeface for both scripts, a Latin one for Latin text only; GitHub
@@ -1419,12 +1499,15 @@ impl Resources {
     /// What a bullet of the symbol typeface `face` and its glyph `code` is drawn with here (GitHub issue #385): the typeface's own glyph
     /// where the typeface is here and has it, else the character that stands in for it. Every bullet of a symbol typeface asks this.
     pub fn symbol_bullet(&self, face: &str, code: char) -> crate::symbol_glyph::SymbolBullet {
-        crate::symbol_glyph::symbol_bullet(face, code, |f, c| {
-            let Some((family, weight)) = self.fonts.available(f) else { return false };
-            let font = Font { weight, ..font(family) };
-            let id = self.text_system.resolve_font(&font);
-            self.text_system.advance(id, px(12.0), c).is_ok()
-        })
+        crate::symbol_glyph::symbol_bullet(face, code, |f, c| self.typeface_has_char(f, c))
+    }
+
+    /// Whether the typeface named `name`, as this PC has it, has a glyph for `c` (false where the PC lacks the typeface).
+    pub fn typeface_has_char(&self, name: &str, c: char) -> bool {
+        let Some((family, weight)) = self.available(name) else { return false };
+        let font = Font { weight, ..font(family) };
+        let id = self.text_system.resolve_font(&font);
+        self.text_system.advance(id, px(12.0), c).is_ok()
     }
 
     /// What `s`, a bullet of a symbol typeface, is drawn with here: [`Self::symbol_bullet`] of its typeface and code (the one question).
@@ -1455,6 +1538,45 @@ impl Resources {
         &self.text_system
     }
 
+    /// First code point and count of the box drawing and block elements block (`U+2500..=U+259F`) cached by `box_drawing_coverage`.
+    pub const BOX_DRAWING_FIRST: u32 = 0x2500;
+    pub const BOX_DRAWING_COUNT: usize = 0xa0;
+
+    /// Which box drawing characters and block elements (`U+2500..=U+259F`) the resolved font family `family`
+    /// has glyphs for, independent of weight, slant, and size. Computed once per resolved family name and
+    /// cached for the lifetime of `Resources` (K0279 U11).
+    pub fn box_drawing_coverage(&self, family: &str) -> Arc<[bool; Self::BOX_DRAWING_COUNT]> {
+        if let Some(cov) = self.box_drawing_coverage.borrow().get(family) {
+            return cov.clone();
+        }
+        let id = self.text_system.resolve_font(&gpui_kit::font(family.to_string()));
+        let mut cov = [false; Self::BOX_DRAWING_COUNT];
+        for (i, slot) in cov.iter_mut().enumerate() {
+            *slot = char::from_u32(Self::BOX_DRAWING_FIRST + i as u32)
+                .is_some_and(|c| self.text_system.advance(id, px(16.0), c).is_ok());
+        }
+        let cov = Arc::new(cov);
+        self.box_drawing_coverage.borrow_mut().insert(family.to_string(), cov.clone());
+        cov
+    }
+
+    /// How many lists of category labels were measured for this document's charts (`chart_view::WidestLabels`, for the scenarios).
+    #[cfg(any(test, feature = "scenarios"))]
+    pub fn label_lists_measured(&self) -> usize {
+        self.widest_labels.measured()
+    }
+
+    /// Number of resolved font families cached in `box_drawing_coverage` (K0279 U11).
+    pub fn box_drawing_coverage_cache_len(&self) -> usize {
+        self.box_drawing_coverage.borrow().len()
+    }
+
+    /// The unitsPerEm of the font `font` is drawn with, where its bold is synthesized (drawn by thickening the regular glyphs: the typeface has no bold face).
+    pub fn synthetic_bold_units_per_em(&self, font: &Font) -> Option<u32> {
+        let id = self.text_system.resolve_font(font);
+        self.text_system.synthetic_style(id).0.then(|| self.text_system.units_per_em(id))
+    }
+
     /// The width of `text` in `font` at `size` pixels, from the characters'
     /// advances (text is laid out without kerning).
     pub fn text_width(&self, text: &str, font: &Font, size: f32) -> f32 {
@@ -1478,12 +1600,12 @@ impl Resources {
                 // letters closed up and its wide ones apart (#126). The shaped width of the one character has the replaced advance.
                 #[cfg(target_family = "wasm")]
                 if (c as u32) < 0x2e80 && !c.is_control() {
-                    let key = (id, size.to_bits(), c);
-                    if let Some(&w) = self.char_widths.borrow().get(&key) {
+                    let key = (id, font.fallbacks.clone(), size.to_bits(), c);
+                    if let Some(&Some(w)) = self.char_widths.borrow().get(&key) {
                         return w;
                     }
                     let w = f32::from(self.text_system.layout_width(id, px(size), c));
-                    self.char_widths.borrow_mut().insert(key, w);
+                    self.char_widths.borrow_mut().insert(key, Some(w));
                     return w;
                 }
                 match self.text_system.advance(id, px(size), c) {
@@ -1497,10 +1619,30 @@ impl Resources {
                         f32::from(self.window_text_system().shape_line(s.into(), px(size), &[run], None).width)
                     }
                     Err(_) if c as u32 >= 0x2e80 => size,
-                    Err(_) => size * 0.5,
+                    // A character the font lacks is drawn in the typeface the text system falls back to (e.g. box drawing characters in Segoe UI, Thai/Hindi
+                    // letters in Times New Roman), so it takes that glyph's advance: the width the shaper gives the one character, the same shaping that draws
+                    // it (`fallback_width`). Measuring it at half an em overlapped glyphs with the next character (K0279, K0129).
+                    Err(_) => self.fallback_width(id, font, size, c).unwrap_or(size * 0.5),
                 }
             })
             .sum()
+    }
+
+    /// The advance of `c` where `font` lacks it: the width the text system's shaper gives the character alone, in the typeface it falls back to, which is the
+    /// one the line is drawn in (`shape_line`, the drawing's own choice of the fallback: there is no second one here). `None` where the shaper finds no glyph
+    /// either (the font's missing glyph); `Some(0.0)` when a zero-width combining mark is found so caching never expands it to half an em.
+    fn fallback_width(&self, id: FontId, font: &Font, size: f32, c: char) -> Option<f32> {
+        let key = (id, font.fallbacks.clone(), size.to_bits(), c);
+        if let Some(&w) = self.char_widths.borrow().get(&key) {
+            return w;
+        }
+        let s = c.to_string();
+        let run = gpui_kit::TextRun { len: s.len(), font: font.clone(), color: gpui_kit::black(), background_color: None, underline: None, strikethrough: None };
+        let line = self.window_text_system().shape_line(s.into(), px(size), &[run], None);
+        let found = line.runs.iter().flat_map(|r| r.glyphs.iter()).any(|g| g.id.0 != 0);
+        let w = found.then(|| f32::from(line.width));
+        self.char_widths.borrow_mut().insert(key, w);
+        w
     }
 
     /// Whether the font of typeface `name` says it supports the Japanese code page (see `font_metrics::font_file_has_japanese`); `None` when
@@ -1513,7 +1655,7 @@ impl Resources {
     /// family the text is drawn in.
     pub fn line_typeface(&self, requested: Option<&str>, family: &str) -> String {
         match requested.map(str::trim) {
-            Some(n) if self.fonts.measured(n).is_none() && crate::font_metrics::office_font_face(n, false, false).is_some() => n.to_string(),
+            Some(n) if self.measured(n).is_none() && crate::font_metrics::office_font_face(n, false, false).is_some() => n.to_string(),
             _ => family.to_string(),
         }
     }
@@ -1552,7 +1694,7 @@ impl Resources {
         if let Some(v) = self.bitmaps.borrow().get(name) {
             return v.iter().any(|&p| u32::from(p) == ppem);
         }
-        let v = if self.fonts.measured(name).is_some() {
+        let v = if self.measured(name).is_some() {
             let font = self.font(&TextStyle { font: Some(name.to_string()), ..TextStyle::default() });
             let id = self.text_system.resolve_font(&font);
             self.text_system.font_tables(id, &[*b"EBLC"]).map(|(data, index)| crate::font_metrics::font_file_bitmap_ppems(&data, index)).unwrap_or_default()
@@ -1567,7 +1709,7 @@ impl Resources {
     /// The line of an East Asian typeface of a worksheet's shape as Excel sets a box that fits its text on the screen, in ems: 1.3 of its Windows ascent plus descent (`S` in font units; for the ＭＳ typefaces
     /// 256 x 1.3 / 256 = 1.3), not cut to whole pixels. Excel 365 (2026-12-01, `tasks/doc/test-design/K0142-office.md`): ＭＳ 明朝 11, 18 and 36 pt gave lines of 14.3, 23.4 and 46.8 pt, 游ゴシック 11, 18 and 36
     /// pt 18.41, 30.12 and 60.24 pt. `None` where the typeface is not an East Asian one or its file is not here.
-    /// The 1.3 is a measured value the user allowed as an exception (2026-12-08, board d-K0142 answer A; docs/rule/implimentationRule.md): only here.
+    /// The 1.3 is a measured value the user allowed as an exception (2026-12-08, board d-K0142 answer A; docs/rule/measuredConstantsRule.md): only here.
     pub fn sheet_fit_line_em(&self, name: &str) -> Option<f32> {
         let n = name.trim();
         if ["ＭＳ 明朝", "ＭＳ ゴシック", "ＭＳ Ｐ明朝", "ＭＳ Ｐゴシック", "ＭＳ明朝", "ＭＳゴシック", "ＭＳＰ明朝", "ＭＳＰゴシック", "MS Mincho", "MS Gothic", "MS PMincho", "MS PGothic"].contains(&n) {
@@ -1587,7 +1729,7 @@ impl Resources {
         if let Some(&v) = self.japanese.borrow().get(name) {
             return v;
         }
-        let v = self.fonts.measured(name).map(|_| {
+        let v = self.measured(name).map(|_| {
             let font = self.font(&TextStyle { font: Some(name.to_string()), ..TextStyle::default() });
             let id = self.text_system.resolve_font(&font);
             self.text_system.font_tables(id, &METRIC_TABLES).is_some_and(|(data, index)| crate::font_metrics::font_file_has_japanese(&data, index))
@@ -1598,12 +1740,18 @@ impl Resources {
 
     /// What Word draws an underline and a strike from (`font_metrics::DecorationMetrics`) in the file of typeface `name` (its bold file when `bold`): the
     /// installed font's, else the table of the typefaces Office ships (`office_decoration_metrics`), else `None`.
+    /// Word for Mac draws an Office typeface the Mac lacks with Word's own copy of it (`mac_word_lacks_itself`): its values are the table's
+    /// (`office_face_decoration_metrics`), not those of the stand-in's file that measures it here (Carlito for Calibri: 194/2048 em thick against Calibri's 134/2048, which
+    /// is Word for Mac's 0.72 pt at 11 pt; #400 item 5).
     pub fn decoration_metrics(&self, name: &str, bold: bool) -> Option<crate::font_metrics::DecorationMetrics> {
         let key = (name.to_string(), bold);
         if let Some(&v) = self.decoration.borrow().get(&key) {
             return v;
         }
-        let v = if self.fonts.measured(name).is_some() {
+        let office = self.mac_word_lacks_itself(name).then(|| crate::font_metrics::office_face_decoration_metrics(name, bold)).flatten();
+        let v = if office.is_some() {
+            office
+        } else if self.measured(name).is_some() {
             let font = self.font(&TextStyle { font: Some(name.to_string()), bold, ..TextStyle::default() });
             let id = self.text_system.resolve_font(&font);
             self.text_system.font_tables(id, &METRIC_TABLES).and_then(|(data, index)| crate::font_metrics::font_file_decoration_metrics(&data, index))
@@ -1624,12 +1772,20 @@ impl Resources {
 
     /// `font_metrics::WinRowMetrics` in the installed font file of typeface `name` for the requested `(bold, italic)` style;
     /// `None` when the typeface is not installed or its font file cannot be read.
+    /// A Word document's Office typeface a Mac lacks itself (`mac_word_lacks_itself`), measured here by a stand-in of another design, takes the table of the typefaces
+    /// Office ships (`office_font_face_or_regular`), as `decoration_metrics` does: Word for Mac draws it with its own copy (#400 (4): Century at 11 pt is 13.2 pt a line in
+    /// Word for Mac, (2019 + 442) / 2048 em of Century's file; Times New Roman's file, which stands in for it here, gives 12.66).
     pub fn win_row_metrics_styled(&self, name: &str, bold: bool, italic: bool) -> Option<std::rc::Rc<crate::font_metrics::WinRowMetrics>> {
         let key = (name.to_string(), bold, italic);
         if let Some(m) = self.row_metrics.borrow().get(&key) {
             return m.clone();
         }
         let m = (|| {
+            if self.mac_word_lacks_itself(name) {
+                if let Some(own_copy) = self.office_font_face_or_regular(name, bold, italic) {
+                    return Some(own_copy);
+                }
+            }
             if !self.has_typeface_itself(name) {
                 return None;
             }
@@ -1642,11 +1798,22 @@ impl Resources {
         m
     }
 
+    /// The metrics whose average character width (`WinRowMetrics::half_avg_char_width_em`) is that of the typeface `name`: its own file's, or where the PC lacks it the table of the
+    /// typefaces Office ships, or else those of the one that stands in for it. A stand-in has the widths of the typeface's characters and another average: Liberation Serif's half
+    /// is 0.274 em, Times New Roman's 0.200 (K0503: on Linux the space after a Latin letter was a third wider than Word's).
+    pub fn average_width_metrics(&self, name: &str, bold: bool, italic: bool) -> Option<std::rc::Rc<crate::font_metrics::WinRowMetrics>> {
+        let by_file = || self.win_row_metrics_styled(name, bold, italic);
+        if self.typefaces.itself.get(name, || self.fonts.itself(name).is_some()) {
+            return by_file();
+        }
+        self.office_font_face_or_regular(name, bold, italic).filter(|m| m.half_avg_char_width_em().is_some()).or_else(by_file)
+    }
+
     /// The values Excel for Windows' rows of the typeface `name` follow (`font_metrics::WinRowMetrics`): the installed typeface's file (`win_row_metrics`), or else the table of the typefaces
     /// Office ships, by the one rule of `font_metrics::excel_row_metrics_by` (which GDI's text metrics take too where GDI is not there). The fit of a row (`ibis-office-xlsx`'s `row_fit`) and the
     /// printed row's factor (`file_row_factor`) ask it.
     pub fn excel_row_metrics(&self, name: &str) -> Option<std::rc::Rc<crate::font_metrics::WinRowMetrics>> {
-        crate::font_metrics::excel_row_metrics_by(name, || self.win_row_metrics(name.trim()))
+        crate::font_metrics::excel_row_metrics_by(name, || self.fonts.itself(name.trim()).is_some(), || self.win_row_metrics(name.trim()))
     }
 
     /// The ink of the glyph the typeface `name` has for `c`: its lowest and highest points above the baseline (`yMin`, `yMax` of the glyph's box in the font file, in ems);
@@ -1717,7 +1884,7 @@ impl Resources {
     /// when the typeface is installed or its widths are not known.
     pub fn substitute_scale(&self, requested: Option<&str>, font: &Font) -> f32 {
         let Some(name) = requested else { return 1.0 };
-        if self.fonts.measured(name).is_some() {
+        if self.measured(name).is_some() {
             return 1.0;
         }
         // Digit widths in ems, as Office prints them. (Calibri, 0.507, is
@@ -1741,7 +1908,7 @@ impl Resources {
     /// would draw kanji at 0.76 of their size).
     pub(crate) fn substitute_scale_for(&self, requested: Option<&str>, font: &Font, sample: &str) -> f32 {
         let Some(name) = requested else { return 1.0 };
-        if !(name.starts_with("ＭＳ") || name.starts_with("MS ")) || sample.is_ascii() || self.fonts.measured(name).is_some() { // i18n-ok（フォント名の照合（ＭＳ で始まる名前の判定）。i18n-ok）
+        if !(name.starts_with("ＭＳ") || name.starts_with("MS ")) || sample.is_ascii() || self.measured(name).is_some() { // i18n-ok（フォント名の照合（ＭＳ で始まる名前の判定）。i18n-ok）
             return self.substitute_scale(requested, font);
         }
         let expected: f32 = sample
@@ -1761,6 +1928,19 @@ impl Resources {
 
     /// `style` for `text`, a run with no typeface of its own taking the
     /// theme's body font for its script (as PowerPoint's `+mn-lt` / `+mn-ea`).
+    /// A run's style in its text body: the body's, with the run's own. A run that names no typeface takes the theme's for its text
+    /// (`with_theme_font`), not the body's, which is the first run's (the ribbon shows it): PowerPoint draws such a run after a run in Arial in the
+    /// theme's East Asian typeface (#400 R5: Microsoft 365 for Windows' PDF of test/fixtures/issue400-ea-fallback/t/p-theme-ea-after-latin.pptx, ＭＳ 明朝).
+    /// A typeface that is the body's own stays (a box made on a worksheet is in the workbook's Normal font, and its runs name none).
+    pub fn run_text_style(&self, body: &TextBody, run: &ibis_doc_model::RunStyle, text: &str) -> TextStyle {
+        let mut style = body.style.with_run(run);
+        let first_run_s = || body.style.font.is_some() && body.paragraphs.iter().flat_map(|p| &p.runs).next().is_some_and(|r| r.style.font == body.style.font);
+        if run.font.is_none() && self.theme_fonts.is_some() && first_run_s() {
+            (style.font, style.fallback_font) = (None, None);
+        }
+        self.with_theme_font(style, text)
+    }
+
     pub(crate) fn with_theme_font(&self, mut style: TextStyle, text: &str) -> TextStyle {
         if style.font.is_none()
             && let Some(fonts) = &self.theme_fonts
@@ -1778,22 +1958,92 @@ impl Resources {
         // A symbol typeface's bullet (Wingdings) is as wide as the typeface's own glyph at the full size (092: Wingdings 'u' is 0.986 em, so
         // the text of a 28 pt line starts 27.6 pt from the bullet's left, past the hanging indent; the stand-in character is narrower).
         if let Some((sym, code)) = b.symbol.as_ref().and_then(|s| self.own_symbol(s).map(|c| (s, c))) {
-            let font = self.fonts.font(&TextStyle { font: Some(sym.font.clone()), bold: false, italic: false, ..base.clone() });
+            let font = self.font(&TextStyle { font: Some(sym.font.clone()), bold: false, italic: false, ..base.clone() });
             let full = size_pt * 100.0 / sym.stand_in_percent.max(1) as f32;
             return (self.text_width(&code.to_string(), &font, full) * EMU_PER_POINT as f32) as i64;
         }
         match &b.font {
             Some(name) if b.picture.is_none() && b.auto.is_none() => {
-                let font = self.fonts.font(&TextStyle { font: Some(name.clone()), bold: false, italic: false, ..base.clone() });
+                let font = self.font(&TextStyle { font: Some(name.clone()), bold: false, italic: false, ..base.clone() });
                 (self.text_width(&b.text, &font, size_pt) * EMU_PER_POINT as f32) as i64
             }
             _ => (size_pt * 0.55 * EMU_PER_POINT as f32) as i64 * b.text.chars().count().max(1) as i64,
         }
     }
 
+    /// Excel's and PowerPoint's East Asian text where the typeface it falls to (ＭＳ ゴシック, `font`'s family) lacks one of its ideographs: the
+    /// whole of it is drawn in Microsoft JhengHei, not the characters it lacks alone (#400 R4: Microsoft 365 for Windows' PDFs of
+    /// test/fixtures/issue400-ea-fallback X1 to X3 and P1 to P4, a Simplified Chinese text in a typeface the PC lacks: every character in
+    /// Microsoft JhengHei, `matrix.windows.tsv`). A fallback typeface measured on Office, as `fallback_typefaces.tsv` is
+    /// (docs/rule/measuredConstantsRule.md). `None` where `font` has every ideograph of `text`, or the PC lacks Microsoft JhengHei.
+    pub fn whole_run_east_asian(&self, font: &Font, text: &str) -> Option<Font> {
+        let lacks = self.lacks_an_ideograph(font)?;
+        if !lacks(text) {
+            return None;
+        }
+        Some(Font { family: self.whole_run_family()?, fallbacks: None, ..font.clone() })
+    }
+
+    /// The family `whole_run_east_asian` draws in (Microsoft JhengHei), where the PC has it.
+    pub fn whole_run_family(&self) -> Option<SharedString> {
+        self.available("Microsoft JhengHei").map(|(family, _)| family)
+    }
+
+    /// Whether a text has a CJK character `font`'s own face (not its fallbacks) lacks, asked later without `self` (a sheet's cells are laid out
+    /// from their fonts alone). `None` where the PC lacks Microsoft JhengHei, so that the question is not asked for nothing.
+    pub fn lacks_an_ideograph(&self, font: &Font) -> Option<std::sync::Arc<dyn Fn(&str) -> bool + Send + Sync>> {
+        self.available("Microsoft JhengHei")?;
+        let ts = self.text_system.clone();
+        let id = ts.resolve_font(&Font { fallbacks: None, ..font.clone() });
+        Some(std::sync::Arc::new(move |text: &str| text.chars().any(|c| crate::rich_text::is_cjk(c) && !c.is_ascii() && ts.advance(id, px(12.0), c).is_err())))
+    }
+
     /// The installed font to draw `style` with.
     pub fn font(&self, style: &TextStyle) -> Font {
-        self.fonts.font(style)
+        let Some(name) = style.font.as_deref() else { return self.fonts.font(style) };
+        let (bold, italic, kerned) = (style.bold, style.italic, kerned(style));
+        let made = self.typefaces.fonts.get(name, Default::default);
+        if let Some(kept) = made.borrow().iter().find(|m| (m.bold, m.italic, m.kerned) == (bold, italic, kerned) && m.fallback == style.fallback_font) {
+            return kept.font.clone();
+        }
+        let font = self.fonts.font(style);
+        made.borrow_mut().push(crate::typeface_memo::StyledFont { bold, italic, kerned, fallback: style.fallback_font.clone(), font: font.clone() });
+        font
+    }
+
+    /// `Fonts::available`, looked up once for each name.
+    fn available(&self, name: &str) -> Option<(SharedString, FontWeight)> {
+        self.typefaces.available.get(name, || self.fonts.available(name))
+    }
+
+    /// `Fonts::measured`, looked up once for each name.
+    fn measured(&self, name: &str) -> Option<(SharedString, FontWeight)> {
+        self.typefaces.measured.get(name, || self.fonts.measured(name))
+    }
+
+    /// Whether Office ships the typeface `name` (`font_metrics::office_ships`), looked up once for each name.
+    pub fn office_ships(&self, name: &str) -> bool {
+        self.typefaces.office_ships.get(name, || crate::font_metrics::office_ships(name))
+    }
+
+    /// `typeface_lookup::word_name_stand_in`, looked up once for each name.
+    pub fn word_name_stand_in(&self, name: &str) -> Option<&'static str> {
+        self.typefaces.name_stand_in.get(name, || crate::typeface_lookup::word_name_stand_in(name))
+    }
+
+    /// Whether `name` is a Korean typeface of Office (`fallback_widths::korean_office_table`), looked up once for each name.
+    pub fn korean_office(&self, name: &str) -> bool {
+        self.typefaces.korean_office.get(name, || is_korean_office_typeface(name))
+    }
+
+    /// `fallback_widths::fallback_advance_table`, looked up once for each face.
+    pub fn fallback_advance_table(&self, name: &str, bold: bool, italic: bool) -> Option<&'static crate::fallback_widths::AdvanceTable> {
+        self.typefaces.fallback_advances[usize::from(bold) | usize::from(italic) << 1].get(name, || crate::fallback_widths::fallback_advance_table(name, bold, italic))
+    }
+
+    /// `font_metrics::office_font_face_or_regular`, read from the table once for each face.
+    pub fn office_font_face_or_regular(&self, name: &str, bold: bool, italic: bool) -> Option<std::rc::Rc<crate::font_metrics::WinRowMetrics>> {
+        self.typefaces.office_faces[usize::from(bold) | usize::from(italic) << 1].get(name, || crate::font_metrics::office_font_face_or_regular(name, bold, italic).map(std::rc::Rc::new))
     }
 
     /// Preferred installed East Asian fallback family (macOS, Windows, then Linux), if any.
@@ -1811,14 +2061,17 @@ impl Resources {
     /// PDF: runs of `lang="en-US"` with no `ea` font), when it is installed, `None` otherwise (the system's font draws them); in a worksheet's shape (`sheet`) Excel's,
     /// ＭＳ ゴシック or ＭＳ 明朝 as the Latin typeface is (`sheet_stand_in`).
     pub(crate) fn default_east_asian_font_in(&self, style: &TextStyle, sheet: bool) -> Option<Font> {
-        self.default_east_asian_style_in(style, sheet).map(|s| self.fonts.font(&s))
+        self.default_east_asian_style_in(style, sheet).map(|s| self.font(&s))
     }
 
     pub(crate) fn default_east_asian_style_in(&self, style: &TextStyle, sheet: bool) -> Option<TextStyle> {
-        if style.font.is_none() || style.font.as_deref().is_some_and(is_east_asian_typeface) {
+        // The run's typefaces are East Asian by the code pages of their fonts (`is_east_asian_code_page_typeface`), not by the Japanese names alone: a slide in
+        // Chinese whose theme gives SimSun (the run's `font` by its `lang`) draws its ideographs in SimSun, as PowerPoint does (GitHub #491,
+        // test/fixtures/issue491/pptx-zh-CN-*), not in ＭＳ ゴシック.
+        if style.font.is_none() || style.font.as_deref().is_some_and(|f| self.is_east_asian_code_page_typeface(f)) {
             return None;
         }
-        if let Some(ea) = style.fallback_font.as_deref().filter(|f| is_east_asian_typeface(f)) {
+        if let Some(ea) = style.fallback_font.as_deref().filter(|f| self.is_east_asian_code_page_typeface(f)) {
             return Some(TextStyle { font: Some(ea.into()), fallback_font: style.font.clone(), ..style.clone() });
         }
         if style.bold
@@ -1830,9 +2083,14 @@ impl Resources {
             (true, Some(latin)) => self.sheet_stand_in(latin),
             _ => "MS Gothic", // i18n-ok（フォント名。訳さない）
         };
-        self.fonts.available(stand_in)?;
+        self.available(stand_in)?;
         Some(TextStyle { font: Some(stand_in.into()), fallback_font: None, ..style.clone() })
     }
+}
+
+/// Whether text of `style` is kerned: above the size the file says (`kern`).
+fn kerned(style: &TextStyle) -> bool {
+    style.kern.0.is_some_and(|k| k > 0 && style.font_size > k)
 }
 
 /// Maps the typefaces a document asks for to installed fonts.
@@ -1883,7 +2141,8 @@ pub const WEIGHT_SUFFIXES: &[(&str, FontWeight)] = &[
     ("Bold", FontWeight::BOLD),
     ("Black", FontWeight::BLACK),
     ("Heavy", FontWeight::BLACK),
-    // Hiragino's weights ("Hiragino Kaku Gothic Std W8").
+    // Hiragino's weights ("Hiragino Kaku Gothic Std W8"): the faces' own OS/2 usWeightClass, W x 100 and W2 250 (macOS's /System/Library/Fonts, all 36 Hiragino
+    // faces, read on the Mac 2026-12-19: `mac-k0192-probe` mac-result.md section 10). Used only when the name itself is not found (`resolve_font_with_index`).
     ("W0", FontWeight(100.0)),
     ("W1", FontWeight(200.0)),
     ("W2", FontWeight(250.0)),
@@ -1898,6 +2157,58 @@ pub const WEIGHT_SUFFIXES: &[(&str, FontWeight)] = &[
     ("UB", FontWeight::EXTRA_BOLD),
     ("EB", FontWeight::EXTRA_BOLD),
 ];
+
+/// `font` with the typeface's standard ligatures (`liga`, `clig`) on, which `Fonts::font` turns off for the Latin text of Word and PowerPoint (#461 R5).
+pub fn with_standard_ligatures(mut font: Font) -> Font {
+    let features = font.features.0.iter().map(|(tag, value)| if matches!(tag.as_ref(), "liga" | "clig") { (tag.clone(), 1) } else { (tag.clone(), *value) }).collect();
+    font.features = FontFeatures(Arc::new(features));
+    font
+}
+
+/// A letter of the Arabic script (its blocks with their presentation forms: Arabic, Arabic Supplement, Arabic Extended-A and -B, Presentation
+/// Forms-A and -B).
+pub fn is_arabic_script(c: char) -> bool {
+    matches!(c as u32, 0x0600..=0x06FF | 0x0750..=0x077F | 0x0870..=0x08FF | 0xFB50..=0xFDFF | 0xFE70..=0xFEFF)
+}
+
+/// `runs` (of `text`) with the characters of the Arabic script in runs of their own whose font has the standard ligatures on
+/// (`with_standard_ligatures`): Excel and PowerPoint shape the Arabic script with them, as Word does, where their Latin text has none (their PDFs
+/// of `test/fixtures/issue461/x01_bismillah_calibri.xlsx` and `p02_bismillah_calibri.pptx`: U+FDFD in Calibri is the six glyphs of Calibri's
+/// `liga`, 125pt wide at 18pt, #461 R5). The runs as they are when the text has no Arabic letter.
+pub fn arabic_ligature_runs(text: &str, runs: &[TextRun]) -> Vec<TextRun> {
+    if !text.chars().any(is_arabic_script) {
+        return runs.to_vec();
+    }
+    let mut out: Vec<TextRun> = Vec::with_capacity(runs.len() + 2); // limit-ok: sized by the runs already held, not by a number read from a file
+    let mut at = 0;
+    for run in runs {
+        let end = (at + run.len).min(text.len());
+        let mut piece_start = at;
+        let mut piece_arabic: Option<bool> = None;
+        for (i, c) in text.get(at..end).unwrap_or("").char_indices() {
+            let arabic = is_arabic_script(c);
+            if piece_arabic.is_some_and(|a| a != arabic) {
+                out.push(arabic_piece(run, at + i - piece_start, piece_arabic == Some(true)));
+                piece_start = at + i;
+            }
+            piece_arabic = Some(arabic);
+        }
+        if end > piece_start || run.len == 0 {
+            out.push(arabic_piece(run, end - piece_start, piece_arabic == Some(true)));
+        }
+        at = end;
+    }
+    out
+}
+
+fn arabic_piece(run: &TextRun, len: usize, arabic: bool) -> TextRun {
+    let mut piece = run.clone();
+    piece.len = len;
+    if arabic {
+        piece.font = with_standard_ligatures(piece.font);
+    }
+    piece
+}
 
 /// Strip a trailing weight word from `name` (either an exact suffix in
 /// `WEIGHT_SUFFIXES` or a case-insensitive weight word after `' '` or `'-'`),
@@ -1929,19 +2240,22 @@ pub(crate) fn strip_weight_suffix(name: &str) -> Option<(&str, FontWeight)> {
             return Some((base, weight));
         }
     }
-    // A Japanese typeface's regular and bold faces are named with a hyphen and one letter after the family ("UD デジタル 教科書体 NK-R", "-B"; the font's own
-    // `name` table has the family without it). Looked up only when the name itself is not found (`resolve_font_with_index` tries the name first).
-    if let Some((stem, letter)) = name.rsplit_once('-')
-        && !stem.trim().is_empty()
-        && stem.chars().any(|c| !c.is_ascii())
-    {
-        match letter {
-            "R" => return Some((stem.trim_end(), FontWeight::NORMAL)),
-            "B" => return Some((stem.trim_end(), FontWeight::BOLD)),
-            _ => {}
-        }
+    // Looked up only when the name itself is not found (`resolve_font_with_index` tries the name first).
+    split_face_letter(name).map(|(stem, bold)| (stem, if bold { FontWeight::BOLD } else { FontWeight::NORMAL }))
+}
+
+/// A Japanese typeface's regular and bold faces named with a hyphen and one letter after the family ("UD デジタル 教科書体 NK-R", "-B": the faces' Name ID 1, which
+/// Windows and Excel give; the typographic family of Name ID 16 is the name without it): the family and whether the face is the bold one. `None` for another name.
+pub(crate) fn split_face_letter(name: &str) -> Option<(&str, bool)> {
+    let (stem, letter) = name.trim().rsplit_once('-')?;
+    if stem.trim().is_empty() || !stem.chars().any(|c| !c.is_ascii()) {
+        return None;
     }
-    None
+    match letter {
+        "R" => Some((stem.trim_end(), false)),
+        "B" => Some((stem.trim_end(), true)),
+        _ => None,
+    }
 }
 
 /// Installed fonts that stand for a typeface Office has in other files,
@@ -2269,7 +2583,7 @@ pub(crate) struct OpenTypeFaceInfo {
     pub(crate) id1_names: Vec<String>,
     /// Full font names (Name ID 4).
     pub(crate) id4_names: Vec<String>,
-    /// `OS/2` `usWeightClass` (100..=1000, default 400).
+    /// `OS/2` `usWeightClass` (100..=1000, default 400); of an installed face on macOS, the weight macOS's text system gives it (`system_faces`).
     pub weight: u16,
     /// `OS/2` `fsSelection` italic or oblique flag.
     pub italic: bool,
@@ -2306,9 +2620,19 @@ pub(crate) struct OpenTypeIndex {
     entries: HashMap<String, OpenTypeEntry>,
     /// A family name of a face (lower case) -> the names of the same Name ID by language (`OpenTypeFaceInfo::family_by_language`).
     languages: HashMap<String, Vec<(u16, String)>>,
+    /// The family names of Name ID 1 of the Windows records (GDI's, lower case; US English's where a face has them), or of the other records of a face with none: the names Word for Mac finds
+    /// a typeface by (`has_win32_family`).
+    win32_families: HashSet<String>,
 }
 
 impl OpenTypeIndex {
+    /// Whether a face has `name` as its family name of Name ID 1, the one Word lists and finds a typeface by (of the Windows records in US English where the face has any): Word for Mac
+    /// draws "Hiragino Sans W3" (ID 1) in HiraginoSans-W3 and "Hiragino Sans" (ID 16 only) as a typeface it lacks, in YuGothic (Word 16.115.3's PDFs,
+    /// `test/fixtures/k0192-mac-probe/M5-cjk-line-*`, #400).
+    pub(crate) fn has_win32_family(&self, name: &str) -> bool {
+        self.win32_families.contains(&name.trim().to_lowercase())
+    }
+
     // limit-ok: sized by data already in memory (the shape's, chart's or text's own lengths), not by a number read from a file
     pub(crate) fn insert_face(&mut self, face: &OpenTypeFaceInfo) {
         let mut all_families: Vec<String> = Vec::with_capacity(face.id16_names.len() + face.id1_names.len());
@@ -2319,6 +2643,18 @@ impl OpenTypeIndex {
         }
         if all_families.is_empty() {
             return;
+        }
+        // (The Windows records where the face has any, of US English where it has that: a Mac record of Name ID 1 is then not the name Word finds it by, Hiragino Sans W3's is the
+        // typographic family "Hiragino Sans", and nor is its Japanese record "ヒラギノ角ゴシック W3", which Word for Mac draws in YuGothic as it does "Hiragino Sans" (Word 16.115.3's
+        // PDFs, 15.12 pt a line at 10.5 pt). A face with no Windows record of it is found by its other records of Name ID 1: Word for Mac draws "Apple SD Gothic Neo", whose file
+        // has that name in Mac records only, in its own face and line, its PDF of `test/fixtures/k0192-mac-probe/M7-cjk-line.docx`, C25.)
+        const US_ENGLISH: u16 = 0x0409;
+        let windows = |english: bool| -> Vec<&String> {
+            face.family_by_language.iter().filter(|(id, language, _)| *id == 1 && (!english || *language == US_ENGLISH)).map(|(_, _, n)| n).collect()
+        };
+        let found_by = [windows(true), windows(false), face.id1_names.iter().collect()].into_iter().find(|names| !names.is_empty()).unwrap_or_default();
+        for n in found_by {
+            self.win32_families.insert(n.trim().to_lowercase());
         }
         for (id, _, n) in &face.family_by_language {
             let names = self.languages.entry(n.trim().to_lowercase()).or_default();
@@ -2550,8 +2886,42 @@ fn variable_family_weight(fvar: &[u8]) -> Option<u16> {
     None
 }
 
-// limit-ok: every size read from the font file is capped here: the faces of a collection 256, the tables 128, the name table 256 KiB, OS/2 64 bytes, fvar 16 KiB
 fn parse_opentype_faces<R: std::io::Read + std::io::Seek>(reader: &mut R) -> Vec<OpenTypeFaceInfo> {
+    parse_opentype_faces_named(reader).into_iter().map(|(face, _)| face).collect()
+}
+
+/// The PostScript name (Name ID 6) of a `name` table: the first record of it that decodes (Windows Unicode, Unicode, or Mac Roman ASCII).
+fn parse_postscript_name(name: &[u8]) -> Option<String> {
+    if name.len() < 6 {
+        return None;
+    }
+    let count = u16::from_be_bytes([name[2], name[3]]) as usize;
+    let storage = u16::from_be_bytes([name[4], name[5]]) as usize;
+    (0..count.min(512)).find_map(|i| {
+        let r = name.get(6 + i * 12..6 + i * 12 + 12)?;
+        let (platform, encoding, name_id) = (u16::from_be_bytes([r[0], r[1]]), u16::from_be_bytes([r[2], r[3]]), u16::from_be_bytes([r[6], r[7]]));
+        if name_id != 6 {
+            return None;
+        }
+        let len = u16::from_be_bytes([r[8], r[9]]) as usize;
+        let off = storage.saturating_add(u16::from_be_bytes([r[10], r[11]]) as usize);
+        let raw = name.get(off..off.saturating_add(len)).filter(|raw| !raw.is_empty())?;
+        let s = if platform == 0 || (platform == 3 && matches!(encoding, 1 | 10)) {
+            let u16s: Vec<u16> = raw.chunks_exact(2).map(|b| u16::from_be_bytes([b[0], b[1]])).collect();
+            String::from_utf16(&u16s).ok()?
+        } else if platform == 1 && raw.is_ascii() {
+            std::str::from_utf8(raw).ok()?.to_string()
+        } else {
+            return None;
+        };
+        let s = s.trim_matches('\0').trim();
+        (!s.is_empty()).then(|| s.to_string())
+    })
+}
+
+/// [`parse_opentype_faces`] with each face's PostScript name (`parse_postscript_name`), which macOS's text system knows a face by (`mac_face_weight`).
+// limit-ok: every size read from the font file is capped here: the faces of a collection 256, the tables 128, the name table 256 KiB, OS/2 64 bytes, fvar 16 KiB
+fn parse_opentype_faces_named<R: std::io::Read + std::io::Seek>(reader: &mut R) -> Vec<(OpenTypeFaceInfo, Option<String>)> {
     use std::io::SeekFrom;
     let mut hdr = [0u8; 12];
     if reader.seek(SeekFrom::Start(0)).is_err() || reader.read_exact(&mut hdr).is_err() {
@@ -2629,7 +2999,8 @@ fn parse_opentype_faces<R: std::io::Read + std::io::Seek>(reader: &mut R) -> Vec
             let mut fvar = vec![0u8; len];
             (reader.seek(SeekFrom::Start(off)).is_ok() && reader.read_exact(&mut fvar).is_ok()).then(|| variable_family_weight(&fvar)).flatten()
         });
-        out.push(OpenTypeFaceInfo { id16_names, id1_names, id4_names, weight, italic, family_weight, width_class, family_by_language });
+        let postscript_name = parse_postscript_name(&name_buf);
+        out.push((OpenTypeFaceInfo { id16_names, id1_names, id4_names, weight, italic, family_weight, width_class, family_by_language }, postscript_name));
     }
     out
 }
@@ -2637,6 +3008,32 @@ fn parse_opentype_faces<R: std::io::Read + std::io::Seek>(reader: &mut R) -> Vec
 pub(crate) fn parse_opentype_faces_from_slice(data: &[u8]) -> Vec<OpenTypeFaceInfo> {
     let mut cursor = std::io::Cursor::new(data);
     parse_opentype_faces(&mut cursor)
+}
+
+/// The faces of the installed font file `path` as the index keeps them. On macOS, a face's weight is the one macOS's text system gives it (`mac_face_weight`), the
+/// weight GPUI picks a family's face by, where its PostScript name is one CoreText lists for the file (a variable font's named instances are not the file's faces:
+/// its default keeps `usWeightClass`, and its family is asked for at `family_weight`). Hiragino Sans W3 is then 400, not its `usWeightClass` 300, which drew
+/// "Hiragino Sans W3" in W2 (CoreText's 300) (#400 item 4, D).
+#[cfg(not(target_family = "wasm"))]
+fn system_faces(path: &std::path::Path, faces: Vec<(OpenTypeFaceInfo, Option<String>)>) -> Vec<OpenTypeFaceInfo> {
+    #[cfg(target_os = "macos")]
+    {
+        let weights = crate::mac_face_weight::face_weights(path);
+        faces
+            .into_iter()
+            .map(|(mut face, postscript_name)| {
+                if let Some(&(_, weight)) = postscript_name.and_then(|n| weights.iter().find(|(m, _)| *m == n)) {
+                    face.weight = weight;
+                }
+                face
+            })
+            .collect()
+    }
+    #[cfg(not(target_os = "macos"))]
+    {
+        let _ = path;
+        faces.into_iter().map(|(face, _)| face).collect()
+    }
 }
 
 #[cfg(not(target_family = "wasm"))]
@@ -2684,9 +3081,9 @@ fn font_index_cache_path() -> Option<std::path::PathBuf> {
 }
 
 /// The cache's lines: `F <size> <changed> <faces> <path>`, then a line for each face: the names of Name ID 16, 1 and 4 (each kind joined by \x1f), the weight, italic, the
-/// family weight and the width class, tab separated.
+/// family weight and the width class, tab separated. Version 3: the weight of a face on macOS is CoreText's (`system_faces`, #400).
 #[cfg_attr(target_family = "wasm", allow(dead_code))] // Only the desktop build uses it.
-const CACHE_HEADER: &str = "ibis-font-index 2";
+const CACHE_HEADER: &str = "ibis-font-index 3";
 
 #[cfg_attr(target_family = "wasm", allow(dead_code))] // Only the desktop build uses it.
 type CachedFiles = HashMap<std::path::PathBuf, (u64, u64, Vec<OpenTypeFaceInfo>)>;
@@ -2796,7 +3193,7 @@ fn scan_font_dirs_into(dirs: &[std::path::PathBuf], index: &mut OpenTypeIndex) {
                         chunk
                             .iter()
                             .map(|&i| match std::fs::File::open(&files[i].path) {
-                                Ok(mut file) => parse_opentype_faces(&mut file),
+                                Ok(mut file) => system_faces(&files[i].path, parse_opentype_faces_named(&mut file)),
                                 Err(_) => Vec::new(),
                             })
                             .collect::<Vec<_>>()
@@ -2954,16 +3351,21 @@ pub(crate) fn missing_japanese_stand_in(kind: DocKind, family: Option<u8>, chars
 pub(crate) enum WordStandIn {
     Cambria,
     Calibri,
+    TimesNewRoman,
     MsMincho,
     YuGothic,
     MalgunGothic,
     MicrosoftYaHei,
+    PMingLiU,
+    MicrosoftJhengHei,
 }
 
 /// The stand-ins of a missing typeface for Latin and for East Asian text. `entry`: the font table's entry of the name (matched ignoring case, not otherwise),
 /// `None` if it has none. Not listed: a name with a Japanese character is Yu Gothic for both, else Cambria and MS Mincho. Listed: the name is not read.
-/// `w:charset` 0x80 (Shift-JIS) or the Japanese bit of `w:sig` (csb0 bit 17): Yu Gothic for both; 0x81 Malgun Gothic; 0x86 Microsoft YaHei; otherwise
-/// Cambria (`w:family` roman) or Calibri for Latin and MS Mincho for East Asian text, whatever the family, panose and pitch (`w:altName` is tried before).
+/// `w:charset` 0x80 (Shift-JIS) or the Japanese bit of `w:sig` (csb0 bit 17): Yu Gothic for both; 0x81 Malgun Gothic; 0x86 Microsoft YaHei;
+/// 0x88 (Big5, #400 Wave 3 W3-C): PMingLiU (`w:family` roman) or Microsoft JhengHei for both;
+/// Arabic (`0xB2` / csb0 bit 6) and Hebrew (`0xB1` / csb0 bit 5): Times New Roman for Latin/RTL and MS Mincho for East Asian;
+/// otherwise Cambria (`w:family` roman) or Calibri for Latin and MS Mincho for East Asian text, whatever the family, panose and pitch (`w:altName` is tried before).
 pub(crate) fn word_missing_stand_ins(entry: Option<&ibis_doc_model::FontTableEntry>, name: &str) -> (WordStandIn, WordStandIn) {
     use WordStandIn::*;
     let Some(entry) = entry else {
@@ -2972,8 +3374,14 @@ pub(crate) fn word_missing_stand_ins(entry: Option<&ibis_doc_model::FontTableEnt
     match entry.charset {
         Some(0x81) => (MalgunGothic, MalgunGothic),
         Some(0x86) => (MicrosoftYaHei, MicrosoftYaHei),
+        Some(0x88) => {
+            let w = if entry.family == "roman" { PMingLiU } else { MicrosoftJhengHei };
+            (w, w)
+        }
         Some(0x80) => (YuGothic, YuGothic),
+        Some(0xB1 | 0xB2) => (TimesNewRoman, MsMincho),
         _ if entry.csb0.is_some_and(|b| b & (1 << 17) != 0) => (YuGothic, YuGothic),
+        _ if entry.csb0.is_some_and(|b| b & ((1 << 5) | (1 << 6)) != 0) => (TimesNewRoman, MsMincho),
         _ => (if entry.family == "roman" { Cambria } else { Calibri }, MsMincho),
     }
 }
@@ -3017,6 +3425,25 @@ fn korean_stand_ins(name: &str) -> &'static [&'static [&'static str]] {
     }
 }
 
+/// The stand-ins for the Chinese typefaces of Word (its own faces for Simplified and Traditional Chinese, which a Chinese document's theme language takes: SimSun and SimHei,
+/// PMingLiU and MingLiU, #491 T05) that the PC does not have, as `korean_stand_ins` is for the Korean ones: a face of the same script, a sans-serif for a Hei / gothic face and a
+/// serif (Song / Ming) first for the others, not the Japanese ＭＳ 明朝 the generic stand-in of a Word document gives (#491 T05b: a zh-CN and a zh-TW document drew their text in it).
+/// What Word itself draws then is not measured (the Word at hand fetches the real faces from Office's cloud fonts), so the faces are those of the language Windows, macOS and Linux have.
+const SIMPLIFIED_SANS_STAND_INS: &[&str] = &["Microsoft YaHei", "DengXian", "PingFang SC", "Noto Sans CJK SC", "Noto Sans SC"];
+const SIMPLIFIED_SERIF_STAND_INS: &[&str] = &["SimSun", "NSimSun", "Songti SC", "Noto Serif CJK SC", "Noto Serif SC"];
+const TRADITIONAL_SANS_STAND_INS: &[&str] = &["Microsoft JhengHei", "PingFang TC", "Noto Sans CJK TC", "Noto Sans TC"];
+const TRADITIONAL_SERIF_STAND_INS: &[&str] = &["PMingLiU", "MingLiU", "Songti TC", "Noto Serif CJK TC", "Noto Serif TC"];
+// (Microsoft YaHei and JhengHei are not names here: K0273's rows draw them in a Word document.)
+
+fn chinese_stand_ins(name: &str) -> &'static [&'static [&'static str]] {
+    match name.trim().to_lowercase().as_str() {
+        "simhei" | "黑体" => &[SIMPLIFIED_SANS_STAND_INS, SIMPLIFIED_SERIF_STAND_INS], // i18n-ok（フォント名）
+        "simsun" | "宋体" | "nsimsun" | "新宋体" | "fangsong" | "仿宋" | "kaiti" | "楷体" => &[SIMPLIFIED_SERIF_STAND_INS, SIMPLIFIED_SANS_STAND_INS], // i18n-ok（フォント名）
+        "mingliu" | "細明體" | "pmingliu" | "新細明體" | "dfkai-sb" | "標楷體" => &[TRADITIONAL_SERIF_STAND_INS, TRADITIONAL_SANS_STAND_INS], // i18n-ok（フォント名）
+        _ => &[],
+    }
+}
+
 /// Whether `name` (as a document names a typeface, with or without a weight word) is a Korean typeface of Office whose Hangul is an em wide (`font_metrics::korean_office_advance_em`).
 pub(crate) fn is_korean_office_typeface(name: &str) -> bool {
     let base = strip_weight_suffix(name).map_or(name, |(base, _)| base);
@@ -3026,8 +3453,11 @@ pub(crate) fn is_korean_office_typeface(name: &str) -> bool {
 /// The stand-ins of Word's own stand-ins (`WordStandIn`), in the order they are tried, each table through `first_installed_family` as the others are (K0275).
 const WORD_CAMBRIA_STAND_INS: [&str; 2] = ["Cambria", "Times New Roman"];
 const WORD_CALIBRI_STAND_INS: [&str; 3] = ["Calibri", BUNDLED_FAMILY, "Arial"];
+const WORD_TIMES_NEW_ROMAN_STAND_INS: [&str; 3] = ["Times New Roman", "Liberation Serif", "Tinos"];
 const WORD_MALGUN_GOTHIC_STAND_INS: [&str; 3] = ["Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans CJK KR"];
 const WORD_MICROSOFT_YAHEI_STAND_INS: [&str; 3] = ["Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC"];
+const WORD_PMINGLIU_STAND_INS: [&str; 6] = ["PMingLiU", "MingLiU", "SimSun", "MS Mincho", "Songti TC", "Noto Serif CJK TC"];
+const WORD_MICROSOFT_JHENGHEI_STAND_INS: [&str; 4] = ["Microsoft JhengHei", "PingFang TC", "Noto Sans CJK TC", "PMingLiU"];
 
 const MS_MINCHO_STAND_INS: [&str; 7] = ["MS Mincho", "Hiragino Mincho ProN", "Yu Mincho", "YuMincho", "BIZ UDMincho", "Noto Serif CJK JP", "IPAexMincho"];
 
@@ -3347,7 +3777,7 @@ impl Fonts {
         let proportional = style.font.as_deref().is_some_and(|n| {
             self.available(n).is_none() && (n.starts_with("ＭＳ Ｐ") || n.starts_with("MS P") || n.starts_with("HGP") || n.starts_with("Meiryo UI")) // i18n-ok（フォント名の判定（表示名ではなく、フォント名の接頭辞））
         });
-        let mut features = vec![("kern".into(), u32::from(style.kern.0.is_some_and(|k| k > 0 && style.font_size > k)))];
+        let mut features = vec![("kern".into(), u32::from(kerned(style)))];
         // PowerPoint sets no ligatures (Calibri's "ti" and "fi" are drawn as separate letters in its PDFs: 122 and 157, whose Calibri runs
         // were shaped with them here).
         features.push(("liga".into(), 0));
@@ -3434,6 +3864,45 @@ impl Fonts {
         self.found(name, crate::typeface_lookup::resolve_same_typeface)
     }
 
+    /// Whether the typeface `name` of a Word document is one of this Mac's own that Office does not ship: a face here has it as its family name of Name ID 1, the one Word
+    /// finds a typeface by (`OpenTypeIndex::has_win32_family`: not a stand-in of another design, not the typographic family of Name ID 16), and Office does not ship it
+    /// (`office_ships`).
+    /// Word for Mac draws such a typeface itself, with its own advances and its own line (Word 16.115.3's PDFs of `test/fixtures/k0192-mac-probe/M5-cjk-line-*.docx`:
+    /// Hiragino Mincho ProN W3, Hiragino Maru Gothic ProN W4, Hiragino Sans W3 and W6, Hiragino Kaku Gothic ProN W3 and Songti SC are drawn in their own faces), not with the typeface Windows Word draws for
+    /// it (`word_drawn_typeface`, K0275 §7). Only on macOS: Windows and Linux are unchanged.
+    fn mac_own_typeface(&self, name: &str) -> bool {
+        cfg!(target_os = "macos")
+            && self.kind() == DocKind::Document
+            && !crate::font_metrics::office_ships(name)
+            && (self.embedded_index.has_win32_family(name) || system_opentype_index().has_win32_family(name))
+            // (And the face itself is found by that name, so that its file gives its measures: not Hiragino Kaku Gothic ProN W3, which macOS lists as no family.)
+            && self.itself(name).is_some()
+    }
+
+    /// Whether `name` is a Word document's typeface that this Mac lacks itself (`itself`: by none of its names, a stand-in of another design aside), so that
+    /// Word for Mac draws it by what it has of it (its own copy of an Office typeface: `Resources::decoration_metrics`) or by the font table (`docx_alt_over_stand_in`),
+    /// not by the stand-in that draws it here. Only on macOS (#400): Windows and Linux are unchanged.
+    fn mac_word_lacks_itself(&self, name: &str) -> bool {
+        cfg!(target_os = "macos") && self.kind() == DocKind::Document && self.itself(name).is_none()
+    }
+
+    /// The font table's altNames Word for Mac takes for a document's typeface the Mac lacks itself (`mac_word_lacks_itself`; empty for any other): its entry's, else, for
+    /// the name a run is set in from a list (`ibis_doc_model::flow::typeface_before_comma`), the entry of the whole list, which Word for Mac takes for it (#400 item 1:
+    /// `"Zq400A Face 02", sans-serif` with the altName Cambria has Cambria's line, 24.84 pt at 11 pt and 1.15 lines with 10 pt after, as the plain name has). The one
+    /// place the layout (`alt_typeface`) and the drawing (`family`) read them from on a Mac.
+    fn mac_word_alt_names(&self, name: &str) -> &[String] {
+        if self.mac_word_lacks_itself(name) { self.mac_alt_names_in_table(name) } else { &[] }
+    }
+
+    /// `mac_word_alt_names` of a typeface known to be one the Mac lacks itself.
+    fn mac_alt_names_in_table(&self, name: &str) -> &[String] {
+        let list_entry = || {
+            let table = self.docx_font_table.as_ref()?;
+            table.iter().find(|(list, _)| list.contains(',') && ibis_doc_model::flow::typeface_before_comma(list) == name.trim()).map(|(_, entry)| entry)
+        };
+        self.docx_entry(name).or_else(list_entry).map_or(&[], |entry| entry.alt_names.as_slice())
+    }
+
     fn kind(&self) -> DocKind {
         if self.docx_font_table.is_some() {
             DocKind::Document
@@ -3465,10 +3934,13 @@ impl Fonts {
         match which {
             WordStandIn::Cambria => self.first_installed(&WORD_CAMBRIA_STAND_INS),
             WordStandIn::Calibri => self.first_installed(&WORD_CALIBRI_STAND_INS),
+            WordStandIn::TimesNewRoman => self.first_installed(&WORD_TIMES_NEW_ROMAN_STAND_INS),
             WordStandIn::MsMincho => self.first_installed(&MS_MINCHO_STAND_INS),
             WordStandIn::YuGothic => self.east_asian_fallback.clone(),
             WordStandIn::MalgunGothic => self.first_installed(&WORD_MALGUN_GOTHIC_STAND_INS).or_else(|| self.east_asian_fallback.clone()),
             WordStandIn::MicrosoftYaHei => self.first_installed(&WORD_MICROSOFT_YAHEI_STAND_INS).or_else(|| self.east_asian_fallback.clone()),
+            WordStandIn::PMingLiU => self.first_installed(&WORD_PMINGLIU_STAND_INS).or_else(|| self.east_asian_fallback.clone()),
+            WordStandIn::MicrosoftJhengHei => self.first_installed(&WORD_MICROSOFT_JHENGHEI_STAND_INS).or_else(|| self.east_asian_fallback.clone()),
         }
     }
 
@@ -3520,11 +3992,11 @@ impl Fonts {
             return None;
         }
         let entry = self.docx_entry(name);
-        if entry.is_some_and(|e| e.alt_names.iter().any(|alt| self.available(alt).is_some())) {
+        if !crate::font_metrics::office_cloud_font(name) && entry.is_some_and(|e| e.alt_names.iter().any(|alt| self.available(alt).is_some())) {
             return None;
         }
         let base = strip_weight_suffix(name).map_or(name, |(base, _)| base);
-        if !korean_stand_ins(base).is_empty() || self.word_known_japanese_stand_in(name).is_some() {
+        if !self.language_stand_ins(base).is_empty() || self.word_known_japanese_stand_in(name).is_some() {
             return None;
         }
         let (latin, east_asian) = word_missing_stand_ins(entry, name);
@@ -3563,21 +4035,50 @@ impl Fonts {
     }
 
     /// The Windows name of the typeface Word on Japanese Windows draws a character of the typeface `name` with (`east_asian`: a character of the East Asian slot) where Word's PC
-    /// lacks it (`word_lacks_on_windows`), by the font table (`word_missing_stand_ins`): ＭＳ 明朝 and Cambria (no entry) or Calibri, 游ゴシック for both (charset 0x80).
+    /// lacks it (`word_lacks_on_windows`) or this PC lacks it with no installed `w:altName` / name stand-in (#400 Wave 3 W3-C), by the font table (`word_missing_stand_ins`):
+    /// ＭＳ 明朝 and Cambria (no entry) or Calibri, 游ゴシック for both (charset 0x80), Microsoft JhengHei / PMingLiU (charset 0x88), Times New Roman (Arabic/Hebrew).
     /// Word's line and advances are of that typeface (`tasks/doc/requests/2026-12-16-K0275-line-height.md`: 10.5 pt Hiragino Sans, Hiragino Mincho ProN and YuGothic alike, 13.6 pt
     /// a line of Japanese and 12.3 of Latin text without an entry, 17.6 with charset 0x80), whether or not this PC has the typeface. `None` for a typeface Word has.
     fn word_drawn_typeface(&self, name: &str, east_asian: bool) -> Option<&'static str> {
-        if !self.word_lacks_on_windows(name) {
+        // (Word for Mac has a Mac's own typeface: its line and advances are its own, `mac_own_typeface`.)
+        if self.mac_own_typeface(name) {
+            return None;
+        }
+        // Missing fonts with no `w:altName` take the stand-in typeface (`word_missing_stand_ins`) for Word's line
+        // metrics (`lead_em` 1.3x East Asian pitch on Big5 `wc01`/`wc02` and `external_leading` on Times New Roman
+        // Arabic/Hebrew `2ece4b6c84`), while skipping fonts that declare an `altName` (matching `word_lacks_on_windows`,
+        // e.g. Korean CloudFont `altName` in `0b5f1f7cad`, #400 Wave 3 W3-C).
+        let missing_stand_in = self.kind() == DocKind::Document
+            && self.available(name).is_none()
+            && !crate::font_metrics::office_ships(name)
+            && !self.docx_entry(name).is_some_and(|e| !e.alt_names.is_empty())
+            && {
+                let base = strip_weight_suffix(name).map_or(name, |(base, _)| base);
+                self.language_stand_ins(base).is_empty() && self.word_known_japanese_stand_in(name).is_none()
+            }
+            && crate::typeface_lookup::word_name_stand_in(name).is_none();
+        if !self.word_lacks_on_windows(name) && !missing_stand_in {
             return None;
         }
         let (latin, east) = word_missing_stand_ins(self.docx_entry(name), name);
         Some(match if east_asian { east } else { latin } {
             WordStandIn::Cambria => "Cambria",
             WordStandIn::Calibri => "Calibri",
+            WordStandIn::TimesNewRoman => "Times New Roman",
             WordStandIn::MsMincho => "ＭＳ 明朝", // i18n-ok（フォント名）
             WordStandIn::YuGothic => "游ゴシック", // i18n-ok（フォント名）
             WordStandIn::MalgunGothic => "Malgun Gothic",
             WordStandIn::MicrosoftYaHei => "Microsoft YaHei",
+            WordStandIn::PMingLiU => {
+                if self.available("PMingLiU").is_some() {
+                    "PMingLiU"
+                } else if self.available("SimSun").is_some() {
+                    "SimSun"
+                } else {
+                    "ＭＳ 明朝" // i18n-ok（フォント名）
+                }
+            }
+            WordStandIn::MicrosoftJhengHei => "Microsoft JhengHei",
         })
     }
 
@@ -3601,27 +4102,72 @@ impl Fonts {
         }
     }
 
+    /// The stand-ins of a typeface of Office for one language that the PC lacks, by its name without a weight word: the Korean ones (`korean_stand_ins`, every kind of
+    /// file, #297) and, in a Word document, the Chinese ones (`chinese_stand_ins`, #491 T05b). Empty for any other name.
+    fn language_stand_ins(&self, base: &str) -> &'static [&'static [&'static str]] {
+        match korean_stand_ins(base) {
+            [] if self.kind() == DocKind::Document => chinese_stand_ins(base),
+            korean => korean,
+        }
+    }
+
     /// The family and weight to draw a typeface with, falling back to a
     /// system font.
     fn family(&self, name: &str) -> (SharedString, FontWeight) {
         let name = self.resolve(name);
-        if let Some(found) = self.available(name) {
+        // Word for Mac draws a typeface the Mac lacks itself and Office does not ship in the font table's altName the Mac has (`mac_word_alt_names`), before a stand-in of another design
+        // (`available`, and `word_name_stand_in`, which comes after the altName: Liberation Serif and Liberation Sans in Times New Roman and Arial). Word for Mac 16.115.3's PDF (2026-12-20, #400 item 3,
+        // `tasks/doc/test-design/issue-400-D.md` section 4): Caladea, Tinos, Arimo, Liberation Mono and Cousine with the altName Georgia were all Georgia; Arial with it, Arial.
+        if !crate::font_metrics::office_ships(name)
+            && let Some(found) = self.mac_word_alt_names(name).iter().find_map(|alt| self.available(alt))
+        {
             return found;
         }
-        // A Word file's font table names other typefaces for this one (`w:altName`, ECMA-376 Part 1 §17.8.3.2): the first installed one.
-        if let Some(entry) = self.docx_entry(name)
+        // Word for Mac draws Courier and New York in Courier New and Times New Roman though macOS has them (`word_name_stand_in_over_installed`).
+        if crate::typeface_lookup::word_name_stand_in_over_installed()
+            && self.kind() == DocKind::Document
+            && let Some(found) = crate::typeface_lookup::word_name_stand_in(name).and_then(|drawn| self.available(drawn))
+        {
+            return found;
+        }
+        if let Some(found) = self.available(name) {
+            // A presentation's typeface named for a weight its family has no face of ("Calibri Black": Calibri has Light, Regular and Bold) is the family's regular face, as
+            // a typeface the PC lacks is (PowerPoint's PDF of `test/fixtures/issue461/p01_missing_face_weight_word.pptx` has Calibri for it, not Calibri-Bold: #461 R7). A face of
+            // that very name (Calibri Light, Arial Black) is itself.
+            if self.kind() == DocKind::Presentation
+                && found.1 != FontWeight::NORMAL
+                && strip_weight_suffix(name).is_some_and(|(base, _)| found.0.as_ref().eq_ignore_ascii_case(base.trim()))
+                && !self.installed.contains(name) // typeface-ok: the name as the document spells it, a face of that very name; its names in other languages go through `system_opentype_index().lookup_candidates` below (#461 R7)
+                && self.embedded_index.lookup_candidates(name).is_none()
+                && system_opentype_index().lookup_candidates(name).is_none()
+            {
+                return (found.0, FontWeight::NORMAL);
+            }
+            return found;
+        }
+        // A Word file's font table names other typefaces for this one (`w:altName`, ECMA-376 Part 1 §17.8.3.2): the first installed one,
+        // except for Office 365 cloud fonts (`office_cloud_font`, e.g. Aptos / Aptos Display with `altName="Arial"`, #400 Wave 3 W3-A).
+        if !crate::font_metrics::office_cloud_font(name)
+            && let Some(entry) = self.docx_entry(name)
             && let Some(found) = entry.alt_names.iter().find_map(|alt| self.available(alt))
+        {
+            return found;
+        }
+        // Then the typeface Word draws for this name (`word_name_stand_in`: Myriad Pro in Segoe UI, Geneva in Arial), where the PC has it.
+        if self.kind() == DocKind::Document
+            && let Some(found) = crate::typeface_lookup::word_name_stand_in(name).and_then(|drawn| self.available(drawn))
         {
             return found;
         }
         let (base, weight) = strip_weight_suffix(name).unwrap_or((name, FontWeight::NORMAL));
         // A Korean typeface of Office that the PC lacks (Malgun Gothic, Gulim, Dotum, Batang, Gungsuh, HCR Dotum and HCR Batang, by their English and Korean names) is drawn with the system's
         // Korean one for all its text (Hangul, digits and Latin letters), before the generic stand-in (#297). Installed and embedded faces and the file's own alternate names came first.
-        if let Some(found) = korean_stand_ins(base).iter().find_map(|names| self.first_installed(names)) {
+        // A Chinese typeface of Word the PC lacks likewise with a face of its script (`chinese_stand_ins`, #491 T05b).
+        if let Some(found) = self.language_stand_ins(base).iter().find_map(|names| self.first_installed(names)) {
             return (found, weight);
         }
         // No Korean face on the PC either: the East Asian fallback, not a Latin-only face (Arial, Calibri) the generic stand-in below would take for a name its font table says nothing about (#297 R3).
-        if !korean_stand_ins(base).is_empty()
+        if !self.language_stand_ins(base).is_empty()
             && let Some(fallback) = self.east_asian_fallback.clone()
         {
             return (fallback, weight);
@@ -3650,7 +4196,11 @@ impl Fonts {
                 // Word reads no weight from the name of a typeface it lacks either: "Hiragino Sans W3" is YuGothic-Regular and Calibri in its PDF, not the Light faces
                 // (`tasks/doc/requests/2026-12-16-K0275-line-height.md` 2.3).
                 let weight = if (self.calibri_for_missing && !name.is_ascii() && !office_typeface) || self.word_lacks_on_windows(name) { FontWeight::NORMAL } else { weight };
-                let w = if ms_gothic && weight == FontWeight::NORMAL { FontWeight::MEDIUM } else { weight };
+                // Medium only where the stand-in is 游ゴシック, whose regular's strokes are lighter than ＭＳ ゴシック's: Word on a Mac draws the ＭＳ ゴシック it
+                // has in Word.app (its PDF has MS-Gothic, regular: Mac's measurements of `M1-ms-fonts.docx`, Word 16.115.3), and Hiragino Sans' regular (W3)
+                // is the weight it stands in for there (W4 made the Latin letters wider, #400 DrK on the Mac).
+                let yu_gothic = crate::font_metrics::is_yu_gothic(&fallback);
+                let w = if ms_gothic && yu_gothic && weight == FontWeight::NORMAL { FontWeight::MEDIUM } else { weight };
                 (fallback, w)
             }
             // Excel draws a typeface the PC lacks by the family of its font (Times New Roman, Courier New, Arial).
@@ -3677,8 +4227,9 @@ impl Fonts {
             _ if self.calibri_for_missing => {
                 if let Some(found) = self.first_installed(&["Calibri", BUNDLED_FAMILY]) {
                     // A weight letter at the end of a Japanese name ("AR P丸ゴシック体E") is not a weight of the typeface PowerPoint draws instead: its PDF
-                    // of 082.ppt has Regular where the name's E made ibisOffice draw Bold.
-                    let weight = if name.is_ascii() { weight } else { FontWeight::NORMAL };
+                    // of 082.ppt has Regular where the name's E made ibisOffice draw Bold. Nor is a Latin one's ("Aileron Black", "Calibri Black"): PowerPoint's PDF
+                    // has Calibri, not Calibri-Bold (#461 R7, `test/fixtures/issue461/p01_missing_face_weight_word.pptx`). The run's own bold still applies.
+                    let weight = FontWeight::NORMAL;
                     (found, weight)
                 } else if let Some(common) = self.first_installed(&["Arial", "Helvetica", "Liberation Sans"]) {
                     (common, weight)
@@ -3884,7 +4435,7 @@ fn soft_image_fill(fill: &Fill, shape: &Shape, frame: EmuRect, rotated: bool, re
         ImageSource::Render(image) => Some((image, kind)),
         // Not decoded by the preloader (a window with none, a picture put in just now): decoded here, once for each picture.
         ImageSource::Image(picture) if !matches!(picture.format, ImageFormat::Svg) => {
-            thread_local! {
+            ibis_tls::thread_local! {
                 static DECODED: std::cell::RefCell<crate::picture_cache::PictureCache<u64, Option<Arc<RenderImage>>>> = std::cell::RefCell::new(Default::default());
             }
             let decoded = DECODED.with(|cache| {
@@ -4304,7 +4855,7 @@ const PATTERN_CELL_POINTS: f32 = 72.0 / 96.0;
 
 type PatternPictureKey = ([u8; 8], [u8; 4], u32, u32, u8, u8);
 
-thread_local! {
+ibis_tls::thread_local! {
     /// Cached bitmaps of dense axis-aligned pattern fills (shared picture cache: #323).
     static PATTERN_PICTURES: std::cell::RefCell<crate::picture_cache::PictureCache<PatternPictureKey, Arc<RenderImage>>> =
         std::cell::RefCell::new(Default::default());
@@ -4326,7 +4877,7 @@ fn paint_pattern_bitmap(
     cell: f32,
     min_cells: u64,
 ) -> bool {
-    if color.a < 1.0 || right <= left || bottom <= top {
+    if color.a <= 0.0 || right <= left || bottom <= top {
         return false;
     }
     let (c0, c1) = (((left - ox) / cell).floor() as i64, ((right - ox) / cell).ceil() as i64);
@@ -4337,7 +4888,11 @@ fn paint_pattern_bitmap(
         return false;
     }
     let rgba: Rgba = color.into();
-    let ink = [(rgba.b * 255.0).round() as u8, (rgba.g * 255.0).round() as u8, (rgba.r * 255.0).round() as u8, 255];
+    let alpha = (rgba.a * 255.0).round().clamp(0.0, 255.0) as u8;
+    if alpha == 0 {
+        return false;
+    }
+    let ink = [(rgba.b * 255.0).round() as u8, (rgba.g * 255.0).round() as u8, (rgba.r * 255.0).round() as u8, alpha];
     let r_phase = r0.rem_euclid(8) as u8;
     let c_phase = c0.rem_euclid(8) as u8;
     let key: PatternPictureKey = (tile, ink, w, h, r_phase, c_phase);
@@ -4354,7 +4909,7 @@ fn paint_pattern_bitmap(
             let row_off = row * w as usize * 4;
             for col in 0..w as usize {
                 if bits & (0x80 >> ((c_phase as usize + col) & 7)) != 0 {
-                    bytes[row_off + col * 4 + 3] = 255;
+                    bytes[row_off + col * 4 + 3] = alpha;
                 }
             }
         }
@@ -4395,6 +4950,7 @@ pub(crate) fn paint_pattern(window: &mut Window, fill: &Fill, subpaths: &[Vec<Po
     // as a coarse grid there.
     #[cfg(not(target_family = "wasm"))]
     if window.is_recording_paints_only()
+        && color.a >= 1.0
         && let Some(rect) = axis_rect
         && paint_pattern_bitmap(window, tile, color, rect, (ox, oy), cell, 0)
     {
@@ -4896,17 +5452,18 @@ pub fn slide_backdrop(slide: &Slide, scale: f32, res: &Resources) -> Div {
 }
 
 /// Takes the pictures the caches dropped (a document closed, a picture made room for another) out of the window's sprite atlas. The shell's root view calls it
-/// every frame, so what a closed document held leaves the graphics card at the next frame (#323 B08).
-pub fn release_dropped_pictures(window: &mut Window) {
+/// every frame, so what a closed document held leaves the graphics card at the next frame (#323 B08). The caches are the application's, so the window that draws first takes the pictures out of every
+/// window's atlas; a picture that a window still draws stays in its atlas until it does not (`Window::drop_image`, K0414).
+pub fn release_dropped_pictures(window: &mut Window, cx: &mut App) {
     for image in crate::picture_cache::take_dropped() {
-        let _ = window.drop_image(image);
+        cx.drop_image(image, Some(&mut *window));
     }
 }
 
 /// A box with nothing to draw that, when painted, takes the pictures the caches dropped out of the window's sprite atlas (`Window::drop_image`), so a texture
 /// dropped from a cache does not stay on the graphics card (#323).
 pub fn release_dropped_on_paint() -> impl IntoElement {
-    canvas(|_, _, _| {}, |_, _, window, _| release_dropped_pictures(window))
+    canvas(|_, _, _| {}, |_, _, window, cx| release_dropped_pictures(window, cx))
     .absolute()
     .size_0()
 }
@@ -5012,7 +5569,7 @@ pub fn shape_element(
     shape_element_with_positions(shape, frame, scale, res, text, None)
 }
 
-thread_local! {
+ibis_tls::thread_local! {
     /// Pixels an EMU is in the picture being made now (the `scale` of the shape being drawn): a picture whose own size is not known (a metafile) is rasterized to
     /// as many pixels as that shows (see `picture_svg::unknown_size_px`).
     static OUTPUT_PX_PER_EMU: std::cell::Cell<f32> = const { std::cell::Cell::new(0.0) };
@@ -5033,7 +5590,7 @@ fn device_bucket(frame_width: i64, res: &Resources) -> u32 {
     ((frame_width as f64 * device_px_per_emu(res)).min(2048.0) / 64.0).ceil() as u32
 }
 
-thread_local! {
+ibis_tls::thread_local! {
     /// The lines of the shapes painted from now on keep their widths (see [`exact_lines`]).
     static EXACT_LINES: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
 }
@@ -5779,7 +6336,7 @@ fn auto_shape(container: Div, shape: &Shape, auto: &AutoShape, frame: EmuRect, s
         && matches!(auto.geometry, Geometry::Rect | Geometry::RoundRect { .. })
         // Drawn exactly, as paths (the quads would be put on whole pixels),
         // but for what only the elements draw (a picture fill, shadows).
-        && (!res.exact || matches!(auto.fill, Fill::Image(_)) || auto.shadow.is_some() || auto.glow.is_some() || auto.inner_shadow.is_some() || auto.reflection.is_some());
+        && (!res.exact || matches!(auto.fill, Fill::Image(_)) || auto.shadow.is_some() || auto.glow.is_some_and(|(_, r)| r > 0) || auto.inner_shadow.is_some() || auto.reflection.is_some());
 
     // A tilted shape's body (fill and outline) is drawn as a shape of its own, as large and where `tilted_frame` puts it (an orthographic view shortens it by the
     // cosine of each turn and lifts it by the sine: measured against PowerPoint for Windows, the probe of K0049); the text, drawn by the caller, keeps the frame.
@@ -6023,7 +6580,7 @@ fn auto_shape(container: Div, shape: &Shape, auto: &AutoShape, frame: EmuRect, s
             // rounded as much more: PowerPoint's glow follows the outline
             // out, round at the corners (PEFF-00079), where a spread box
             // shadow keeps the shape's corners.
-            let glow = auto.glow.filter(|_| auto.fill != Fill::None || auto.stroke.is_some()).map(|(color, glow_radius)| {
+            let glow = auto.glow.filter(|&(_, r)| r > 0 && (auto.fill != Fill::None || auto.stroke.is_some())).map(|(color, glow_radius)| {
                 let r = glow_radius as f32 * scale;
                 let (spread, blur) = glow_spread_blur(r);
                 div()
@@ -6224,7 +6781,7 @@ fn auto_shape(container: Div, shape: &Shape, auto: &AutoShape, frame: EmuRect, s
     let stroke_half_emu = auto.stroke.as_ref().map(|st| st.width / 2).unwrap_or(0);
     let shadow_outlines = shadow_outlines(&auto.geometry, frame, stroke_half_emu as f64);
     let shadow_spec = auto.shadow.filter(|_| auto.fill != Fill::None);
-    let glow_spec = auto.glow;
+    let glow_spec = auto.glow.filter(|&(_, r)| r > 0);
     // (No fill: the shadow is the line's.)
     let line_shadow = auto.shadow.zip(auto.stroke.as_ref()).filter(|_| auto.fill == Fill::None).map(|(s, st)| (s, f32::from(stroke_px(st, scale))));
     let at_px = (frame.x as f32 * scale, frame.y as f32 * scale);
@@ -6812,7 +7369,7 @@ pub(crate) fn compound_path(subpaths: &[(Vec<Point<Pixels>>, bool)], stroke: Opt
     compound_path_styled(subpaths, stroke, LineCap::Flat, LineJoin::Miter)
 }
 
-thread_local! {
+ibis_tls::thread_local! {
     /// The horizontal shear the shapes being built are drawn with (the slide show's ライト スピード): see [`with_shear`].
     static SHEAR: std::cell::Cell<f32> = const { std::cell::Cell::new(0.0) };
 }
@@ -7402,13 +7959,140 @@ fn paint_line_end(end: LineEnd, at: Point<Pixels>, from: Point<Pixels>, width: f
     }
 }
 
+/// Stroke a picture's preset/custom `geometry_outlines` as a `PaintRecord::Path` (shared between
+/// rotated pictures and unturned pictures with non-`Rect` preset geometry, #461 B).
+fn picture_geometry_stroke_element(
+    outlines: Vec<ibis_doc_model::Outline>,
+    place_map: Placement,
+    stroke: Stroke,
+    at_px: (f32, f32),
+    scale: f32,
+    on_pixels: bool,
+    color_mode: ColorMode,
+) -> AnyElement {
+    canvas(
+        |_, _, _| {},
+        move |b, _, window, _| {
+            let exact = exact_origin(b.origin, at_px, window.scale_factor());
+            let width = painted_stroke_px(&stroke, scale, window);
+            let inset_offset = if stroke.alignment == ibis_doc_model::LineAlignment::Inset {
+                f32::from(width) / 2.0
+            } else {
+                0.0
+            };
+            for outline in outlines.iter().filter(|o| o.stroke) {
+                let subpaths: Vec<(Vec<Point<Pixels>>, bool)> = outline
+                    .subpaths
+                    .iter()
+                    .map(|sub| {
+                        let points: Vec<(f32, f32)> = sub.points.iter().map(|&(x, y)| (x as f32, y as f32)).collect();
+                        let mapped = place_map.map(&points, exact, scale);
+                        let pts = if sub.closed && inset_offset > 0.0 {
+                            offset_polyline(&mapped, true, inset_offset)
+                        } else {
+                            mapped
+                        };
+                        (if on_pixels || sub.closed { stroke_adjusted(&pts, sub.closed, f32::from(width), window.scale_factor()) } else { pts }, sub.closed)
+                    })
+                    .collect();
+                if stroke.compound != ibis_doc_model::LineCompound::Single && !stroke.dashed {
+                    for (points, closed) in &subpaths {
+                        for (line, w) in compound_lines(points, *closed, f32::from(width), stroke.compound) {
+                            for p in polygon_pieces(&line, Some(px(w)), *closed, stroke.cap, stroke.join) {
+                                window.paint_path(p, hsla_mode(stroke.color, color_mode));
+                            }
+                        }
+                    }
+                } else if stroke.dashed {
+                    for (points, closed) in &subpaths {
+                        let pieces = dash_pieces(points, *closed, &stroke, f32::from(width));
+                        for piece in &pieces {
+                            for (line, w) in compound_lines(piece, false, f32::from(width), stroke.compound) {
+                                for p in polygon_pieces(&line, Some(px(w)), false, ibis_doc_model::LineCap::Flat, stroke.join) {
+                                    window.paint_path(p, hsla_mode(stroke.color, color_mode));
+                                }
+                            }
+                        }
+                        if stroke.cap == ibis_doc_model::LineCap::Round {
+                            paint_round_caps(window, &pieces, f32::from(width), hsla_mode(stroke.color, color_mode));
+                        }
+                    }
+                } else if let Some(p) = compound_path_styled(&subpaths, Some(width), stroke.cap, stroke.join) {
+                    window.paint_path(p, hsla_mode(stroke.color, color_mode));
+                }
+            }
+        },
+    )
+    .absolute()
+    .size_full()
+    .into_any_element()
+}
+
+/// Shadow following a picture's `shadow_outlines` (shared between rotated pictures and unturned
+/// pictures with non-`Rect` preset geometry, #461 B).
+#[allow(clippy::too_many_arguments)]
+fn picture_geometry_shadow_element(
+    shadow_outlines: Vec<ibis_doc_model::Outline>,
+    place_map: Placement,
+    s: ibis_doc_model::Shadow,
+    frame: EmuRect,
+    stroke_half_emu: i64,
+    at_px: (f32, f32),
+    scale: f32,
+    color_mode: ColorMode,
+) -> AnyElement {
+    canvas(
+        |_, _, _| {},
+        move |b, _, window, _| {
+            let exact = exact_origin(b.origin, at_px, window.scale_factor());
+            if s.has_transform() {
+                let (w_emu, h_emu) = (frame.width as f64, frame.height as f64);
+                let anchor = shadow_anchor(s.align, w_emu, h_emu, stroke_half_emu as f64);
+                let blur = s.blur as f32 * scale;
+                let color = hsla_mode(s.color, color_mode);
+                render_transformed_shadow(window, &shadow_outlines, anchor, &s, blur, color, exact, scale);
+            } else {
+                let (dx, dy, blur, color) = shadow_parts(s, scale);
+                let origin = point(exact.x + px(dx), exact.y + px(dy));
+                let mapped: Vec<Vec<Vec<(f32, f32)>>> = shadow_outlines
+                    .iter()
+                    .filter(|o| o.fill != ibis_doc_model::PathFill::None)
+                    .map(|outline| {
+                        outline
+                            .subpaths
+                            .iter()
+                            .map(|sub| {
+                                let points: Vec<(f32, f32)> = sub.points.iter().map(|&(x, y)| (x as f32, y as f32)).collect();
+                                place_map.map(&points, origin, scale).iter().map(|p| (f32::from(p.x), f32::from(p.y))).collect()
+                            })
+                            .collect()
+                    })
+                    .collect();
+                paint_outline_shadow(window, &mapped, blur, color);
+            }
+        },
+    )
+    .absolute()
+    .size_full()
+    .into_any_element()
+}
+
 fn picture_element(container: Div, shape: &Shape, picture: &Picture, frame: EmuRect, scale: f32, res: &Resources) -> Div {
     let (w, h) = (frame.width as f32 * scale, frame.height as f32 * scale);
     let radius = px(w.min(h) * picture.corner as f32 / 100_000.0);
     // The outline, over the picture.
     // Centred on the picture's edge, half of it outside, and dashed as the line is (as PowerPoint draws a picture's border).
+    // When the picture is clipped to a non-Rect preset geometry (`round2DiagRect`, `ellipse`, `snip2DiagRect`, …),
+    // stroke the geometry outline path directly instead of a sharp-cornered rectangle quad (#461 B).
     let at = (shape.frame.x as f32 * scale, shape.frame.y as f32 * scale);
-    let outline = picture.stroke.as_ref().map(|stroke| outline_element(stroke, w, h, radius, scale, picture.corner == 0 && picture.geometry.is_none(), at, res.color_mode));
+    let at_px = (frame.x as f32 * scale, frame.y as f32 * scale);
+    let custom_geom = picture.geometry.as_ref().filter(|g| !matches!(g, Geometry::Rect));
+    let make_outline = || {
+        picture.stroke.as_ref().map(|stroke| match custom_geom {
+            Some(geom) => picture_geometry_stroke_element(geometry_outlines(geom, frame), Placement::new(shape, frame), stroke.clone(), at_px, scale, !res.exact, res.color_mode),
+            None => outline_element(stroke, w, h, radius, scale, picture.corner == 0 && picture.geometry.is_none(), at, res.color_mode),
+        })
+    };
 
     // A video playing: its newest frame, in place of the poster, preserving corner, outline and shadow.
     #[cfg(any(target_os = "macos",all(windows,feature="export"),target_family="wasm"))]
@@ -7423,7 +8107,7 @@ fn picture_element(container: Div, shape: &Shape, picture: &Picture, frame: EmuR
             .rounded(radius)
             .overflow_hidden()
             .child(live)
-            .children(outline);
+            .children(make_outline());
         if let Some(s) = picture.shadow {
             let (dx, dy, blur, color) = shadow_parts(s, scale);
             el = el.shadow(vec![BoxShadow { color, offset: point(px(dx), px(dy)), blur_radius: px(blur / 3.0), spread_radius: px(0.), inset: false }]);
@@ -7474,42 +8158,7 @@ fn picture_element(container: Div, shape: &Shape, picture: &Picture, frame: EmuR
         if let Some((image, bounds)) = turned_silhouette {
             cont = cont.child(place(body_picture::img(res.svg_picture(image)), bounds, scale).object_fit(ObjectFit::Fill));
         } else if let Some(s) = picture.shadow {
-            let shadow_outlines = shadow_outlines.clone();
-            cont = cont.child(
-                canvas(
-                    |_, _, _| {},
-                    move |b, _, window, _| {
-                        let exact = exact_origin(b.origin, at_px, window.scale_factor());
-                        if s.has_transform() {
-                            let (w_emu, h_emu) = (frame.width as f64, frame.height as f64);
-                            let anchor = shadow_anchor(s.align, w_emu, h_emu, stroke_half_emu as f64);
-                            let blur = s.blur as f32 * scale;
-                            let color = hsla_mode(s.color, color_mode);
-                            render_transformed_shadow(window, &shadow_outlines, anchor, &s, blur, color, exact, scale);
-                        } else {
-                            let (dx, dy, blur, color) = shadow_parts(s, scale);
-                            let origin = point(exact.x + px(dx), exact.y + px(dy));
-                            let mapped: Vec<Vec<Vec<(f32, f32)>>> = shadow_outlines
-                                .iter()
-                                .filter(|o| o.fill != ibis_doc_model::PathFill::None)
-                                .map(|outline| {
-                                    outline
-                                        .subpaths
-                                        .iter()
-                                        .map(|sub| {
-                                            let points: Vec<(f32, f32)> = sub.points.iter().map(|&(x, y)| (x as f32, y as f32)).collect();
-                                            place_map.map(&points, origin, scale).iter().map(|p| (f32::from(p.x), f32::from(p.y))).collect()
-                                        })
-                                        .collect()
-                                })
-                                .collect();
-                            paint_outline_shadow(window, &mapped, blur, color);
-                        }
-                    },
-                )
-                .absolute()
-                .size_full(),
-            );
+            cont = cont.child(picture_geometry_shadow_element(shadow_outlines, place_map, s, frame, stroke_half_emu, at_px, scale, color_mode));
         }
         if let Some(bg_color) = picture.effects.background {
             let fill_outlines = outlines.clone();
@@ -7567,63 +8216,7 @@ fn picture_element(container: Div, shape: &Shape, picture: &Picture, frame: EmuR
             }
         };
         if let Some(stroke) = picture.stroke.clone() {
-            cont = cont.child(
-                canvas(
-                    |_, _, _| {},
-                    move |b, _, window, _| {
-                        let exact = exact_origin(b.origin, at_px, window.scale_factor());
-                        let width = painted_stroke_px(&stroke, scale, window);
-                        let inset_offset = if stroke.alignment == ibis_doc_model::LineAlignment::Inset {
-                            f32::from(width) / 2.0
-                        } else {
-                            0.0
-                        };
-                        for outline in outlines.iter().filter(|o| o.stroke) {
-                            let subpaths: Vec<(Vec<Point<Pixels>>, bool)> = outline
-                                .subpaths
-                                .iter()
-                                .map(|sub| {
-                                    let points: Vec<(f32, f32)> = sub.points.iter().map(|&(x, y)| (x as f32, y as f32)).collect();
-                                    let mapped = place_map.map(&points, exact, scale);
-                                    let pts = if sub.closed && inset_offset > 0.0 {
-                                        offset_polyline(&mapped, true, inset_offset)
-                                    } else {
-                                        mapped
-                                    };
-                                    (if on_pixels || sub.closed { stroke_adjusted(&pts, sub.closed, f32::from(width), window.scale_factor()) } else { pts }, sub.closed)
-                                })
-                                .collect();
-                            if stroke.compound != ibis_doc_model::LineCompound::Single && !stroke.dashed {
-                                for (points, closed) in &subpaths {
-                                    for (line, w) in compound_lines(points, *closed, f32::from(width), stroke.compound) {
-                                        for p in polygon_pieces(&line, Some(px(w)), *closed, stroke.cap, stroke.join) {
-                                            window.paint_path(p, hsla_mode(stroke.color, color_mode));
-                                        }
-                                    }
-                                }
-                            } else if stroke.dashed {
-                                for (points, closed) in &subpaths {
-                                    let pieces = dash_pieces(points, *closed, &stroke, f32::from(width));
-                                    for piece in &pieces {
-                                        for (line, w) in compound_lines(piece, false, f32::from(width), stroke.compound) {
-                                            for p in polygon_pieces(&line, Some(px(w)), false, ibis_doc_model::LineCap::Flat, stroke.join) {
-                                                window.paint_path(p, hsla_mode(stroke.color, color_mode));
-                                            }
-                                        }
-                                    }
-                                    if stroke.cap == ibis_doc_model::LineCap::Round {
-                                        paint_round_caps(window, &pieces, f32::from(width), hsla_mode(stroke.color, color_mode));
-                                    }
-                                }
-                            } else if let Some(p) = compound_path_styled(&subpaths, Some(width), stroke.cap, stroke.join) {
-                                window.paint_path(p, hsla_mode(stroke.color, color_mode));
-                            }
-                        }
-                    },
-                )
-                .absolute()
-                .size_full(),
-            );
+            cont = cont.child(picture_geometry_stroke_element(outlines, place_map, stroke, at_px, scale, on_pixels, color_mode));
         }
         return cont;
     }
@@ -7756,7 +8349,13 @@ fn picture_element(container: Div, shape: &Shape, picture: &Picture, frame: EmuR
                 }
             }
             None => {
-                cont = cont.shadow(vec![BoxShadow { color, offset: point(px(dx), px(dy)), blur_radius: px(blur / 3.0), spread_radius: px(0.), inset: false }]);
+                if let Some(geom) = custom_geom {
+                    let stroke_half_emu = picture.stroke.as_ref().map(|st| st.width / 2).unwrap_or(0);
+                    let shadow_outlines = shadow_outlines(geom, frame, stroke_half_emu as f64);
+                    cont = cont.child(picture_geometry_shadow_element(shadow_outlines, Placement::new(shape, frame), s, frame, stroke_half_emu, at_px, scale, res.color_mode));
+                } else {
+                    cont = cont.shadow(vec![BoxShadow { color, offset: point(px(dx), px(dy)), blur_radius: px(blur / 3.0), spread_radius: px(0.), inset: false }]);
+                }
             }
         }
     }
@@ -7834,7 +8433,7 @@ fn picture_element(container: Div, shape: &Shape, picture: &Picture, frame: EmuR
     } else {
         cut.child(whole)
     };
-    cont.child(cut.children(lum_overlay)).children(outline)
+    cont.child(cut.children(lum_overlay)).children(make_outline())
 }
 
 /// The picture a picture's shadow `s` is made of when the shadow has the picture's shape (its opaque parts in the shadow's colour), not its frame's; `None` when the
@@ -8337,7 +8936,7 @@ pub(crate) fn text_body_element(
             }
             s
         };
-        let styles: Vec<TextStyle> = paragraph.runs.iter().map(|r| unkerned(res.with_theme_font(body.style.with_run(&r.style), &r.text))).collect();
+        let styles: Vec<TextStyle> = paragraph.runs.iter().map(|r| unkerned(res.run_text_style(body, &r.style, &r.text))).collect();
         let end_style = unkerned(res.with_theme_font(body.style.with_run(&paragraph.mark_style()), ""));
         let first = styles.first().unwrap_or(&end_style);
         let line_height = match paragraph.line_spacing {
@@ -8351,7 +8950,7 @@ pub(crate) fn text_body_element(
             Some(LineSpacing::Points(p)) => p as f32 / 100.0 * px_per_point,
             None => LINE_HEIGHT * first_size,
         };
-        let shift = px(res.baseline_shift(&res.fonts.font(first), first_size, line_px));
+        let shift = px(res.baseline_shift(&res.font(first), first_size, line_px));
 
         // Superscript and subscript are drawn at two thirds of the size,
         // raised or lowered by `baseline` of the full size.
@@ -8414,8 +9013,8 @@ pub(crate) fn text_body_element(
             } else {
                 first.clone()
             };
-            let font = res.fonts.font(&bullet_style);
-            let first_font = res.fonts.font(first);
+            let font = res.font(&bullet_style);
+            let first_font = res.font(first);
             let size = f32::from(size_px(first)) * (b.size as f32 / 100_000.0);
             // As the unturned bullet: its font's height centred in the first
             // line, moved as the first line's text is (`baseline_shift`).
@@ -8438,7 +9037,7 @@ pub(crate) fn text_body_element(
             // The ascent and descent Office gives typeface `name`: the
             // font's that draws it, unless another font stands in for it.
             let typeface = |name: Option<&str>, style: &TextStyle| -> (f32, f32) {
-                let font = res.fonts.font(&TextStyle { font: name.map(str::to_string), ..style.clone() });
+                let font = res.font(&TextStyle { font: name.map(str::to_string), ..style.clone() });
                 name.filter(|name| *name != font.family.as_ref())
                     .and_then(crate::font_metrics::office_metrics)
                     .unwrap_or_else(|| res.metrics(&font))
@@ -8449,23 +9048,24 @@ pub(crate) fn text_body_element(
                 .flat_map(|(r, s)| {
                     let full = f32::from(size_px(s));
                     let size = full * script_scale(r);
-                    let font = res.fonts.font(s);
-                    let default_east_asian = res.default_east_asian_font_in(s, body.sheet_lines);
+                    let font = res.font(s);
+                    // (Drawn whole in Microsoft JhengHei where the stand-in lacks an ideograph of the run: `whole_run_east_asian`, #400 R4.)
+                    let default_east_asian = res.default_east_asian_font_in(s, body.sheet_lines).map(|f| res.whole_run_east_asian(&f, &r.text).unwrap_or(f));
                     let latin_scale = res.substitute_scale(s.font.as_deref(), &font);
                     let kana_widths = s
                         .font
                         .as_deref()
-                        .filter(|n| res.fonts.measured(n).is_none())
+                        .filter(|n| res.measured(n).is_none())
                         .and_then(crate::font_metrics::fallback_kana_widths);
                     let advance_table = s
                         .font
                         .as_deref()
-                        .filter(|n| res.fonts.measured(n).is_none())
-                        .and_then(|n| crate::fallback_widths::fallback_advance_table(n, s.bold));
+                        .filter(|n| res.measured(n).is_none())
+                        .and_then(|n| res.fallback_advance_table(n, s.bold, s.italic));
                     let proportional_alnum = s
                         .font
                         .as_deref()
-                        .is_some_and(|n| res.fonts.measured(n).is_none() && crate::font_metrics::is_proportional_japanese_typeface(n));
+                        .is_some_and(|n| res.measured(n).is_none() && crate::font_metrics::is_proportional_japanese_typeface(n));
                     // A run's East Asian characters are in its East Asian
                     // typeface (`s.font` when it has them) and the others in
                     // its Latin one (`s.fallback_font`). A line is as high as
@@ -8491,9 +9091,9 @@ pub(crate) fn text_body_element(
                     let msgothic_triangle_font = s
                         .font
                         .as_deref()
-                        .filter(|n| res.fonts.available(n).is_none() || !is_east_asian_typeface(n))
-                        .and_then(|_| res.fonts.available("Arial Unicode MS"))
-                        .map(|_| res.fonts.font(&TextStyle { font: Some("Arial Unicode MS".into()), fallback_font: None, ..s.clone() }));
+                        .filter(|n| res.available(n).is_none() || !is_east_asian_typeface(n))
+                        .and_then(|_| res.available("Arial Unicode MS"))
+                        .map(|_| res.font(&TextStyle { font: Some("Arial Unicode MS".into()), fallback_font: None, ..s.clone() }));
                     // Segments: text, ascent and descent, font override (0 = run's, 1 = default East Asian, 2 = MS Gothic symbol stand-in), and the substitute font scale.
                     let mut segments: Vec<(String, (f32, f32), u8, f32)> = Vec::new();
                     for c in r.text.chars() {
@@ -8587,7 +9187,7 @@ pub(crate) fn text_body_element(
                                         (hsla_mode(s.color, res.color_mode), dist * rad.cos(), dist * rad.sin(), s.blur as f32 * scale)
                                     })
                                 },
-                                glow: r.style.glow.filter(|_| !r.style.invisible && res.color_mode != ColorMode::HighContrast).map(|(c, rad)| (hsla_mode(c, res.color_mode), rad as f32 * scale, size * k / px_per_point)),
+                                glow: r.style.glow.filter(|&(_, rad)| rad > 0 && !r.style.invisible && res.color_mode != ColorMode::HighContrast).map(|(c, rad)| (hsla_mode(c, res.color_mode), rad as f32 * scale, size * k / px_per_point)),
                                 reflection: r.style.reflection.filter(|_| !r.style.invisible && res.color_mode != ColorMode::HighContrast),
                                 fill: r.style.fill.clone().filter(|_| !r.style.invisible),
                                 ascent: a * size,
@@ -8682,7 +9282,7 @@ pub(crate) fn text_body_element(
                 mark: Some(()).filter(|_| {
                     res.fonts.kind() == DocKind::Presentation && !paragraph.runs.is_empty()
                 }).and_then(|_| {
-                    let known = |n: &str| res.fonts.measured(n).is_some() || crate::font_metrics::office_metrics(n).is_some();
+                    let known = |n: &str| res.measured(n).is_some() || crate::font_metrics::office_metrics(n).is_some();
                     let name = end_style.font.as_deref()?;
                     (known(name) && styles.last().and_then(|s| s.font.as_deref()).is_none_or(known)).then(|| {
                         let (ascent, descent) = typeface(Some(name), &end_style);
@@ -8735,7 +9335,7 @@ pub(crate) fn text_body_element(
                         } else {
                             first
                         };
-                        let font = res.fonts.font(face);
+                        let font = res.font(face);
                         d.font_family(font.family.clone()).font_weight(font.weight)
                     })
                     .when_some(symbol, |d, s| d.font_family(SharedString::from(s.font.clone())))
@@ -8743,7 +9343,7 @@ pub(crate) fn text_body_element(
                     // or the stand-in for a Japanese one, draws a bigger one).
                     .when(symbol.is_none() && b.auto.is_none() && b.picture.is_none(), |d| match &b.font {
                         Some(name) => {
-                            let font = res.fonts.font(&TextStyle { font: Some(name.clone()), bold: false, italic: false, ..first.clone() });
+                            let font = res.font(&TextStyle { font: Some(name.clone()), bold: false, italic: false, ..first.clone() });
                             d.font_family(font.family.clone()).font_weight(font.weight)
                         }
                         None => d,
@@ -8851,7 +9451,7 @@ fn vertical_text_element(body: &TextBody, scale: f32, res: &Resources, turn: Opt
     let mut cells: Vec<crate::wordart_vertical::Cell> = Vec::new();
     for (n, paragraph) in body.paragraphs.iter().enumerate() {
         for run in &paragraph.runs {
-            let style = res.with_theme_font(body.style.with_run(&run.style), &run.text);
+            let style = res.run_text_style(body, &run.style, &run.text);
             let latin_font = res.font(&style);
             // A character of a Latin-only typeface that is East Asian is drawn in the typeface PowerPoint draws it in (`default_east_asian_style`: the East Asian typeface
             // of the theme, else ＭＳ ゴシック), as in horizontal text, not in the text system's fallback (#325).
@@ -8909,12 +9509,22 @@ pub(crate) fn align_text<E: Styled>(element: E, align: TextAlign) -> E {
     }
 }
 
-/// The font of a body's style, for the text field that edits it.
-pub fn body_font(style: &TextStyle, res: &Resources) -> Font {
-    res.fonts.font(style)
+fn substitutions_of(presentation: &Presentation) -> HashMap<String, String> {
+    presentation.font_substitutions.iter().map(|(name, other)| (name.clone(), other.clone())).collect()
 }
 
-thread_local! {
+/// A `Resources::layout_generation` no other `Resources` has had.
+fn next_layout_generation() -> usize {
+    static NEXT: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(1);
+    NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
+}
+
+/// The font of a body's style, for the text field that edits it.
+pub fn body_font(style: &TextStyle, res: &Resources) -> Font {
+    res.font(style)
+}
+
+ibis_tls::thread_local! {
     /// The text system (its address and `fonts_generation`) whose font numbers are in the two caches below.
     static FONT_CACHES_OF: std::cell::Cell<(usize, u64)> = const { std::cell::Cell::new((0, 0)) };
     /// Pair kerning by (font, first, second), in ems.
@@ -9153,6 +9763,21 @@ mod font_resolution_tests {
         fonts.calibri_for_missing = false;
         assert_eq!(fonts.family("Zzqx Missing Sans").0.as_ref(), "Arial");
     }
+    /// ＭＳ ゴシック where it is not installed: Medium of 游ゴシック, whose regular's strokes are lighter (c006_b2), but the regular of Hiragino Sans, as Word on a
+    /// Mac draws ＭＳ ゴシック's regular (Mac's measurements of `M1-ms-fonts.docx`, Word 16.115.3; #400 DrK on the Mac). Bold stays bold.
+    #[test]
+    fn ms_gothic_is_medium_only_where_its_stand_in_is_yu_gothic() {
+        let fonts_with = |stand_in: &str| {
+            let installed: HashSet<String> = ["Cambria", "Calibri", stand_in].iter().map(|s| s.to_string()).collect();
+            Fonts { installed, embedded_index: OpenTypeIndex::default(), east_asian_fallback: Some(stand_in.to_string().into()), substitutions: HashMap::new(), calibri_for_missing: false, docx_font_table: Some(Default::default()), traits: Default::default() }
+        };
+        for name in ["ＭＳ ゴシック", "MS PGothic"] { // i18n-ok（試験のフォント名）
+            let yu = fonts_with("Yu Gothic").family(name);
+            assert_eq!((yu.0.as_ref(), yu.1), ("Yu Gothic", FontWeight::MEDIUM), "{name}");
+            let hiragino = fonts_with("Hiragino Sans").family(name);
+            assert_eq!((hiragino.0.as_ref(), hiragino.1), ("Hiragino Sans", FontWeight::NORMAL), "{name}");
+        }
+    }
     /// A Word file's font table names other typefaces for one that is not installed (`w:altName`): the first installed one is used,
     /// before the family of the table decides.
     #[test]
@@ -9208,6 +9833,8 @@ mod font_resolution_tests {
         let mut fonts = office_fonts(true, false);
         fonts.installed.insert("Malgun Gothic".into());
         fonts.installed.insert("Microsoft YaHei".into());
+        fonts.installed.insert("PMingLiU".into());
+        fonts.installed.insert("Microsoft JhengHei".into());
         let e = |f: &str, charset: Option<u8>, csb0: Option<u32>, alt: &[&str]| E { family: f.into(), charset, csb0, alt_names: alt.iter().map(|s| s.to_string()).collect(), ..Default::default() };
         let rows: Vec<(&str, E, &str, &str)> = vec![
             ("Zzqa", e("", None, None, &[]), "Calibri", "MS Mincho"),
@@ -9225,6 +9852,12 @@ mod font_resolution_tests {
             ("Zzqm", e("", None, Some(0x0002_0001), &[]), "Yu Gothic", "Yu Gothic"),
             ("Zzqn", e("swiss", Some(0x81), None, &[]), "Malgun Gothic", "Malgun Gothic"),
             ("Zzqo", e("swiss", Some(0x86), None, &[]), "Microsoft YaHei", "Microsoft YaHei"),
+            ("Zzqo88r", e("roman", Some(0x88), None, &[]), "PMingLiU", "PMingLiU"),
+            ("Zzqo88s", e("swiss", Some(0x88), None, &[]), "Microsoft JhengHei", "Microsoft JhengHei"),
+            ("ZzqArB2", e("roman", Some(0xB2), None, &[]), "Times New Roman", "MS Mincho"),
+            ("ZzqHeB1", e("roman", Some(0xB1), None, &[]), "Times New Roman", "MS Mincho"),
+            ("ZzqArCsb", e("roman", Some(0x00), Some(0x0001_01FF), &[]), "Times New Roman", "MS Mincho"),
+            ("ZzqHeCsb", e("roman", Some(0x00), Some(0x0000_0021), &[]), "Times New Roman", "MS Mincho"),
             ("Zzqp", e("roman", Some(0x80), None, &["MS Mincho"]), "MS Mincho", "MS Mincho"),
             ("Zzqq", e("swiss", None, None, &["Arial"]), "Arial", "Arial"),
             // A listed name is not read for its characters: Latin Calibri, Japanese MS Mincho, as `Zzqx Foo` (2026-11-15 measurement, "名前の一致").
@@ -10081,6 +10714,23 @@ mod typeface_language_tests {
         head
     }
 
+    /// #400: Word for Mac finds a typeface by the US English Windows record of Name ID 1 ("Hiragino Sans W3"), not by its Japanese one ("ヒラギノ角ゴシック W3", drawn in YuGothic)
+    /// nor its typographic family ("Hiragino Sans"); a face with no Windows record of Name ID 1 by its other records of it ("Apple SD Gothic Neo", Mac records only).
+    #[test]
+    fn word_for_mac_finds_a_face_by_its_us_english_windows_family_or_else_by_its_other_records() {
+        let hiragino = name_table(&[(1, 0x0409, "Hiragino Sans W3"), (16, 0x0409, "Hiragino Sans"), (1, 0x0411, "ヒラギノ角ゴシック W3"), (16, 0x0411, "ヒラギノ角ゴシック")]); // i18n-ok（フォント名。訳さない）
+        let (id16_names, id1_names, id4_names) = parse_name_table(&hiragino);
+        let hiragino = OpenTypeFaceInfo { id16_names, id1_names, id4_names, weight: 300, italic: false, family_weight: None, width_class: 5, family_by_language: parse_family_languages(&hiragino) };
+        let apple = OpenTypeFaceInfo { id16_names: vec!["Apple SD Gothic Neo".into()], id1_names: vec!["Apple SD Gothic Neo".into()], id4_names: vec![], weight: 400, italic: false, family_weight: None, width_class: 5, family_by_language: vec![(16, 0x0409, "Apple SD Gothic Neo".into())] };
+        let mut index = OpenTypeIndex::default();
+        index.insert_face(&hiragino);
+        index.insert_face(&apple);
+        assert!(index.has_win32_family("Hiragino Sans W3") && index.has_win32_family("hiragino sans w3"));
+        assert!(!index.has_win32_family("ヒラギノ角ゴシック W3"), "the Japanese record"); // i18n-ok（フォント名。訳さない）
+        assert!(!index.has_win32_family("Hiragino Sans"), "the typographic family");
+        assert!(index.has_win32_family("Apple SD Gothic Neo"));
+    }
+
     /// GitHub issue #387: SimSun's second face names its family 新宋体 in Chinese and NSimSun in English; a bold face of another family keeps its
     /// own Name ID 1 name (the family of Name ID 16 is not given for it).
     #[test]
@@ -10279,7 +10929,7 @@ fn emoji_with_selector(chars: &[char], i: usize) -> Vec<char> {
     v
 }
 
-thread_local! {
+ibis_tls::thread_local! {
     /// Set while the size of a box that fits its text is measured (`Resources::body_extent`): the lines of a worksheet's East Asian typefaces are Excel's on the screen, not the printer's.
     static FIT_LINES: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
 }

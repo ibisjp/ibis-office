@@ -663,6 +663,17 @@ file.cannot-write	無法寫入 {path}：{error}
 file.save-failed	無法儲存：{error}
 file.save-failed-dialog	無法儲存檔案。
 file.save-failed-detail	詳細資料：{error}
+file.change-not-saved-yet	此文件包含目前無法儲存的內容。（{error}）
+file.change-not-saved-yet.undo	此變更目前無法儲存。復原此變更即可儲存文件。（{error}）
+file.original.lost	已無法確定原始檔案的位置。請以其他名稱儲存。
+file.original.missing	找不到原始檔案。請以其他名稱儲存。
+file.original.denied	沒有寫入原始檔案的權限（移動或刪除檔案也可能使權限失效）。請以其他名稱儲存。
+file.original.full	儲存位置的可用空間不足。
+file.original.incomplete	無法完整寫入檔案。
+file.original.restored	原始檔案已恢復為先前的內容。
+file.original.damaged	原始檔案可能是空的或不完整。請以其他名稱儲存。
+file.partly-written	已匯出 {written}，但無法匯出 {path}：{error}
+file.only-one-file	在此裝置上，一次匯出只能儲存一個檔案。
 file.export-failed	無法匯出：{error}
 file.new-failed	無法建立新檔案：{error}
 file.copy-name	{name} 複本.{ext}
@@ -779,6 +790,14 @@ shell.autorecover.deleted	已刪除
 shell.autorecover.open-failed	無法開啟
 shell.autorecover.opened	已開啟自動回復檔案。請以名稱儲存
 shell.autorecover.recovered-name	[已復原] {file_name}
+shell.kept-file.not-saved	變更尚未儲存。將自動重試，直到儲存成功。
+shell.kept-file.in-use	其他應用程式正在使用該檔案，或您沒有寫入權限。
+shell.kept-file.read-only	該檔案為唯讀。
+shell.kept-file.disk-full	磁碟空間不足。
+shell.kept-file.broken	檔案的一部分已損毀，無法讀取。已讀取的內容仍可使用。
+shell.kept-file.emptied	檔案是空的，已使用預設設定。
+shell.kept-file.keys-lost	保護金鑰的檔案已損毀，現已重新建立。請重新輸入其他連線的 API 金鑰。
+shell.kept-file.lost-at-quit	上次結束時未能儲存最後的變更。
 file.without-macros-done	已匯出（不含巨集）：{path}
 settings.save	儲存
 settings.trust	信任中心
@@ -798,6 +817,7 @@ settings.trust.links-warning	開啟連結到其他活頁簿的活頁簿時顯示
 settings.trust.links-note	連結的值會維持上次儲存時的狀態。可以用警告列或「資料 > 活頁簿連結」更新。
 settings.trust.macros	巨集
 settings.trust.macros-note	不會執行 VBA 巨集。含有巨集的檔案（.xlsm 等）會連同巨集原樣儲存。
+settings.trust.macros-note-desktop	僅開啟活頁簿不會執行其中的 VBA 巨集。只有您在警告列上按了「{enable}」的活頁簿，其中的巨集才會執行。文件和簡報中的巨集不會執行。所有檔案都會連同巨集原樣儲存。
 settings.qat.note	選擇要放在工具列上方標題列、復原與取消復原旁的命令。三種格式通用；文件沒有的命令不會顯示。
 settings.qat.order	已選取的命令（順序）
 settings.qat.add	新增
@@ -866,6 +886,8 @@ file.save-format.odp	OpenDocument 簡報 (.odp)
 file.print-opened-pdf	已用預設應用程式開啟 PDF
 menu.window	視窗
 window.open-in-word	在 Word 中開啟
+window.open-in-ichitaro	在一太郎中開啟
+window.open-in-ichitaro.name	一太郎
 window.open-in-excel	在 Excel 中開啟
 window.open-in-powerpoint	在 PowerPoint 中開啟
 window.open-in-office.confirm-title	確認
@@ -899,6 +921,7 @@ hyperlink.remove	移除連結
 autocorrect.tab.settings	設定
 autocorrect.tab.dictionary	取代字典
 theme.custom-editor	編輯自訂色彩
+theme.customize-fonts	自訂字型
 theme.palette-list	色彩配置
 math.editor.title	方程式
 math.editor.hint	以 UnicodeMath 或 LaTeX 輸入方程式
@@ -959,6 +982,7 @@ shell.comments.save-hint-other	Ctrl+Enter 儲存
 shell.menu-search.history	記錄
 shell.menu-search.commands	命令
 file.modify-locked-no-overwrite	修改此檔案需要密碼，因此無法覆寫。請使用「另存新檔」
+file.reading-again-no-overwrite	檔案已在其他應用程式中變更，正在重新載入。請在載入完成後再次儲存
 start.update	更新 ibisOffice
 start.version	版本 {version}
 shell.open-failed.title	無法開啟檔案
@@ -1209,7 +1233,7 @@ settings.spreadsheet.formula-bar-font-note	編輯列中字母與數字使用的�
 settings.spreadsheet.formula-bar-font-default	預設（應用程式字型）
 settings.spreadsheet.csv	開啟 CSV、TSV 和文字檔時
 settings.spreadsheet.csv-font	顯示字型
-settings.spreadsheet.csv-font-default	預設（Yu Gothic）
+settings.spreadsheet.csv-font-default	預設（微軟正黑體）
 settings.spreadsheet.csv-font-size	字型大小
 settings.spreadsheet.csv-font-size-unit	pt
 settings.spreadsheet.csv-note	開啟 CSV (csv、tsv、txt) 檔案時，儲存格所顯示的字型與大小。已開啟的檔案不會變更。
@@ -1285,6 +1309,8 @@ shell.host-file.error-rename	無法重新命名檔案。
 shell.host-file.error-path-title	無法取得路徑
 shell.host-file.error-path	無法取得路徑。
 shell.infobar.host.readonly.title	唯讀
+shell.infobar.read-only-recommended.message	此檔案已設定為以唯讀方式開啟。
+shell.infobar.read-only-recommended.edit	編輯
 shell.infobar.host.readonly.message	此文件為唯讀。
 shell.infobar.host.save-as	另存新檔
 shell.infobar.host.notice.title	通知
@@ -1297,6 +1323,7 @@ shell.web-pdf.exported	已匯出為 PDF
 shell.web-pdf.print-opened	PDF 已在新分頁開啟。請從瀏覽器列印
 shell.web-pdf.pictures-skipped	瀏覽器版中，色彩、框線、講義、備忘稿和大綱的列印設定不會套用到 PDF。頁面將依原樣製作
 shell.web-pdf.missing-glyphs#other	無法取得字型資料，因此 PDF 缺少 {count} 個字元
+shell.web-pdf.missing-pictures#other	有 {count} 張圖片無法讀取，因此 PDF 缺少這些圖片
 shell.host.export-not-allowed	已關閉此格式的匯出。
 shell.host.local-save-refused	檔案未儲存到此電腦。
 shell.infobar.signature.title	數位簽章
@@ -1312,6 +1339,10 @@ shell.signature.report.head	簽章 {n}（{part}）：{result}
 shell.signature.report.signer	  簽署者（憑證中記載的名稱）：{name}
 shell.signature.report.value	  簽章值：{state}
 shell.signature.report.trust	  憑證：{state}
+shell.signature.report.timestamp	  時間戳記：{time}（{state}）
+shell.signature.report.timestamp-no-time	  時間戳記：{state}
+shell.signature.report.timestamp-none	  時間戳記：無
+shell.signature.report.timestamp-tsa-trust	  時間戳記機構憑證：{state}
 shell.signature.trust.checking	檢查中...
 shell.signature.trust.trusted	受信任（已用作業系統信任存放區檢查；憑證鏈、撤銷與有效期間皆無問題）
 shell.signature.trust.revocation-unknown	憑證鏈受信任，但無法檢查是否已撤銷
@@ -1330,12 +1361,13 @@ shell.signature.report.content-type-changed	  內容類型與簽署時不同的�
 shell.signature.report.unlisted-relationships	  簽署後新增的關聯：{count} 個（Microsoft Office 會將這種檔案視為無效）
 shell.signature.report.duplicate-names	  檔案中有兩個名稱僅大小寫不同的部分（在封裝中無效）：未檢查其中哪一個已簽署
 shell.signature.report.uncovered-by-all	檔案中所有簽章都未列出的部分：{count} 個
-shell.signature.report.notice	已檢查的項目：簽章值、簽章涵蓋之部分的摘要，以及簽署憑證的信任（憑證鏈、撤銷和有效期間，由作業系統信任存放區判斷）。未檢查時間戳記，也未檢查簽章是否涵蓋整份文件，因此這並不是簽章有效的判定。若要在編輯後檢查文件，請先儲存，再重新開啟已儲存的檔案。
+shell.signature.report.notice	已檢查的項目：簽章值、簽章涵蓋之部分的摘要、簽署憑證的信任（憑證鏈、撤銷和有效期間，由作業系統信任存放區判斷）以及時間戳記（若有）。這並不是對簽章法律有效性的判定。若要在編輯後檢查文件，請先儲存，再重新開啟已儲存的檔案。
 shell.signature.result.consistent	簽章值與摘要相符
 shell.signature.result.mismatch	有不相符之處（檔案可能在簽署後被變更）
 shell.signature.result.unsupported	不支援某個演算法或轉換，因此部分內容無法檢查
 shell.signature.result.uninspectable	部分內容無法檢查
 shell.signature.result.malformed	簽章格式不正確（{reason}）
+shell.signature.timestamp.malformed	格式無效
 shell.signature.check.match	相符
 shell.signature.check.mismatch	不相符
 shell.signature.check.part-missing	缺少該部分
@@ -1346,6 +1378,7 @@ shell.signature.reason.no-key	簽章沒有憑證或金鑰
 shell.signature.reason.bad-key	無法讀取憑證
 shell.signature.reason.target-missing	目標不存在
 shell.signature.reason.not-xml	不是 XML
+shell.signature.reason.bad-token	無法讀取時間戳記權杖
 shell.signature.malformed.relationships	無法讀取關聯部分
 shell.signature.malformed.origin-missing	有簽章部分，但沒有指向簽章來源的關聯
 shell.signature.malformed.origin-part-missing	缺少簽章來源部分
@@ -1588,6 +1621,10 @@ xdw.error.unsupported-drawing	頁面中有不支援的繪圖。
 xdw.error.limit	此 DocuWorks 文件超出可讀取的限制。
 settings.document.marks	格式標記
 settings.document.marks-note	選擇文件視窗一律顯示的格式標記。¶ 按鈕會顯示全部標記，包括這裡未勾選的。
+settings.document.dark-page.off	關閉
+settings.document.dark-page.follow-appearance	跟隨外觀
+settings.document.dark-page.always	始終開啟
+settings.document.dark-page-note	開啟文件時「深色模式（頁面）」的預設行為。列印與匯出 PDF 始終保持白紙不變。
 settings.spreadsheet.sheet-list	工作表清單
 settings.spreadsheet.sheet-list-search-min	工作表達此數量時顯示搜尋方塊
 settings.spreadsheet.sheet-list-search-min-unit	個工作表
@@ -2088,6 +2125,9 @@ settings.multiple-files	多個檔案
 settings.multiple-files.tab	分頁
 settings.multiple-files.window	獨立視窗
 settings.multiple-files.note	選擇開啟多個檔案時要在同一個視窗的分頁中開啟，還是在獨立視窗中開啟。變更會套用於下次開啟的檔案。
+settings.startup-window-size	啟動時的視窗大小
+settings.startup-window-size.start-fixed	固定開始視窗，記住編輯視窗
+settings.startup-window-size.remember-all	全部記住
 tab.new	新增分頁
 tab.new-menu	依類型新增分頁
 tab.close	關閉分頁
@@ -2204,4 +2244,14 @@ a11y.target.slide	投影片 {n}
 a11y.target.picture	圖片
 a11y.target.shape	圖案
 a11y.target.chart	圖表
-quicklook.table-preview-limit	預覽最多顯示 1000 列。
+quicklook.table-preview-head#other	預覽顯示前 {n} 列。
+dicom.profile.load	載入設定檔…
+dicom.profile.bad	無法將所選檔案讀取為匿名化設定檔（JSON 物件）。設定未變更。
+dicom.profile.unreadable-tags	設定檔中的下列標記無法讀取，將不會移除：{tags}
+dicom.profile.outside	設定檔中有 {count} 個區域在影像之外，未加入。
+dicom.profile.loaded	已載入設定檔：{name}
+settings.trust.vba-trusted	受信任的巨集活頁簿
+settings.trust.vba-clear-all	清除所有受信任的巨集
+settings.trust.vba-cleared	已清除所有受信任的巨集記錄。
+view.show-markdown-source	顯示 Markdown 原始碼
+shell.host.read-only	無法修改以唯讀模式開啟的文件

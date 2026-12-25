@@ -54,6 +54,30 @@ pub struct GeometryPath {
     pub ops: Vec<PathOp>,
 }
 
+/// One of the two adjust values a handle changes: its name, and the least and the greatest it is given (guides' names or numbers).
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct HandleValue {
+    pub guide: Option<String>,
+    pub min: Option<String>,
+    pub max: Option<String>,
+}
+
+/// A yellow handle (`a:ahLst`), kept for the file: no screen of this program shows a drawn shape's.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct AdjustHandle {
+    /// `a:ahPolar`, of a radius and an angle; else `a:ahXY`, of a place across and down.
+    pub polar: bool,
+    pub values: [HandleValue; 2],
+    pub at: (String, String),
+}
+
+/// A place a connector is joined to (`a:cxn`), kept for the file, and the angle it leaves at.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ConnectionSite {
+    pub angle: String,
+    pub at: (String, String),
+}
+
 /// A shape's geometry definition: default adjust values, guides and paths.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct GeometryDef {
@@ -63,6 +87,8 @@ pub struct GeometryDef {
     /// The text rectangle (`a:rect`): left, top, right and bottom, as guide
     /// names or formulas' values; `None` is the whole shape.
     pub text_rect: Option<[String; 4]>,
+    pub handles: Vec<AdjustHandle>,
+    pub sites: Vec<ConnectionSite>,
 }
 
 /// The geometry of one shape: a definition (shared between shapes using the
@@ -109,8 +135,7 @@ impl FormulaGeometry {
     /// coordinates; `None` if a path has an arc or is not closed (the outline can be had as lines only).
     pub fn nodes(&self, w: f64, h: f64) -> Option<Vec<Vec<Node>>> {
         let mut v = Values::new(w, h);
-        v.set_all(&self.def.adjust);
-        v.set_all(&self.adjust);
+        v.set_all(self.adjust_values());
         v.set_all(&self.def.guides);
         let mut out = Vec::new();
         for path in &self.def.paths {
@@ -263,7 +288,7 @@ impl Values {
         }
     }
 
-    fn set_all(&mut self, guides: &[Guide]) {
+    fn set_all<'a>(&mut self, guides: impl IntoIterator<Item = &'a Guide>) {
         for g in guides {
             let v = self.eval(&g.formula);
             self.values.insert(g.name.clone(), v);
@@ -272,12 +297,17 @@ impl Values {
 }
 
 impl FormulaGeometry {
+    /// The adjust values: the definition's, in their order, each with the shape's own in its place where it has one of the name (the last of them), then the shape's others. A value that is a
+    /// formula of another one follows that one as the shape has it, as in the file (`a:avLst` says each name once).
+    pub fn adjust_values(&self) -> impl Iterator<Item = &Guide> {
+        let of_the_definition = self.def.adjust.iter().map(|g| self.adjust.iter().rfind(|own| own.name == g.name).unwrap_or(g));
+        of_the_definition.chain(self.adjust.iter().filter(|own| !self.def.adjust.iter().any(|g| g.name == own.name)))
+    }
+
     /// The outline for a shape `w` × `h`, in the shape's coordinates.
     pub fn outline(&self, w: f64, h: f64) -> Vec<Outline> {
         let mut v = Values::new(w, h);
-        v.set_all(&self.def.adjust);
-        // The shape's adjust values replace the defaults of the same name.
-        v.set_all(&self.adjust);
+        v.set_all(self.adjust_values());
         v.set_all(&self.def.guides);
         self.def.paths.iter().map(|p| outline_path(p, &v, w, h)).collect()
     }
@@ -289,19 +319,15 @@ impl FormulaGeometry {
         }
         let Some([l, t, r, b]) = &self.def.text_rect else { return (0.0, 0.0, w, h) };
         let mut v = Values::new(w, h);
-        v.set_all(&self.def.adjust);
-        v.set_all(&self.adjust);
+        v.set_all(self.adjust_values());
         v.set_all(&self.def.guides);
         (v.get(l), v.get(t), v.get(r), v.get(b))
     }
 }
 
 fn outline_path(path: &GeometryPath, v: &Values, w: f64, h: f64) -> Outline {
-    let (sx, sy) = if path.width > 0 && path.height > 0 {
-        (w / path.width as f64, h / path.height as f64)
-    } else {
-        (1.0, 1.0)
-    };
+    let sx = if path.width > 0 { w / path.width as f64 } else { 1.0 };
+    let sy = if path.height > 0 { h / path.height as f64 } else { 1.0 };
     let pt = |x: &str, y: &str| (v.get(x), v.get(y));
     let mut subpaths: Vec<Subpath> = Vec::new();
     let mut current = (0.0, 0.0);
@@ -466,6 +492,7 @@ mod tests {
                 stroke: true,
                 ops: vec![PathOp::MoveTo(s("l"), s("t")), PathOp::LineTo(s("x1"), s("t")), PathOp::LineTo(s("x1"), s("b")), PathOp::Close],
             }],
+            ..Default::default()
         };
         let geometry = FormulaGeometry { preset: None, adjust: vec![guide("adj", "val 50000")], def: Arc::new(def) };
         let outline = geometry.outline(200.0, 100.0);
@@ -510,6 +537,7 @@ mod tests {
                     PathOp::Close,
                 ],
             }],
+            ..Default::default()
         };
         let geometry = FormulaGeometry { preset: None, adjust: Vec::new(), def: Arc::new(def) };
         let outline = geometry.outline(400.0, 200.0);

@@ -66,7 +66,7 @@ pub fn column_padding_px(digit: f64) -> f64 {
 /// The advance rounded is GDI's in 45 of 48 typefaces and sizes measured; the hinting makes the others (Calibri 11 pt is 7 px, its advance 7.6), which only GDI's own
 /// widths have. `None` for a typeface with neither (`digit_px` then takes half an em).
 pub fn max_digit_px(font: &str, pt: f64, dpi: f64) -> Option<u32> {
-    thread_local! {
+    ibis_tls::thread_local! {
         static CACHE: RefCell<HashMap<(String, u64, u64), Option<u32>>> = RefCell::new(HashMap::new());
     }
     let key = (font.to_string(), pt.to_bits(), dpi.to_bits());
@@ -284,7 +284,7 @@ pub fn standard_row_px(font: &str, pt: f64, dpi: f64) -> Option<u32> {
 
 /// `standard_row_px` of the font's bold face (`lfWeight` 700 where `bold`): GDI's metrics of the bold face differ (Arial 11 pt on the printer: 118 pixels bold, 114 regular).
 pub fn standard_row_px_bold(font: &str, pt: f64, dpi: f64, bold: bool) -> Option<u32> {
-    thread_local! {
+    ibis_tls::thread_local! {
         static CACHE: RefCell<HashMap<(String, u64, u64, bool), Option<u32>>> = RefCell::new(HashMap::new());
     }
     let key = (font.to_string(), pt.to_bits(), dpi.to_bits(), bold);
@@ -303,7 +303,7 @@ pub fn standard_row_px_bold(font: &str, pt: f64, dpi: f64, bold: bool) -> Option
 /// Used by turned-line layout (GitHub issue #189): Excel's box for a turned line is `standard_row_px` thick, exceeding the line's own `tmAscent + tmDescent`
 /// on the side away from the text's top.
 pub fn printed_row_metrics_px(font: &str, pt: f64, bold: bool) -> Option<(i32, i32, i32)> {
-    thread_local! {
+    ibis_tls::thread_local! {
         static CACHE: RefCell<HashMap<(String, u64, bool), Option<(i32, i32, i32)>>> = RefCell::new(HashMap::new());
     }
     let key = (font.to_string(), pt.to_bits(), bold);
@@ -356,7 +356,7 @@ fn measure_row_metrics(font: &str, pt: f64, printer: bool, bold: bool) -> Option
 
 // The GDI fonts this thread has made for their metrics (`measure_text_metrics`), for the test that holds the printed cells to one font per typeface, size and weight.
 #[cfg(all(test, windows))]
-thread_local! {
+ibis_tls::thread_local! {
     static GDI_FONTS_MADE: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
 }
 
@@ -512,7 +512,7 @@ fn gdi_text_metrics(_font: &str, _pt: f64, _printer: bool, _bold: bool) -> Optio
 /// room rounded (`round(S * d)`); `None` for a Normal font not measured, where each screen pixel is the `ceil(600 / 96)` = 7 printer pixels above (which is ＭＳ Ｐゴシック 11's `S`).
 pub fn printed_line_parts(font: &str, pt: f64, bold: bool, print_scale: Option<f64>) -> Option<(i32, i32, i32, i32)> {
     // Asked for every printed cell: GDI's fonts made once for a typeface, size and weight (two `CreateFontW` under the one GDI lock per cell made a workbook's PDF several times slower).
-    thread_local! {
+    ibis_tls::thread_local! {
         static CACHE: RefCell<HashMap<(String, u64, bool, Option<u64>), Option<(i32, i32, i32, i32)>>> = RefCell::new(HashMap::new());
     }
     let key = (font.to_string(), pt.to_bits(), bold, print_scale.map(f64::to_bits));
@@ -741,18 +741,23 @@ pub fn text_width_pt(font: &str, pt: f64, bold: bool, text: &str) -> Option<f64>
 /// New Roman, of the Roman, Modern and Script families, in ＭＳ 明朝; not the font linking of the system, which gives Segoe UI's kanji Meiryo UI; `tasks/doc/requests/2026-12-05-h13-stacked-column-position.md`).
 /// `None` where GDI is not there, does not have the typeface, or the typeface has the Japanese code page.
 pub fn excel_missing_glyph_typeface(font: &str) -> Option<&'static str> {
-    thread_local! {
+    Some(if excel_font_is_sans_serif(font)? { "MS Gothic" } else { "MS Mincho" })
+}
+
+/// Whether GDI files `font` in the Swiss family (sans serif), which decides `excel_missing_glyph_typeface` (remembered for each typeface). `None` where GDI is not there, does
+/// not have the typeface, or the typeface has the Japanese code page.
+pub fn excel_font_is_sans_serif(font: &str) -> Option<bool> {
+    ibis_tls::thread_local! {
         static SEEN: std::cell::RefCell<std::collections::HashMap<String, Option<bool>>> = std::cell::RefCell::new(std::collections::HashMap::new());
     }
-    let swiss = SEEN.with(|seen| {
+    SEEN.with(|seen| {
         if let Some(v) = seen.borrow().get(font) {
             return *v;
         }
         let v = gdi_family_is_swiss(font);
         seen.borrow_mut().insert(font.to_string(), v);
         v
-    })?;
-    Some(if swiss { "MS Gothic" } else { "MS Mincho" })
+    })
 }
 
 /// The advance of `c` in `font` (regular, upright) at `ppem` pixels of the device, as GDI gives it after the hinting (`GetCharWidth32`): Excel for Windows lays a printed cell's
@@ -1085,7 +1090,7 @@ fn measure_text(font: &str, pt: f64, bold: bool, text: &str, dpi: f64) -> Option
 /// of 600 dpi pixels (the mean distance from one, over 286 letters of a Times New Roman text, 0.04 pixel against
 /// 0.25 for a resolution it is not). `None` where GDI is not there, or for a character it cannot measure.
 pub fn char_advance_pt(font: &str, pt: f64, bold: bool, italic: bool, c: char) -> Option<f64> {
-    thread_local! {
+    ibis_tls::thread_local! {
         static CACHE: RefCell<HashMap<(String, u64, bool, bool, char), Option<f64>>> = RefCell::new(HashMap::new());
     }
     let key = (font.to_string(), pt.to_bits(), bold, italic, c);

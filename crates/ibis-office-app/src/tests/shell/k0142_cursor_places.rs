@@ -116,19 +116,30 @@ fn document_rows(s: &mut Scenario) -> (Vec<Row>, (f32, f32)) {
     rows.push(row("W03", "N", "the left margin, 30 px from the text", (line_left - 30.0, text.1), CursorPlace::Plain));
     rows.push(row("W04", "N", "the top margin", (text.0, oy + 12.0 * k), CursorPlace::Text));
     rows.push(row("W07", "N", "outside the page", (ox - 30.0, text.1), CursorPlace::Plain));
-    // The table: the second cell of its second row, its borders.
-    let cells = s.with(|e, _| e.flow_cells().iter().filter(|c| c.page == 0).cloned().collect::<Vec<_>>());
-    if let (Some(c11), Some(c12), Some(c21)) = (
-        cells.iter().find(|c| c.row == 0 && c.col == 0),
-        cells.iter().find(|c| c.row == 0 && c.col == 1),
-        cells.iter().find(|c| c.row == 1 && c.col == 0),
-    ) {
-        let p = |x: f32, y: f32| (ox + x * k, oy + y * k);
-        rows.push(row("W09", "N", "a cell's text", p(c12.x + 8.0, c12.y + c12.h / 2.0), CursorPlace::Text));
-        rows.push(row("W13", "N", "the column border", p(c12.x, c11.y + c11.h / 2.0), CursorPlace::ColumnBorder));
-        rows.push(row("W14", "N", "the row border", p(c11.x + c11.w / 2.0, c21.y), CursorPlace::RowBorder));
-    }
     (rows, text)
+}
+
+/// The document's table (its first page of it), brought into the window: the rows of a cell's text and of its borders, and a point outside the page level with them. (Where the lines are higher, as with
+/// macOS's typefaces, the table is below the window as the file is opened: the places of `document_rows` are asked for before this, which scrolls.)
+fn table_rows(s: &mut Scenario) -> (Vec<Row>, (f32, f32)) {
+    let cells = s.with(|e, _| e.flow_cells().to_vec());
+    let (page, table) = cells.first().map(|c| (c.page, c.table)).expect("the document has a table");
+    let cell = |row: u32, col: u32| cells.iter().find(|c| c.page == page && c.table == table && c.row == row && c.col == col).unwrap_or_else(|| panic!("the table's cell {row}, {col}"));
+    let (c11, c12, c21) = (cell(0, 0), cell(0, 1), cell(1, 0));
+    let (top, height) = (c11.y, c21.y + c21.h - c11.y);
+    s.update(move |e, _, cx| e.scroll_into_view(page, top, height, cx));
+    s.settle();
+    let (o, k) = s.with(move |e, _| e.page_origin(page)).expect("the table's page");
+    let p = |x: f32, y: f32| (f32::from(o.x) + x * k, f32::from(o.y) + y * k);
+    let rows = vec![
+        row("W09", "N", "a cell's text", p(c12.x + 8.0, c12.y + c12.h / 2.0), CursorPlace::Text),
+        row("W13", "N", "the column border", p(c12.x, c11.y + c11.h / 2.0), CursorPlace::ColumnBorder),
+        row("W14", "N", "the row border", p(c11.x + c11.w / 2.0, c21.y), CursorPlace::RowBorder),
+    ];
+    let height = s.update(|_, w, _| f32::from(w.viewport_size().height));
+    assert!(rows.iter().all(|r| r.at.1 > 0.0 && r.at.1 < height), "the table is in the window of {height}: {:?}", rows.iter().map(|r| r.at).collect::<Vec<_>>());
+    let beside = (f32::from(o.x) - 60.0, rows[0].at.1);
+    (rows, beside)
 }
 
 /// T28: 3.1 on the document screen (docx-report.docx: a body, a table): the body's text and the margins, the page's outside, a cell's text, a table's borders;
@@ -148,6 +159,8 @@ fn t28_document() {
     check(&mut s, &[row("W22", "I", "the insert mode over the text", text, CursorPlace::Insert)], neutral, &mut wrong);
     s.key("escape");
     s.settle();
+    let (rows, beside) = table_rows(&mut s);
+    check(&mut s, &rows, beside, &mut wrong);
     assert!(wrong.is_empty(), "the document's cursors are not Word's (T27): {wrong:#?}");
 }
 
@@ -250,14 +263,17 @@ fn t31_entries() {
     s.settle();
     let (rows, text) = document_rows(&mut s);
     let mut wrong = Vec::new();
-    for r in &rows {
-        for from in [text, (r.at.0 + 1.0, r.at.1)] {
-            let got = cursor_from(&mut s, from, r.at);
-            if got != r.want.cursor() {
-                wrong.push(format!("{} {} from ({:.0}, {:.0}): {:?}", r.id, r.what, from.0, from.1, got));
+    let entries = |s: &mut Scenario, rows: &[Row], other: (f32, f32), wrong: &mut Vec<String>| {
+        for r in rows {
+            for from in [other, (r.at.0 + 1.0, r.at.1)] {
+                let got = cursor_from(s, from, r.at);
+                if got != r.want.cursor() {
+                    wrong.push(format!("{} {} from ({:.0}, {:.0}): {:?}", r.id, r.what, from.0, from.1, got));
+                }
             }
         }
-    }
+    };
+    entries(&mut s, &rows, text, &mut wrong);
     s.click(text);
     s.type_text("a");
     s.key("escape");
@@ -265,6 +281,11 @@ fn t31_entries() {
     if cursor_at(&mut s, text) != CursorPlace::Text.cursor() {
         wrong.push("W01 after typing and Esc: not the I beam".to_string());
     }
+    // The table's places, from a cell's text (another cursor than the borders') and from outside the page (another than the text's).
+    let (rows, beside) = table_rows(&mut s);
+    let cell_text = rows[0].at;
+    entries(&mut s, &rows[..1], beside, &mut wrong);
+    entries(&mut s, &rows[1..], cell_text, &mut wrong);
     assert!(wrong.is_empty(), "the cursor depends on the way in: {wrong:#?}");
 }
 
@@ -279,7 +300,9 @@ fn t37_zoom() {
         let (rows, text) = document_rows(&mut s);
         let (o, _) = s.with(|e, _| e.page_origin(0)).expect("the first page");
         let mut here = Vec::new();
-        check(&mut s, &rows.into_iter().filter(|r| ["W01", "W13"].contains(&r.id)).collect::<Vec<_>>(), (f32::from(o.x) - 40.0, text.1), &mut here);
+        check(&mut s, &rows.into_iter().filter(|r| r.id == "W01").collect::<Vec<_>>(), (f32::from(o.x) - 40.0, text.1), &mut here);
+        let (rows, beside) = table_rows(&mut s);
+        check(&mut s, &rows.into_iter().filter(|r| r.id == "W13").collect::<Vec<_>>(), beside, &mut here);
         wrong.extend(here.into_iter().map(|w| format!("{zoom}% {width}px: {w}")));
     }
     assert!(wrong.is_empty(), "the zoom or the width changes the cursor: {wrong:#?}");
@@ -385,15 +408,10 @@ fn t32_drag_keeps() {
         check_drag(&mut s, "W03", "the selection bar dragged over the text", &[bar, (text.0, text.1 + 4.0), text], CursorPlace::SelectionBar, Some(CursorPlace::Text), false, &mut wrong);
         check_drag(&mut s, "W01", "the text dragged into the left margin", &[text, (text.0 - 10.0, text.1), bar], CursorPlace::Text, Some(CursorPlace::SelectionBar), false, &mut wrong);
         check_drag(&mut s, "W01", "the text dragged out of the window and back", &[text, (-20.0, text.1), (text.0 - 10.0, -20.0), bar], CursorPlace::Text, None, false, &mut wrong);
-        let (o, k) = s.with(|e, _| e.page_origin(0)).expect("the first page");
-        let cells = s.with(|e, _| e.flow_cells().iter().filter(|c| c.page == 0).cloned().collect::<Vec<_>>());
-        if let (Some(c11), Some(c12), Some(c21)) = (cells.iter().find(|c| c.row == 0 && c.col == 0), cells.iter().find(|c| c.row == 0 && c.col == 1), cells.iter().find(|c| c.row == 1 && c.col == 0)) {
-            let p = |x: f32, y: f32| (f32::from(o.x) + x * k, f32::from(o.y) + y * k);
-            let col = p(c12.x, c11.y + c11.h / 2.0);
-            check_drag(&mut s, "W13", "a table's column border dragged", &[col, (col.0 + 6.0, col.1), (col.0 + 30.0, col.1 + 40.0)], CursorPlace::ColumnBorder, None, true, &mut wrong);
-            let row_line = p(c11.x + c11.w / 2.0, c21.y);
-            check_drag(&mut s, "W14", "a table's row border dragged", &[row_line, (row_line.0, row_line.1 + 6.0), (row_line.0 + 40.0, row_line.1 + 20.0)], CursorPlace::RowBorder, None, true, &mut wrong);
-        }
+        let (rows, _) = table_rows(&mut s);
+        let (col, row_line) = (rows[1].at, rows[2].at);
+        check_drag(&mut s, "W13", "a table's column border dragged", &[col, (col.0 + 6.0, col.1), (col.0 + 30.0, col.1 + 40.0)], CursorPlace::ColumnBorder, None, true, &mut wrong);
+        check_drag(&mut s, "W14", "a table's row border dragged", &[row_line, (row_line.0, row_line.1 + 6.0), (row_line.0 + 40.0, row_line.1 + 20.0)], CursorPlace::RowBorder, None, true, &mut wrong);
     }
     // The sheet.
     {

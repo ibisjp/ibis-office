@@ -4,10 +4,11 @@
 //! The menu bar's layout as data (menu bar redesign, stage 2; `tasks/doc/menu-redesign/implementation-spec.md` section 3).
 //!
 //! Which menus a screen has, and which commands (`commands.rs`) each shows, in order, with the separators and
-//! submenus, is the tables of `menu_layout_data.rs` (made from the appendix A of the redesign by
-//! `scripts/gen-menu-layout.py`). [`BaseEditor::menu_bar_menus`] puts the commands of the open document into the layout.
-//! A command the layout names that the open document does not have (a stage that is not made yet, or a command
-//! of another selection) is left out; a command the layout does not name stays reachable by the menu search.
+//! submenus, is the tables `build.rs` makes from `menu-layout/*.tsv` (`build_menu_layout.rs`): the one place that says
+//! where a menu line is (K0283; the code only registers commands). [`BaseEditor::menu_bar_menus`] puts the commands of the open
+//! document into the layout. A command the layout names that the open document does not have (a stage that is not made yet, or a
+//! command of another selection) is left out. A command the layout does not name stays reachable by the menu search, and
+//! `scripts/lint-menu-layout.py` fails unless `menu-layout/not-shown.tsv` (or, until the user places them, `pending.tsv`) says why.
 use std::collections::HashSet;
 
 use ibis_formats::Kind;
@@ -28,10 +29,12 @@ pub enum LayoutItem {
     /// the shortcut list keep the command's words; the menu search finds the line under both (`command_search_items`).
     CmdAs { id: &'static str, label_key: &'static str },
     Sep,
-    /// A submenu. `id` is the command id of a submenu the old menus had (its words and, when the layout names no
-    /// item inside it, its items are the old ones; a `label_key` other than `id` gives it the menu's own words, as `CmdAs`); a submenu with no
-    /// `id` is a group the layout adds (`label_key` is its words in the tables).
-    Sub { id: Option<&'static str>, label_key: &'static str, items: &'static [LayoutItem] },
+    /// A submenu. `id` is the command id of a submenu the code makes (its words, icon and the lines it has; a `label_key` other than `id`
+    /// gives it the menu's own words, as `CmdAs`); a submenu with no `id` is a group the layout adds (`label_key` is its words in the tables).
+    /// Its lines are `items`, in their order (K0283, 12-19: the table says the order of a submenu's lines too); a line of the code's submenu
+    /// the table does not name comes after them. With `dynamic` (kind `sub-dynamic`: the code makes the lines for the open document, as the
+    /// recent files, or draws a palette) the code's lines come first, in its order, and then the table's.
+    Sub { id: Option<&'static str>, label_key: &'static str, items: &'static [LayoutItem], dynamic: bool },
     /// Lines that are made when the menu is built (the windows that are open).
     Dynamic(DynamicKind),
     /// A line of the design that is not made yet: its words (`key` is in `i18n/<language>/menu_planned.tsv`, the design's words and
@@ -65,7 +68,7 @@ pub(crate) fn show_planned() -> bool {
     from_env.unwrap_or(!matches!(option_env!("IBIS_OFFICE_DIST"), Some("1")))
 }
 
-thread_local! {
+ibis_tls::thread_local! {
     /// The tests' override of [`show_planned`] (both forms of the menus are checked in one process). Not a state of a window.
     static PLANNED_OVERRIDE: std::cell::Cell<Option<bool>> = const { std::cell::Cell::new(None) };
 }
@@ -100,7 +103,7 @@ pub fn layout_context(kind: Kind) -> &'static [ContextSpec] {
 }
 
 /// A screen's menus of the layout: the static menus in the order of the bar, and its context menus. A format names its screen's
-/// in its `FormatInfo`; the tables themselves are generated into one file (`menu_layout_data.rs`).
+/// in its `FormatInfo`; the tables themselves are made by `build.rs` from `menu-layout/*.tsv`.
 pub struct ScreenMenus {
     pub menus: &'static [MenuSpec],
     pub contexts: &'static [ContextSpec],
@@ -128,79 +131,21 @@ pub fn bar_specs(kind: Kind, bar: Option<&'static [BarSlot]>) -> Vec<(&'static M
     }
 }
 
+// The tables are made by `build.rs` from `menu-layout/*.tsv` (K0283): the names here are the screens' and the code's.
 /// The menus of the document screen, the spreadsheet screen, the presentation screen, and the PDF screen.
 pub const DOCUMENT_MENUS: ScreenMenus = ScreenMenus { menus: super::menu_layout_data::DOC, contexts: super::menu_layout_data::DOC_CONTEXT, bar: None };
 pub const SHEET_MENUS: ScreenMenus = ScreenMenus { menus: super::menu_layout_data::SHEET, contexts: super::menu_layout_data::SHEET_CONTEXT, bar: None };
 
-/// The PDF screen's Tools menu (#405 D1 Option B): `ツール > 墨塗り…` ONLY (never in File, never in DOCX/XLSX/PPTX/VSDX).
-const PDF_TOOLS_ITEMS: &[LayoutItem] = &[
-    LayoutItem::Cmd("tools.redact-pdf"),
-];
+/// The PDF screen's menus (#405 D1 Option B, `menu-layout/pdf.tsv`): the document screen's menus plus `ツール > 墨塗り…`.
+pub const PDF_MENUS: ScreenMenus = ScreenMenus { menus: super::menu_layout_data::PDF, contexts: super::menu_layout_data::DOC_CONTEXT, bar: None };
 
-const PDF_SPEC: &[MenuSpec] = &[
-    MenuSpec { id: MenuId::File, items: menu_items_of(super::menu_layout_data::DOC, MenuId::File) },
-    MenuSpec { id: MenuId::Edit, items: menu_items_of(super::menu_layout_data::DOC, MenuId::Edit) },
-    MenuSpec { id: MenuId::Insert, items: menu_items_of(super::menu_layout_data::DOC, MenuId::Insert) },
-    MenuSpec { id: MenuId::Design, items: menu_items_of(super::menu_layout_data::DOC, MenuId::Design) },
-    MenuSpec { id: MenuId::Layout, items: menu_items_of(super::menu_layout_data::DOC, MenuId::Layout) },
-    MenuSpec { id: MenuId::References, items: menu_items_of(super::menu_layout_data::DOC, MenuId::References) },
-    MenuSpec { id: MenuId::Mailings, items: menu_items_of(super::menu_layout_data::DOC, MenuId::Mailings) },
-    MenuSpec { id: MenuId::Review, items: menu_items_of(super::menu_layout_data::DOC, MenuId::Review) },
-    MenuSpec { id: MenuId::View, items: menu_items_of(super::menu_layout_data::DOC, MenuId::View) },
-    MenuSpec { id: MenuId::Tools, items: PDF_TOOLS_ITEMS },
-    MenuSpec { id: MenuId::Window, items: menu_items_of(super::menu_layout_data::DOC, MenuId::Window) },
-    MenuSpec { id: MenuId::Help, items: menu_items_of(super::menu_layout_data::DOC, MenuId::Help) },
-];
+/// The five menus of an editable drawing's bar (K0202 + K0230 RV2: File, Edit, Insert, Window, Help; `bar:drawing` of `menu-layout/vsdx.tsv`).
+pub const DRAWING_EDIT_BAR: &[BarSlot] = super::menu_layout_data::BAR_DRAWING;
 
-/// The PDF screen's menus (#405 D1 Option B): the document screen's menus plus `ツール > 墨塗り…`.
-pub const PDF_MENUS: ScreenMenus = ScreenMenus { menus: PDF_SPEC, contexts: super::menu_layout_data::DOC_CONTEXT, bar: None };
-
-const fn menu_items_of(specs: &'static [MenuSpec], id: MenuId) -> &'static [LayoutItem] {
-    let mut i = 0;
-    while i < specs.len() {
-        if specs[i].id as usize == id as usize {
-            return specs[i].items;
-        }
-        i += 1;
-    }
-    &[]
-}
-
-/// The drawing screen's Insert menu (K0230 RV2): same `insert.image` submenu and label as DOCX/XLSX/PPTX.
-const DRAWING_INSERT_ITEMS: &[LayoutItem] = &[
-    LayoutItem::Sub { id: Some("insert.image"), label_key: "insert.image", items: &[
-        LayoutItem::Cmd("vsdx.picture.file"),
-    ] },
-];
-
-const DRAWING_EDIT_SPEC: &[MenuSpec] = &[
-    MenuSpec { id: MenuId::File, items: menu_items_of(super::menu_layout_data::DOC, MenuId::File) },
-    MenuSpec { id: MenuId::Edit, items: menu_items_of(super::menu_layout_data::DOC, MenuId::Edit) },
-    MenuSpec { id: MenuId::Insert, items: DRAWING_INSERT_ITEMS },
-    MenuSpec { id: MenuId::Window, items: menu_items_of(super::menu_layout_data::DOC, MenuId::Window) },
-    MenuSpec { id: MenuId::Help, items: menu_items_of(super::menu_layout_data::DOC, MenuId::Help) },
-];
-
-/// The five menus of an editable drawing's bar (K0202 + K0230 RV2: File, Edit, Insert, Window, Help).
-pub const DRAWING_EDIT_BAR: &[BarSlot] = &[
-    // The page setup is the document's in レイアウト, which the drawing does not show: here it is in ファイル, before 印刷.
-    BarSlot { id: MenuId::File, extra: &[LayoutItem::Cmd("file.page-setup")], before: "file.print" },
-    BarSlot { id: MenuId::Edit, extra: &[], before: "" },
-    BarSlot { id: MenuId::Insert, extra: &[], before: "" },
-    BarSlot { id: MenuId::Window, extra: &[], before: "" },
-    BarSlot { id: MenuId::Help, extra: &[], before: "" },
-];
-
-/// The editable drawing screen (.vsdx): File, Edit, Insert (画像 > ファイルから…), Window and Help (K0202, K0230 RV2).
-pub const DRAWING_MENUS: ScreenMenus = ScreenMenus { menus: DRAWING_EDIT_SPEC, contexts: &[], bar: Some(DRAWING_EDIT_BAR) };
-/// The four menus of a read-only Visio drawing's bar (opened in the PDF preview screen: K0202 V9).
-pub const DRAWING_BAR: &[BarSlot] = &[
-    // The page setup is the document's in レイアウト, which the drawing does not show: here it is in ファイル, before 印刷.
-    BarSlot { id: MenuId::File, extra: &[LayoutItem::Cmd("file.page-setup")], before: "file.print" },
-    BarSlot { id: MenuId::Edit, extra: &[], before: "" },
-    BarSlot { id: MenuId::Window, extra: &[], before: "" },
-    BarSlot { id: MenuId::Help, extra: &[], before: "" },
-];
+/// The editable drawing screen (.vsdx): File, Edit, Insert (画像 > ファイルから…), Window and Help (K0202, K0230 RV2; `menu-layout/vsdx.tsv`).
+pub const DRAWING_MENUS: ScreenMenus = ScreenMenus { menus: super::menu_layout_data::VSDX, contexts: &[], bar: Some(DRAWING_EDIT_BAR) };
+/// The four menus of a read-only Visio drawing's bar (opened in the PDF preview screen: K0202 V9; `bar:visio-in-pdf` of `menu-layout/vsdx.tsv`).
+pub const DRAWING_BAR: &[BarSlot] = super::menu_layout_data::BAR_VISIO_IN_PDF;
 pub const SLIDE_MENUS: ScreenMenus = ScreenMenus { menus: super::menu_layout_data::SLIDE, contexts: super::menu_layout_data::SLIDE_CONTEXT, bar: None };
 
 /// A menu that a button of the title row opens (not a menu of the bar): the same definition on the three screens.
@@ -210,92 +155,27 @@ pub enum TitleMenu {
     Draw,
 }
 
-/// The lines of the Draw button's menu (appendix A, 「タイトル行の「描画」ボタンのメニュー」). The pens are one group; what a screen
-/// cannot do is grey with its reason (`draw_menu.rs` makes the commands).
-pub const DRAW_MENU: &[LayoutItem] = &[
-    LayoutItem::Cmd("draw.select"),
-    LayoutItem::Cmd("draw.lasso"),
-    LayoutItem::Sub { id: None, label_key: "draw.pen", items: &[
-        LayoutItem::Cmd("draw.pen.black"),
-        LayoutItem::Cmd("draw.pen.pencil"),
-        LayoutItem::Cmd("draw.pen.highlighter"),
-        LayoutItem::Cmd("draw.pen.add"),
-    ] },
-    LayoutItem::Cmd("draw.eraser"),
-    LayoutItem::Cmd("draw.ruler"),
-    LayoutItem::Sep,
-    LayoutItem::Cmd("draw.to-shape"),
-    LayoutItem::Cmd("draw.to-math"),
-    LayoutItem::Cmd("draw.canvas"),
-    LayoutItem::Sep,
-    LayoutItem::Cmd("draw.replay"),
-    LayoutItem::Cmd("draw.hide-ink"),
-    LayoutItem::Sep,
-    LayoutItem::Cmd("draw.ink-panel"),
-];
+/// The lines of the Draw button's menu (`title:Draw` of `menu-layout/contexts.tsv`; `draw_menu.rs` makes the commands).
+pub const DRAW_MENU: &[LayoutItem] = super::menu_layout_data::TITLE_DRAW;
 
-/// The right-click menu of a document's text (Word's: cut, copy, paste and the paste options, the font, the paragraph, the
-/// bullets, the link and the comment). Its lines are commands of the table (`commands.rs`), so each runs and is greyed as
-/// its menu bar item does. Not generated: it is not a menu of the bar.
-pub(crate) const DOC_BODY_POPUP: &[LayoutItem] = &[
-    LayoutItem::Cmd("edit.cut"),
-    LayoutItem::Cmd("edit.copy"),
-    LayoutItem::Cmd("edit.paste"),
-    LayoutItem::Cmd("docx.paste-special"),
-    LayoutItem::Sep,
-    // (The font and paragraph lines are put here by `doc_body_popup_entries`, from `FormatEditor::body_popup_lines`: they are the
-    // Home toolbar's buttons' only.)
-    LayoutItem::Cmd("docx.bullet.toggle"),
-    LayoutItem::Cmd("docx.list.toggle"),
-    // ルビ… under the numbered list (GitHub issue #380, the user, issues F272).
-    LayoutItem::Cmd("docx.text.ruby"),
-    LayoutItem::Sep,
-    LayoutItem::Cmd("insert.link"),
-    LayoutItem::Cmd("insert.comment"),
-    LayoutItem::Sep,
-    LayoutItem::Cmd("edit.select-all"),
-];
+/// The right-click menu of a document's text (`popup:doc-body` of `menu-layout/contexts.tsv`). Its lines are commands of the table
+/// (`commands.rs`), so each runs and is greyed as its menu bar item does.
+pub(crate) const DOC_BODY_POPUP: &[LayoutItem] = super::menu_layout_data::POPUP_DOC_BODY;
 
-/// The ruby dialog's preview, right-clicked over its bases (K0211 R12, R14): under the dialog's own 分割 and 結合 (they take the pair and the place
-/// clicked) and a line, the common copy. The document screen routes `edit.*` to the dialog while it is open.
-pub const RUBY_PREVIEW_BASE_POPUP: &[LayoutItem] = &[LayoutItem::Cmd("edit.copy")];
+/// The ruby dialog's preview, right-clicked over its bases (K0211 R12, R14; `popup:ruby-preview-base`).
+pub const RUBY_PREVIEW_BASE_POPUP: &[LayoutItem] = super::menu_layout_data::POPUP_RUBY_PREVIEW_BASE;
 
-/// The ruby dialog's preview, right-clicked over its rubies (K0211 R13, R14): the common cut, copy and paste.
-pub const RUBY_PREVIEW_RUBY_POPUP: &[LayoutItem] = &[LayoutItem::Cmd("edit.cut"), LayoutItem::Cmd("edit.copy"), LayoutItem::Cmd("edit.paste")];
+/// The ruby dialog's preview, right-clicked over its rubies (K0211 R13, R14; `popup:ruby-preview-ruby`).
+pub const RUBY_PREVIEW_RUBY_POPUP: &[LayoutItem] = super::menu_layout_data::POPUP_RUBY_PREVIEW_RUBY;
 
-/// Put before [`DOC_BODY_POPUP`] when the caret is in a table: 線種と網かけ… is the first line of a table's right-click menu (K0151, the user 12-03).
-pub(crate) const DOC_BODY_POPUP_TABLE_FIRST: &[LayoutItem] = &[LayoutItem::Cmd("docx.show-borders-and-shading"), LayoutItem::Sep];
+/// Put before [`DOC_BODY_POPUP`] when the caret is in a table (K0151; `popup:doc-body-table-first`).
+pub(crate) const DOC_BODY_POPUP_TABLE_FIRST: &[LayoutItem] = super::menu_layout_data::POPUP_DOC_BODY_TABLE_FIRST;
 
-/// Added to [`DOC_BODY_POPUP`] when the caret is in a table (Word's table lines of the right-click menu).
-pub(crate) const DOC_BODY_POPUP_TABLE: &[LayoutItem] = &[
-    LayoutItem::Sep,
-    LayoutItem::Sub { id: None, label_key: "insert.table", items: &[
-        LayoutItem::Cmd("docx.table.row-above"),
-        LayoutItem::Cmd("docx.table.row-below"),
-        LayoutItem::Cmd("docx.table.column-left"),
-        LayoutItem::Cmd("docx.table.column-right"),
-        LayoutItem::Sep,
-        LayoutItem::Cmd("docx.table.delete-row"),
-        LayoutItem::Cmd("docx.table.delete-column"),
-        LayoutItem::Cmd("docx.table.delete"),
-        LayoutItem::Sep,
-        LayoutItem::Cmd("docx.table.equal-columns"),
-        LayoutItem::Cmd("docx.table.equal-rows"),
-        LayoutItem::Cmd("docx.table.autofit"),
-    ] },
-    LayoutItem::Cmd("docx.table.select"),
-    // #355: 表のサイズ… (Word: 表のプロパティ): the panel of the column width and the row height.
-    LayoutItem::Cmd("docx.table.size"),
-    // #355 R14: グリッド線の表示 (Word: 表のレイアウト > グリッド線の表示).
-    LayoutItem::Cmd("docx.table.gridlines"),
-];
+/// Added to [`DOC_BODY_POPUP`] when the caret is in a table (`popup:doc-body-table`).
+pub(crate) const DOC_BODY_POPUP_TABLE: &[LayoutItem] = super::menu_layout_data::POPUP_DOC_BODY_TABLE;
 
-/// Added to [`DOC_BODY_POPUP`] when a picture is selected.
-pub(crate) const DOC_BODY_POPUP_PICTURE: &[LayoutItem] = &[
-    LayoutItem::Sep,
-    LayoutItem::Cmd("docx.picture.wrap"),
-    LayoutItem::Cmd("docx.picture.alt-text"),
-];
+/// Added to [`DOC_BODY_POPUP`] when a picture is selected (`popup:doc-body-picture`).
+pub(crate) const DOC_BODY_POPUP_PICTURE: &[LayoutItem] = super::menu_layout_data::POPUP_DOC_BODY_PICTURE;
 
 pub(crate) fn title_layout(menu: TitleMenu) -> &'static [LayoutItem] {
     match menu {
@@ -383,9 +263,43 @@ struct Resolver<'a> {
     sidebars: Vec<MenuEntry>,
     /// The commands of the screen that only open a sidebar (placed by the sidebar lines).
     pane_commands: Vec<&'static str>,
+    /// The lines of the code's submenus the table's `Sub` lines being resolved are (the innermost last): a line of the table finds its
+    /// entry there first (the code's line in that submenu, which may differ from the first entry of its id elsewhere).
+    scope: Vec<Vec<MenuEntry>>,
 }
 
-impl Resolver<'_> {
+impl<'a> Resolver<'a> {
+    fn new(reg: &'a CommandRegistry, named: HashSet<&'static str>) -> Self {
+        Resolver { reg, named, placed: HashSet::new(), open_windows: Vec::new(), sidebars: Vec::new(), pane_commands: Vec::new(), scope: Vec::new() }
+    }
+
+    /// The entry of `id`: the line of the code's submenu being resolved (and whether it is from there), else the first one of the table.
+    fn lookup(&self, id: &str) -> Option<(MenuEntry, bool)> {
+        if let Some(lines) = self.scope.last() {
+            let found = lines.iter().find(|e| match e {
+                MenuEntry::Item(i) => i.id == id,
+                MenuEntry::Submenu(s) => s.id == id,
+                _ => false,
+            });
+            if let Some(e) = found {
+                return Some((e.clone(), true));
+            }
+        }
+        self.reg.entry(id).map(|e| (e.clone(), false))
+    }
+
+    /// `take` of the entry of a line of the table: a line of the code's submenu being resolved stays even when it is placed elsewhere too
+    /// (as the code's submenu kept it before K0283 put its lines in the table).
+    fn take_line(&mut self, id: &'static str, entry: &MenuEntry, inside: bool) -> Option<MenuEntry> {
+        let skip_named = matches!(entry, MenuEntry::Submenu(_));
+        if inside {
+            self.placed.insert(id);
+            self.take(entry, skip_named, &HashSet::from([id]))
+        } else {
+            self.take(entry, skip_named, &HashSet::new())
+        }
+    }
+
     /// `entry` with the items that are already placed (or that the layout names elsewhere, when `skip_named`) left out.
     // limit-ok: walks the menu tree the program builds in its own code (a few levels), not data of a file
     fn take(&mut self, entry: &MenuEntry, skip_named: bool, own: &HashSet<&'static str>) -> Option<MenuEntry> {
@@ -438,9 +352,9 @@ impl Resolver<'_> {
                         out.push(MenuItem::new(key, i18n::text(key)).disabled(true).into());
                     }
                 }
-                LayoutItem::CmdOrPlanned { id, key } => match self.reg.entry(id) {
-                    Some(entry) => {
-                        if let Some(e) = self.take(entry, matches!(entry, MenuEntry::Submenu(_)), &HashSet::new()) {
+                LayoutItem::CmdOrPlanned { id, key } => match self.lookup(id) {
+                    Some((entry, inside)) => {
+                        if let Some(e) = self.take_line(id, &entry, inside) {
                             out.push(e);
                         }
                     }
@@ -467,16 +381,16 @@ impl Resolver<'_> {
                     }
                 }
                 LayoutItem::Cmd(id) => {
-                    if let Some(entry) = self.reg.entry(id) {
+                    if let Some((entry, inside)) = self.lookup(id) {
                         // A submenu named as a whole keeps all its items except those the layout names elsewhere.
-                        if let Some(e) = self.take(entry, matches!(entry, MenuEntry::Submenu(_)), &HashSet::new()) {
+                        if let Some(e) = self.take_line(id, &entry, inside) {
                             out.push(e);
                         }
                     }
                 }
                 LayoutItem::CmdAs { id, label_key } => {
-                    if let Some(entry) = self.reg.entry(id) {
-                        match self.take(entry, matches!(entry, MenuEntry::Submenu(_)), &HashSet::new()) {
+                    if let Some((entry, inside)) = self.lookup(id) {
+                        match self.take_line(id, &entry, inside) {
                             Some(MenuEntry::Item(mut item)) => {
                                 item.label = (*label_key).into();
                                 out.push(item.into());
@@ -490,14 +404,41 @@ impl Resolver<'_> {
                         }
                     }
                 }
-                LayoutItem::Sub { id, label_key, items } => {
+                LayoutItem::Sub { id, label_key, items, dynamic } => {
                     let items_layout: &'static [LayoutItem] = *items;
+                    let old = id.and_then(|id| self.lookup(id)).map(|(e, _)| e);
+                    if !*dynamic && let Some(MenuEntry::Submenu(sub)) = &old {
+                        // The table's lines in the table's order, each the code's line of this submenu where it has one.
+                        self.placed.insert(sub.id);
+                        self.scope.push(sub.items.clone());
+                        let mut kids = self.resolve(items);
+                        self.scope.pop();
+                        // A line of the code's submenu the table does not name (one a document adds that the table was not made with) comes after.
+                        let mut own = HashSet::new();
+                        entry_ids(&kids, &mut own);
+                        if let Some(MenuEntry::Submenu(rest)) = self.take(&MenuEntry::Submenu(sub.clone()), true, &own) {
+                            kids.extend(rest.items.into_iter().filter(|k| match k {
+                                MenuEntry::Item(i) => !own.contains(i.id),
+                                MenuEntry::Submenu(s) => !own.contains(s.id),
+                                MenuEntry::Separator => false,
+                                _ => true,
+                            }));
+                        }
+                        let label = if *label_key == sub.id { sub.label.clone() } else { (*label_key).into() };
+                        out.push(Submenu { id: sub.id, icon: sub.icon, label, items: kids, access: None }.into());
+                        continue;
+                    }
+                    // A submenu the code makes for the open document (or of a palette, or from a list of data): the table's lines find their
+                    // entries in it, as the lines of a `sub` do; a group of the table, or an item made a submenu, has none.
+                    self.scope.push(match &old {
+                        Some(MenuEntry::Submenu(sub)) => sub.items.clone(),
+                        _ => Vec::new(),
+                    });
                     let kids = self.resolve(items);
+                    self.scope.pop();
                     let has_kids = kids.iter().any(|e| !matches!(e, MenuEntry::Separator));
-                    let old = id.and_then(|id| self.reg.entry(id));
                     match old {
                         Some(MenuEntry::Submenu(sub)) => {
-                            let sub = sub.clone();
                             // The old submenu's items (all the commands it had), then the items the layout adds to it.
                             let mut own = HashSet::new();
                             entry_ids(&kids, &mut own);
@@ -531,7 +472,6 @@ impl Resolver<'_> {
                             out.push(Submenu { id: sub.id, icon: sub.icon, label, items, access: None }.into());
                         }
                         Some(MenuEntry::Item(item)) => {
-                            let item: MenuItem = item.clone();
                             if has_kids {
                                 self.placed.insert(item.id);
                                 let label = if *label_key == item.id { item.label } else { (*label_key).into() };
@@ -571,7 +511,7 @@ impl MenuId {
             MenuId::Data | MenuId::Animations => 'a',
             MenuId::Transitions => 'k',
             MenuId::Tools => 't',
-            MenuId::Format | MenuId::Slide | MenuId::Arrange => return None,
+            MenuId::Format | MenuId::Slide | MenuId::Arrange | MenuId::Commands => return None,
         })
     }
 
@@ -618,7 +558,7 @@ impl BaseEditor {
     }
 
     fn popup_entries(&self, reg: &CommandRegistry, items: &[&LayoutItem]) -> Vec<MenuEntry> {
-        let mut resolver = Resolver { reg, named: HashSet::new(), placed: HashSet::new(), open_windows: Vec::new(), sidebars: Vec::new(), pane_commands: Vec::new() };
+        let mut resolver = Resolver::new(reg, HashSet::new());
         let mut entries = Vec::new();
         for item in items {
             entries.extend(resolver.resolve(std::slice::from_ref(*item)));
@@ -681,10 +621,48 @@ impl BaseEditor {
         }
     }
 
+    /// Every coloured tab of the screen, whether its selection is there or not (K0283 T51: the scenarios compare them with a golden).
+    #[cfg(any(test, feature = "scenarios"))]
+    pub fn every_context_menu_for_scenarios(&self) -> Vec<(ContextMenu, Vec<MenuEntry>)> {
+        let (_, reg) = self.build_bar();
+        layout_context(self.kind()).iter().map(|spec| (spec.id, context_entries(&reg, spec))).collect()
+    }
+
+    /// The menus a button finds its command in (the quick access toolbar, a menu button of the toolbar, the toolbar's settings): the code's
+    /// menus, a submenu that misses lines the menu bar shows in it taken as the bar shows it (K0283: a format registers the lines it adds to
+    /// the shell's submenus, 書き出し・画像・グラフ…, and the table places them, so the code's own submenu has only the shell's). A submenu
+    /// that has every line of the bar's stays as the code makes it (言語: the table lifts 日本語 and 英語 out of it into the menu above).
+    pub fn menus_for_buttons(&self) -> Menus {
+        self.menus_for_buttons_if(|_| true)
+    }
+
+    /// `menus_for_buttons` when `opens_submenu` says a button opens a submenu (it is given the code's menus before the empty submenus
+    /// are taken out: a submenu whose lines a format registers is empty there), otherwise `menus()`. The quick access toolbar and the
+    /// toolbar are drawn every frame, and the menu bar is made only for a submenu on them.
+    pub fn menus_for_buttons_if(&self, opens_submenu: impl FnOnce(&Menus) -> bool) -> Menus {
+        let mut source = self.menus_unpruned();
+        if opens_submenu(&source) {
+            let (bar, _) = self.build_bar_from(&source);
+            let mut shown = std::collections::HashMap::new();
+            for (_, entries) in &bar.statics.menus {
+                bar_submenus(entries, &mut shown);
+            }
+            for (_, entries) in &mut source.menus {
+                take_bar_submenus(entries, &shown);
+            }
+        }
+        for (_, entries) in &mut source.menus {
+            *entries = prune_entries(std::mem::take(entries));
+        }
+        source
+    }
     fn build_bar(&self) -> (BarMenus, CommandRegistry) {
+        self.build_bar_from(&self.menus_unpruned())
+    }
+
+    fn build_bar_from(&self, source: &Menus) -> (BarMenus, CommandRegistry) {
         let kind = self.kind();
-        let source = self.menus_unpruned();
-        let mut reg = CommandRegistry::from_menus(&source, kind);
+        let mut reg = CommandRegistry::from_menus(source, kind);
         // The Draw button's commands (the title row's menu) are in the table too, so the menu search finds them.
         let draw_commands = self.draw_menu_commands(&reg);
         reg.add_entries(&draw_commands, kind);
@@ -697,6 +675,7 @@ impl BaseEditor {
             open_windows: self.open_window_menu_items(),
             sidebars: self.sidebar_menu_entries(&reg),
             pane_commands: crate::sidebars::pane_only_commands(kind),
+            scope: Vec::new(),
         };
         let mut menus = Menus::default();
         for (spec, extra, before) in bar_specs(kind, self.document_bar_slots()) {
@@ -713,7 +692,7 @@ impl BaseEditor {
         }
         let mut placed = resolver.placed;
         // The Draw button's menu.
-        let mut draw_resolver = Resolver { reg: &reg, named: HashSet::new(), placed: HashSet::new(), open_windows: Vec::new(), sidebars: Vec::new(), pane_commands: Vec::new() };
+        let mut draw_resolver = Resolver::new(&reg, HashSet::new());
         let draw = prune_entries(draw_resolver.resolve(title_layout(TitleMenu::Draw)));
         placed.extend(draw_resolver.placed);
         // The context menus of the selection. Each shows what it needs, whatever the static menus or another context
@@ -721,18 +700,66 @@ impl BaseEditor {
         let mut contexts = Vec::new();
         for context in visible_contexts(&self.context_state()) {
             let Some(spec) = layout_context(kind).iter().find(|s| s.id == context) else { continue };
-            let mut named = HashSet::new();
-            named_ids(spec.items, &mut named);
-            let mut resolver = Resolver { reg: &reg, named, placed: HashSet::new(), open_windows: Vec::new(), sidebars: Vec::new(), pane_commands: Vec::new() };
-            let mut entries = prune_entries(resolver.resolve(spec.items));
-            if entries.is_empty() {
-                entries.push(MenuItem::tr("menu.context.empty").disabled(true).into());
-            }
-            contexts.push((context, entries));
+            contexts.push((context, context_entries(&reg, spec)));
         }
         reg.mark_hidden(&placed);
         (BarMenus { statics: menus, contexts, draw }, reg)
     }
+}
+
+/// The submenus the menu bar shows, by id (the first of an id).
+// limit-ok: walks the menu tree the program builds in its own code (a few levels), not data of a file
+fn bar_submenus<'a>(entries: &'a [MenuEntry], out: &mut std::collections::HashMap<&'static str, &'a Submenu>) {
+    for entry in entries {
+        if let MenuEntry::Submenu(sub) = entry {
+            if !sub.id.is_empty() {
+                out.entry(sub.id).or_insert(sub);
+            }
+            bar_submenus(&sub.items, out);
+        }
+    }
+}
+
+/// The ids of the lines of a submenu (items and submenus).
+fn line_ids(entries: &[MenuEntry]) -> HashSet<&'static str> {
+    entries
+        .iter()
+        .filter_map(|e| match e {
+            MenuEntry::Item(item) => Some(item.id),
+            MenuEntry::Submenu(sub) => Some(sub.id),
+            _ => None,
+        })
+        .collect()
+}
+
+/// A code's submenu that misses a line of the bar's is taken as the bar shows it (see `menus_for_buttons`).
+// limit-ok: walks the menu tree the program builds in its own code (a few levels), not data of a file
+fn take_bar_submenus(entries: &mut [MenuEntry], bar: &std::collections::HashMap<&'static str, &Submenu>) {
+    for entry in entries {
+        if let MenuEntry::Submenu(sub) = entry {
+            if let Some(shown) = bar.get(sub.id) {
+                let have = line_ids(&sub.items);
+                if !line_ids(&shown.items).is_subset(&have) {
+                    *sub = (*shown).clone();
+                    continue;
+                }
+            }
+            take_bar_submenus(&mut sub.items, bar);
+        }
+    }
+}
+
+/// The lines of a coloured tab. Each shows what it needs, whatever the static menus or another context menu show, so its lines do not
+/// count as placed.
+fn context_entries(reg: &CommandRegistry, spec: &ContextSpec) -> Vec<MenuEntry> {
+    let mut named = HashSet::new();
+    named_ids(spec.items, &mut named);
+    let mut resolver = Resolver::new(reg, named);
+    let mut entries = prune_entries(resolver.resolve(spec.items));
+    if entries.is_empty() {
+        entries.push(MenuItem::tr("menu.context.empty").disabled(true).into());
+    }
+    entries
 }
 
 /// The lines of one menu. In the browser the Window menu has the sidebars and the full screen only (one document per
@@ -882,7 +909,7 @@ mod planned_tests {
     #[test]
     fn a_planned_line_is_a_grey_item_of_its_key() {
         let reg = CommandRegistry::from_menus(&Menus::default(), Kind::Presentation);
-        let mut resolver = Resolver { reg: &reg, named: HashSet::new(), placed: HashSet::new(), open_windows: Vec::new(), sidebars: Vec::new(), pane_commands: Vec::new() };
+        let mut resolver = Resolver::new(&reg, HashSet::new());
         let layout = [LayoutItem::Planned { key: "menu.planned.slide.animations.1" }, LayoutItem::Sep, LayoutItem::Planned { key: "menu.planned.slide.animations.2" }];
         let out = super::with_planned(true, || resolver.resolve(&layout));
         assert_eq!(out.len(), 3);
@@ -898,9 +925,9 @@ mod planned_tests {
     #[test]
     fn hidden_planned_lines_leave_no_line_no_empty_group_and_no_lone_separator() {
         let reg = CommandRegistry::from_menus(&Menus::default(), Kind::Presentation);
-        let mut resolver = Resolver { reg: &reg, named: HashSet::new(), placed: HashSet::new(), open_windows: Vec::new(), sidebars: Vec::new(), pane_commands: Vec::new() };
+        let mut resolver = Resolver::new(&reg, HashSet::new());
         const GROUP: &[LayoutItem] = &[LayoutItem::Planned { key: "menu.planned.slide.animations.1" }, LayoutItem::Sep, LayoutItem::CmdOrPlanned { id: "no.such.command", key: "menu.planned.slide.animations.2" }];
-        let layout = [LayoutItem::Planned { key: "menu.planned.slide.animations.1" }, LayoutItem::Sep, LayoutItem::Sub { id: None, label_key: "review.comments", items: GROUP }, LayoutItem::Sep];
+        let layout = [LayoutItem::Planned { key: "menu.planned.slide.animations.1" }, LayoutItem::Sep, LayoutItem::Sub { id: None, label_key: "review.comments", items: GROUP, dynamic: false }, LayoutItem::Sep];
         let shown = super::with_planned(true, || crate::chrome::prune_entries(resolver.resolve(&layout)));
         assert_eq!(shown.len(), 3, "shown: the line, the separator and the group");
         let hidden = super::with_planned(false, || crate::chrome::prune_entries(resolver.resolve(&layout)));

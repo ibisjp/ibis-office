@@ -261,8 +261,13 @@ fn slide_markdown(
                     _ => None,
                 });
                 if let Some((lang, src)) = recovered {
-                    let fence = if src.contains("```") { "````" } else { "```" };
-                    out.push_str(&format!("{fence}{lang}\n{src}\n{fence}\n\n"));
+                    if lang == "table" {
+                        // A chart of a Markdown table (`_chart:`, #394): the table's own lines.
+                        out.push_str(&format!("{src}\n\n"));
+                    } else {
+                        let fence = if src.contains("```") { "````" } else { "```" };
+                        out.push_str(&format!("{fence}{lang}\n{src}\n{fence}\n\n"));
+                    }
                 }
             }
             (kind, Some(MarpRole::Title)) if text_of(kind).is_some() => {
@@ -372,6 +377,12 @@ fn runs_markdown_with(paragraph: &Paragraph, bold: bool) -> String {
     let mut out = String::new();
     for run in &paragraph.runs {
         if run.style.field == Some(TextField::SlideNumber) {
+            continue;
+        }
+        // An equation (#394): `$…$` in the line, `$$ … $$` a display one.
+        if let Some(math) = &run.style.math {
+            let tex = math.to_latex();
+            out.push_str(&if run.style.math_inline { format!("${tex}$") } else { format!("$$\n{tex}\n$$") });
             continue;
         }
         let mut text = run.text.clone();

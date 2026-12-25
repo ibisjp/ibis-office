@@ -86,7 +86,7 @@ pub(crate) struct Open {
     pub states_first: usize,
     /// The states the undone steps led to (the last is the next one a redo gives).
     pub redo_states: Vec<String>,
-    /// A version out of Git: it is not written over `path`.
+    /// A version out of Git, or a file set to 「常に読み取り専用で開く」 opened without ignore_read_only_recommended (#460): it is not written over `path`.
     pub pinned: bool,
     /// A document of an ibisOffice window (`live.rs`): the window owns it; a save does not write over its file and does not make it clean.
     pub live: bool,

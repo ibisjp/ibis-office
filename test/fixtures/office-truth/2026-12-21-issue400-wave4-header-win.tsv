@@ -1,0 +1,19 @@
+# GitHub issue #400 Wave 4: Windows Word 365's PDFs of test/fixtures/issue400-wave4-header/*.docx (Win Test, 2026-12-21). Baselines from the paper's top, in pt.
+# picture_top and picture_bottom: the 100 pt picture of the header (blank where not reported).
+doc	body_baseline	header_baseline	picture_top	picture_bottom
+h1-inline	146.42		36	136
+h2-wrapnone	82.46			
+h3-behind	82.46			
+h4-topbottom-paragraph	159.86			
+h5-square	82.46			
+h6-topbottom-page	159.86			
+h7-topbottom-margin	182.42		72	172
+h8-wrapnone-negative	82.46		18	118
+x1-inline	149.42	135.98	36	136
+x2-wrapnone	82.46	46.44		
+x3-behind	82.46	46.44		
+x4-topbottom-paragraph	159.86	146.42		
+x5-square	82.46	46.44		
+x6-topbottom-page	159.86	146.42		
+x7-topbottom-margin	182.42	46.44		
+x8-wrapnone-negative	82.46	46.44		

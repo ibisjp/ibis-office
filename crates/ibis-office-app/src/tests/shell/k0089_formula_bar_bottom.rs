@@ -73,6 +73,8 @@ fn rows(s: &mut Scenario) -> Rows {
 /// FB1 = K0164 T1: under 720 px on a touch device (719 and 400, 874 high) from the top the grid, the formula bar, the sheet tabs, the menu bar, the toolbar:
 /// the formula bar's row ends where the sheet tabs begin (`abuts`), and the toolbar is the last row, at the window's bottom.
 fn fb1_order() {
+    // #459: a desktop (Windows, macOS, Linux) keeps its bars on top whatever its input; the bars at the bottom of a narrow window are a phone's or a tablet's (iOS, Android).
+    let _phone = crate::shell::mobile_os::ForcedMobileOs::new();
     for width in [719.0, 400.0] {
         let mut s = book(width, 874.0, true);
         let r = rows(&mut s);
@@ -121,6 +123,8 @@ fn fb3_unchanged() {
 /// FB4: the formula bar expanded (its ▼, `toggle_formula_bar_expanded`) grows upward: its bottom stays where it was (on the sheet tabs), it is taller, and the
 /// sheet tabs and the bars below it do not move.
 fn fb4_expanded() {
+    // #459: a desktop (Windows, macOS, Linux) keeps its bars on top whatever its input; the bars at the bottom of a narrow window are a phone's or a tablet's (iOS, Android).
+    let _phone = crate::shell::mobile_os::ForcedMobileOs::new();
     let mut s = book(719.0, 874.0, true);
     let before = rows(&mut s);
     s.update(|e, _, cx| e.toggle_formula_bar_expanded(cx));
@@ -135,6 +139,8 @@ fn fb4_expanded() {
 /// FB5 = K0164 T6 (D1, A): with the soft keyboard up (a phone's, 300 pt) the menu bar and the toolbar give way to the keyboard's toolbar as K0064 has it, and the
 /// formula bar and the sheet tabs, which belong to the body, stay: the tabs' bottom at the keyboard's toolbar's top, the formula bar just above the tabs, all above the keyboard.
 fn fb5_keyboard() {
+    // #459: a desktop (Windows, macOS, Linux) keeps its bars on top whatever its input; the bars at the bottom of a narrow window are a phone's or a tablet's (iOS, Android).
+    let _phone = crate::shell::mobile_os::ForcedMobileOs::new();
     let mut s = book(719.0, 874.0, true);
     s.update(|e, _, cx| {
         e.soft_keyboard = SoftKeyboard { height: 300., kind: KeyboardKind::Docked, duration: 0.25 };
@@ -158,6 +164,8 @@ fn fb5_keyboard() {
 /// FB6: the layout follows the window and the finger: a touch window 1200 → 719 → 1200 has the formula bar above the grid, at the bottom, above the grid
 /// again; a mouse-only 719 keeps it above the grid, and the first touch moves it down.
 fn fb6_follows() {
+    // #459: a desktop (Windows, macOS, Linux) keeps its bars on top whatever its input; the bars at the bottom of a narrow window are a phone's or a tablet's (iOS, Android).
+    let _phone = crate::shell::mobile_os::ForcedMobileOs::new();
     {
         let mut s = book(1200.0, 874.0, true);
         let r = rows(&mut s);
@@ -186,6 +194,8 @@ fn fb6_follows() {
 /// K0164 T9: a sheet without tabs (the data grid in a chart's pane with one sheet, `shows_sheet_tabs` false) in a narrow touch window: the formula bar is just under the grid,
 /// and there are no sheet tabs.
 fn t9_no_tabs() {
+    // #459: a desktop (Windows, macOS, Linux) keeps its bars on top whatever its input; the bars at the bottom of a narrow window are a phone's or a tablet's (iOS, Android).
+    let _phone = crate::shell::mobile_os::ForcedMobileOs::new();
     let mut s = Scenario::new_document(ibis_formats::Kind::Workbook);
     s.size(390.0, 844.0);
     s.update(|e, _, cx| {
@@ -207,6 +217,8 @@ fn t9_no_tabs() {
 /// K0164 T10: the window turned, 1000 wide -> 390 -> 1000 (a tablet or phone turned): each time the order is the window's own, nothing of the earlier one stays: wide the formula bar is above
 /// the grid; narrow it is under the grid, on the sheet tabs, above the menu bar and the toolbar.
 fn t10_turn() {
+    // #459: a desktop (Windows, macOS, Linux) keeps its bars on top whatever its input; the bars at the bottom of a narrow window are a phone's or a tablet's (iOS, Android).
+    let _phone = crate::shell::mobile_os::ForcedMobileOs::new();
     let mut s = book(1000.0, 844.0, true);
     let r = rows(&mut s);
     assert!(r.formula.1 <= r.first_cell_y, "1000: the formula bar is above the grid ({r:?})");

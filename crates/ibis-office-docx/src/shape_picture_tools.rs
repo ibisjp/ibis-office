@@ -16,7 +16,7 @@ use ibis_doc_model::{
     ShapeKind, Stroke, AutoShape,
 };
 
-use crate::shell::chrome::{MenuEntry, MenuId, MenuItem, Menus, Submenu};
+use crate::shell::chrome::{MenuEntry, MenuItem, Menus, Submenu};
 use crate::shell::editor::BaseEditor;
 use crate::ext::*;
 
@@ -616,6 +616,10 @@ impl BaseEditor {
             return false;
         }
         let Some(doc) = self.flow() else { return false };
+        if doc.chart_among(&shape_ids.iter().copied().collect()).is_some() {
+            self.show_toast(crate::shell::i18n::text("docx.shape.cannot-group-chart"), cx);
+            return false;
+        }
         let mut groups = doc.shape_groups.clone();
         for g in &mut groups {
             for &id in shape_ids {
@@ -627,7 +631,9 @@ impl BaseEditor {
         let native_id = (9000 + next_idx).to_string();
         let name = format!("Group {next_idx}");
         groups.push(ibis_doc_model::ShapeGroup::from_shape_ids(native_id, name, shape_ids));
-        self.run_flow(vec![FlowCommand::SetShapeGroups(groups)], cx);
+        if !self.run_flow(vec![FlowCommand::SetShapeGroups(groups)], cx) {
+            return false;
+        }
         self.status = Some(crate::shell::i18n::text("docx.form.grouped"));
         cx.notify();
         true
@@ -769,8 +775,8 @@ pub(crate) fn register_menus(menus: &mut Menus, editor: &BaseEditor) {
                 .into()
         })
         .collect();
-    menus.items_mut(MenuId::Format).push(
-        Submenu::tr("docx.picture.artistic-effects", "auto_fix_high", artistic_items).into(),
+    menus.register(
+        Submenu::tr("docx.picture.artistic-effects", "auto_fix_high", artistic_items)
     );
 
     // 2. Picture: Styles (docx.picture.styles)
@@ -783,8 +789,8 @@ pub(crate) fn register_menus(menus: &mut Menus, editor: &BaseEditor) {
                 .into()
         })
         .collect();
-    menus.items_mut(MenuId::Format).push(
-        Submenu::tr("docx.picture.styles", "style", style_items).into(),
+    menus.register(
+        Submenu::tr("docx.picture.styles", "style", style_items)
     );
 
     // 3. Picture: Effects (docx.picture.effects)
@@ -842,18 +848,17 @@ pub(crate) fn register_menus(menus: &mut Menus, editor: &BaseEditor) {
         .collect();
     effect_items.push(Submenu::tr("docx.picture.effects.soft-edge", "blur_on", soft_items).into());
 
-    menus.items_mut(MenuId::Format).push(
-        Submenu::tr("docx.picture.effects", "auto_awesome", effect_items).into(),
+    menus.register(
+        Submenu::tr("docx.picture.effects", "auto_awesome", effect_items)
     );
 
     // 4. Picture: Remove Background (docx.picture.remove-background)
-    menus.items_mut(MenuId::Format).push(
+    menus.register(
         MenuItem::tr("docx.picture.remove-background")
             .icon("auto_fix_high")
             .disabled(!has_pic)
             .checked(has_pic && editor.is_docx_picture_remove_background_active())
             .on(|this, _, cx| this.set_docx_picture_remove_background(cx))
-            .into(),
     );
 
     // 5. Shape: Edit Shape (docx.shape.edit-shape)
@@ -878,8 +883,8 @@ pub(crate) fn register_menus(menus: &mut Menus, editor: &BaseEditor) {
             .on(|this, _, cx| this.toggle_docx_shape_edit_points(cx))
             .into(),
     );
-    menus.items_mut(MenuId::Format).push(
-        Submenu::tr("docx.shape.edit-shape", "edit_attributes", edit_shape_items).into(),
+    menus.register(
+        Submenu::tr("docx.shape.edit-shape", "edit_attributes", edit_shape_items)
     );
 
     // 6. Shape: WordArt Styles (docx.shape.wordart-styles)
@@ -892,8 +897,8 @@ pub(crate) fn register_menus(menus: &mut Menus, editor: &BaseEditor) {
                 .into()
         })
         .collect();
-    menus.items_mut(MenuId::Format).push(
-        Submenu::tr("docx.shape.wordart-styles", "text_format", wordart_items).into(),
+    menus.register(
+        Submenu::tr("docx.shape.wordart-styles", "text_format", wordart_items)
     );
 
     // 7. Shape: Text Fill / Outline / Effects (docx.shape.text-effects)
@@ -943,30 +948,28 @@ pub(crate) fn register_menus(menus: &mut Menus, editor: &BaseEditor) {
         Submenu::tr("docx.shape.text-effects.shadow", "wb_shade", shadow_sub).into(),
     );
 
-    menus.items_mut(MenuId::Format).push(
-        Submenu::tr("docx.shape.text-effects", "format_color_text", text_effect_items).into(),
+    menus.register(
+        Submenu::tr("docx.shape.text-effects", "format_color_text", text_effect_items)
     );
 
     // 8. Shape / Picture: Group & Ungroup (docx.shape.group / docx.shape.ungroup, DOCX-FLOAT-016)
     let can_group = editor.can_group_docx_shapes();
     let is_grouped = editor.is_docx_shape_grouped();
-    menus.items_mut(MenuId::Format).push(
+    menus.register(
         MenuItem::new("docx.shape.group", crate::shell::i18n::text("pptx.group"))
             .icon("group_work")
             .disabled(!can_group)
             .on(|this, _, cx| {
                 this.group_docx_shapes_in_paragraph(cx);
             })
-            .into(),
     );
-    menus.items_mut(MenuId::Format).push(
+    menus.register(
         MenuItem::new("docx.shape.ungroup", crate::shell::i18n::text("pptx.ungroup"))
             .icon("workspaces")
             .disabled(!is_grouped)
             .on(|this, _, cx| {
                 this.ungroup_docx_shape(cx);
             })
-            .into(),
     );
 
     // Connect top-level actions

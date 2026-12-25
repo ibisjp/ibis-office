@@ -137,7 +137,7 @@ pub struct PdfWriter {
     tagged: Option<crate::pdf_ua::TaggedPdfBuilder>,
 }
 
-thread_local! {
+ibis_tls::thread_local! {
     /// The tests set it (`copy_fonts_for_tests`) before an export; a new `PdfWriter` takes it.
     static COPY_FONTS: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
 }
@@ -815,7 +815,8 @@ impl PdfWriter {
                         match (characters.get(&id.0), crate::render::glyph_text::noted(*font_id, *id, noted)) {
                             (Some(c), Some(n)) if c.chars().count() == 1 && c.chars().next() != Some(n) => text.push(n),
                             (Some(c), _) => text.push_str(c),
-                            (None, _) => {}
+                            (None, Some(n)) => text.push(n),
+                            (None, None) => {}
                         }
                         if is_tagged {
                             crate::pdf_ua::sanitize_pua_text_for_tagged(&mut text, start);
@@ -1570,23 +1571,23 @@ fn triangles_path(triangles: &[[gpui_kit::Point<Pixels>; 3]]) -> Option<Path> {
     pb.finish()
 }
 
-thread_local! {
+ibis_tls::thread_local! {
     /// How the pages being written print their colours (the print settings' グレースケール / 白黒, #225): every colour, picture and shadow
     /// of the vector PDF goes through `PrintColor::map`, as the picture route's pixels do.
     static PRINT_COLOR: std::cell::Cell<crate::export_print::PrintColor> = const { std::cell::Cell::new(crate::export_print::PrintColor::Color) };
 }
 
-thread_local! {
+ibis_tls::thread_local! {
     /// The layer being written: its pixels to the page's points (`k`, and the page point of its pixel (0, 0)), for what is fixed to the paper (`dots_fill`).
     static PAGE_MAP: std::cell::Cell<(f32, (f32, f32))> = const { std::cell::Cell::new((1.0, (0.0, 0.0))) };
 }
 
-thread_local! {
+ibis_tls::thread_local! {
     /// The page is on a paper: all lines are drawn in whole device pixels (`PdfWriter::fit_to_paper`).
     static ROUND_LINES: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
 }
 
-thread_local! {
+ibis_tls::thread_local! {
     /// What is being drawn is inside a chart (the pure black and white print keeps a chart's fills in grey).
     static IN_CHART: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
 }

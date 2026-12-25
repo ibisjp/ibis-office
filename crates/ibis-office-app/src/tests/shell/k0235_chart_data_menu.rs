@@ -443,10 +443,13 @@ fn t5_no_data_quick_and_settings_migration() {
     }
     assert_eq!(locale_count, crate::shell::i18n::Language::ALL.len(), "expected all UI locales");
 
-    // 3. `menu_layout_data.rs` has `pptx.chart.data` and no legacy quick id.
-    let layout_src = std::fs::read_to_string(root.join("crates/ibis-office-shell/src/menu_layout_data.rs")).expect("menu_layout_data.rs");
-    assert!(!layout_src.contains(OLD_ID), "menu_layout_data.rs must not reference {OLD_ID}");
-    assert!(layout_src.contains(NEW_ID), "menu_layout_data.rs must reference {NEW_ID}");
+    // 3. The menu layout (`menu-layout/*.tsv`, K0283) has `pptx.chart.data` and no legacy quick id.
+    let layout_src: String = ["doc", "sheet", "slide", "pdf", "vsdx", "contexts"]
+        .iter()
+        .map(|s| std::fs::read_to_string(root.join(format!("crates/ibis-office-shell/menu-layout/{s}.tsv"))).expect("menu-layout tsv"))
+        .collect();
+    assert!(!layout_src.contains(OLD_ID), "menu-layout/*.tsv must not reference {OLD_ID}");
+    assert!(layout_src.contains(NEW_ID), "menu-layout/*.tsv must reference {NEW_ID}");
 
     // 4. Settings migration: QAT and toolbar_layout read old id as new id without losing position.
     let prev_qat = crate::shell::settings::get("app.quick-access-toolbar");
@@ -454,7 +457,6 @@ fn t5_no_data_quick_and_settings_migration() {
     let prev_tb = crate::shell::settings::get(&tb_key);
 
     crate::shell::settings::set("app.quick-access-toolbar", &format!("file.save,{OLD_ID},edit.copy"));
-    crate::shell::qat::reload();
     assert_eq!(
         crate::shell::qat::commands(),
         vec!["file.save".to_string(), NEW_ID.to_string(), "edit.copy".to_string()],
@@ -473,7 +475,6 @@ fn t5_no_data_quick_and_settings_migration() {
         Some(v) => crate::shell::settings::set("app.quick-access-toolbar", &v),
         None => crate::shell::settings::remove("app.quick-access-toolbar"),
     }
-    crate::shell::qat::reload();
     match prev_tb {
         Some(v) => crate::shell::settings::set(&tb_key, &v),
         None => crate::shell::settings::remove(&tb_key),

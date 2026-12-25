@@ -663,6 +663,17 @@ file.cannot-write	无法写入 {path}：{error}
 file.save-failed	无法保存：{error}
 file.save-failed-dialog	保存文件失败。
 file.save-failed-detail	详细信息：{error}
+file.change-not-saved-yet	此文档包含暂时无法保存的内容。（{error}）
+file.change-not-saved-yet.undo	此更改暂时无法保存。撤消此更改即可保存文档。（{error}）
+file.original.lost	原文件的位置已无法确定。请用其他名称保存。
+file.original.missing	找不到原文件。请用其他名称保存。
+file.original.denied	没有写入原文件的权限（移动或删除文件也可能使权限失效）。请用其他名称保存。
+file.original.full	保存位置的可用空间不足。
+file.original.incomplete	未能完整写入文件。
+file.original.restored	原文件已恢复为之前的内容。
+file.original.damaged	原文件可能为空或不完整。请用其他名称保存。
+file.partly-written	已导出 {written}，但未能导出 {path}：{error}
+file.only-one-file	在此设备上，一次导出只能保存一个文件。
 file.export-failed	无法导出：{error}
 file.new-failed	无法新建文件：{error}
 file.copy-name	{name} 副本.{ext}
@@ -779,6 +790,14 @@ shell.autorecover.deleted	已删除
 shell.autorecover.open-failed	无法打开
 shell.autorecover.opened	已打开自动恢复文件。请为其命名并保存
 shell.autorecover.recovered-name	[已恢复] {file_name}
+shell.kept-file.not-saved	更改尚未保存。将自动重试，直到保存成功。
+shell.kept-file.in-use	其他应用正在使用该文件，或者您没有写入权限。
+shell.kept-file.read-only	该文件为只读。
+shell.kept-file.disk-full	磁盘空间不足。
+shell.kept-file.broken	文件的一部分已损坏，无法读取。已读取的内容仍可使用。
+shell.kept-file.emptied	文件为空，已使用默认设置。
+shell.kept-file.keys-lost	保护密钥的文件已损坏，现已重新创建。请重新输入其他连接的 API 密钥。
+shell.kept-file.lost-at-quit	上次退出时未能保存最后的更改。
 file.without-macros-done	已导出（不含宏）：{path}
 settings.save	保存
 settings.trust	信任中心
@@ -798,6 +817,7 @@ settings.trust.links-warning	打开链接到其他工作簿的工作簿时显示
 settings.trust.links-note	链接的值保持上次保存时的状态。可通过警告栏或“数据”>“工作簿链接”更新。
 settings.trust.macros	宏
 settings.trust.macros-note	不运行 VBA 宏。含宏的文件（.xlsm 等）将按原样保留宏并保存。
+settings.trust.macros-note-desktop	仅打开工作簿不会运行其中的 VBA 宏。只有您在警告栏上点击了“{enable}”的工作簿，其中的宏才会运行。文档和演示文稿中的宏不会运行。所有文件都将按原样保留宏并保存。
 settings.qat.note	选择要放在工具栏上方标题行、撤销和恢复旁边的命令。三种格式通用；文档中没有的命令不会显示。
 settings.qat.order	已选命令（顺序）
 settings.qat.add	添加
@@ -866,6 +886,8 @@ file.save-format.odp	OpenDocument 演示文稿 (.odp)
 file.print-opened-pdf	已用默认应用程序打开 PDF
 menu.window	窗口
 window.open-in-word	在 Word 中打开
+window.open-in-ichitaro	在 Ichitaro 中打开
+window.open-in-ichitaro.name	Ichitaro
 window.open-in-excel	在 Excel 中打开
 window.open-in-powerpoint	在 PowerPoint 中打开
 window.open-in-office.confirm-title	确认
@@ -899,6 +921,7 @@ hyperlink.remove	删除链接
 autocorrect.tab.settings	设置
 autocorrect.tab.dictionary	替换词典
 theme.custom-editor	编辑自定义颜色
+theme.customize-fonts	自定义字体
 theme.palette-list	配色方案
 math.editor.title	公式
 math.editor.hint	用 UnicodeMath 或 LaTeX 输入公式
@@ -959,6 +982,7 @@ shell.comments.save-hint-other	Ctrl+Enter 保存
 shell.menu-search.history	历史记录
 shell.menu-search.commands	命令
 file.modify-locked-no-overwrite	修改此文件需要密码，因此无法覆盖。请使用“另存为”
+file.reading-again-no-overwrite	文件已在其他应用中更改，正在重新加载。请在加载完成后再次保存
 start.update	更新 ibisOffice
 start.version	版本 {version}
 shell.open-failed.title	无法打开文件
@@ -1209,7 +1233,7 @@ settings.spreadsheet.formula-bar-font-note	编辑栏中字母和数字使用的�
 settings.spreadsheet.formula-bar-font-default	默认（应用字体）
 settings.spreadsheet.csv	打开 CSV、TSV 和文本文件时
 settings.spreadsheet.csv-font	显示字体
-settings.spreadsheet.csv-font-default	默认（Yu Gothic）
+settings.spreadsheet.csv-font-default	默认（等线）
 settings.spreadsheet.csv-font-size	字号
 settings.spreadsheet.csv-font-size-unit	磅
 settings.spreadsheet.csv-note	打开 CSV（csv、tsv、txt）文件时单元格使用的字体和字号。已打开的文件不会更改。
@@ -1285,6 +1309,8 @@ shell.host-file.error-rename	无法重命名文件。
 shell.host-file.error-path-title	无法获取路径
 shell.host-file.error-path	无法获取路径。
 shell.infobar.host.readonly.title	只读
+shell.infobar.read-only-recommended.message	此文件已设置为以只读方式打开。
+shell.infobar.read-only-recommended.edit	编辑
 shell.infobar.host.readonly.message	此文档为只读。
 shell.infobar.host.save-as	另存为
 shell.infobar.host.notice.title	通知
@@ -1297,6 +1323,7 @@ shell.web-pdf.exported	已导出为 PDF
 shell.web-pdf.print-opened	PDF 已在新标签页中打开。请从浏览器打印
 shell.web-pdf.pictures-skipped	在浏览器版中，颜色、边框、讲义、备注和大纲的打印设置不适用于 PDF。页面将按原样生成
 shell.web-pdf.missing-glyphs#other	无法获取字体数据，PDF 中缺少 {count} 个字符
+shell.web-pdf.missing-pictures#other	{count} 张图片无法读取，PDF 中缺少这些图片
 shell.host.export-not-allowed	已禁用此格式的导出。
 shell.host.local-save-refused	文件未保存到此电脑。
 shell.infobar.signature.title	数字签名
@@ -1312,6 +1339,10 @@ shell.signature.report.head	签名 {n}（{part}）：{result}
 shell.signature.report.signer	  签名者（证书中写入的名称）：{name}
 shell.signature.report.value	  签名值：{state}
 shell.signature.report.trust	  证书：{state}
+shell.signature.report.timestamp	  时间戳：{time}（{state}）
+shell.signature.report.timestamp-no-time	  时间戳：{state}
+shell.signature.report.timestamp-none	  时间戳：无
+shell.signature.report.timestamp-tsa-trust	  时间戳机构证书：{state}
 shell.signature.trust.checking	正在检查...
 shell.signature.trust.trusted	受信任（已用操作系统信任存储检查；证书链、吊销和有效期均无问题）
 shell.signature.trust.revocation-unknown	证书链受信任，但无法检查吊销情况
@@ -1330,12 +1361,13 @@ shell.signature.report.content-type-changed	  内容类型与签名时不同的�
 shell.signature.report.unlisted-relationships	  签名后添加的关系：{count}（Microsoft Office 将此类文件视为无效）
 shell.signature.report.duplicate-names	  文件中有两个仅大小写不同的部件名称（在包中无效）：不检查其中哪一个已签名
 shell.signature.report.uncovered-by-all	文件中所有签名都未列出的部分：{count}
-shell.signature.report.notice	已检查的内容：签名值、签名所涵盖部分的摘要，以及签名证书的信任情况（证书链、吊销和有效期，由操作系统信任存储判断）。未检查时间戳以及签名是否涵盖整个文档，因此这并不是对签名有效性的判定。若要在编辑后检查文档，请保存后重新打开已保存的文件。
+shell.signature.report.notice	已检查的内容：签名值、签名所涵盖部分的摘要、签名证书的信任情况（证书链、吊销和有效期，由操作系统信任存储判断）以及时间戳（如有）。这并不是对签名法律有效性的判定。若要在编辑后检查文档，请保存后重新打开已保存的文件。
 shell.signature.result.consistent	签名值和摘要匹配
 shell.signature.result.mismatch	有不匹配之处（文件可能在签名后被更改）
 shell.signature.result.unsupported	不支持某个算法或转换，因此部分内容无法检查
 shell.signature.result.uninspectable	部分内容无法检查
 shell.signature.result.malformed	签名格式错误（{reason}）
+shell.signature.timestamp.malformed	格式无效
 shell.signature.check.match	匹配
 shell.signature.check.mismatch	不匹配
 shell.signature.check.part-missing	缺少该部分
@@ -1346,6 +1378,7 @@ shell.signature.reason.no-key	签名没有证书或密钥
 shell.signature.reason.bad-key	无法读取证书
 shell.signature.reason.target-missing	目标不存在
 shell.signature.reason.not-xml	不是 XML
+shell.signature.reason.bad-token	无法读取时间戳令牌
 shell.signature.malformed.relationships	无法读取关系部分
 shell.signature.malformed.origin-missing	有签名部分，但没有指向签名源的关系
 shell.signature.malformed.origin-part-missing	缺少签名源部分
@@ -1588,6 +1621,10 @@ xdw.error.unsupported-drawing	该页面包含不受支持的绘图。
 xdw.error.limit	此 DocuWorks 文档超出读取限制。
 settings.document.marks	格式标记
 settings.document.marks-note	选择文档窗口始终显示的格式标记。¶ 按钮会显示所有标记，包括此处未选择的。
+settings.document.dark-page.off	关闭
+settings.document.dark-page.follow-appearance	跟随外观
+settings.document.dark-page.always	始终开启
+settings.document.dark-page-note	打开文档时“深色模式（页面）”的默认行为。打印和导出 PDF 始终保持白纸不变。
 settings.spreadsheet.sheet-list	工作表列表
 settings.spreadsheet.sheet-list-search-min	工作表达到此数量时显示搜索框
 settings.spreadsheet.sheet-list-search-min-unit	个工作表
@@ -2088,6 +2125,9 @@ settings.multiple-files	多个文件
 settings.multiple-files.tab	标签页
 settings.multiple-files.window	独立窗口
 settings.multiple-files.note	选择打开多个文件时是在同一窗口的标签页中打开，还是在独立窗口中打开。更改将应用于下次打开的文件。
+settings.startup-window-size	启动时的窗口大小
+settings.startup-window-size.start-fixed	固定启动窗口，记住编辑窗口
+settings.startup-window-size.remember-all	全部记住
 tab.new	新建标签页
 tab.new-menu	按类型新建标签页
 tab.close	关闭标签页
@@ -2204,4 +2244,14 @@ a11y.target.slide	幻灯片 {n}
 a11y.target.picture	图片
 a11y.target.shape	形状
 a11y.target.chart	图表
-quicklook.table-preview-limit	预览最多显示 1000 行。
+quicklook.table-preview-head#other	预览显示前 {n} 行。
+dicom.profile.load	加载配置文件…
+dicom.profile.bad	无法将所选文件读取为匿名化配置文件（JSON 对象）。设置未更改。
+dicom.profile.unreadable-tags	配置文件中的以下标签无法读取，将不会删除：{tags}
+dicom.profile.outside	配置文件中有 {count} 个区域在图像之外，未添加。
+dicom.profile.loaded	已加载配置文件：{name}
+settings.trust.vba-trusted	受信任的宏工作簿
+settings.trust.vba-clear-all	清除所有受信任的宏
+settings.trust.vba-cleared	已清除所有受信任的宏记录。
+view.show-markdown-source	显示 Markdown 源码
+shell.host.read-only	无法修改以只读模式打开的文档

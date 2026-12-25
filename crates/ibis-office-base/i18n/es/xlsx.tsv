@@ -1,5 +1,5 @@
 # ibisOffice UI text (Spanish): xlsx. Key<TAB>text (shell/i18n.rs).
-xlsx.sort	Ordenar rango
+xlsx.sort	Ordenar de A a Z
 xlsx.delete-row	Eliminar fila
 xlsx.delete-column	Eliminar columna
 xlsx.delete-cells	Eliminar celdas…
@@ -645,6 +645,7 @@ xlsx.sparkline-date-axis-menu	Eje de fechas
 xlsx.sparkline-date-axis-on	Usar eje de fechas
 xlsx.sparkline-date-axis-off	Eje general (espaciado uniforme)
 xlsx.protect-workbook	Proteger libro…
+xlsx.read-only-recommended	Se recomienda solo lectura
 xlsx.unprotect-workbook	Desproteger libro…
 _xlsx.protect-structure-and-windows	Proteger estructura y ventanas
 _xlsx.protect	Proteger
@@ -1146,6 +1147,7 @@ _xlsx.name-solid	{name} (sólido)
 _xlsx.name-reverse	{name} (inverso)
 _xlsx.could-not-create-the-folder-e	No se pudo crear la carpeta: {e}
 _xlsx.could-not-save-the-template-e	No se pudo guardar la plantilla: {e}
+_xlsx.could-not-delete-the-template-e	No se pudo eliminar la plantilla: {e}
 _xlsx.template-name-was-saved	Se guardó la plantilla “{name}”.
 _xlsx.could-not-load-the-template-e	No se pudo cargar la plantilla: {e}
 _xlsx.applied-template-name	Se aplicó la plantilla “{name}”.
@@ -2766,6 +2768,11 @@ xlsx.cf.edit-title	Editar regla de formato condicional
 
 
 xlsx.sort-level.edit	Editar criterio de ordenación
+xlsx.sort-ask.title	Elegir qué ordenar
+xlsx.sort-ask.message	Hay datos junto a las celdas seleccionadas. ¿Qué desea ordenar?
+xlsx.sort-ask.expand	Ordenar también los datos contiguos
+xlsx.sort-ask.selection	Ordenar solo las celdas seleccionadas
+xlsx.sort-merged	No se puede ordenar este rango porque sus celdas combinadas no tienen todas el mismo tamaño. Sepárelas o combine todas las celdas del rango con el mismo tamaño.
 
 xlsx.sort.has-header	Usar la primera fila como encabezados
 
@@ -3287,3 +3294,60 @@ xlsx.ods-unkept.pivot-tables	tablas dinámicas
 xlsx.xls-unkept.cells-out-of-range	celdas más allá de 65.536 filas o 256 columnas
 xlsx.xls-unkept.sparklines	minigráficos
 xlsx.xls-unkept.tables	tablas
+xlsx.apply-medical-master	Nombrar códigos de la receta desde un maestro…
+xlsx.medical-master.not-receipt	Este libro no es una receta abierta (RECEIPTC.UKE). Los nombres se ponen en la hoja de detalle de un libro abierto desde una receta.
+xlsx.medical-master.no-names	El archivo elegido no tiene pares de código y nombre (elija un CSV o TSV con el código en la primera columna y el nombre en la segunda). No se cambió nada.
+xlsx.medical-master.no-match	El maestro no tiene ninguno de los códigos de esta receta (salvo los que ya tienen el mismo nombre). No se cambió nada.
+xlsx.medical-master.applied	Se nombraron {count} filas desde el maestro.
+xlsx.medical-master.read-failed	No se pudo leer el archivo: {error}
+xlsx.medical-data-check	Comprobar la calidad de los datos médicos…
+xlsx.medical-check.clean	No se encontraron fechas escritas en una era japonesa ni nombres escritos con caracteres variantes.
+xlsx.medical-check.found	Celdas que revisar: {count}
+xlsx.medical-check.era-heading	Fechas escritas en una era japonesa (en el calendario occidental, otros sistemas pueden leerlas):
+xlsx.medical-check.variant-heading	Nombres escritos con caracteres variantes (puede ser la misma persona):
+xlsx.medical-check.hidden	 (hoja oculta)
+xlsx.medical-check.more	{count} más
+xlsx.vba.runtime-unavailable-title	Entorno de ejecución de VBA no disponible
+xlsx.vba.runtime-unavailable	No se encontró el entorno de ejecución de VBA (ibis_vba) o su versión no coincide. Vuelva a instalar ibisOffice.
+xlsx.infobar.vba.title	Advertencia de seguridad
+xlsx.infobar.vba.message	Las macros se han deshabilitado. Habilítelas solo si confía en este libro.
+xlsx.infobar.vba.enable	Habilitar macros
+xlsx.infobar.vba-adodb.title	Advertencia de conexión de datos externa
+xlsx.infobar.vba-adodb.message	Una macro intentó conectarse a una base de datos fuera de la carpeta del libro.
+xlsx.infobar.vba-adodb.allow	Permitir conexión externa
+xlsx.open-vba-editor	Editor de Visual Basic…
+xlsx.open-vba-macros	Macros de VBA…
+xlsx.record-macro	Grabar macro
+xlsx.stop-recording-macro	Detener grabación
+xlsx.vba.editor-title	Editor de Visual Basic
+xlsx.vba.macros-title	Macros de VBA
+xlsx.vba.module	Módulo
+xlsx.vba.code	Código
+xlsx.vba.procedure	Procedimiento
+xlsx.vba.run	Ejecutar
+xlsx.vba.save-project	Guardar proyecto
+xlsx.vba.add-module	Agregar módulo
+xlsx.vba.delete-module	Eliminar módulo
+xlsx.vba.complete	Completado de código
+xlsx.vba.module-actions	Acciones del módulo
+xlsx.vba.immediate	Salida inmediata
+xlsx.vba.diagnostics	Diagnósticos
+xlsx.vba.no-errors	Sin errores de sintaxis
+xlsx.vba.debug-start	Iniciar depuración
+xlsx.vba.debug-step-in	Paso a paso por instrucciones
+xlsx.vba.debug-step-over	Paso a paso por procedimientos
+xlsx.vba.debug-continue	Continuar
+xlsx.vba.debug-stop	Detener
+xlsx.vba.debug-breakpoint	Línea de punto de interrupción
+xlsx.vba.debug-watch	Evaluar expresión
+xlsx.vba.debug-eval	Evaluar
+xlsx.vba.debug-locals	Variables locales
+xlsx.vba.sqlite-db	Base de datos SQLite
+xlsx.vba.record-started	Grabación de macro iniciada
+xlsx.vba.record-stopped	Grabación de macro detenida
+xlsx.vba.save-as-xlsm-notice	Guarde como libro habilitado para macros (.xlsm) para conservar las macros VBA.
+xlsx.vba.project-saved	Proyecto VBA guardado en el libro
+xlsx.vba.read-only-blocked	No se pueden editar ni guardar macros en un libro de solo lectura.
+xlsx.vba.no-macros	No hay macros ejecutables disponibles
+xlsx.vba.macros-disabled	No se puede ejecutar la macro porque las macros de este libro están deshabilitadas. Si confía en el libro, pulse «{enable}» en la barra de advertencia y vuelva a ejecutarla.
+xlsx.vba.userform-title	Formulario de usuario

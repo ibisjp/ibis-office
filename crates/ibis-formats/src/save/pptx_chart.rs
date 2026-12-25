@@ -51,34 +51,69 @@ fn cache(doc: &XmlDocument, node: NodeId) -> Option<(NodeId, Option<String>)> {
     Some((found, formula))
 }
 
-/// Set point `idx` of `cache` to `value` (`None` leaves it empty).
-fn set_point(doc: &mut XmlDocument, cache: NodeId, idx: usize, value: Option<&str>) -> Result<(), Error> {
-    let existing = doc.elements(cache).find(|&p| doc.local_name(p) == "pt" && doc.attr(p, "idx").and_then(|v| v.parse::<usize>().ok()) == Some(idx));
-    match (existing, value) {
-        (Some(pt), Some(v)) => {
-            let vnode = doc.child(pt, "v").ok_or_else(|| unsupported("値の無いグラフの点"))?;
-            doc.set_text(vnode, v);
-        }
-        (Some(pt), None) => doc.detach(pt),
-        (None, None) => {}
-        (None, Some(v)) => {
-            // A new point before the first with a larger index (and before an extLst).
-            let prefix = doc.name(cache).split_once(':').map(|(p, _)| format!("{p}:")).unwrap_or_default();
-            let at = doc
-                .children(cache)
-                .iter()
-                .position(|&c| {
-                    doc.is_element(c)
-                        && ((doc.local_name(c) == "pt" && doc.attr(c, "idx").and_then(|v| v.parse::<usize>().ok()).is_some_and(|i| i > idx)) || doc.local_name(c) == "extLst")
-                })
-                .unwrap_or(doc.children(cache).len());
-            let pt = doc.insert_element(cache, at, &format!("{prefix}pt"));
-            doc.set_attr(pt, "idx", &idx.to_string());
-            let vnode = doc.append_element(pt, &format!("{prefix}v"));
-            doc.set_text(vnode, v);
-        }
+/// The labels next to the axis of categories of several levels (`c:multiLvlStrRef` in `cat`): their `c:lvl`, the cells they are taken from (the last column of the range, or its last row
+/// for categories in rows), and how many they are (`None`: not as many as the cells).
+fn innermost_level(doc: &XmlDocument, cat: NodeId) -> Option<(NodeId, Option<String>, Option<usize>)> {
+    let cache = doc.descendants(cat).into_iter().find(|&n| doc.local_name(n) == "multiLvlStrCache")?;
+    let level = doc.child(cache, "lvl")?;
+    let count = point_count(doc, cache);
+    let formula = doc.descendants(cat).into_iter().find(|&n| doc.local_name(n) == "f").map(|f| doc.text(f));
+    let Some((sheet, mut range)) = formula.and_then(|f| super::pptx_chart_data::parse_ref(&f)) else { return Some((level, None, count)) };
+    if Some((range.last_row - range.first_row) as usize + 1) == count {
+        range.first_column = range.last_column;
+    } else if Some((range.last_column - range.first_column) as usize + 1) == count {
+        range.first_row = range.last_row;
+    } else {
+        // (Hidden rows or columns are not in the cache: which cell a label is from is not known, and a new one is not written over another cell.)
+        return Some((level, None, None));
     }
-    Ok(())
+    Some((level, Some(super::pptx_chart_data::format_ref(&sheet, range)), count))
+}
+
+/// The points of a cache, found by their index once (a chart may have tens of thousands, K0396).
+struct Points {
+    cache: NodeId,
+    by_index: std::collections::BTreeMap<usize, NodeId>,
+}
+
+impl Points {
+    fn of(doc: &XmlDocument, cache: NodeId) -> Self {
+        let mut by_index = std::collections::BTreeMap::new();
+        for p in doc.children_named(cache, "pt") {
+            if let Some(i) = doc.attr(p, "idx").and_then(|v| v.parse::<usize>().ok()) {
+                by_index.entry(i).or_insert(p);
+            }
+        }
+        Self { cache, by_index }
+    }
+
+    /// Set point `idx` to `value` (`None` leaves it empty).
+    fn set(&mut self, doc: &mut XmlDocument, idx: usize, value: Option<&str>) -> Result<(), Error> {
+        match (self.by_index.get(&idx).copied(), value) {
+            (Some(pt), Some(v)) => {
+                let vnode = doc.child(pt, "v").ok_or_else(|| unsupported("値の無いグラフの点"))?;
+                doc.set_text(vnode, v);
+            }
+            (Some(pt), None) => {
+                doc.detach(pt);
+                self.by_index.remove(&idx);
+            }
+            (None, None) => {}
+            (None, Some(v)) => {
+                // A new point before the first with a larger index (and before an extLst).
+                let prefix = doc.name(self.cache).split_once(':').map(|(p, _)| format!("{p}:")).unwrap_or_default();
+                let before = self.by_index.range(idx..).next().map(|(_, &p)| p).or_else(|| doc.child(self.cache, "extLst"));
+                let children = doc.children(self.cache);
+                let at = before.and_then(|b| children.iter().position(|&c| c == b)).unwrap_or(children.len());
+                let pt = doc.insert_element(self.cache, at, &format!("{prefix}pt"));
+                doc.set_attr(pt, "idx", &idx.to_string());
+                let vnode = doc.append_element(pt, &format!("{prefix}v"));
+                doc.set_text(vnode, v);
+                self.by_index.insert(idx, pt);
+            }
+        }
+        Ok(())
+    }
 }
 
 /// `c:dLblPos/@val` of a label position.
@@ -700,20 +735,27 @@ pub(crate) fn write_chart(package: &mut Package, part: &str, old: &Chart, new: &
             if s.name != t.name {
                 let tx = doc.child(ser, "tx").ok_or_else(|| unsupported("名前の無い系列の名前"))?;
                 let (c, f) = cache(doc, tx).ok_or_else(|| unsupported("この系列の名前"))?;
-                set_point(doc, c, 0, Some(&t.name))?;
+                Points::of(doc, c).set(doc, 0, Some(&t.name))?;
                 if let Some(f) = f {
                     changes.push(CellChange::Text(f, 0, t.name.clone()));
                 }
             }
             if s.categories != t.categories {
                 let cat = doc.child(ser, "cat").ok_or_else(|| unsupported("項目の無い系列の項目"))?;
-                let (c, f) = cache(doc, cat).ok_or_else(|| unsupported("この系列の項目"))?;
-                if !matches!(doc.local_name(c), "strCache" | "strLit") || point_count(doc, c) != Some(t.categories.len()) || s.categories.len() != t.categories.len() {
+                let (c, f, count) = match innermost_level(doc, cat) {
+                    Some(level) => level,
+                    None => {
+                        let (c, f) = cache(doc, cat).ok_or_else(|| unsupported("この系列の項目"))?;
+                        (c, f, point_count(doc, c))
+                    }
+                };
+                if !matches!(doc.local_name(c), "strCache" | "strLit" | "lvl") || count != Some(t.categories.len()) || s.categories.len() != t.categories.len() {
                     return Err(unsupported("数値・日付の項目、項目の数の変更"));
                 }
+                let mut points = Points::of(doc, c);
                 for (i, (x, y)) in s.categories.iter().zip(&t.categories).enumerate() {
                     if x != y {
-                        set_point(doc, c, i, Some(y))?;
+                        points.set(doc, i, Some(y))?;
                         if let Some(f) = &f {
                             changes.push(CellChange::Text(f.clone(), i, y.clone()));
                         }
@@ -726,9 +768,10 @@ pub(crate) fn write_chart(package: &mut Package, part: &str, old: &Chart, new: &
                 if s.values.len() != t.values.len() || point_count(doc, c).is_some_and(|n| n != t.values.len()) {
                     return Err(unsupported("値の数の変更"));
                 }
+                let mut points = Points::of(doc, c);
                 for (i, (x, y)) in s.values.iter().zip(&t.values).enumerate() {
                     if x != y {
-                        set_point(doc, c, i, y.map(|Number(v)| number_text(v)).as_deref())?;
+                        points.set(doc, i, y.map(|Number(v)| number_text(v)).as_deref())?;
                         if let Some(f) = &f {
                             changes.push(CellChange::Number(f.clone(), i, y.map(|Number(v)| v)));
                         }
@@ -741,9 +784,10 @@ pub(crate) fn write_chart(package: &mut Package, part: &str, old: &Chart, new: &
                 if s.x_values.len() != t.x_values.len() || point_count(doc, c).is_some_and(|n| n != t.x_values.len()) {
                     return Err(unsupported("X値の数の変更"));
                 }
+                let mut points = Points::of(doc, c);
                 for (i, (x, y)) in s.x_values.iter().zip(&t.x_values).enumerate() {
                     if x != y {
-                        set_point(doc, c, i, y.map(|Number(v)| number_text(v)).as_deref())?;
+                        points.set(doc, i, y.map(|Number(v)| number_text(v)).as_deref())?;
                         if let Some(f) = &f {
                             changes.push(CellChange::Number(f.clone(), i, y.map(|Number(v)| v)));
                         }
@@ -756,9 +800,10 @@ pub(crate) fn write_chart(package: &mut Package, part: &str, old: &Chart, new: &
                 if s.bubble_sizes.len() != t.bubble_sizes.len() || point_count(doc, c).is_some_and(|n| n != t.bubble_sizes.len()) {
                     return Err(unsupported("サイズ値の数の変更"));
                 }
+                let mut points = Points::of(doc, c);
                 for (i, (x, y)) in s.bubble_sizes.iter().zip(&t.bubble_sizes).enumerate() {
                     if x != y {
-                        set_point(doc, c, i, y.map(|Number(v)| number_text(v)).as_deref())?;
+                        points.set(doc, i, y.map(|Number(v)| number_text(v)).as_deref())?;
                         if let Some(f) = &f {
                             changes.push(CellChange::Number(f.clone(), i, y.map(|Number(v)| v)));
                         }
@@ -1228,7 +1273,7 @@ pub(crate) fn cell_address(text: &str) -> Option<(u32, u32)> {
 /// (`Sheet1!$B$2:$B$5`, `'売上 2026'!$A$2`): down a column or along a row.
 fn point_cell(formula: &str, index: usize) -> Option<(String, u32, u32)> {
     let (sheet, range) = formula.rsplit_once('!')?;
-    let sheet = sheet.trim_matches('\'').replace("''", "'");
+    let sheet = ibis_calc::formula::unquote_sheet(sheet);
     let (first, last) = range.split_once(':').unwrap_or((range, range));
     let ((c0, r0), (c1, r1)) = (cell_address(first)?, cell_address(last)?);
     let i = u32::try_from(index).ok()?;

@@ -663,6 +663,17 @@ file.cannot-write	No se puede escribir en {path}: {error}
 file.save-failed	No se pudo guardar: {error}
 file.save-failed-dialog	No se pudo guardar el archivo.
 file.save-failed-detail	Detalles: {error}
+file.change-not-saved-yet	Este documento contiene algo que aún no se puede guardar. ({error})
+file.change-not-saved-yet.undo	Este cambio aún no se puede guardar. Deshágalo para guardar el documento. ({error})
+file.original.lost	Ya no se conoce la ubicación del archivo original. Guárdelo con otro nombre.
+file.original.missing	No se encuentra el archivo original. Guárdelo con otro nombre.
+file.original.denied	No hay permiso para escribir en el archivo original (también puede perderse al mover o eliminar el archivo). Guárdelo con otro nombre.
+file.original.full	No hay suficiente espacio libre en la ubicación de guardado.
+file.original.incomplete	No se pudo escribir el archivo hasta el final.
+file.original.restored	Se restauró el contenido anterior del archivo original.
+file.original.damaged	Es posible que el archivo original esté vacío o incompleto. Guárdelo con otro nombre.
+file.partly-written	Se exportó {written}, pero no se pudo exportar {path}: {error}
+file.only-one-file	En este dispositivo, cada exportación solo puede guardar un archivo.
 file.export-failed	No se pudo exportar: {error}
 file.new-failed	No se pudo crear un archivo nuevo: {error}
 file.copy-name	{name} copia.{ext}
@@ -779,6 +790,14 @@ shell.autorecover.deleted	Eliminado
 shell.autorecover.open-failed	No se pudo abrir
 shell.autorecover.opened	Se abrió el archivo de recuperación automática. Guárdelo con un nombre
 shell.autorecover.recovered-name	[Recuperado] {file_name}
+shell.kept-file.not-saved	El cambio aún no se ha guardado. Se volverá a intentar automáticamente.
+shell.kept-file.in-use	Otra aplicación está usando el archivo o no tiene permiso para escribir en él.
+shell.kept-file.read-only	El archivo es de solo lectura.
+shell.kept-file.disk-full	El disco está lleno.
+shell.kept-file.broken	Una parte del archivo está dañada y no se pudo leer. Lo que se pudo leer sigue en uso.
+shell.kept-file.emptied	El archivo estaba vacío, por lo que se usan los valores predeterminados.
+shell.kept-file.keys-lost	El archivo que protege las claves estaba dañado y se ha creado de nuevo. Vuelva a introducir las claves de API de las demás conexiones.
+shell.kept-file.lost-at-quit	El último cambio no se pudo guardar al cerrar la aplicación la última vez.
 file.without-macros-done	Exportado sin macros: {path}
 settings.save	Guardar
 settings.trust	Centro de confianza
@@ -798,6 +817,7 @@ settings.trust.links-warning	Mostrar una barra de advertencia al abrir un libro 
 settings.trust.links-note	Los valores de los vínculos se quedan como se guardaron por última vez. Actualícelos con la barra o con Datos > Vínculos del libro.
 settings.trust.macros	Macros
 settings.trust.macros-note	No se ejecutan macros VBA. Un archivo con macros (.xlsm y similares) se guarda con sus macros tal cual.
+settings.trust.macros-note-desktop	Al abrir un libro no se ejecutan sus macros VBA. Solo se ejecutan las macros de un libro en el que haya pulsado «{enable}» en la barra de advertencia. Las macros de documentos y presentaciones no se ejecutan. Todos los archivos se guardan con sus macros tal cual.
 settings.qat.note	Elija los comandos que poner en la fila de título sobre la barra de herramientas, junto a deshacer y rehacer. Es lo mismo para los tres formatos; un comando que el documento no tiene no se muestra en él.
 settings.qat.order	Comandos seleccionados (orden)
 settings.qat.add	Agregar
@@ -868,6 +888,8 @@ file.save-format.odp	Presentación de OpenDocument (.odp)
 file.print-opened-pdf	PDF abierto en la aplicación predeterminada
 menu.window	Ventana
 window.open-in-word	Abrir en Word
+window.open-in-ichitaro	Abrir en Ichitaro
+window.open-in-ichitaro.name	Ichitaro
 window.open-in-excel	Abrir en Excel
 window.open-in-powerpoint	Abrir en PowerPoint
 window.open-in-office.confirm-title	Confirmar
@@ -901,6 +923,7 @@ hyperlink.remove	Quitar vínculo
 autocorrect.tab.settings	Configuración
 autocorrect.tab.dictionary	Diccionario de sustituciones
 theme.custom-editor	Editar colores personalizados
+theme.customize-fonts	Personalizar fuentes
 theme.palette-list	Combinaciones de colores
 math.editor.title	Ecuación
 math.editor.hint	Escriba una ecuación en UnicodeMath o LaTeX
@@ -961,6 +984,7 @@ shell.comments.save-hint-other	Ctrl+Intro para guardar
 shell.menu-search.history	Historial
 shell.menu-search.commands	Comandos
 file.modify-locked-no-overwrite	Este archivo necesita su contraseña para modificarlo, por lo que no se puede sobrescribir. Use Guardar como
+file.reading-again-no-overwrite	El archivo se modificó en otra aplicación y se está cargando de nuevo. Vuelva a guardar cuando termine la carga
 start.update	Actualizar ibisOffice
 start.version	ver. {version}
 shell.open-failed.title	No se pudo abrir el archivo
@@ -1287,6 +1311,8 @@ shell.host-file.error-rename	No se pudo cambiar el nombre del archivo.
 shell.host-file.error-path-title	No se puede obtener la ruta
 shell.host-file.error-path	No se pudo obtener la ruta.
 shell.infobar.host.readonly.title	Solo lectura
+shell.infobar.read-only-recommended.message	Este archivo está configurado para abrirse como de solo lectura.
+shell.infobar.read-only-recommended.edit	Editar
 shell.infobar.host.readonly.message	Este documento es de solo lectura.
 shell.infobar.host.save-as	Guardar como
 shell.infobar.host.notice.title	Aviso
@@ -1300,6 +1326,8 @@ shell.web-pdf.print-opened	El PDF se abrió en una pestaña nueva. Imprímalo de
 shell.web-pdf.pictures-skipped	En la versión para navegador, la configuración de impresión de color, marco, documentos para asistentes, notas y esquema no se aplica al PDF. Las páginas se crearon tal como están
 shell.web-pdf.missing-glyphs#one	No se pudieron obtener los datos de la fuente, por lo que falta {count} carácter en el PDF
 shell.web-pdf.missing-glyphs#other	No se pudieron obtener los datos de la fuente, por lo que faltan {count} caracteres en el PDF
+shell.web-pdf.missing-pictures#one	No se pudo leer {count} imagen y falta en el PDF
+shell.web-pdf.missing-pictures#other	No se pudieron leer {count} imágenes y faltan en el PDF
 shell.host.export-not-allowed	La exportación en este formato está desactivada.
 shell.host.local-save-refused	El archivo no se guardó en este equipo.
 shell.infobar.signature.title	Firma digital
@@ -1315,6 +1343,10 @@ shell.signature.report.head	Firma {n} ({part}): {result}
 shell.signature.report.signer	  Firmante (nombre escrito en el certificado): {name}
 shell.signature.report.value	  Valor de la firma: {state}
 shell.signature.report.trust	  Certificado: {state}
+shell.signature.report.timestamp	  Marca de tiempo: {time} ({state})
+shell.signature.report.timestamp-no-time	  Marca de tiempo: {state}
+shell.signature.report.timestamp-none	  Marca de tiempo: ninguna
+shell.signature.report.timestamp-tsa-trust	  Certificado de la autoridad de sellado de tiempo: {state}
 shell.signature.trust.checking	comprobando...
 shell.signature.trust.trusted	de confianza (comprobado con el almacén de confianza del sistema; sin problemas en la cadena, la revocación ni el período de validez)
 shell.signature.trust.revocation-unknown	la cadena es de confianza, pero no se pudo comprobar la revocación
@@ -1333,12 +1365,13 @@ shell.signature.report.content-type-changed	  Partes cuyo tipo de contenido no e
 shell.signature.report.unlisted-relationships	  Relaciones añadidas después de firmar: {count} (Microsoft Office considera no válido un archivo así)
 shell.signature.report.duplicate-names	  El archivo tiene dos partes cuyos nombres solo se diferencian en mayúsculas y minúsculas (no válido en un paquete): no se comprueba cuál está firmada
 shell.signature.report.uncovered-by-all	Partes que ninguna firma del archivo enumera: {count}
-shell.signature.report.notice	Qué se comprobó: el valor de la firma, los resúmenes de las partes que cubre y la confianza del certificado del firmante (cadena, revocación y período de validez, juzgados por el almacén de confianza del sistema). No se comprobaron las marcas de tiempo ni si la firma cubre todo el documento, por lo que esto no es un juicio de que la firma sea válida. Para comprobar el documento después de editarlo, guárdelo y vuelva a abrir el archivo guardado.
+shell.signature.report.notice	Qué se comprobó: el valor de la firma, los resúmenes de las partes que cubre, la confianza del certificado del firmante (cadena, revocación y período de validez, juzgados por el almacén de confianza del sistema) y las marcas de tiempo si las hay. Esto no es un juicio legal de que la firma sea válida. Para comprobar el documento después de editarlo, guárdelo y vuelva a abrir el archivo guardado.
 shell.signature.result.consistent	el valor de la firma y los resúmenes coinciden
 shell.signature.result.mismatch	algo no coincide (el archivo puede haberse modificado después de firmarlo)
 shell.signature.result.unsupported	no se admite un algoritmo o una transformación, por lo que no se pudieron comprobar algunas partes
 shell.signature.result.uninspectable	no se pudieron comprobar algunas partes
 shell.signature.result.malformed	la firma está mal formada ({reason})
+shell.signature.timestamp.malformed	formato no válido
 shell.signature.check.match	coincide
 shell.signature.check.mismatch	no coincide
 shell.signature.check.part-missing	falta la parte
@@ -1349,6 +1382,7 @@ shell.signature.reason.no-key	la firma no tiene certificado ni clave
 shell.signature.reason.bad-key	no se puede leer el certificado
 shell.signature.reason.target-missing	el destino no existe
 shell.signature.reason.not-xml	no es XML
+shell.signature.reason.bad-token	no se puede leer el token de marca de tiempo
 shell.signature.malformed.relationships	no se puede leer una parte de relaciones
 shell.signature.malformed.origin-missing	hay partes de firma pero no hay ninguna relación con el origen de la firma
 shell.signature.malformed.origin-part-missing	falta la parte de origen de la firma
@@ -1595,6 +1629,10 @@ xdw.error.unsupported-drawing	La página tiene un dibujo que no se admite.
 xdw.error.limit	Este documento de DocuWorks supera los límites de lectura.
 settings.document.marks	Marcas de formato
 settings.document.marks-note	Elija las marcas de formato que siempre muestra una ventana de documento. El botón ¶ muestra todas ellas, también las que no se eligen aquí.
+settings.document.dark-page.off	Desactivado
+settings.document.dark-page.follow-appearance	Seguir la apariencia
+settings.document.dark-page.always	Siempre activado
+settings.document.dark-page-note	Comportamiento predeterminado de «Modo oscuro (página)» al abrir documentos. La impresión y la exportación a PDF permanecen siempre en papel blanco.
 settings.spreadsheet.sheet-list	Lista de hojas
 settings.spreadsheet.sheet-list-search-min	Mostrar el cuadro de búsqueda a partir de este número de hojas
 settings.spreadsheet.sheet-list-search-min-unit	hojas
@@ -2115,6 +2153,9 @@ settings.multiple-files	Varios archivos
 settings.multiple-files.tab	Pestañas
 settings.multiple-files.window	Ventanas separadas
 settings.multiple-files.note	Elija si varios archivos se abren como pestañas en la misma ventana o en ventanas separadas. Los cambios se aplican a los próximos archivos que abra.
+settings.startup-window-size	Tamaño de ventana al iniciar
+settings.startup-window-size.start-fixed	Ventana de inicio fija, recordar ventanas de edición
+settings.startup-window-size.remember-all	Recordar todo
 tab.new	Nueva pestaña
 tab.new-menu	Nueva pestaña por tipo
 tab.close	Cerrar pestaña
@@ -2232,4 +2273,15 @@ a11y.target.slide	Diapositiva {n}
 a11y.target.picture	Imagen
 a11y.target.shape	Forma
 a11y.target.chart	Gráfico
-quicklook.table-preview-limit	La vista previa muestra como máximo 1000 filas.
+quicklook.table-preview-head#one	La vista previa muestra la primera {n} fila.
+quicklook.table-preview-head#other	La vista previa muestra las primeras {n} filas.
+dicom.profile.load	Cargar perfil…
+dicom.profile.bad	El archivo elegido no se pudo leer como perfil de anonimización (un objeto JSON). La configuración no cambió.
+dicom.profile.unreadable-tags	Estas etiquetas del perfil no se pudieron leer y no se quitarán: {tags}
+dicom.profile.outside	{count} áreas del perfil están fuera de la imagen y no se añadieron.
+dicom.profile.loaded	Perfil cargado: {name}
+settings.trust.vba-trusted	Libros con macros de confianza
+settings.trust.vba-clear-all	Borrar todas las macros de confianza
+settings.trust.vba-cleared	Se borraron todos los registros de macros de confianza.
+view.show-markdown-source	Mostrar código Markdown
+shell.host.read-only	No se puede modificar un documento abierto en modo de solo lectura

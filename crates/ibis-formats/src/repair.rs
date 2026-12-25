@@ -133,14 +133,14 @@ pub fn repair_workbook(data: &[u8], mode: RepairMode) -> Result<RepairedWorkbook
         if name.ends_with(".xml") || name.ends_with(".rels") {
             if let Some(raw_bytes) = parts.remove(&name) {
                 let sanitized = sanitize_xml_bytes(&raw_bytes, &name, &mut logs);
-                let text = match String::from_utf8(sanitized) {
+                let text = match String::from_utf8(sanitized) { // #499: UTF-8 since `extract_parts`.
                     Ok(t) => t,
                     Err(e) => {
                         logs.push(RepairLogEntry {
                             level: RepairLogLevel::Warning,
                             message: format!("パーツ '{}' は非 UTF-8 バイトを含んでいたため損失許容デコードを行いました: {}", name, e),
                         });
-                        String::from_utf8_lossy(&e.into_bytes()).into_owned()
+                        String::from_utf8_lossy(&e.into_bytes()).into_owned() // #499: UTF-8 since `extract_parts`.
                     }
                 };
                 let repaired_text = repair_xml_syntax(&text, &name, &mut logs);
@@ -160,7 +160,7 @@ pub fn repair_workbook(data: &[u8], mode: RepairMode) -> Result<RepairedWorkbook
     // If no standard sheet parts found, check if any XML part looks like a sheet.
     if sheet_parts.is_empty() {
         for (name, content) in &parts {
-            if let Ok(text) = std::str::from_utf8(content) {
+            if let Ok(text) = std::str::from_utf8(content) { // #499: UTF-8 since `extract_parts`.
                 if text.contains("<sheetData") || text.contains("<worksheet") {
                     let fallback_name = "xl/worksheets/sheet1.xml".to_string();
                     logs.push(RepairLogEntry {
@@ -174,7 +174,7 @@ pub fn repair_workbook(data: &[u8], mode: RepairMode) -> Result<RepairedWorkbook
         }
         if !sheet_parts.is_empty() {
             let src = parts.keys().find(|k| {
-                if let Ok(text) = std::str::from_utf8(&parts[*k]) {
+                if let Ok(text) = std::str::from_utf8(&parts[*k]) { // #499: UTF-8 since `extract_parts`.
                     text.contains("<sheetData") || text.contains("<worksheet")
                 } else {
                     false
@@ -203,7 +203,7 @@ pub fn repair_workbook(data: &[u8], mode: RepairMode) -> Result<RepairedWorkbook
     if mode == RepairMode::ExtractValues {
         for sheet_name in &sheet_parts {
             if let Some(bytes) = parts.remove(sheet_name) {
-                if let Ok(text) = std::str::from_utf8(&bytes) {
+                if let Ok(text) = std::str::from_utf8(&bytes) { // #499: UTF-8 since `extract_parts`.
                     let stripped = strip_formulas_from_sheet(text, &mut formulas_converted);
                     parts.insert(sheet_name.clone(), stripped.into_bytes());
                 } else {
@@ -222,7 +222,7 @@ pub fn repair_workbook(data: &[u8], mode: RepairMode) -> Result<RepairedWorkbook
     // 5. Ensure xl/workbook.xml exists and references our sheets.
     let mut need_workbook = true;
     if let Some(wb_bytes) = parts.get("xl/workbook.xml") {
-        if let Ok(text) = std::str::from_utf8(wb_bytes) {
+        if let Ok(text) = std::str::from_utf8(wb_bytes) { // #499: UTF-8 since `extract_parts`.
             if roxmltree::Document::parse(text).is_ok() && text.contains("<sheet") {
                 need_workbook = false;
             }
@@ -247,7 +247,7 @@ pub fn repair_workbook(data: &[u8], mode: RepairMode) -> Result<RepairedWorkbook
     // 6. Ensure xl/_rels/workbook.xml.rels exists.
     let mut need_wb_rels = true;
     if let Some(wb_rels_bytes) = parts.get("xl/_rels/workbook.xml.rels") {
-        if let Ok(text) = std::str::from_utf8(wb_rels_bytes) {
+        if let Ok(text) = std::str::from_utf8(wb_rels_bytes) { // #499: UTF-8 since `extract_parts`.
             if roxmltree::Document::parse(text).is_ok() {
                 need_wb_rels = false;
             }
@@ -280,7 +280,7 @@ pub fn repair_workbook(data: &[u8], mode: RepairMode) -> Result<RepairedWorkbook
     // 7. Ensure _rels/.rels exists.
     let mut need_root_rels = true;
     if let Some(rels_bytes) = parts.get("_rels/.rels") {
-        if let Ok(text) = std::str::from_utf8(rels_bytes) {
+        if let Ok(text) = std::str::from_utf8(rels_bytes) { // #499: UTF-8 since `extract_parts`.
             if roxmltree::Document::parse(text).is_ok() {
                 need_root_rels = false;
             }
@@ -299,7 +299,7 @@ pub fn repair_workbook(data: &[u8], mode: RepairMode) -> Result<RepairedWorkbook
     // 8. Ensure [Content_Types].xml exists.
     let mut need_ct = true;
     if let Some(ct_bytes) = parts.get("[Content_Types].xml") {
-        if let Ok(text) = std::str::from_utf8(ct_bytes) {
+        if let Ok(text) = std::str::from_utf8(ct_bytes) { // #499: UTF-8 since `extract_parts`.
             if roxmltree::Document::parse(text).is_ok() && text.contains("spreadsheetml") {
                 need_ct = false;
             }
@@ -420,7 +420,7 @@ fn extract_parts(data: &[u8], logs: &mut Vec<RepairLogEntry>) -> HashMap<String,
                 level: RepairLogLevel::Info,
                 message: format!("ZIP セントラルディレクトリから {} 個のパーツを回収しました", parts.len()),
             });
-            return parts;
+            return utf8_parts(parts);
         }
     }
 
@@ -441,7 +441,7 @@ fn extract_parts(data: &[u8], logs: &mut Vec<RepairLogEntry>) -> HashMap<String,
             let name_start = i + 30;
 
             if name_start + name_len <= data.len() {
-                if let Ok(name_str) = std::str::from_utf8(&data[name_start..name_start + name_len]) {
+                if let Ok(name_str) = std::str::from_utf8(&data[name_start..name_start + name_len]) { // #499: a zip entry name, not XML.
                     let is_plausible_name = name_str == "[Content_Types].xml"
                         || name_str.starts_with("xl/")
                         || name_str.starts_with("word/")
@@ -484,6 +484,25 @@ fn extract_parts(data: &[u8], logs: &mut Vec<RepairLogEntry>) -> HashMap<String,
         i += 1;
     }
 
+    utf8_parts(parts)
+}
+
+/// The XML parts of `parts` in UTF-8 (UTF-16 ones converted by the one decoder, GitHub issue #499): what the salvage below reads as text is UTF-8. A part that
+/// does not decode is kept as it is.
+fn utf8_parts(mut parts: HashMap<String, Vec<u8>>) -> HashMap<String, Vec<u8>> {
+    for (name, bytes) in parts.iter_mut() {
+        let lower = name.to_ascii_lowercase();
+        if !(lower.ends_with(".xml") || lower.ends_with(".rels")) {
+            continue;
+        }
+        let converted = match ibis_ooxml::xml::decode(bytes) {
+            Ok(std::borrow::Cow::Owned(text)) => Some(text),
+            _ => None,
+        };
+        if let Some(text) = converted {
+            *bytes = text.into_bytes();
+        }
+    }
     parts
 }
 
@@ -705,14 +724,14 @@ pub fn repair_document(data: &[u8], mode: RepairMode) -> Result<RepairedDocument
         if name.ends_with(".xml") || name.ends_with(".rels") {
             if let Some(raw_bytes) = parts.remove(&name) {
                 let sanitized = sanitize_xml_bytes(&raw_bytes, &name, &mut logs);
-                let text = match String::from_utf8(sanitized) {
+                let text = match String::from_utf8(sanitized) { // #499: UTF-8 since `extract_parts`.
                     Ok(t) => t,
                     Err(e) => {
                         logs.push(RepairLogEntry {
                             level: RepairLogLevel::Warning,
                             message: format!("パーツ '{}' は非 UTF-8 バイトを含んでいたため損失許容デコードを行いました: {}", name, e),
                         });
-                        String::from_utf8_lossy(&e.into_bytes()).into_owned()
+                        String::from_utf8_lossy(&e.into_bytes()).into_owned() // #499: UTF-8 since `extract_parts`.
                     }
                 };
                 let repaired_text = repair_xml_syntax(&text, &name, &mut logs);
@@ -725,8 +744,8 @@ pub fn repair_document(data: &[u8], mode: RepairMode) -> Result<RepairedDocument
     if !parts.contains_key("word/document.xml") {
         let mut found_doc = None;
         for (name, content) in &parts {
-            if let Ok(text) = std::str::from_utf8(content) {
-                if text.contains("<w:body") || text.contains("<w:document") {
+            if let Ok(text) = std::str::from_utf8(content) { // #499: UTF-8 since `extract_parts`.
+                if text.contains("<w:body") || text.contains("<w:document") { // #499: the salvage of a damaged part, as Word writes it.
                     found_doc = Some(name.clone());
                     break;
                 }
@@ -754,7 +773,7 @@ pub fn repair_document(data: &[u8], mode: RepairMode) -> Result<RepairedDocument
     // 4. RecoverText mode: extract text strings and rebuild clean plain document.xml
     if mode == RepairMode::RecoverText {
         if let Some(doc_bytes) = parts.get("word/document.xml") {
-            if let Ok(doc_str) = std::str::from_utf8(doc_bytes) {
+            if let Ok(doc_str) = std::str::from_utf8(doc_bytes) { // #499: UTF-8 since `extract_parts`.
                 let cleaned_xml = extract_text_only_document_xml(doc_str);
                 parts.insert("word/document.xml".to_string(), cleaned_xml.into_bytes());
                 logs.push(RepairLogEntry {
@@ -916,18 +935,18 @@ fn extract_text_only_document_xml(xml: &str) -> String {
 
     let mut p_count = 0;
     let mut pos = 0;
-    while let Some(p_start) = xml[pos..].find("<w:p") {
+    while let Some(p_start) = xml[pos..].find("<w:p") { // #499: the salvage of a damaged part, as Word writes it.
         let abs_start = pos + p_start;
-        let p_end = xml[abs_start..].find("</w:p>").map(|idx| abs_start + idx + 6).unwrap_or(xml.len());
+        let p_end = xml[abs_start..].find("</w:p>").map(|idx| abs_start + idx + 6).unwrap_or(xml.len()); // #499: the salvage of a damaged part, as Word writes it.
         let p_content = &xml[abs_start..p_end];
 
         let mut t_pos = 0;
         let mut p_text = String::new();
-        while let Some(t_start) = p_content[t_pos..].find("<w:t") {
+        while let Some(t_start) = p_content[t_pos..].find("<w:t") { // #499: the salvage of a damaged part, as Word writes it.
             let abs_t = t_pos + t_start;
             if let Some(close_tag) = p_content[abs_t..].find('>') {
                 let text_start = abs_t + close_tag + 1;
-                if let Some(t_end) = p_content[text_start..].find("</w:t>") {
+                if let Some(t_end) = p_content[text_start..].find("</w:t>") { // #499: the salvage of a damaged part, as Word writes it.
                     let text = &p_content[text_start..text_start + t_end];
                     p_text.push_str(text);
                     t_pos = text_start + t_end + 6;
@@ -955,15 +974,15 @@ fn extract_text_only_document_xml(xml: &str) -> String {
 
 /// Extract printable text strings or XML tags from raw non-ZIP binary data.
 fn extract_raw_text_from_data(data: &[u8]) -> Option<String> {
-    let s = String::from_utf8_lossy(data);
-    if s.contains("<w:t") {
+    let s = String::from_utf8_lossy(data); // #499: raw bytes of what is not a zip.
+    if s.contains("<w:t") { // #499: the salvage of a damaged part, as Word writes it.
         let mut out = String::new();
         let mut pos = 0;
-        while let Some(t_start) = s[pos..].find("<w:t") {
+        while let Some(t_start) = s[pos..].find("<w:t") { // #499: the salvage of a damaged part, as Word writes it.
             let abs_t = pos + t_start;
             if let Some(close_tag) = s[abs_t..].find('>') {
                 let text_start = abs_t + close_tag + 1;
-                if let Some(t_end) = s[text_start..].find("</w:t>") {
+                if let Some(t_end) = s[text_start..].find("</w:t>") { // #499: the salvage of a damaged part, as Word writes it.
                     let text = &s[text_start..text_start + t_end];
                     out.push_str(text);
                     out.push('\n');

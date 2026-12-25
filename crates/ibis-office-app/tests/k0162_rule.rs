@@ -216,7 +216,7 @@ fn extract_discard_fields(src: &str, fn_marker: &str) -> BTreeSet<String> {
             } else {
                 segs.join(".")
             };
-            if matches!(tail.as_str(), "visible" | "dialog" | "editor" | "mode" | "customize" | "ai_edit" | "toolbar_search_open" | "find" | "panels.sheet_in") {
+            if matches!(tail.as_str(), "visible" | "dialog" | "editor" | "mode" | "customize" | "ai_edit" | "toolbar_search_open" | "toolbar_search_submenu" | "find" | "panels.sheet_in") {
                 continue;
             }
             fields.insert(tail);

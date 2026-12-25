@@ -27,7 +27,7 @@ pub fn compute(raw: &[i32; RAW_LEN], density: f32) -> [f32; 5] {
     [margins[0] as f32, margins[1] as f32, margins[2] as f32, margins[3] as f32, covered as f32 / density]
 }
 
-thread_local! {
+ibis_tls::thread_local! {
     static FORCED: std::cell::Cell<Option<[f32; 4]>> = const { std::cell::Cell::new(None) };
     static KEYBOARD_COVER: std::cell::Cell<f32> = const { std::cell::Cell::new(0.0) };
 }

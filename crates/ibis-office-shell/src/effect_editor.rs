@@ -34,16 +34,23 @@ const SECTION_NAMES: [&str; SECTIONS] = ["gradient", "shadow", "glow", "soft-edg
 
 /// Which sections are expanded, as the setting says (all of them when it is not set).
 pub fn expanded_sections() -> [bool; SECTIONS] {
-    match ibis_office_base::settings::get(EXPANDED_SETTING) {
+    sections_of(ibis_office_base::settings::get(EXPANDED_SETTING).as_deref())
+}
+
+fn sections_of(names: Option<&str>) -> [bool; SECTIONS] {
+    match names {
         None => [true; SECTIONS],
         Some(names) => std::array::from_fn(|i| names.split(',').any(|n| n.trim() == SECTION_NAMES[i])),
     }
 }
 
-/// Record which sections are expanded, to be as they were the next time a pane opens (also after the app is started again).
-pub fn save_expanded_sections(open: &[bool; SECTIONS]) {
-    let names: Vec<&str> = (0..SECTIONS).filter(|&i| open[i]).map(|i| SECTION_NAMES[i]).collect();
-    ibis_office_base::settings::set(EXPANDED_SETTING, &names.join(","));
+/// Record that a section is expanded or not, to be as it was the next time a pane opens (also after the app is started again). The others are as another window may have made them.
+pub fn save_expanded_section(index: usize, open: bool) {
+    ibis_office_base::settings::update(EXPANDED_SETTING, move |names| {
+        let mut all = sections_of(names.as_deref());
+        all[index] = open;
+        Some((0..SECTIONS).filter(|&i| all[i]).map(|i| SECTION_NAMES[i]).collect::<Vec<_>>().join(","))
+    });
 }
 
 #[derive(Clone, Debug, PartialEq, Default)]
@@ -466,7 +473,7 @@ pub fn panel(s: &EffectEditor, enabled: &[bool; SECTIONS], shown: &[usize], hook
             cx.listener(move |e, _, _, cx| {
                 if let Some(s) = (hooks.get)(e) {
                     s.open[index] = !open;
-                    save_expanded_sections(&s.open);
+                    save_expanded_section(index, !open);
                 }
                 cx.notify();
             }),

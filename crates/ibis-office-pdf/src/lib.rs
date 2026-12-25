@@ -313,15 +313,15 @@ impl PdfViewerState {
     }
 
     /// The frame is painted: what the cache holds over its limit and the frame did not use is dropped.
-    pub fn end_frame(&mut self, window: &mut Window) {
+    pub fn end_frame(&mut self, window: &mut Window, cx: &mut App) {
         self.cache.end_frame();
-        render::release_dropped(&mut self.cache, window);
+        render::release_dropped(&mut self.cache, window, cx);
     }
 
     /// Takes every picture of this document out of the window's sprite atlas (the document is closed or another is opened in the window).
-    pub fn release_pictures(&mut self, window: &mut Window) {
+    pub fn release_pictures(&mut self, window: &mut Window, cx: &mut App) {
         self.cache.clear();
-        render::release_dropped(&mut self.cache, window);
+        render::release_dropped(&mut self.cache, window, cx);
     }
 
     /// What the cache holds and has done (the tests and the benchmarks read it).

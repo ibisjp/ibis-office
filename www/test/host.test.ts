@@ -815,3 +815,86 @@ test('K0213 K-U21: beforeunload aggregates dirty state per fileId across multipl
   // (6) beforeunload MUST NOT fire now.
   assert.equal(askUnload(), false, 'closing unsaved f2 clears beforeunload');
 });
+
+test('K0295: command bridge methods round-trip in same-origin form, serialize sequentially, support abort/timeout, and reject after destroy', async () => {
+  const { win } = fakeWindow();
+  const loader = installHostLoader(win, '?host=1')!;
+  const handle = await win.IbisOffice!.connect({ host: {} });
+  const order: string[] = [];
+  loader.setHooks({
+    ...hooks(),
+    listCommandCategories: async () => [{ id: 'xlsx_cells', title: 'Cells', description: 'Cells', count: 1 }],
+    listCommands: async (category) => [
+      {
+        name: category ? `${category}_tool` : 'xlsx_set_cells',
+        description: 'Set cells',
+        inputSchema: { type: 'object', properties: {} },
+        readOnly: false,
+        returnsContent: false,
+      },
+    ],
+    runCommand: async (name, argsJson) => {
+      order.push(`start:${name}`);
+      await new Promise((r) => setTimeout(r, 5));
+      order.push(`end:${name}`);
+      return { ok: true, value: { name, args: JSON.parse(argsJson) } };
+    },
+    newDocument: async (kind, name) => void order.push(`new:${kind}:${name ?? ''}`),
+    openBytes: async (name, bytes) => void order.push(`open:${name}:${bytes.byteLength}`),
+    setRange: async (sheet, ref, values) => ({ ok: true, value: { sheet, ref, rows: values.length } }),
+    getRangeTsv: async (_sheet, _ref, format) => (format === 'display' ? '¥1,000' : '1000'),
+    getRange: async (_sheet, _ref, format) => (format === 'display' ? [['¥1,000']] : [[1000]]),
+    insertChart: async (args) => ({ ok: true, value: args }),
+    addSlide: async (args) => ({ ok: true, value: args ?? {} }),
+    insertPicture: async (bytes, args) => ({ ok: true, value: { len: bytes.byteLength, args } }),
+    exportBytes: async (kind) => ({ name: `out.${kind}`, bytes: new Uint8Array([1, 2, 3]).buffer }),
+  });
+
+  assert.equal((await handle.listCommandCategories())[0].id, 'xlsx_cells');
+  assert.equal((await handle.listCommands('xlsx_cells'))[0].name, 'xlsx_cells_tool');
+
+  // Pre-aborted AbortSignal returns { ok: false, error: { code: 'aborted', partialChanges: false } } without executing hook.
+  const preAborted = new AbortController();
+  preAborted.abort();
+  const aborted = await handle.runCommand('xlsx_set_cells', { sheet: 'Sheet1' }, { signal: preAborted.signal });
+  assert.equal(aborted.ok, false);
+  if (!aborted.ok) {
+    assert.equal(aborted.error.code, 'aborted');
+    assert.equal(aborted.error.partialChanges, false);
+  }
+  assert.equal(order.length, 0);
+
+  // Large payload with tiny timeoutMs triggers cooperative timeout with partialChanges: false.
+  const hugeRows = Array.from({ length: 1200 }, (_, r) => [r, r + 1, r + 2, r + 3, r + 4]);
+  const timedOut = await handle.runCommand('xlsx_set_cells', { values: hugeRows }, { timeoutMs: 1 });
+  assert.equal(timedOut.ok, false);
+  if (!timedOut.ok) {
+    assert.equal(timedOut.error.code, 'timeout');
+    assert.equal(timedOut.error.partialChanges, false);
+  }
+
+  // Concurrent calls execute sequentially in FIFO order (T20).
+  const [r1, r2] = await Promise.all([handle.runCommand('cmd_a', { n: 1 }), handle.runCommand('cmd_b', { n: 2 })]);
+  assert.equal(r1.ok, true);
+  assert.equal(r2.ok, true);
+  assert.deepEqual(order.slice(0, 4), ['start:cmd_a', 'end:cmd_a', 'start:cmd_b', 'end:cmd_b']);
+
+  await handle.newDocument('xlsx', 'sales.xlsx');
+  await handle.openBytes('a.csv', new Uint8Array([65, 66]).buffer);
+  assert.equal((await handle.setRange('Sheet1', 'A1', [[1]])).ok, true);
+  assert.equal(await handle.getRangeTsv('Sheet1', 'A1'), '1000');
+  assert.equal(await handle.getRangeTsv('Sheet1', 'A1', { format: 'display' }), '¥1,000');
+  assert.deepEqual(await handle.getRange('Sheet1', 'A1'), [[1000]]);
+  assert.equal((await handle.insertChart({ chart_type: 'bar' })).ok, true);
+  assert.equal((await handle.addSlide({ title: 'S2' })).ok, true);
+  assert.equal((await handle.insertPicture(new Uint8Array([9, 8]).buffer, { fit: 'slide', slideIndex: 2 })).ok, true);
+  const exp = await handle.exportBytes('pdf');
+  assert.equal(exp.name, 'out.pdf');
+  assert.equal(exp.bytes.byteLength, 3);
+
+  // Calling handle methods after destroy() rejects (T37).
+  handle.destroy();
+  await assert.rejects(handle.listCommands(), /destroyed/);
+  await assert.rejects(handle.runCommand('cmd_a'), /destroyed/);
+  await assert.rejects(handle.exportBytes('pdf'), /destroyed/);
+});

@@ -1608,7 +1608,7 @@ mod tests {
             state: ibis_doc_model::sheet::SheetState::Visible,
             slide: Some(slide_id),
             hidden: None,
-            other: false,
+            other: false, hidden_shapes: Vec::new(),
         });
         wb.names = vec![
             DefinedName { name: "claim.vct".into(), sheet: None, formula: "Sheet1!$B$1".into(), hidden: false },

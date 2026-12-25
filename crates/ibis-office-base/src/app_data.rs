@@ -226,6 +226,114 @@ fn font_files_in(root: Option<&std::path::Path>) -> Vec<PathBuf> {
     files
 }
 
+/// One downloaded font or resource (dictionary) discovered on disk, with the licence/notice files beside it (#257).
+#[cfg(not(target_family = "wasm"))]
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct DownloadedItemLicenses {
+    pub id: String,
+    pub files: Vec<(String, PathBuf)>,
+}
+
+/// Discover every finished downloaded font (`fonts/<id>/` and unmigrated `legacy_fonts_dir/<id>/`, R17) and variant
+/// dictionary (`resources/<id>/`) on disk, along with all licence/notice files beside each one (#257 R1–R10, R17).
+/// Folders with only `.part` files or without a completed font / dictionary payload are excluded (R8).
+/// A completed item whose licence file was removed is still returned with an empty `files` list (R9).
+#[cfg(not(target_family = "wasm"))]
+pub fn downloaded_item_licenses() -> Vec<DownloadedItemLicenses> {
+    downloaded_item_licenses_in(fonts_dir().as_deref(), legacy_fonts_dir().as_deref(), resources_dir().as_deref())
+}
+
+#[cfg(not(target_family = "wasm"))]
+pub(crate) fn downloaded_item_licenses_in(
+    fonts: Option<&std::path::Path>,
+    legacy_fonts: Option<&std::path::Path>,
+    resources: Option<&std::path::Path>,
+) -> Vec<DownloadedItemLicenses> {
+    let mut font_items = Vec::new();
+    let mut seen_font_ids = std::collections::BTreeSet::new();
+    for root in [fonts, legacy_fonts].into_iter().flatten() {
+        let Ok(entries) = std::fs::read_dir(root) else { continue };
+        let mut folders: Vec<(String, PathBuf)> = entries
+            .flatten()
+            .filter_map(|e| {
+                let p = e.path();
+                p.is_dir().then(|| (e.file_name().to_string_lossy().into_owned(), p))
+            })
+            .collect();
+        folders.sort_by(|a, b| a.0.cmp(&b.0));
+        for (id, dir) in folders {
+            if seen_font_ids.contains(&id) {
+                continue;
+            }
+            let Ok(inside) = std::fs::read_dir(&dir) else { continue };
+            let mut has_font = false;
+            let mut files = Vec::new();
+            for entry in inside.flatten() {
+                let path = entry.path();
+                if !path.is_file() {
+                    continue;
+                }
+                let name = entry.file_name().to_string_lossy().into_owned();
+                if name.starts_with('.') || name.ends_with(".part") {
+                    continue;
+                }
+                let ext = path.extension().and_then(|e| e.to_str()).map(str::to_ascii_lowercase);
+                if matches!(ext.as_deref(), Some("ttf" | "otf" | "ttc")) {
+                    has_font = true;
+                } else if !matches!(ext.as_deref(), Some("woff" | "woff2")) {
+                    files.push((name, path));
+                }
+            }
+            if has_font {
+                files.sort_by(|a, b| a.0.cmp(&b.0));
+                seen_font_ids.insert(id.clone());
+                font_items.push(DownloadedItemLicenses { id, files });
+            }
+        }
+    }
+    font_items.sort_by(|a, b| a.id.cmp(&b.id));
+
+    let mut dict_items = Vec::new();
+    if let Some(root) = resources
+        && let Ok(entries) = std::fs::read_dir(root)
+    {
+        let mut folders: Vec<(String, PathBuf)> = entries
+            .flatten()
+            .filter_map(|e| {
+                let p = e.path();
+                p.is_dir().then(|| (e.file_name().to_string_lossy().into_owned(), p))
+            })
+            .collect();
+        folders.sort_by(|a, b| a.0.cmp(&b.0));
+        for (id, dir) in folders {
+            if !dir.join(VARIANT_DICTIONARY_FILE).is_file() {
+                continue;
+            }
+            let Ok(inside) = std::fs::read_dir(&dir) else { continue };
+            let mut files = Vec::new();
+            for entry in inside.flatten() {
+                let path = entry.path();
+                if !path.is_file() {
+                    continue;
+                }
+                let name = entry.file_name().to_string_lossy().into_owned();
+                if name.starts_with('.') || name.ends_with(".part") || name == VARIANT_DICTIONARY_FILE {
+                    continue;
+                }
+                let ext = path.extension().and_then(|e| e.to_str()).map(str::to_ascii_lowercase);
+                if ext.as_deref() == Some("zst") {
+                    continue;
+                }
+                files.push((name, path));
+            }
+            files.sort_by(|a, b| a.0.cmp(&b.0));
+            dict_items.push(DownloadedItemLicenses { id, files });
+        }
+    }
+    font_items.extend(dict_items);
+    font_items
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -330,5 +438,59 @@ mod tests {
             }
         }
         assert!(found.is_empty(), "the path is built elsewhere: {found:?}");
+    }
+
+    /// #257 R6, R8, R9, R17: desktop scanner reads `fonts_dir`, unmigrated `legacy_fonts_dir` (deduplicated by id),
+    /// and `resources_dir` (dictionary), skips `.part`/empty folders, and keeps items whose licence file is missing.
+    #[cfg(not(target_family = "wasm"))]
+    #[test]
+    fn issue257_downloaded_item_licenses_local_legacy_and_resources() {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../target/test-issue257-app-data");
+        let _ = std::fs::remove_dir_all(&root);
+        let local_fonts = root.join("local/fonts");
+        let legacy_fonts = root.join("roaming/fonts");
+        let resources = root.join("local/resources");
+        // Local font with licence
+        std::fs::create_dir_all(local_fonts.join("font-a")).unwrap();
+        std::fs::write(local_fonts.join("font-a/font-a.ttf"), b"font").unwrap();
+        std::fs::write(local_fonts.join("font-a/OFL.txt"), b"local ofl").unwrap();
+        // Legacy font with same id (must be deduplicated in favour of local) and distinct legacy font
+        std::fs::create_dir_all(legacy_fonts.join("font-a")).unwrap();
+        std::fs::write(legacy_fonts.join("font-a/font-a.ttf"), b"old font").unwrap();
+        std::fs::write(legacy_fonts.join("font-a/OLD.txt"), b"old").unwrap();
+        std::fs::create_dir_all(legacy_fonts.join("font-legacy")).unwrap();
+        std::fs::write(legacy_fonts.join("font-legacy/font-legacy.otf"), b"font").unwrap();
+        std::fs::write(legacy_fonts.join("font-legacy/LICENSE"), b"ipa").unwrap();
+        // Font without licence (R9: still listed with 0 files)
+        std::fs::create_dir_all(local_fonts.join("font-nolic")).unwrap();
+        std::fs::write(local_fonts.join("font-nolic/font-nolic.ttc"), b"font").unwrap();
+        // Unfinished (.part only) and licence-only folder (R8: skipped)
+        std::fs::create_dir_all(local_fonts.join("font-part")).unwrap();
+        std::fs::write(local_fonts.join("font-part/font-part.ttf.part"), b"half").unwrap();
+        std::fs::write(local_fonts.join("font-part/OFL.txt"), b"ofl").unwrap();
+        std::fs::create_dir_all(local_fonts.join("font-empty")).unwrap();
+        std::fs::write(local_fonts.join("font-empty/OFL.txt"), b"ofl").unwrap();
+        // Dictionary with NOTICE.md + LICENSE-Mozc.txt (R6: .zst excluded)
+        std::fs::create_dir_all(resources.join("dict-full")).unwrap();
+        std::fs::write(resources.join("dict-full").join(VARIANT_DICTIONARY_FILE), b"zst").unwrap();
+        std::fs::write(resources.join("dict-full/NOTICE.md"), b"notice").unwrap();
+        std::fs::write(resources.join("dict-full/LICENSE-Mozc.txt"), b"mozc").unwrap();
+        // Incomplete dictionary (R8: skipped)
+        std::fs::create_dir_all(resources.join("dict-part")).unwrap();
+        std::fs::write(resources.join("dict-part/variant-clusters.zst.part"), b"half").unwrap();
+        std::fs::write(resources.join("dict-part/NOTICE.md"), b"notice").unwrap();
+
+        let got = downloaded_item_licenses_in(Some(&local_fonts), Some(&legacy_fonts), Some(&resources));
+        let summary: Vec<(String, Vec<String>)> = got.iter().map(|i| (i.id.clone(), i.files.iter().map(|(n, _)| n.clone()).collect())).collect();
+        assert_eq!(
+            summary,
+            vec![
+                ("font-a".into(), vec!["OFL.txt".into()]),
+                ("font-legacy".into(), vec!["LICENSE".into()]),
+                ("font-nolic".into(), vec![]),
+                ("dict-full".into(), vec!["LICENSE-Mozc.txt".into(), "NOTICE.md".into()]),
+            ]
+        );
+        let _ = std::fs::remove_dir_all(&root);
     }
 }

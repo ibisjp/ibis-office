@@ -367,7 +367,7 @@ docx.toolbar.subtitle	Alt Başlık
 docx.toolbar.heading-1	Başlık 1
 docx.toolbar.heading-2	Başlık 2
 docx.toolbar.heading-3	Başlık 3
-docx.toolbar.automatic-black	Otomatik (Siyah)
+docx.toolbar.automatic-color	Otomatik
 docx.toolbar.bright-green	Parlak Yeşil
 docx.toolbar.pink	Pembe
 docx.toolbar.gray-25-percent	Gri %25
@@ -845,6 +845,7 @@ docx.design.theme-fonts.arial	Arial
 docx.design.theme-fonts.times	Times New Roman
 docx.design.theme-fonts.century-gothic	Century Gothic
 docx.design.theme-fonts.meiryo	Meiryo
+docx.design.theme-fonts.customize	Yazı Tiplerini Özelleştir…
 docx.design.set-as-default	Varsayılan Olarak Ayarla
 docx.design.set-as-default.done	Geçerli stiller ve tema, yeni belgeler için varsayılan olarak ayarlandı.
 docx.toolbar.right-left-text-direction	Sağdan sola metin yönü
@@ -921,9 +922,6 @@ docx.read-only-recommended	Salt Okunur Önerilir
 docx.infobar.final.title	Son Olarak İşaretlendi
 docx.infobar.final.message	Bir yazar, düzenlemeyi önlemek için bu belgeyi son olarak işaretledi.
 docx.infobar.final.edit-anyway	Yine de Düzenle
-docx.infobar.readonly.title	Salt Okunur Önerilir
-docx.infobar.readonly.message	Değişiklik yapmanız gerekmiyorsa yazar bu belgeyi salt okunur olarak açmanızı öneriyor.
-docx.infobar.readonly.enable-editing	Düzenlemeyi Etkinleştir
 docx.infobar.readmode.title	Okuma Modu
 docx.infobar.readmode.message	Belge salt okunur modda görüntüleniyor.
 docx.infobar.readmode.exit	Yazdırma Düzenine Dön
@@ -2462,3 +2460,12 @@ docx.borders-shading.table	Tablo
 docx.borders-shading.paragraph	Paragraf
 docx.ruby-panel.help-mouse	Önizlemede ana metni seçin ve sağ tıklayarak birleştirin. Kırmızı dikey çizgi görünürken sağ tıklayarak bölebilirsiniz.
 docx.ruby-panel.help-touch	Önizlemede ana metni seçin ve uzun basarak birleştirin. Kırmızı dikey çizgi görünürken uzun basarak bölebilirsiniz.
+docx.export-fhir-json	HL7 FHIR belgesi (.json)…
+docx.fhir-exported	HL7 FHIR Bundle dışa aktarıldı: {path}
+docx.white-space.hide-tooltip	Boş alanı gizlemek için çift tıklayın
+docx.white-space.show-tooltip	Boş alanı göstermek için çift tıklayın
+docx.shape.cannot-group-chart	Grafik diğer şekillerle gruplandırılamaz
+docx.find.text-boxes-not-recorded	Değişiklikler izlenirken metin kutularındaki metin değiştirilemez. Değişiklik izlemeyi kapatıp yeniden deneyin.
+docx.table.sort-merged	Bazı hücreleri birleştirilmiş olduğundan bu satırlar sıralanamıyor. Dikey olarak birleştirilmiş hücreleri bölün.
+docx.text-box.table-rows-stay	Metin kutusundaki bir tablonun satırları ve hücreleri metin düzenlenerek değiştirilemez
+docx.controls-made-rich	Kaydedildi. Bu yalnızca metin denetimleri izin verilmeyen öğeler (örneğin bir bağlantı) içerdiği için zengin metne dönüştürüldü: {controls}

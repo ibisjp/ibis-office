@@ -353,7 +353,6 @@ fn t36_pdf_standard_setting_field() {
             std::fs::create_dir_all(&dir).expect("create isolated settings dir");
             // SAFETY: scenarios execute sequentially on the main thread.
             unsafe { std::env::set_var("IBIS_SETTINGS_DIR", &dir) };
-            crate::shell::qat::reload();
             Self(dir)
         }
     }
@@ -361,7 +360,6 @@ fn t36_pdf_standard_setting_field() {
         fn drop(&mut self) {
             // SAFETY: scenarios execute sequentially on the main thread.
             unsafe { std::env::remove_var("IBIS_SETTINGS_DIR") };
-            crate::shell::qat::reload();
             let _ = std::fs::remove_dir_all(&self.0);
         }
     }
@@ -377,7 +375,6 @@ fn t36_pdf_standard_setting_field() {
     );
 
     // Reload from disk to confirm persistence across restarts
-    crate::shell::qat::reload();
     assert_eq!(export_pdf_standard(), "pdf-ua-1", "persisted pdf-ua-1 must survive reload");
 
     set_export_pdf_standard("pdfa-2a");

@@ -469,7 +469,7 @@ fn table_ids(package: &Package, current: &Presentation, table: &str, field: &str
         }
         let id = doc.attr(root, "id")?.parse().ok()?;
         let columns = doc.child(root, "tableColumns")?;
-        let column = doc.children_named(columns, "tableColumn").find(|&c| doc.attr(c, "name") == Some(field))?;
+        let column = doc.children_named(columns, "tableColumn").find(|&c| doc.attr(c, "name").is_some_and(|n| crate::xlsx::decode_xstring(n) == field))?;
         Some((id, doc.attr(column, "id")?.parse().ok()?))
     }) {
         return Some(found);

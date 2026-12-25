@@ -89,12 +89,53 @@ impl Log {
     }
 }
 
-/// One log line (with its newline); the details on one line, at most 1000 characters.
+/// One log line (with its newline); the details on one line, at most 1000 characters, without what is secret in them (`without_secrets`).
 pub fn format_line(time: &str, version: &str, step: &str, status: Status, detail: &str) -> String {
-    let one_line: String = detail.split_whitespace().collect::<Vec<_>>().join(" ");
+    let one_line: String = without_secrets(detail).split_whitespace().collect::<Vec<_>>().join(" ");
     let detail: String = if one_line.chars().count() > 1000 { one_line.chars().take(1000).collect::<String>() + "..." } else { one_line };
     let version = if version.is_empty() { "-" } else { version };
     format!("{time} {version} {step} {} {detail}\n", status.word()).replace(" \n", "\n")
+}
+
+/// `text` with the name and password of each address (`https://name:password@host`, and a proxy's `name:password@host`) and what follows the `?` or `#` of a URL (a signed
+/// address's key) as `***`: the log is sent to others. What stands in quotes is one piece, as curl quotes an address it does not understand: a password may have a space in it.
+pub fn without_secrets(text: &str) -> String {
+    let mut out = String::new();
+    let mut rest = text;
+    while let Some(first) = rest.chars().next() {
+        // An apostrophe in a word (`can't`) opens nothing: it has no other after it on the line, or what is between them is no address and stays as it is.
+        let quoted = matches!(first, '\'' | '"').then(|| rest[1..].find(first)).flatten().map(|end| &rest[1..1 + end]).filter(|inside| !inside.contains('\n'));
+        if let Some(inside) = quoted.filter(|inside| hides_in_piece(inside) != **inside) {
+            out.push(first);
+            out.push_str(&hides_in_piece(inside));
+            out.push(first);
+            rest = &rest[inside.len() + 2..];
+            continue;
+        }
+        let boundary = |c: char| c.is_whitespace() || matches!(c, '\'' | '"' | '<' | '>' | '(' | ')' | ',' | ';');
+        if boundary(first) {
+            out.push(first);
+            rest = &rest[first.len_utf8()..];
+            continue;
+        }
+        let end = rest.find(boundary).unwrap_or(rest.len());
+        out.push_str(&hides_in_piece(&rest[..end]));
+        rest = &rest[end..];
+    }
+    out
+}
+
+/// See `without_secrets`: of one address (or a word that is none, which stays).
+fn hides_in_piece(piece: &str) -> String {
+    let (scheme, rest) = piece.find("://").map_or(("", piece), |at| piece.split_at(at + 3));
+    // The path of a Windows drive is no name and password.
+    let drive = matches!(rest.as_bytes(), [letter, b':', b'\\' | b'/', ..] if letter.is_ascii_alphabetic());
+    // The last `@`: a password written as it is may have one, or a `/`, in it.
+    let host_at = rest.rfind('@').filter(|&at| !scheme.is_empty() || (!drive && rest[..at].contains(':')));
+    let (secret, rest) = host_at.map_or(("", rest), |at| (if at > 0 { "***" } else { "" }, &rest[at..]));
+    let query = if scheme.is_empty() { None } else { rest.find(['?', '#']).filter(|at| at + 1 < rest.len()) };
+    let (rest, tail) = query.map_or((rest, ""), |at| (&rest[..=at], "***"));
+    format!("{scheme}{secret}{rest}{tail}")
 }
 
 /// The time now as `2026-10-12T09:40:00Z` (UTC).
@@ -135,6 +176,27 @@ mod tests {
     fn a_line_is_one_line() {
         assert_eq!(format_line("T", "0.9.0", "install", Status::Fail, "a\nb  c"), "T 0.9.0 install FAIL a b c\n");
         assert_eq!(format_line("T", "", "check", Status::Ok, ""), "T - check ok\n");
+    }
+
+    /// #501: what curl says of a proxy may hold its password; the log is sent to others.
+    #[test]
+    fn a_line_has_no_password_and_no_key_of_an_address() {
+        for (said, written) in [
+            ("https://name:pw@host.example/version.txt", "https://***@host.example/version.txt"),
+            ("Unsupported proxy syntax in 'http://name:p w@d/1@proxy:8080'", "Unsupported proxy syntax in 'http://***@proxy:8080'"),
+            ("Unsupported proxy syntax in 'name:pw@proxy:80 80'", "Unsupported proxy syntax in '***@proxy:80 80'"),
+            ("proxy=name:pw@proxy.example:8080, tried", "***@proxy.example:8080, tried"),
+            ("it can't read http://name:pw@proxy:8080/ and it can't go on", "it can't read http://***@proxy:8080/ and it can't go on"),
+            ("https://host/a.zip?sig=abc&x=1 (302)", "https://host/a.zip?*** (302)"),
+            ("\"https://host/a#token=abc\"", "\"https://host/a#***\""),
+            // Nothing secret in these: the reason is read as curl says it.
+            ("curl: (28) Failed to connect to raw.example port 443 after 10002 ms: Timeout was reached", "curl: (28) Failed to connect to raw.example port 443 after 10002 ms: Timeout was reached"),
+            ("CRYPT_E_NO_REVOCATION_CHECK (0x80092012) - 失効の確認ができません", "CRYPT_E_NO_REVOCATION_CHECK (0x80092012) - 失効の確認ができません"),
+            ("C:\\Users\\a@b\\ibisOffice is not writable", "C:\\Users\\a@b\\ibisOffice is not writable"),
+        ] {
+            assert_eq!(without_secrets(said), written);
+            assert_eq!(format_line("T", "0.9.0", "check", Status::Fail, said), format!("T 0.9.0 check FAIL {written}\n"));
+        }
     }
 
     #[test]

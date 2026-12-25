@@ -483,7 +483,7 @@ fn h24c_vertical_shape_text() {
     });
     let (page, x, y) = found.expect("the text box is drawn");
     let at = s.with(|e, _| e.floating_text_box_at(page, x, y)).expect("the text box is at its place").0;
-    s.update(|e, w, cx| assert!(e.start_box_edit_at(at, w, cx), "the text box edits its text"));
+    s.update(|e, w, cx| assert!(e.start_box_edit_at(at, None, w, cx), "the text box edits its text"));
     s.settle();
     assert!(s.with(|e, _| e.doc_state().is_some_and(|d| d.box_edit.is_some())), "the text box is being edited");
     touched(&mut s);
@@ -532,7 +532,7 @@ fn h24d_entries_show_the_page() {
         let before = s.with(|e, _| f32::from(e.doc_pane_scroll().offset().y));
         let at = s.with(|e, _| e.floating_text_box_at(page, x, y)).expect("the text box is at its place").0;
         s.update(|e, w, cx| {
-            let ok = if double_click { e.begin_box_edit(page, x, y, w, cx) } else { e.start_box_edit_at(at, w, cx) };
+            let ok = if double_click { e.begin_box_edit(page, x, y, w, cx) } else { e.start_box_edit_at(at, None, w, cx) };
             assert!(ok, "the text box edits its text");
         });
         s.settle();

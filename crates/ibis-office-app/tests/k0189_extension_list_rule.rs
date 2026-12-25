@@ -3,7 +3,9 @@
 // Additional terms under AGPL-3.0 section 7(b): see NOTICE.
 //! K0189 structural rules (`tasks/doc/test-design/K0189-one-extension-list.md`, D4-A):
 //! - T30 (R7): no hardcoded extension lists or extension comparisons outside the single home
-//!   (`crates/ibis-formats/src/document_types.rs`), with no exception/ALLOWED table.
+//!   (`crates/ibis-formats/src/document_types.rs`), with no exception/ALLOWED table. A list of names that are no extensions (the names of the
+//!   screens, a protocol's kinds) says so on its line or on the line above: `// ext-list-ok: <why it is no list of extensions>`; a mark without
+//!   the why is none. A list written over several lines is one list.
 //! - T31 (R7): self-test of the scanner (catches real hardcoding, ignores non-extension words such as
 //!   `KeyBinding::new("tab", ...)`, XML `"tab"`, comments, and tests).
 //! - T32 (R7): every `prompt_for_paths` / `pickFile` call passes either empty extensions ("any file")
@@ -163,6 +165,30 @@ fn is_generated_file(text: &str) -> bool {
     })
 }
 
+/// Whether line `idx`, or the one above it, says why it is no list of extensions (`ext-list-ok: <why>`, in a comment).
+fn says_why(lines: &[&str], idx: usize) -> bool {
+    let reason = |line: &str| {
+        let code = strip_line_comment(line).len();
+        line[code..].split_once("ext-list-ok:").is_some_and(|(_, why)| why.chars().filter(|c| c.is_alphanumeric()).count() >= 3)
+    };
+    reason(lines[idx]) || (idx > 0 && reason(lines[idx - 1]))
+}
+
+/// Whether `code` is a line of a list written over several lines: string literals, with nothing but the list's punctuation (and `.into()` and the like) around them.
+fn is_list_line(code: &str, allow_single_quote: bool) -> bool {
+    let mut rest = code.to_string();
+    let lits = quoted_literals(code, allow_single_quote);
+    for lit in &lits {
+        for quote in ['"', '\''] {
+            rest = rest.replacen(&format!("{quote}{lit}{quote}"), "", 1);
+        }
+    }
+    for call in [".into()", ".to_string()", ".to_owned()"] {
+        rest = rest.replace(call, "");
+    }
+    !lits.is_empty() && rest.chars().all(|c| c.is_whitespace() || ",|&[];".contains(c))
+}
+
 /// Scan a single source file's contents and return `(line_number, line_text)` findings.
 fn scan_source(rel: &str, text: &str, tracked: &BTreeSet<&str>) -> Vec<(usize, String)> {
     if is_generated_file(text) {
@@ -174,8 +200,18 @@ fn scan_source(rel: &str, text: &str, tracked: &BTreeSet<&str>) -> Vec<(usize, S
     let mut in_cfg_test = false;
     let mut test_brace_depth: isize = 0;
     let mut in_block_comment = false;
+    let lines: Vec<&str> = text.lines().collect();
+    // The lines of a list read so far: the first and the last of them, and the extensions in them.
+    let mut list: Option<(usize, usize, BTreeSet<String>)> = None;
+    let close = |list: &mut Option<(usize, usize, BTreeSet<String>)>, findings: &mut Vec<(usize, String)>| {
+        let Some((first, last, exts)) = list.take() else { return };
+        // (One line alone is judged as a line, below; the mark may be at the line that opens the list.)
+        if last > first && exts.len() >= 2 && !says_why(&lines, first) && !(first > 0 && says_why(&lines, first - 1)) {
+            findings.push((first + 1, format!("{} ... {}", lines[first].trim(), lines[last].trim())));
+        }
+    };
 
-    for (idx, line) in text.lines().enumerate() {
+    for (idx, line) in lines.iter().copied().enumerate() {
         let trimmed = line.trim();
         if in_block_comment {
             if trimmed.contains("*/") {
@@ -214,6 +250,13 @@ fn scan_source(rel: &str, text: &str, tracked: &BTreeSet<&str>) -> Vec<(usize, S
         }
         let code = strip_line_comment(line);
         let lits = quoted_literals(code, allow_single_quote);
+        if is_list_line(code, allow_single_quote) {
+            let (_, last, exts) = list.get_or_insert_with(|| (idx, idx, BTreeSet::new()));
+            *last = idx;
+            exts.extend(lits.iter().flat_map(|lit| ext_hits_in_literal(lit, tracked)));
+        } else if !code.trim().is_empty() {
+            close(&mut list, &mut findings);
+        }
         if lits.is_empty() {
             continue;
         }
@@ -236,10 +279,11 @@ fn scan_source(rel: &str, text: &str, tracked: &BTreeSet<&str>) -> Vec<(usize, S
             continue;
         }
         let multi = any_multi_list || distinct_exts.len() >= 2;
-        if multi || has_extension_context(code) {
+        if (multi || has_extension_context(code)) && !says_why(&lines, idx) {
             findings.push((idx + 1, trimmed.to_string()));
         }
     }
+    close(&mut list, &mut findings);
     findings
 }
 
@@ -341,6 +385,15 @@ fn k0189_t31_the_rule_finds_what_it_should() {
         r#"if path.ends_with(".docx") {}"#,
         r#"matches!(e, "doc" | "dot")"#,
         r#"let x = p.with_extension("xlsx");"#,
+        // A list over several lines, a mark without its reason, and a mark that is too far above.
+        "const A: [&str; 2] = [\n    \"odt\",\n    // and\n    \"ods\",\n];",
+        "const A: [&str; 2] = [\n    \"odt\",\n\n    \"ods\",\n];",
+        "let v = vec![\n    \"odt\".into(),\n    \"ods\".into(),\n];",
+        "matches!(e,\n    \"doc\"\n    | \"dot\"\n)",
+        "// ext-list-ok:\nconst A: [&str; 2] = [\"odt\", \"ods\"];",
+        "const A: [&str; 2] = [\"odt\", \"ods\"]; // ext-list-ok: -",
+        "// ext-list-ok: names of screens\n\nconst A: [&str; 2] = [\"odt\", \"ods\"];",
+        "let _ = \"ext-list-ok: names of screens\";\nconst A: [&str; 2] = [\"odt\", \"ods\"];",
     ];
     for sample in must_catch_rs {
         let hits = scan_source("crates/sample/src/a.rs", sample, &tracked);
@@ -348,6 +401,8 @@ fn k0189_t31_the_rule_finds_what_it_should() {
     }
     let ts_hits = scan_source("www/sample.ts", "input.accept = '.odt,.ods';", &tracked);
     assert!(!ts_hits.is_empty(), "T31: scanner missed TS accept hardcoding");
+    let ts_union = scan_source("www/sample.ts", "export type K =\n  | 'odt'\n  | 'ods';\n", &tracked);
+    assert_eq!(ts_union.iter().map(|h| h.0).collect::<Vec<_>>(), [2], "T31: a TS union over several lines, once");
 
     let must_ignore_rs = [
         r#"KeyBinding::new("tab", NextCell, None),"#,
@@ -355,6 +410,10 @@ fn k0189_t31_the_rule_finds_what_it_should() {
         r#"// "docx" and "xlsx" in a comment"#,
         "#[cfg(test)]\nmod tests {\n    fn t() { let _ = [\"odt\", \"ods\"]; }\n}",
         r#""dot above" | "dot" => Some("dot"),"#,
+        "// ext-list-ok: names of screens\nconst A: [&str; 2] = [\"doc\", \"pdf\"];",
+        "const A: [&str; 2] = [\"doc\", \"pdf\"]; // ext-list-ok: 画面の名前",
+        "// ext-list-ok: names of screens\nconst A: [&str; 2] = [\n    \"doc\",\n    \"pdf\",\n];",
+        "f(\n    \"doc\",\n    x,\n    \"pdf\",\n);",
     ];
     for sample in must_ignore_rs {
         let hits = scan_source("crates/sample/src/a.rs", sample, &tracked);

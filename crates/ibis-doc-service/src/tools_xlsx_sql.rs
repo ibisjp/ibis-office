@@ -4,27 +4,37 @@
 //! The `xlsx_*_sql_query` tools (GitHub issue #263, stage 2): a SQL query over several files, kept in the workbook and loaded to a sheet. Names follow
 //! `docs/rule/commandNamingRule.md` (`xlsx_add_sql_query`, `xlsx_refresh_sql_query`, `xlsx_list_sql_queries`). The files are read only inside the
 //! folders the server allows. The tools exist on the desktop builds only (the temporary database is not on the web).
-use ibis_doc_model::query::{self, QColumn, QTable, QType, Query, SqlCheck, SqlData, SqlInput, SqlInputKind, Source};
+use ibis_doc_model::query::{Query, Source};
+#[cfg(any(target_os = "macos", target_os = "windows", target_os = "linux"))]
+use ibis_doc_model::query::{self, QColumn, QTable, QType, SqlCheck, SqlData, SqlInput, SqlInputKind};
+#[cfg(any(target_os = "macos", target_os = "windows", target_os = "linux"))]
 use ibis_doc_model::{CellValue, SheetCommand};
 use serde_json::{Value, json};
 
-use crate::catalog::{Access, Tool, document_id, object, string};
+use crate::catalog::{Access, Tool, document_id, object};
+#[cfg(any(target_os = "macos", target_os = "windows", target_os = "linux"))]
+use crate::catalog::string;
 use crate::error::ToolError;
+#[cfg(any(target_os = "macos", target_os = "windows", target_os = "linux"))]
 use crate::paths;
 use crate::service::{Args, Service};
-use crate::tools_xlsx::{sheet_edit, sheet_id, sheets_of};
+use crate::tools_xlsx::sheets_of;
+#[cfg(any(target_os = "macos", target_os = "windows", target_os = "linux"))]
+use crate::tools_xlsx::{sheet_edit, sheet_id};
 
 pub(crate) fn tools() -> Vec<Tool> {
-    vec![
-        Tool {
-            name: "xlsx_list_sql_queries",
-            description: "The SQL queries of the workbook (made by xlsx_add_sql_query or the screen): name, the sheet they are loaded to, the SQL, the inputs (alias, file name, kind, table) and the checks.",
-            access: Access::Read,
-            returns_content: false,
-            schema: &|| object(&[document_id()], &["document_id"]),
-            run: list_sql_queries,
-        },
-        Tool {
+    #[cfg_attr(not(any(target_os = "macos", target_os = "windows", target_os = "linux")), allow(unused_mut))]
+    let mut out = vec![Tool {
+        name: "xlsx_list_sql_queries",
+        description: "The SQL queries of the workbook (made by xlsx_add_sql_query or the screen): name, the sheet they are loaded to, the SQL, the inputs (alias, file name, kind, table) and the checks.",
+        access: Access::Read,
+        returns_content: false,
+        schema: &|| object(&[document_id()], &["document_id"]),
+        run: list_sql_queries,
+    }];
+    #[cfg(any(target_os = "macos", target_os = "windows", target_os = "linux"))]
+    {
+        out.push(Tool {
             name: "xlsx_add_sql_query",
             description: "Run one SELECT over 1 to 8 files (csv, tsv, parquet, sqlite, arrow, jsonl, avro, Access mdb and accdb; the files must be inside an allowed folder), load the result to a new sheet, and keep the query in the workbook. Only the files' names are kept. A check (a SELECT giving one number) over its limit stops the load.",
             access: Access::Edit,
@@ -42,8 +52,8 @@ pub(crate) fn tools() -> Vec<Tool> {
                 )
             },
             run: add_sql_query,
-        },
-        Tool {
+        });
+        out.push(Tool {
             name: "xlsx_refresh_sql_query",
             description: "Run a SQL query of the workbook again over the files at `paths` (each input takes the file of its name) and write the result to its sheet. The result says how many rows it had and has now.",
             access: Access::Edit,
@@ -55,15 +65,18 @@ pub(crate) fn tools() -> Vec<Tool> {
                 )
             },
             run: refresh_sql_query,
-        },
-    ]
+        });
+    }
+    out
 }
 
+#[cfg(any(target_os = "macos", target_os = "windows", target_os = "linux"))]
 fn kind_of(name: &str) -> Result<SqlInputKind, ToolError> {
     SqlInputKind::of_file(name).ok_or_else(|| ToolError::invalid(format!("{name}: not a csv, tsv, parquet, sqlite, arrow, jsonl, avro or Access (mdb, accdb) file")))
 }
 
 /// A CSV or TSV file as a table: the first record the headings, numbers as numbers, the rest text, an empty field empty.
+#[cfg(any(target_os = "macos", target_os = "windows", target_os = "linux"))]
 fn read_delimited(path: &std::path::Path) -> Result<QTable, ToolError> {
     let bytes = std::fs::read(path).map_err(|e| ToolError::new("file_not_found", format!("{}: {e}", path.display())))?;
     let text = String::from_utf8_lossy(bytes.strip_prefix(b"\xEF\xBB\xBF").unwrap_or(&bytes)).into_owned();
@@ -87,6 +100,7 @@ fn read_delimited(path: &std::path::Path) -> Result<QTable, ToolError> {
     Ok(QTable { columns, rows })
 }
 
+#[cfg(any(target_os = "macos", target_os = "windows", target_os = "linux"))]
 fn data_of(input: &SqlInput, path: &std::path::Path) -> Result<SqlData, ToolError> {
     let table = |r: Result<QTable, String>| r.map(SqlData::Table).map_err(|e| ToolError::invalid(format!("{}: {e}", input.name)));
     if let Some(streamed) = query::sql_input_data(input.kind, path, input.table.as_deref()) {
@@ -103,6 +117,7 @@ fn data_of(input: &SqlInput, path: &std::path::Path) -> Result<SqlData, ToolErro
     }
 }
 
+#[cfg(any(target_os = "macos", target_os = "windows", target_os = "linux"))]
 fn run(inputs: &[(SqlInput, std::path::PathBuf)], sql: &str, checks: &[SqlCheck]) -> Result<QTable, ToolError> {
     let data = inputs.iter().map(|(input, path)| Ok((input.alias.clone(), data_of(input, path)?))).collect::<Result<Vec<_>, ToolError>>()?;
     let result = query::run_sql_data(&data, sql, checks, None).map_err(ToolError::invalid)?;
@@ -130,6 +145,7 @@ fn list_sql_queries(service: &mut Service, args: &Value) -> Result<Value, ToolEr
     Ok(json!({ "queries": queries }))
 }
 
+#[cfg(any(target_os = "macos", target_os = "windows", target_os = "linux"))]
 fn existing_path(service: &Service, path: &str, kind_name: &str) -> Result<std::path::PathBuf, ToolError> {
     let _ = kind_of(kind_name)?;
     paths::resolve(
@@ -140,6 +156,7 @@ fn existing_path(service: &Service, path: &str, kind_name: &str) -> Result<std::
     )
 }
 
+#[cfg(any(target_os = "macos", target_os = "windows", target_os = "linux"))]
 fn add_sql_query(service: &mut Service, args: &Value) -> Result<Value, ToolError> {
     let id = args.str_arg("document_id")?;
     let name = args.str_arg("name")?.trim().to_string();
@@ -176,12 +193,14 @@ fn add_sql_query(service: &mut Service, args: &Value) -> Result<Value, ToolError
 }
 
 /// The rows a query's sheet holds now (without the heading row).
+#[cfg(any(target_os = "macos", target_os = "windows", target_os = "linux"))]
 fn rows_now(presentation: &ibis_doc_model::Presentation, q: &Query) -> usize {
     let Some(wb) = presentation.workbook.as_ref() else { return 0 };
     let Some(slide) = q.output.as_ref().and_then(|n| wb.sheet_index(n)).and_then(|i| wb.sheets[i].slide) else { return 0 };
     presentation.slide(slide).and_then(ibis_doc_model::sheet_calc::sheet_of_slide).map_or(0, |s| s.cells.iter().filter(|c| !c.text.is_empty()).map(|c| c.row + 1).max().unwrap_or(0).saturating_sub(1) as usize)
 }
 
+#[cfg(any(target_os = "macos", target_os = "windows", target_os = "linux"))]
 fn refresh_sql_query(service: &mut Service, args: &Value) -> Result<Value, ToolError> {
     let id = args.str_arg("document_id")?;
     let name = args.str_arg("name")?.to_string();
@@ -216,7 +235,7 @@ fn refresh_sql_query(service: &mut Service, args: &Value) -> Result<Value, ToolE
     sheet_edit(service, id, vec![SheetCommand::LoadQuery { sheet, query, table }], json!({ "query": name, "rows_before": before, "rows_after": after }))
 }
 
-#[cfg(test)]
+#[cfg(all(test, any(target_os = "macos", target_os = "windows", target_os = "linux")))]
 mod k0149_tests {
     use super::*;
 

@@ -186,6 +186,8 @@ struct TextItem {
     clip: (f32, f32, f32, f32),
     /// The cell's left and right.
     cell: (f32, f32),
+    /// The left and right of a turned text as far as it counts for the columns printed (`measure_printed_text_regions`).
+    reach: Option<(f32, f32)>,
     font_size: f32,
     rotation: u8,
     /// Laid out as Excel for Windows prints it (`CellText::printed`).
@@ -268,6 +270,9 @@ fn whole_point_advances(line: &mut ShapedLine, px_per_point: f32, print_scale: f
     // width of its own or one to the left, and an index of its own or that of its letter).
     let on: Vec<Option<usize>> = if line.bidi.is_empty() { Vec::new() } else { marks_on(&text, line.runs.iter().flat_map(|r| r.glyphs.iter().map(|g| g.index))) };
     let on = |i: usize| on.get(i).copied().flatten();
+    // A character drawn as several glyphs (a ligature of one character, U+FDFD in Calibri: 6 glyphs, GitHub issue #461) keeps its glyphs' own advances: the character's advance belongs to none of them.
+    let indices: Vec<usize> = line.runs.iter().flat_map(|r| r.glyphs.iter().map(|g| g.index)).collect(); // limit-ok: one entry per glyph of the line just shaped
+    let shared = |i: usize| (i > 0 && indices[i - 1] == indices[i]) || indices.get(i + 1) == Some(&indices[i]);
     let mut runs = line.runs.clone();
     let mut placed = vec![0.0f32; old.len()]; // limit-ok: one entry per glyph of the line just shaped (`old`, in memory already)
     let (mut i, mut x) = (0, 0.0f32);
@@ -283,7 +288,7 @@ fn whole_point_advances(line: &mut ShapedLine, px_per_point: f32, print_scale: f
             });
             let next = (i + 1..old.len()).find(|&k| on(k).is_none()).map_or(width, |k| old[k]);
             // A letter that joins is as wide as its glyph in the word, rounded, and not as the letter alone (Excel 365's PDFs of Arabic words in Arial, Segoe UI, Times New Roman and Calibri at 10, 11 and 20 pt).
-            let joined = text.get(g.index..).and_then(|t| t.chars().next()).is_some_and(crate::render::rich_text::joins);
+            let joined = text.get(g.index..).and_then(|t| t.chars().next()).is_some_and(crate::render::rich_text::joins) || shared(i);
             let set = advances.filter(|_| !joined).and_then(|(text, table)| text.get(g.index..)?.chars().next().and_then(|c| table.advance(c))).map(|em| em * size_px);
             let own = match (set, half) {
                 (Some(set), _) => (set / unit + 0.5).floor() * unit,
@@ -414,13 +419,13 @@ fn turned_rotation(font: &Font) -> Option<u8> {
 }
 
 /// Printer-pixel threshold (at 600 dpi) from which Windows GDI / Excel 365 shortens turned-glyph `lpDx` by 1 pixel at non-multiples of 45 degrees.
-/// Measured Windows GDI exception (2026-12-11 user decision, board `d-189-lpdx`, `docs/rule/implimentationRule.md`, GitHub issue #189):
+/// Measured Windows GDI exception (2026-12-11 user decision, board `d-189-lpdx`, `docs/rule/measuredConstantsRule.md`, GitHub issue #189):
 /// kept in this single place; replace with the formula once the Windows GDI mechanism is found.
 const TURNED_LPDX_SHORTEN_MIN_PX: f32 = 117.0;
 
 /// The printer-pixel advance (`lpDx` of `EMR_EXTTEXTOUTW`) of a turned glyph before the oblique integer-pixel projection (`oblique_step_px`).
 ///
-/// Measured Windows GDI / Excel 365 exception (2026-12-11 user decision, board `d-189-lpdx`, `docs/rule/implimentationRule.md`, GitHub issue #189):
+/// Measured Windows GDI / Excel 365 exception (2026-12-11 user decision, board `d-189-lpdx`, `docs/rule/measuredConstantsRule.md`, GitHub issue #189):
 /// at angles that are not multiples of 45 degrees (`rotation % 45 != 0`; in Excel's `textRotation` encoding 0 = 0 deg, 45 = +45 deg, 90 = +90 deg, 135 = -45 deg, 180 = -90 deg),
 /// advances up to 116 printer pixels stay `own_px` and advances from 117 printer pixels (`TURNED_LPDX_SHORTEN_MIN_PX`) upward are `own_px - 1.0`;
 /// multiples of 45 degrees always stay `own_px`.
@@ -489,11 +494,13 @@ fn fixed_pitch_cells(ts: &TextSystem, font: &Font, ppem: u32) -> Option<FixedPit
     if fixed_pitch_known(&font.family, generation) {
         return Some(FixedPitchCells { primary: ts.resolve_font(&face), fallback: None, half: ppem.div_ceil(2) });
     }
-    let fallback = font.fallbacks.as_ref()?.fallback_list().first()?;
+    // The first fallback is the typeface Excel takes for the glyphs the font lacks (`cell_font`), the last the one this PC draws it with (itself where the PC has it).
+    let fallbacks = font.fallbacks.as_ref()?.fallback_list();
+    let (fallback, drawn) = (fallbacks.first()?, fallbacks.last()?);
     if !fixed_pitch_known(fallback, generation) {
         return None;
     }
-    let mut fallback_face = gpui_kit::font(fallback.clone());
+    let mut fallback_face = gpui_kit::font(drawn.clone());
     (fallback_face.weight, fallback_face.style) = (font.weight, font.style);
     Some(FixedPitchCells { primary: ts.resolve_font(&face), fallback: Some(ts.resolve_font(&fallback_face)), half: ppem.div_ceil(2) })
 }
@@ -503,7 +510,7 @@ fn fixed_pitch_cells(ts: &TextSystem, font: &Font, ppem: u32) -> Option<FixedPit
 /// which changes when fonts are added (`fonts_generation`: a download of セットアップ, a font a document embeds) or GDI is switched off (a scenario), so both are in the key; an answer
 /// of a past generation is not used. (A line asked this of GDI in each shaping made a zoom of the sheet 3 to 5 times slower than before #407 T14: 0.8.12.)
 fn fixed_pitch_known(family: &str, generation: u64) -> bool {
-    thread_local! {
+    ibis_tls::thread_local! {
         // limit-ok: one entry per typeface name of the cells shown, and the table is emptied when the generation moves
         static KNOWN: std::cell::RefCell<(u64, std::collections::HashMap<(String, bool), bool>)> = std::cell::RefCell::new((0, std::collections::HashMap::new()));
     }
@@ -653,6 +660,13 @@ pub fn sheet_element(sheet: &Arc<Sheet>, frame: EmuRect, scale: f32, res: &Resou
                     Some(b) => visible.intersect(&b),
                     None => visible,
                 };
+                // The cells of a right to left sheet start at the right: what leans past the last column is past the page's left edge.
+                let visible = if print && turned {
+                    let past = (o.x - visible.origin.x).max(px(0.0));
+                    Bounds::new(point(visible.origin.x + past, visible.origin.y), size((visible.size.width - past).max(px(0.0)), visible.size.height))
+                } else {
+                    visible
+                };
                 let page_mask = ContentMask { bounds: visible };
                 let shown = |(x, y, w, h): (f32, f32, f32, f32)| {
                     let r = Bounds::new(point(o.x + px(x), o.y + px(y)), size(px(w), px(h)));
@@ -728,6 +742,17 @@ pub fn sheet_element(sheet: &Arc<Sheet>, frame: EmuRect, scale: f32, res: &Resou
                         }
                     }
                     });
+                }
+                for (outline, color) in parts.iter().flat_map(|l| l.slanted_fills.iter()) {
+                    let (x0, x1) = outline.iter().fold((f32::MAX, f32::MIN), |(a, b), p| (a.min(p.0), b.max(p.0)));
+                    let (y0, y1) = outline.iter().fold((f32::MAX, f32::MIN), |(a, b), p| (a.min(p.1), b.max(p.1)));
+                    if shown((x0, y0, x1 - x0, y1 - y0)).is_none() {
+                        continue;
+                    }
+                    let points: Vec<_> = outline.iter().map(|&(x, y)| point(o.x + px(x), o.y + px(y))).collect();
+                    if let Some(path) = polygon(&points, None, true) {
+                        window.with_content_mask(Some(page_mask.clone()), |window| window.paint_path(path, *color));
+                    }
                 }
                 if !print && sheet.grid_lines {
                     let color = hsla(opaque(ibis_doc_model::Rgb(GRID_COLOR)));
@@ -829,7 +854,7 @@ pub fn sheet_element(sheet: &Arc<Sheet>, frame: EmuRect, scale: f32, res: &Resou
                             return width;
                         }
                         let run = TextRun { len: text.len(), font: font.clone(), color: black(), background_color: None, underline: None, strikethrough: None };
-                        let mut line = window.text_system().shape_line(SharedString::from(text.to_string()), px(size), &[run], None);
+                        let mut line = window.text_system().shape_line(SharedString::from(text.to_string()), px(size), &crate::render::shape_view::arabic_ligature_runs(text, &[run]), None);
                         // A stacked text's font asks for the vertical glyphs (`text_items`): put them where the text system's shaping did not (K0145).
                         if font.features.tag_value_list().iter().any(|(tag, value)| tag == "vert" && *value == 1) {
                             crate::render::vertical_text::use_vertical_glyphs(window.text_system(), &mut line);
@@ -924,7 +949,7 @@ pub fn sheet_element(sheet: &Arc<Sheet>, frame: EmuRect, scale: f32, res: &Resou
                             Ok(match cached_line {
                                 Some(line) => line.restyled(&[run]),
                                 None => {
-                                    let mut line = window.text_system().shape_line(SharedString::from(p.text.clone()), px(size), &[run.clone()], None);
+                                    let mut line = window.text_system().shape_line(SharedString::from(p.text.clone()), px(size), &crate::render::shape_view::arabic_ligature_runs(&p.text, &[run.clone()]), None);
                                     if run.font.features.tag_value_list().iter().any(|(tag, value)| tag == "vert" && *value == 1) {
                                         crate::render::vertical_text::use_vertical_glyphs(window.text_system(), &mut line);
                                     }
@@ -1194,7 +1219,12 @@ pub fn sheet_element(sheet: &Arc<Sheet>, frame: EmuRect, scale: f32, res: &Resou
                 }
                 }
                 });
-                window.with_content_mask(grid_box.map(|_| page_mask.clone()), |window| {
+                let sheets_end = (print && turned).then(|| {
+                    // The page's left edge of a right to left sheet, with the room of the lines on it.
+                    let left = o.x - px(line_room);
+                    ContentMask { bounds: Bounds::new(point(left, reach.origin.y), size((reach.right() - left).max(px(0.0)), reach.size.height)) }
+                });
+                window.with_content_mask(sheets_end.or_else(|| grid_box.map(|_| page_mask.clone())), |window| {
                 for (q, &rows) in parts.iter().flat_map(|l| l.bands[2].find(top, bottom + if print { line_room } else { 0.0 }).into_iter().map(move |i| (&l.borders[i as usize], &l.border_rows[i as usize]))) {
                     if print && !border_on_page(rows, (top, bottom)) {
                         continue;
@@ -1376,7 +1406,7 @@ fn web_pictures(layout: &SheetLayout, scale: f32) -> Vec<((f32, f32, f32, f32), 
         .collect()
 }
 
-thread_local! {
+ibis_tls::thread_local! {
     /// Layouts of the sheets drawn lately, by the sheet, the scale and
     /// whether printed: GPUI draws the whole window again on every scroll.
     static LAYOUTS: std::cell::RefCell<Vec<CachedLayout>> = const { std::cell::RefCell::new(Vec::new()) };
@@ -1664,6 +1694,8 @@ impl SheetLayout {
 
 struct Layout {
     fills: Vec<Quad>,
+    /// The fills of slanted cells (`SlantedCell`): parallelograms over the other fills, under the lines.
+    slanted_fills: Vec<(Vec<(f32, f32)>, Hsla)>,
     /// Gradient fills: the rectangle (left, top, width, height) and drawing Fill.
     gradients: Vec<((f32, f32, f32, f32), ibis_doc_model::Fill)>,
     grid: Vec<Quad>,
@@ -1705,7 +1737,7 @@ const SHAPED_TEXTS_BYTES: usize = 32 << 20;
 
 const LINK_TEXT_MAX: usize = 50_000;
 
-thread_local! {
+ibis_tls::thread_local! {
     /// Where the text of the cells with a hyperlink was drawn, as the paint laid it out: the sheet (its address), row and column
     /// give the rectangles (corners, sheet-local EMU) the text covers, turned for rotated text, cut to what is shown of the cell
     /// and the empty cells it runs on to. The pointer asks `link_text_at`, so the click and the pointer use what is drawn.
@@ -1729,7 +1761,7 @@ pub(crate) fn link_text_at(sheet: &Arc<Sheet>, x: f64, y: f64) -> Option<(u32, u
     })
 }
 
-thread_local! {
+ibis_tls::thread_local! {
     /// Where the check boxes were drawn: the sheet (its address), row and column give the square (left, top, right, bottom; sheet-local
     /// EMU). The pointer asks `checkbox_at`, so a press turns the box where it is drawn.
     static CHECKBOX_BOX: std::cell::RefCell<HashMap<(usize, u32, u32), (f64, f64, f64, f64)>> = std::cell::RefCell::new(HashMap::new());
@@ -1770,7 +1802,7 @@ fn point_in_convex(poly: &[(f64, f64)], x: f64, y: f64) -> bool {
     !(pos && neg)
 }
 
-thread_local! {
+ibis_tls::thread_local! {
     /// The texts shaped lately for measuring: (width, the shaped line), by `measured_key` and the scale, in two generations (#401): the lines shaped or used since the
     /// last turn, and those of the turn before. When the newer is full (`SHAPED_TEXTS_LIMIT`) it becomes the older and the older is let go, so the lines of the cells
     /// drawn lately stay (a line used again moves to the newer) and those scrolled past long ago go. Before, every line was kept up to 100,000 and then all were let go.
@@ -1946,19 +1978,30 @@ fn layout(sheet: &Sheet, scale: f32, ctx: &LayoutContext, overlay: Option<&super
     // The cells no one wrote of the columns that have a style of their own, as empty cells of that style.
     let with_column_styles = column_style_cells(sheet, part, ctx, own_cells);
     let part_cells: &[ibis_doc_model::SheetCell] = with_column_styles.as_deref().unwrap_or(own_cells);
-    // On the screen, the cells of the rows that are 0 high (hidden, or left out by a filter) show nothing: they are not laid out, but
-    // for the top left cell of a merged range, which may reach into rows that show. A filter that leaves a row in hundreds of a sheet
-    // of 40,000 has the screen span every part of it, and each part laid out all its hidden cells (#37/#49 with K0187's live update).
-    let shown_cells: Option<Vec<ibis_doc_model::SheetCell>> = (!ctx.print && matches!(part, Part::Rows(..)))
+    // The cells of the rows and columns that are 0 wide or high (hidden, collapsed in a group, left out by a filter) show nothing: no
+    // border, fill or text, on the screen and printed (Excel: #429, a hidden row's borders printed as a line at the table's head; Excel
+    // 365's PDFs of test/editing/issue429 print nothing of a hidden cell, its borders on a side it shares with a cell shown included). They
+    // are not laid out, but for the top left cell of a merged range that reaches into rows and columns that show. (On the screen this
+    // also keeps a filter that leaves a row in hundreds of a sheet of 40,000 from laying out all its hidden cells: #37/#49 with K0187.)
+    let (hidden_ys, hidden_xs) = (sheet.row_offsets(), sheet.column_offsets());
+    let row_hidden = |r: u32| hidden_ys.get(r as usize + 1).is_some_and(|&b| b == hidden_ys[r as usize]);
+    let col_hidden = |c: u32| hidden_xs.get(c as usize + 1).is_some_and(|&b| b == hidden_xs[c as usize]);
+    let shown_cells: Option<Vec<ibis_doc_model::SheetCell>> = (ctx.print || matches!(part, Part::Rows(..)))
         .then(|| {
-            let ys = sheet.row_offsets();
-            let hidden = |r: u32| ys.get(r as usize + 1).is_some_and(|&b| b == ys[r as usize]);
-            part_cells.iter().any(|c| hidden(c.row)).then(|| {
-                let anchors: std::collections::HashSet<(u32, u32)> = sheet.merges.iter().map(|m| (m.first_row, m.first_column)).collect();
-                part_cells.iter().filter(|c| !hidden(c.row) || anchors.contains(&(c.row, c.column))).cloned().collect()
+            let hidden = |c: &ibis_doc_model::SheetCell| row_hidden(c.row) || col_hidden(c.column);
+            part_cells.iter().any(hidden).then(|| {
+                let anchors: std::collections::HashSet<(u32, u32)> = sheet
+                    .merges
+                    .iter()
+                    .filter(|m| (m.first_row..=m.last_row).any(|r| !row_hidden(r)) && (m.first_column..=m.last_column).any(|c| !col_hidden(c)))
+                    .map(|m| (m.first_row, m.first_column))
+                    .collect();
+                part_cells.iter().filter(|c| !hidden(c) || anchors.contains(&(c.row, c.column))).cloned().collect()
             })
         })
         .flatten();
+    // A hidden cell that holds something still stops the text beside it from running on (`filled`), as it did before it was left out.
+    let cells_with_hidden = part_cells;
     let part_cells: &[ibis_doc_model::SheetCell] = shown_cells.as_deref().unwrap_or(part_cells);
     let whole = matches!(part, Part::All | Part::Base);
     let anchors = dash_anchors(sheet, if ctx.print { ctx.print_scale } else { 1.0 });
@@ -2016,10 +2059,11 @@ fn layout(sheet: &Sheet, scale: f32, ctx: &LayoutContext, overlay: Option<&super
     }
     // Cells holding a value or a formula stop text running on from beside them (only the part's own rows matter: the text runs along a row).
     let filled: std::collections::HashSet<(u32, u32)> =
-        part_cells.iter().filter(|c| !c.text.is_empty() || c.formula.is_some()).map(|c| (c.row, c.column)).chain(covered.iter().copied()).collect();
+        cells_with_hidden.iter().filter(|c| !c.text.is_empty() || c.formula.is_some()).map(|c| (c.row, c.column)).chain(covered.iter().copied()).collect();
 
     let mut out = Layout {
         fills: Vec::new(),
+        slanted_fills: Vec::new(),
         gradients: Vec::new(),
         grid: Vec::new(),
         cells: Vec::new(),
@@ -2039,6 +2083,8 @@ fn layout(sheet: &Sheet, scale: f32, ctx: &LayoutContext, overlay: Option<&super
     let fill_sources = fill_sources(sheet, part_cells);
     let columns = sheet.columns.len() as u32;
     let mut center_across_inner: std::collections::HashSet<(u32, u32)> = Default::default();
+    // The fills (indices in `out.fills`) of the turned cells: those that turn out slanted get theirs again as a parallelogram.
+    let mut turned_fills: HashMap<(u32, u32), usize> = HashMap::new();
     for cell in part_cells {
         if covered.contains(&(cell.row, cell.column)) {
             continue;
@@ -2123,6 +2169,9 @@ fn layout(sheet: &Sheet, scale: f32, ctx: &LayoutContext, overlay: Option<&super
                 }
             }
         } else if let Some(color) = style.fill {
+            if leans(style.rotation).is_some() {
+                turned_fills.insert((cell.row, cell.column), out.fills.len());
+            }
             out.fills.push(Quad { rect: (fill_left, fill_top, right + fill_past - fill_left, bottom + fill_past - fill_top), color: hsla(opaque(color)) });
         }
         let display = fill_sources.get(&(cell.row, cell.column)).copied().unwrap_or(cell);
@@ -2237,6 +2286,8 @@ fn layout(sheet: &Sheet, scale: f32, ctx: &LayoutContext, overlay: Option<&super
                 text_extra: (range.first_column..=range.last_column).filter_map(|c| sheet.printed_text_extra.get(c as usize)).sum::<i64>() as f32 * scale,
                 scaled: (*sheet.printed && ctx.print && ctx.print_scale > 0.0 && ctx.print_scale != 1.0).then(|| sheet.printed_font_sizes.get(cell.style as usize).map(|&h| (ctx.print_scale as f32, h as f32 / 100.0))).flatten(),
                 merged: merge_at.contains_key(&(cell.row, cell.column)),
+                lined: false,
+                row_fits: super::row_fit::row_holds_turned_text(sheet, cell.row, style, merge_at.contains_key(&(cell.row, cell.column))),
             });
         }
         let diag_up = style.diagonal_up.as_ref().or_else(|| {
@@ -2580,12 +2631,24 @@ fn layout(sheet: &Sheet, scale: f32, ctx: &LayoutContext, overlay: Option<&super
         let style = sheet.cell(r, c).map(|cell| cell.style).or_else(|| column_style_of(c));
         style.and_then(|style| side_of(style_of(style), edge))
     };
+    // A cell of a row or column that is 0 high or wide (hidden, collapsed, filtered out) has no line on the screen or on paper, not even on
+    // the side it shares with a cell shown: it neither draws its line there nor beats the shown cell's (#429; Excel 365's PDFs of
+    // test/editing/issue429, thick, double and medium lines of hidden rows and columns included).
     let neighbour_edge = |r: u32, c: u32, edge: u8| -> Option<ibis_doc_model::Border> {
+        let (nr, nc) = match edge {
+            0 => (r.checked_sub(1), Some(c)),
+            1 => (Some(r + 1), Some(c)),
+            2 => (Some(r), c.checked_sub(1)),
+            _ => (Some(r), Some(c + 1)),
+        };
+        if nr.is_some_and(&row_hidden) || nc.is_some_and(&col_hidden) {
+            return None;
+        }
         match edge {
-            0 => (!row_break(r)).then(|| border_at(r.checked_sub(1), Some(c), 1)).flatten(),
-            1 => (!row_break(r + 1)).then(|| border_at(Some(r + 1), Some(c), 0)).flatten(),
-            2 => (!col_break(c)).then(|| border_at(Some(r), c.checked_sub(1), 3)).flatten(),
-            _ => (!col_break(c + 1)).then(|| border_at(Some(r), Some(c + 1), 2)).flatten(),
+            0 => (!row_break(r)).then(|| border_at(nr, nc, 1)).flatten(),
+            1 => (!row_break(r + 1)).then(|| border_at(nr, nc, 0)).flatten(),
+            2 => (!col_break(c)).then(|| border_at(nr, nc, 3)).flatten(),
+            _ => (!col_break(c + 1)).then(|| border_at(nr, nc, 2)).flatten(),
         }
     };
     let beaten = |own: &Option<ibis_doc_model::Border>, other: Option<ibis_doc_model::Border>, other_first: bool| match (own, other) {
@@ -2595,6 +2658,116 @@ fn layout(sheet: &Sheet, scale: f32, ctx: &LayoutContext, overlay: Option<&super
         }
         _ => false,
     };
+    // The line that shows on the edge `edge` of the cell at (`r`, `c`) (the one that wins the cell's own and its neighbour's), for the ends
+    // of the lines that meet it at a corner (`win_corner_end`); none for a cell outside the sheet or in a row or column that is not shown.
+    let edge_line = |r: Option<u32>, c: Option<u32>, edge: u8| -> Option<BorderLine> {
+        let (r, c) = (r?, c?);
+        if row_hidden(r) || col_hidden(c) {
+            return None;
+        }
+        let (own, other) = (border_at(Some(r), Some(c), edge), neighbour_edge(r, c, edge));
+        if beaten(&own, other, edge % 2 == 0) { other.map(|b| b.line) } else { own.or(other).map(|b| b.line) }
+    };
+    let has_turned = sheet.styles.iter().any(|s| leans(s.rotation).is_some());
+    // Whether the neighbour's line shows on an edge instead of the cell's own. On the edges of a turned cell the darker of two lines of the same style shows, whichever
+    // cell it is of (Excel 365's PDF of `slanted-lines-3.xlsx`, sheet ties: 12 pairs of colours, both ways, on a side and on a top).
+    let turned_at = |r: Option<u32>, c: Option<u32>| r.zip(c).and_then(|(r, c)| sheet.cell(r, c)).is_some_and(|cell| leans(style_of(cell.style).rotation).is_some());
+    let loses = |r: u32, c: u32, edge: u8| -> bool {
+        let (own, other) = (border_at(Some(r), Some(c), edge), neighbour_edge(r, c, edge));
+        if has_turned && let (Some(o), Some(n)) = (own, other) && o.line == n.line && o.color.luma() != n.color.luma() {
+            let (nr, nc) = match edge {
+                0 => (r.checked_sub(1), Some(c)),
+                1 => (Some(r + 1), Some(c)),
+                2 => (Some(r), c.checked_sub(1)),
+                _ => (Some(r), Some(c + 1)),
+            };
+            if turned_at(Some(r), Some(c)) || turned_at(nr, nc) {
+                return n.color.luma() < o.color.luma();
+            }
+        }
+        beaten(&own, other, edge % 2 == 0)
+    };
+    // The line that shows on an edge, as `edge_line`, with its colour.
+    let shown_at = |r: u32, c: u32, edge: u8| -> Option<ibis_doc_model::Border> {
+        let own = border_at(Some(r), Some(c), edge);
+        let other = neighbour_edge(r, c, edge);
+        if loses(r, c, edge) { other } else { own.or(other) }
+    };
+    // A turned cell with a line on an edge, its own or its neighbour's, is slanted: its bottom edge stays and its top edge moves by its height times this, `cot(turn)`
+    // the way its text leans (`leans`); a merged range never is. Excel 365's PDFs of `test/fixtures/office-truth/498-rotated-short-row/slanted-lines.xlsx` and `-2.xlsx`.
+    let lean = |r: u32, c: u32| -> Option<f32> {
+        if !has_turned || in_merge.contains_key(&(r, c)) || row_hidden(r) || col_hidden(c) {
+            return None;
+        }
+        let style = sheet.cell(r, c).map(|cell| cell.style).or_else(|| column_style_of(c))?;
+        leans(style_of(style).rotation).filter(|_| (0..4).any(|edge| edge_line(Some(r), Some(c), edge).is_some()))
+    };
+    // Whether a slanted cell moves the edge `edge` of the cell at (`r`, `c`) off the grid line: a slanted cell's top and sides, and those edges as the cells around
+    // it share them. (The slanted cell draws them, `slanted` below; a line that ends on such an edge ends as where no line meets it.)
+    let moved = |r: u32, c: u32, edge: u8| -> bool {
+        has_turned
+            && match edge {
+                0 => lean(r, c).is_some(),
+                1 => !row_break(r + 1) && lean(r + 1, c).is_some(),
+                2 => lean(r, c).is_some() || (c > 0 && !col_break(c) && lean(r, c - 1).is_some()),
+                _ => lean(r, c).is_some() || (!col_break(c + 1) && lean(r, c + 1).is_some()),
+            }
+    };
+    let edge_line = |r: Option<u32>, c: Option<u32>, edge: u8| edge_line(r, c, edge).filter(|_| !r.zip(c).is_some_and(|(r, c)| moved(r, c, edge)));
+    if has_turned {
+        for (&(r, c), cell) in out.cell_ids.iter().zip(out.cells.iter_mut()) {
+            cell.lined = lean(r, c).is_some();
+        }
+    }
+    // The line a corner's end follows: of the two that meet it from either side of the line (a row's line meets the column lines of the
+    // rows above and below it), the one that wins at a corner. Excel's PDF of #429's book: the bottom line of B17:E17 (E17 has no line on
+    // its right) runs over the thin line on the right of E18:E20 below it, as far as the top line of F18 begins.
+    let meeting = |a: Option<BorderLine>, b: Option<BorderLine>| if corner_priority(b) > corner_priority(a) { b } else { a };
+    // The slanted cells of the part. Their sides lean with them (the side a cell shares with the one after it with that one, when it is slanted too), up to a merged range,
+    // which covers what leans over it. `slant_off`: Excel draws the sides half a thin line before the grid line's centre, in a right to left sheet too; on the screen the
+    // lines are the pixel before the grid line.
+    let slant_half = if ctx.print { WIN_GRID_ABOVE_LINE_CENTRE_PT * px_per_point } else { 0.5 };
+    let slant_off = if ctx.print && sheet.right_to_left { slant_half } else { -slant_half };
+    let mut row_merges: HashMap<u32, Vec<CellRange>> = HashMap::new();
+    for m in sheet.merges.iter().filter(|_| has_turned) {
+        for r in m.first_row..=m.last_row {
+            row_merges.entry(r).or_default().push(*m);
+        }
+    }
+    let merges_of = |r: u32| row_merges.get(&r).into_iter().flatten();
+    let mut slanted: HashMap<(u32, u32), SlantedCell> = HashMap::new();
+    // The straight lines between two columns that a slanted side crosses are not drawn (Excel 365's PDF of `slanted-lines-4.xlsx`): how far the sides of a row reach.
+    let mut crossed: HashMap<u32, Vec<(f32, f32)>> = HashMap::new();
+    for cell in part_cells.iter().filter(|_| has_turned) {
+        let (r, c) = (cell.row, cell.column);
+        let (left, right, top, bottom) = (x(c), x(c + 1), y(r), y(r + 1));
+        let Some(own) = lean(r, c).filter(|_| bottom > top && right > left) else { continue };
+        let before = (c > 0 && !col_break(c)).then(|| lean(r, c - 1));
+        let after = (!col_break(c + 1)).then(|| lean(r, c + 1));
+        let next = after.flatten();
+        let (move_left, move_right) = (own * (bottom - top), next.unwrap_or(own) * (bottom - top));
+        let foot_y = if ctx.print { bottom } else { bottom - slant_half };
+        let room = (
+            merges_of(r).filter(|m| m.last_column < c).map(|m| x(m.last_column + 1)).fold(f32::MIN, f32::max),
+            merges_of(r).filter(|m| m.first_column > c).map(|m| x(m.first_column)).fold(f32::MAX, f32::min),
+        );
+        let side = |at: f32, moved: f32| ((at + slant_off, foot_y), (at + slant_off + moved, foot_y - (bottom - top)));
+        // The part of a side before the merged range it leans over.
+        let kept = |(foot, end): ((f32, f32), (f32, f32))| {
+            let limit = end.0.clamp(room.0, room.1);
+            let share = if end.0 == foot.0 { 1.0 } else { ((limit - foot.0) / (end.0 - foot.0)).clamp(0.0, 1.0) };
+            (foot, (foot.0 + (end.0 - foot.0) * share, foot.1 + (end.1 - foot.1) * share))
+        };
+        let (left_side, right_side) = (side(left, move_left), side(right, move_right));
+        let lines = [shown_at(r, c, 2).map(|b| (b, kept(left_side))), shown_at(r, c, 3).filter(|_| next.is_none()).map(|b| (b, kept(right_side)))];
+        for (_, (foot, end)) in lines.iter().flatten() {
+            let (a, z) = (foot.0 - slant_off, end.0 - slant_off);
+            crossed.entry(r).or_default().push((a.min(z), a.max(z)));
+        }
+        slanted.insert((r, c), SlantedCell { left: left_side, right: right_side, move_left, move_right, lines, room, plain_before: before == Some(None), plain_after: after == Some(None) });
+    }
+    let is_crossed = |r: u32, at: f32| crossed.get(&r).is_some_and(|sides| sides.iter().any(|&(from, to)| from < at && at < to));
+    let (mut slanted_tops, mut slanted_top_rows): (Vec<Quad>, Vec<(f32, f32)>) = Default::default();
     for cell in part_cells {
         let (r, c) = (cell.row, cell.column);
         if in_merge.contains_key(&(r, c)) {
@@ -2631,10 +2804,10 @@ fn layout(sheet: &Sheet, scale: f32, ctx: &LayoutContext, overlay: Option<&super
         let h_to = right + far(&effective_right_line);
         let win_ends = (ctx.print && ibis_formats::EXCEL_METRICS == ibis_formats::ExcelMetrics::Windows && ctx.print_scale > 0.0).then_some(ctx.print_scale as f32);
         let edges = [
-            (&own_top, true, page_start_row(r), top, h_from, h_to, beaten(&own_top, neighbour_edge(r, c, 0), true)),
-            (&own_bottom, true, false, bottom, h_from, h_to, beaten(&own_bottom, neighbour_edge(r, c, 1), false)),
-            (&own_left, false, page_start_column(c), left, v_from, v_to, beaten(&own_left, neighbour_edge(r, c, 2), true)),
-            (&own_right, false, false, right, v_from_right, v_to, beaten(&own_right, neighbour_edge(r, c, 3), false)),
+            (&own_top, true, page_start_row(r), top, h_from, h_to, moved(r, c, 0) || loses(r, c, 0)),
+            (&own_bottom, true, false, bottom, h_from, h_to, moved(r, c, 1) || loses(r, c, 1)),
+            (&own_left, false, page_start_column(c), left, v_from, v_to, moved(r, c, 2) || is_crossed(r, left) || loses(r, c, 2)),
+            (&own_right, false, false, right, v_from_right, v_to, moved(r, c, 3) || is_crossed(r, right) || loses(r, c, 3)),
         ];
         // Where two double lines meet, Excel draws two boxes: the outer
         // lines run on to the outer corner, the inner ones stop at the inner
@@ -2658,13 +2831,20 @@ fn layout(sheet: &Sheet, scale: f32, ctx: &LayoutContext, overlay: Option<&super
                 // Excel for Windows: the ends follow the lines that meet at each corner (`win_corner_end`).
                 let (from, to) = if let Some(s) = win_ends {
                     // The line that shows on a shared edge (the one that wins the cell's own and its neighbour's).
-                    let shown = |own: Option<ibis_doc_model::Border>, other: Option<ibis_doc_model::Border>, other_first: bool| match (own, other) {
-                        (Some(_), Some(n)) if beaten(&own, Some(n), other_first) => Some(n.line),
-                        (Some(o), _) => Some(o.line),
-                        (None, n) => n.map(|n| n.line),
+                    let shown = |edge: u8| shown_at(r, c, edge).filter(|_| !moved(r, c, edge)).map(|b| b.line);
+                    let (left_line, right_line) = (shown(2), shown(3));
+                    let (top_line, bottom_line) = (shown(0), shown(1));
+                    // The lines across the line from this cell meet the same corners: the row above's or below's columns, the column before's or after's rows.
+                    let across_row = if i == 0 { r.checked_sub(1) } else { Some(r + 1) };
+                    let across_column = if i == 2 { c.checked_sub(1) } else { Some(c + 1) };
+                    let (left_line, right_line) = match i {
+                        0 | 1 => (meeting(left_line, edge_line(across_row, Some(c), 2)), meeting(right_line, edge_line(across_row, Some(c), 3))),
+                        _ => (left_line, right_line),
                     };
-                    let (left_line, right_line) = (shown(own_left, neighbour_edge(r, c, 2), true), shown(own_right, neighbour_edge(r, c, 3), false));
-                    let (top_line, bottom_line) = (shown(own_top, neighbour_edge(r, c, 0), true), shown(own_bottom, neighbour_edge(r, c, 1), false));
+                    let (top_line, bottom_line) = match i {
+                        2 | 3 => (meeting(top_line, edge_line(Some(r), across_column, 0)), meeting(bottom_line, edge_line(Some(r), across_column, 1))),
+                        _ => (top_line, bottom_line),
+                    };
                     let end = |other: Option<BorderLine>, start: bool, wins_tie: bool| win_corner_end(b.line, other, start, wins_tie, s, px_per_point);
                     match i {
                         0 | 1 => (left + end(left_line, true, false), right + end(right_line, false, true)),
@@ -2703,6 +2883,46 @@ fn layout(sheet: &Sheet, scale: f32, ctx: &LayoutContext, overlay: Option<&super
                 border_quads(b, horizontal, at_page_start, at, from, to, px_per_point, lines);
             }
         }
+        if let Some(cell) = slanted.get(&(r, c)) {
+            // A slanted cell: its sides, its top between their upper ends, and where a cell beside it is not slanted and the top moved away from it, that cell's top line
+            // runs on to there. Drawn over the lines of the plain cells.
+            if let Some(i) = turned_fills.get(&(r, c)) {
+                let color = std::mem::replace(&mut out.fills[*i], Quad { rect: (left, top, 0.0, 0.0), color: Hsla::default() }).color;
+                let ((x0, y0), (x1, y1)) = cell.left;
+                let ((x2, _), (x3, _)) = cell.right;
+                let mut shapes = vec![vec![(x0, y0), (x2, y0), (x3, y1), (x1, y1)]];
+                if ctx.print {
+                    // Excel fills a thin line's height under the bottom line's centre too.
+                    let under = y0 + 2.0 * slant_half;
+                    shapes.push(vec![(x0, y0), (x2, y0), (x2, under), (x0, under)]);
+                }
+                for shape in shapes {
+                    let shape = clip_to_box(&shape, (cell.room.0, f32::MIN, cell.room.1, f32::MAX));
+                    if shape.len() >= 3 {
+                        out.slanted_fills.push((shape, color));
+                    }
+                }
+            }
+            for (b, (foot, end)) in cell.lines.iter().flatten() {
+                slanted_line(b, *foot, *end, px_per_point, &mut out);
+            }
+            if let Some(b) = shown_at(r, c, 0) {
+                let mut line = |b: &ibis_doc_model::Border, from: f32, to: f32| {
+                    if to > from {
+                        border_quads(b, true, page_start_row(r), top, from, to, px_per_point, &mut slanted_tops);
+                    }
+                };
+                if cell.plain_before && cell.move_left > 0.0 && let Some(plain) = shown_at(r, c - 1, 0) {
+                    line(&plain, left, left + cell.move_left);
+                }
+                if cell.plain_after && cell.move_right < 0.0 && let Some(plain) = shown_at(r, c + 1, 0) {
+                    line(&plain, right + cell.move_right, right);
+                }
+                // From the left side's upper end (on the screen its pixel) to half a line past the right one's.
+                line(&b, left + slant_off + cell.move_left - if ctx.print { 0.0 } else { slant_half }, right + slant_off + cell.move_right + slant_half);
+                slanted_top_rows.resize(slanted_tops.len(), (top, bottom));
+            }
+        }
         out.border_rows.resize(out.borders.len(), (top, bottom));
     }
     // Merged ranges: draw outer perimeter borders. If perimeter cells define their own
@@ -2711,11 +2931,7 @@ fn layout(sheet: &Sheet, scale: f32, ctx: &LayoutContext, overlay: Option<&super
     for m in sheet.merges.iter().filter(|m| in_part(m.first_row)) {
         // Excel for Windows: a merged range's outer lines end by the lines that meet at its corners (`win_corner_end`).
         let win_ends = (ctx.print && ibis_formats::EXCEL_METRICS == ibis_formats::ExcelMetrics::Windows && ctx.print_scale > 0.0).then_some(ctx.print_scale as f32);
-        let shown_at = |r: u32, c: u32, edge: u8| -> Option<ibis_doc_model::Border> {
-            let own = border_at(Some(r), Some(c), edge);
-            let other = neighbour_edge(r, c, edge);
-            if beaten(&own, other, edge % 2 == 0) { other } else { own.or(other) }
-        };
+        let shown_at = |r: u32, c: u32, edge: u8| shown_at(r, c, edge).filter(|_| !moved(r, c, edge));
         let (left_line, right_line) = (shown_at(m.first_row, m.first_column, 2).map(|b| b.line), shown_at(m.first_row, m.last_column, 3).map(|b| b.line));
         let (top_line, bottom_line) = (shown_at(m.first_row, m.first_column, 0).map(|b| b.line), shown_at(m.last_row, m.first_column, 1).map(|b| b.line));
         // The shift of an edge's first and last coordinate: [start, end] for the border (of the edge's own style) at those cells.
@@ -2728,22 +2944,49 @@ fn layout(sheet: &Sheet, scale: f32, ctx: &LayoutContext, overlay: Option<&super
                 None => (0.0, 0.0),
             }
         };
-        let top_ends = ends(border_at(Some(m.first_row), Some(m.first_column), 0), border_at(Some(m.first_row), Some(m.last_column), 0), left_line, right_line, false);
-        let bottom_ends = ends(border_at(Some(m.last_row), Some(m.first_column), 1), border_at(Some(m.last_row), Some(m.last_column), 1), left_line, right_line, false);
-        let left_ends = ends(border_at(Some(m.first_row), Some(m.first_column), 2), border_at(Some(m.last_row), Some(m.first_column), 2), top_line, bottom_line, true);
-        let right_ends = ends(border_at(Some(m.first_row), Some(m.last_column), 3), border_at(Some(m.last_row), Some(m.last_column), 3), top_line, bottom_line, false);
+        // As a cell's: the lines across each edge meet its corners too (`meeting`).
+        let (above, below, before, after) = (m.first_row.checked_sub(1), Some(m.last_row + 1), m.first_column.checked_sub(1), Some(m.last_column + 1));
+        let top_ends = ends(
+            border_at(Some(m.first_row), Some(m.first_column), 0),
+            border_at(Some(m.first_row), Some(m.last_column), 0),
+            meeting(left_line, edge_line(above, Some(m.first_column), 2)),
+            meeting(right_line, edge_line(above, Some(m.last_column), 3)),
+            false,
+        );
+        let bottom_ends = ends(
+            border_at(Some(m.last_row), Some(m.first_column), 1),
+            border_at(Some(m.last_row), Some(m.last_column), 1),
+            meeting(left_line, edge_line(below, Some(m.first_column), 2)),
+            meeting(right_line, edge_line(below, Some(m.last_column), 3)),
+            false,
+        );
+        let left_ends = ends(
+            border_at(Some(m.first_row), Some(m.first_column), 2),
+            border_at(Some(m.last_row), Some(m.first_column), 2),
+            meeting(top_line, edge_line(Some(m.first_row), before, 0)),
+            meeting(bottom_line, edge_line(Some(m.last_row), before, 1)),
+            true,
+        );
+        let right_ends = ends(
+            border_at(Some(m.first_row), Some(m.last_column), 3),
+            border_at(Some(m.last_row), Some(m.last_column), 3),
+            meeting(top_line, edge_line(Some(m.first_row), after, 0)),
+            meeting(bottom_line, edge_line(Some(m.last_row), after, 1)),
+            false,
+        );
         let (xs_shifted, ys_shifted) = (
             |ends: (f32, f32)| move |c: u32| x(c) + if c == m.first_column { ends.0 } else if c == m.last_column + 1 { ends.1 } else { 0.0 },
             |ends: (f32, f32)| move |r: u32| y(r) + if r == m.first_row { ends.0 } else if r == m.last_row + 1 { ends.1 } else { 0.0 },
         );
+        // A piece of an edge that is a hidden cell's (its row or column 0 high or wide) is not drawn, as a cell's own line is not (#429).
         // Top edge: at y(m.first_row), from x(m.first_column) to x(m.last_column + 1)
         draw_contiguous_borders(
             m.first_column,
             m.last_column,
             xs_shifted(top_ends),
             |c| {
-                let own = border_at(Some(m.first_row), Some(c), 0);
-                (!beaten(&own, neighbour_edge(m.first_row, c, 0), true)).then_some(own).flatten()
+                let own = border_at(Some(m.first_row), Some(c), 0).filter(|_| !row_hidden(m.first_row) && !col_hidden(c));
+                (!moved(m.first_row, c, 0) && !loses(m.first_row, c, 0)).then_some(own).flatten()
             },
             true,
             page_start_row(m.first_row),
@@ -2758,8 +3001,8 @@ fn layout(sheet: &Sheet, scale: f32, ctx: &LayoutContext, overlay: Option<&super
             m.last_column,
             xs_shifted(bottom_ends),
             |c| {
-                let own = border_at(Some(m.last_row), Some(c), 1);
-                (!beaten(&own, neighbour_edge(m.last_row, c, 1), false)).then_some(own).flatten()
+                let own = border_at(Some(m.last_row), Some(c), 1).filter(|_| !row_hidden(m.last_row) && !col_hidden(c));
+                (!moved(m.last_row, c, 1) && !loses(m.last_row, c, 1)).then_some(own).flatten()
             },
             true,
             false,
@@ -2775,8 +3018,8 @@ fn layout(sheet: &Sheet, scale: f32, ctx: &LayoutContext, overlay: Option<&super
             m.last_row,
             ys_shifted(left_ends),
             |r| {
-                let own = border_at(Some(r), Some(m.first_column), 2);
-                (!beaten(&own, neighbour_edge(r, m.first_column, 2), true)).then_some(own).flatten()
+                let own = border_at(Some(r), Some(m.first_column), 2).filter(|_| !row_hidden(r) && !col_hidden(m.first_column));
+                (!moved(r, m.first_column, 2) && !loses(r, m.first_column, 2)).then_some(own).flatten()
             },
             false,
             page_start_column(m.first_column),
@@ -2791,8 +3034,8 @@ fn layout(sheet: &Sheet, scale: f32, ctx: &LayoutContext, overlay: Option<&super
             m.last_row,
             ys_shifted(right_ends),
             |r| {
-                let own = border_at(Some(r), Some(m.last_column), 3);
-                (!beaten(&own, neighbour_edge(r, m.last_column, 3), false)).then_some(own).flatten()
+                let own = border_at(Some(r), Some(m.last_column), 3).filter(|_| !row_hidden(r) && !col_hidden(m.last_column));
+                (!moved(r, m.last_column, 3) && !loses(r, m.last_column, 3)).then_some(own).flatten()
             },
             false,
             false,
@@ -2801,6 +3044,8 @@ fn layout(sheet: &Sheet, scale: f32, ctx: &LayoutContext, overlay: Option<&super
             &mut out.vertical_borders,
         );
     }
+    out.borders.append(&mut slanted_tops);
+    out.border_rows.append(&mut slanted_top_rows);
     let show_grid = if ctx.print { sheet.print.grid_lines } else { sheet.grid_lines };
     if show_grid && whole {
         // Printed, black and round the sheet's edge too (Excel for Mac's
@@ -2941,13 +3186,18 @@ fn layout(sheet: &Sheet, scale: f32, ctx: &LayoutContext, overlay: Option<&super
 #[derive(Default, Clone)]
 struct Bands {
     bands: Vec<Vec<u32>>,
-    /// Each item's first band.
+    /// Each item's first band (`u32::MAX` for tall items kept in `tall`).
     first: Vec<u32>,
+    /// Tall items spanning more than `TALL_BANDS` bands (e.g. full-sheet vertical grid lines when `XFD1048576` is edited):
+    /// stored once as `(index, top, bottom)` so `Bands::new` stays O(N) instead of O(N * rows / 256).
+    tall: Vec<(u32, f32, f32)>,
 }
 
 impl Bands {
     /// A band's height in pixels.
     const HEIGHT: f32 = 256.0;
+    /// Items spanning more than this many bands go into `tall` instead of duplicating into every band.
+    const TALL_BANDS: usize = 64;
 
     fn band(y: f32) -> usize {
         (y / Self::HEIGHT).max(0.0) as usize
@@ -2957,7 +3207,13 @@ impl Bands {
     fn new(rects: impl Iterator<Item = (f32, f32, f32, f32)>) -> Self {
         let mut out = Self::default();
         for (i, (_, top, _, height)) in rects.enumerate() {
-            let (first, last) = (Self::band(top), Self::band(top + height.max(0.0)));
+            let bottom = top + height.max(0.0);
+            let (first, last) = (Self::band(top), Self::band(bottom));
+            if last.saturating_sub(first) > Self::TALL_BANDS {
+                out.tall.push((i as u32, top, bottom));
+                out.first.push(u32::MAX);
+                continue;
+            }
             if out.bands.len() <= last {
                 out.bands.resize_with(last + 1, Vec::new);
             }
@@ -2969,18 +3225,25 @@ impl Bands {
         out
     }
 
-    /// The items in the bands between `top` and `bottom`, each once: band
-    /// by band, in their order within each.
+    /// The items in the bands between `top` and `bottom`, each once: tall items
+    /// overlapping `[top, bottom]`, then band by band, in their order within each.
     fn find(&self, top: f32, bottom: f32) -> Vec<u32> {
-        if self.bands.is_empty() || bottom < top {
+        if bottom < top || (self.bands.is_empty() && self.tall.is_empty()) {
             return Vec::new();
         }
-        let (first, last) = (Self::band(top), Self::band(bottom).min(self.bands.len() - 1));
         let mut out = Vec::new();
-        for b in first..=last.max(first) {
-            let Some(band) = self.bands.get(b) else { break };
-            // An item reaching over several bands comes with the first.
-            out.extend(band.iter().copied().filter(|i| b == first || self.first[*i as usize] as usize == b));
+        for &(idx, t, b) in &self.tall {
+            if b >= top && t <= bottom {
+                out.push(idx);
+            }
+        }
+        if !self.bands.is_empty() {
+            let (first, last) = (Self::band(top), Self::band(bottom).min(self.bands.len() - 1));
+            for b in first..=last.max(first) {
+                let Some(band) = self.bands.get(b) else { break };
+                // An item reaching over several bands comes with the first.
+                out.extend(band.iter().copied().filter(|i| b == first || self.first[*i as usize] as usize == b));
+            }
         }
         out
     }
@@ -2995,7 +3258,7 @@ fn thinnest_line() -> f32 {
 
 // The rectangles of a border line along an edge from `from` to `to` at
 // `at`: solid, two thin lines (double), or dots and dashes.
-thread_local! {
+ibis_tls::thread_local! {
     /// Where the dash patterns start along a row and a column, in points
     /// from the sheet's origin, for the sheet being laid out (`layout`
     /// sets it: see `dash_anchors`).
@@ -3129,23 +3392,33 @@ fn dash_pattern(line: BorderLine) -> Option<&'static [f32]> {
 /// horizontal one runs over the vertical line's top). A line's edges are those of its drawing: thin, medium and thick are
 /// round(8 s), round(16 s), round(24 s) printer pixels wide centred on the grid line, a double is three round(8 s) pixels, a
 /// hair and no line are one printer pixel to the right/below the grid line.
+/// Which line wins at a corner of Excel for Windows' print (`win_corner_end`): thick > medium > thin > hair > double > no line.
+fn corner_priority(line: Option<BorderLine>) -> i32 {
+    match line {
+        None => -1,
+        Some(BorderLine::Hair) => 1,
+        Some(BorderLine::Double) => 0,
+        Some(l) => l.width() as i32 + 1,
+    }
+}
+
 fn win_corner_end(own: BorderLine, other: Option<BorderLine>, start: bool, wins_tie: bool, print_scale: f32, px_per_point: f32) -> f32 {
     let s = print_scale.max(0.01);
     let px = 72.0 / 600.0 * px_per_point / s;
     let count = |n: f32| (n * s + 0.5).floor().max(1.0);
     let extent = |l: Option<BorderLine>| -> (f32, f32, i32) {
-        match l {
-            None => (0.0, px, -1),
-            Some(BorderLine::Hair) => (0.0, px, 1),
+        let (low, high) = match l {
+            None | Some(BorderLine::Hair) => (0.0, px),
             Some(BorderLine::Double) => {
                 let h = 1.5 * count(8.0) * px;
-                (-h, h, 0)
+                (-h, h)
             }
             Some(l) => {
                 let h = count(8.0 * l.width()) * px / 2.0;
-                (-h, h, l.width() as i32 + 1)
+                (-h, h)
             }
-        }
+        };
+        (low, high, corner_priority(l))
     };
     let (_, _, own_priority) = extent(Some(own));
     let (low, high, other_priority) = extent(other);
@@ -3178,6 +3451,94 @@ fn border_rank(line: BorderLine) -> u8 {
     }
 }
 
+/// A slanted cell of a part of the layout (`leans`), in pixels.
+struct SlantedCell {
+    /// Its sides, each from its foot to its upper end, and how far over that is.
+    left: ((f32, f32), (f32, f32)),
+    right: ((f32, f32), (f32, f32)),
+    move_left: f32,
+    move_right: f32,
+    /// The lines it draws on its sides, as far as they show: the left one, and the right one when the cell after it is not slanted.
+    lines: [Option<(ibis_doc_model::Border, ((f32, f32), (f32, f32)))>; 2],
+    /// The x between which it shows: a merged range in its row covers it.
+    room: (f32, f32),
+    /// The cell before (after) it on the page is not slanted.
+    plain_before: bool,
+    plain_after: bool,
+}
+
+/// How far to the right, times its height, the top of a slanted cell of this rotation (1 to 180) moves: `cot(turn)`, to the right when the text runs up and to the left
+/// when it runs down. None for a cell that never is slanted (not turned, 90 or 180 degrees, or stacked).
+fn leans(rotation: u8) -> Option<f32> {
+    let turn = match rotation {
+        1..=89 => rotation as f32,
+        91..=179 => 90.0 - rotation as f32,
+        _ => return None,
+    };
+    Some(1.0 / turn.to_radians().tan())
+}
+
+/// The side of a slanted cell, from its foot to its upper end, in the style of `b` as Excel for Windows prints it (its PDF of
+/// `test/fixtures/office-truth/498-rotated-short-row/slanted-lines-2.xlsx`: each style at 30, 60 and 120 degrees, and at 45 in `slanted-lines.xlsx`): as wide as a straight
+/// line, square to the line. The dashes and gaps are the straight line's (in units of a thin line's width, 8 printer pixels), counted along the line for `dashed`, from its
+/// foot, and along the axis it is nearer to for the others (18.5 pixels a dot at 30 and 60 degrees, 22.6 at 45), from the foot for dots and from the upper end for the rest.
+fn slanted_line(b: &ibis_doc_model::Border, foot: (f32, f32), end: (f32, f32), px_per_point: f32, out: &mut Layout) {
+    let (dx, dy) = (end.0 - foot.0, end.1 - foot.1);
+    let length = dx.hypot(dy);
+    if length <= 0.0 {
+        return;
+    }
+    let screen = !printing();
+    let (ux, uy) = (dx / length, dy / length);
+    let color = hsla(opaque(b.color));
+    let width = border_thickness(b.line, px_per_point);
+    let unit = if screen { px_per_point } else { border_thickness(BorderLine::Thin, px_per_point) };
+    let pattern = match b.line {
+        BorderLine::Double => {
+            // Two lines and the gap between them, a third each.
+            let (sx, sy) = (-uy * width / 3.0, ux * width / 3.0);
+            for side in [-1.0, 1.0] {
+                out.diagonals.push(((foot.0 + side * sx, foot.1 + side * sy), (end.0 + side * sx, end.1 + side * sy), width / 3.0, color));
+            }
+            return;
+        }
+        BorderLine::Hair if !screen => None,
+        BorderLine::SlantDashDot => dash_pattern(BorderLine::MediumDashDot),
+        line => dash_pattern(line),
+    };
+    let Some(pattern) = pattern else {
+        out.diagonals.push((foot, end, width, color));
+        return;
+    };
+    let step = if b.line == BorderLine::Dashed { unit } else { unit / ux.abs().max(uy.abs()) };
+    let pattern: Vec<f32> = pattern.iter().map(|l| l * step).collect();
+    if b.line == BorderLine::SlantDashDot && !screen {
+        // Dashes with their ends slanted across the line, as the straight line's: as far along as the line is wide.
+        let half = unit;
+        let (sx, sy) = (-uy * half, ux * half);
+        let (period, mut at) = (pattern.iter().sum::<f32>(), 0.0);
+        while at < length {
+            let mut from = at;
+            for (i, len) in pattern.iter().enumerate() {
+                let to = (from + len).min(length);
+                if i % 2 == 0 && to > from {
+                    let along = |t: f32| (end.0 - ux * t, end.1 - uy * t);
+                    let corner = |t: f32, side: f32| {
+                        let (x, y) = along(t - side * half);
+                        (x + side * sx, y + side * sy)
+                    };
+                    out.diagonal_shapes.push((vec![corner(from, -1.0), corner(to, -1.0), corner(to, 1.0), corner(from, 1.0)], 0.0, color));
+                }
+                from += len;
+            }
+            at += period;
+        }
+        return;
+    }
+    let points = if matches!(b.line, BorderLine::Dashed | BorderLine::Dotted | BorderLine::Hair) { vec![foot, end] } else { vec![end, foot] };
+    out.dashed_lines.push(DashedLine { points, width, color, pattern, phase: 0.0 });
+}
+
 /// How many of the screen's (logical) pixels thick Excel draws a border of
 /// each style, at every zoom (#2, the user's decision 2026-10-07): thin,
 /// hair, dotted and dashed ones 1, medium ones 2, thick 3, double two lines
@@ -3190,32 +3551,48 @@ fn screen_border_pixels(line: BorderLine) -> f32 {
     }
 }
 
-fn border_quads(b: &ibis_doc_model::Border, horizontal: bool, at_page_start: bool, at: f32, from: f32, to: f32, px_per_point: f32, out: &mut Vec<Quad>) {
-    // On the screen (not printed) a fixed number of pixels, whatever the zoom.
-    let screen = PRINT_GRID.with(|g| g.get()).is_none() && !crate::render::chart_view::VECTOR_EXPORT.with(|v| v.get());
-    let win_printed_hair = !screen && b.line == BorderLine::Hair && ibis_formats::EXCEL_METRICS == ibis_formats::ExcelMetrics::Windows;
-    // Excel for Windows prints a border 8 (thin, dotted, dashed, each line of a double), 16 (medium) or 24 (thick)
-    // printer pixels (600 dpi) wide at 100 %, and at another scale rounds that count to whole pixels, at least 1: its
-    // PDFs of 4-side borders at every scale from 10 % to 150 % (141 files, tasks/doc/xls-goal-20261112.md 9.) have
-    // thin, medium and thick lines of round(8 s), round(16 s) and round(24 s) pixels, a double line's two lines and the
-    // gap between them of round(8 s) each (a printer pixel is 72/600 pt).
-    let win_print_scale = PRINT_GRID.with(|g| g.get()).filter(|_| ibis_formats::EXCEL_METRICS == ibis_formats::ExcelMetrics::Windows).map(|(s, _, _)| s.max(0.01));
-    let win_pixels = |per_full: f32| win_print_scale.map(|s| (per_full * s + 0.5).floor().max(1.0) * (72.0 / 600.0) * px_per_point / s);
-    let t = if screen {
-        screen_border_pixels(b.line)
+/// Whether the lines are laid out for the paper (or a drawing in vectors), not for the screen.
+fn printing() -> bool {
+    PRINT_GRID.with(|g| g.get()).is_some() || crate::render::chart_view::VECTOR_EXPORT.with(|v| v.get())
+}
+
+/// Excel for Windows prints a border 8 (thin, dotted, dashed, each line of a double), 16 (medium) or 24 (thick)
+/// printer pixels (600 dpi) wide at 100 %, and at another scale rounds that count to whole pixels, at least 1: its
+/// PDFs of 4-side borders at every scale from 10 % to 150 % (141 files, tasks/doc/xls-goal-20261112.md 9.) have
+/// thin, medium and thick lines of round(8 s), round(16 s) and round(24 s) pixels, a double line's two lines and the
+/// gap between them of round(8 s) each (a printer pixel is 72/600 pt).
+fn win_pixels(per_full: f32, px_per_point: f32) -> Option<f32> {
+    let s = PRINT_GRID.with(|g| g.get()).filter(|_| ibis_formats::EXCEL_METRICS == ibis_formats::ExcelMetrics::Windows)?.0.max(0.01);
+    Some((per_full * s + 0.5).floor().max(1.0) * (72.0 / 600.0) * px_per_point / s)
+}
+
+/// How thick a border of this style is drawn (pixels), the whole of a double one.
+fn border_thickness(line: BorderLine, px_per_point: f32) -> f32 {
+    let win_pixels = |per_full: f32| win_pixels(per_full, px_per_point);
+    let screen = !printing();
+    let win_printed_hair = !screen && line == BorderLine::Hair && ibis_formats::EXCEL_METRICS == ibis_formats::ExcelMetrics::Windows;
+    if screen {
+        screen_border_pixels(line)
     } else if win_printed_hair {
         // Excel for Windows' PDF (Windows measurement, xlsx hair at zoom 100, 75 and 50 %): each edge is a fill of 0.12 pt (one pixel of 600 dpi) and a stroke of 0.14 pt
         // (square caps) on the same centre line and the same range, a solid line of 0.14 pt whatever the zoom (a thin line is 0.96, 0.72, 0.48: it follows the zoom). `px_per_point`
         // is the pixels of a sheet point, which is `scale` paper points.
         let scale = PRINT_GRID.with(|g| g.get()).map_or(1.0, |g| g.0).max(0.01);
         (WIN_HAIR_STROKE_PT / scale * px_per_point).max(WIN_HAIR_FLOOR_PX)
-    } else if b.line == BorderLine::Double && win_print_scale.is_some() {
+    } else if line == BorderLine::Double && win_pixels(8.0).is_some() {
         3.0 * win_pixels(8.0).unwrap_or(0.0)
-    } else if let Some(t) = win_pixels(8.0 * b.line.width()) {
+    } else if let Some(t) = win_pixels(8.0 * line.width()) {
         t
     } else {
-        (b.line.width() * px_per_point).max(thinnest_line())
-    };
+        (line.width() * px_per_point).max(thinnest_line())
+    }
+}
+
+fn border_quads(b: &ibis_doc_model::Border, horizontal: bool, at_page_start: bool, at: f32, from: f32, to: f32, px_per_point: f32, out: &mut Vec<Quad>) {
+    // On the screen (not printed) a fixed number of pixels, whatever the zoom.
+    let screen = !printing();
+    let win_printed_hair = !screen && b.line == BorderLine::Hair && ibis_formats::EXCEL_METRICS == ibis_formats::ExcelMetrics::Windows;
+    let t = border_thickness(b.line, px_per_point);
     let border_unit = if screen { 1.0 } else { px_per_point };
     let color = hsla(opaque(b.color));
     // Across the line, Excel's printed borders lie on the cell grid by their
@@ -3246,7 +3623,7 @@ fn border_quads(b: &ibis_doc_model::Border, horizontal: bool, at_page_start: boo
         && let Some(grid) = PRINT_GRID.with(|g| g.get())
     {
         // Printed: a 1 pt line, on the paper's points (Excel for Windows: 8 printer pixels at 100 %, rounded at another scale).
-        let t = win_pixels(8.0).unwrap_or(px_per_point);
+        let t = win_pixels(8.0, px_per_point).unwrap_or(px_per_point);
         let (from, to) = if horizontal { (from, to) } else { (from - if win_print { 0.0 } else { px_per_point }, to) };
         let (x, y, w, h) = rect(near(t), t, from, to);
         let p = px_per_point;
@@ -3495,11 +3872,15 @@ struct CellText {
     scaled: Option<(f32, f32)>,
     /// The cell is a merged range: Excel for Windows' print holds one character fewer in a column of a merged cell than of a single one (`text_items`).
     merged: bool,
+    /// A turned, unmerged cell that shows a line on one of its edges: Excel draws it slanted along its text (`SlantedCell`, `text_items_in`).
+    lined: bool,
+    /// The row is as high as this turned text needs (`row_fit::row_holds_turned_text`).
+    row_fits: bool,
 }
 
 /// The font a cell's text is drawn in, with its measures.
 #[derive(Clone)]
-struct CellFont {
+pub(crate) struct CellFont {
     font: Font,
     /// The advances of the typeface the cell names where the PC draws another one for it (`Advances`).
     advances: Advances,
@@ -3523,10 +3904,101 @@ struct CellFont {
     runs: Arc<Vec<(String, Font, Advances)>>,
     /// The fonts the sheet's furigana are drawn in (`PhoneticDetail::font`), by typeface.
     ruby: Arc<Vec<(String, CellFont)>>,
+    /// Where the typeface Excel takes for the glyphs the font lacks (`missing_glyph_typeface`) lacks an ideograph of a cell's text, the font and
+    /// the plain font that draw the East Asian text whole in Microsoft JhengHei (`Resources::whole_run_east_asian`, #400 R4), and the question.
+    whole_run: Option<(Arc<dyn Fn(&str) -> bool + Send + Sync>, Font, Font)>,
+    /// The typefaces Excel draws the box drawing characters and block elements the typeface lacks in (`BoxFallbacks`).
+    pub(crate) boxes: Arc<BoxFallbacks>,
 }
 
+/// The first of the box drawing characters and block elements (2500-259F) `BoxFallbacks` knows of, and how many there are.
+const BOX_FIRST: u32 = Resources::BOX_DRAWING_FIRST;
+const BOX_COUNT: usize = Resources::BOX_DRAWING_COUNT;
+
+/// Where a cell's typeface has no glyph for a box drawing character or a block element (2500-259F), Excel for Windows draws it in the typeface of
+/// `ibis_doc_model::flow::excel_fallback_typeface` (─ in Arial, ┌ in ＭＳ ゴシック), or in the typeface the character before it was drawn in instead of the cell's
+/// when that typeface has it (Excel 365's PDFs, K0279: 「x─┌x」 in Segoe UI and Candara cells is all Arial, 「x┌─x」 all ＭＳ ゴシック, 「あ─そ」 all ＭＳ ゴシック,
+/// kana being drawn in ＭＳ ゴシック, `missing_glyph_typeface`). Made once for a cell's font (`cell_font`): which characters the typeface lacks, the fonts of
+/// those typefaces and which characters each has. Empty (nothing changed) without Excel for Windows' metrics, where `missing_glyph_typeface` knows no typeface, or for a
+/// serif typeface (not measured: Georgia's ━ is in ＭＳ 明朝 and ═ in Times New Roman).
+#[derive(Default)]
+pub(crate) struct BoxFallbacks {
+    /// For each character from `BOX_FIRST`: the index in `faces` of its typeface in the table, where the cell's typeface lacks it.
+    table: Option<Arc<[Option<usize>; BOX_COUNT]>>,
+    /// The fonts (in the cell's weight and slant) and, for each character from `BOX_FIRST`, whether the typeface has it (shared from `Resources::box_drawing_coverage`).
+    faces: Vec<(Font, Arc<[bool; BOX_COUNT]>)>,
+    /// The index in `faces` of the typeface the cell's kana and kanji are drawn in (`missing_glyph_typeface`), whose box drawing characters they carry.
+    missing: Option<usize>,
+}
+
+impl BoxFallbacks {
+    fn new(style: &CellStyle, own_family: &str, res: &Resources) -> BoxFallbacks {
+        // Measured in sans serif typefaces only (Excel draws a serif one's in ＭＳ 明朝 and Times New Roman: ━ and ═ in Georgia).
+        let sans_serif = style.font.as_deref().map(str::trim).and_then(ibis_formats::font_digit::excel_font_is_sans_serif) == Some(true);
+        let Some(missing) = missing_glyph_typeface(style.font.as_deref()).filter(|_| sans_serif && ibis_formats::EXCEL_METRICS == ibis_formats::ExcelMetrics::Windows) else {
+            return BoxFallbacks::default();
+        };
+        let own = res.box_drawing_coverage(own_family);
+        // The typefaces by their index in `faces`: the table's (in the order the characters first name them) and `missing`, each once.
+        let mut names: Vec<&'static str> = Vec::new(); // limit-ok: bounded by distinct Excel fallback faces in 2500-259F (<= 5)
+        let mut table = [None; BOX_COUNT];
+        for (i, &has_glyph) in own.iter().enumerate() {
+            if has_glyph {
+                continue;
+            }
+            let Some(name) = char::from_u32(BOX_FIRST + i as u32).and_then(ibis_doc_model::flow::excel_fallback_typeface) else {
+                continue;
+            };
+            let at = names.iter().position(|n| *n == name).unwrap_or_else(|| { // typeface-ok: the table's own names, each kept once
+                names.push(name);
+                names.len() - 1
+            });
+            table[i] = Some(at);
+        }
+        if names.is_empty() {
+            return BoxFallbacks::default();
+        }
+        let face_font = |name: &str| res.font(&TextStyle { bold: style.bold, italic: style.italic, font: Some(name.to_string()), ..TextStyle::default() });
+        let faces: Vec<(Font, Arc<[bool; BOX_COUNT]>)> = names
+            .iter()
+            .copied()
+            .chain(std::iter::once(missing))
+            .map(|n| {
+                let f = face_font(n);
+                let h = res.box_drawing_coverage(f.family.as_ref());
+                (f, h)
+            })
+            .collect();
+        BoxFallbacks { table: Some(Arc::new(table)), missing: Some(faces.len() - 1), faces }
+    }
+
+    /// The index in `faces` of the typeface `c` is drawn in, `None` for the cell's own; `carried` is the typeface the character before was drawn in, and becomes this one's.
+    pub(crate) fn face_for(&self, c: char, carried: &mut Option<usize>) -> Option<usize> {
+        let table = self.table.as_deref()?;
+        if self.faces.is_empty() {
+            return None;
+        }
+        let at = (c as u32).checked_sub(BOX_FIRST).map(|i| i as usize).filter(|i| *i < BOX_COUNT);
+        let chosen = match at.and_then(|i| table[i].map(|t| (i, t))) {
+            Some((i, table)) => Some(carried.filter(|f| self.faces[*f].1[i]).unwrap_or(table)),
+            None => None,
+        };
+        // Kana and kanji (drawn in `missing`, the cell's typeface being a Latin one) pass their typeface on; a character in the cell's typeface ends it.
+        *carried = chosen.or_else(|| (c as u32 >= 0x2e80 && !c.is_whitespace()).then_some(self.missing).flatten());
+        chosen
+    }
+
+    #[cfg(any(test, feature = "scenarios"))]
+    pub(crate) fn face_family(&self, index: usize) -> &str {
+        self.faces[index].0.family.as_ref()
+    }
+}
+
+type BoxFallbacksCache<'a> = std::collections::HashMap<(Option<&'a str>, bool, bool), Arc<BoxFallbacks>>;
+
 /// The font of each of a sheet's styles (and the default one last), with the typefaces of the parts of its rich text.
-fn sheet_fonts(sheet: &Sheet, res: &Resources) -> Vec<CellFont> {
+pub(crate) fn sheet_fonts(sheet: &Sheet, res: &Resources) -> Vec<CellFont> {
+    let mut boxes_cache: BoxFallbacksCache<'_> = std::collections::HashMap::new();
     let mut names: Vec<String> = Vec::new();
     for cell in sheet.cells.iter() {
         for run in cell.runs.iter().flat_map(|r| r.iter()) {
@@ -3552,7 +4024,7 @@ fn sheet_fonts(sheet: &Sheet, res: &Resources) -> Vec<CellFont> {
         }
     }
     let ruby: Arc<Vec<(String, CellFont)>> = Arc::new(ruby_names.into_iter().map(|name| (name.clone(), cell_font(&CellStyle { font: Some(name), ..CellStyle::default() }, res))).collect());
-    let mut fonts: Vec<CellFont> = sheet.styles.iter().map(|s| cell_font(s, res)).collect();
+    let mut fonts: Vec<CellFont> = sheet.styles.iter().map(|s| cell_font_cached(s, res, Some(&mut boxes_cache))).collect();
     fonts.push(cell_font(&CellStyle::default(), res));
     for f in &mut fonts {
         f.runs = runs.clone();
@@ -3571,7 +4043,7 @@ pub fn text_width_pt(text: &str, style: &CellStyle, res: &Resources, ts: &TextSy
 
 pub fn printed_shaped_width(ts: &WindowTextSystem, text: &str, font: &Font, size: f32, px_per_point: f32, printed: bool, kern: Option<crate::render::font_metrics::YuFace>, advances: Option<&'static crate::render::fallback_widths::AdvanceTable>) -> f32 {
     let run = TextRun { len: text.len(), font: font.clone(), color: black(), background_color: None, underline: None, strikethrough: None };
-    let mut line = ts.shape_line(SharedString::from(text.to_owned()), px(size * px_per_point), &[run], None);
+    let mut line = ts.shape_line(SharedString::from(text.to_owned()), px(size * px_per_point), &crate::render::shape_view::arabic_ligature_runs(text, &[run]), None);
     whole_point_advances(&mut line, px_per_point, 1.0, printed, false, kern.map(|face| (text, face)), advances.map(|a| (text, a)), Some((ts, font)));
     f32::from(line.width) / px_per_point
 }
@@ -3623,15 +4095,22 @@ fn measure_printed_text_regions(sheet: &Sheet, res: &Resources) -> Vec<EmuRect> 
                 // Horizontal run-on is enabled only at rotation zero in text_items;
                 // the cell/merge establishes the extent of other text modes.
                 // A column of a stacked text (rotation 255) that passes the cell's sides is printed whole, so the columns it reaches are in the extent too (its clip holds it, `text_items`).
-                if item.rotation == 255 {
-                    let (left, right) = (item.left, item.right);
+                // So is a turned text, as far as its own box reaches (Excel 365's PDFs of `498-rotated-short-row/slanted-lines.xlsx`: not the side padding its clip has).
+                // In a right to left sheet a turned text adds no column (the PDFs of the same workbook's sheet rtl and `slanted-lines-2.xlsx`'s rtl2: 30 and 45 degree texts past
+                // the last column are cut at its edge).
+                if item.reach.is_some() && sheet.right_to_left {
+                    continue;
+                }
+                if item.rotation != 0 {
+                    // A turned text's box counts up to the next cell with a value (the 1 degree text of `slanted-lines.xlsx`, sheet angles, adds no page; alone in its row,
+                    // as measured on 13 sheets of one cell, 1 to 45 degrees, it does).
+                    let (left, right) = item.reach.map_or((item.left, item.right), |(l, r)| (l.max(cell.spans[1].0), r.min(cell.spans[1].1)));
                     if right > left && item.clip.3 > 0.0 && (left < item.cell.0 || right > item.cell.1) {
                         let emu = |v: f32| (v as f64 * EMU_PER_POINT as f64).round() as i64;
                         regions.push(EmuRect::new(emu(left), emu(item.clip.1), emu(right) - emu(left), emu(item.clip.3)));
                     }
                     continue;
                 }
-                if item.rotation != 0 { continue }
                 let width: f32 = item.pieces.iter().map(|piece| {
                     piece.advance.unwrap_or_else(|| {
                         let font = piece.run.as_ref().map(|r| &r.font).unwrap_or(if piece.plain { &item.plain } else { &item.font });
@@ -3878,6 +4357,10 @@ pub(crate) fn missing_glyph_typeface(font: Option<&str>) -> Option<&'static str>
 }
 
 fn cell_font(style: &CellStyle, res: &Resources) -> CellFont {
+    cell_font_cached(style, res, None)
+}
+
+fn cell_font_cached<'a>(style: &'a CellStyle, res: &Resources, boxes_cache: Option<&mut BoxFallbacksCache<'a>>) -> CellFont {
     let mut font = res.font(&TextStyle {
         font_size: style.font_size,
         bold: style.bold,
@@ -3885,10 +4368,32 @@ fn cell_font(style: &CellStyle, res: &Resources) -> CellFont {
         font: style.font.clone(),
         ..TextStyle::default()
     });
+    let own_family = font.family.clone();
     // The characters the typeface has no glyph for (kana and kanji in a Latin typeface) are drawn in the typeface Excel for Windows takes for them, ＭＳ ゴシック or ＭＳ 明朝 by the
     // typeface's family (`missing_glyph_typeface`), not in the system's fallback.
-    if let Some(fallback) = missing_glyph_typeface(style.font.as_deref()).filter(|_| ibis_formats::EXCEL_METRICS == ibis_formats::ExcelMetrics::Windows) {
-        font.fallbacks = Some(gpui_kit::FontFallbacks::from_fonts(vec![fallback.to_string()]));
+    // A typeface the PC lacks: ＭＳ ゴシック, whatever the Normal style's typeface (`Resources::sheet_stand_in`; #400 R3: Microsoft 365 for Windows' PDFs of
+    // test/fixtures/issue400-ea-fallback X1 to X3, the Normal style ＭＳ 明朝 or Calibri), not the system's fallback.
+    let missing = style.font.as_deref().map(str::trim).filter(|n| !n.is_empty() && !res.has_typeface(n)).map(|n| res.sheet_stand_in(n));
+    let mut whole_run = None;
+    if let Some(fallback) = missing_glyph_typeface(style.font.as_deref()).or(missing).filter(|_| ibis_formats::EXCEL_METRICS == ibis_formats::ExcelMetrics::Windows) {
+        let stand_in = res.font(&TextStyle { font: Some(fallback.into()), font_size: style.font_size, bold: style.bold, italic: style.italic, ..TextStyle::default() });
+        if let Some(lacks) = res.lacks_an_ideograph(&stand_in)
+            && let Some(family) = res.whole_run_family()
+        {
+            whole_run = Some((lacks, family));
+        }
+        let mut fallbacks = vec![fallback.to_string()];
+        // On macOS, which has not the typeface, the one it is drawn with here after it (`res.font`: Hiragino Sans for ＭＳ ゴシック): the text system found no face for the
+        // name and took its own for the glyphs (Hiragino Mincho for a Calibri cell's kana), and `fixed_pitch_cells` none that has them, so the kana were not laid out in
+        // ＭＳ ゴシック's half-width cells and a Calibri cell of 72 kana counted 16 to a line of the screen where Excel counts 14 (GitHub issue #305 T25, #407 T14).
+        // (`font_metrics::lacking_typefaces_take_windows_values`: macOS.)
+        if crate::render::font_metrics::lacking_typefaces_take_windows_values() {
+            let drawn = res.font(&TextStyle { font: Some(fallback.into()), font_size: style.font_size, ..TextStyle::default() }).family.to_string();
+            if drawn != fallback {
+                fallbacks.push(drawn);
+            }
+        }
+        font.fallbacks = Some(gpui_kit::FontFallbacks::from_fonts(fallbacks));
     }
     // Stacked vertical cells (rotation == 255) never narrow full-width characters with
     // proportional metrics (`palt`/`pwid` added by `res.font` for uninstalled proportional
@@ -3917,8 +4422,19 @@ fn cell_font(style: &CellStyle, res: &Resources) -> CellFont {
     let metrics = style.font.as_deref().and_then(|name| res.win_row_metrics(name.trim()));
     let win_ascent = metrics.as_ref().map_or(0.0, |m| (m.win_ascent / m.units_per_em) as f32);
     let glyph_top = metrics.as_ref().and_then(|m| m.head_y_max.map(|top| (top / m.units_per_em) as f32)).unwrap_or(0.0);
-    let advances = style.font.as_deref().filter(|name| !res.has_typeface_itself(name)).and_then(crate::render::fallback_widths::korean_office_table);
-    CellFont { font, advances, plain, latin_scale, ascent, descent, rise, leading, win_ascent, glyph_top, runs: Arc::default(), ruby: Arc::default() }
+    let advances = style.font.as_deref().filter(|name| !res.has_typeface_itself(name)).and_then(|name| res.fallback_advance_table(name, style.bold, style.italic));
+    let whole_run = whole_run.map(|(lacks, family): (Arc<dyn Fn(&str) -> bool + Send + Sync>, SharedString)| {
+        let with = |f: &Font| Font { fallbacks: Some(gpui_kit::FontFallbacks::from_fonts(vec![family.to_string()])), ..f.clone() };
+        (lacks, with(&font), with(&plain))
+    });
+    let boxes = match boxes_cache {
+        Some(cache) => cache
+            .entry((style.font.as_deref(), style.bold, style.italic))
+            .or_insert_with(|| Arc::new(BoxFallbacks::new(style, own_family.as_ref(), res)))
+            .clone(),
+        None => Arc::new(BoxFallbacks::new(style, own_family.as_ref(), res)),
+    };
+    CellFont { font, advances, plain, latin_scale, ascent, descent, rise, leading, win_ascent, glyph_top, runs: Arc::default(), ruby: Arc::default(), whole_run, boxes }
 }
 
 /// How far above the text's baseline Excel for Windows prints its furigana, in ems of the text's font: the font's `usWinAscent` plus
@@ -4018,7 +4534,7 @@ fn sparkline_marks(
     let date_values: Option<Vec<f64>> = if group.date_axis {
         group.date_range.as_ref().and_then(|spec| {
             let (sh_name, area) = match spec.rsplit_once('!') {
-                Some((sh, a)) => (Some(sh.trim_matches('\'').replace("''", "'")), a),
+                Some((sh, a)) => (Some(ibis_calc::formula::unquote_sheet(sh)), a),
                 None => (None, spec.as_str()),
             };
             let date_sheet = target_sheet(sh_name.as_deref());
@@ -4384,7 +4900,7 @@ fn scaled_em(pt: f32, scale: f32) -> f32 {
     (ppem * 72.0 / 600.0 / f64::from(scale)) as f32
 }
 
-thread_local! {
+ibis_tls::thread_local! {
     /// The window's device pixels to a pixel of the layout while the screen's cells are measured (`DeviceScale::set`); 1 elsewhere.
     static DEVICE_SCALE: std::cell::Cell<f32> = const { std::cell::Cell::new(1.0) };
 }
@@ -4404,6 +4920,19 @@ impl Drop for DeviceScale {
     }
 }
 
+/// The pitch of the lines of a cell's text on the screen, in pixels of the layout: the standard row of its font at 100 % (at `device` pixels to a pixel of the
+/// layout) times the zoom, a whole number of device pixels (see `text_items_in`). `None` for a typeface that cannot be measured.
+fn screen_line_pitch(style: &CellStyle, px_per_point: f32, device: f32) -> Option<f32> {
+    let font = style.font.as_deref().filter(|_| style.font_size > 0)?;
+    let row = ibis_formats::font_digit::standard_row_px_bold(font, f64::from(style.font_size) / 100.0 * f64::from(device), 96.0, style.bold)?;
+    Some(screen_row_px_at(row, px_per_point, device))
+}
+
+/// `row` pixels of 100 % (at `device` pixels to a pixel of the layout) at the zoom, a whole number of device pixels, in pixels of the layout.
+fn screen_row_px_at(row: u32, px_per_point: f32, device: f32) -> f32 {
+    (row as f32 * px_per_point * 0.75 + 0.5 + 1e-4).floor() / device
+}
+
 fn text_items(cell: &CellText, px_per_point: f32, measure: &dyn Fn(&str, &Font, Advances, f32) -> f32, out: &mut Vec<TextItem>) {
     text_items_in(cell, px_per_point, false, measure, out);
 }
@@ -4415,7 +4944,11 @@ fn text_items_in(cell: &CellText, px_per_point: f32, screen: bool, measure: &dyn
     // and digits sideways in Meiryo / Yu Gothic / BIZ UDGothic (K0237). Only characters selected by
     // `vertical_text::stacked_orientation` (`VerticalGlyph`) take `vertical_text::font`, while half-width brackets and
     // `ｰ` (`Rotated90`) rotate 90 degrees clockwise, and all other characters stand upright in the cell's horizontal font.
-    let font = cell.font.font.clone();
+    // (The East Asian text of a cell whose stand-in lacks one of its ideographs is drawn whole in Microsoft JhengHei: `CellFont::whole_run`.)
+    let (font, plain_font) = match &cell.font.whole_run {
+        Some((lacks, whole, whole_plain)) if lacks(text) => (whole.clone(), whole_plain.clone()),
+        _ => (cell.font.font.clone(), cell.font.plain.clone()),
+    };
     // Excel for Windows prints a font at whole pixels of the printer at the scale it prints at: a stacked text's em is `round(pt * scale * 600 / 72)` pixels and its pitch the printer's standard
     // row of the font at that em (K0145, #325: Excel 365's PDFs of 4 typefaces x 3 sizes at a scale of 0.5018: the em 33 px for Meiryo UI 8 pt where 8 pt x 0.5018 is 33.45, the pitch 52 px
     // = `printed_row` of the metrics at 33 px, where the row of the unscaled 8 pt, 97 px, scaled gives 48.7).
@@ -4440,11 +4973,25 @@ fn text_items_in(cell: &CellText, px_per_point: f32, screen: bool, measure: &dyn
         }
         let mut out: Vec<Piece> = Vec::new();
         let mut place = 0;
+        // A box drawing character the typeface lacks is a piece in the typeface Excel draws it in (`BoxFallbacks`), one paint for each typeface.
+        let mut carried = None;
+        let mut box_paints: Vec<Option<Rc<RunPaint>>> = vec![None; cell.font.boxes.faces.len()];
         for c in text.chars() {
             if c == '\t' {
                 continue;
             }
             let size = base * k * if c.is_ascii() { latin_scale } else { 1.0 };
+            if let Some(face) = cell.font.boxes.face_for(c, &mut carried) {
+                let paint = box_paints[face]
+                    .get_or_insert_with(|| Rc::new(RunPaint { font: cell.font.boxes.faces[face].0.clone(), advances: None, color: None, strike: style.strike, underline: CellUnderline::None }))
+                    .clone();
+                match out.last_mut() {
+                    Some(p) if p.advance.is_none() && p.size == size && p.run.as_ref().is_some_and(|r| Rc::ptr_eq(r, &paint)) => p.text.push(c),
+                    _ => out.push(Piece { text: c.to_string(), size, plain: false, advance: None, run: Some(paint), place, turned: false }),
+                }
+                place += c.len_utf8();
+                continue;
+            }
             let advance = proportional.then(|| fixed_advance(c)).flatten().map(|em| em * base * k);
             if let Some(a) = advance {
                 match out.last_mut() {
@@ -4455,14 +5002,13 @@ fn text_items_in(cell: &CellText, px_per_point: f32, screen: bool, measure: &dyn
             }
             let plain = style.bold && keeps_width(c);
             match out.last_mut() {
-                Some(p) if p.advance.is_none() && p.size == size && p.plain == plain => p.text.push(c),
+                Some(p) if p.advance.is_none() && p.run.is_none() && p.size == size && p.plain == plain => p.text.push(c),
                 _ => out.push(Piece { text: c.to_string(), size, plain, advance: None, run: None, place, turned: false }),
             }
             place += c.len_utf8();
         }
         out
     };
-    let plain_font = cell.font.plain.clone();
     // Lazily created vertical-glyph fonts for stacked-cell characters with `StackedOrientation::VerticalGlyph` only.
     let mut stacked_vert_fonts: Option<(Font, Font)> = None;
     let stacked_char_style = |ch_text: &str, vert_cache: &mut Option<(Font, Font)>| -> (Font, Font, bool) {
@@ -4682,13 +5228,17 @@ fn text_items_in(cell: &CellText, px_per_point: f32, screen: bool, measure: &dyn
     // The screen's row at the zoom, in pixels of the layout: Excel scales the row of 100 % (`row` device pixels at 96 DPI times the device scale, 4/3 of a pixel to the point) by its zoom
     // and rounds it to whole device pixels, a half up (its window's pitch of 8 typefaces at 11 pt at 75, 90, 125, 150 and 200 %: all 47, e.g. Meiryo UI 21 px at 125 % 26, ＭＳ Ｐゴシック
     // 18 px at 125 % 23, Arial 19 px at 150 % 29). This program's zoom draws a point as `px_per_point` pixels, Excel's 100 % as 4/3: Excel's zoom is `px_per_point * 3/4`.
-    let screen_row = |row: u32| -> f32 { (row as f32 * px_per_point * 0.75 + 0.5 + 1e-4).floor() / device };
+    // (`screen_row_px_at`, `screen_line_pitch`)
+    let screen_row = |row: u32| screen_row_px_at(row, px_per_point, device);
     let (dpi, pixel_pt) = if cell.printed { (600.0, 72.0 / 600.0) } else { (96.0, 0.75 / device) };
-    let standard_row = style.font.as_deref().filter(|_| style.font_size > 0).and_then(|font| ibis_formats::font_digit::standard_row_px_bold(font, f64::from(style.font_size) / 100.0 * f64::from(device), dpi, style.bold));
-    let mut pitch = match standard_row {
+    let standard_pitch = if cell.printed {
+        style.font.as_deref().filter(|_| style.font_size > 0).and_then(|font| ibis_formats::font_digit::standard_row_px_bold(font, f64::from(style.font_size) / 100.0, dpi, style.bold)).map(|px| px as f32 * pixel_pt * px_per_point)
+    } else {
+        screen_line_pitch(style, px_per_point, device)
+    };
+    let mut pitch = match standard_pitch {
         _ if stacked_scaled.is_some() => stacked_scaled.map_or(0.0, |(_, pt)| pt) * px_per_point * k,
-        Some(px) if !cell.printed => screen_row(px) * k,
-        Some(px) => px as f32 * pixel_pt * px_per_point * k,
+        Some(pitch) => pitch * k,
         None => line_pitch(style.font.as_deref(), japanese && !is_vertical).map_or(line, |p| p * base * k),
     };
     let unspread_pitch = pitch;
@@ -4755,7 +5305,9 @@ fn text_items_in(cell: &CellText, px_per_point: f32, screen: bool, measure: &dyn
         (cell.font.rise * base + ruby_ascent * ruby_size_of(p) - ascent * base).max(0.0)
     } else { 0. };
     let min_top = top + pad * 0.5 + v_shift_top + ruby_height;
-    if !is_vertical && lines.len() > 1 {
+    // Wrapped lines that begin under the cell are dropped (and the rest placed); lines broken in an unwrapped text are all placed and the
+    // cell cuts them, as Excel shows 春⏎夏 in a row too low for two, centred: the bottom of 春 and the top of 夏 (#458 T20 W2, Excel 365).
+    if wrap_text && !is_vertical && lines.len() > 1 {
         let mut max_lines = 1;
         while max_lines < lines.len() {
             let line_top = min_top + line_offsets[max_lines];
@@ -4893,22 +5445,23 @@ fn text_items_in(cell: &CellText, px_per_point: f32, screen: bool, measure: &dyn
         let angle = angle_degrees.to_radians();
         let (sin, cos) = angle.sin_cos();
 
-        let c1_x = a * sin;
-        let c1_y = -a * cos;
-        let c2_x = w * cos + a * sin;
-        let c2_y = w * sin - a * cos;
-        let c3_x = w * cos - d * sin;
-        let c3_y = w * sin + d * cos;
-        let c4_x = -d * sin;
-        let c4_y = d * cos;
+        // The box's left and right for a line of `length` from the same start, by its corners.
+        let extent_x = |length: f32| {
+            let xs = [a * sin, length * cos + a * sin, length * cos - d * sin, -d * sin];
+            (xs.iter().copied().fold(f32::INFINITY, f32::min), xs.iter().copied().fold(f32::NEG_INFINITY, f32::max))
+        };
 
-        let (min_bx, mut max_bx) = (c1_x.min(c2_x).min(c3_x).min(c4_x), c1_x.max(c2_x).max(c3_x).max(c4_x));
-        let (mut min_by, max_by) = (c1_y.min(c2_y).min(c3_y).min(c4_y), c1_y.max(c2_y).max(c3_y).max(c4_y));
         // The turned box is thicker than `tmAscent + tmDescent` by `extra = standard_row_px - (tmAscent + tmDescent)` on the side away from the text's top
         // (`min_by` by `cos(turn)` and `max_bx` by `sin(turn)`, where `turn` is the angle in 1..=90, counted from 90 for 91..=180; GitHub issue #189, Excel 365's
         // PDFs of Arial, Calibri, Meiryo, ＭＳ 明朝 and 游ゴシック across 15 to 180 degrees).
         let turn = (if style.rotation <= 90 { style.rotation } else { style.rotation - 90 } as f32).to_radians();
-        min_by -= extra * turn.cos();
+        // The box's top and bottom for a line of `length` from the same start: the corners' heights, the top raised by `extra`.
+        let extent_y = |length: f32| {
+            let ys = [-a * cos, length * sin - a * cos, length * sin + d * cos, d * cos];
+            (ys.iter().copied().fold(f32::INFINITY, f32::min) - extra * turn.cos(), ys.iter().copied().fold(f32::NEG_INFINITY, f32::max))
+        };
+        let (min_bx, mut max_bx) = extent_x(w);
+        let (min_by, max_by) = extent_y(w);
         max_bx += extra * turn.sin();
         // The cell's side padding is the same digit-based padding as a 0-degree printed cell (`printed_text_start_pt` / `printed_text_room_padding_pt`):
         // `ceil(digit / 4) + GRID_LINE_PX` printer pixels from the left grid line (`pl`), and `ceil(digit / 4) - 2` from the right (`pr`, so `pl + pr = 2 * ceil(digit / 4) + 6`;
@@ -4938,16 +5491,29 @@ fn text_items_in(cell: &CellText, px_per_point: f32, screen: bool, measure: &dyn
         } else {
             (pad * 0.5 + v_shift_top, pad * 0.5 + v_shift_bottom + acc_shift)
         };
-        // A turned line longer than its cell is high (a height fixed by hand, rows merged) starts where it reads from, whatever the alignment, and
-        // the rest is cut: from the bottom when it reads upward (1 to 90 degrees), from the top when it reads downward (91 to 180). Excel 365's PDF
-        // compares the turned box height against the cell height itself (not less `room_top + room_bottom`: 游ゴシック 20 pt at 75/165 degrees in a 90.6 pt
-        // cell has box height 85.85 pt and keeps its top/center/bottom alignment; K0145 H15 in 30 pt and EMF E_EMF2(b) trigger when the box exceeds the cell height).
-        let too_long = max_by - min_by > bottom - top;
-        let vertical = match vertical {
-            _ if too_long && style.rotation <= 90 => CellVerticalAlign::Bottom,
-            _ if too_long => CellVerticalAlign::Top,
-            v => v,
+        // A turned line longer than the room between the paddings is aligned by the part of it that fits: the most characters from its start whose length,
+        // projected on the cell's height (`length * |sin|`), is no more than the room; the rest runs on past the cell's edge, where the clip cuts it. Upward
+        // (1 to 90 degrees) that moves a top-aligned or centred line up by the characters left out, downward (91 to 180) a bottom-aligned or centred one down,
+        // and a line aligned at its start does not move (GitHub #498: Excel 365's PDFs of 游ゴシック 14 and 20 pt, ＭＳ 明朝 and Arial 20 pt, of 3 and 4 characters,
+        // at 30, 45, 60, 75, 120 and 150 degrees, in rows of 30 to 90 pt: each step of the top-aligned line is one character's advance along the line, and
+        // happens at the row where one more character's length no longer fits; `test/fixtures/office-truth/498-rotated-short-row`).
+        // In a row whose height was made for the text (`row_fits`) all of it counts.
+        let room_along = (bottom - top - room_top - room_bottom).max(0.0);
+        let fitting = |text: &str, whole: f32| if !cell.row_fits && whole * sin.abs() > room_along {
+            text.char_indices()
+                .map(|(at, _)| at)
+                .skip(1)
+                .chain(std::iter::once(text.len()))
+                .map(|end| width(&text[..end], k))
+                .take_while(|w| w * sin.abs() <= room_along)
+                .last()
+                .unwrap_or(0.0)
+        } else {
+            whole
         };
+        let fitted = fitting(&lines[0], total_width);
+        let middle_by = (min_by + max_by) / 2.0;
+        let (min_by, max_by) = if fitted < total_width { extent_y(fitted) } else { (min_by, max_by) };
         let baseline_y0 = match vertical {
             CellVerticalAlign::Top | CellVerticalAlign::Justify => top + room_top - min_by,
             CellVerticalAlign::Center | CellVerticalAlign::Distributed => {
@@ -4961,6 +5527,25 @@ fn text_items_in(cell: &CellText, px_per_point: f32, screen: bool, measure: &dyn
         // every angle and alignment, `tasks/doc/requests/2026-12-02-189-rotated-x-result.md`). Printed cells only: the screen's lines are pixels of 96 dpi.
         let grid_x = if win_turned_90 && cell.printed { -WIN_GRID_ABOVE_LINE_CENTRE_PT * px_per_point } else { 0.0 };
         let (grid_left, grid_right) = (left + grid_x, right + grid_x);
+        // Excel draws a turned cell that has a line on an edge as a parallelogram: its bottom edge stays and its top edge moves over by `height * cot(turn)`, the way the
+        // text leans, so its sides run along the text. The text is aligned across in that parallelogram: its band takes `thickness / sin(turn)` of the width at any
+        // height, and stands over by its middle's height above the room at the bottom times `cot(turn)`; aligned higher in the cell it moves along itself. A cell without
+        // a line, filled or not, is not slanted (GitHub #498: Excel 365's PDFs of 游ゴシック and ＭＳ 明朝 20 pt, 15 to 75 degrees up and 30 and 60 down, three
+        // alignments each way, rows of 54 to 130 pt, and of each border alone, a fill alone and a neighbour's border; `test/fixtures/office-truth/498-rotated-short-row`).
+        let slanted = cell.lined && style.rotation % 90 != 0;
+        let box_x = (min_bx, max_bx);
+        let (min_bx, max_bx) = if slanted {
+            let half = (a + d + extra) / (2.0 * sin.abs());
+            let height = bottom - room_bottom - (baseline_y0 + middle_by);
+            let middle = (min_bx + max_bx) / 2.0 + height * cos / sin;
+            (middle - half, middle + half)
+        } else if fitted < total_width {
+            // Aligned across by the part that fits too: the same PDF's 45 degree texts of 8 characters in rows of 30 pt, and those of 10 at 60, 75, 105 and 120 degrees.
+            let (from, to) = extent_x(fitted);
+            (from, to + extra * turn.sin())
+        } else {
+            (min_bx, max_bx)
+        };
         let baseline_x0 = match style.align {
             CellAlign::Center | CellAlign::CenterAcross | CellAlign::Distributed => (grid_left + pad_left + grid_right - pad_right - (min_bx + max_bx)) / 2.0,
             CellAlign::Right => {
@@ -4982,6 +5567,28 @@ fn text_items_in(cell: &CellText, px_per_point: f32, screen: bool, measure: &dyn
                 grid_left + pad_left + indent - min_bx
             }
         };
+        // The columns a turned text adds to the print (`measure_printed_text_regions`), as its alignment lets a text run on: a text aligned right adds none on its right (nor a
+        // General one turned downward, which is), a General number adds what one aligned left would with all its digits (not those shown in the column), and only the part of the line that fits its row counts. Turned a right angle,
+        // it adds none. That of a slanted cell is where it is drawn. (Excel 365's pages of 759 sheets of one text, `test/fixtures/office-truth/498-rotated-short-row/turned-pages.tsv`: 15 angles,
+        // 5 alignments, 11 and 36 pt, 1, 3 and 8 characters, rows of 60 and 150 pt, with lines, fills and neighbours. The padding on its right counts: a 36 pt M at 5 degrees, 33 pt wide in a column of 40, adds one.)
+        let reach = if slanted {
+            (baseline_x0 + box_x.0, baseline_x0 + box_x.1)
+        } else {
+            let runs_right = match style.align {
+                CellAlign::Right => false,
+                CellAlign::General => style.rotation < 90,
+                _ => true,
+            } && style.rotation % 90 != 0;
+            let to = match style.align {
+                CellAlign::General if kind == CellKind::Number => {
+                    let (from, to) = extent_x(fitting(&cell.text, width(&cell.text, k)));
+                    grid_left + pad_left + indent + to + extra * turn.sin() - from
+                }
+                CellAlign::General => grid_left + pad_left + indent + max_bx - min_bx,
+                _ => baseline_x0 + max_bx,
+            } + pad_right;
+            (baseline_x0 + min_bx, if runs_right { to } else { to.min(right) })
+        };
 
         // Excel for Windows lays a turned line's box out with the unturned font's metrics and draws it from the box's top (`TA_TOP` reference point `(baseline_x0 + a * sin, baseline_y0 - a * cos)`),
         // where GDI puts the baseline the turned font's ascent below (`turned_ascent_px`), not the unturned one's. In Excel's PDF output (600 dpi, GitHub issue #189, verified across all 1,008 cells
@@ -5000,6 +5607,9 @@ fn text_items_in(cell: &CellText, px_per_point: f32, screen: bool, measure: &dyn
         } else {
             (baseline_x0, baseline_y0)
         };
+        // A turned text passes the sides of its column, over whatever is beside it: Excel cuts it at the row and at its own box with the side padding only
+        // (its PDF of `498-rotated-short-row/slanted-lines.xlsx`, sheet unlined: 30, 45, 90, 135 and 180 degrees between filled cells).
+        let clip = (baseline_x0 + box_x.0 - pad_left, top, box_x.1 - box_x.0 + pad_left + pad_right, bottom - top);
         let pieces = pieces_as_seen(segments(&lines[0], k), false);
         out.push(TextItem {
             advances: cell.font.advances,
@@ -5015,8 +5625,9 @@ fn text_items_in(cell: &CellText, px_per_point: f32, screen: bool, measure: &dyn
             baseline: baseline_y0,
             underline: style.underline,
             strike: style.strike,
-            clip: (left, top, right - left, bottom - top),
+            clip,
             cell: (left, right),
+            reach: Some(reach),
             font_size: base,
             rotation: style.rotation,
             stacked_rotate: false,
@@ -5163,6 +5774,7 @@ fn text_items_in(cell: &CellText, px_per_point: f32, screen: bool, measure: &dyn
                             (cl, top, cr - cl, bottom - top)
                         },
                         cell: (left, right),
+                        reach: None,
                         font_size: em / k.max(1e-6),
                         rotation: style.rotation,
                         stacked_rotate,
@@ -5323,7 +5935,15 @@ fn text_items_in(cell: &CellText, px_per_point: f32, screen: bool, measure: &dyn
                 let length: usize = cut.iter().map(|p| p.text.len()).sum();
                 for mut p in pieces_as_seen(cut, false) {
                     p.plain = false;
-                    p.run = Some(paint.clone());
+                    // A box drawing character's typeface (`BoxFallbacks`) is for the cell's typeface, which lacks it: a part in its own typeface draws it in that one.
+                    p.run = Some(match p.run.take().filter(|_| found.is_none()) {
+                        Some(boxed) => {
+                            let mut f = boxed.font.clone();
+                            (f.weight, f.style) = (paint.font.weight, paint.font.style);
+                            Rc::new(RunPaint { font: f, advances: None, color: paint.color, strike: paint.strike, underline: paint.underline })
+                        }
+                        None => paint.clone(),
+                    });
                     p.place += place;
                     out.push(p);
                 }
@@ -5373,9 +5993,11 @@ fn text_items_in(cell: &CellText, px_per_point: f32, screen: bool, measure: &dyn
             right: r,
             baseline,
             underline: if rich.is_some() && pieces_rich { CellUnderline::None } else { style.underline },
-            strike: style.strike && !pieces_rich,
+            // (A box drawing character's piece in its own typeface, `BoxFallbacks`, is struck as a piece and underlined with the line: only rich text's pieces take both.)
+            strike: style.strike && !(rich.is_some() && pieces_rich),
             clip: (clip_left, top, clip_right - clip_left, bottom - top),
             cell: (left, right),
+            reach: None,
             font_size: base,
             rotation: style.rotation,
             stacked_rotate,
@@ -5414,6 +6036,7 @@ fn text_items_in(cell: &CellText, px_per_point: f32, screen: bool, measure: &dyn
                 strike: false,
                 clip: (clip_left, top, clip_right - clip_left, bottom - top),
                 cell: (left, right),
+                reach: None,
                 font_size: ruby_size,
                 rotation: 0,
                 stacked_rotate: false,
@@ -5582,6 +6205,10 @@ pub(crate) fn cell_or_default_style(sheet: &Sheet, default_style: Option<&CellSt
 /// `text` typed into the cell at (`row`, `column`) whose box is `cell` (width, height) pixels, `px_per_point`
 /// pixels to a point, laid out as `text_items` lays out that cell's shown text.
 pub(crate) fn edit_layout(ts: &WindowTextSystem, sheet: &Sheet, default_style: Option<&CellStyle>, res: &Resources, row: u32, column: u32, text: &str, runs: Option<Arc<Vec<ibis_doc_model::CellRun>>>, origin: (f32, f32), cell: (f32, f32), px_per_point: f32, max_width: f32) -> EditLayout {
+    // The lines are where the sheet draws them: at the window's device pixels, as the sheet's own text is (a wrapped text moved by half a pixel a line
+    // when its cell was edited on a window of 200 %).
+    let device = ibis_office_base::picture_cache::display_scale();
+    let _device = DeviceScale::set(device);
     let own = sheet.cell(row, column);
     let mut style = cell_or_default_style(sheet, default_style, row, column);
     // What is typed is text, whatever the cell held: laid out as a number or a logical value it would not wrap, and show as
@@ -5618,13 +6245,13 @@ pub(crate) fn edit_layout(ts: &WindowTextSystem, sheet: &Sheet, default_style: O
     );
     let measure = |t: &str, f: &Font, advances: Advances, size: f32| -> f32 {
         let run = TextRun { len: t.len(), font: f.clone(), color: black(), background_color: None, underline: None, strikethrough: None };
-        let mut line = ts.shape_line(SharedString::from(t.to_string()), px(size), &[run], None);
+        let mut line = ts.shape_line(SharedString::from(t.to_string()), px(size), &crate::render::shape_view::arabic_ligature_runs(t, &[run]), None);
         whole_point_advances(&mut line, px_per_point, 1.0, false, true, None, advances.map(|a| (t, a)), Some((ts, f)));
         f32::from(line.width)
     };
     // Bottom-aligned single lines share their row's baseline, the highest any of them asks for.
     let gap_of = |s: &CellStyle, t: &str| -> Option<f32> {
-        let probe = CellText { text: t.to_string(), kind: CellKind::Text, general: None, style: s.clone(), font: font.clone(), rect: (0.0, 0.0, 0.0, 0.0), spans: [(0.0, 0.0); 3], row_gap: None, row_below: None, runs: None, phonetic: None, checkbox: None, printed: false, text_extra: 0.0, scaled: None, merged: false };
+        let probe = CellText { text: t.to_string(), kind: CellKind::Text, general: None, style: s.clone(), font: font.clone(), rect: (0.0, 0.0, 0.0, 0.0), spans: [(0.0, 0.0); 3], row_gap: None, row_below: None, runs: None, phonetic: None, checkbox: None, printed: false, text_extra: 0.0, scaled: None, merged: false, lined: false, row_fits: false };
         bottom_gap(&probe)
     };
     let mut row_gap = gap_of(&style, text);
@@ -5651,7 +6278,7 @@ pub(crate) fn edit_layout(ts: &WindowTextSystem, sheet: &Sheet, default_style: O
         runs: runs.clone(),
         phonetic: None, checkbox: None,
         printed: false,
-        text_extra: 0.0, scaled: None, merged: false,
+        text_extra: 0.0, scaled: None, merged: false, lined: false, row_fits: false,
     };
     let total = |t: &TextItem| -> f32 { t.pieces.iter().map(|p| p.advance.unwrap_or_else(|| measure(&p.text, if p.plain { &t.plain } else { &t.font }, p.run.as_ref().map_or(t.advances, |r| r.advances), p.size))).sum() };
     // The widest line, to give a box that does not wrap the room it needs.
@@ -5717,7 +6344,7 @@ pub(crate) fn edit_layout(ts: &WindowTextSystem, sheet: &Sheet, default_style: O
                         strikethrough: p.run.as_ref().map_or(t.strike, |r| r.strike).then(|| StrikethroughStyle { thickness: px((p.size / 14.0).max(0.5)), color: Some(color) }),
                     };
                     let runs=super::formula_reference::color_runs(&plain,piece_start,p.text.len(),run);
-                    let mut line = ts.shape_line(SharedString::from(p.text.clone()), px(p.size), &runs, None);
+                    let mut line = ts.shape_line(SharedString::from(p.text.clone()), px(p.size), &crate::render::shape_view::arabic_ligature_runs(&p.text, &runs), None);
                     whole_point_advances(&mut line, px_per_point, 1.0, false, true, None, Some(&p.text).zip(p.run.as_ref().map_or(t.advances, |r| r.advances)).map(|(text, a)| (text.as_str(), a)), runs.first().map(|r| (&***ts, &r.font)));
                     let w = f32::from(line.width);
                     (Some(line), w)
@@ -5752,10 +6379,8 @@ pub(crate) fn edit_layout(ts: &WindowTextSystem, sheet: &Sheet, default_style: O
     // Text ending in a line break: the caret waits on an empty line after it.
     if text.ends_with('\n') {
         if let Some(last) = lines.last() {
-            let pitch = match style.font.as_deref().filter(|_| style.font_size > 0).and_then(|font| ibis_formats::font_digit::standard_row_px(font, f64::from(style.font_size) / 100.0, 96.0)) {
-                Some(px) => px as f32 * 0.75 * px_per_point,
-                None => line_pitch(style.font.as_deref(), text.chars().any(|c| !c.is_ascii())).unwrap_or(1.2) * style.font_size as f32 / 100.0 * px_per_point,
-            };
+            let pitch = screen_line_pitch(&style, px_per_point, device)
+                .unwrap_or_else(|| line_pitch(style.font.as_deref(), text.chars().any(|c| !c.is_ascii())).unwrap_or(1.2) * style.font_size as f32 / 100.0 * px_per_point);
             let (a, d, x0) = (last.ascent, last.descent, lines[0].x0);
             let baseline = last.baseline + pitch;
             lines.push(EditLine { pieces: Vec::new(), baseline, ascent: a, descent: d, start: text.len(), end: text.len(), x0 });
@@ -6114,10 +6739,10 @@ mod tests {
     /// newline in debug), so no piece holds one and the letters stack on.
     #[test]
     fn stacked_text_with_a_line_break_shapes_no_newline() {
-        let cell = CellText { runs: None, phonetic: None, checkbox: None, printed: false, text_extra: 0.0, scaled: None, merged: false,
+        let cell = CellText { runs: None, phonetic: None, checkbox: None, printed: false, text_extra: 0.0, scaled: None, merged: false, lined: false, row_fits: false,
             text: "ab\ncd".into(), kind: CellKind::Text, general: None,
             style: CellStyle { rotation: 255, wrap: true, font_size: 1000, ..Default::default() },
-            font: CellFont { advances: None, font: font("Arial"), plain: font("Arial"), latin_scale: 1., ascent: 0.8, descent: 0.2, rise: 0.8, leading: 0.0, win_ascent: 0.0, glyph_top: 0.0, runs: std::sync::Arc::default(), ruby: std::sync::Arc::default() },
+            font: CellFont { advances: None, font: font("Arial"), plain: font("Arial"), latin_scale: 1., ascent: 0.8, descent: 0.2, rise: 0.8, leading: 0.0, win_ascent: 0.0, glyph_top: 0.0, runs: std::sync::Arc::default(), ruby: std::sync::Arc::default(), whole_run: Default::default(), boxes: std::sync::Arc::default() },
             rect: (0., 0., 100., 200.), spans: [(0., 100.); 3], row_gap: None, row_below: None,
         };
         let measure = |t: &str, _: &gpui_kit::Font, _: Advances, _: f32| {
@@ -6141,10 +6766,10 @@ mod tests {
             let start = super::printed_text_start_pt(Some(face), 2000);
             let px = 72.0 / 600.0;
             for (align, text) in [(CellAlign::Left, "\u{7e26}"), (CellAlign::Right, "\u{7e26}"), (CellAlign::Left, "\u{7e26}\n\u{66f8}\n\u{5b57}"), (CellAlign::Right, "\u{7e26}\n\u{66f8}\n\u{5b57}")] {
-                let cell = CellText { runs: None, phonetic: None, checkbox: None, printed: true, text_extra: 0.0, scaled: None, merged: false,
+                let cell = CellText { runs: None, phonetic: None, checkbox: None, printed: true, text_extra: 0.0, scaled: None, merged: false, lined: false, row_fits: false,
                     text: text.into(), kind: CellKind::Text, general: None,
                     style: CellStyle { rotation: 255, wrap: true, font_size: 2000, align, font: Some(face.into()), ..Default::default() },
-                    font: CellFont { advances: None, font: font(face), plain: font(face), latin_scale: 1., ascent: 0.88, descent: 0.12, rise: 0.88, leading: 0.0, win_ascent: 0.0, glyph_top: 0.0, runs: std::sync::Arc::default(), ruby: std::sync::Arc::default() },
+                    font: CellFont { advances: None, font: font(face), plain: font(face), latin_scale: 1., ascent: 0.88, descent: 0.12, rise: 0.88, leading: 0.0, win_ascent: 0.0, glyph_top: 0.0, runs: std::sync::Arc::default(), ruby: std::sync::Arc::default(), whole_run: Default::default(), boxes: std::sync::Arc::default() },
                     rect: (0., 0., 300., 200.), spans: [(0., 300.); 3], row_gap: None, row_below: None,
                 };
                 let measure = |t: &str, _: &gpui_kit::Font, _: Advances, size: f32| t.chars().count() as f32 * size;
@@ -6179,10 +6804,10 @@ mod tests {
             let Some(row) = ibis_formats::font_digit::standard_row_px(face, 20.0, 600.0) else { return };
             let (above, below, row) = (above as f32 * 0.12, below as f32 * 0.12, row as f32 * 0.12);
             for vertical in [CellVerticalAlign::Bottom, CellVerticalAlign::Top] {
-                let cell = CellText { runs: None, phonetic: None, checkbox: None, printed: true, text_extra: 0.0, scaled: None, merged: false,
+                let cell = CellText { runs: None, phonetic: None, checkbox: None, printed: true, text_extra: 0.0, scaled: None, merged: false, lined: false, row_fits: false,
                     text: "\u{7e26}\u{66f8}\u{5b57}\n\u{66f8}\n\u{5b57}\u{7e26}".into(), kind: CellKind::Text, general: None,
                     style: CellStyle { rotation: 255, wrap: true, font_size: 2000, align: CellAlign::Right, vertical, font: Some(face.into()), ..Default::default() },
-                    font: CellFont { advances: None, font: font(face), plain: font(face), latin_scale: 1., ascent: 0.88, descent: 0.12, rise: 0.88, leading: 0.0, win_ascent: 0.0, glyph_top: 0.0, runs: std::sync::Arc::default(), ruby: std::sync::Arc::default() },
+                    font: CellFont { advances: None, font: font(face), plain: font(face), latin_scale: 1., ascent: 0.88, descent: 0.12, rise: 0.88, leading: 0.0, win_ascent: 0.0, glyph_top: 0.0, runs: std::sync::Arc::default(), ruby: std::sync::Arc::default(), whole_run: Default::default(), boxes: std::sync::Arc::default() },
                     rect: (0., 0., 300., 150.), spans: [(0., 300.); 3], row_gap: None, row_below: None,
                 };
                 let measure = |t: &str, _: &gpui_kit::Font, _: Advances, size: f32| t.chars().count() as f32 * size;
@@ -6218,10 +6843,10 @@ mod tests {
     #[test]
     fn the_columns_of_a_rich_stacked_text_have_the_sizes_of_their_characters() {
         let run = |text: &str, size: u32| ibis_doc_model::CellRun { text: text.into(), font: None, size: Some(size), bold: None, italic: None, underline: None, strike: None, color: None };
-        let cell = CellText { runs: Some(std::sync::Arc::new(vec![run("abc", 700), run("\ndef", 800)])), phonetic: None, checkbox: None, printed: false, text_extra: 0.0, scaled: None, merged: false,
+        let cell = CellText { runs: Some(std::sync::Arc::new(vec![run("abc", 700), run("\ndef", 800)])), phonetic: None, checkbox: None, printed: false, text_extra: 0.0, scaled: None, merged: false, lined: false, row_fits: false,
             text: "abc\ndef".into(), kind: CellKind::Text, general: None,
             style: CellStyle { rotation: 255, wrap: true, font_size: 800, ..Default::default() },
-            font: CellFont { advances: None, font: font("Arial"), plain: font("Arial"), latin_scale: 1., ascent: 0.8, descent: 0.2, rise: 0.8, leading: 0.0, win_ascent: 0.0, glyph_top: 0.0, runs: std::sync::Arc::default(), ruby: std::sync::Arc::default() },
+            font: CellFont { advances: None, font: font("Arial"), plain: font("Arial"), latin_scale: 1., ascent: 0.8, descent: 0.2, rise: 0.8, leading: 0.0, win_ascent: 0.0, glyph_top: 0.0, runs: std::sync::Arc::default(), ruby: std::sync::Arc::default(), whole_run: Default::default(), boxes: std::sync::Arc::default() },
             rect: (0., 0., 100., 200.), spans: [(0., 100.); 3], row_gap: None, row_below: None,
         };
         let measure = |t: &str, _: &gpui_kit::Font, _: Advances, size: f32| t.chars().count() as f32 * size * 0.5;
@@ -6235,10 +6860,10 @@ mod tests {
     /// K0145 / #325: a printed stacked text in a cell too narrow for its columns is drawn whole (Excel 365's PDF draws the columns that pass the cell's sides): the clip of each column holds it.
     #[test]
     fn a_printed_stacked_text_in_a_narrow_cell_is_clipped_to_none_of_its_columns() {
-        let cell = CellText { runs: None, phonetic: None, checkbox: None, printed: true, text_extra: 0.0, scaled: None, merged: false,
+        let cell = CellText { runs: None, phonetic: None, checkbox: None, printed: true, text_extra: 0.0, scaled: None, merged: false, lined: false, row_fits: false,
             text: "あいうえおかきくけこさしすせそたちつてと".into(), kind: CellKind::Text, general: None,
             style: CellStyle { rotation: 255, wrap: true, font_size: 800, ..Default::default() },
-            font: CellFont { advances: None, font: font("Arial"), plain: font("Arial"), latin_scale: 1., ascent: 0.8, descent: 0.2, rise: 0.8, leading: 0.0, win_ascent: 0.0, glyph_top: 0.0, runs: std::sync::Arc::default(), ruby: std::sync::Arc::default() },
+            font: CellFont { advances: None, font: font("Arial"), plain: font("Arial"), latin_scale: 1., ascent: 0.8, descent: 0.2, rise: 0.8, leading: 0.0, win_ascent: 0.0, glyph_top: 0.0, runs: std::sync::Arc::default(), ruby: std::sync::Arc::default(), whole_run: Default::default(), boxes: std::sync::Arc::default() },
             rect: (0., 0., 14., 45.), spans: [(0., 14.); 3], row_gap: None, row_below: None,
         };
         let measure = |t: &str, _: &gpui_kit::Font, _: Advances, size: f32| t.chars().count() as f32 * size;
@@ -6269,10 +6894,10 @@ mod tests {
         );
         let extra = row_px as f32 * 72.0 / 600.0 - (a + d);
         for rotation in [30u8, 45, 60, 89] {
-            let cell = CellText { runs: None, phonetic: None, checkbox: None, printed: false, text_extra: 0.0, scaled: None, merged: false,
+            let cell = CellText { runs: None, phonetic: None, checkbox: None, printed: false, text_extra: 0.0, scaled: None, merged: false, lined: false, row_fits: false,
                 text: "回転文字".into(), kind: CellKind::Text, general: None,
                 style: CellStyle { align: CellAlign::Center, vertical: ibis_doc_model::CellVerticalAlign::Center, rotation, font_size: 1100, ..Default::default() },
-                font: CellFont { advances: None, font: font("Arial"), plain: font("Arial"), latin_scale: 1., ascent: 0.9849, descent: 0.3022, rise: 0.9849, leading: 0.0, win_ascent: 0.0, glyph_top: 0.0, runs: std::sync::Arc::default(), ruby: std::sync::Arc::default() },
+                font: CellFont { advances: None, font: font("Arial"), plain: font("Arial"), latin_scale: 1., ascent: 0.9849, descent: 0.3022, rise: 0.9849, leading: 0.0, win_ascent: 0.0, glyph_top: 0.0, runs: std::sync::Arc::default(), ruby: std::sync::Arc::default(), whole_run: Default::default(), boxes: std::sync::Arc::default() },
                 rect: (0., 0., 84.6, 80.), spans: [(0., 84.6); 3], row_gap: None, row_below: None,
             };
             let measure = |t: &str, _: &gpui_kit::Font, _: Advances, size: f32| t.chars().count() as f32 * size;
@@ -6289,16 +6914,16 @@ mod tests {
         }
     }
 
-    /// K0145 H15: a turned line longer than its cell is high starts where it reads from, whatever the vertical alignment (Excel 365's PDF,
-    /// `scripts/corpus/gen_k0145_short_rows.py`): turned up (90 degrees) its start is at the bottom, turned down (180) at the top. A line that fits
-    /// keeps its alignment.
+    /// K0145 H15 and GitHub #498: a turned line longer than its cell is high keeps its alignment, by the part of it from its start that fits (Excel 365's PDF of
+    /// `scripts/corpus/gen_k0145_short_rows.py`, 12 characters of 14 pt at 90 and 180 degrees in a row of 30 pt: the first character's end is 10 pt from the bottom
+    /// aligned at the top, 4.4 pt apart for each alignment). Aligned where it starts it does not move; the others stand off it by the part's room, the centred one half way.
     #[test]
-    fn a_turned_line_longer_than_its_cell_starts_where_it_reads_from() {
+    fn a_turned_line_longer_than_its_cell_keeps_its_alignment_by_the_part_that_fits() {
         let baseline = |rotation: u8, vertical: ibis_doc_model::CellVerticalAlign, chars: usize| {
-            let cell = CellText { runs: None, phonetic: None, checkbox: None, printed: false, text_extra: 0.0, scaled: None, merged: false,
+            let cell = CellText { runs: None, phonetic: None, checkbox: None, printed: false, text_extra: 0.0, scaled: None, merged: false, lined: false, row_fits: false,
                 text: "縦".repeat(chars), kind: CellKind::Text, general: None,
                 style: CellStyle { align: CellAlign::Center, vertical, rotation, font_size: 1400, ..Default::default() },
-                font: CellFont { advances: None, font: font("Arial"), plain: font("Arial"), latin_scale: 1., ascent: 0.9849, descent: 0.3022, rise: 0.9849, leading: 0.0, win_ascent: 0.0, glyph_top: 0.0, runs: std::sync::Arc::default(), ruby: std::sync::Arc::default() },
+                font: CellFont { advances: None, font: font("Arial"), plain: font("Arial"), latin_scale: 1., ascent: 0.9849, descent: 0.3022, rise: 0.9849, leading: 0.0, win_ascent: 0.0, glyph_top: 0.0, runs: std::sync::Arc::default(), ruby: std::sync::Arc::default(), whole_run: Default::default(), boxes: std::sync::Arc::default() },
                 rect: (0., 0., 40., 30.), spans: [(0., 40.); 3], row_gap: None, row_below: None,
             };
             let measure = |t: &str, _: &gpui_kit::Font, _: Advances, size: f32| t.chars().count() as f32 * size;
@@ -6307,12 +6932,60 @@ mod tests {
             out[0].baseline
         };
         use ibis_doc_model::CellVerticalAlign::{Bottom, Center, Top};
-        for (rotation, start) in [(90u8, Bottom), (180, Top)] {
-            for vertical in [Top, Center, Bottom] {
-                assert_eq!(baseline(rotation, vertical, 12), baseline(rotation, start, 12), "rotation {rotation}, {vertical:?}: 12 characters in 30 pt");
+        for rotation in [90u8, 180] {
+            let (top, center, bottom) = (baseline(rotation, Top, 12), baseline(rotation, Center, 12), baseline(rotation, Bottom, 12));
+            assert!(top < bottom, "rotation {rotation}: 12 characters in 30 pt, top {top}, bottom {bottom}");
+            assert!((center - (top + bottom) / 2.0).abs() < 0.01, "rotation {rotation}: centred {center} half way between {top} and {bottom}");
+            // The line aligned where it starts is where the part that fits puts it, whatever the length: 12 characters stand as 2 do.
+            let start = if rotation == 90 { Bottom } else { Top };
+            assert_eq!(baseline(rotation, start, 12), baseline(rotation, start, 2), "rotation {rotation}: aligned at its start");
+        }
+    }
+
+    /// GitHub #498 beside K0145: in a row the file and the person left to be fitted, a turned text a little longer than the row (the row and the drawing measure a text apart: a
+    /// typeface drawn for another) is placed by its whole length, as Excel's are there (its fitted row holds the text), and the part that fits places it only in a row fixed by hand. Laid
+    /// out from the sheet, as the screen and the PDF are: 20 kana of 11 pt, centred, in a row 5 pt shorter than `text_items` needs.
+    #[test]
+    fn a_turned_text_in_a_row_fitted_to_it_is_placed_by_its_whole_length() {
+        use super::{LayoutContext, Part, layout};
+        use ibis_doc_model::{CellValue, CellVerticalAlign, EMU_PER_POINT, Sheet, SheetCell};
+        // The middle of the text's length below the row's middle, in points.
+        let off_middle = |rotation: u8, chars: usize, height: f64, fixed: bool, printed_from_limit: bool| {
+            let text = "あ".repeat(chars);
+            let mut sheet = Sheet::default();
+            sheet.styles = vec![CellStyle { rotation, vertical: CellVerticalAlign::Center, font_size: 1100, ..Default::default() }];
+            sheet.columns = vec![40 * EMU_PER_POINT];
+            sheet.rows = vec![(height * EMU_PER_POINT as f64) as i64];
+            if fixed {
+                sheet.custom_rows.insert(0);
             }
-            // One character fits: the alignments differ.
-            assert_ne!(baseline(rotation, Top, 1), baseline(rotation, Bottom, 1), "rotation {rotation}: one character");
+            if printed_from_limit {
+                sheet.printed_rows_at_limit.insert(0);
+            }
+            sheet.put_cell(0, 0, Some(SheetCell { runs: None, phonetic: None, row: 0, column: 0, value: CellValue::Text(text.clone().into()), text: text.clone(), kind: CellKind::Text, formula: None, style: 0 }));
+            let fonts = vec![CellFont { advances: None, font: font("Arial"), plain: font("Arial"), latin_scale: 1., ascent: 0.8, descent: 0.2, rise: 0.8, leading: 0.0, win_ascent: 0.0, glyph_top: 0.0, runs: std::sync::Arc::default(), ruby: std::sync::Arc::default(), whole_run: Default::default(), boxes: std::sync::Arc::default() }];
+            let context = LayoutContext { print: false, print_scale: 1.0, breaks: Default::default(), fonts, sheets: Default::default(), images: Default::default(), column_style_to: Default::default() };
+            let laid = layout(&sheet, 1.0 / EMU_PER_POINT as f32, &context, None, Part::All);
+            let measure = |t: &str, _: &gpui_kit::Font, _: Advances, size: f32| t.chars().count() as f32 * size;
+            let mut out = Vec::new();
+            text_items(&laid.cells[0], 1., &measure, &mut out);
+            let length = chars as f32 * 11.0;
+            let up = if rotation == 90 { -1.0 } else { 1.0 };
+            out[0].baseline + up * length / 2.0 - height as f32 / 2.0
+        };
+        for rotation in [90u8, 180] {
+            let (fitted, fixed) = (off_middle(rotation, 20, 215.0, false, false), off_middle(rotation, 20, 215.0, true, false));
+            // The room at the two ends of the cell is not the same: under a point apart.
+            assert!(fitted.abs() < 1.0, "rotation {rotation}: the text's middle is {fitted} pt off the middle of the row fitted to it");
+            assert!((fixed - fitted).abs() > 2.0, "rotation {rotation}: in a row fixed by hand the part that fits is centred: {fixed}, {fitted}");
+            // 50 kana do not fit the highest row there is (409.5 pt, where Excel's fitted row stops): the part that fits places them there, fixed or not.
+            let most = f64::from(crate::headers::MAX_ROW_HEIGHT_PT);
+            // The same where the printed layout made that row the printer's (a little lower).
+            for (height, printed) in [(most, false), (most - 0.06, true)] {
+                let (stopped, fixed) = (off_middle(rotation, 50, height, false, printed), off_middle(rotation, 50, height, true, printed));
+                assert_eq!(stopped, fixed, "rotation {rotation}: a fitted row stopped at {height} pt");
+                assert!(stopped.abs() > 2.0, "rotation {rotation}: the part that fits is centred: {stopped}");
+            }
         }
     }
 
@@ -6322,10 +6995,10 @@ mod tests {
     #[test]
     fn a_turned_texts_standard_alignment_is_right_from_90_degrees_and_the_box_margin_moves_it_left() {
         let at = |rotation: u8, align: CellAlign, leading: f32| {
-            let cell = CellText { runs: None, phonetic: None, checkbox: None, printed: false, text_extra: 0.0, scaled: None, merged: false,
+            let cell = CellText { runs: None, phonetic: None, checkbox: None, printed: false, text_extra: 0.0, scaled: None, merged: false, lined: false, row_fits: false,
                 text: "回転文字".into(), kind: CellKind::Text, general: None,
                 style: CellStyle { align, vertical: ibis_doc_model::CellVerticalAlign::Center, rotation, font_size: 1050, ..Default::default() },
-                font: CellFont { advances: None, font: font("Arial"), plain: font("Arial"), latin_scale: 1., ascent: 0.9849, descent: 0.3022, rise: 0.9849, leading, win_ascent: 0.0, glyph_top: 0.0, runs: std::sync::Arc::default(), ruby: std::sync::Arc::default() },
+                font: CellFont { advances: None, font: font("Arial"), plain: font("Arial"), latin_scale: 1., ascent: 0.9849, descent: 0.3022, rise: 0.9849, leading, win_ascent: 0.0, glyph_top: 0.0, runs: std::sync::Arc::default(), ruby: std::sync::Arc::default(), whole_run: Default::default(), boxes: std::sync::Arc::default() },
                 rect: (0., 0., 84.6, 80.), spans: [(0., 84.6); 3], row_gap: None, row_below: None,
             };
             let measure = |t: &str, _: &gpui_kit::Font, _: Advances, size: f32| t.chars().count() as f32 * size;
@@ -6468,14 +7141,14 @@ mod tests {
         // positive for 1..=89 deg (sin < 0), negative for 91..=179 deg (sin > 0), and exact at 90/180 deg.
         let left_for = |printed: bool, rotation: u8, glyph_top: f32| {
             let cell = CellText {
-                runs: None, phonetic: None, checkbox: None, printed, text_extra: 0.0, scaled: None, merged: false,
+                runs: None, phonetic: None, checkbox: None, printed, text_extra: 0.0, scaled: None, merged: false, lined: false, row_fits: false,
                 text: "かきくけ".into(), kind: CellKind::Text, general: None,
                 style: CellStyle { align: CellAlign::Right, vertical: ibis_doc_model::CellVerticalAlign::Bottom, rotation, font_size: 1050, ..Default::default() },
                 font: CellFont {
                     advances: None, font: font("Arial"), plain: font("Arial"), latin_scale: 1.,
                     ascent: 0.859375, descent: 0.140625, rise: 0.859375, leading: 0.0,
                     win_ascent: glyph_top, glyph_top,
-                    runs: std::sync::Arc::default(), ruby: std::sync::Arc::default(),
+                    runs: std::sync::Arc::default(), ruby: std::sync::Arc::default(), whole_run: Default::default(), boxes: std::sync::Arc::default(),
                 },
                 rect: (0., 0., 120., 100.), spans: [(0., 120.); 3], row_gap: None, row_below: None,
             };
@@ -6506,10 +7179,10 @@ mod tests {
     #[test]
     fn a_printed_turned_text_is_counted_from_the_grid_line_at_every_angle_and_alignment() {
         let at = |printed: bool, rotation: u8, align: CellAlign| {
-            let cell = CellText { runs: None, phonetic: None, checkbox: None, printed, text_extra: 0.0, scaled: None, merged: false,
+            let cell = CellText { runs: None, phonetic: None, checkbox: None, printed, text_extra: 0.0, scaled: None, merged: false, lined: false, row_fits: false,
                 text: "かきくけ".into(), kind: CellKind::Text, general: None,
                 style: CellStyle { align, vertical: ibis_doc_model::CellVerticalAlign::Center, rotation, font_size: 1050, ..Default::default() },
-                font: CellFont { advances: None, font: font("Arial"), plain: font("Arial"), latin_scale: 1., ascent: 0.859, descent: 0.141, rise: 0.859, leading: 0.0, win_ascent: 0.0, glyph_top: 0.0, runs: std::sync::Arc::default(), ruby: std::sync::Arc::default() },
+                font: CellFont { advances: None, font: font("Arial"), plain: font("Arial"), latin_scale: 1., ascent: 0.859, descent: 0.141, rise: 0.859, leading: 0.0, win_ascent: 0.0, glyph_top: 0.0, runs: std::sync::Arc::default(), ruby: std::sync::Arc::default(), whole_run: Default::default(), boxes: std::sync::Arc::default() },
                 rect: (0., 0., 84.6, 80.), spans: [(0., 84.6); 3], row_gap: None, row_below: None,
             };
             let measure = |t: &str, _: &gpui_kit::Font, _: Advances, size: f32| t.chars().count() as f32 * size;
@@ -6535,12 +7208,12 @@ mod tests {
         let cases = [("游ゴシック", 25.0, 154.0), ("Meiryo", 25.0, 152.0), ("Arial", 19.0, 114.0), ("Calibri", 20.0, 121.0), ("ＭＳ ゴシック", 18.0, 102.0), ("Georgia", 19.0, 113.0), ("Tahoma", 19.0, 119.0)]; // i18n-ok (typeface names)
         for (name, screen, printer) in cases {
             for (printed, want) in [(false, screen), (true, printer * 72.0 / 600.0 * 4.0 / 3.0)] {
-                let cell = CellText { runs: None, phonetic: None, checkbox: None, printed, text_extra: 0.0, scaled: None, merged: false,
+                let cell = CellText { runs: None, phonetic: None, checkbox: None, printed, text_extra: 0.0, scaled: None, merged: false, lined: false, row_fits: false,
                     text: "abc
 def
 ghi".into(), kind: CellKind::Text, general: None,
                     style: CellStyle { wrap: true, font: Some(name.into()), font_size: 1100, ..Default::default() },
-                    font: CellFont { advances: None, font: font(name), plain: font(name), latin_scale: 1., ascent: 0.9, descent: 0.3, rise: 0.9, leading: 0.0, win_ascent: 0.0, glyph_top: 0.0, runs: std::sync::Arc::default(), ruby: std::sync::Arc::default() },
+                    font: CellFont { advances: None, font: font(name), plain: font(name), latin_scale: 1., ascent: 0.9, descent: 0.3, rise: 0.9, leading: 0.0, win_ascent: 0.0, glyph_top: 0.0, runs: std::sync::Arc::default(), ruby: std::sync::Arc::default(), whole_run: Default::default(), boxes: std::sync::Arc::default() },
                     rect: (0., 0., 100., 200.), spans: [(0., 100.); 3], row_gap: None, row_below: None,
                 };
                 let measure = |t: &str, _: &gpui_kit::Font, _: Advances, size: f32| t.chars().count() as f32 * size * 0.5;
@@ -6559,12 +7232,12 @@ ghi".into(), kind: CellKind::Text, general: None,
     fn wrapped_lines_are_a_standard_row_of_the_typeface_apart_at_14_pt() {
         let cases = [("游ゴシック", 192.0), ("Meiryo", 190.0), ("Arial", 143.0), ("Calibri", 150.0), ("ＭＳ ゴシック", 127.0), ("UD デジタル 教科書体 NP", 143.0), ("Georgia", 141.0), ("Tahoma", 149.0)]; // i18n-ok (typeface names)
         for (name, printer) in cases {
-            let cell = CellText { runs: None, phonetic: None, checkbox: None, printed: true, text_extra: 0.0, scaled: None, merged: false,
+            let cell = CellText { runs: None, phonetic: None, checkbox: None, printed: true, text_extra: 0.0, scaled: None, merged: false, lined: false, row_fits: false,
                 text: "abc
 def
 ghi".into(), kind: CellKind::Text, general: None,
                 style: CellStyle { wrap: true, font: Some(name.into()), font_size: 1400, ..Default::default() },
-                font: CellFont { advances: None, font: font(name), plain: font(name), latin_scale: 1., ascent: 0.9, descent: 0.3, rise: 0.9, leading: 0.0, win_ascent: 0.0, glyph_top: 0.0, runs: std::sync::Arc::default(), ruby: std::sync::Arc::default() },
+                font: CellFont { advances: None, font: font(name), plain: font(name), latin_scale: 1., ascent: 0.9, descent: 0.3, rise: 0.9, leading: 0.0, win_ascent: 0.0, glyph_top: 0.0, runs: std::sync::Arc::default(), ruby: std::sync::Arc::default(), whole_run: Default::default(), boxes: std::sync::Arc::default() },
                 rect: (0., 0., 100., 200.), spans: [(0., 100.); 3], row_gap: None, row_below: None,
             };
             let measure = |t: &str, _: &gpui_kit::Font, _: Advances, size: f32| t.chars().count() as f32 * size * 0.5;
@@ -6586,10 +7259,10 @@ ghi".into(), kind: CellKind::Text, general: None,
             assert!((got - want).abs() < 0.01, "{pt} pt: {got} pixels, Excel's {want}");
         }
         let kana = |chars: usize| "あ".repeat(chars); // i18n-ok (test data)
-        let cell = CellText { runs: None, phonetic: None, checkbox: None, printed: true, text_extra: 0.0, scaled: None, merged: false,
+        let cell = CellText { runs: None, phonetic: None, checkbox: None, printed: true, text_extra: 0.0, scaled: None, merged: false, lined: false, row_fits: false,
             text: kana(14), kind: CellKind::Text, general: None,
             style: CellStyle { wrap: true, font: Some("游ゴシック".into()), font_size: 1104, ..Default::default() }, // i18n-ok (typeface name)
-            font: CellFont { advances: None, font: font("游ゴシック"), plain: font("游ゴシック"), latin_scale: 1., ascent: 0.9, descent: 0.3, rise: 0.9, leading: 0.0, win_ascent: 0.0, glyph_top: 0.0, runs: std::sync::Arc::default(), ruby: std::sync::Arc::default() }, // i18n-ok (typeface name)
+            font: CellFont { advances: None, font: font("游ゴシック"), plain: font("游ゴシック"), latin_scale: 1., ascent: 0.9, descent: 0.3, rise: 0.9, leading: 0.0, win_ascent: 0.0, glyph_top: 0.0, runs: std::sync::Arc::default(), ruby: std::sync::Arc::default(), whole_run: Default::default(), boxes: std::sync::Arc::default() }, // i18n-ok (typeface name)
             rect: (0., 0., 950.0 * 72.0 / 600.0, 200.), spans: [(0., 100.); 3], row_gap: None, row_below: None,
         };
         let measure = |t: &str, _: &gpui_kit::Font, _: Advances, size: f32| t.chars().count() as f32 * size;
@@ -6602,10 +7275,10 @@ ghi".into(), kind: CellKind::Text, general: None,
     /// cell's width (it was set as centred text, close together).
     #[test]
     fn distributed_text_spreads_over_the_cells_width() {
-        let cell = CellText { runs: None, phonetic: None, checkbox: None, printed: false, text_extra: 0.0, scaled: None, merged: false,
+        let cell = CellText { runs: None, phonetic: None, checkbox: None, printed: false, text_extra: 0.0, scaled: None, merged: false, lined: false, row_fits: false,
             text: "家族手当制度がある".into(), kind: CellKind::Text, general: None,
             style: CellStyle { align: CellAlign::Distributed, font_size: 1000, ..Default::default() },
-            font: CellFont { advances: None, font: font("Arial"), plain: font("Arial"), latin_scale: 1., ascent: 0.8, descent: 0.2, rise: 0.8, leading: 0.0, win_ascent: 0.0, glyph_top: 0.0, runs: std::sync::Arc::default(), ruby: std::sync::Arc::default() },
+            font: CellFont { advances: None, font: font("Arial"), plain: font("Arial"), latin_scale: 1., ascent: 0.8, descent: 0.2, rise: 0.8, leading: 0.0, win_ascent: 0.0, glyph_top: 0.0, runs: std::sync::Arc::default(), ruby: std::sync::Arc::default(), whole_run: Default::default(), boxes: std::sync::Arc::default() },
             rect: (0., 0., 200., 20.), spans: [(0., 200.); 3], row_gap: None, row_below: None,
         };
         let measure = |t: &str, _: &gpui_kit::Font, _: Advances, _: f32| t.chars().count() as f32 * 10.;
@@ -6626,10 +7299,10 @@ ghi".into(), kind: CellKind::Text, general: None,
     #[test]
     fn vertical_justify_places_single_line_at_top_and_spreads_multiple_lines() {
         use ibis_doc_model::CellVerticalAlign;
-        let make = |text: &str| CellText { runs: None, phonetic: None, checkbox: None, printed: false, text_extra: 0.0, scaled: None, merged: false,
+        let make = |text: &str| CellText { runs: None, phonetic: None, checkbox: None, printed: false, text_extra: 0.0, scaled: None, merged: false, lined: false, row_fits: false,
             text: text.into(), kind: CellKind::Text, general: None,
             style: CellStyle { vertical: CellVerticalAlign::Justify, wrap: true, font_size: 1000, ..Default::default() },
-            font: CellFont { advances: None, font: font("Arial"), plain: font("Arial"), latin_scale: 1., ascent: 0.8, descent: 0.2, rise: 0.8, leading: 0.0, win_ascent: 0.0, glyph_top: 0.0, runs: std::sync::Arc::default(), ruby: std::sync::Arc::default() },
+            font: CellFont { advances: None, font: font("Arial"), plain: font("Arial"), latin_scale: 1., ascent: 0.8, descent: 0.2, rise: 0.8, leading: 0.0, win_ascent: 0.0, glyph_top: 0.0, runs: std::sync::Arc::default(), ruby: std::sync::Arc::default(), whole_run: Default::default(), boxes: std::sync::Arc::default() },
             rect: (0., 0., 100., 60.), spans: [(0., 100.); 3], row_gap: None, row_below: None,
         };
         let measure = |t: &str, _: &gpui_kit::Font, _: Advances, _: f32| t.chars().count() as f32 * 5.;
@@ -6648,10 +7321,10 @@ ghi".into(), kind: CellKind::Text, general: None,
     #[test]
     fn vertical_distributed_places_single_line_at_center_and_spreads_multiple_lines() {
         use ibis_doc_model::CellVerticalAlign;
-        let make = |text: &str| CellText { runs: None, phonetic: None, checkbox: None, printed: false, text_extra: 0.0, scaled: None, merged: false,
+        let make = |text: &str| CellText { runs: None, phonetic: None, checkbox: None, printed: false, text_extra: 0.0, scaled: None, merged: false, lined: false, row_fits: false,
             text: text.into(), kind: CellKind::Text, general: None,
             style: CellStyle { vertical: CellVerticalAlign::Distributed, wrap: true, font_size: 1000, ..Default::default() },
-            font: CellFont { advances: None, font: font("Arial"), plain: font("Arial"), latin_scale: 1., ascent: 0.8, descent: 0.2, rise: 0.8, leading: 0.0, win_ascent: 0.0, glyph_top: 0.0, runs: std::sync::Arc::default(), ruby: std::sync::Arc::default() },
+            font: CellFont { advances: None, font: font("Arial"), plain: font("Arial"), latin_scale: 1., ascent: 0.8, descent: 0.2, rise: 0.8, leading: 0.0, win_ascent: 0.0, glyph_top: 0.0, runs: std::sync::Arc::default(), ruby: std::sync::Arc::default(), whole_run: Default::default(), boxes: std::sync::Arc::default() },
             rect: (0., 0., 100., 60.), spans: [(0., 100.); 3], row_gap: None, row_below: None,
         };
         let measure = |t: &str, _: &gpui_kit::Font, _: Advances, _: f32| t.chars().count() as f32 * 5.;
@@ -6663,6 +7336,26 @@ ghi".into(), kind: CellKind::Text, general: None,
         let mut out = Vec::new(); text_items(&make("A\nB\nC"), 1., &measure, &mut out);
         assert_eq!(out.len(), 3); assert!(near(out[0].baseline, first));
         assert!(near(out[1].baseline, first + 24.)); assert!(near(out[2].baseline, first + 48.));
+    }
+
+    /// #458 T20 W2 (Excel 365): an unwrapped text with a line break in a row too low for two lines, centred, keeps both lines (the cell cuts
+    /// them): the block of the two is in the middle, the first line partly over the top. Wrapped, the second line, under the bottom, is dropped.
+    #[test]
+    fn unwrapped_lines_in_a_low_row_are_all_placed_and_centred() {
+        use ibis_doc_model::CellVerticalAlign;
+        let make = |wrap: bool| CellText { runs: None, phonetic: None, checkbox: None, printed: false, text_extra: 0.0, scaled: None, merged: false, lined: false, row_fits: false,
+            text: "A\nB".into(), kind: CellKind::Text, general: None,
+            style: CellStyle { vertical: CellVerticalAlign::Center, wrap, font_size: 1000, ..Default::default() },
+            font: CellFont { advances: None, font: font("Arial"), plain: font("Arial"), latin_scale: 1., ascent: 0.8, descent: 0.2, rise: 0.8, leading: 0.0, win_ascent: 0.0, glyph_top: 0.0, runs: std::sync::Arc::default(), ruby: std::sync::Arc::default(), whole_run: Default::default(), boxes: std::sync::Arc::default() },
+            rect: (0., 0., 100., 10.), spans: [(0., 100.); 3], row_gap: None, row_below: None,
+        };
+        let measure = |t: &str, _: &gpui_kit::Font, _: Advances, _: f32| t.chars().count() as f32 * 5.;
+        let mut out = Vec::new(); text_items(&make(false), 1., &measure, &mut out);
+        assert_eq!(out.len(), 2, "both lines");
+        let middle = (out[0].baseline + out[1].baseline) / 2.0 - 8.0 + 10.0 / 2.0;
+        assert!((middle - 5.0).abs() < 1.0, "the block of the two lines is in the middle of the cell: {} {}", out[0].baseline, out[1].baseline);
+        let mut out = Vec::new(); text_items(&make(true), 1., &measure, &mut out);
+        assert_eq!(out.len(), 1, "wrapped, the line under the bottom is dropped");
     }
 
     #[test]
@@ -6708,10 +7401,10 @@ ghi".into(), kind: CellKind::Text, general: None,
         use ibis_doc_model::CellRun;
         let run = |t: &str, bold: bool| CellRun { text: t.into(), font: None, size: None, bold: Some(bold), italic: None, underline: None, strike: None, color: None };
         let runs = vec![run("AAAA BBBB ", true), run("CCCC DDDD", false)];
-        let cell = CellText { runs: Some(std::sync::Arc::new(runs.clone())), phonetic: None, checkbox: None, printed: false, text_extra: 0.0, scaled: None, merged: false,
+        let cell = CellText { runs: Some(std::sync::Arc::new(runs.clone())), phonetic: None, checkbox: None, printed: false, text_extra: 0.0, scaled: None, merged: false, lined: false, row_fits: false,
             text: "AAAA BBBB CCCC DDDD".into(), kind: CellKind::Text, general: None,
             style: CellStyle { wrap: true, font_size: 1000, ..Default::default() },
-            font: CellFont { advances: None, font: font("Arial"), plain: font("Arial"), latin_scale: 1., ascent: 0.8, descent: 0.2, rise: 0.8, leading: 0.0, win_ascent: 0.0, glyph_top: 0.0, runs: std::sync::Arc::default(), ruby: std::sync::Arc::default() },
+            font: CellFont { advances: None, font: font("Arial"), plain: font("Arial"), latin_scale: 1., ascent: 0.8, descent: 0.2, rise: 0.8, leading: 0.0, win_ascent: 0.0, glyph_top: 0.0, runs: std::sync::Arc::default(), ruby: std::sync::Arc::default(), whole_run: Default::default(), boxes: std::sync::Arc::default() },
             rect: (0., 0., 60., 100.), spans: [(0., 100.); 3], row_gap: None, row_below: None,
         };
         let measure = |t: &str, _: &gpui_kit::Font, _: Advances, _: f32| t.chars().count() as f32 * 5.;
@@ -6728,10 +7421,10 @@ ghi".into(), kind: CellKind::Text, general: None,
 
     #[test]
     fn fill_repeats_complete_entries_and_clips_long_entries() {
-        let make = |text: &str| CellText { runs: None, phonetic: None, checkbox: None, printed: false, text_extra: 0.0, scaled: None, merged: false,
+        let make = |text: &str| CellText { runs: None, phonetic: None, checkbox: None, printed: false, text_extra: 0.0, scaled: None, merged: false, lined: false, row_fits: false,
             text: text.into(), kind: CellKind::Text, general: None,
             style: CellStyle { align: CellAlign::Fill, font_size: 1000, ..Default::default() },
-            font: CellFont { advances: None, font: font("Arial"), plain: font("Arial"), latin_scale: 1., ascent: 0.8, descent: 0.2, rise: 0.8, leading: 0.0, win_ascent: 0.0, glyph_top: 0.0, runs: std::sync::Arc::default(), ruby: std::sync::Arc::default() },
+            font: CellFont { advances: None, font: font("Arial"), plain: font("Arial"), latin_scale: 1., ascent: 0.8, descent: 0.2, rise: 0.8, leading: 0.0, win_ascent: 0.0, glyph_top: 0.0, runs: std::sync::Arc::default(), ruby: std::sync::Arc::default(), whole_run: Default::default(), boxes: std::sync::Arc::default() },
             rect: (0., 0., 34., 20.), spans: [(0., 100.); 3], row_gap: None, row_below: None,
         };
         let measure = |t: &str, _: &gpui_kit::Font, _: Advances, _: f32| t.chars().count() as f32 * 5.;
@@ -6854,10 +7547,10 @@ ghi".into(), kind: CellKind::Text, general: None,
     #[test]
     fn centred_text_sits_on_the_cells_middle_at_a_whole_point() {
         use super::{compute_text_x, TEXT_LEFT_OFFSET_PX, TEXT_PAD_LEFT_PT, TEXT_PAD_NUM_LEFT_PT, TEXT_PAD_RIGHT_PT};
-        let make = |text: &str, kind: CellKind, align: CellAlign| CellText { runs: None, phonetic: None, checkbox: None, printed: false, text_extra: 0.0, scaled: None, merged: false,
+        let make = |text: &str, kind: CellKind, align: CellAlign| CellText { runs: None, phonetic: None, checkbox: None, printed: false, text_extra: 0.0, scaled: None, merged: false, lined: false, row_fits: false,
             text: text.into(), kind, general: None,
             style: CellStyle { align, font_size: 1000, ..Default::default() },
-            font: CellFont { advances: None, font: font("Arial"), plain: font("Arial"), latin_scale: 1., ascent: 0.8, descent: 0.2, rise: 0.8, leading: 0.0, win_ascent: 0.0, glyph_top: 0.0, runs: std::sync::Arc::default(), ruby: std::sync::Arc::default() },
+            font: CellFont { advances: None, font: font("Arial"), plain: font("Arial"), latin_scale: 1., ascent: 0.8, descent: 0.2, rise: 0.8, leading: 0.0, win_ascent: 0.0, glyph_top: 0.0, runs: std::sync::Arc::default(), ruby: std::sync::Arc::default(), whole_run: Default::default(), boxes: std::sync::Arc::default() },
             rect: (10., 0., 110., 20.), spans: [(10., 110.); 3], row_gap: None, row_below: None,
         };
         let measure = |t: &str, _: &gpui_kit::Font, _: Advances, _: f32| t.chars().count() as f32 * 5.;
@@ -6960,12 +7653,12 @@ ghi".into(), kind: CellKind::Text, general: None,
     fn broken_lines_show_unwrapped_as_far_as_the_cell_goes() {
         use ibis_doc_model::CellVerticalAlign;
         // Issue #17: a cell of a text file, its lines broken but not wrapped, shows them one under another.
-        let make = |vert: CellVerticalAlign, height: f32| CellText { runs: None, phonetic: None, checkbox: None, printed: false, text_extra: 0.0, scaled: None, merged: false,
+        let make = |vert: CellVerticalAlign, height: f32| CellText { runs: None, phonetic: None, checkbox: None, printed: false, text_extra: 0.0, scaled: None, merged: false, lined: false, row_fits: false,
             text: "Line 1\nLine 2\nLine 3\nLine 4".into(),
             kind: CellKind::Text,
             general: None,
             style: CellStyle { vertical: vert, font_size: 1000, ..Default::default() },
-            font: CellFont { advances: None, font: font("Arial"), plain: font("Arial"), latin_scale: 1., ascent: 0.8, descent: 0.2, rise: 0.8, leading: 0.0, win_ascent: 0.0, glyph_top: 0.0, runs: std::sync::Arc::default(), ruby: std::sync::Arc::default() },
+            font: CellFont { advances: None, font: font("Arial"), plain: font("Arial"), latin_scale: 1., ascent: 0.8, descent: 0.2, rise: 0.8, leading: 0.0, win_ascent: 0.0, glyph_top: 0.0, runs: std::sync::Arc::default(), ruby: std::sync::Arc::default(), whole_run: Default::default(), boxes: std::sync::Arc::default() },
             rect: (0., 0., 100., height),
             spans: [(0., 100.); 3], row_gap: None, row_below: None,
         };
@@ -6977,15 +7670,18 @@ ghi".into(), kind: CellKind::Text, general: None,
         };
         assert_eq!(count(make(CellVerticalAlign::Top, 100.)), 4);
         assert_eq!(count(make(CellVerticalAlign::Center, 100.)), 4);
-        // A row too low for all of them shows those that start in it.
-        let low = count(make(CellVerticalAlign::Top, 25.));
-        assert!(low > 1 && low < 4, "{low}");
+        // A row too low for all of them: all are placed and the cell cuts them (the clip is the cell), as Excel shows the lines of a
+        // broken text in a low row (#458 T20 W2).
+        let mut out = Vec::new();
+        text_items(&make(CellVerticalAlign::Top, 25.), 1., &measure, &mut out);
+        assert_eq!(out.len(), 4);
+        assert!(out.iter().all(|t| t.clip.1 == 0. && t.clip.3 == 25.), "cut at the cell");
     }
 
     #[test]
     fn vertical_overflow_places_center_and_bottom_without_clamping_to_top() {
         use ibis_doc_model::CellVerticalAlign;
-        let make = |vert: CellVerticalAlign| CellText { runs: None, phonetic: None, checkbox: None, printed: false, text_extra: 0.0, scaled: None, merged: false,
+        let make = |vert: CellVerticalAlign| CellText { runs: None, phonetic: None, checkbox: None, printed: false, text_extra: 0.0, scaled: None, merged: false, lined: false, row_fits: false,
             text: "Line 1\nLine 2\nLine 3".into(),
             kind: CellKind::Text,
             general: None,
@@ -6995,7 +7691,7 @@ ghi".into(), kind: CellKind::Text, general: None,
                 wrap: true,
                 ..Default::default()
             },
-            font: CellFont { advances: None, font: font("Arial"), plain: font("Arial"), latin_scale: 1., ascent: 0.8, descent: 0.2, rise: 0.8, leading: 0.0, win_ascent: 0.0, glyph_top: 0.0, runs: std::sync::Arc::default(), ruby: std::sync::Arc::default() },
+            font: CellFont { advances: None, font: font("Arial"), plain: font("Arial"), latin_scale: 1., ascent: 0.8, descent: 0.2, rise: 0.8, leading: 0.0, win_ascent: 0.0, glyph_top: 0.0, runs: std::sync::Arc::default(), ruby: std::sync::Arc::default(), whole_run: Default::default(), boxes: std::sync::Arc::default() },
             // Cell height = 15.0, where each line height is 10.0, so 3 lines overflow the cell.
             rect: (0., 0., 100., 15.),
             spans: [(0., 100.); 3], row_gap: None, row_below: None,
@@ -7020,7 +7716,7 @@ ghi".into(), kind: CellKind::Text, general: None,
     #[test]
     fn shrink_to_fit_bottom_align_maintains_original_font_size_baseline() {
         use ibis_doc_model::CellVerticalAlign;
-        let make = |shrink: bool, text_len: usize| CellText { runs: None, phonetic: None, checkbox: None, printed: false, text_extra: 0.0, scaled: None, merged: false,
+        let make = |shrink: bool, text_len: usize| CellText { runs: None, phonetic: None, checkbox: None, printed: false, text_extra: 0.0, scaled: None, merged: false, lined: false, row_fits: false,
             text: "A".repeat(text_len),
             kind: CellKind::Text,
             general: None,
@@ -7030,7 +7726,7 @@ ghi".into(), kind: CellKind::Text, general: None,
                 shrink,
                 ..Default::default()
             },
-            font: CellFont { advances: None, font: font("Arial"), plain: font("Arial"), latin_scale: 1., ascent: 0.8, descent: 0.2, rise: 0.8, leading: 0.0, win_ascent: 0.0, glyph_top: 0.0, runs: std::sync::Arc::default(), ruby: std::sync::Arc::default() },
+            font: CellFont { advances: None, font: font("Arial"), plain: font("Arial"), latin_scale: 1., ascent: 0.8, descent: 0.2, rise: 0.8, leading: 0.0, win_ascent: 0.0, glyph_top: 0.0, runs: std::sync::Arc::default(), ruby: std::sync::Arc::default(), whole_run: Default::default(), boxes: std::sync::Arc::default() },
             rect: (0., 0., 50., 30.),
             spans: [(0., 50.); 3], row_gap: None, row_below: None,
         };
@@ -7062,12 +7758,12 @@ ghi".into(), kind: CellKind::Text, general: None,
                 phonetic: Some(crate::sheet_view::CellPhonetic { parts: parts.into_iter().map(|(t, s)| (t.to_string(), s)).collect(), font: None, size_pt: Some(size_pt) }),
                 checkbox: None,
                 printed: false,
-                text_extra: 0.0, scaled: None, merged: false,
+                text_extra: 0.0, scaled: None, merged: false, lined: false, row_fits: false,
                 text: "東京都庁".into(),
                 kind: CellKind::Text,
                 general: None,
                 style: CellStyle { font_size: 1100, align: CellAlign::Left, ..Default::default() },
-                font: CellFont { advances: None, font: font("Arial"), plain: font("Arial"), latin_scale: 1., ascent: 0.8, descent: 0.2, rise: 0.9, leading: 0.0, win_ascent: 0.0, glyph_top: 0.0, runs: std::sync::Arc::default(), ruby: std::sync::Arc::default() },
+                font: CellFont { advances: None, font: font("Arial"), plain: font("Arial"), latin_scale: 1., ascent: 0.8, descent: 0.2, rise: 0.9, leading: 0.0, win_ascent: 0.0, glyph_top: 0.0, runs: std::sync::Arc::default(), ruby: std::sync::Arc::default(), whole_run: Default::default(), boxes: std::sync::Arc::default() },
                 rect: (0., 0., 200., 60.),
                 spans: [(0., 200.); 3],
                 row_gap: None, row_below: None,
@@ -7100,12 +7796,12 @@ ghi".into(), kind: CellKind::Text, general: None,
             phonetic: Some(crate::sheet_view::CellPhonetic { parts: vec![("トウキョウ".to_string(), 0)], font: None, size_pt: None }),
             checkbox: None,
             printed: false,
-            text_extra: 0.0, scaled: None, merged: false,
+            text_extra: 0.0, scaled: None, merged: false, lined: false, row_fits: false,
             text: "東京".into(),
             kind: CellKind::Text,
             general: None,
             style: CellStyle { font_size: 1200, ..Default::default() },
-            font: CellFont { advances: None, font: font("Arial"), plain: font("Arial"), latin_scale: 1., ascent: 0.8, descent: 0.2, rise: 0.8, leading: 0.0, win_ascent: 0.0, glyph_top: 0.0, runs: std::sync::Arc::default(), ruby: std::sync::Arc::default() },
+            font: CellFont { advances: None, font: font("Arial"), plain: font("Arial"), latin_scale: 1., ascent: 0.8, descent: 0.2, rise: 0.8, leading: 0.0, win_ascent: 0.0, glyph_top: 0.0, runs: std::sync::Arc::default(), ruby: std::sync::Arc::default(), whole_run: Default::default(), boxes: std::sync::Arc::default() },
             rect: (0., 0., 100., 40.),
             spans: [(0., 100.); 3],
             row_gap: None, row_below: None,
@@ -7363,6 +8059,7 @@ impl Layout {
         let span = |(l, r): (f32, f32)| (dir.span_left(l, r - l, width), dir.span_left(l, r - l, width) + (r - l));
         Layout {
             fills: self.fills.iter().map(quad).collect(),
+            slanted_fills: self.slanted_fills.iter().map(|(points, c)| (points.iter().copied().map(point).collect(), *c)).collect(),
             gradients: self.gradients.iter().map(|(r, f)| (rect(*r), f.clone())).collect(),
             grid: self.grid.iter().map(quad).collect(),
             cells: self
@@ -7373,12 +8070,33 @@ impl Layout {
                     let left = dir.span_left(l, r - l, width);
                     // The alignment stays what it is on the screen: Excel's General puts a Japanese text at the left, a number and a text that starts right to left at the right,
                     // in a right to left sheet as in a left to right one (measured: the PDF of Excel 365 for a sheet with rightToLeft="1", 北町店 at the left of its column A).
-                    let style = c.style.clone();
+                    // A turned text leans the other way (Excel 365's PDF of `498-rotated-short-row/slanted-lines-2.xlsx`, sheet rtl2: 45 is drawn as 135 is in a left to right
+                    // sheet, and 135 as 45; 90 and 180 as they are).
+                    // General is the side it is without the mirroring (left, or right for a number and from 90 to 179 degrees), and the sides are exchanged at 90 and 180 (sheet
+                    // rtlgen of `slanted-lines-3.xlsx`).
+                    let mut style = c.style.clone();
+                    if (1..=180).contains(&style.rotation) {
+                        if style.align == CellAlign::General {
+                            style.align = if c.kind == CellKind::Number || (90..180).contains(&style.rotation) { CellAlign::Right } else { CellAlign::Left };
+                        }
+                        if style.rotation % 90 == 0 {
+                            style.align = match style.align {
+                                CellAlign::Left => CellAlign::Right,
+                                CellAlign::Right => CellAlign::Left,
+                                other => other,
+                            };
+                        }
+                    }
+                    style.rotation = match style.rotation {
+                        r @ 1..=89 => r + 90,
+                        r @ 91..=179 => r - 90,
+                        r => r,
+                    };
                     CellText {
                         text: c.text.clone(), kind: c.kind, general: c.general, style, font: c.font.clone(), rect: (left, t, left + (r - l), b),
                         // Run on to the left, both ways, to the right: the left and the right are exchanged.
                         spans: [span(c.spans[2]), span(c.spans[1]), span(c.spans[0])],
-                        row_gap: c.row_gap, row_below: c.row_below, runs: c.runs.clone(), phonetic: c.phonetic.clone(), checkbox: c.checkbox, printed: c.printed, text_extra: c.text_extra, scaled: c.scaled, merged: c.merged,
+                        row_gap: c.row_gap, row_below: c.row_below, runs: c.runs.clone(), phonetic: c.phonetic.clone(), checkbox: c.checkbox, printed: c.printed, text_extra: c.text_extra, scaled: c.scaled, merged: c.merged, lined: c.lined, row_fits: c.row_fits,
                     }
                 })
                 .collect(),
@@ -7409,6 +8127,7 @@ mod k0129_rtl_sheet_mirrors_the_layout {
         let black = Hsla::default();
         let layout = Layout {
             fills: vec![Quad { rect: (10.0, 0.0, 20.0, 5.0), color: black }],
+            slanted_fills: Vec::new(),
             gradients: Vec::new(),
             grid: vec![Quad { rect: (30.0, 0.0, 1.0, 50.0), color: black }],
             cells: Vec::new(),
@@ -7461,5 +8180,76 @@ mod k0129_rtl_sheet_mirrors_the_layout {
             ],
             "strip_proportional_features must remove palt/pwid for rotation==255 stacked cells"
         );
+    }
+}
+
+/// K0279 U3 (the spreadsheet): the typeface of a box drawing character the cell's typeface lacks, as Excel 365 drew them in Segoe UI and Candara cells
+/// (`BoxFallbacks`): the table's typeface for one set apart, the one before it carried where that has it, kana passing theirs on, and the cell's own ending it.
+#[cfg(test)]
+mod k0279_box_fallbacks {
+    use super::{BOX_COUNT, BOX_FIRST, BoxFallbacks};
+
+    /// The faces of a Segoe UI cell: 0 Arial (the table's for ─), 1 ＭＳ ゴシック (the table's for ┌ and the kana's). Arial has ─ and ┌, ＭＳ ゴシック every one.
+    fn segoe_ui() -> BoxFallbacks {
+        let at = |c: char| c as usize - BOX_FIRST as usize;
+        let mut table = [None; BOX_COUNT];
+        table[at('─')] = Some(0);
+        table[at('┌')] = Some(1);
+        let mut arial = [false; BOX_COUNT];
+        arial[at('─')] = true;
+        arial[at('┌')] = true;
+        BoxFallbacks {
+            table: Some(std::sync::Arc::new(table)),
+            faces: vec![
+                (gpui_kit::font("Arial"), std::sync::Arc::new(arial)),
+                (gpui_kit::font("MS Gothic"), std::sync::Arc::new([true; BOX_COUNT])),
+            ],
+            missing: Some(1),
+        }
+    }
+
+    fn faces(text: &str) -> Vec<Option<usize>> {
+        let b = segoe_ui();
+        let mut carried = None;
+        text.chars().map(|c| b.face_for(c, &mut carried)).collect()
+    }
+
+    #[core::prelude::v1::test]
+    fn box_drawing_characters_take_excel_s_typefaces() {
+        // x─x: ─ in Arial; x┌x: ┌ in ＭＳ ゴシック.
+        assert_eq!(faces("x─x"), [None, Some(0), None]);
+        assert_eq!(faces("x┌x"), [None, Some(1), None]);
+        // x─┌x all Arial (Arial has ┌); x┌─x all ＭＳ ゴシック.
+        assert_eq!(faces("x─┌x"), [None, Some(0), Some(0), None]);
+        assert_eq!(faces("x┌─x"), [None, Some(1), Some(1), None]);
+        // あ─そ: the kana's ＭＳ ゴシック carried to ─.
+        assert_eq!(faces("あ─そ"), [None, Some(1), None]);
+        // A character of the cell's own typeface ends the carrying: in ┌x─, ─ after the Latin letter is the table's again.
+        assert_eq!(faces("┌x─"), [Some(1), None, Some(0)]);
+        // Nothing for a cell without the table (a serif typeface, no GDI).
+        let mut carried = None;
+        assert_eq!(BoxFallbacks::default().face_for('─', &mut carried), None);
+    }
+
+    /// In rich text, a part in the cell's typeface takes the box drawing character's typeface, and a part in a typeface of its own (`<rFont>`) keeps that one.
+    #[core::prelude::v1::test]
+    fn a_rich_part_in_its_own_typeface_keeps_it_for_box_drawing_characters() {
+        use super::{Advances, CellFont, CellKind, CellStyle, CellText, text_items};
+        let run = |text: &str, font: Option<&str>| ibis_doc_model::CellRun { text: text.into(), font: font.map(Into::into), size: None, bold: None, italic: None, underline: None, strike: None, color: None };
+        let font = gpui_kit::font;
+        let cell = CellText { runs: Some(std::sync::Arc::new(vec![run("a─", None), run("b─", Some("Yu Gothic"))])), phonetic: None, checkbox: None, printed: false, text_extra: 0.0, scaled: None, merged: false, lined: false, row_fits: false,
+            text: "a─b─".into(), kind: CellKind::Text, general: None,
+            style: CellStyle { font: Some("Segoe UI".into()), font_size: 1100, ..Default::default() },
+            font: CellFont { advances: None, font: font("Segoe UI"), plain: font("Segoe UI"), latin_scale: 1., ascent: 0.8, descent: 0.2, rise: 0.8, leading: 0.0, win_ascent: 0.0, glyph_top: 0.0,
+                runs: std::sync::Arc::new(vec![("Yu Gothic".into(), font("Yu Gothic"), None)]), ruby: std::sync::Arc::default(), whole_run: Default::default(), boxes: std::sync::Arc::new(segoe_ui()) },
+            rect: (0., 0., 200., 30.), spans: [(0., 200.); 3], row_gap: None, row_below: None,
+        };
+        let measure = |t: &str, _: &gpui_kit::Font, _: Advances, size: f32| t.chars().count() as f32 * size * 0.5;
+        let mut out = Vec::new();
+        text_items(&cell, 1., &measure, &mut out);
+        let drawn: Vec<(String, String)> = out.iter().flat_map(|t| t.pieces.iter()).map(|p| (p.text.clone(), p.run.as_ref().map_or(String::new(), |r| r.font.family.to_string()))).collect();
+        let family = |s: &str| drawn.iter().filter(|(t, _)| t.contains('─')).nth(if s == "first" { 0 } else { 1 }).map(|(_, f)| f.clone());
+        assert_eq!(family("first").as_deref(), Some("Arial"), "{drawn:?}");
+        assert_eq!(family("second").as_deref(), Some("Yu Gothic"), "{drawn:?}");
     }
 }

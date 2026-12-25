@@ -45,7 +45,8 @@ fn every_scroll_container_stretches_at_its_end() {
     assert!(div.contains("self.bounce = (!self.no_bounce)"), "by default, for the elements with a tracked scroll handle or an id");
     let mut wrong = Vec::new();
     for (name, text) in sources() {
-        let (no_bounce, wrappers) = (text.matches(".no_bounce()").count(), text.matches("ScrollBounce::new").count());
+        // `BaseEditor::body_bounce` is the body's pair of them (K0287): a file that wraps its area with it wraps it with `ScrollBounce`.
+        let (no_bounce, wrappers) = (text.matches(".no_bounce()").count(), text.matches("ScrollBounce::new").count() + text.matches("body_bounce(").count());
         if no_bounce > 0 && wrappers == 0 {
             wrong.push(format!("{name}: .no_bounce() with no ScrollBounce around the area (it would not stretch at all)"));
         }

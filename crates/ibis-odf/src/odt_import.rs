@@ -620,17 +620,17 @@ fn rpr(text: &Props, styles: &Styles) -> String {
     if text.get("display").map(String::as_str) == Some("none") {
         out.push_str("<w:vanish/>");
     }
-    match text.get("color").map(String::as_str) {
-        Some(c) if c.starts_with('#') && c.len() == 7 => {
-            // A colour the theme gave (`ibis:theme-color` "name|tint|shade"): the theme's name goes with it.
-            let theme = text.get("theme-color").map(|t| {
-                let mut it = t.split('|');
-                let (name, tint, shade) = (it.next().unwrap_or(""), it.next().unwrap_or(""), it.next().unwrap_or(""));
-                format!(r#" w:themeColor="{}"{}{}"#, esc(name), if tint.is_empty() { String::new() } else { format!(r#" w:themeTint="{}""#, esc(tint)) }, if shade.is_empty() { String::new() } else { format!(r#" w:themeShade="{}""#, esc(shade)) })
-            });
-            out.push_str(&format!(r#"<w:color w:val="{}"{}/>"#, c[1..].to_uppercase(), theme.unwrap_or_default()))
-        }
-        _ => {}
+    if text.get("use-window-font-color").map(String::as_str) == Some("true") {
+        // ODF 1.2 §20.385: style:use-window-font-color="true" overrides fo:color and maps to Word's automatic text colour (#473).
+        out.push_str(r#"<w:color w:val="auto"/>"#);
+    } else if let Some(c) = text.get("color").map(String::as_str).filter(|c| c.starts_with('#') && c.len() == 7) {
+        // A colour the theme gave (`ibis:theme-color` "name|tint|shade"): the theme's name goes with it.
+        let theme = text.get("theme-color").map(|t| {
+            let mut it = t.split('|');
+            let (name, tint, shade) = (it.next().unwrap_or(""), it.next().unwrap_or(""), it.next().unwrap_or(""));
+            format!(r#" w:themeColor="{}"{}{}"#, esc(name), if tint.is_empty() { String::new() } else { format!(r#" w:themeTint="{}""#, esc(tint)) }, if shade.is_empty() { String::new() } else { format!(r#" w:themeShade="{}""#, esc(shade)) })
+        });
+        out.push_str(&format!(r#"<w:color w:val="{}"{}/>"#, c[1..].to_uppercase(), theme.unwrap_or_default()));
     }
     // `fo:letter-spacing="normal"` is `w:spacing w:val="0"`: Word writes it on the runs (and paragraph marks) that say it, over a style that spaces.
     if let Some(sp) = text.get("letter-spacing").and_then(|s| if s.trim() == "normal" { Some(0) } else { twips(s) }) {
@@ -2571,6 +2571,12 @@ fn paragraph<'a>(node: Node<'a, 'a>, ctx: &mut Ctx<'a>, list: Option<(usize, usi
     paragraph_inner(node, ctx, list, None, out);
 }
 
+/// What the `w:fldChar` that begins a field spanning paragraphs says of it (the writer's `ibis:field-dirty`, `-locked`).
+fn field_marks(node: Node) -> String {
+    let mark = |k: &str, w: &str| if attr(node, k) == Some("true") { format!(r#" w:{w}="1""#) } else { String::new() };
+    mark("field-dirty", "dirty") + &mark("field-locked", "fldLock")
+}
+
 // limit-ok: the nodes are those of a content.xml whose element nesting past MAX_ELEMENT_NESTING was refused at the start of the reading (`check_nesting`, lib.rs)
 fn paragraph_inner<'a>(node: Node<'a, 'a>, ctx: &mut Ctx<'a>, list: Option<(usize, usize)>, deleted: Option<(&str, &str)>, out: &mut String) {
     let segment = ctx.segment.take();
@@ -2805,8 +2811,8 @@ fn paragraph_inner<'a>(node: Node<'a, 'a>, ctx: &mut Ctx<'a>, list: Option<(usiz
             if first_segment
                 && let Some(instr) = attr(node, "field-start")
             {
-                let dirty = if attr(node, "field-dirty") == Some("true") { r#" w:dirty="1""# } else { "" };
-                out.push_str(&format!(r#"<w:r><w:fldChar w:fldCharType="begin"{dirty}/></w:r><w:r><w:instrText xml:space="preserve">{}</w:instrText></w:r><w:r><w:fldChar w:fldCharType="separate"/></w:r>"#, esc(instr)));
+                let marks = field_marks(node);
+                out.push_str(&format!(r#"<w:r><w:fldChar w:fldCharType="begin"{marks}/></w:r><w:r><w:instrText xml:space="preserve">{}</w:instrText></w:r><w:r><w:fldChar w:fldCharType="separate"/></w:r>"#, esc(instr)));
             }
             out.push_str(&rb.xml);
             if attr(node, "field-end") == Some("true") {
@@ -2845,8 +2851,8 @@ fn paragraph_inner<'a>(node: Node<'a, 'a>, ctx: &mut Ctx<'a>, list: Option<(usiz
     }
     // A field spanning paragraphs (the writer's `ibis:field-start`, `-dirty`, `-end`): its beginning and code first in the paragraph, its end last.
     if let Some(instr) = attr(node, "field-start") {
-        let dirty = if attr(node, "field-dirty") == Some("true") { r#" w:dirty="1""# } else { "" };
-        out.push_str(&format!(r#"<w:r><w:fldChar w:fldCharType="begin"{dirty}/></w:r><w:r><w:instrText xml:space="preserve">{}</w:instrText></w:r><w:r><w:fldChar w:fldCharType="separate"/></w:r>"#, esc(instr)));
+        let marks = field_marks(node);
+        out.push_str(&format!(r#"<w:r><w:fldChar w:fldCharType="begin"{marks}/></w:r><w:r><w:instrText xml:space="preserve">{}</w:instrText></w:r><w:r><w:fldChar w:fldCharType="separate"/></w:r>"#, esc(instr)));
     }
     if let Some((author, date)) = deleted {
         if !rb.xml.is_empty() {
@@ -4658,6 +4664,7 @@ pub fn import(data: &[u8]) -> Result<Vec<u8>, Error> {
         put("cp:lastModifiedBy", meta_doc.as_ref().and_then(|d| d.descendants().find(|n| is(*n, "creator") && n.parent().is_some_and(|p| is(p, "meta")))).and_then(|n| n.text()).map(str::to_string), false);
         put("cp:revision", field("editing-cycles"), false);
         put("cp:category", user("Category"), false);
+        put("cp:contentStatus", user("ibis:content-status"), false);
         put("dcterms:created", field("creation-date"), true);
         put("dcterms:modified", meta_doc.as_ref().and_then(|d| d.descendants().find(|n| is(*n, "date") && n.parent().is_some_and(|p| is(p, "meta")))).and_then(|n| n.text()).map(str::to_string), true);
         put("cp:lastPrinted", field("print-date"), false);
@@ -4674,7 +4681,7 @@ pub fn import(data: &[u8]) -> Result<Vec<u8>, Error> {
         let mut custom = String::new();
         let mut pid = 2;
         for n in meta_doc.iter().flat_map(|d| d.descendants()).filter(|n| is(*n, "user-defined")) {
-            let Some(name) = attr(n, "name").filter(|n| !matches!(*n, "Category" | "Company" | "Manager")) else { continue };
+            let Some(name) = attr(n, "name").filter(|n| !matches!(*n, "Category" | "ibis:content-status" | "Company" | "Manager")) else { continue };
             let v = n.text().unwrap_or("").trim();
             let value = match attr(n, "value-type") {
                 Some("boolean") => format!("<vt:bool>{}</vt:bool>", if v == "true" { "true" } else { "false" }),

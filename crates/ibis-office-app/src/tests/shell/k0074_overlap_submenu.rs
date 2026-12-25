@@ -30,6 +30,7 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
         ("shell::k0074_m3_without_overlap_the_whole_chain_closes_as_before", m3_no_overlap),
         ("shell::k0074_m4_esc_closes_one_level_at_a_time", m4_esc),
         ("shell::k0074_m5_a_press_inside_the_front_menu_still_runs_its_line", m5_inside_front),
+        ("shell::k0305_w11_a_tap_on_a_line_laid_over_the_parent_runs_that_line_only", w11_tap_inside_front),
         ("shell::k0074_l1_right_click_menu_of_the_document", l1_right_click_menu),
         ("shell::k0074_l2_folded_menu_bar_of_the_sheet", l2_folded_bar),
     ]
@@ -314,6 +315,32 @@ fn m5_inside_front() {
     h.s.wait(100);
     assert_eq!(h.leaf.get(), 1, "the Leaf line ran once");
     assert_eq!((h.row_a.get(), h.row_b.get()), (0, 0));
+}
+
+/// K0305 A20: a finger on the front menu's line, where the parent has lines under it, runs that line only (the parent's covered line used to be selected by the touch, which closed the front menu,
+/// and ran at the lift). Taps at the left, the middle and the right of the part both menus have.
+fn w11_tap_inside_front() {
+    let mut covered = 0;
+    for w in WIDTHS {
+        for part in [0.1, 0.5, 0.9] {
+            let mut h = Harness::open(w);
+            let (parent, child) = h.geometry();
+            let both = parent.intersect(&child);
+            if both.is_empty() {
+                continue;
+            }
+            let front = h.front().expect("setup");
+            let line = h.rows(&front).0[0].0;
+            let at = point(both.left() + both.size.width * part, line.center().y);
+            let under = h.popup.clone();
+            covered += h.rows(&under).0.iter().filter(|(b, _)| b.contains(&at)).count();
+            tap(&mut h.s, (at.x.into(), at.y.into()));
+            h.s.wait(100);
+            assert_eq!((h.row_a.get(), h.row_b.get(), h.leaf.get()), (0, 0, 1), "width {w}, part {part}: only the front line ran (Row A, Row B, Leaf)");
+            assert_eq!(h.dismissed.get(), 1, "width {w}, part {part}: the menus close as after any line");
+        }
+    }
+    assert!(covered > 0, "setup: some tap has a line of the parent under it");
 }
 
 /// The real context menu of the document (right click in the text): open its first submenu by a click and press outside it. `link_popup` is the menu.

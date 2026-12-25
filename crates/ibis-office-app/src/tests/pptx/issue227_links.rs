@@ -478,11 +478,13 @@ fn the_cell_margins_of_a_table_by_its_style_and_the_default() {
 fn an_inline_shape_stands_on_the_baseline_like_a_picture() {
     let shape = r#"<w:r><w:drawing><wp:inline xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" distT="0" distB="0" distL="0" distR="0"><wp:extent cx="1500000" cy="635000"/><wp:docPr id="2" name="s"/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.microsoft.com/office/word/2010/wordprocessingShape"><wps:wsp xmlns:wps="http://schemas.microsoft.com/office/word/2010/wordprocessingShape"><wps:cNvSpPr/><wps:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="1500000" cy="635000"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:solidFill><a:srgbClr val="FFE0A0"/></a:solidFill></wps:spPr><wps:bodyPr/></wps:wsp></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>"#;
     let body = format!(r#"<w:p><w:hyperlink r:id="rId10"><w:r><w:t>Shape: </w:t></w:r></w:hyperlink>{shape}</w:p>"#);
-    let rects = link_rects(&docx_pdf(&docx_of(&body, "", &[], ""), "links-inline-shape"), A4_HEIGHT);
+    // The file has no styles.xml, so it has the typeface and size of the Word it is opened in (#400): the Japanese Word's 游明朝 10.5 pt, whose PDF of this file has 5.1 pt under the
+    // shape (Windows Word 16, 2026-12-24; the English Word's Aptos 12 pt at 278 / 240 lines has 13.7).
+    let rects = ibis_formats::with_word_language(true, || link_rects(&docx_pdf(&docx_of(&body, "", &[], ""), "links-inline-shape"), A4_HEIGHT));
     assert_eq!(rects.len(), 1);
     // 635000 EMU = 50 pt.
     let room = rects[0][3] - 50.0;
-    assert!(room > 2.0 && room < 6.0, "the text's room below the baseline under the shape: {rects:?}");
+    assert!((room - 5.1).abs() < 0.3, "the text's room below the baseline under the shape: {rects:?}");
 }
 
 /// The boxes of the links of paragraphs follow each other: a paragraph with 6 pt after and the next with 12 pt before are 12 pt apart (the larger of the two, not both), the

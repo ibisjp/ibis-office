@@ -59,3 +59,14 @@ fn each_master_has_its_own_second_layout_and_other_slides_keep_theirs() {
     assert_eq!(p.layout_after(LayoutId(5)), LayoutId(5));
     assert_eq!(p.layout_after(LayoutId(4)), LayoutId(4));
 }
+
+/// K0509: the list of layouts is in the file's order, where a master no slide uses may come first: a layout looked for without a slide to follow is of the first slide's master before the others.
+#[test]
+fn a_layout_is_looked_for_in_the_master_in_use_first() {
+    let mut p = pres(vec![layout(1, 1, "Title", &["ctrTitle"]), layout(2, 1, "Content", &["title"]), layout(3, 2, "Title", &["ctrTitle"]), layout(4, 2, "Content", &["title"])]);
+    let order = |p: &Presentation| p.layouts_in_use_first().map(|l| l.id.0).collect::<Vec<_>>();
+    assert_eq!(order(&p), [1, 2, 3, 4], "no slide: the file's order");
+    p.slides = vec![ibis_doc_model::Slide { layout: Some(LayoutId(4)), ..ibis_doc_model::Slide::new(ibis_doc_model::SlideId(1)) }];
+    assert_eq!(order(&p), [3, 4, 1, 2], "the first slide's master first");
+    assert_eq!(p.layouts_in_use_first().find(|l| l.name == "Title").map(|l| l.id), Some(LayoutId(3)));
+}

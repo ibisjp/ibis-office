@@ -111,6 +111,21 @@ pub fn is_public_ipv6(ip: Ipv6Addr) -> bool {
         return false;
     }
     let octets = ip.octets();
+    // An IPv4 address inside: NAT64 64:ff9b::/96, 6to4 2002::/16, and the old ::a.b.c.d (never routed).
+    let v4 = |at: usize| Ipv4Addr::new(octets[at], octets[at + 1], octets[at + 2], octets[at + 3]);
+    if ip.segments()[..6] == [0x64, 0xff9b, 0, 0, 0, 0] {
+        return is_public_ipv4(v4(12));
+    }
+    if ip.segments()[0] == 0x2002 {
+        return is_public_ipv4(v4(2));
+    }
+    if ip.segments()[..6] == [0; 6] {
+        return false;
+    }
+    // Site-local fec0::/10 (before fc00::/7) and the NAT64 prefix for a network's own use (64:ff9b:1::/48)
+    if (octets[0] == 0xfe && (octets[1] & 0xc0) == 0xc0) || ip.segments()[..3] == [0x64, 0xff9b, 1] {
+        return false;
+    }
     // Unique local fc00::/7
     if (octets[0] & 0xfe) == 0xfc {
         return false;
@@ -386,8 +401,37 @@ pub fn fetch_external_images_batch(
     out
 }
 
+/// curl for one hop to `url`, connecting to `pinned` whatever its host means.
+///
+/// `--connect-to` with no name before it holds for whatever host the URL has; a curl that does not know it ends without asking anything.
+///
+/// A proxy looks the name up itself, so through one the pinned address is not the one reached: none is used, whatever the environment (`https_proxy`, `ALL_PROXY`) says, and
+/// the user's `.curlrc`, where one can stand too (or a `location`), is not read (`-q`, which must be the first argument) (#501).
+#[cfg(not(target_family = "wasm"))]
+fn curl_to(url: &str, pinned: std::net::SocketAddr, limits: FetchLimits) -> std::process::Command {
+    let mut cmd = std::process::Command::new("curl");
+    #[cfg(target_os = "windows")]
+    {
+        use std::os::windows::process::CommandExt;
+        const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+        cmd.creation_flags(CREATE_NO_WINDOW);
+    }
+    cmd.args(["-q", "--noproxy", "*", "--silent", "--show-error", "--globoff", "--include", "--max-redirs", "0", "--proto", "=http,https", "--connect-timeout", "10"]);
+    cmd.args(["--max-time", &limits.timeout.as_secs().max(1).to_string(), "--max-filesize", &limits.max_single_bytes.to_string(), "--connect-to", &format!("::{pinned}"), "--", url]);
+    cmd
+}
+
+/// The one of the addresses `host` has that is asked. All of them have to be public: none is, when one is not.
+#[cfg(not(target_family = "wasm"))]
+fn address_to_ask(host: &str, addrs: &[IpAddr]) -> Result<IpAddr, String> {
+    if let Some(ip) = addrs.iter().find(|&&ip| !is_public_ip(ip)) {
+        return Err(format!("DNS resolved to non-public IP {ip} (SSRF blocked)"));
+    }
+    addrs.first().copied().ok_or_else(|| format!("no DNS records for {host}"))
+}
+
 /// Desktop SSRF-safe HTTP(S) transport: resolves DNS, verifies every IP is public, and pins the resolved
-/// IP via `curl --resolve` with `--max-redirs 0` so every redirect hop is re-validated in Rust (R12 / D3).
+/// IP via `curl --connect-to` with `--max-redirs 0` so every redirect hop is re-validated in Rust (R12 / D3).
 #[cfg(not(target_family = "wasm"))]
 pub struct DesktopSafeTransport;
 
@@ -400,50 +444,7 @@ impl HttpHopTransport for DesktopSafeTransport {
             .map_err(|e| format!("DNS resolution failed for {}: {e}", url.host))?
             .map(|sa| sa.ip())
             .collect();
-        if addrs.is_empty() {
-            return Err(format!("no DNS records for {}", url.host));
-        }
-        for &ip in &addrs {
-            if !is_public_ip(ip) {
-                return Err(format!("DNS resolved to non-public IP {ip} (SSRF blocked)"));
-            }
-        }
-        let pinned_ip = addrs[0];
-        let resolve_arg = match pinned_ip {
-            IpAddr::V4(v4) => format!("{}:{}:{v4}", url.host, url.port),
-            IpAddr::V6(v6) => format!("{}:{}:[{v6}]", url.host, url.port),
-        };
-        let max_time = limits.timeout.as_secs().max(1).to_string();
-        let max_size = limits.max_single_bytes.to_string();
-
-        let mut cmd = std::process::Command::new("curl");
-        #[cfg(target_os = "windows")]
-        {
-            use std::os::windows::process::CommandExt;
-            const CREATE_NO_WINDOW: u32 = 0x0800_0000;
-            cmd.creation_flags(CREATE_NO_WINDOW);
-        }
-        let output = cmd
-            .args([
-                "--silent",
-                "--show-error",
-                "--globoff",
-                "--include",
-                "--max-redirs",
-                "0",
-                "--proto",
-                "=http,https",
-                "--connect-timeout",
-                "10",
-                "--max-time",
-                &max_time,
-                "--max-filesize",
-                &max_size,
-                "--resolve",
-                &resolve_arg,
-                "--",
-                &url.full,
-            ])
+        let output = curl_to(&url.full, std::net::SocketAddr::new(address_to_ask(&url.host, &addrs)?, url.port), limits)
             .output()
             .map_err(|e| format!("failed to run curl: {e}"))?;
 
@@ -514,4 +515,134 @@ fn find_header_end(bytes: &[u8]) -> Option<(usize, usize)> {
         }
     }
     None
+}
+
+#[cfg(all(test, not(target_family = "wasm")))]
+mod pinned_address_tests {
+    use super::*;
+    use std::io::{Read as _, Write as _};
+
+    /// #501: with a proxy in the environment and one in the user's `.curlrc`, the server asked is the one at the pinned address.
+    #[test]
+    fn no_proxy_stands_between_curl_and_the_pinned_address() {
+        let server = |answer: &'static str| {
+            let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+            let port = listener.local_addr().unwrap().port();
+            std::thread::spawn(move || {
+                for stream in listener.incoming() {
+                    let Ok(mut stream) = stream else { return };
+                    let _ = stream.read(&mut [0; 4096]);
+                    let _ = write!(stream, "HTTP/1.1 200 OK\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{answer}", answer.len());
+                }
+            });
+            port
+        };
+        let (pinned, proxy) = (server("pinned"), format!("http://127.0.0.1:{}", server("proxy")));
+        let home = std::env::temp_dir().join(format!("ibis-501-{}", std::process::id()));
+        std::fs::create_dir_all(&home).unwrap();
+        for name in [".curlrc", "_curlrc"] {
+            std::fs::write(home.join(name), format!("proxy = \"{proxy}\"\n")).unwrap();
+        }
+        let ask = |mut curl: std::process::Command, environment: bool| {
+            for name in ["http_proxy", "https_proxy", "HTTPS_PROXY", "all_proxy", "ALL_PROXY", "no_proxy", "NO_PROXY"] {
+                curl.env_remove(name);
+            }
+            for name in ["HOME", "CURL_HOME", "XDG_CONFIG_HOME", "USERPROFILE", "APPDATA"] {
+                curl.env(name, &home);
+            }
+            if environment {
+                curl.env("http_proxy", &proxy).env("ALL_PROXY", &proxy);
+            }
+            let out = curl.output().expect("curl runs");
+            String::from_utf8(parse_http_response_bytes(&out.stdout).unwrap_or_else(|e| panic!("{e}: {}", String::from_utf8_lossy(&out.stderr))).body).unwrap()
+        };
+        let here = std::net::SocketAddr::from(([127, 0, 0, 1], pinned));
+        let (url, resolve) = (format!("http://pinned.invalid:{pinned}/a.png"), format!("pinned.invalid:{pinned}:127.0.0.1"));
+        // What the environment and the file do to a curl that is not told otherwise: the test sees the proxy.
+        for environment in [true, false] {
+            let mut plain = std::process::Command::new("curl");
+            plain.args(["--silent", "--include", "--resolve", &resolve, &url]);
+            assert_eq!(ask(plain, environment), "proxy");
+            assert_eq!(ask(curl_to(&url, here, FetchLimits::default()), environment), "pinned", "the environment: {environment}");
+        }
+        for name in ["pinned.invalid.", "PINNED.Invalid", "%70inned.invalid", "\u{65e5}\u{672c}.invalid", "\u{65e5}\u{672c}\u{3002}invalid", "pinned\u{ff0e}invalid", "192.0.2.1", "[2001:db8::1]"] {
+            let asked = |locale: &str| {
+                let mut curl = curl_to(&format!("http://{name}:{pinned}/a.png"), here, FetchLimits::default());
+                curl.env("LC_ALL", locale);
+                curl
+            };
+            assert_eq!(ask(asked("C.UTF-8"), true), "pinned", "{name}");
+            // Where the system's letters are not UTF-8, curl may refuse a name of others: no answer then, and never another server's.
+            let out = asked("C").output().expect("curl runs");
+            let refused = !out.status.success() && out.stdout.is_empty();
+            assert!(refused && !name.is_ascii() || out.stdout.ends_with(b"pinned"), "{name}: {out:?}");
+        }
+        let _ = std::fs::remove_dir_all(&home);
+    }
+
+    /// A pinned address where nobody listens is a failure: the server the URL names is not asked instead.
+    #[test]
+    fn no_other_address_is_tried() {
+        let named = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        named.set_nonblocking(true).unwrap();
+        let nobody = std::net::TcpListener::bind("127.0.0.1:0").unwrap().local_addr().unwrap();
+        for host in ["127.0.0.1", "localhost", "localhost."] {
+            let out = curl_to(&format!("http://{host}:{}/a.png", named.local_addr().unwrap().port()), nobody, FetchLimits::default()).output().expect("curl runs");
+            assert!(!out.status.success() && out.stdout.is_empty(), "{host}: {out:?}");
+        }
+        assert!(named.accept().is_err(), "the server the URL names was asked");
+    }
+
+    /// The addresses of a name: one that is not public among them, in any place, and none is asked; no address at all is a failure.
+    #[test]
+    fn every_address_of_a_name_has_to_be_public() {
+        let ip = |s: &str| s.parse::<IpAddr>().unwrap();
+        let (public, public6) = (ip("93.184.216.34"), ip("2606:2800:220:1::1"));
+        assert_eq!(address_to_ask("x", &[public, public6]), Ok(public));
+        assert_eq!(address_to_ask("x", &[public6]), Ok(public6));
+        assert!(address_to_ask("x", &[]).is_err());
+        for inner in [
+            "10.0.0.1", "127.0.0.1", "169.254.169.254", "192.168.1.1", "100.64.0.1", "0.0.0.0", "::1", "::", "fc00::1", "fd12:3456::1", "fe80::1", "fec0::1", "::ffff:10.0.0.1", "::10.0.0.1", "64:ff9b::a00:1",
+            "64:ff9b:1::a00:1", "2002:a00:1::1", "2002:7f00:1::1",
+        ] {
+            for all in [vec![ip(inner)], vec![public, ip(inner)], vec![ip(inner), public], vec![public6, public, ip(inner)]] {
+                assert!(address_to_ask("x", &all).is_err(), "{all:?}");
+            }
+        }
+        assert!(is_public_ip(ip("64:ff9b::5db8:d822")) && is_public_ip(ip("2002:5db8:d822::1")), "a public address inside");
+    }
+
+    /// An address of this computer written in another way is refused, by the URL or by what the system makes of it, and the server there is not asked.
+    #[test]
+    fn this_computer_under_another_writing_is_refused() {
+        let server = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        server.set_nonblocking(true).unwrap();
+        let port = server.local_addr().unwrap().port();
+        for host in ["127.0.0.1", "127.0.0.1.", "127.1", "2130706433", "0x7f000001", "0x7f.0.0.1", "0177.0.0.1", "[::1]", "[::ffff:127.0.0.1]", "localhost", "LOCALHOST."] {
+            let asked = fetch_external_image_with_transport(&format!("http://{host}:{port}/a.png"), FetchLimits::default(), &DesktopSafeTransport);
+            assert!(asked.is_err(), "{host}: {asked:?}");
+        }
+        assert!(server.accept().is_err(), "the server was asked");
+    }
+
+    /// A redirect is a new URL: it is checked as the first one is, whatever writing it has.
+    #[test]
+    fn a_redirect_is_checked_again() {
+        struct Leads(&'static str, std::cell::Cell<u32>);
+        impl HttpHopTransport for Leads {
+            fn get_hop(&self, url: &ValidatedUrl, limits: FetchLimits) -> Result<RawHopResponse, String> {
+                self.1.set(self.1.get() + 1);
+                if url.host == "first.example" {
+                    return Ok(RawHopResponse { status: 302, content_type: None, location: Some(self.0.into()), body: Vec::new() });
+                }
+                DesktopSafeTransport.get_hop(url, limits)
+            }
+        }
+        for to in ["http://127.0.0.1:1/", "http://localhost.:1/", "http://127.1:1/", "http://0x7f.1:1/", "http://[64:ff9b::a00:1]:1/", "file:///etc/hosts"] {
+            let leads = Leads(to, std::cell::Cell::new(0));
+            let error = fetch_external_image_with_transport("http://first.example/a.png", FetchLimits::default(), &leads).unwrap_err();
+            // (Windows does not take `127.1` for an address: a name nobody has, and nothing is asked.)
+            assert!(["blocked", "non-public", "disallowed", "unsupported", "DNS resolution failed"].iter().any(|w| error.contains(w)), "{to}: {error}");
+        }
+    }
 }

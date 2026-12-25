@@ -1,0 +1,7 @@
+Private Sub Worksheet_SelectionChange(ByVal Target As Range)
+    Me.Range("A1") = Target.Address
+    If Target.Count = 1 Then Application.EnableEvents = False
+End Sub
+Private Sub Worksheet_Change(ByVal Target As Range)
+    If Target.Address = "$A$1" Then Me.Range("A2") = Target.Value2
+End Sub

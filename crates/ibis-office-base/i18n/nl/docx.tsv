@@ -367,7 +367,7 @@ docx.toolbar.subtitle	Ondertitel
 docx.toolbar.heading-1	Kop 1
 docx.toolbar.heading-2	Kop 2
 docx.toolbar.heading-3	Kop 3
-docx.toolbar.automatic-black	Automatisch (zwart)
+docx.toolbar.automatic-color	Automatisch
 docx.toolbar.bright-green	Lichtgroen
 docx.toolbar.pink	Roze
 docx.toolbar.gray-25-percent	Grijs 25%
@@ -845,6 +845,7 @@ docx.design.theme-fonts.arial	Arial
 docx.design.theme-fonts.times	Times New Roman
 docx.design.theme-fonts.century-gothic	Century Gothic
 docx.design.theme-fonts.meiryo	Meiryo
+docx.design.theme-fonts.customize	Lettertypen aanpassen…
 docx.design.set-as-default	Instellen als standaard
 docx.design.set-as-default.done	De huidige stijlen en het thema zijn ingesteld als standaard voor nieuwe documenten.
 docx.toolbar.right-left-text-direction	Schrijfrichting van rechts naar links
@@ -921,9 +922,6 @@ docx.read-only-recommended	Alleen-lezen aanbevolen
 docx.infobar.final.title	Gemarkeerd als definitief
 docx.infobar.final.message	Een auteur heeft dit document als definitief gemarkeerd om bewerken te ontmoedigen.
 docx.infobar.final.edit-anyway	Toch bewerken
-docx.infobar.readonly.title	Alleen-lezen aanbevolen
-docx.infobar.readonly.message	De auteur raadt aan dit document alleen-lezen te openen, tenzij u wijzigingen moet aanbrengen.
-docx.infobar.readonly.enable-editing	Bewerken inschakelen
 docx.infobar.readmode.title	Leesmodus
 docx.infobar.readmode.message	Het document wordt weergegeven in de alleen-leesmodus.
 docx.infobar.readmode.exit	Terug naar afdrukweergave
@@ -2462,3 +2460,12 @@ docx.borders-shading.table	Tabel
 docx.borders-shading.paragraph	Alinea
 docx.ruby-panel.help-mouse	Selecteer de basistekst in het voorbeeld en voeg samen met een rechtsklik. Wordt de rode verticale lijn getoond, dan kun je splitsen met een rechtsklik.
 docx.ruby-panel.help-touch	Selecteer de basistekst in het voorbeeld en voeg samen met een lange druk. Wordt de rode verticale lijn getoond, dan kun je splitsen met een lange druk.
+docx.export-fhir-json	HL7 FHIR-document (.json)…
+docx.fhir-exported	HL7 FHIR-bundle geëxporteerd: {path}
+docx.white-space.hide-tooltip	Dubbelklik om witruimte te verbergen
+docx.white-space.show-tooltip	Dubbelklik om witruimte weer te geven
+docx.shape.cannot-group-chart	Een grafiek kan niet met andere vormen worden gegroepeerd
+docx.find.text-boxes-not-recorded	Tekst in tekstvakken kan niet worden vervangen terwijl wijzigingen worden bijgehouden. Schakel het bijhouden uit en probeer het opnieuw.
+docx.table.sort-merged	Deze rijen kunnen niet worden gesorteerd omdat sommige cellen zijn samengevoegd. Splits de verticaal samengevoegde cellen.
+docx.text-box.table-rows-stay	Rijen en cellen van een tabel in een tekstvak kunnen niet worden gewijzigd door de tekst te bewerken
+docx.controls-made-rich	Opgeslagen. Deze besturingselementen voor alleen tekst bevatten iets dat niet is toegestaan (zoals een koppeling) en zijn omgezet in tekst met opmaak: {controls}

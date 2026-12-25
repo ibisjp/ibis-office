@@ -8,6 +8,7 @@
 //! branch returns.
 
 use gpui_kit::*;
+use gpui_kit::prelude::FluentBuilder as _;
 use crate::format::with_format;
 
 use crate::editor::BaseEditor;
@@ -28,7 +29,7 @@ pub enum InfoBarKind {
     MarkAsFinal,
     /// DOCX / PPTX / XLSX: a password to modify, not yet given.
     ModifyPassword,
-    /// DOCX / PPTX: the author recommends opening read-only.
+    /// DOCX / PPTX / XLSX: the file is set to 「常に読み取り専用で開く」 and opened so (#460: as PowerPoint opens it, on the three screens).
     ReadOnlyRecommended,
     /// DOCX: Read Mode.
     ReadMode,
@@ -55,6 +56,12 @@ pub enum InfoBarKind {
     MarpAutoSaveHeld,
     /// DOCX (from `.eml`, K0260): the message references external HTTP(S) resources that are blocked by default until the user clicks the load button.
     ExternalResources,
+    /// XLSX (GitHub issue #252): the workbook contains VBA macros that are disabled by default until the user clicks Enable Macros.
+    VbaMacrosDisabled,
+    /// XLSX (GitHub issue #252 D2): a VBA macro tried to open an external ADODB connection outside the workbook folder.
+    VbaExternalAdodb,
+    /// Every screen and the start window: a file of the user's settings could not be written or read (`kept_file_notice`). It comes before the others: what it tells is about the app, and it goes when it is closed.
+    KeptFile,
 }
 
 /// What one button of a bar does.
@@ -107,18 +114,21 @@ impl InfoBarKind {
             InfoBarKind::HostReadOnly => ("host-infobar-readonly", "infobar-btn-host-save-as", "shell.infobar.host.readonly.title", "shell.infobar.host.readonly.message", "shell.infobar.host.save-as"),
             InfoBarKind::MissingCjkFont => ("pdf-infobar-cjk-font", "infobar-btn-cjk-font-download", "shell.infobar.cjk-font.title", "shell.infobar.cjk-font.message", "shell.infobar.cjk-font.download"),
             InfoBarKind::HostNotice => ("host-infobar-notice", "infobar-btn-host-notice", "shell.infobar.host.notice.title", "shell.infobar.host.notice.message", "shell.infobar.host.notice.title"),
+            InfoBarKind::KeptFile => ("infobar-kept-file", "infobar-btn-kept-file-close", "settings.title", "shell.kept-file.not-saved", "_shell.close"),
             InfoBarKind::ProtectReadOnly => ("docx-infobar-protected-readonly", "infobar-btn-stop-protection", "docx.infobar.protect.readonly.title", "docx.infobar.protect.readonly.message", "docx.infobar.protect.stop"),
             InfoBarKind::ProtectComments => ("docx-infobar-protected-comments", "infobar-btn-stop-protection", "docx.infobar.protect.comments.title", "docx.infobar.protect.comments.message", "docx.infobar.protect.stop"),
             InfoBarKind::ProtectForms => ("docx-infobar-protected-forms", "infobar-btn-stop-protection", "docx.infobar.protect.forms.title", "docx.infobar.protect.forms.message", "docx.infobar.protect.stop"),
             InfoBarKind::ProtectFormatting => ("docx-infobar-protected-formatting", "infobar-btn-stop-protection", "docx.infobar.protect.formatting.title", "docx.infobar.protect.formatting.message", "docx.infobar.protect.stop"),
             InfoBarKind::MarkAsFinal => ("docx-infobar-final", "infobar-btn-edit-anyway", "docx.infobar.final.title", "docx.infobar.final.message", "docx.infobar.final.edit-anyway"),
             InfoBarKind::ModifyPassword => ("pptx-infobar-modify", "infobar-btn-modify-password", "pptx.infobar.modify.title", "pptx.infobar.modify.message", "pptx.infobar.modify.unlock"),
-            InfoBarKind::ReadOnlyRecommended => ("docx-infobar-readonly", "infobar-btn-enable-editing", "docx.infobar.readonly.title", "docx.infobar.readonly.message", "docx.infobar.readonly.enable-editing"),
+            InfoBarKind::ReadOnlyRecommended => ("infobar-read-only-recommended", "infobar-btn-enable-editing", "", "shell.infobar.read-only-recommended.message", "shell.infobar.read-only-recommended.edit"),
             InfoBarKind::ReadMode => ("docx-infobar-readmode", "infobar-btn-exit-readmode", "docx.infobar.readmode.title", "docx.infobar.readmode.message", "docx.infobar.readmode.exit"),
             InfoBarKind::Viewing => ("docx-infobar-viewing", "infobar-btn-switch-to-editing", "docx.infobar.viewing.title", "docx.infobar.viewing.message", "docx.infobar.viewing.edit"),
             InfoBarKind::Compatibility => ("docx-infobar-compat", "infobar-btn-convert-compat", "docx.infobar.compat.title", "docx.infobar.compat.message", "docx.infobar.compat.convert"),
             InfoBarKind::MarpAutoSaveHeld => ("infobar-marp-auto-save-held", "infobar-btn-marp-save-pptx", "shell.infobar.marp-held.title", "shell.infobar.marp-held.message", "shell.marp-loss.save-pptx"),
             InfoBarKind::ExternalResources => ("infobar-external-resources", "infobar-btn-load-external-resources", "shell.infobar.external-resources.title", "shell.infobar.external-resources.message", "shell.infobar.external-resources.load"),
+            InfoBarKind::VbaMacrosDisabled => ("xlsx-infobar-vba-disabled", "infobar-btn-enable-macros", "xlsx.infobar.vba.title", "xlsx.infobar.vba.message", "xlsx.infobar.vba.enable"),
+            InfoBarKind::VbaExternalAdodb => ("xlsx-infobar-vba-adodb", "infobar-btn-allow-adodb", "xlsx.infobar.vba-adodb.title", "xlsx.infobar.vba-adodb.message", "xlsx.infobar.vba-adodb.allow"),
         }
     }
 }
@@ -143,7 +153,7 @@ impl BaseEditor {
 
     /// The one place that decides which information bar the open file's screen shows (None for none).
     pub fn infobar_kind(&self) -> Option<InfoBarKind> {
-        self.infobar_forced.or_else(|| self.base_infobar_kind()).or_else(|| self.cmyk_notice.map(|n| match n {
+        self.infobar_forced.or_else(|| crate::kept_file_notice::shown().map(|_| InfoBarKind::KeptFile)).or_else(|| self.base_infobar_kind()).or_else(|| self.cmyk_notice.map(|n| match n {
             crate::cmyk_profile::CmykNotice::Hint => InfoBarKind::CmykProfileHint,
             crate::cmyk_profile::CmykNotice::Missing => InfoBarKind::CmykProfileMissing,
         }))
@@ -153,6 +163,10 @@ impl BaseEditor {
         // A password to modify, not yet given: the same bar on every screen.
         if self.is_modify_locked() {
             return Some(InfoBarKind::ModifyPassword);
+        }
+        // 「常に読み取り専用で開く」, opened so (#460): the same bar on every screen, until ［編集］.
+        if self.read_only_bar {
+            return Some(InfoBarKind::ReadOnlyRecommended);
         }
         // The host's words come before the file's own bars: a notice of the host (it changes while the document is open), then read-only.
         if !self.host.notices.is_empty() {
@@ -179,9 +193,23 @@ impl BaseEditor {
 
     /// The information bar to put under the ribbon, or None.
     pub fn render_infobar(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
+        // (Over a phone's keyboard its height is the text's: it is there again when the keyboard goes.)
+        if self.typing_room_is_low() {
+            return None;
+        }
         let kind = self.infobar_kind()?;
+        Some(self.render_infobar_of(kind, cx))
+    }
+
+    /// The bar about the files of the user's settings alone, for the start window.
+    pub(crate) fn render_kept_file_bar(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
+        crate::kept_file_notice::shown().map(|_| self.render_infobar_of(InfoBarKind::KeptFile, cx))
+    }
+
+    fn render_infobar_of(&self, kind: InfoBarKind, cx: &mut Context<Self>) -> AnyElement {
         let (bar_id, btn_id, title_key, message_key, button_key) = with_format!(self, infobar_spec(kind)).unwrap_or_else(|| kind.spec());
-        let mut title: SharedString = crate::i18n::text(title_key);
+        // (A bar of one sentence has no title: 「常に読み取り専用で開く」, #460, the user's words.)
+        let mut title: SharedString = if title_key.is_empty() { SharedString::default() } else { crate::i18n::text(title_key) };
         if let Some(suffix) = with_format!(self, infobar_title_suffix(self, kind)) {
             title = format!("{} ({})", title, suffix).into();
         }
@@ -194,7 +222,13 @@ impl BaseEditor {
                 crate::host_editor::HostNoticeLevel::Info => "shell.infobar.host.notice.info",
             });
         }
-        let message: SharedString = if kind == InfoBarKind::HostNotice {
+        let kept_file = (kind == InfoBarKind::KeptFile).then(crate::kept_file_notice::shown).flatten();
+        if let Some((file, _)) = &kept_file {
+            title = file.clone().into();
+        }
+        let message: SharedString = if let Some((_, message)) = kept_file {
+            message.into()
+        } else if kind == InfoBarKind::HostNotice {
             host_notice.map(|n| SharedString::from(n.message)).unwrap_or_default()
         } else if kind == InfoBarKind::HostReadOnly {
             self.host.read_only.clone().flatten().filter(|m| !m.is_empty()).map(SharedString::from).unwrap_or_else(|| crate::i18n::text(message_key))
@@ -204,7 +238,6 @@ impl BaseEditor {
             crate::i18n::text(message_key)
         };
         let buttons = kind.buttons((btn_id, button_key));
-        Some(
             div()
                 .id(bar_id)
                 .w_full()
@@ -232,7 +265,7 @@ impl BaseEditor {
                         .min_w_0()
                         .max_w_full()
                         .flex_1()
-                        .child(div().flex_none().text_size(px(12.)).font_weight(FontWeight::BOLD).text_color(rgb(0x323130)).child(title))
+                        .when(!title.is_empty(), |d| d.child(div().flex_none().text_size(px(12.)).font_weight(FontWeight::BOLD).text_color(rgb(0x323130)).child(title)))
                         .child(div().min_w_0().max_w_full().text_size(px(12.)).text_color(rgb(0x605e5c)).child(message)),
                 )
                 .child(div().flex().flex_row().flex_wrap().items_center().gap_2().flex_none().max_w_full().children(buttons.into_iter().map(|(id, key, action)| {
@@ -259,8 +292,7 @@ impl BaseEditor {
                         }).absolute().inset_0())
                         .on_click(cx.listener(move |this, _, window, cx| this.run_infobar_button(kind, action, window, cx)))
                 })))
-                .into_any_element(),
-        )
+                .into_any_element()
     }
 
     /// What a button of the bar does.
@@ -278,6 +310,7 @@ impl BaseEditor {
     fn run_infobar_action(&mut self, kind: InfoBarKind, window: &mut Window, cx: &mut Context<Self>) {
         match kind {
             InfoBarKind::ModifyPassword => self.ask_modify_password_to_unlock(window, cx),
+            InfoBarKind::ReadOnlyRecommended => self.lift_read_only_bar(window, cx),
             // The model is already the current format; saving it under a new name (.xlsx / .pptx) makes it so.
             InfoBarKind::LegacyFormat => self.save_as_then(window, cx, |this, _, cx| {
                 this.opened_from_legacy = false;
@@ -286,6 +319,7 @@ impl BaseEditor {
             // 名前を付けて保存 of the host's read-only bar: the file window, to save a copy of its own.
             InfoBarKind::HostReadOnly => self.open_host_file_dialog(crate::host_file_dialog::Mode::SaveAs, None, window, cx),
             InfoBarKind::HostNotice => {}
+            InfoBarKind::KeptFile => crate::kept_file_notice::close(cx),
             InfoBarKind::DigitalSignature => self.show_signature_report(cx),
             InfoBarKind::MissingCjkFont => self.open_font_setup(window, cx),
             InfoBarKind::ExternalResources => self.load_external_resources(window, cx),

@@ -56,29 +56,26 @@ const MAX_RECENT_FONTS: usize = 5;
 
 /// The recent font names stored in settings.
 pub(crate) fn recent_fonts() -> Vec<String> {
-    let Some(raw) = crate::settings::get("font.recent") else {
-        return Vec::new();
-    };
-    raw.split(',')
-        .map(str::trim)
-        .filter(|s| !s.is_empty())
-        .take(MAX_RECENT_FONTS)
-        .map(ToString::to_string)
-        .collect()
+    crate::settings::get("font.recent").map(|raw| recent_of(&raw)).unwrap_or_default()
+}
+
+fn recent_of(raw: &str) -> Vec<String> {
+    raw.split(',').map(str::trim).filter(|s| !s.is_empty()).take(MAX_RECENT_FONTS).map(ToString::to_string).collect()
 }
 
 /// Record a chosen font to the front of recent fonts, preserving at most 5 items.
 pub(crate) fn record_recent_font(name: &str) {
-    let name = name.trim();
+    let name = name.trim().to_string();
     if name.is_empty() {
         return;
     }
-    let mut current = recent_fonts();
-    current.retain(|f| f != name);
-    current.insert(0, name.to_string());
-    current.truncate(MAX_RECENT_FONTS);
-    let joined = current.join(",");
-    crate::settings::set("font.recent", &joined);
+    crate::settings::update("font.recent", move |raw| {
+        let mut current = recent_of(&raw.unwrap_or_default());
+        current.retain(|f| *f != name);
+        current.insert(0, name.clone());
+        current.truncate(MAX_RECENT_FONTS);
+        Some(current.join(","))
+    });
 }
 
 /// Builds the complete font menu entries:

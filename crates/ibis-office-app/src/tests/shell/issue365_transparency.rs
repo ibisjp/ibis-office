@@ -1818,6 +1818,10 @@ fn exported_pdf(file: &std::path::Path, name: &str) -> String {
 fn t21_t22_drawn_like_office() {
     for (kind, ext) in W1_KINDS {
         let mut s = w1_scene(kind);
+        if kind == ibis_formats::Kind::Presentation {
+            // The whole slide at 100 % is in the window (1 280 px wide at 96 px/in, #431): in the default window its left edge was scrolled under the list of slides.
+            s.size(1700., 1100.);
+        }
         let scale = s.update(|e, w, cx| {
             e.set_zoom(Some(1.0), w, cx);
             w.scale_factor()
@@ -1826,15 +1830,17 @@ fn t21_t22_drawn_like_office() {
         let (screen_width, screen) = s.picture();
         s.screenshot(&format!("t22-{ext}"));
         let saved = s.save_as(&format!("t21.{ext}"));
-        // the page written at the screen's own scale: the red's inside (2.5 in less the 6 pt outline) as wide as on the screen
-        let _ = scale;
+        // the page written at the screen's own scale: the pixels of an inch at 100 % times the window's scale
         let on_screen = red_box(&screen, screen_width as usize);
-        let mut dpi = ((on_screen.2 - on_screen.0 + 1) as f64 / (2.5 - 6.0 / 72.0)).round() as u32;
+        let mut dpi = (f64::from(s.with(|e, _| e.px_per_inch_at_100())) * f64::from(scale)).round() as u32;
         let (mut page_width, mut page) = exported_png(&saved, ext, dpi);
-        // once more at the dots per inch that the first page's red shows to give the screen's width (what a page's inch is in the export is its own)
-        let first = red_box(&page, page_width as usize);
-        dpi = (dpi as f64 * (on_screen.2 - on_screen.0 + 1) as f64 / (first.2 - first.0 + 1) as f64).round() as u32;
-        (page_width, page) = exported_png(&saved, ext, dpi);
+        if kind == ibis_formats::Kind::Workbook {
+            // A sheet's columns are as wide in print as Excel prints them, not as on the screen: once more at the dots per inch that the first page's red shows to give the
+            // screen's width. (A slide and a page are the same at the screen's own dots per inch: reckoned from the red's width, whose outline is put on whole pixels, it was 193 for 192.)
+            let first = red_box(&page, page_width as usize);
+            dpi = (dpi as f64 * (on_screen.2 - on_screen.0 + 1) as f64 / (first.2 - first.0 + 1) as f64).round() as u32;
+            (page_width, page) = exported_png(&saved, ext, dpi);
+        }
         for (what, pixels, width) in [("screen", &screen, screen_width), ("png", &page, page_width)] {
             let (colours, opaque_red) = w1_colours(pixels, width as usize);
             for (name, count) in &colours {

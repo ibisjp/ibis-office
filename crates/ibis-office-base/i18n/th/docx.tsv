@@ -367,7 +367,7 @@ docx.toolbar.subtitle	คำบรรยาย
 docx.toolbar.heading-1	หัวเรื่อง 1
 docx.toolbar.heading-2	หัวเรื่อง 2
 docx.toolbar.heading-3	หัวเรื่อง 3
-docx.toolbar.automatic-black	อัตโนมัติ (ดำ)
+docx.toolbar.automatic-color	อัตโนมัติ
 docx.toolbar.bright-green	เขียวสด
 docx.toolbar.pink	ชมพู
 docx.toolbar.gray-25-percent	เทา 25%
@@ -843,6 +843,7 @@ docx.design.theme-fonts.arial	Arial
 docx.design.theme-fonts.times	Times New Roman
 docx.design.theme-fonts.century-gothic	Century Gothic
 docx.design.theme-fonts.meiryo	Meiryo
+docx.design.theme-fonts.customize	ปรับแต่งแบบอักษร…
 docx.design.set-as-default	ตั้งเป็นค่าเริ่มต้น
 docx.design.set-as-default.done	ตั้งสไตล์และธีมปัจจุบันเป็นค่าเริ่มต้นสำหรับเอกสารใหม่แล้ว
 docx.toolbar.right-left-text-direction	ทิศทางข้อความขวาไปซ้าย
@@ -919,9 +920,6 @@ docx.read-only-recommended	แนะนำให้อ่านอย่าง�
 docx.infobar.final.title	ทำเครื่องหมายเป็นฉบับสุดท้ายแล้ว
 docx.infobar.final.message	ผู้เขียนทำเครื่องหมายเอกสารนี้เป็นฉบับสุดท้ายเพื่อไม่ให้แก้ไข
 docx.infobar.final.edit-anyway	แก้ไขต่อไป
-docx.infobar.readonly.title	แนะนำให้อ่านอย่างเดียว
-docx.infobar.readonly.message	ผู้เขียนขอให้เปิดเอกสารนี้แบบอ่านอย่างเดียว เว้นแต่คุณต้องแก้ไข
-docx.infobar.readonly.enable-editing	เปิดใช้การแก้ไข
 docx.infobar.readmode.title	โหมดอ่าน
 docx.infobar.readmode.message	เอกสารแสดงในโหมดอ่านอย่างเดียว
 docx.infobar.readmode.exit	กลับไปยังเค้าโครงการพิมพ์
@@ -2439,3 +2437,12 @@ docx.borders-shading.table	ตาราง
 docx.borders-shading.paragraph	ย่อหน้า
 docx.ruby-panel.help-mouse	เลือกข้อความหลักในตัวอย่างแล้วคลิกขวาเพื่อรวม เมื่อแสดงเส้นแนวตั้งสีแดง ให้คลิกขวาเพื่อแยก
 docx.ruby-panel.help-touch	เลือกข้อความหลักในตัวอย่างแล้วกดค้างเพื่อรวม เมื่อแสดงเส้นแนวตั้งสีแดง ให้กดค้างเพื่อแยก
+docx.export-fhir-json	เอกสาร HL7 FHIR (.json)…
+docx.fhir-exported	ส่งออกบันเดิล HL7 FHIR แล้ว: {path}
+docx.white-space.hide-tooltip	ดับเบิลคลิกเพื่อซ่อนพื้นที่ว่าง
+docx.white-space.show-tooltip	ดับเบิลคลิกเพื่อแสดงพื้นที่ว่าง
+docx.shape.cannot-group-chart	จัดกลุ่มแผนภูมิกับรูปร่างอื่นไม่ได้
+docx.find.text-boxes-not-recorded	ไม่สามารถแทนที่ข้อความในกล่องข้อความขณะติดตามการเปลี่ยนแปลง ปิดการติดตามแล้วลองอีกครั้ง
+docx.table.sort-merged	ไม่สามารถเรียงลำดับแถวเหล่านี้ได้เนื่องจากมีบางเซลล์ถูกผสาน ให้แยกเซลล์ที่ผสานในแนวตั้ง
+docx.text-box.table-rows-stay	ไม่สามารถเปลี่ยนแถวและเซลล์ของตารางในกล่องข้อความด้วยการแก้ไขข้อความ
+docx.controls-made-rich	บันทึกแล้ว ตัวควบคุมสำหรับข้อความเท่านั้นเหล่านี้มีสิ่งที่ใส่ไม่ได้ (เช่น ลิงก์) จึงเปลี่ยนเป็น Rich Text: {controls}

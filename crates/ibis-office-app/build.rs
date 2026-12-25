@@ -16,6 +16,11 @@ fn main() {
     let os = target("CARGO_CFG_TARGET_OS");
     println!("cargo::rustc-check-cfg=cfg(headless_export)");
     println!("cargo::rustc-check-cfg=cfg(quicklook_export)");
+    println!("cargo::rustc-check-cfg=cfg(in_app_export)");
+    // Android: the PDF is made in the app, which cannot start itself with `--export` (K0305 A13): the app's text system, no renderer, as in the browser.
+    if os == "android" {
+        println!("cargo::rustc-cfg=in_app_export");
+    }
     // iOS: the PDF of a file's first page for the Quick Look extension (K0068), drawn headless as the browser version does (the platform's text system, no renderer).
     if std::env::var_os("CARGO_FEATURE_QUICKLOOK_EXPORT").is_some() && os == "ios" {
         println!("cargo::rustc-cfg=quicklook_export");

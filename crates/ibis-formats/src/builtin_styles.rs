@@ -150,6 +150,22 @@ pub fn missing_header_footer_styles(styles: &FlowStyles, footer: bool) -> Vec<(S
     missing_all(styles, &[name.to_string()])
 }
 
+/// ヘッダーの追加 (フッターの追加): the styles the document lacks for it (DOCX-HEADER-014) and the header (footer).
+pub fn add_header_commands(doc: &ibis_doc_model::FlowDocument, footer: bool) -> Vec<ibis_doc_model::FlowCommand> {
+    use ibis_doc_model::FlowCommand;
+    let styles = missing_header_footer_styles(&doc.styles, footer).into_iter().map(|(id, style)| FlowCommand::SetStyle { id, style: Some(style) });
+    styles.chain([FlowCommand::AddHeader { footer }]).collect()
+}
+
+/// The commands that give `doc` the watermark `watermark` (`None`: 透かしなし): a watermark is drawn in the headers, so a document without one gets one first. The window's 透かし and the
+/// tools' (K0347) are this one change.
+pub fn watermark_commands(doc: &ibis_doc_model::FlowDocument, watermark: Option<ibis_doc_model::Watermark>) -> Vec<ibis_doc_model::FlowCommand> {
+    let headless = watermark.is_some() && doc.header.is_empty() && ibis_doc_model::flow_command::resolved_part(doc, 0, ibis_doc_model::PartKind::Header).is_empty();
+    let mut commands = if headless { add_header_commands(doc, false) } else { Vec::new() };
+    commands.push(ibis_doc_model::FlowCommand::SetWatermark { watermark, sections: Vec::new() });
+    commands
+}
+
 /// The styles a table of contents of the given levels uses (`toc 1`...) that the document lacks.
 pub fn missing_toc_styles_for_levels(styles: &FlowStyles, levels: impl IntoIterator<Item = u32>) -> Vec<(String, FlowStyle)> {
     let mut seen = std::collections::HashSet::new();
@@ -246,6 +262,10 @@ pub fn missing_for(styles: &FlowStyles, name: &str) -> Option<(Vec<(String, Flow
         let before = added.len();
         let char_id = plan(catalog, link, styles, &mut added, &mut assigned, 1);
         let _ = (before, char_id);
+    }
+    // The theme's typefaces they refer to are those of Word's own theme; a document that has a theme gives them its own (`FlowCommand::SetStyle`).
+    if let Some(fonts) = crate::normal_template::word_theme_fonts() {
+        added.iter_mut().for_each(|(_, style)| style.run.resolve_theme_fonts(&fonts));
     }
     Some((added, id))
 }

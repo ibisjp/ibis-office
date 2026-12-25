@@ -252,6 +252,10 @@ impl SheetSteps for Scenario {
 #[path="typing_large_csv.rs"] mod typing_large_csv;
 #[path="issue199_edit_text.rs"] mod issue199_edit_text;
 #[path="issue176_spill_copy.rs"] mod issue176_spill_copy;
+#[path="k0417_running_total.rs"] mod k0417_running_total;
+#[path="k0422_names_ods.rs"] mod k0422_names_ods;
+#[path="k0475_names_screen.rs"] mod k0475_names_screen;
+#[path="k0475_names_as_excel.rs"] mod k0475_names_as_excel;
 #[path="issue183_184_error_check.rs"] mod issue183_184_error_check;
 #[path="issue158_ivs.rs"] mod issue158_ivs;
 #[path="k0020_candidate_rect.rs"] mod k0020_candidate_rect;
@@ -264,6 +268,8 @@ mod issue430_header_selection;
 mod issue440_442_tabs_and_panes;
 #[path = "k0113_outline_hit.rs"]
 mod k0113_outline_hit;
+#[path = "issue469_group_line.rs"]
+mod issue469_group_line;
 #[path="k0044_bar_clause.rs"] mod k0044_bar_clause;
 #[path="k0032_chart_menu.rs"] mod k0032_chart_menu;
 #[path="k0236_empty_chart.rs"] mod k0236_empty_chart;
@@ -272,16 +278,21 @@ mod k0113_outline_hit;
 #[path="k0072_vc.rs"] mod k0072_vc;
 #[path="issue238_group.rs"] mod issue238_group;
 #[path="issue202_ime_commit.rs"] mod issue202_ime_commit;
+#[path="k0377_cell_undo.rs"] mod k0377_cell_undo;
+#[path="k0397_sort.rs"] mod k0397_sort;
 #[path="issue240_fullwidth.rs"] mod issue240_fullwidth;
 #[path="copy_outline.rs"] mod copy_outline;
 #[path="k0035_insert_drag.rs"] mod k0035_insert_drag;
 #[path="k0129_rtl_sheet.rs"] mod k0129_rtl_sheet;
 #[path="k0187_filter_live_update.rs"] mod k0187_filter_live_update;
+#[path="filter_header_only.rs"] mod filter_header_only;
 #[path="k0197_csv_number_buttons.rs"] mod k0197_csv_number_buttons;
 #[path="issue145_sheet_view.rs"] mod issue145_sheet_view;
 #[path="issue300_caches.rs"] mod issue300_caches;
+#[path="k0279_u11_box_fallbacks_cache.rs"] mod k0279_u11_box_fallbacks_cache;
 #[path="issue195_active_tab.rs"] mod issue195_active_tab;
 #[path="issue367_chart_range.rs"] mod issue367_chart_range;
+#[path="k0378_last_sheet.rs"] mod k0378_last_sheet;
 #[path="issue330_touch_shape.rs"] mod issue330_touch_shape;
 #[path="k0165_touch_knob.rs"] mod k0165_touch_knob;
 #[path="issue214_active_tab.rs"] mod issue214_active_tab;
@@ -335,6 +346,8 @@ mod k0113_outline_hit;
 #[path="issue303_table_rows.rs"] mod issue303_table_rows;
 #[path="issue290_theme.rs"] mod issue290_theme;
 #[path="issue454_number_region.rs"] mod issue454_number_region;
+#[path="issue467_region_numfmt.rs"] mod issue467_region_numfmt;
+#[path="issue458_find_newline.rs"] mod issue458_find_newline;
 #[path="issue389_theme_shapes.rs"] mod issue389_theme_shapes;
 #[path="issue345_at.rs"] mod issue345_at;
 #[path="issue395_at_call.rs"] mod issue395_at_call;
@@ -342,14 +355,28 @@ mod k0113_outline_hit;
 #[path="issue284_array_list.rs"] mod issue284_array_list;
 #[cfg(any(target_os = "macos", target_os = "windows", target_os = "linux"))]
 #[path="issue263_sql.rs"] mod issue263_sql;
+#[path="issue484_touch_corner_zoom.rs"] mod issue484_touch_corner_zoom;
+#[path="k0317_sheet_ops_save.rs"] mod k0317_sheet_ops_save;
+#[path="k0328_delete_screen.rs"] mod k0328_delete_screen;
+#[path="k0443_remove_duplicates.rs"] mod k0443_remove_duplicates;
+#[path="k0380_shapes_screen.rs"] mod k0380_shapes_screen;
+#[path="k0384_references_screen.rs"] mod k0384_references_screen;
+#[path="k0421_transposed_formulas.rs"] mod k0421_transposed_formulas;
 /// The scenarios of requirements not yet met (listed apart; `--ignored`).
 pub(crate) fn ignored() -> Vec<(&'static str, fn())> {
     let mut v = issue291_outline_design::ignored();
+    // K0475 (tasks/doc/test-design/K0475.md).
+    v.extend(k0475_names_as_excel::ignored());
     v.extend(glyph_widths_fit::ignored());
     v.extend(k0179_screen::ignored());
     v.extend(issue284_ignore_blank::ignored());
     v.extend(k0085_tab_flicker::ignored());
     v.extend(k0079_tab_reorder_touch::ignored());
+    // K0328 (tasks/doc/test-design/K0317.md の既知の落ち)。
+    v.extend(k0317_sheet_ops_save::ignored());
+    // #458: 実装待ち (design tasks/doc/test-design/issue-458.md).
+    // The heading-only filter and the panel without OK while live: 実装待ち (tasks/doc/test-design/K0299-K0300.md).
+    v.extend(filter_header_only::ignored());
     v
 }
 
@@ -479,6 +506,7 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
         ("xlsx::issue158_plane16_character_is_one_step",issue158_ivs::plane16_character_is_one_step),
         ("xlsx::issue158_an_ime_range_between_the_pair_takes_the_pair",issue158_ivs::an_ime_range_between_the_pair_takes_the_pair),
         ("xlsx::issue158_a_word_keeps_the_pair",issue158_ivs::a_word_keeps_the_pair),
+        ("xlsx::k0417_a_running_total_typed_filled_copied_and_saved",k0417_running_total::typed_filled_copied_and_saved),
         ("xlsx::issue176_whole_range_pastes_the_formula",issue176_spill_copy::whole_range_pastes_the_formula),
         ("xlsx::issue176_whole_range_tiled",issue176_spill_copy::whole_range_tiled),
         ("xlsx::issue176_ghost_cells_alone_paste_nothing_but_values",issue176_spill_copy::ghost_cells_alone_paste_nothing_but_values),
@@ -563,6 +591,8 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
         ("xlsx::issue367_range_edit_refuses_what_is_no_range",issue367_chart_range::range_edit_refuses_what_is_no_range),
         ("xlsx::issue367_range_edit_is_saved",issue367_chart_range::range_edit_is_saved),
         ("xlsx::issue367_range_edit_then_switch_row_column",issue367_chart_range::range_edit_then_switch_row_column),
+        ("xlsx::k0378_the_last_sheet_deleted_and_saved",k0378_last_sheet::the_last_sheet_deleted_and_saved),
+        ("xlsx::issue367_range_edit_with_the_sheet_on_both_sides",issue367_chart_range::range_edit_with_the_sheet_on_both_sides),
         ("xlsx::issue330_one_finger_moves_the_selected_shape_only",issue330_touch_shape::one_finger_moves_the_selected_shape_only),
         ("xlsx::issue330_the_shape_is_found_at_another_zoom_and_with_a_frozen_row",issue330_touch_shape::the_shape_is_found_at_another_zoom_and_with_a_frozen_row),
         ("xlsx::issue330_the_corner_knob_widens_the_range",issue330_touch_shape::the_corner_knob_widens_the_range),
@@ -583,6 +613,7 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
         ("xlsx::issue214_a_new_workbook_saved_on_the_third_sheet_opens_on_it",issue214_active_tab::a_new_workbook_saved_on_the_third_sheet_opens_on_it),
         ("xlsx::issue300_caches_follow_the_changes",issue300_caches::caches_follow_the_changes),
         ("xlsx::issue300_timing",issue300_caches::timing),
+        ("xlsx::k0279_u11_box_fallbacks_5000_styles",k0279_u11_box_fallbacks_cache::box_fallbacks_5000_styles),
         ("xlsx::issue145_sheets_keep_their_scroll",issue145_sheet_view::sheets_keep_their_scroll),
         ("xlsx::k0025_deleting_the_other_sheet_keeps_the_scroll",issue145_sheet_view::deleting_the_other_sheet_keeps_the_scroll),
         ("xlsx::k0025_current_slide_is_assigned_only_by_the_setter",issue145_sheet_view::current_slide_is_assigned_only_by_the_setter),
@@ -1213,6 +1244,15 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
         ("xlsx::sheet031_validation_list_from_another_sheet", sheet031_validation_list_from_another_sheet),
         ("xlsx::sheet032_overwrite_question_and_text_paste", sheet032_overwrite_question_and_text_paste),
     ];
+    all.extend(k0317_sheet_ops_save::all());
+    all.extend(k0328_delete_screen::all());
+    all.extend(k0380_shapes_screen::all());
+    all.extend(k0384_references_screen::all());
+    all.extend(k0421_transposed_formulas::all());
+    all.extend(k0422_names_ods::all());
+    all.extend(k0475_names_screen::all());
+    all.extend(k0475_names_as_excel::all());
+    all.extend(k0443_remove_duplicates::all());
     all.extend(dropdown_position_20261106::all());
     all.extend(k0020_candidate_rect::all());
     all.extend(k0020_enter_mode_clauses::all());
@@ -1221,7 +1261,9 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
     all.extend(issue430_header_selection::all());
     all.extend(issue440_442_tabs_and_panes::all());
     all.extend(k0113_outline_hit::all());
+    all.extend(issue469_group_line::all());
     all.extend(issue284_ignore_blank::all());
+    all.extend(filter_header_only::all());
     all.extend(issue284_dropdown_close::all());
     all.extend(issue367_sheet_groups::all());
     all.extend(issue291_buttons_inside::all());
@@ -1232,6 +1274,8 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
     all.extend(issue303_table_rows::all());
     all.extend(issue290_theme::all());
     all.extend(issue454_number_region::all());
+    all.extend(issue467_region_numfmt::all());
+    all.extend(issue458_find_newline::all());
     all.extend(issue389_theme_shapes::all());
     all.extend(issue345_at::all());
     all.extend(issue395_at_call::all());
@@ -1248,6 +1292,9 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
     all.extend(k0072_vc::all());
     all.extend(issue238_group::all());
     all.extend(issue202_ime_commit::all());
+    all.extend(k0377_cell_undo::all());
+    all.extend(k0397_sort::all());
+    all.extend(issue484_touch_corner_zoom::all());
     all
 }
 
@@ -6685,9 +6732,17 @@ fn options006_error_options() {
         e.apply_error_options_panel(cx);
     });
     assert!(flagged(&mut s).is_empty());
-    // The rules are the process's: put them back for the other scenarios.
-    set_rules(Rules::default());
+    // The rules are the process's and are kept in a file: put them back by the panel for the other scenarios (in the memory alone, they were off again when the file was read next).
+    s.menu("xlsx.error-options");
+    s.update(|e, _, cx| {
+        e.wb_mut().panels.error_options.as_mut().unwrap().rules = Rules::default();
+        e.apply_error_options_panel(cx);
+    });
     assert_eq!(flagged(&mut s).len(), 2);
+    // (Longer than the file is taken as looked at: the next look reads what is in it.)
+    std::thread::sleep(std::time::Duration::from_millis(250));
+    super::error_check::ensure_rules();
+    assert_eq!(ibis_doc_model::error_check::rules(), Rules::default(), "the file has them too");
 }
 
 /// XLSX-INK-001〜006 挿入 > 描画…: the pen and the highlighter draw strokes
@@ -10655,6 +10710,8 @@ fn xsc26_table_filter() {
     assert_eq!(s.size_pt("2"), 0.0);
     assert_eq!(s.size_pt("4"), 0.0);
     assert!(s.size_pt("3") > 0.0 && s.size_pt("5") > 0.0);
+    // The panel stays open (K0187 D1), and one with no OK row (K0300) lies under the pointer: its OK first.
+    s.update(|e, _, cx| e.filter_panel_ok(cx));
     s.click((f32::from(corner.x) - 6.0, f32::from(corner.y) - 6.0));
     s.update(|e, _, cx| e.filter_panel_sort(ibis_doc_model::sheet_command::SortBy::Value(false), cx));
     assert_eq!(s.value("A3"), CellValue::Text("d".into()));
@@ -11136,6 +11193,8 @@ fn xsc24_filter_panel() {
     s.click((f32::from(corner.x) - 6.0, f32::from(corner.y) - 6.0));
     s.update(|e, _, cx| e.filter_panel_apply(None, cx));
     assert_eq!(visible(&mut s), 3000);
+    // The panel stays open (K0187 D1), and one with no OK row (K0300) is short enough to lie under the pointer: its OK first.
+    s.update(|e, _, cx| e.filter_panel_ok(cx));
     // 顧客 (C1): テキスト フィルター > 指定の値を含む… 「商事」.
     let corner_c = s.with(|e, _| e.cell_corner(2, 0)).unwrap();
     s.click((f32::from(corner_c.x) - 6.0, f32::from(corner_c.y) - 6.0));
@@ -12216,7 +12275,7 @@ fn sort_click_live(s: &mut Scenario,id:&str){
     let target=if main{None}else{id.split('-').find_map(|part|part.parse::<usize>().ok())};
     if editing.is_some()&&(main||editing!=target){buttons::click(s,"sort-level-ok");editing=None;}
     if let Some(index)=id.strip_prefix("remove-").and_then(|v|v.parse::<usize>().ok()){
-        let key=buttons::all().into_iter().find(|k|k.contains("sort-delete")&&k.ends_with(&format!("-{index}"))).unwrap();buttons::click(s,&key);return;
+        let key=buttons::all().into_iter().find(|k|k.contains("sort-edit")&&k.ends_with(&format!("-{index}"))).unwrap();buttons::click(s,&key);buttons::click(s,"sort-level-delete");return;
     }
     if id.starts_with("up-")||id.starts_with("down-"){
         let index=id.split('-').last().unwrap().parse::<usize>().unwrap();let to=if id.starts_with("up-"){index-1}else{index+1};
@@ -16066,7 +16125,7 @@ fn formula008_named_formulas() {
     let names = &p.workbook.as_deref().unwrap().names;
     assert_eq!(names.iter().find(|n| n.name == "TaxRate").unwrap().formula, "0.08");
     assert_eq!(names.iter().find(|n| n.name == "TotalSales").unwrap().formula, format!("SUM({sheet_name}!$A$1:$A$2)"));
-    assert_eq!(names.iter().find(|n| n.name == "WithTax").unwrap().formula, "TotalSales*(1+TaxRate)");
+    assert_eq!(names.iter().find(|n| n.name == "WithTax").unwrap().formula, "TotalSales * (1 + TaxRate)"); // the spaces stay, as in Excel (K0340)
     let slide = p.slides.iter().find(|sl| sl.name.as_deref() == Some(sheet_name.as_str())).unwrap();
     let sheet = sheet_of_slide(slide).unwrap();
     assert_eq!(sheet.cell(0, 1).unwrap().value, CellValue::Number(80.0));
@@ -22453,7 +22512,6 @@ fn options007_settings() {
     let _ = std::fs::remove_dir_all(&dir);
     // SAFETY: the scenarios run one at a time on the main thread; nothing else reads the environment meanwhile.
     unsafe { std::env::set_var("IBIS_SETTINGS_DIR", &dir) };
-    crate::shell::qat::reload();
     let buttons = |s: &mut Scenario| s.update(|e, _, cx| e.quick_access_buttons(&cx.entity().downgrade()).len());
     assert_eq!(buttons(&mut s), 0);
     assert!(crate::shell::settings_dialog::links_warning_enabled());
@@ -22492,7 +22550,6 @@ fn options007_settings() {
     assert!(!crate::shell::settings_dialog::links_warning_enabled());
     crate::shell::settings::set(crate::shell::settings_dialog::LINKS_WARNING_KEY, "1");
     unsafe { std::env::remove_var("IBIS_SETTINGS_DIR") };
-    crate::shell::qat::reload();
 }
 
 /// 挿入 > グラフ: 箱ひげ図・ツリーマップ・サンバースト over the selected cells (a box and whisker chart groups the
@@ -24898,6 +24955,8 @@ fn fix73_edit_text_stays_put() {
     for (label, align, vertical, merge) in cases {
         let Some(path) = default_xlsx_path() else { return };
         let mut s = Scenario::open(&path);
+        // A point a pixel, where the box of A4 is in view whole: a box taller than the view (at Windows' 96 pixels an inch, #431) scrolls the sheet when it opens.
+        s.update(|e, window, cx| e.set_zoom(Some(72.0 / crate::shell::editor::SHEET_PX_PER_INCH_AT_100), window, cx));
         s.settle();
         // The A4 of the file (a wrapped, merged cell with parts in other colours and sizes), or a cell of ordinary text.
         let short = label.starts_with("short");
@@ -29440,14 +29499,22 @@ fn table009_sort_filter_context_menu_and_panel_copy_icon() {
     s.settle();
     assert_eq!(s.with(|e, _| e.wb().sort_edit.as_ref().unwrap().levels.len()), 1);
     s.screenshot("sort-panel-one-level");
+    // The pane opens with no column chosen (K0397).
+    s.update(|e, window, cx| {
+        let column = e.wb().sort_edit.as_ref().unwrap().levels[0].0.clone();
+        assert_eq!(column.read(cx).value().to_string(), "");
+        column.update(cx, |i, cx| i.set_value("H", window, cx));
+    });
+    s.settle();
 
-    // Click the copy icon of level 0 to duplicate it into level 1
+    // 複製 in the editor of level 0 copies it into level 1.
     {
         use crate::shell::scenario::button_probe as buttons;
         let _probe = buttons::Probe::new();
         s.update(|_, _, cx| cx.notify());
-        let copy = buttons::all().into_iter().find(|k| k.contains("sort-copy") && k.ends_with("-0")).expect("copy icon on level 0");
-        buttons::click(&mut s, &copy);
+        let edit = buttons::all().into_iter().find(|k| k.contains("sort-edit") && k.ends_with("-0")).expect("the edit icon on level 0");
+        buttons::click(&mut s, &edit);
+        buttons::click(&mut s, "sort-level-copy");
         s.settle();
     }
     assert_eq!(s.with(|e, _| e.wb().sort_edit.as_ref().unwrap().levels.len()), 2);
@@ -29531,6 +29598,7 @@ fn sort_realtime_update_on_off_memory_undo() {
     s.menu("xlsx.sort-manage");
     sort_click_live(&mut s, "realtime");
     assert!(s.with(|e, _| !e.sort_realtime()));
+    sort_field_live(&mut s, "column-0", "A"); // (the pane opens with no column chosen, K0397)
     sort_click_live(&mut s, "order-0");
     assert_eq!(sort_names(&mut s), names(["y", "z", "x"]), "off: changing the order does not sort");
     {
@@ -30815,7 +30883,6 @@ fn issue205_quick_access_no_icon_ring() {
     let _ = std::fs::remove_dir_all(&dir);
     // SAFETY: the scenarios run one at a time on the main thread; nothing else reads the environment meanwhile.
     unsafe { std::env::set_var("IBIS_SETTINGS_DIR", &dir) };
-    crate::shell::qat::reload();
     let _probe = buttons::Probe::new();
     let menus = s.with(|e, _| e.menus());
     match menus.find_entry("xlsx.print-scale-80") {
@@ -30836,7 +30903,6 @@ fn issue205_quick_access_no_icon_ring() {
     s.settle();
     assert_eq!(scale(&mut s), Some(80), "a click runs the command");
     unsafe { std::env::remove_var("IBIS_SETTINGS_DIR") };
-    crate::shell::qat::reload();
 }
 
 

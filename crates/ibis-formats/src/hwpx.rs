@@ -49,6 +49,11 @@ pub(super) fn document_to_docx(
         let numbering = document.styles.numbering.clone();
         document.styles = baseline.styles.clone();
         std::sync::Arc::make_mut(&mut document.styles).numbering = numbering;
+        // The document is a new one, of the mode of the blank document (Word's new document's, 15): a reader that names none would have the save take the
+        // blank's mode away, and the file would be read back as a .docx that names none, mode 12 (K0192 Phase H8 D3).
+        if document.compatibility_mode.is_none() {
+            document.compatibility_mode = baseline.compatibility_mode;
+        }
         if let Some(Block::Paragraph(anchor)) = baseline.body.first() {
             let first = document.body.iter_mut().find_map(|block| match block {
                 Block::Paragraph(paragraph) => Some(paragraph),

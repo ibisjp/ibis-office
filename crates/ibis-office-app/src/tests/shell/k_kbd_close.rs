@@ -61,6 +61,7 @@ fn screen(s: &mut Scenario) {
 pub(crate) fn document() -> Scenario {
     let mut s = Scenario::open("test/editing/docx-report.docx"); // (a blank document loaded directly has no paragraph)
     screen(&mut s);
+    s.fit_page_as_a_phone();
     let (id, _) = s.paragraph(0);
     s.click_text(ibis_doc_model::FlowPos::new(id, 0));
     // (the click the scenario sends is a mouse's, which turns the window to a mouse: the finger's use is put back, K0113)

@@ -99,6 +99,32 @@ fn is_word_start(c: char) -> bool {
     c.is_alphabetic() || matches!(c, '_' | '\\' | '$') || (c as u32 > 0x7f && !c.is_whitespace() && !is_fullwidth_operator(c))
 }
 
+/// The tokens of `text` where the workbook's sheets are known: `Top:Data!A9` is a range from the name `Top` when no sheet is called that (the lexer alone reads
+/// the sheets Top to Data).
+// limit-ok: sized by the tokens of the text already held, not by a number in an argument
+pub fn tokenize_with(text: &str, sheets: &[String]) -> Result<Vec<Spanned>, LexError> {
+    let tokens = tokenize(text)?;
+    if sheets.is_empty() {
+        return Ok(tokens);
+    }
+    let mut out = Vec::with_capacity(tokens.len());
+    for t in tokens {
+        if let Token::Sheet { first, last: Some(last), book: None, .. } = &t.token
+            && !text[t.start..].starts_with(['\'', '['])
+            && !first.starts_with(|c: char| c.is_ascii_digit())
+            && !sheets.iter().any(|s| s.to_lowercase() == first.to_lowercase() || s.eq_ignore_ascii_case(&format!("{first}:{last}")))
+        {
+            let colon = t.start + first.len();
+            out.push(Spanned { token: Token::Word(first.clone()), start: t.start, end: colon });
+            out.push(Spanned { token: Token::Op(Op::Range), start: colon, end: colon + 1 });
+            out.push(Spanned { token: Token::Sheet { first: last.clone(), last: None, book: None, path: None }, start: colon + 1, end: t.end });
+        } else {
+            out.push(t);
+        }
+    }
+    Ok(out)
+}
+
 pub fn tokenize(text: &str) -> Result<Vec<Spanned>, LexError> {
     let chars: Vec<(usize, char)> = text.char_indices().collect();
     let len = text.len();
@@ -122,7 +148,9 @@ pub fn tokenize(text: &str) -> Result<Vec<Spanned>, LexError> {
         };
         // A space between the end of one operand and the start of another
         // is the intersection operator.
-        if had_space && ends_operand(out.last().map(|s| &s.token)) && starts_operand(c) {
+        // (`Data!#REF! #REF!`: an error is an operand too, `#` alone is the spill of what is before it.)
+        let error = c == '#' && CellError::ALL.iter().any(|e| text.as_bytes()[start..].get(..e.as_str().len()).is_some_and(|p| p.eq_ignore_ascii_case(e.as_str().as_bytes())));
+        if had_space && ends_operand(out.last().map(|s| &s.token)) && (starts_operand(c) || error) {
             out.push(Spanned { token: Token::Op(Op::Intersect), start: pos(i - 1), end: pos(i) });
         }
         match c {
@@ -300,7 +328,7 @@ pub fn tokenize(text: &str) -> Result<Vec<Spanned>, LexError> {
                     i = j + 1;
                     continue;
                 }
-                if at(j) == Some(':') && let Some((last, k)) = sheet_after_colon(&chars, j) {
+                if at(j) == Some(':') && !after_sheet(&out) && !ends_line(&out, &s) && let Some((last, k)) = sheet_after_colon(&chars, j) {
                     push(&mut out, Token::Sheet { first: s, last: Some(last), book: None, path: None }, k + 1);
                     i = k + 1;
                     continue;
@@ -326,7 +354,7 @@ pub fn tokenize(text: &str) -> Result<Vec<Spanned>, LexError> {
                 } else if at(j) == Some('!') {
                     push(&mut out, Token::Sheet { first: word, last: None, book: None, path: None }, j + 1);
                     i = j + 1;
-                } else if at(j) == Some(':') && let Some((last, k)) = sheet_after_colon(&chars, j) {
+                } else if at(j) == Some(':') && !after_sheet(&out) && !ends_line(&out, &word) && !word.contains('$') && super::parser::parse_cell(&word).is_none() && let Some((last, k)) = sheet_after_colon(&chars, j) {
                     push(&mut out, Token::Sheet { first: word, last: Some(last), book: None, path: None }, k + 1);
                     i = k + 1;
                 } else if at(j) == Some('[') {
@@ -493,6 +521,25 @@ fn brackets_end(chars: &[(usize, char)], i: usize) -> Option<usize> {
         j += 1;
     }
     None
+}
+
+/// Whether the word that comes next stands after `Sheet1!`: it is what is on that sheet, and a `:` after it joins two references (K0332: `Data!A2:Data!A6`
+/// is not the sheets A2 to Data). A cell without a sheet is one too (`A2:Data!A6`): Excel takes a sheet of a cell's name in quotes only.
+fn after_sheet(out: &[Spanned]) -> bool {
+    matches!(out.last().map(|s| &s.token), Some(Token::Sheet { .. }))
+}
+
+/// Whether `word` ends a range of whole rows or columns (the 3 of `2:3`, the C of `B:C`): a `:` after it joins that range to another reference.
+fn ends_line(out: &[Spanned], word: &str) -> bool {
+    let line = |w: &str| w.len() <= 3 && w.bytes().all(|b| b.is_ascii_alphabetic());
+    match out {
+        [.., Spanned { token: Token::Number(_), .. }, Spanned { token: Token::Op(Op::Range), .. }] => word.bytes().all(|b| b.is_ascii_digit()),
+        [.., Spanned { token: Token::Word(w), .. }, Spanned { token: Token::Op(Op::Range), .. }] => {
+            let w = w.trim_start_matches('$');
+            (line(w) && line(word)) || (w.bytes().all(|b| b.is_ascii_digit()) && word.bytes().all(|b| b.is_ascii_digit()))
+        }
+        _ => false,
+    }
 }
 
 /// After `first:` at `colon`, a sheet name and `!`: `Sheet3!` of `Sheet1:Sheet3!A1`.

@@ -46,6 +46,7 @@ impl BaseEditor {
             custom_backup_folder_input: custom_input,
             default_save_folder_input: default_loc_input,
             workbook_override,
+            opened: config,
             message: None,
         };
 
@@ -121,7 +122,8 @@ impl BaseEditor {
 
             let wb_override = panel.workbook_override;
 
-            if let Err(e) = save_backup_save_config(&config) {
+            let opened = panel.opened.clone();
+            if let Err(e) = change_backup_save_config(&opened, &config) {
                 if let Some(pnl) = self.wb_mut().panels.backup_save.as_mut() {
                     pnl.message = Some(format!("{}: {e}", text("xlsx.backupsave.save-failed")));
                     cx.notify();
@@ -167,7 +169,7 @@ impl BaseEditor {
                     let backup_name = generate_backup_file_name(&path, config.backup_format);
                     let backup_path = dest_dir.join(backup_name);
 
-                    match std::fs::copy(&path, &backup_path) {
+                    match ibis_office_base::kept_file::copy(&path, &backup_path) {
                         Ok(_) => {
                             let fname = backup_path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
                             if let Some(panel) = self.wb_mut().panels.backup_save.as_mut() {

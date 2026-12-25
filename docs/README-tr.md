@@ -28,33 +28,33 @@ Amacımız basit: Microsoft Office'te hazırlanmış bir belge, ibisOffice'te a�
 <table>
   <tr>
     <td align="center" valign="top">
-      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.13/ibisOffice-0.8.13-Windows.zip">
+      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.14/ibisOffice-0.8.14-Windows.zip">
         <img src="../asset/download-windows.svg" alt="Windows için indir" height="54">
       </a><br>
-      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.13/ibisOffice-0.8.13-Windows.zip"><code>ibisOffice-0.8.13-Windows.zip</code></a><br>
+      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.14/ibisOffice-0.8.14-Windows.zip"><code>ibisOffice-0.8.14-Windows.zip</code></a><br>
       <small>Windows 10 / 11 (64 bit)</small><br>
       <small>ARM64: aşağıdaki bağlantıya bakın</small>
     </td>
     <td align="center" valign="top">
-      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.13/ibisOffice-0.8.13-macOS.zip">
+      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.14/ibisOffice-0.8.14-macOS.zip">
         <img src="../asset/download-mac.svg" alt="Mac için indir" height="54">
       </a><br>
-      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.13/ibisOffice-0.8.13-macOS.zip"><code>ibisOffice-0.8.13-macOS.zip</code></a><br>
+      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.14/ibisOffice-0.8.14-macOS.zip"><code>ibisOffice-0.8.14-macOS.zip</code></a><br>
       <small>macOS 11 veya üzeri (Apple silicon)</small>
     </td>
     <td align="center" valign="top">
-      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.13/ibisOffice-0.8.13-Linux.AppImage">
+      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.14/ibisOffice-0.8.14-Linux.AppImage">
         <img src="../asset/download-linux.svg" alt="Linux için indir" height="54">
       </a><br>
-      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.13/ibisOffice-0.8.13-Linux.AppImage"><code>ibisOffice-0.8.13-Linux.AppImage</code></a><br>
+      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.14/ibisOffice-0.8.14-Linux.AppImage"><code>ibisOffice-0.8.14-Linux.AppImage</code></a><br>
       <small>Linux x86_64</small>
     </td>
   </tr>
 </table>
 
-- **Windows**: `ibisOffice-0.8.13-Windows.zip` dosyasını indirip açın, ardından `ibisOffice` klasöründeki `ibisOffice.exe` dosyasını çalıştırın. Windows on ARM bilgisayarlarda (Snapdragon ve diğerleri) aynı şekilde [`ibisOffice-0.8.10-Windows-arm64.zip`](https://github.com/ibisjp/ibis-office/releases/download/v0.8.10/ibisOffice-0.8.10-Windows-arm64.zip) dosyasını kullanın.
-- **macOS**: `ibisOffice-0.8.13-macOS.zip` dosyasını indirip açın, ardından `ibisOffice.app` dosyasını Uygulamalar klasörünüze taşıyın.
-- **Linux**: `ibisOffice-0.8.13-Linux.AppImage` dosyasını indirin, program olarak çalıştırılmasına izin verin (`chmod +x`) ve çift tıklayın. Başlıca masaüstü Linux dağıtımlarında çalışır (glibc 2.31 veya üzeri: Ubuntu, Debian, Fedora, Arch Linux vb.). Kurulum veya FUSE gerekmez.
+- **Windows**: `ibisOffice-0.8.14-Windows.zip` dosyasını indirip açın, ardından `ibisOffice` klasöründeki `ibisOffice.exe` dosyasını çalıştırın. Windows on ARM bilgisayarlarda (Snapdragon ve diğerleri) aynı şekilde [`ibisOffice-0.8.14-Windows-arm64.zip`](https://github.com/ibisjp/ibis-office/releases/download/v0.8.14/ibisOffice-0.8.14-Windows-arm64.zip) dosyasını kullanın.
+- **macOS**: `ibisOffice-0.8.14-macOS.zip` dosyasını indirip açın, ardından `ibisOffice.app` dosyasını Uygulamalar klasörünüze taşıyın.
+- **Linux**: `ibisOffice-0.8.14-Linux.AppImage` dosyasını indirin, program olarak çalıştırılmasına izin verin (`chmod +x`) ve çift tıklayın. Başlıca masaüstü Linux dağıtımlarında çalışır (glibc 2.31 veya üzeri: Ubuntu, Debian, Fedora, Arch Linux vb.). Kurulum veya FUSE gerekmez.
   NixOS'ta [ibisOffice on NixOS](nixos.md) sayfasına bakın (yalnızca İngilizce).
 - **Web sürümünü deneyin**: [playground](https://ibisjp.github.io/ibis-office/) adresini tarayıcınızda açın — kurulum gerekmez (WebGPU destekleyen bir tarayıcı gerekir). Örnek Word, Excel ve PowerPoint belgelerini açın ve hemen deneyin.
 - **Değişiklik günlüğü**: sürüm notları ve son güncellemeler için [CHANGELOG.md](../CHANGELOG.md) dosyasına bakın.
@@ -84,7 +84,7 @@ ibisOffice, dünya standartlarında açık kaynaklı bir ofis paketi olmayı hed
 - **Belgeler (.docx)**: paragraflar ve stiller, madde imleri ve numaralandırma, tablolar, sütunlar, dikey metin, ruby ve Doğu Asya tipografisi, dipnotlar ve sonnotlar, üstbilgi ve altbilgi, alanlar (sayfa numaraları, içindekiler, dizinler, çapraz başvurular), denklemler (OMML, LaTeX, UnicodeMath), şekiller, görseller, grafikler, SmartArt, mürekkep açıklamaları, değişiklikleri izleme ve yorumlar, birleştirme (mail merge), içerik denetimleri, belge koruması ve biçim dönüştürme (.doc, .rtf, .odt, .html, .txt, .pdf).
 - **Elektronik tablolar (.xlsx)**: 500'den fazla çalışma sayfası işlevi, dinamik diziler ve taşma, `LET` ve `LAMBDA`, yapılandırılmış ve 3B başvurular, koşullu biçimlendirme (veri çubukları, renk ölçekleri, simge kümeleri), sayı biçimleri (Japon dönemleri ve özel biçimler dahil), hücre içinde zengin metin ve sesli okunuş kılavuzları (furigana), otomatik filtre, çok sütunlu sıralama, tablolar, pivot tablolar ve pivot grafikler, dilimleyiciler ve zaman çizelgeleri, 2B/3B grafikler ve Office 2016 ve sonrasının grafikleri (Waterfall, Treemap, Sunburst, Histogram, Pareto, Box & Whisker, Funnel), mini grafikler, form denetimleri, mürekkep açıklamaları, veri doğrulama, Akıllı Doldurma, konsolidasyon, ara toplamlar, Ne-Olursa Analizi (Hedef Ara, Veri Tabloları, Senaryo Yöneticisi, Tahmin Sayfası, Çözücü), Power Query veri tabloları, iş parçacıklı yorumlar ve notlar, sayfa ve çalışma kitabı koruması ve biçim dönüştürme (.xls, .ods, .csv, .tsv, .txt, .html, .dif, .slk, .pdf).
 - **Sunumlar (.pptx)**: slayt ana sayfaları, yerleşimler, temalar ve varyantlar, özel slayt boyutları, bölümler, üstbilgi ve altbilgiler, konuşmacı notları ve dağıtım belgeleri; şekiller (ECMA-376'nın 187 önayarlı geometrisinin tamamı, birleştirme işlemleri, köşe noktası düzenleme, 3B döndürme, pah ve ekstrüzyon), WordArt ve metin efektleri, denklemler, tablolar, grafikler, SmartArt, resimler (şekle kırpma, sanatsal efektler, arka plan kaldırma), 3B modeller, video ve ses (kırpma, solma, yer imleri, kapalı altyazılar), mürekkep açıklamaları, eylem düğmeleri ve yakınlaştırma bağlantıları; animasyonlar (giriş, vurgu, çıkış, hareket yolları, tetikleyiciler, grafik ve SmartArt'ın adım adım oluşturulması), slayt geçişleri (Morph ve ses efektleri dahil), slayt gösterileri ve Sunum Görünümü (çift ekran, teleprompter, lazer ve kalem açıklamaları), özel gösteriler, prova ve kayıt önizlemesi, yorumlar, sunum karşılaştırma, erişilebilirlik denetleyicisi, parola ile şifreleme ve biçim dönüştürme/dışa aktarma (.ppt, .odp, .ppsx, .potx, .pdf, .png, animasyonlu .gif).
-- **Makro içeren dosyalar** (.docm, .xlsm, .pptm) da açılır ve kaydedilir. Makrolar hiçbir zaman çalıştırılmaz; olduğu gibi korunur.
+- **Makro içeren dosyalar** (.docm, .xlsm, .pptm) da açılır ve kaydedilir. Windows, macOS ve Linux'ta bir çalışma kitabının VBA makroları, **Makroları Etkinleştir** düğmesine bastıktan sonra çalıştırılabilir, düzenlenebilir ve hataları ayıklanabilir; ondan önce hiçbiri çalışmaz. Bu özellik deneyseldir. Belgelerdeki ve sunulardaki makrolar ile tarayıcıdaki ve telefonlardaki tüm makrolar olduğu gibi korunur ve çalıştırılmaz.
 
 ### Uyumluluk, göze değil ölçüme dayalı
 
@@ -191,7 +191,7 @@ npm install @ibisjp/ibis-office
 
 [`@ibisjp/ibis-office`](https://www.npmjs.com/package/@ibisjp/ibis-office) paketi, düzenleyiciyi ve sayfanızın içe aktardığı yükleyiciyi içerir. `npx ibis-office-copy public/ibisoffice` düzenleyiciyi sunucunuzun sunduğu klasöre kopyalar, `npm update` ise bir sonraki sürümü alır. npm kullanmıyorsanız aşağıdaki arşivi kullanın.
 
-Tarayıcı sürümü bir dizi statik dosyadır. [`ibisOffice-0.8.13-Web.zip`](https://github.com/ibisjp/ibis-office/releases/download/v0.8.13/ibisOffice-0.8.13-Web.zip) dosyasını indirin ([v0.8.13](https://github.com/ibisjp/ibis-office/releases/tag/v0.8.13) sürümünün tarayıcı sürümü), [SHA-256 değeriyle](https://github.com/ibisjp/ibis-office/releases/download/v0.8.13/ibisOffice-0.8.13-Web.zip.sha256) doğrulayın ve kendi web sunucunuza koyun. Sayfanız bunu bir `iframe` içinde yükler ve ibisOffice'e birkaç işlev (dosyaları listeleme, açma ve kaydetme) sağlar; dosyaları, oturum açmayı ve izinleri sisteminiz yönetir, düzenleyici ise ziyaretçinin tarayıcısında çalışır.
+Tarayıcı sürümü bir dizi statik dosyadır. [`ibisOffice-0.8.14-Web.zip`](https://github.com/ibisjp/ibis-office/releases/download/v0.8.14/ibisOffice-0.8.14-Web.zip) dosyasını indirin ([v0.8.14](https://github.com/ibisjp/ibis-office/releases/tag/v0.8.14) sürümünün tarayıcı sürümü), [SHA-256 değeriyle](https://github.com/ibisjp/ibis-office/releases/download/v0.8.14/ibisOffice-0.8.14-Web.zip.sha256) doğrulayın ve kendi web sunucunuza koyun. Sayfanız bunu bir `iframe` içinde yükler ve ibisOffice'e birkaç işlev (dosyaları listeleme, açma ve kaydetme) sağlar; dosyaları, oturum açmayı ve izinleri sisteminiz yönetir, düzenleyici ise ziyaretçinin tarayıcısında çalışır.
 
 [Web sürümünü gömme](web-embedding.md) (yalnızca İngilizce) sayfasında indirme ve doğrulama, en küçük kurulum (dosyaların nereye konacağı, sunucu ayarları, bir belge açan en küçük sayfa) ile tüm seçenek, işlev ve olaylar anlatılmaktadır.
 

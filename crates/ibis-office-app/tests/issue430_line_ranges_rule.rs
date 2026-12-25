@@ -72,7 +72,8 @@ fn the_commands_take_the_lines_from_one_place() {
 #[test]
 fn no_other_place_makes_a_command_on_lines() {
     // A table's own rows and columns (the cell's table), and the sheets selected together (the same commands copied).
-    let given = ["toolbar.rs", "table_design.rs", "table_edit.rs", "sheet_group.rs"];
+    // A macro names the lines itself (`Rows(5).Insert`), whatever is selected.
+    let given = ["toolbar.rs", "table_design.rs", "table_edit.rs", "sheet_group.rs", "vba_bridge.rs"];
     let mut found = Vec::new();
     for (file, text) in sources() {
         for what in ["Insert", "Delete", "SetHidden", "Group", "Ungroup"] {

@@ -76,7 +76,9 @@ fn scrolled_sheet() {
         }
     }
     assert!(deep >= 3, "pictures far down the sheet were drawn in view ({deep} screens)");
-    // What does not fit in view is still grey: room for one picture and a half, and the screen showing more than that (zoomed out).
+    // What does not fit in view is still grey: room for one picture and a half, and the screen showing more than that (zoomed out, at the top of the sheet: the pictures are
+    // closer than forty rows where a page has fewer, at 96 pixels an inch, and the end of the sheet shows the last one alone).
+    s.key("cmd-up");
     s.update(|e, window, cx| e.set_zoom(Some(0.25), window, cx));
     let all = settle_with_room(&mut s, one + one / 2);
     eprintln!("K0323 sheet zoomed out with room for one and a half: {all:?}");

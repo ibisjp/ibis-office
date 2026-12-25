@@ -85,7 +85,9 @@ mod tests {
         let crates = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
         // The calls of a window's `activate_window` that the user makes by hand: the window list, the About, the update and settings dialogs the user opened, the editor's
         // own commands, the sheet transfer's target, and the open_guard's own window the user asked to open again (it ends the mode first). None of them is caused by a start or by a file handed over.
-        let by_hand = ["window_switcher.rs", "about.rs", "update.rs", "settings_dialog.rs", "editor.rs", "sheet_transfer.rs", "open_guard.rs", "front.rs"];
+        let by_hand = ["window_switcher.rs", "about.rs", "update.rs", "settings_dialog.rs", "editor.rs", "sheet_transfer.rs", "open_guard.rs", "front.rs",
+            // The scenarios' driver (not in a shipped build): it stands for the user's click on the window.
+            "scenario.rs"];
         let mut found = Vec::new();
         for entry in walk(&crates) {
             let name = entry.file_name().unwrap().to_string_lossy().to_string();

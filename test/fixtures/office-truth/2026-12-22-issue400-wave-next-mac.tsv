@@ -1,0 +1,8 @@
+# Word for Mac (Microsoft Word for Mac, "Save as PDF" through scripts/office-check/office-open.sh), 2026-12-22 00:27-00:30, the Mac idle over 9800 s; no dialog, repair or timeout. PDF Producer: macOS 26.7.3 Quartz PDFContext.
+# Read with issue400_mac_wave_next.rs's measure_a_folder. Not here: w02 (deleted row), w03 (deleted marks) and w04 (eight authors), because this Mac's Word shows deletions in balloons, unlike the bench's Word for Mac (tasks/doc/test-design/issue-400-mac-wave-next.md 1.3).
+doc	page	paper_w	paper_h	pane	words
+w01-cell-deleted	1	612.00	792.00	410.97,99.84,603.07,691.20	Alpha=54.72,153.06,74.81,161.31,54.72;Omega=54.72,282.09,78.46,290.33,54.72;Kilo=59.02,179.76,73.63,188.01,59.02;Lima=59.02,196.25,76.36,204.49,59.02;Mike=59.02,212.92,76.37,221.16,59.02
+w01-cell-deleted	2	612.00	792.00	410.97,99.84,603.07,691.20	Omega=54.72,169.19,78.46,177.43,54.72
+w05-header-table-and-picture	1	612.00	792.00		Alpha=181.00,79.20,207.91,90.24,181.00;Omega=72.00,212.40,103.79,223.44,72.00;Kilo=77.28,35.28,96.85,46.32,77.28;Lima=181.00,57.36,204.23,68.40,181.00
+w06-header-picture-then-table	1	612.00	792.00		Alpha=72.00,147.36,98.91,158.40,72.00;Omega=72.00,253.44,103.79,264.48,72.00;Kilo=77.28,125.28,96.85,136.32,77.28;Lima=181.00,35.28,204.23,46.32,181.00
+w08-header-table-and-nudged-picture	1	612.00	792.00		Alpha=72.00,191.04,98.91,202.08,72.00;Omega=72.00,296.88,103.79,307.92,72.00;Kilo=77.28,147.12,96.85,158.16,77.28;Lima=72.00,169.44,95.23,180.48,72.00

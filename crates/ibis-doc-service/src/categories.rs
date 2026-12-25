@@ -140,6 +140,98 @@ pub fn ai_other_categories(screen: &str) -> Vec<&'static Category> {
         .collect()
 }
 
+/// Single source of truth for whether a tool's schema accepts a local filesystem path (`path`, `paths`, `folder`,
+/// `*_path`, `*_paths`, including inside array-of-object items such as `xlsx_add_sql_query.inputs[].path`).
+/// The browser version has no local filesystem, so `web_host_tools()` excludes these (K0295 R29 / Q3).
+pub fn tool_takes_path(tool: &Tool) -> bool {
+    fn schema_has_path(schema: &Value) -> bool {
+        let Some(props) = schema.get("properties").and_then(Value::as_object) else {
+            return false;
+        };
+        props.iter().any(|(k, v)| {
+            matches!(k.as_str(), "path" | "paths" | "folder")
+                || k.ends_with("_path")
+                || k.ends_with("_paths")
+                || v.get("items").is_some_and(schema_has_path)
+        })
+    }
+    schema_has_path(&(tool.schema)())
+}
+
+/// Single source of truth for the Web host command bridge (`IbisOfficeHandle.listCommands`, K0295 R01 / R29):
+/// every tool in `catalog()` except those that take a filesystem path.
+pub fn web_host_tools() -> Vec<&'static Tool> {
+    catalog().iter().filter(|t| !tool_takes_path(t)).collect()
+}
+
+/// Single source of truth for `IbisOfficeHandle.listCommandCategories` (K0295 R03 / R29):
+/// every category in `CATEGORIES` paired with the number of `web_host_tools()` in it.
+pub fn web_host_categories() -> Vec<(&'static Category, usize)> {
+    let tools = web_host_tools();
+    CATEGORIES
+        .iter()
+        .map(|c| {
+            let count = tools.iter().filter(|t| category_of(t.name) == Some(c.id)).count();
+            (c, count)
+        })
+        .collect()
+}
+
+/// Validate `args` against `tool`'s JSON Schema (required properties, `additionalProperties: false`,
+/// and top-level JSON types) before invoking the tool (K0295 R05 / T16).
+pub fn validate_args_against_schema(tool: &Tool, args: &Value) -> Result<(), ToolError> {
+    let Some(obj) = args.as_object() else {
+        return Err(ToolError::invalid("the arguments are not an object"));
+    };
+    let schema = (tool.schema)();
+    let props = schema.get("properties").and_then(Value::as_object);
+    if schema.get("additionalProperties").and_then(Value::as_bool) == Some(false)
+        && let Some(props) = props
+    {
+        for key in obj.keys() {
+            if !props.contains_key(key) {
+                return Err(ToolError::invalid(format!("unknown argument: {key}")));
+            }
+        }
+    }
+    if let Some(req) = schema.get("required").and_then(Value::as_array) {
+        for key in req.iter().filter_map(Value::as_str) {
+            if obj.get(key).is_none_or(Value::is_null) {
+                return Err(ToolError::invalid(format!("{key} is required")));
+            }
+        }
+    }
+    if let Some(props) = props {
+        for (key, value) in obj {
+            if value.is_null() {
+                continue;
+            }
+            let Some(prop_schema) = props.get(key) else { continue };
+            if let Some(ty) = prop_schema.get("type") {
+                let matches_one = |t: &str| match t {
+                    "string" => value.is_string(),
+                    "integer" => value.as_i64().is_some() || value.as_u64().is_some(),
+                    "number" => value.is_number(),
+                    "boolean" => value.is_boolean(),
+                    "array" => value.is_array(),
+                    "object" => value.is_object(),
+                    "null" => value.is_null(),
+                    _ => true,
+                };
+                let ok = match ty {
+                    Value::String(s) => matches_one(s),
+                    Value::Array(list) => list.iter().filter_map(Value::as_str).any(matches_one),
+                    _ => true,
+                };
+                if !ok {
+                    return Err(ToolError::invalid(format!("{key} has the wrong type (expected {ty})")));
+                }
+            }
+        }
+    }
+    Ok(())
+}
+
 fn list_categories(service: &mut Service, _: &Value) -> Result<Value, ToolError> {
     let list: Vec<Value> = CATEGORIES
         .iter()

@@ -1,0 +1,22 @@
+[package]
+name = "ibis-vba-runtime"
+description = "On-demand dynamic library (ibis_vba.dll / libibis_vba.dylib / libibis_vba.so) hosting the VBA engine and Excel object model outside ibisOffice.exe (GitHub issue #252)."
+license = "AGPL-3.0-only"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+name = "ibis_vba"
+crate-type = ["cdylib"]
+
+[dependencies]
+ibis-calc.workspace = true
+ibis-vba-abi.workspace = true
+ibis-vba.workspace = true
+cfb = "0.10"
+codepage = "0.1"
+ovba = "=0.7.1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+turso_core = { version = "0.8.3", default-features = false, features = ["fs", "json", "uuid", "pure-rust-crypto"] }

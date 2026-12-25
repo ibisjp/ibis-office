@@ -298,6 +298,8 @@ fn xlsx_click_matrix() {
         for scrolled in [false, true] {
             for frozen in [false, true] {
                 let mut s = Scenario::open("test/editing/xlsx-sales.xlsx");
+                // Wide and tall enough that F2..I2 and E10..E13 at 1.5x zoom stay clear of both scrollbars at 96 px/in (#431).
+                s.size(1600., 960.);
                 s.update(|e, w, cx| e.set_zoom(Some(zoom), w, cx));
                 // (reference, in the frozen panes: column B and row 2 of frozen A1:B2... see below)
                 let mut targets: Vec<String> = Vec::new();
@@ -363,6 +365,9 @@ fn xlsx_click_matrix() {
                         s.click(blank);
                         assert_eq!(UrlCapture::count(), before, "{case}: off the text opens nothing");
                     }
+                    // Clicking `blank` selects the cell and may scroll a bottom-edge cell into view (at 96 px/in x 1.5); re-query the drawn text box.
+                    let (l, t, r, b) = s.with(|e, _| e.link_text_window_box(column, row)).unwrap_or((l, t, r, b));
+                    let inside = ((l + r) / 2., (t + b) / 2.);
                     let before = UrlCapture::count();
                     s.click(inside);
                     assert_eq!(UrlCapture::count(), before + 1, "{case}: the text centre opens the link");

@@ -117,6 +117,10 @@ pub(crate) const CROSS_OS_STAND_IN_TYPEFACES: &[(&str, &str)] = &[
     ("Segoe UI", "Arial"),
     ("Segoe UI", "Liberation Sans"),
     ("Segoe UI", "IBM Plex Sans"),
+    // Lucida Sans Unicode (Windows', Word for Mac's own) in macOS's Lucida Grande: the same design (Bigelow & Holmes) with the same advances of the 95
+    // printable ASCII characters (`hmtx` of Windows' l_10646.ttf, `data/fallback-widths/lucida_sans_unicode_advance.tsv`, and of macOS 26's LucidaGrande.ttc), where
+    // Carlito drew the table's wider advances with gaps between the letters (#400). Measured by the table, as Segoe UI.
+    ("Lucida Sans Unicode", "Lucida Grande"),
     ("Noto Sans", "IBM Plex Sans"),
     ("Noto Sans", "Liberation Sans"),
     ("Noto Sans", "DejaVu Sans"),
@@ -172,9 +176,43 @@ pub(crate) const CROSS_OS_STAND_IN_TYPEFACES: &[(&str, &str)] = &[
 
 /// The typefaces of `CROSS_OS_STAND_IN_TYPEFACES` that Office's PC (Windows with Office) has: a Word document names them on Windows, and a Word document read on
 /// another system draws them in the cross-system stand-in (`AliasRows::WordDocument`).
-pub(crate) const OFFICE_PC_CROSS_OS: &[&str] = &["Segoe UI", "Microsoft YaHei", "Microsoft JhengHei"];
+pub(crate) const OFFICE_PC_CROSS_OS: &[&str] = &["Segoe UI", "Microsoft YaHei", "Microsoft JhengHei", "Lucida Sans Unicode"];
 
 /// Every row of the three tables, in their order: the other names of the same typeface, then the stand-ins, then K0273's.
+/// The typeface Word draws a run of a Word document in for the typeface's name (`data/word-name-stand-ins.tsv`, Word's PDFs; `data/word-name-stand-ins.md`):
+/// Courier is Courier New, Myriad Pro Segoe UI, Geneva Arial on Windows. Not by the font table's panose, family or pitch, and after the font table's `w:altName`.
+/// The column of this system's Word: Word for Mac draws a typeface macOS has (Geneva, Lucida Grande, Helvetica Neue) itself, but Courier and New York, which
+/// macOS has, in Courier New and Times New Roman (`word_name_stand_in_over_installed`). `None` for a name the table does not have (Word's rule for those is
+/// `shape_view::word_missing_stand_ins`) or that this system's Word draws itself. The one place that reads the table.
+pub fn word_name_stand_in(name: &str) -> Option<&'static str> {
+    word_name_stand_in_on(name, cfg!(target_os = "macos"))
+}
+
+/// Whether this system's Word draws `word_name_stand_in`'s typeface where the PC has the name's own too: Word for Mac does (Courier, New York); Windows Word was
+/// measured on names Windows lacks only.
+pub const fn word_name_stand_in_over_installed() -> bool {
+    cfg!(target_os = "macos")
+}
+
+/// `word_name_stand_in` by the Windows (`mac` false) or the Mac column.
+fn word_name_stand_in_on(name: &str, mac: bool) -> Option<&'static str> {
+    static TABLE: std::sync::OnceLock<Vec<(&'static str, &'static str, &'static str)>> = std::sync::OnceLock::new();
+    let table = TABLE.get_or_init(|| {
+        include_str!("../data/word-name-stand-ins.tsv")
+            .lines()
+            .filter(|l| !l.starts_with('#') && !l.trim().is_empty())
+            .filter_map(|l| {
+                let mut cells = l.split('\t').map(str::trim);
+                Some((cells.next()?, cells.next()?, cells.next()?))
+            })
+            .collect()
+    });
+    let name = name.trim();
+    let &(_, windows, on_mac) = table.iter().find(|(asked, _, _)| asked.eq_ignore_ascii_case(name))?;
+    let drawn = if mac { on_mac } else { windows };
+    (drawn != "itself").then_some(drawn)
+}
+
 pub(crate) fn typeface_aliases() -> impl Iterator<Item = &'static (&'static str, &'static str)> {
     ALIAS_TABLES.into_iter().flat_map(|(_, rows)| rows.iter())
 }
@@ -417,6 +455,7 @@ fn resolve_font_with(
     use_system_index: bool,
     rows: AliasRows,
 ) -> Option<(SharedString, FontWeight, bool)> {
+    ibis_office_base::frame_stats::count("typeface_lookup");
     let name = name.trim();
     if name.is_empty() {
         return None;
@@ -477,6 +516,7 @@ pub(crate) fn resolve_font_without_aliases(
     extra_index: Option<&OpenTypeIndex>,
     use_system_index: bool,
 ) -> Option<(SharedString, FontWeight, bool)> {
+    ibis_office_base::frame_stats::count("typeface_lookup");
     let name = name.trim();
     if name.is_empty() {
         return None;
@@ -580,5 +620,29 @@ mod measures_tests {
         for (asked, _) in CROSS_OS_STAND_IN_TYPEFACES.iter().chain(METRIC_ALIAS_TYPEFACES) {
             assert!(!SAME_TYPEFACE_NAMES.iter().chain(STAND_IN_TYPEFACES).any(|(a, _)| a == asked), "{asked}: the rows after 0.8.12 apart");
         }
+    }
+}
+
+#[cfg(test)]
+mod word_name_stand_in_tests {
+    use super::word_name_stand_in_on;
+
+    #[test]
+    fn the_table_gives_words_typeface_by_name() {
+        for mac in [false, true] {
+            assert_eq!(word_name_stand_in_on("Myriad Pro", mac), Some("Segoe UI"));
+            assert_eq!(word_name_stand_in_on("Courier", mac), Some("Courier New"));
+            assert_eq!(word_name_stand_in_on("New York", mac), Some("Times New Roman"));
+            assert_eq!(word_name_stand_in_on("Zzq Sans", mac), None);
+            assert_eq!(word_name_stand_in_on("Minion Pro", mac), None);
+        }
+        // Word for Mac draws a typeface macOS has itself.
+        assert_eq!(word_name_stand_in_on(" geneva ", false), Some("Arial"));
+        assert_eq!(word_name_stand_in_on(" geneva ", true), None);
+        assert_eq!(word_name_stand_in_on("Lucida Grande", false), Some("Segoe UI"));
+        assert_eq!(word_name_stand_in_on("Lucida Grande", true), None);
+        // Word for Mac substitutes macOS-installed Copperplate for Windows Copperplate Gothic Light (#400).
+        assert_eq!(word_name_stand_in_on("Copperplate Gothic Light", true), Some("Copperplate"));
+        assert_eq!(word_name_stand_in_on("Copperplate Gothic Light", false), None);
     }
 }

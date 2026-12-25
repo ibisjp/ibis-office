@@ -289,6 +289,8 @@ fn q2_two_fingers_scroll() {
 
 /// Q3: where there is no selection (the narrow window's toolbar, K0061) one finger scrolls, and the scroll coasts on after the finger lifts.
 fn q3_outside_the_body() {
+    // A phone (#459: the narrow window's toolbar scrolls sideways on iOS and Android; on Windows, macOS and Linux it folds into the ︙).
+    let _phone = crate::shell::mobile_os::ForcedMobileOs::new();
     let mut s = Scenario::new_document(ibis_formats::Kind::Document);
     s.size(400., 700.);
     s.update(|e, _, cx| {

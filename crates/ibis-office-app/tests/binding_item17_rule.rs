@@ -167,7 +167,6 @@ const R30_LIST: &[(&str, &str, usize, &str)] = &[
     ("ibis-office-shell/src/dicom_dialog.rs", "-ok", 1, "not yet on a `DialogDraft`"),
     ("ibis-office-docx/src/help_panels.rs", "-ok", 1, "not yet on a `DialogDraft`"),
     ("ibis-office-xlsx/src/cells_dialog.rs", "-ok", 1, "not yet on a `DialogDraft`"),
-    ("ibis-office-xlsx/src/sort_edit.rs", "-ok", 1, "not yet on a `DialogDraft`"),
     ("ibis-office-xlsx/src/pivot_options.rs", "-ok", 1, "not yet on a `DialogDraft`"),
     ("ibis-office-xlsx/src/range_field.rs", "-ok", 1, "not yet on a `DialogDraft`"),
     ("ibis-office-xlsx/src/window_hide.rs", "-ok", 1, "not yet on a `DialogDraft`"),

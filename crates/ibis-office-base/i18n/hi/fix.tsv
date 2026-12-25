@@ -186,6 +186,7 @@ fix.help-panels.sample	नमूना
 fix.help-panels.urgent	अत्यावश्यक
 fix.help-panels.silver	चाँदी
 docx.style.new	नई शैली…
+docx.style.menu	शैली मेनू
 fix.style-new.new-style	नई शैली
 fix.style-new.paragraph	अनुच्छेद
 fix.style-new.style-based	इस पर आधारित शैली
@@ -213,8 +214,11 @@ fix.symbols.circled-numbers-units	वृत्ताकार संख्या
 fix.symbols.symbols-special-characters	प्रतीक और विशेष वर्ण
 about.version	संस्करण {version}
 about.license	AGPL-3.0-only या वाणिज्यिक लाइसेंस के तहत प्रदान किया गया।
+about.privacy	गोपनीयता नीति
 about.hwp-spec-credit	HWP आयात Hancom के प्रकाशित विनिर्देश पर आधारित है।
 about.update-available	नया संस्करण उपलब्ध है।
+about.downloaded-licenses	डाउनलोड की गई वस्तुओं के लाइसेंस
+about.licenses	शामिल घटकों के लाइसेंस
 fix.picture-panel.rotate-flip	घुमाएँ और पलटें
 fix.picture-panel.rotate-left-90	बाईं ओर 90° घुमाएँ
 fix.picture-panel.rotate-right-90	दाईं ओर 90° घुमाएँ
@@ -475,6 +479,7 @@ fix.update.no	नहीं
 fix.update.failed	ibisOffice अपडेट नहीं किया जा सका।
 fix.update.failed.detail	डाउनलोड पेज से फिर से डाउनलोड और इंस्टॉल करें: {url}
 fix.update.translocated.detail	ibisOffice.app को Applications फ़ोल्डर में ले जाकर फिर से खोलें, तब यह अपने आप अपडेट हो सकता है।
+fix.update.not-writable.detail	आपके पास लिखने की अनुमति नहीं है। कृपया अपने व्यवस्थापक से अनुरोध करें।
 fix.update.setting	शुरू होते समय अपडेट जाँचें
 fix.update.setting.note	नया संस्करण होने पर ibisOffice उसे डाउनलोड करता है और अपडेट करने के लिए पूछता है।
 fix.update.log-path	अपडेट लॉग: {log}

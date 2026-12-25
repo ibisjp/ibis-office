@@ -13,6 +13,18 @@ import init, {
   host_snapshot,
   host_snapshot_name,
   host_editor_ready,
+  host_list_command_categories,
+  host_list_commands,
+  host_run_command,
+  host_new_document,
+  host_open_bytes,
+  host_set_range,
+  host_get_range_tsv,
+  host_get_range,
+  host_insert_chart,
+  host_add_slide,
+  host_insert_picture,
+  host_export_bytes,
   set_language_loader,
   language_code,
   provide_language_table,
@@ -23,7 +35,7 @@ import { APP_VERSION } from './build-info.js';
 import { TableLoader, languageCode } from './language.js';
 import { loadChunkedWasm, readManifest, type ChunkedEnv, type Manifest } from './chunked-fetch.js';
 import { SubsetLoader, subsetsOf, type BlockStore } from './subset-fetch.js';
-import type { IbisOfficeEvent } from './ibisoffice-host.js';
+import type { HostCellValue, HostTool, HostToolCategory, HostToolResult, IbisOfficeEvent } from './ibisoffice-host.js';
 import { createVcRuntime, type VcDirectPostResult, type VcPublicKeyInfo } from './verifiable-credentials.js';
 
 /** A file chosen by the user or loaded at startup. */
@@ -78,6 +90,8 @@ declare global {
     /** Called from Rust for セットアップ (the fonts that can be downloaded; kept in IndexedDB in chunks). */
     ibisOfficeFontFetchText: (url: string) => Promise<string>;
     ibisOfficeFontsInstalled: () => Promise<{ file: string; size: number }[]>;
+    /** Called from Rust for About (#257): every key kept in the `ibisoffice-fonts` IndexedDB store (read-only). */
+    ibisOfficeIdbKeys: () => Promise<string[]>;
     ibisOfficeFontDownload: (file: string, url: string, size: number) => Promise<number>;
     ibisOfficeFontsLoad: () => Promise<Uint8Array[]>;
     /**
@@ -522,6 +536,12 @@ async function fontsInstalled(): Promise<{ file: string; size: number }[]> {
   return keys.map((file, i) => ({ file, size: values[i].size })).filter((f) => !f.file.startsWith('resource/'));
 }
 
+async function idbKeys(): Promise<string[]> {
+  const db = await fontsDb();
+  const store = db.transaction('fonts', 'readonly').objectStore('fonts');
+  return (await idbGet(store.getAllKeys())) as string[];
+}
+
 async function fontDownload(file: string, url: string, size: number): Promise<number> {
   const response = await fetch(url);
   if (!response.ok || !response.body) {
@@ -932,6 +952,7 @@ window.ibisOfficeSubsetFetch = (fontId, key) => {
   return subsetLoader.fetchBlock(fontId, key);
 };
 window.ibisOfficeFontsInstalled = fontsInstalled;
+window.ibisOfficeIdbKeys = idbKeys;
 window.ibisOfficeFontDownload = fontDownload;
 window.ibisOfficeFontsLoad = fontsLoad;
 window.ibisOfficeFontLoadOne = fontLoadOne;
@@ -1099,6 +1120,21 @@ if (!('gpu' in navigator)) {
         snapshot: async () => {
           const bytes = host_snapshot();
           return { name: host_snapshot_name(), bytes: bytes.slice().buffer as ArrayBuffer };
+        },
+        listCommandCategories: async () => JSON.parse(host_list_command_categories()) as HostToolCategory[],
+        listCommands: async (category) => JSON.parse(host_list_commands(category)) as HostTool[],
+        runCommand: async (name, argsJson) => JSON.parse(host_run_command(name, argsJson)) as HostToolResult,
+        newDocument: async (kind, name) => host_new_document(kind, name),
+        openBytes: async (name, bytes) => host_open_bytes(name, new Uint8Array(bytes)),
+        setRange: async (sheet, ref, values) => JSON.parse(host_set_range(sheet, ref, JSON.stringify(values))) as HostToolResult,
+        getRangeTsv: async (sheet, ref, format) => host_get_range_tsv(sheet, ref, format),
+        getRange: async (sheet, ref, format) => JSON.parse(host_get_range(sheet, ref, format)) as HostCellValue[][],
+        insertChart: async (args) => JSON.parse(host_insert_chart(JSON.stringify(args))) as HostToolResult,
+        addSlide: async (args) => JSON.parse(host_add_slide(JSON.stringify(args ?? {}))) as HostToolResult,
+        insertPicture: async (bytes, args) => JSON.parse(host_insert_picture(new Uint8Array(bytes), JSON.stringify(args ?? {}))) as HostToolResult,
+        exportBytes: async (kind) => {
+          const out = (await host_export_bytes(kind)) as { name: string; bytes: Uint8Array };
+          return { name: out.name, bytes: out.bytes.slice().buffer as ArrayBuffer };
         },
       });
       hostSession.event({ type: 'ready' });

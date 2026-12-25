@@ -113,7 +113,7 @@ pub fn set_gpu_budget(gpu_budget: usize, integrated: bool) {
     set_limit(limit_for(current_machine(), Some(gpu_budget), integrated));
 }
 
-thread_local! {
+ibis_tls::thread_local! {
     /// The window's draw that is being built has begun its frame (`begin_draw`): the elements it builds do not begin one each.
     static DRAWING: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
 }

@@ -11,7 +11,7 @@ use crate::editor::BaseEditor;
 use gpui_kit::*;
 use ibis_doc_model::{Command, Fill, MediaId, ShapeKind, TextBody};
 
-thread_local! {
+ibis_tls::thread_local! {
     /// The shapes of the last copy in a document, with the native bytes that went to the clipboard and the source document
     /// (`(document_id, file_id)` — per-tab identity under K0214 rather than window `EntityId`):
     /// Word-only details not carried by GVML (縦中横 `w:eastAsianLayout`, floating anchor & text wrap) are restored from here

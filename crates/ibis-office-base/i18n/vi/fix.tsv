@@ -182,6 +182,7 @@ fix.help-panels.sample	MẪU
 fix.help-panels.urgent	KHẨN
 fix.help-panels.silver	Bạc
 docx.style.new	Kiểu mới…
+docx.style.menu	Trình đơn kiểu
 fix.style-new.new-style	Kiểu mới
 fix.style-new.paragraph	Đoạn văn
 fix.style-new.style-based	Kiểu dựa trên
@@ -209,8 +210,11 @@ fix.symbols.circled-numbers-units	Số có vòng tròn và đơn vị
 fix.symbols.symbols-special-characters	Ký hiệu và ký tự đặc biệt
 about.version	Phiên bản {version}
 about.license	Được cung cấp theo AGPL-3.0-only hoặc giấy phép thương mại.
+about.privacy	Chính sách quyền riêng tư
 about.hwp-spec-credit	Việc nhập HWP dựa trên đặc tả đã công bố của Hancom.
 about.update-available	Đã có phiên bản mới.
+about.downloaded-licenses	Giấy phép của các mục đã tải xuống
+about.licenses	Giấy phép của các thành phần đi kèm
 fix.picture-panel.rotate-flip	Xoay và lật
 fix.picture-panel.rotate-left-90	Xoay trái 90°
 fix.picture-panel.rotate-right-90	Xoay phải 90°
@@ -471,6 +475,7 @@ fix.update.no	Không
 fix.update.failed	Không thể cập nhật ibisOffice.
 fix.update.failed.detail	Hãy tải và cài đặt lại từ trang tải xuống: {url}
 fix.update.translocated.detail	Hãy chuyển ibisOffice.app vào thư mục Applications rồi mở lại, khi đó ứng dụng có thể tự cập nhật.
+fix.update.not-writable.detail	Bạn không có quyền ghi. Vui lòng liên hệ với quản trị viên.
 fix.update.setting	Kiểm tra cập nhật khi khởi động
 fix.update.setting.note	Nếu có phiên bản mới hơn, ibisOffice sẽ tải về và hỏi bạn có muốn cập nhật không.
 fix.update.log-path	Nhật ký cập nhật: {log}

@@ -18,6 +18,7 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
         ("docx::issue402_text_box_picture_drawn_on_screen", picture_drawn_on_screen),
         ("docx::issue402_text_box_edited_keeps_its_text", edited_keeps_its_text),
         ("docx::issue402_text_box_edited_stays_in_its_outline", edited_stays_in_its_outline),
+        ("docx::k0409_text_typed_in_a_shape_without_a_style_is_seen_on_its_fill", typed_in_a_shape_without_a_style),
         ("docx::issue402_text_box_one_layout_rule", one_layout_rule),
         ("docx::issue402_text_box_has_its_own_text_in_any_order", has_its_own_text_in_any_order),
         ("docx::issue402_text_box_has_its_own_text_with_a_watermark", has_its_own_text_with_a_watermark),
@@ -94,6 +95,11 @@ fn file_of(name: &str, outline: &str, first: &str) -> String {
          <w:sectPr><w:pgSz w:w=\"11906\" w:h=\"16838\"/><w:pgMar w:top=\"1440\" w:right=\"1440\" w:bottom=\"1440\" w:left=\"1440\" w:header=\"720\" w:footer=\"720\" w:gutter=\"0\"/></w:sectPr>\
          </w:body></w:document>"
     );
+    written(name, &doc)
+}
+
+/// The file `name` of the document `doc`.
+fn written(name: &str, doc: &str) -> String {
     let rels = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\">\
         <Relationship Id=\"rId1\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/image\" Target=\"media/image1.png\"/></Relationships>";
     let types = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><Types xmlns=\"http://schemas.openxmlformats.org/package/2006/content-types\">\
@@ -246,6 +252,58 @@ fn edited_stays_in_its_outline() {
     let after = letters(&mut s);
     assert!(before.0 < u32::MAX && after.0 < u32::MAX, "the letters are drawn: {before:?}, {after:?}");
     assert!(before.0.abs_diff(after.0) <= 1 && before.1.abs_diff(after.1) <= 2, "the letters stay at {before:?} when the box is edited, not at {after:?}");
+}
+
+/// K0409: text typed into a shape the file has with no style and no text is of Word's automatic colour over the shape's fill, while it is composed, typed, left and read again: white on a dark
+/// fill, black on a light one and on none (Windows Word, 2026-12-24).
+fn typed_in_a_shape_without_a_style() {
+    let place = |s: &mut Scenario| {
+        s.with(|e, _| {
+            let pages = crate::flow_layout::pages(e.flow().expect("a document"), &e.resources);
+            let of = |page: &crate::flow_layout::Page| page.items.iter().find_map(|i| if let Item::Shape { x, y, w, h, .. } = i { Some((*x, *y, *w, *h)) } else { None });
+            pages.pages.iter().enumerate().find_map(|(n, page)| Some((n, of(page)?))).expect("the shape")
+        })
+    };
+    for (name, fill, light) in [("black", "fillcolor=\"#000000\"", true), ("navy", "fillcolor=\"#203040\"", true), ("white", "fillcolor=\"#ffffff\"", false), ("none", "filled=\"f\"", false)] {
+        let doc = format!(
+            "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><w:document xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\" xmlns:v=\"urn:schemas-microsoft-com:vml\"><w:body><w:p><w:r><w:pict>\
+             <v:rect id=\"r\" style=\"position:absolute;margin-left:20pt;margin-top:40pt;width:200pt;height:90pt\" {fill}/></w:pict></w:r></w:p></w:body></w:document>"
+        );
+        let mut s = Scenario::open(&written(&format!("k0409-{name}"), &doc));
+        s.settle();
+        // The pixels inside the shape, 6 from its edges, that are light (on a dark fill) or dark.
+        let ink = |s: &mut Scenario| -> usize {
+            let (page, (x, y, w, h)) = place(s);
+            let (origin, k) = s.with(|e, _| e.page_origin(page)).expect("the page is placed");
+            let frame = s.first_frame();
+            let scale = frame.width() as f32 / s.update(|_, window, _| f32::from(window.viewport_size().width));
+            let (x0, y0) = ((f32::from(origin.x) + x * k) * scale + 6.0, (f32::from(origin.y) + y * k) * scale + 6.0);
+            let (x1, y1) = (x0 + w * k * scale - 12.0, y0 + h * k * scale - 12.0);
+            let inside = |v: u32, a: f32, b: f32| (a..b).contains(&(v as f32));
+            frame.enumerate_pixels().filter(|(px, py, p)| inside(*px, x0, x1) && inside(*py, y0, y1) && p.0[..3].iter().all(|c| if light { *c > 200 } else { *c < 60 })).count()
+        };
+        let empty = ink(&mut s);
+        let (page, (x, y, w, h)) = place(&mut s);
+        let (origin, k) = s.with(|e, _| e.page_origin(page)).expect("the page is placed");
+        s.double_click((f32::from(origin.x) + (x + w / 2.0) * k, f32::from(origin.y) + (y + h / 2.0) * k));
+        assert!(s.with(|e, _| e.doc_state().is_some_and(|d| d.box_edit.is_some())), "{name}: a double click edits the shape");
+        let seen = |s: &mut Scenario, what: &str| {
+            s.settle();
+            s.screenshot(&format!("k0409-{name}-{what}"));
+            let now = ink(s);
+            assert!(now > empty + 300, "{name}, {what}: the letters are seen: {empty} pixels without them, {now} with them");
+        };
+        s.ime_compose("\u{65e5}\u{672c}\u{8a9e}"); // i18n-ok: Japanese IME composition fixture.
+        seen(&mut s, "composed");
+        s.ime_commit("\u{65e5}\u{672c}\u{8a9e}"); // i18n-ok: the same.
+        seen(&mut s, "typed");
+        s.key("escape");
+        s.key("escape");
+        seen(&mut s, "left");
+        s.save_as("k0409.docx");
+        s.reload_saved();
+        seen(&mut s, "read-again");
+    }
 }
 
 /// The one entry (implimentationRule.md 2): a text box's blocks are laid out by what lays out a cell's (`stack_blocks`) and painted by what paints a page's

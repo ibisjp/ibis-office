@@ -663,6 +663,17 @@ file.cannot-write	Kan niet schrijven naar {path}: {error}
 file.save-failed	Opslaan mislukt: {error}
 file.save-failed-dialog	Het bestand kon niet worden opgeslagen.
 file.save-failed-detail	Details: {error}
+file.change-not-saved-yet	Dit document bevat iets dat nog niet kan worden opgeslagen. ({error})
+file.change-not-saved-yet.undo	Deze wijziging kan nog niet worden opgeslagen. Maak deze ongedaan om het document op te slaan. ({error})
+file.original.lost	De locatie van het oorspronkelijke bestand is niet meer bekend. Sla het op onder een andere naam.
+file.original.missing	Het oorspronkelijke bestand is niet gevonden. Sla het op onder een andere naam.
+file.original.denied	Er is geen toestemming om naar het oorspronkelijke bestand te schrijven (die kan ook vervallen als het bestand is verplaatst of verwijderd). Sla het op onder een andere naam.
+file.original.full	Er is niet genoeg vrije ruimte op de opslaglocatie.
+file.original.incomplete	Het bestand kon niet volledig worden geschreven.
+file.original.restored	De vorige inhoud van het oorspronkelijke bestand is teruggezet.
+file.original.damaged	Het oorspronkelijke bestand is mogelijk leeg of onvolledig. Sla het op onder een andere naam.
+file.partly-written	{written} is geëxporteerd, maar {path} niet: {error}
+file.only-one-file	Op dit apparaat kan één export maar één bestand opslaan.
 file.export-failed	Exporteren mislukt: {error}
 file.new-failed	Nieuw bestand kon niet worden gemaakt: {error}
 file.copy-name	{name} kopie.{ext}
@@ -779,6 +790,14 @@ shell.autorecover.deleted	Verwijderd
 shell.autorecover.open-failed	Kon niet worden geopend
 shell.autorecover.opened	Het automatisch herstelde bestand is geopend. Sla het op onder een naam
 shell.autorecover.recovered-name	[Hersteld] {file_name}
+shell.kept-file.not-saved	De wijziging is nog niet opgeslagen. Het opslaan wordt automatisch opnieuw geprobeerd.
+shell.kept-file.in-use	Een andere app gebruikt het bestand of u hebt geen schrijfrechten.
+shell.kept-file.read-only	Het bestand is alleen-lezen.
+shell.kept-file.disk-full	De schijf is vol.
+shell.kept-file.broken	Een deel van het bestand is beschadigd en kon niet worden gelezen. Het leesbare deel blijft in gebruik.
+shell.kept-file.emptied	Het bestand was leeg, daarom worden de standaardwaarden gebruikt.
+shell.kept-file.keys-lost	Het bestand dat de sleutels beschermt was beschadigd en is opnieuw gemaakt. Voer de API-sleutels van uw andere verbindingen opnieuw in.
+shell.kept-file.lost-at-quit	De laatste wijziging kon bij het vorige afsluiten niet worden opgeslagen.
 file.without-macros-done	Geëxporteerd zonder macro's: {path}
 settings.save	Opslaan
 settings.trust	Vertrouwenscentrum
@@ -798,6 +817,7 @@ settings.trust.links-warning	Een waarschuwingsbalk tonen wanneer ik een werkmap 
 settings.trust.links-note	De waarden van de koppelingen blijven zoals ze het laatst zijn opgeslagen. Werk ze bij met de balk of via Gegevens > Werkmapkoppelingen.
 settings.trust.macros	Macro's
 settings.trust.macros-note	VBA-macro's worden niet uitgevoerd. Een bestand met macro's (.xlsm en dergelijke) wordt met de macro's zoals ze zijn opgeslagen.
+settings.trust.macros-note-desktop	Als u een werkmap opent, worden de VBA-macro's niet uitgevoerd. Alleen de macro's van een werkmap waarvoor u op de waarschuwingsbalk op ‘{enable}’ hebt geklikt, worden uitgevoerd. Macro's in documenten en presentaties worden niet uitgevoerd. Elk bestand wordt met de macro's zoals ze zijn opgeslagen.
 settings.qat.note	Kies de opdrachten die in de titelrij boven de werkbalk naast Ongedaan maken en Opnieuw worden gezet. Dit geldt voor alle drie de indelingen; een opdracht die een document niet heeft, wordt daarin niet getoond.
 settings.qat.order	Geselecteerde opdrachten (volgorde)
 settings.qat.add	Toevoegen
@@ -868,6 +888,8 @@ file.save-format.odp	OpenDocument-presentatie (.odp)
 file.print-opened-pdf	PDF geopend in de standaard-app
 menu.window	Venster
 window.open-in-word	Openen in Word
+window.open-in-ichitaro	Openen in Ichitaro
+window.open-in-ichitaro.name	Ichitaro
 window.open-in-excel	Openen in Excel
 window.open-in-powerpoint	Openen in PowerPoint
 window.open-in-office.confirm-title	Bevestigen
@@ -901,6 +923,7 @@ hyperlink.remove	Koppeling verwijderen
 autocorrect.tab.settings	Instellingen
 autocorrect.tab.dictionary	Vervangingswoordenboek
 theme.custom-editor	Aangepaste kleuren bewerken
+theme.customize-fonts	Lettertypen aanpassen
 theme.palette-list	Kleurenschema's
 math.editor.title	Vergelijking
 math.editor.hint	Voer een vergelijking in UnicodeMath of LaTeX in
@@ -961,6 +984,7 @@ shell.comments.save-hint-other	Ctrl+Enter om op te slaan
 shell.menu-search.history	Geschiedenis
 shell.menu-search.commands	Opdrachten
 file.modify-locked-no-overwrite	Voor het wijzigen van dit bestand is het wachtwoord nodig, dus het kan niet worden overschreven. Gebruik Opslaan als
+file.reading-again-no-overwrite	Het bestand is in een andere app gewijzigd en wordt opnieuw geladen. Sla opnieuw op nadat het is geladen
 start.update	ibisOffice bijwerken
 start.version	versie {version}
 shell.open-failed.title	Het bestand kon niet worden geopend
@@ -1287,6 +1311,8 @@ shell.host-file.error-rename	Het bestand kon niet worden hernoemd.
 shell.host-file.error-path-title	Het pad kan niet worden opgehaald
 shell.host-file.error-path	Het pad kon niet worden opgehaald.
 shell.infobar.host.readonly.title	Alleen-lezen
+shell.infobar.read-only-recommended.message	Dit bestand is ingesteld om als alleen-lezen te worden geopend.
+shell.infobar.read-only-recommended.edit	Bewerken
 shell.infobar.host.readonly.message	Dit document is alleen-lezen.
 shell.infobar.host.save-as	Opslaan als
 shell.infobar.host.notice.title	Melding
@@ -1300,6 +1326,8 @@ shell.web-pdf.print-opened	De PDF is in een nieuw tabblad geopend. Druk hem af v
 shell.web-pdf.pictures-skipped	In de browserversie gelden de afdrukinstellingen voor kleur, kader, handouts, notities en overzicht niet voor de PDF. De pagina's zijn gemaakt zoals ze zijn.
 shell.web-pdf.missing-glyphs#one	De lettertypegegevens konden niet worden opgehaald, dus {count} teken ontbreekt in de PDF
 shell.web-pdf.missing-glyphs#other	De lettertypegegevens konden niet worden opgehaald, dus {count} tekens ontbreken in de PDF
+shell.web-pdf.missing-pictures#one	{count} afbeelding kon niet worden gelezen en ontbreekt in de PDF
+shell.web-pdf.missing-pictures#other	{count} afbeeldingen konden niet worden gelezen en ontbreken in de PDF
 shell.host.export-not-allowed	Exporteren in dit formaat is uitgeschakeld.
 shell.host.local-save-refused	Het bestand is niet op deze computer opgeslagen.
 shell.infobar.signature.title	Digitale handtekening
@@ -1315,6 +1343,10 @@ shell.signature.report.head	Handtekening {n} ({part}): {result}
 shell.signature.report.signer	  Ondertekenaar (naam in het certificaat): {name}
 shell.signature.report.value	  Handtekeningwaarde: {state}
 shell.signature.report.trust	  Certificaat: {state}
+shell.signature.report.timestamp	  Tijdstempel: {time} ({state})
+shell.signature.report.timestamp-no-time	  Tijdstempel: {state}
+shell.signature.report.timestamp-none	  Tijdstempel: geen
+shell.signature.report.timestamp-tsa-trust	  TSA-certificaat: {state}
 shell.signature.trust.checking	controleren...
 shell.signature.trust.trusted	vertrouwd (gecontroleerd met de vertrouwensopslag van het besturingssysteem; geen problemen met de keten, intrekking of geldigheidsperiode)
 shell.signature.trust.revocation-unknown	de keten is vertrouwd, maar intrekking kon niet worden gecontroleerd
@@ -1333,12 +1365,13 @@ shell.signature.report.content-type-changed	  Delen waarvan het inhoudstype niet
 shell.signature.report.unlisted-relationships	  Relaties die na het ondertekenen zijn toegevoegd: {count} (Microsoft Office noemt zo'n bestand ongeldig)
 shell.signature.report.duplicate-names	  Het bestand heeft twee delen waarvan de namen alleen in hoofdletters verschillen (niet toegestaan in een pakket): er wordt niet gecontroleerd welke ervan is ondertekend
 shell.signature.report.uncovered-by-all	Delen die geen enkele handtekening van het bestand vermeldt: {count}
-shell.signature.report.notice	Gecontroleerd zijn: de handtekeningwaarde, de digests van de delen die de handtekening dekt, en de vertrouwensstatus van het ondertekeningscertificaat (keten, intrekking en geldigheidsperiode, beoordeeld met de vertrouwensopslag van het besturingssysteem). Tijdstempels en of de handtekening het hele document dekt, zijn niet gecontroleerd; dit is dus geen oordeel dat de handtekening geldig is. Om het document na bewerking te controleren, slaat u het op en opent u het opgeslagen bestand opnieuw.
+shell.signature.report.notice	Wat is gecontroleerd: de handtekeningwaarde, de digests van de delen die de handtekening bestrijkt, het vertrouwen in het ondertekeningscertificaat (keten, intrekking en geldigheidsduur, beoordeeld via het vertrouwensarchief van het besturingssysteem) en eventuele tijdstempels. Dit is geen juridisch oordeel dat de handtekening geldig is. Sla het document na bewerking op en open het opgeslagen bestand opnieuw om het te controleren.
 shell.signature.result.consistent	de handtekeningwaarde en de digests komen overeen
 shell.signature.result.mismatch	iets komt niet overeen (het bestand kan na het ondertekenen zijn gewijzigd)
 shell.signature.result.unsupported	een algoritme of transformatie wordt niet ondersteund, dus sommige delen konden niet worden gecontroleerd
 shell.signature.result.uninspectable	sommige delen konden niet worden gecontroleerd
 shell.signature.result.malformed	de handtekening is onjuist ({reason})
+shell.signature.timestamp.malformed	ongeldige indeling
 shell.signature.check.match	komt overeen
 shell.signature.check.mismatch	komt niet overeen
 shell.signature.check.part-missing	het deel ontbreekt
@@ -1349,6 +1382,7 @@ shell.signature.reason.no-key	de handtekening heeft geen certificaat of sleutel
 shell.signature.reason.bad-key	het certificaat kan niet worden gelezen
 shell.signature.reason.target-missing	het doel bestaat niet
 shell.signature.reason.not-xml	het is geen XML
+shell.signature.reason.bad-token	het tijdstempeltoken kan niet worden gelezen
 shell.signature.malformed.relationships	een relatiedeel kan niet worden gelezen
 shell.signature.malformed.origin-missing	er zijn handtekeningdelen, maar geen relatie naar de oorsprong van de handtekening
 shell.signature.malformed.origin-part-missing	het oorsprongsdeel van de handtekening ontbreekt
@@ -1595,6 +1629,10 @@ xdw.error.unsupported-drawing	De pagina bevat een tekening die niet wordt onders
 xdw.error.limit	Dit DocuWorks-document overschrijdt de leeslimieten.
 settings.document.marks	Opmaaktekens
 settings.document.marks-note	Kies de opmaaktekens die een documentvenster altijd toont. Met de ¶-knop worden ze allemaal getoond, ook de hier niet gekozen.
+settings.document.dark-page.off	Uit
+settings.document.dark-page.follow-appearance	Weergave volgen
+settings.document.dark-page.always	Altijd aan
+settings.document.dark-page-note	Standaardgedrag voor "Donkere modus (pagina)" bij het openen van documenten. Afdrukken en PDF-export blijven altijd op wit papier.
 settings.spreadsheet.sheet-list	Bladenlijst
 settings.spreadsheet.sheet-list-search-min	Zoekvak tonen vanaf dit aantal bladen
 settings.spreadsheet.sheet-list-search-min-unit	bladen
@@ -2115,6 +2153,9 @@ settings.multiple-files	Meerdere bestanden
 settings.multiple-files.tab	Tabbladen
 settings.multiple-files.window	Aparte vensters
 settings.multiple-files.note	Kies of meerdere bestanden als tabbladen in hetzelfde venster of in aparte vensters worden geopend. Geldt voor bestanden die hierna worden geopend.
+settings.startup-window-size	Venstergrootte bij opstarten
+settings.startup-window-size.start-fixed	Startvenster vast, bewerkingsvensters onthouden
+settings.startup-window-size.remember-all	Alles onthouden
 tab.new	Nieuw tabblad
 tab.new-menu	Nieuw tabblad op type
 tab.close	Tabblad sluiten
@@ -2232,4 +2273,15 @@ a11y.target.slide	Dia {n}
 a11y.target.picture	Afbeelding
 a11y.target.shape	Vorm
 a11y.target.chart	Grafiek
-quicklook.table-preview-limit	Het voorbeeld toont maximaal 1000 rijen.
+quicklook.table-preview-head#one	Het voorbeeld toont de eerste {n} rij.
+quicklook.table-preview-head#other	Het voorbeeld toont de eerste {n} rijen.
+dicom.profile.load	Profiel laden…
+dicom.profile.bad	Het gekozen bestand kan niet als anonimiseringsprofiel (een JSON-object) worden gelezen. De instellingen zijn niet gewijzigd.
+dicom.profile.unreadable-tags	Deze tags van het profiel kunnen niet worden gelezen en worden niet verwijderd: {tags}
+dicom.profile.outside	{count} gebieden van het profiel liggen buiten de afbeelding en zijn niet toegevoegd.
+dicom.profile.loaded	Profiel geladen: {name}
+settings.trust.vba-trusted	Vertrouwde werkmapmacro's
+settings.trust.vba-clear-all	Alle vertrouwde macro's wissen
+settings.trust.vba-cleared	Alle vertrouwde macrogegevens zijn gewist.
+view.show-markdown-source	Markdown-bron tonen
+shell.host.read-only	Kan een alleen-lezen geopend document niet wijzigen

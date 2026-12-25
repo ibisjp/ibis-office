@@ -59,7 +59,7 @@ fn k0111_android_intent_refuses_a_bad_package_name() {
 /// T5 (R9): the package the intent names is the manifest's `package`.
 #[test]
 fn k0111_android_package_constant_matches_the_manifest() {
-    let manifest = std::fs::read_to_string(root().join("apps/android/AndroidManifest.xml")).unwrap();
+    let Some(manifest) = ibis_doc_model::test_fixture::app_text("apps/android/AndroidManifest.xml") else { return };
     let package = manifest.split("package=\"").nth(1).unwrap().split('"').next().unwrap();
     assert_eq!(ANDROID_PACKAGE, package);
 }

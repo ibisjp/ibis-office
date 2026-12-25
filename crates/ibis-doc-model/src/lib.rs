@@ -13,6 +13,7 @@ pub use depth::MAX_PARSE_DEPTH;
 pub mod analysis;
 pub mod diagram;
 pub mod document_types;
+pub mod effect_trace;
 pub mod grid_size;
 pub mod sheet_limits;
 pub mod app_temp;
@@ -29,6 +30,7 @@ pub mod transition_plan;
 pub mod slide_comment;
 pub mod chart;
 pub mod chart_refresh;
+pub mod bound_controls;
 pub mod command;
 pub mod compare;
 pub mod connector;
@@ -63,6 +65,7 @@ pub mod sheet_anchor;
 pub mod sheet_calc;
 pub mod sheet_command;
 pub mod sheet_ops;
+pub mod sheet_protection;
 pub mod form_control;
 pub mod timeline;
 pub mod slicer;
@@ -86,7 +89,7 @@ pub use chart::{ExFormat, ExLabels, View3D,
 pub use field_format::{AdvanceFieldInfo, HyperlinkFieldInfo, apply_instruction_text_switches, apply_text_switches, compare_field_text, default_listnum_format, evaluate_with_resolver, expand_nested_fields, format_ask, format_autonum, format_autotext, format_autotextlist, format_bibliography, format_citation, format_doc_variable, format_filesize, format_fillin, format_hyperlink_field, format_listnum, format_quote, format_symbol, format_template_field, format_user_address, format_user_initials, format_user_name, formula_text_with_resolver, if_field_text, initials_from_name, parse_advance_field, parse_ask_field, parse_hyperlink_field, parse_info_field, parse_set_field, TableCellResolver};
 pub use command::{Command, Document, EditError, GestureMark, ViewChange};
 pub use flow_command::{CaptionNumberFormat, CaseConversion, Container, CrossReferenceKind, CrossReferenceTarget, CrossReferenceType, FlowCommand, FlowPos, FlowTableCellResolver, InsertFormat, ParaChange, RunChange, RunReset, TableEdit, TocInstruction, all_paragraphs, caption_description_text, caption_labels, comment_at_pos, comment_marks, comment_range, cross_reference_targets, edit_field_at, entire_caption_text, find_table_cell_for_paragraph, flow_cell_text, get_field_at, get_table_cell_at, insert_caption_detailed, insert_cross_reference_target, insert_field_at_range, parse_cell_number, parse_listnum, parse_toc_instruction, relative_paragraph_position, table_of_figures_entries, toc_caption_label, toc_entries_with_instruction, updated_fields_in_range};
-pub use sheet_command::{calculate_cells_only, calculate_missing_values, missing_values_plan, calculate_volatile_on_open, ReportCell, CellEdit, CellInput, CellSlot, ChartMoveTarget, Edge, PutCell, SheetCommand, SheetPatch, SortBy, StyleChange};
+pub use sheet_command::{calculate_cells_only, calculate_missing_values, missing_values_plan, calculate_volatile_on_open, ReportCell, CellEdit, CellInput, CellSlot, ChartMoveTarget, Edge, PutCell, SheetCommand, SheetPatch, SheetPlace, SortBy, StyleChange};
 pub use theme_color::{ThemeRef, ThemeMod, ThemeSlot, apply_color_modifiers, new_shape_colors, shape_styles};
 pub use drawing::{
     Alpha, Bevel, BevelPreset, BlipFill, Color, EndSize, Fill, Geometry, GradientPath, GradientStop, LineAlignment, LineCap, LineCompound, LineDash, LineEnd, LineJoin, Reflection, Rgb, Shadow, Stroke, TileAlign, TileFlip, pattern_tile, spreadsheet_pattern_of_preset, spreadsheet_pattern_tile,
@@ -96,8 +99,8 @@ pub use flow::{
     SubdocumentInfo,
     ControlInfo, FontTableEntry, ControlLock, TextEffects, TextShadow, ArtBorder, Block, BorderStyle, BreakClear, CellAnchor, CellDirection, Combine, CustomProperty, CustomPropertyValue, DocProperties, DocumentInteractionMode, DocumentProtection, DocumentViewMode, DropCap, DropCapLocation, EmphasisMark, RubyAlign, RubyFonts, ruby_drawn_raise, new_ruby_defaults, ruby_offset, ruby_raise_for_offset, TableAlign, TableAnchor, TableCondition, TableFloat, TableLook, TableOverlap, TextFrame, TextFramePatch, FrameWrap, FrameHeightRule, TableRegion, TableStyleRef, FlowAlign, FlowBorder, FlowCell, FlowDocument, FlowParagraph, FlowRow, FlowRowLine, FlowRun, FlowRunKind, FlowRunStyle, PictureLook,
     FormFieldData, FormFieldKind, MathOle,
-    AbstractList, AutoFit, DocGridType, DrawingGrid, FlowStyle, FlowStyles, FlowTable, HtmlTableCellOrigin, HtmlTableOrigin, Link, PreferredWidth, LineHeight, ListInstance, ListLevel, ListRef, ListSuffix, LineNumbers, LineNumberRestart, MultiplePages, Numbering, PageColumns, PageSetup, PageVAlign, NoteSettings, NoteFormat, NoteRestart, NotePosition, ParaFormat, ParagraphSpacingPreset, StyleSetPreset, Watermark, GenkoPaper, GenkoPart, GenkoStyle,
-    Comment, Note, PartKind, PageRevision, ParaRevision, Revision, RevisionKind, TableRevision, RowHeight, RunFormat, SectionBreak, SectionSetup, ShadingPattern, StyleKind, TabAlign, TabChange, TabLeader, TabStop, UnderlineStyle, VerticalMerge, VerticalPosition, FlowThemeColor, NoteSeparator, NoteSeparatorBlocks, HTML_AUTO_SPACING_EMU, format_list_number, format_page_number, is_hidden_paragraph, list_labels, list_labels_with_hidden, list_labels_with_hidden_fast, chapter_numbers,
+    AbstractList, AutoFit, DocGridType, DrawingGrid, ExactLineGrowMode, FlowStyle, FlowStyles, FlowTable, HtmlTableCellOrigin, HtmlTableOrigin, Link, PreferredWidth, LineHeight, ListInstance, ListLevel, ListRef, ListSuffix, LineNumbers, LineNumberRestart, MultiplePages, Numbering, PageColumns, PageSetup, PageVAlign, NoteSettings, NoteFormat, NoteRestart, NotePosition, ParaFormat, ParagraphSpacingPreset, StyleSetPreset, Watermark, GenkoPaper, GenkoPart, GenkoStyle,
+    Comment, Note, PartKind, PageRevision, ParaRevision, Revision, RevisionKind, TableRevision, RowHeight, RunFormat, SectionBreak, SectionSetup, ShadingPattern, StyleKind, TabAlign, TabChange, TabLeader, TabStop, UnderlineStyle, VerticalMerge, VerticalPosition, FlowThemeColor, NoteSeparator, NoteSeparatorBlocks, HTML_AUTO_SPACING_EMU, format_list_number, format_page_number, is_hidden_paragraph, UNNAMED_COMPAT_MODE, NEW_DOCUMENT_COMPAT_MODE, list_labels, list_labels_with_hidden, list_labels_with_hidden_fast, chapter_numbers,
     Ligatures, NumberForm, NumberSpacing,
     ThemeFontLang,
     DEFAULT_PICTURE_CONTROL_PLACEHOLDER_PNG, DEFAULT_PICTURE_CONTROL_WIDTH_EMU, DEFAULT_PICTURE_CONTROL_HEIGHT_EMU,
@@ -124,7 +127,7 @@ pub use model::{ImportNotice, PdfProtection, ZoomObject, ZoomTarget,
     PhotoAlbum, PhotoAlbumFrame, PhotoAlbumLayout, ExternalResourceRef,
 };
 pub use form_control::{ControlHit, ControlKind, FormControl};
-pub use shape_geometry::{FormulaGeometry, GeometryDef, GeometryPath, Guide, Outline, PathFill, PathOp, Subpath};
+pub use shape_geometry::{AdjustHandle, ConnectionSite, FormulaGeometry, GeometryDef, GeometryPath, Guide, HandleValue, Outline, PathFill, PathOp, Subpath};
 pub use sheet::{
     cell_name, CellImage, ExternalBook, ExternalSheet, CalculationCompatibilityVersion, CalcMode, Border, BorderLine, CellUnderline, CellAlign, CellError, CellGradient, sorted_stops, CellKind, CellRange, CellStyle, CellValue, CellVerticalAlign, CustomCellStyle, DefinedName, ReadingOrder, Sheet,
     SheetCell, CellRun, DataTable, ConsolidateFunction, DataConsolidate, SubtotalParams, ScenarioInputCell, SheetScenario, SheetScenarios, SheetComment, NoteRect, ThemeColor, Unsaved, DefaultRowRule, SheetHeaderFooter, SheetPrint, MarginProblem, SheetProtection, ProtectedRange, WorkbookProtection, PasswordHash, ProtectionAllowed, SheetState, Workbook, WorkbookSheet, SheetFloat, ConditionalFormat, CfRule, CfKind, CfValue, CfStyle, CfIcon, DataBarAxisPosition, DataBarDirection, Validation, Hyperlink, AutoFilter, ColumnFilter, DateGroup, SheetTable, TableStyleInfo, TableTotal, ThreadPost, ThreadedComment, Sparkline, SparklineAxis, SparklineEmpty, SparklineGroup, SparklineKind,

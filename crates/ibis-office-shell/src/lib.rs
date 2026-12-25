@@ -20,9 +20,14 @@ pub(crate) use ibis_office_render as render;
 pub const VERSION: &str = env!("IBIS_VERSION");
 
 pub use ibis_office_base::app_data;
+pub use ibis_office_base::kept_file;
+pub mod kept_file_notice;
+#[cfg(not(target_family = "wasm"))]
+pub mod lifecycle;
 pub mod actions;
 pub mod external;
 pub mod external_resources;
+pub mod vba_trust;
 pub mod app_hooks;
 #[cfg(headless_export)]
 pub mod headless;
@@ -87,10 +92,12 @@ pub mod comments;
 pub mod front;
 #[cfg(not(target_family = "wasm"))]
 pub mod open_guard;
+mod open_in_turns;
 pub mod open_filters;
 pub mod chrome;
 pub mod links;
 pub mod markdown_view;
+pub mod markdown_split;
 pub mod busy_mark;
 pub mod scroll_glide;
 pub mod dialog;
@@ -185,6 +192,7 @@ pub mod toolbar_preview;
 pub mod update;
 pub mod about;
 pub(crate) mod modify_password;
+pub mod read_only_recommended;
 #[cfg(not(target_family = "wasm"))]
 pub mod password_window;
 pub mod icons;
@@ -206,7 +214,15 @@ pub mod folder_access;
 pub(crate) mod window_switcher;
 pub mod commands;
 pub mod menu_layout;
-mod menu_layout_data;
+/// The menu layout's tables, made by `build.rs` from `menu-layout/*.tsv` (K0283): the one place that says where a menu line is.
+/// Edit the TSV; there is no Rust to edit (`scripts/lint-menu-layout.py` fails on a table written by hand).
+mod menu_layout_data {
+    use super::chrome::MenuId;
+    use super::menu_context::ContextMenu;
+    use super::menu_layout::{BarSlot, ContextSpec, DynamicKind, LayoutItem, MenuSpec};
+
+    include!(concat!(env!("OUT_DIR"), "/menu_layout_data.rs"));
+}
 pub mod menu_search_history;
 pub mod menu_tiles;
 pub(crate) mod menu_scrollbar;
@@ -259,6 +275,9 @@ pub mod scenario_examples;
 #[path = "tests/scenario_menus.rs"]
 pub mod scenario_menus;
 #[cfg(all(any(target_os = "macos", target_os = "linux", windows), feature = "scenarios"))]
+#[path = "tests/k0414_picture_let_go_of_while_drawn.rs"]
+pub mod k0414_picture_let_go_of_while_drawn;
+#[cfg(all(any(target_os = "macos", target_os = "linux", windows), feature = "scenarios"))]
 #[path = "tests/theme_shapes_probe.rs"]
 pub mod theme_shapes_probe;
 #[cfg(test)]
@@ -272,6 +291,15 @@ mod k0195_web_request_tests;
 #[cfg(all(test, target_os = "linux"))]
 #[path = "tests/issue232_linux_trust.rs"]
 mod issue232_linux_trust_tests;
+#[cfg(all(test, target_os = "linux"))]
+#[path = "tests/issue232_linux_conditions.rs"]
+mod issue232_linux_conditions_tests;
+#[cfg(all(test, any(windows, target_os = "macos")))]
+#[path = "tests/issue232_signer_trust.rs"]
+mod issue232_signer_trust_tests;
+#[cfg(test)]
+#[path = "tests/k0283_menu_layout.rs"]
+mod k0283_menu_layout_tests;
 #[cfg(test)]
 #[path = "tests/k0206_send_limit_words.rs"]
 mod k0206_send_limit_words_tests;
@@ -302,3 +330,6 @@ pub(crate) mod workspace;
 pub mod ribbon {
     pub use super::status_bar::thousands;
 }
+#[cfg(test)]
+#[path = "tests/k0283_menu_layout_parse.rs"]
+mod k0283_menu_layout_parse_tests;

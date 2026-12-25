@@ -1,0 +1,22 @@
+[package]
+name = "ibis-tls"
+description = "thread_local! for ibisOffice: one pthread key for all of them on Android, the standard library's everywhere else."
+license = "AGPL-3.0-only"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[features]
+# Uses the Android way on this system too, to run the app's scenarios on a Mac with it. Never in what is distributed.
+one-key = []
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
+[[test]]
+name = "tls_pairs"
+harness = false
+
+[[test]]
+name = "tls_keys"
+harness = false

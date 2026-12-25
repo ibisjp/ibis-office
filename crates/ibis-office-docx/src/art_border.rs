@@ -96,12 +96,21 @@ mod web {
     pub(super) fn picture(art: ArtBorder, part: ArtPart) -> Option<Arc<ArtPicture>> {
         let mut map = states().lock().unwrap_or_else(|e| e.into_inner());
         match map.get(&(art, part)) {
-            Some(State::Ready(picture)) => return picture.clone(),
-            Some(State::Pending) => return None,
+            Some(State::Ready(picture)) => {
+                if picture.is_none() {
+                    crate::render::drawn_once::lost(("art border", art as u32, part as u32));
+                }
+                return picture.clone();
+            }
+            Some(State::Pending) => {
+                crate::render::drawn_once::waits(("art border", art as u32, part as u32));
+                return None;
+            }
             None => {}
         }
         let (base, client) = SOURCE.get()?;
         let name = ibis_formats::art_borders::file_name(art, part)?;
+        crate::render::drawn_once::waits(("art border", art as u32, part as u32));
         map.insert((art, part), State::Pending);
         drop(map);
         PENDING.fetch_add(1, Ordering::Relaxed);
@@ -139,7 +148,7 @@ pub(crate) fn generation() -> u64 {
 }
 
 /// Whether pictures are on their way (the web version): draw again soon.
-pub(crate) fn pending() -> bool {
+pub fn pending() -> bool {
     #[cfg(target_family = "wasm")]
     return web::pending();
     #[cfg(not(target_family = "wasm"))]

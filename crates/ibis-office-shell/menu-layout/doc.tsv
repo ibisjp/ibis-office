@@ -1,0 +1,614 @@
+# K0283: the menu bar of the document screen (DOCX; the PDF and drawing screens take its menus: pdf.tsv, vsdx.tsv): the one place that says where a menu line is. build.rs makes the Rust tables from it.
+# menu: a menu of the bar (MenuId); its coloured tabs are in contexts.tsv (ctx:doc:<ContextMenu>). path: the submenus a line is in (their label_key, / between).
+# kind: cmd, cmd-as (id under the words label_key), sep, sub (id may be empty; label_key its words), planned (label_key: menu_planned.tsv),
+# cmd-or-planned, dynamic (id: OpenWindows or Sidebars), none (a menu with no lines yet). note: why the line is there. Lines in the order of the menu.
+# All the kinds: crates/ibis-office-shell/build_menu_layout.rs.
+menu	path	kind	id	label_key	note
+File		cmd-or-planned	file.start-window	menu.planned.doc.file.2	The start window first (the user, K0002, 2026-11-12).
+File		sep			
+File		sub	file.new	file.new	
+File	file.new	cmd	file.new.document		
+File	file.new	cmd	file.new.workbook		
+File	file.new	cmd	file.new.presentation		
+File	file.new	cmd	file.new.diagram		
+File	file.new	cmd	docx.new-from-template		
+File		cmd	file.open		
+File		sub-dynamic	file.recent	file.recent	
+File	file.recent	planned		menu.planned.doc.file.1	
+File		sep			
+File		cmd	file.save		
+File		cmd	file.save-as		
+File		cmd	file.copy		
+File		cmd	docx.recover-unsaved		
+File		sep			
+File		sub	file.export	file.export	
+File	file.export	cmd-or-planned	file.export.pdf	menu.planned.doc.file.3	
+File	file.export	cmd	file.export.png		
+File	file.export	cmd-or-planned	file.export.gif	menu.planned.doc.file.5	
+File	file.export	cmd-or-planned	file.export.svg	menu.planned.doc.file.4	
+File	file.export	cmd	docx.file.export.doc		
+File	file.export	cmd	docx.file.export.rtf		
+File	file.export	cmd	docx.file.export.txt		
+File	file.export	cmd	docx.file.export.html		
+File	file.export	cmd	docx.file.export.odt		
+File	file.export	cmd	docx.file.export.md		
+File	file.export	cmd	docx.export-fhir-json		GitHub issue #246: the document written back as an HL7 FHIR Bundle.
+File	file.export	planned		menu.planned.doc.file.6	
+File		cmd	file.print		
+File		cmd-or-planned	window.open-in-office	menu.planned.doc.file.7	
+File		sep			
+File		cmd	file.info		
+File		sub		menu.group.protect-document	
+File	menu.group.protect-document	cmd	file.protect		
+File	menu.group.protect-document	cmd	docx.mark-as-final		
+File	menu.group.protect-document	cmd	docx.read-only-recommended		
+File	menu.group.protect-document	sub	docx.protect	docx.protect	
+File	menu.group.protect-document/docx.protect	cmd	docx.protect.formatting		
+File	menu.group.protect-document/docx.protect	cmd	docx.protect.read-only		
+File	menu.group.protect-document/docx.protect	cmd	docx.protect.comments		
+File	menu.group.protect-document/docx.protect	cmd	docx.protect.forms		
+File	menu.group.protect-document/docx.protect	sep			
+File	menu.group.protect-document/docx.protect	cmd	docx.protect.stop		
+File		sub		menu.group.document-options	
+File	menu.group.document-options	sub	docx.print-options	docx.print-options	
+File	menu.group.document-options/docx.print-options	cmd	docx.options.print.update-fields		
+File	menu.group.document-options/docx.print-options	cmd	docx.options.print.update-links		
+File	menu.group.document-options/docx.print-options	cmd	docx.options.print.backgrounds		
+File	menu.group.document-options/docx.print-options	cmd	docx.options.print.hidden-text		
+File	menu.group.document-options/docx.print-options	cmd	docx.options.print.markup		
+File	menu.group.document-options	cmd-or-planned	docx.options.image-quality	menu.planned.doc.file.8	
+File	menu.group.document-options	sub	docx.options.autorecover	docx.options.autorecover	
+File	menu.group.document-options/docx.options.autorecover	cmd	docx.autorecover-settings		
+File	menu.group.document-options/docx.options.autorecover	sub	docx.options.autorecover.interval	docx.options.autorecover.interval	
+File	menu.group.document-options/docx.options.autorecover/docx.options.autorecover.interval	cmd	docx.options.save-frequency.default		
+File	menu.group.document-options/docx.options.autorecover/docx.options.autorecover.interval	cmd	docx.options.save-frequency.5min		
+File	menu.group.document-options/docx.options.autorecover/docx.options.autorecover.interval	cmd	docx.options.save-frequency.10min		
+File	menu.group.document-options/docx.options.autorecover/docx.options.autorecover.interval	cmd	docx.options.save-frequency.15min		
+File	menu.group.document-options/docx.options.autorecover/docx.options.autorecover.interval	cmd	docx.options.save-frequency.20min		
+File	menu.group.document-options/docx.options.autorecover/docx.options.autorecover.interval	cmd	docx.options.save-frequency.30min		
+File	menu.group.document-options/docx.options.autorecover/docx.options.autorecover.interval	cmd	docx.options.save-frequency.off		
+File	menu.group.document-options/docx.options.autorecover	cmd	docx.options.autorecover.disable-doc		
+File	menu.group.document-options	cmd-or-planned	docx.options.font.embed	menu.planned.doc.file.9	
+File	menu.group.document-options	sub	docx.options.compatibility	docx.options.compatibility	
+File	menu.group.document-options/docx.options.compatibility	sub	docx.options.compat.mode	docx.options.compat.mode	
+File	menu.group.document-options/docx.options.compatibility/docx.options.compat.mode	cmd	docx.options.compat.mode-word2013		
+File	menu.group.document-options/docx.options.compatibility/docx.options.compat.mode	cmd	docx.options.compat.mode-word2010		
+File	menu.group.document-options/docx.options.compatibility/docx.options.compat.mode	cmd	docx.options.compat.mode-word2007		
+File	menu.group.document-options/docx.options.compatibility/docx.options.compat.mode	cmd	docx.options.compat.mode-word2003		
+File	menu.group.document-options/docx.options.compatibility	cmd	docx.options.compat.use-fe-layout		
+File	menu.group.document-options/docx.options.compatibility	cmd	docx.options.compat.shift-return		
+File	menu.group.document-options	cmd	docx.kinsoku.menu		
+File	menu.group.document-options	cmd	docx.backup-always		
+File	menu.group.document-options	cmd-or-planned	docx.template.attach	menu.planned.doc.file.10	
+File		sep			
+File		cmd	tools.settings		
+File		cmd	file.close		
+File		cmd	file.quit		
+Edit		sub		menu.group.asian-layout	拡張書式 (Word's Asian Layout) first in the document's Edit menu, with 縦中横 in it (the user, K0013, 2026-11-12: the menu redesign had left 縦中横 out of the menus).
+Edit	menu.group.asian-layout	cmd	docx.text.ruby		ルビ first (GitHub issue #380, the user, issues F272: 編集 ▸ 拡張書式 ▸ ルビ; the command was reachable from the command search only).
+Edit	menu.group.asian-layout	cmd	docx.text.tate-chu-yoko		
+Edit	menu.group.asian-layout	sub	docx.text.combine	docx.toolbar.combine-characters	
+Edit	menu.group.asian-layout/docx.toolbar.combine-characters	cmd	docx.text.combine.none		
+Edit	menu.group.asian-layout/docx.toolbar.combine-characters	cmd	docx.text.combine.plain		
+Edit	menu.group.asian-layout/docx.toolbar.combine-characters	cmd	docx.text.combine.round		
+Edit	menu.group.asian-layout/docx.toolbar.combine-characters	cmd	docx.text.combine.square		
+Edit	menu.group.asian-layout/docx.toolbar.combine-characters	cmd	docx.text.combine.angle		
+Edit	menu.group.asian-layout/docx.toolbar.combine-characters	cmd	docx.text.combine.curly		
+Edit	menu.group.asian-layout	cmd	docx.text.fit-text		
+Edit		sep			
+Edit		cmd	edit.undo		
+Edit		cmd	edit.redo		
+Edit		sep			
+Edit		cmd	edit.cut		
+Edit		sub		menu.group.copy	コピー ▸ コピー (⌘C stays the copy), Markdown としてコピー (#226, the user, F63).
+Edit	menu.group.copy	cmd	edit.copy		
+Edit	menu.group.copy	cmd	docx.edit.copy-markdown		
+Edit		cmd	edit.paste		
+Edit		sub	docx.paste-special	docx.paste-special	
+Edit	docx.paste-special	cmd	docx.paste-special.keep-source		
+Edit	docx.paste-special	cmd	docx.paste-special.match-format		
+Edit	docx.paste-special	cmd	docx.paste-special.text-only		
+Edit	docx.paste-special	cmd	docx.paste-special.format-only		
+Edit	docx.paste-special	cmd	docx.paste-special.markdown		
+Edit	docx.paste-special	sub	docx.options.paste-default	docx.options.paste-default	
+Edit	docx.paste-special/docx.options.paste-default	cmd	docx.options.paste-default.keep-source		
+Edit	docx.paste-special/docx.options.paste-default	cmd	docx.options.paste-default.merge-format		
+Edit	docx.paste-special/docx.options.paste-default	cmd	docx.options.paste-default.text-only		
+Edit		cmd	edit.copy-format		
+Edit		cmd	edit.paste-format		
+Edit		sep			
+Edit		cmd	edit.select-all		
+Edit		sub	docx.table.select	docx.table.select	
+Edit	docx.table.select	cmd	docx.table.select.cell		
+Edit	docx.table.select	cmd	docx.table.select.column		
+Edit	docx.table.select	cmd	docx.table.select.row		
+Edit	docx.table.select	cmd	docx.table.select.table		
+Edit	docx.table.select	planned		menu.planned.doc.edit.1	
+Edit	docx.table.select	planned		menu.planned.doc.edit.2	
+Edit		sep			
+Edit		cmd	edit.find-replace		
+Edit		cmd	docx.find.next		
+Edit		cmd	docx.find.previous		
+Edit		cmd	edit.go-to		
+Edit		sep			
+Edit		cmd	docx.edit.overtype		
+Insert		sub	insert.table	insert.table	
+Insert	insert.table	cmd	docx.table.insert-2x2		
+Insert	insert.table	cmd	docx.table.insert-3x3		
+Insert	insert.table	cmd	docx.table.insert-4x4		
+Insert	insert.table	cmd	docx.table.insert-5x3		
+Insert	insert.table	planned		menu.planned.doc.insert.1	
+Insert	insert.table	cmd-as	docx.insert.draw-table	menu.as.doc.docx.insert.draw-table	
+Insert	insert.table	cmd-or-planned	docx.table.from-text	menu.planned.doc.insert.2	
+Insert	insert.table	planned		menu.planned.doc.insert.3	
+Insert		cmd	insert.text-box		K0024: the text box is one item (a horizontal box at the caret), above the pictures; the vertical one is gone from the menu.
+Insert		sub	insert.image	insert.image	
+Insert	insert.image	cmd	docx.picture.file		
+Insert	insert.image	cmd	docx.insert.icon		
+Insert	insert.image	planned		menu.planned.doc.insert.4	
+Insert	insert.image	planned		menu.planned.doc.insert.5	
+Insert	insert.image	cmd	insert.medical-image		
+Insert		sub-dynamic	insert.shape	menu.group.shapes	The gallery of pictures (K0006): the old submenu's own items (the lines and every shape, three to a row), under the menu's words.
+Insert		sub	insert.chart	insert.chart	
+Insert	insert.chart	cmd	pptx.insert-chart.column		
+Insert	insert.chart	cmd	pptx.insert-chart.stacked-column		
+Insert	insert.chart	cmd	pptx.insert-chart.percent-stacked-column		
+Insert	insert.chart	cmd	pptx.insert-chart.3d-clustered-column		
+Insert	insert.chart	cmd	pptx.insert-chart.3d-stacked-column		
+Insert	insert.chart	cmd	pptx.insert-chart.3d-percent-stacked-column		
+Insert	insert.chart	cmd	pptx.insert-chart.3d-column		
+Insert	insert.chart	sep			
+Insert	insert.chart	cmd	pptx.insert-chart.bar		
+Insert	insert.chart	cmd	pptx.insert-chart.stacked-bar		
+Insert	insert.chart	cmd	pptx.insert-chart.percent-stacked-bar		
+Insert	insert.chart	cmd	pptx.insert-chart.3d-clustered-bar		
+Insert	insert.chart	cmd	pptx.insert-chart.3d-stacked-bar		
+Insert	insert.chart	cmd	pptx.insert-chart.3d-percent-stacked-bar		
+Insert	insert.chart	sep			
+Insert	insert.chart	cmd	pptx.insert-chart.line		
+Insert	insert.chart	cmd	pptx.insert-chart.stacked-line		
+Insert	insert.chart	cmd	pptx.insert-chart.percent-stacked-line		
+Insert	insert.chart	cmd	pptx.insert-chart.3d-line		
+Insert	insert.chart	sep			
+Insert	insert.chart	cmd	pptx.insert-chart.area		
+Insert	insert.chart	cmd	pptx.insert-chart.stacked-area		
+Insert	insert.chart	cmd	pptx.insert-chart.percent-stacked-area		
+Insert	insert.chart	cmd	pptx.insert-chart.3d-area		
+Insert	insert.chart	cmd	pptx.insert-chart.3d-stacked-area		
+Insert	insert.chart	cmd	pptx.insert-chart.3d-percent-stacked-area		
+Insert	insert.chart	sep			
+Insert	insert.chart	cmd	pptx.insert-chart.pie		
+Insert	insert.chart	cmd	pptx.insert-chart.3d-pie		
+Insert	insert.chart	cmd	pptx.insert-chart.doughnut		
+Insert	insert.chart	cmd	pptx.insert-chart.pie-of-pie		
+Insert	insert.chart	cmd	pptx.insert-chart.bar-of-pie		
+Insert	insert.chart	sep			
+Insert	insert.chart	cmd	pptx.insert-chart.scatter		
+Insert	insert.chart	cmd	pptx.insert-chart.scatter-smooth		
+Insert	insert.chart	cmd	pptx.insert-chart.scatter-lines		
+Insert	insert.chart	cmd	pptx.insert-chart.bubble		
+Insert	insert.chart	sep			
+Insert	insert.chart	cmd	pptx.chrome.radar		
+Insert	insert.chart	cmd	pptx.chrome.filled-radar		
+Insert	insert.chart	sep			
+Insert	insert.chart	cmd	pptx.insert-chart.stock-hlc		
+Insert	insert.chart	cmd	pptx.insert-chart.stock-ohlc		
+Insert	insert.chart	cmd	pptx.insert-chart.stock-vhlc		
+Insert	insert.chart	cmd	pptx.insert-chart.stock-vohlc		
+Insert	insert.chart	sep			
+Insert	insert.chart	cmd	pptx.insert-chart.surface-3d		
+Insert	insert.chart	cmd	pptx.insert-chart.surface-3d-wireframe		
+Insert	insert.chart	cmd	pptx.insert-chart.contour		
+Insert	insert.chart	cmd	pptx.insert-chart.contour-wireframe		
+Insert	insert.chart	sep			
+Insert	insert.chart	cmd	pptx.insert-chart.combo-column-line		
+Insert	insert.chart	cmd	pptx.insert-chart.combo-column-line-secondary		
+Insert	insert.chart	cmd	pptx.insert-chart.combo-area-column		
+Insert		sub	insert.smartart	insert.smartart	
+Insert	insert.smartart	cmd	pptx.insert.smartart.process		
+Insert	insert.smartart	cmd	pptx.insert.smartart.list		
+Insert	insert.smartart	cmd	pptx.insert.smartart.vlist		
+Insert	insert.smartart	cmd	pptx.insert.smartart.cycle		
+Insert	insert.smartart	cmd	pptx.insert.smartart.hierarchy		
+Insert	insert.smartart	cmd	pptx.insert.smartart.relationship		
+Insert	insert.smartart	cmd	pptx.insert.smartart.matrix		
+Insert	insert.smartart	cmd	pptx.insert.smartart.pyramid		
+Insert	insert.smartart	cmd	pptx.insert.smartart.picture		
+Insert		sub		menu.group.media	
+Insert	menu.group.media	cmd-as	insert.video	menu.as.doc.insert.video	
+Insert	menu.group.media	cmd-as	insert.audio	menu.as.doc.insert.audio	
+Insert		sep			
+Insert		cmd	insert.link		
+Insert		cmd	docx.bookmark		
+Insert		sub	docx.cross-reference	docx.cross-reference	
+Insert	docx.cross-reference	cmd	docx.cross-reference.dialog		
+Insert	docx.cross-reference	sep			
+Insert	docx.cross-reference	cmd	docx.cross-reference.none		
+Insert		cmd	insert.comment		
+Insert		sep			
+Insert		cmd	docx.header-footer		ヘッダーとフッター enters the header and footer mode (a title row's pill closes it); the page number stays here and in the mode's menu (`ContextMenu::HeaderFooter`).
+Insert		sub	docx.page-number	docx.page-number	
+Insert	docx.page-number	cmd	docx.page-number.current		
+Insert		cmd	docx.page-break		
+Insert		sub		menu.group.pages	
+Insert	menu.group.pages	cmd	docx.blank-page		
+Insert	menu.group.pages	sub	docx.cover	docx.cover	
+Insert	menu.group.pages/docx.cover	cmd	docx.cover.1		
+Insert	menu.group.pages/docx.cover	cmd	docx.cover.2		
+Insert	menu.group.pages/docx.cover	cmd	docx.cover.3		
+Insert		sep			
+Insert		sub		menu.group.text	
+Insert	menu.group.text	sub	docx.quick-parts	docx.quick-parts	
+Insert	menu.group.text/docx.quick-parts	cmd	docx.quick-parts.save-selection		
+Insert	menu.group.text/docx.quick-parts	cmd	docx.quick-parts.autotext		
+Insert	menu.group.text/docx.quick-parts	sub	docx.quick-parts.prop	docx.quick-parts.prop	
+Insert	menu.group.text/docx.quick-parts/docx.quick-parts.prop	cmd	docx.quick-parts.prop.title		
+Insert	menu.group.text/docx.quick-parts/docx.quick-parts.prop	cmd	docx.quick-parts.prop.author		
+Insert	menu.group.text/docx.quick-parts/docx.quick-parts.prop	cmd	docx.quick-parts.prop.subject		
+Insert	menu.group.text/docx.quick-parts/docx.quick-parts.prop	cmd	docx.quick-parts.prop.company		
+Insert	menu.group.text/docx.quick-parts/docx.quick-parts.prop	cmd	docx.quick-parts.prop.comments		
+Insert	menu.group.text/docx.quick-parts/docx.quick-parts.prop	cmd	docx.quick-parts.prop.createdate		
+Insert	menu.group.text/docx.quick-parts/docx.quick-parts.prop	cmd	docx.quick-parts.prop.savedate		
+Insert	menu.group.text/docx.quick-parts/docx.quick-parts.prop	cmd	docx.quick-parts.prop.page		
+Insert	menu.group.text/docx.quick-parts/docx.quick-parts.prop	cmd	docx.quick-parts.prop.numpages		
+Insert	menu.group.text/docx.quick-parts/docx.quick-parts.prop	cmd	docx.quick-parts.prop.filename		
+Insert	menu.group.text/docx.quick-parts	cmd	docx.quick-parts.field		
+Insert	menu.group.text/docx.quick-parts	cmd	docx.quick-parts.organizer		
+Insert	menu.group.text/docx.quick-parts	sub	docx.fields.insert	docx.quick-parts.tab.fields	
+Insert	menu.group.text/docx.quick-parts/docx.quick-parts.tab.fields	cmd	docx.fields.edit		
+Insert	menu.group.text/docx.quick-parts/docx.quick-parts.tab.fields	cmd	docx.fields.update		
+Insert	menu.group.text/docx.quick-parts/docx.quick-parts.tab.fields	cmd	docx.fields.unlink		
+Insert	menu.group.text/docx.quick-parts/docx.quick-parts.tab.fields	cmd	docx.fields.toggle		
+Insert	menu.group.text/docx.quick-parts/docx.quick-parts.tab.fields	cmd	docx.fields.toggle-all		
+Insert	menu.group.text/docx.quick-parts/docx.quick-parts.tab.fields	cmd	docx.fields.lock		
+Insert	menu.group.text/docx.quick-parts/docx.quick-parts.tab.fields	cmd	docx.fields.unlock		
+Insert	menu.group.text	sub	docx.drop-cap	docx.drop-cap	
+Insert	menu.group.text/docx.drop-cap	cmd	docx.drop-cap.none		
+Insert	menu.group.text/docx.drop-cap	cmd	docx.drop-cap.drop		
+Insert	menu.group.text/docx.drop-cap	cmd	docx.drop-cap.margin		
+Insert	menu.group.text/docx.drop-cap	sep			
+Insert	menu.group.text/docx.drop-cap	sub	docx.drop-cap.lines	docx.drop-cap.lines	
+Insert	menu.group.text/docx.drop-cap/docx.drop-cap.lines	cmd	docx.drop-cap.lines.2		
+Insert	menu.group.text/docx.drop-cap/docx.drop-cap.lines	cmd	docx.drop-cap.lines.3		
+Insert	menu.group.text/docx.drop-cap/docx.drop-cap.lines	cmd	docx.drop-cap.lines.4		
+Insert	menu.group.text/docx.drop-cap/docx.drop-cap.lines	cmd	docx.drop-cap.lines.5		
+Insert	menu.group.text/docx.drop-cap	sub	docx.drop-cap.distance	docx.drop-cap.distance	
+Insert	menu.group.text/docx.drop-cap/docx.drop-cap.distance	cmd	docx.drop-cap.distance.0		
+Insert	menu.group.text/docx.drop-cap/docx.drop-cap.distance	cmd	docx.drop-cap.distance.3		
+Insert	menu.group.text/docx.drop-cap/docx.drop-cap.distance	cmd	docx.drop-cap.distance.6		
+Insert	menu.group.text/docx.drop-cap/docx.drop-cap.distance	cmd	docx.drop-cap.distance.12		
+Insert	menu.group.text	sub	docx.date	docx.date	
+Insert	menu.group.text/docx.date	cmd	docx.date.0		
+Insert	menu.group.text/docx.date	cmd	docx.date.1		
+Insert	menu.group.text/docx.date	cmd	docx.date.2		
+Insert	menu.group.text/docx.date	cmd	docx.date.3		
+Insert	menu.group.text/docx.date	cmd	docx.date.4		
+Insert	menu.group.text/docx.date	cmd	docx.date.5		
+Insert	menu.group.text/docx.date	cmd	docx.date.6		
+Insert	menu.group.text/docx.date	cmd	docx.date.7		
+Insert	menu.group.text/docx.date	sep			
+Insert	menu.group.text/docx.date	cmd	docx.date.update		
+Insert	menu.group.text	cmd	docx.insert.wordart		
+Insert	menu.group.text	cmd	insert.signature-line		
+Insert	menu.group.text	planned		menu.planned.doc.insert.12	
+Insert		sep			
+Insert		sub		menu.group.equation-group	
+Insert	menu.group.equation-group	sub	docx.math.builtin	menu.as.doc.docx.math.builtin	
+Insert	menu.group.equation-group/menu.as.doc.docx.math.builtin	cmd	docx.math.builtin.quadratic		
+Insert	menu.group.equation-group/menu.as.doc.docx.math.builtin	cmd	docx.math.builtin.binomial		
+Insert	menu.group.equation-group/menu.as.doc.docx.math.builtin	cmd	docx.math.builtin.circle-area		
+Insert	menu.group.equation-group/menu.as.doc.docx.math.builtin	cmd	docx.math.builtin.pythagorean		
+Insert	menu.group.equation-group/menu.as.doc.docx.math.builtin	cmd	docx.math.builtin.fourier		
+Insert	menu.group.equation-group/menu.as.doc.docx.math.builtin	cmd	docx.math.builtin.taylor		
+Insert	menu.group.equation-group	cmd-or-planned	insert.equation	menu.planned.doc.insert.14	
+Insert	menu.group.equation-group	planned		menu.planned.doc.insert.15	
+Insert		cmd	insert.symbol		
+Insert		sub		menu.group.content-controls	
+Insert	menu.group.content-controls	cmd	insert.rich-text		
+Insert	menu.group.content-controls	cmd	insert.plain-text		
+Insert	menu.group.content-controls	cmd	insert.picture-control		
+Insert	menu.group.content-controls	cmd	insert.building-block-gallery		
+Insert	menu.group.content-controls	cmd	insert.checkbox		
+Insert	menu.group.content-controls	cmd	insert.combo-box		
+Insert	menu.group.content-controls	cmd	insert.dropdown-list		
+Insert	menu.group.content-controls	cmd	insert.date-picker		
+Insert	menu.group.content-controls	cmd-as	insert.repeating-section	menu.as.doc.insert.repeating-section	
+Insert	menu.group.content-controls	cmd-or-planned	docx.form.group	menu.planned.doc.insert.17	
+Insert	menu.group.content-controls	sub		menu.group.legacy-forms	
+Insert	menu.group.content-controls/menu.group.legacy-forms	cmd	insert.form-text		
+Insert	menu.group.content-controls/menu.group.legacy-forms	cmd	insert.form-checkbox		
+Insert	menu.group.content-controls/menu.group.legacy-forms	cmd	insert.form-dropdown		
+Insert	menu.group.content-controls	sep			
+Insert	menu.group.content-controls	sub		menu.group.control-actions	
+Insert	menu.group.content-controls/menu.group.control-actions	cmd	docx.form.checkbox.toggle		
+Insert	menu.group.content-controls/menu.group.control-actions	cmd	docx.form.dropdown.cycle		
+Insert	menu.group.content-controls/menu.group.control-actions	cmd	docx.form.legacy-dropdown.cycle		
+Insert	menu.group.content-controls/menu.group.control-actions	cmd	docx.form.date.step		
+Insert	menu.group.content-controls/menu.group.control-actions	cmd	docx.form.picture.replace		
+Insert	menu.group.content-controls/menu.group.control-actions	cmd	docx.form.picture.reset		
+Insert	menu.group.content-controls/menu.group.control-actions	cmd	docx.form.gallery.cycle		
+Insert	menu.group.content-controls/menu.group.control-actions	cmd	docx.form.gallery.reset		
+Insert	menu.group.content-controls/menu.group.control-actions	cmd	docx.form.repeating.add		
+Insert	menu.group.content-controls/menu.group.control-actions	cmd	docx.form.repeating.delete		
+Insert	menu.group.content-controls/menu.group.control-actions	cmd	docx.form.repeating.cycle		
+Insert	menu.group.content-controls/menu.group.control-actions	cmd	docx.form.ungroup		
+Insert	menu.group.content-controls	cmd	docx.form.design-mode		
+Insert	menu.group.content-controls	cmd	docx.form.properties		
+Design		cmd-or-planned	docx.design.themes	menu.planned.doc.design.1	
+Design		cmd	docx.design.style-set		
+Design		cmd	docx.design.theme-colors		
+Design		sub	docx.design.theme-fonts	docx.design.theme-fonts	
+Design	docx.design.theme-fonts	cmd	docx.design.theme-fonts.office		
+Design	docx.design.theme-fonts	cmd	docx.design.theme-fonts.calibri		
+Design	docx.design.theme-fonts	cmd	docx.design.theme-fonts.arial		
+Design	docx.design.theme-fonts	cmd	docx.design.theme-fonts.times		
+Design	docx.design.theme-fonts	cmd	docx.design.theme-fonts.century-gothic		
+Design	docx.design.theme-fonts	cmd	docx.design.theme-fonts.meiryo		
+Design	docx.design.theme-fonts	cmd	docx.design.theme-fonts.customize		
+Design		sub	docx.design.paragraph-spacing	docx.design.paragraph-spacing	
+Design	docx.design.paragraph-spacing	cmd	docx.design.paragraph-spacing.default		
+Design	docx.design.paragraph-spacing	cmd	docx.design.paragraph-spacing.none		
+Design	docx.design.paragraph-spacing	cmd	docx.design.paragraph-spacing.compact		
+Design	docx.design.paragraph-spacing	cmd	docx.design.paragraph-spacing.tight		
+Design	docx.design.paragraph-spacing	cmd	docx.design.paragraph-spacing.open		
+Design	docx.design.paragraph-spacing	cmd	docx.design.paragraph-spacing.relaxed		
+Design	docx.design.paragraph-spacing	cmd	docx.design.paragraph-spacing.double		
+Design		cmd	docx.design.effects		
+Design		cmd	docx.design.set-as-default		
+Design		sep			
+Design		cmd	docx.watermark		
+Design		cmd	docx.page.color		
+Design		sub	docx.page.borders	docx.page.borders	
+Design	docx.page.borders	cmd	docx.page.borders.none		
+Design	docx.page.borders	cmd	docx.page.borders.box-thin		
+Design	docx.page.borders	cmd	docx.page.borders.box-medium		
+Design	docx.page.borders	cmd	docx.page.borders.box-thick		
+Design	docx.page.borders	cmd	docx.page.borders.box-double		
+Design	docx.page.borders	cmd	docx.page.borders.top-bottom		
+Design	docx.page.borders	sep			
+Design	docx.page.borders	cmd	docx.page.borders.from-page		
+Design	docx.page.borders	cmd	docx.page.borders.from-text		
+Layout		cmd	file.page-setup		
+Layout		sub		menu.group.margins	
+Layout	menu.group.margins	cmd-as	docx.page.margins-normal	menu.as.doc.docx.page.margins-normal	
+Layout	menu.group.margins	cmd-or-planned	docx.page.margins-narrow	menu.planned.doc.layout.2	
+Layout	menu.group.margins	planned		menu.planned.doc.layout.3	
+Layout	menu.group.margins	cmd-as	docx.page.margins-wide	menu.as.doc.docx.page.margins-wide	
+Layout	menu.group.margins	cmd-or-planned	docx.page.setup	menu.planned.doc.layout.5	
+Layout		sub		menu.group.orientation	
+Layout	menu.group.orientation	cmd-or-planned	docx.page.portrait	menu.planned.doc.layout.6	
+Layout	menu.group.orientation	cmd	docx.page.landscape		
+Layout		sub		menu.group.size	
+Layout	menu.group.size	cmd	page.paper-a4		
+Layout	menu.group.size	cmd	page.paper-a3		
+Layout	menu.group.size	cmd	page.paper-b5		
+Layout	menu.group.size	planned		menu.planned.doc.layout.7	
+Layout		sub	docx.columns	docx.columns	
+Layout	docx.columns	cmd	docx.columns.1		
+Layout	docx.columns	cmd	docx.columns.2		
+Layout	docx.columns	cmd	docx.columns.3		
+Layout	docx.columns	sep			
+Layout	docx.columns	cmd	docx.columns.separator		
+Layout		sub		menu.group.text-direction	
+Layout	menu.group.text-direction	cmd	docx.page.direction.horizontal		
+Layout	menu.group.text-direction	cmd	docx.page.direction.vertical		
+Layout	menu.group.text-direction	sep			
+Layout	menu.group.text-direction	cmd	paragraph.reading-order-left-to-right		
+Layout	menu.group.text-direction	cmd	paragraph.reading-order-right-to-left		
+Layout		sub		menu.group.breaks	
+Layout	menu.group.breaks	cmd	docx.page-break		
+Layout	menu.group.breaks	cmd	docx.column-break		
+Layout	menu.group.breaks	sep			
+Layout	menu.group.breaks	cmd	docx.section-next		
+Layout	menu.group.breaks	cmd	docx.section-continuous		
+Layout	menu.group.breaks	cmd	docx.section-odd		
+Layout	menu.group.breaks	cmd	docx.section-even		
+Layout		sub	docx.line-numbers	docx.line-numbers	
+Layout	docx.line-numbers	cmd	docx.line-numbers.none		
+Layout	docx.line-numbers	cmd	docx.line-numbers.continuous		
+Layout	docx.line-numbers	cmd	docx.line-numbers.restart-page		
+Layout	docx.line-numbers	cmd	docx.line-numbers.restart-section		
+Layout	docx.line-numbers	sep			
+Layout	docx.line-numbers	sub	docx.line-numbers.count-by	docx.line-numbers.count-by	
+Layout	docx.line-numbers/docx.line-numbers.count-by	cmd	docx.line-numbers.every-1		
+Layout	docx.line-numbers/docx.line-numbers.count-by	cmd	docx.line-numbers.every-5		
+Layout	docx.line-numbers/docx.line-numbers.count-by	cmd	docx.line-numbers.every-10		
+Layout	docx.line-numbers	sub	docx.line-numbers.distance	docx.line-numbers.distance	
+Layout	docx.line-numbers/docx.line-numbers.distance	cmd	docx.line-numbers.distance-auto		
+Layout	docx.line-numbers/docx.line-numbers.distance	cmd	docx.line-numbers.distance-5		
+Layout	docx.line-numbers/docx.line-numbers.distance	cmd	docx.line-numbers.distance-10		
+Layout		cmd-or-planned	docx.paragraph.suppress-auto-hyphens	menu.planned.doc.layout.8	
+Layout		planned		menu.planned.doc.layout.9	
+Layout		sep			
+Layout		cmd-as	docx.paragraph.details	menu.as.doc.docx.paragraph.details	
+References		sub		menu.group.table-of-contents	
+References	menu.group.table-of-contents	planned		menu.planned.doc.references.1	
+References	menu.group.table-of-contents	planned		menu.planned.doc.references.2	
+References	menu.group.table-of-contents	cmd-or-planned	docx.table-of-contents	menu.planned.doc.references.3	
+References	menu.group.table-of-contents	planned		menu.planned.doc.references.4	
+References	menu.group.table-of-contents	sep			
+References	menu.group.table-of-contents	sub		menu.group.add-text	
+References	menu.group.table-of-contents/menu.group.add-text	cmd	docx.table-of-contents.mark-level-1		
+References	menu.group.table-of-contents/menu.group.add-text	cmd	docx.table-of-contents.mark-level-2		
+References	menu.group.table-of-contents/menu.group.add-text	cmd	docx.table-of-contents.mark-level-3		
+References	menu.group.table-of-contents	sub	docx.table-of-contents.update-menu	docx.table-of-contents.update-menu	
+References	menu.group.table-of-contents/docx.table-of-contents.update-menu	cmd	docx.table-of-contents.update-dialog		
+References	menu.group.table-of-contents/docx.table-of-contents.update-menu	cmd	docx.table-of-contents.update-page-numbers-only		
+References	menu.group.table-of-contents/docx.table-of-contents.update-menu	cmd	docx.table-of-contents.update-entire-table		
+References		cmd	docx.footnote		
+References		cmd	docx.endnote		
+References		sub	docx.footnote.next	docx.footnote.next	
+References	docx.footnote.next	cmd	docx.footnote.previous		
+References	docx.footnote.next	planned		menu.planned.doc.references.6	
+References	docx.footnote.next	planned		menu.planned.doc.references.7	
+References		cmd	docx.notes.show		
+References		cmd	docx.notes.settings		
+References		sep			
+References		sub		menu.group.insert-citation	
+References	menu.group.insert-citation	cmd	docx.reference.insert-citation		
+References	menu.group.insert-citation	planned		menu.planned.doc.references.8	
+References	menu.group.insert-citation	planned		menu.planned.doc.references.9	
+References		cmd	docx.reference.source-manager		
+References		cmd	docx.reference.bibliography		
+References		cmd	docx.reference.bibliography.update		
+References		sep			
+References		cmd	docx.caption.insert		
+References		cmd-or-planned	docx.table-of-figures	menu.planned.doc.references.10	
+References		cmd	docx.cross-reference		
+References		sep			
+References		cmd	docx.index.mark		
+References		cmd	docx.index		
+References		planned		menu.planned.doc.references.11	
+References		sep			
+References		sub		menu.group.table-of-authorities	
+References	menu.group.table-of-authorities	cmd	docx.table-of-authorities		
+References	menu.group.table-of-authorities	cmd-or-planned	docx.table-of-authorities.update	menu.planned.doc.references.12	
+Mailings		cmd	docx.mail-merge		
+Mailings		sep			
+Mailings		cmd-or-planned	docx.merge.envelopes	menu.planned.doc.mailings.1	
+Mailings		cmd-or-planned	docx.merge.labels	menu.planned.doc.mailings.2	
+Mailings		cmd-or-planned	docx.merge.select-recipients	menu.planned.doc.mailings.3	
+Mailings		sep			
+Mailings		cmd-or-planned	docx.merge.insert-field	menu.planned.doc.mailings.4	
+Mailings		cmd	docx.merge.match-fields		
+Mailings		cmd	docx.merge.auto-match-fields		
+Mailings		cmd	docx.merge.clear-match-fields		
+Mailings		sep			
+Mailings		cmd-or-planned	docx.merge.preview	menu.planned.doc.mailings.5	
+Mailings		sep			
+Mailings		sub		menu.group.finish-merge	
+Mailings	menu.group.finish-merge	cmd	docx.merge.check-errors		
+Mailings	menu.group.finish-merge	cmd-as	docx.merge.print	menu.as.doc.docx.merge.print	
+Mailings	menu.group.finish-merge	cmd	docx.merge.export-pdf		
+Review		sub	tools.spelling	tools.spelling	
+Review	tools.spelling	cmd	docx.review.spelling-grammar		
+Review	tools.spelling	cmd	pptx.spelling.check		
+Review	tools.spelling	cmd	docx.review.thesaurus		
+Review		cmd	tools.word-count		
+Review		cmd	tools.dictionary		
+Review		planned		menu.planned.doc.review.1	
+Review		cmd	docx.autocorrect-options		
+Review		sep			
+Review		cmd	review.accessibility-check		
+Review		cmd-as	docx.inspect-document	menu.as.doc.docx.inspect-document	
+Review		cmd	review.pii-check		
+Review		sep			
+Review		sub	file.language	file.language	
+Review	file.language	cmd-or-planned	docx.language.set-default	menu.planned.doc.review.3	
+Review	file.language	cmd	docx.language.ja		
+Review	file.language	cmd-or-planned	docx.language.en-US	menu.planned.doc.review.4	
+Review	file.language	cmd-or-planned	docx.language	menu.planned.doc.review.5	
+Review		sep			
+Review		cmd-as	insert.comment	review.new-comment	
+Review		sub		review.comments	
+Review	review.comments	planned		menu.planned.doc.review.6	
+Review	review.comments	cmd	docx.comments.previous		
+Review	review.comments	cmd	docx.comments.next		
+Review		sep			
+Review		cmd	docx.track.record		
+Review		sub		menu.group.display-for-review	
+Review	menu.group.display-for-review	cmd-as	docx.track.display.simple	menu.as.doc.docx.track.display.simple	
+Review	menu.group.display-for-review	cmd-as	docx.track.display.all	menu.as.doc.docx.track.display.all	
+Review	menu.group.display-for-review	cmd	docx.track.display.none		
+Review	menu.group.display-for-review	cmd-as	docx.track.display.original	menu.as.doc.docx.track.display.original	
+Review		planned		menu.planned.doc.review.10	
+Review		sub		menu.group.changes	
+Review	menu.group.changes	cmd-or-planned	docx.track.accept	menu.planned.doc.review.11	
+Review	menu.group.changes	cmd-or-planned	docx.track.reject	menu.planned.doc.review.12	
+Review	menu.group.changes	planned		menu.planned.doc.review.13	
+Review	menu.group.changes	planned		menu.planned.doc.review.14	
+Review	menu.group.changes	cmd	docx.track.accept-all		
+Review	menu.group.changes	cmd	docx.track.reject-all		
+Review		sep			
+Review		sub		menu.group.compare	
+Review	menu.group.compare	cmd-or-planned	docx.compare	menu.planned.doc.review.15	
+Review	menu.group.compare	cmd-as	docx.combine	menu.as.doc.docx.combine	
+Review		sub		menu.group.protect	
+Review	menu.group.protect	planned		menu.planned.doc.review.17	
+Review		cmd	review.compatibility-check		
+Review		cmd-or-planned	draw.hide-ink	menu.planned.doc.review.18	
+View		cmd	docx.view.immersive-reader		
+View		sub	docx.interaction	docx.interaction	
+View	docx.interaction	cmd	docx.interaction.editing		
+View	docx.interaction	cmd-as	docx.interaction.reviewing	menu.as.doc.docx.interaction.reviewing	
+View	docx.interaction	cmd	docx.interaction.viewing		
+View		sep			
+View		cmd	docx.view.read-mode		
+View		cmd	docx.print-layout		
+View		cmd	docx.view.web-layout		
+View		sub	docx.view.web-layout-width	docx.view.web-layout-width	
+View	docx.view.web-layout-width	cmd	docx.view.web-layout-width-standard		
+View	docx.view.web-layout-width	cmd	docx.view.web-layout-width-wide		
+View	docx.view.web-layout-width	cmd	docx.view.web-layout-width-window		
+View		cmd	docx.view.outline		
+View		cmd	docx.view.draft		
+View		cmd	view.show-markdown-source		
+View		sep			
+View		cmd	docx.view.focus		
+View		sep			
+View		cmd	docx.ruler		
+View		cmd	docx.gridlines		
+View		cmd	docx.formatting-marks		
+View		cmd	docx.white-space		
+View		sub	docx.page-movement	docx.page-movement	
+View	docx.page-movement	cmd	docx.page-movement.vertical		
+View	docx.page-movement	cmd	docx.page-movement.side-to-side		
+View		sub	view.zoom	view.zoom	
+View	view.zoom	cmd	view.zoom-in		
+View	view.zoom	cmd	view.zoom-out		
+View	view.zoom	sep			
+View	view.zoom	cmd	view.zoom-400		
+View	view.zoom	cmd	view.zoom-200		
+View	view.zoom	cmd	view.zoom-100		
+View	view.zoom	cmd	view.zoom-66		
+View	view.zoom	cmd	view.zoom-50		
+View	view.zoom	cmd	view.zoom-33		
+View	view.zoom	sep			
+View	view.zoom	cmd	view.zoom-fit		
+View	view.zoom	sep			
+View	view.zoom	cmd	view.zoom-dialog		
+View	view.zoom	cmd	docx.view.one-page		
+View	view.zoom	cmd	docx.view.multiple-pages		
+View	view.zoom	cmd	docx.view.page-width		
+View		sep			
+View		cmd	docx.view.dark-page		
+View		cmd	view.print-colors		
+View		cmd	view.menus		
+Window		cmd	window.list		
+Window		cmd	window.next		
+Window		cmd	window.previous		
+Window		sep			
+Window		dynamic	Sidebars		
+Window		sep			
+Window		cmd	docx.new-window		
+Window		sub		menu.group.arrange-windows	
+Window	menu.group.arrange-windows	cmd	window.tile-side-by-side		
+Window	menu.group.arrange-windows	cmd	window.tile-stacked		
+Window	menu.group.arrange-windows	cmd	window.cascade		
+Window	menu.group.arrange-windows	cmd-as	docx.arrange-all	menu.as.doc.docx.arrange-all	
+Window	menu.group.arrange-windows	sep			
+Window	menu.group.arrange-windows	cmd	window.merge-all-windows		
+Window	menu.group.arrange-windows	cmd	window.move-tab-to-new-window		
+Window		sub		menu.group.view-side-by-side	
+Window	menu.group.view-side-by-side	cmd-or-planned	view.side-by-side	menu.planned.doc.window.1	
+Window	menu.group.view-side-by-side	cmd-as	docx.sync-scrolling	menu.as.doc.docx.sync-scrolling	
+Window	menu.group.view-side-by-side	cmd-as	docx.reset-window-position	menu.as.doc.docx.reset-window-position	
+Window		cmd	docx.split		
+Window		cmd	docx.remove-split		
+Window		sep			
+Window		cmd	view.fullscreen		
+Window		cmd	window.bring-all-front		
+Window		cmd	window.close-all		
+Window		sep			
+Window		dynamic	OpenWindows		
+Help		cmd	help.search		
+Help		cmd	help.help		
+Help		cmd	help.shortcuts		
+Help		sep			
+Help		cmd	help.check-update		
+Help		cmd	help.update-log		
+Help		cmd	help.register-desktop		
+Help		cmd	help.setup		
+Help		sep			
+Help		cmd	help.source-code		
+Help		cmd	help.about		

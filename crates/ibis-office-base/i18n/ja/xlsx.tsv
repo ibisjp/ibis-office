@@ -1,5 +1,5 @@
 # ibisOffice の UI の文字（日本語）：xlsx 担当。キー<TAB>文字（shell/i18n.rs）。
-xlsx.sort	並べ替え…
+xlsx.sort	昇順で並べ替え
 xlsx.delete-row	行の削除
 xlsx.delete-column	列の削除
 xlsx.delete-cells	セルの削除…
@@ -101,7 +101,7 @@ xlsx.tab-color-none	色なし
 xlsx.move-sheet-left	シートを左へ移動
 xlsx.move-sheet-right	シートを右へ移動
 xlsx.split	分割
-xlsx.sort-manage	並べ替えの設定…
+xlsx.sort-manage	並べ替え…
 xlsx.remove-duplicates	重複の削除…
 xlsx.goto-destination	移動先
 xlsx.goto-no-destinations	（名前定義または履歴はありません）
@@ -110,7 +110,7 @@ xlsx.goto-type-history	履歴
 xlsx.goto-special-button	セル選択…
 xlsx.goto-special	条件を選択してジャンプ…
 xlsx.text-to-columns	区切り位置…
-xlsx.sort-descending	範囲を並べ替え（降順）
+xlsx.sort-descending	降順で並べ替え
 xlsx.export-csv	CSV UTF-8（.csv、現在のシート）
 xlsx.export-csv-sjis	CSV Shift_JIS（.csv、現在のシート）
 xlsx.export-tsv	テキスト（.tsv、タブ区切り、現在のシート）
@@ -218,6 +218,7 @@ xlsx.sparkline-date-axis-menu	日付軸
 xlsx.sparkline-date-axis-on	日付軸を使用
 xlsx.sparkline-date-axis-off	一般軸（等間隔）
 xlsx.protect-workbook	ブックの保護…
+xlsx.read-only-recommended	読み取り専用を推奨
 xlsx.unprotect-workbook	ブック保護の解除…
 xlsx.paste-validation	入力規則
 xlsx.allow-edit-ranges	範囲の編集を許可…
@@ -1139,6 +1140,7 @@ _xlsx.name-solid	{name}（単色）
 _xlsx.name-reverse	{name}（逆順）
 _xlsx.could-not-create-the-folder-e	ディレクトリの作成に失敗しました: {e}
 _xlsx.could-not-save-the-template-e	テンプレートの保存に失敗しました: {e}
+_xlsx.could-not-delete-the-template-e	テンプレートを削除できませんでした: {e}
 _xlsx.template-name-was-saved	テンプレート「{name}」を保存しました。
 _xlsx.could-not-load-the-template-e	テンプレートの読み込みに失敗しました: {e}
 _xlsx.applied-template-name	テンプレート「{name}」を適用しました。
@@ -2746,6 +2748,11 @@ xlsx.cf.edit-title	条件付き書式ルールを編集
 
 
 xlsx.sort-level.edit	並べ替え条件を編集
+xlsx.sort-ask.title	並べ替える範囲の確認
+xlsx.sort-ask.message	選択した範囲の隣にもデータがあります。どの範囲を並べ替えますか？
+xlsx.sort-ask.expand	隣のデータも含めて並べ替える
+xlsx.sort-ask.selection	選択した範囲だけを並べ替える
+xlsx.sort-merged	結合されたセルの大きさがそろっていないため、並べ替えできません。結合を解除するか、範囲のすべてのセルを同じ大きさに結合してください。
 
 xlsx.sort.has-header	先頭行を見出しとして使用
 
@@ -3255,3 +3262,60 @@ xlsx.ods-unkept.pivot-tables	ピボットテーブル
 xlsx.xls-unkept.cells-out-of-range	65,536 行または 256 列を超えるセル
 xlsx.xls-unkept.sparklines	スパークライン
 xlsx.xls-unkept.tables	テーブル
+xlsx.apply-medical-master	レセプトのコードに名称を付ける（マスター）…
+xlsx.medical-master.not-receipt	このブックはレセプト（RECEIPTC.UKE）を開いたものではありません。名称を付けるのは、レセプトを開いたブックの明細のシートです。
+xlsx.medical-master.no-names	選んだファイルには、コードと名称の組がありません（1 列目にコード、2 列目に名称の CSV か TSV を選んでください）。何も変えていません。
+xlsx.medical-master.no-match	マスターに、このレセプトのコードはありませんでした（同じ名称が付いているものを除く）。何も変えていません。
+xlsx.medical-master.applied	マスターの名称を {count} 行に付けました。
+xlsx.medical-master.read-failed	ファイルを読み込めませんでした: {error}
+xlsx.medical-data-check	医療データの品質チェック…
+xlsx.medical-check.clean	和暦で書いた日付と、異体字で書き分けた名前は見つかりませんでした。
+xlsx.medical-check.found	確かめたいセル: {count} 個
+xlsx.medical-check.era-heading	和暦で書いた日付（西暦の日付にすると、ほかのシステムでも読めます）:
+xlsx.medical-check.variant-heading	異体字で書き分けた名前（同じ人かもしれません）:
+xlsx.medical-check.hidden	（隠したシート）
+xlsx.medical-check.more	ほか {count} 件
+xlsx.vba.runtime-unavailable-title	VBA ランタイムを読み込めません
+xlsx.vba.runtime-unavailable	VBA ランタイム（ibis_vba）が見つからないか版が一致しません。アプリを再インストールしてください。
+xlsx.infobar.vba.title	セキュリティの警告
+xlsx.infobar.vba.message	マクロは無効にされました。信頼できるブックの場合のみ有効にしてください。
+xlsx.infobar.vba.enable	マクロを有効にする
+xlsx.infobar.vba-adodb.title	外部データ接続の警告
+xlsx.infobar.vba-adodb.message	マクロがブックのフォルダ外のデータベースへ接続しようとしました。
+xlsx.infobar.vba-adodb.allow	外部接続を許可
+xlsx.open-vba-editor	Visual Basic エディター…
+xlsx.open-vba-macros	マクロ…
+xlsx.record-macro	マクロの記録
+xlsx.stop-recording-macro	記録終了
+xlsx.vba.editor-title	Visual Basic エディター
+xlsx.vba.macros-title	マクロ
+xlsx.vba.module	モジュール
+xlsx.vba.code	コード
+xlsx.vba.procedure	プロシージャ
+xlsx.vba.run	実行
+xlsx.vba.save-project	プロジェクトを保存
+xlsx.vba.add-module	モジュールの追加
+xlsx.vba.delete-module	モジュールの削除
+xlsx.vba.complete	コード補完
+xlsx.vba.module-actions	モジュール操作
+xlsx.vba.immediate	イミディエイト出力
+xlsx.vba.diagnostics	構文診断
+xlsx.vba.no-errors	構文エラーはありません
+xlsx.vba.debug-start	デバッグ開始
+xlsx.vba.debug-step-in	ステップイン
+xlsx.vba.debug-step-over	ステップオーバー
+xlsx.vba.debug-continue	続行
+xlsx.vba.debug-stop	停止
+xlsx.vba.debug-breakpoint	ブレークポイント行
+xlsx.vba.debug-watch	式の評価
+xlsx.vba.debug-eval	評価
+xlsx.vba.debug-locals	ローカル変数
+xlsx.vba.sqlite-db	SQLite データベース
+xlsx.vba.record-started	マクロの記録を開始しました
+xlsx.vba.record-stopped	マクロの記録を終了しました
+xlsx.vba.save-as-xlsm-notice	マクロを保持するにはマクロ有効ブック（.xlsm）として保存してください。
+xlsx.vba.project-saved	VBA プロジェクトをブックへ反映しました
+xlsx.vba.read-only-blocked	読み取り専用ブックではマクロの編集・保存はできません。
+xlsx.vba.no-macros	実行可能なマクロがありません
+xlsx.vba.macros-disabled	このブックのマクロは無効になっているので、実行できません。ブックを信頼できるときは、警告のバーの「{enable}」を押してから、もう一度実行してください。
+xlsx.vba.userform-title	ユーザーフォーム

@@ -131,9 +131,28 @@ struct Outcome {
     saved: Vec<u8>,
 }
 
+/// Cache the initial read of the two shared fixtures so every scenario does not re-parse the whole 7,780-paragraph XML from disk.
+fn cached_fixture(file: &str) -> Option<&'static (Vec<u8>, ibis_formats::Opened)> {
+    static REPORT_CACHE: std::sync::OnceLock<(Vec<u8>, ibis_formats::Opened)> = std::sync::OnceLock::new();
+    static STATEMENT_CACHE: std::sync::OnceLock<(Vec<u8>, ibis_formats::Opened)> = std::sync::OnceLock::new();
+    let slot = match file {
+        REPORT => &REPORT_CACHE,
+        STATEMENT => &STATEMENT_CACHE,
+        _ => return None,
+    };
+    Some(slot.get_or_init(|| {
+        let data = std::fs::read(path(file)).unwrap();
+        let opened = ibis_formats::open(data.clone()).unwrap();
+        (data, opened)
+    }))
+}
+
 /// Run `commands` on `file` and check undo, redo, save, reread and the
 /// save after undoing. `parts` are the parts the save may change.
 fn scenario(file: &str, parts: &[&str], commands: impl FnOnce(&FlowDocument) -> Vec<FlowCommand>) -> Outcome {
+    if let Some((data, opened)) = cached_fixture(file) {
+        return scenario_opened(file, data, opened, parts, commands);
+    }
     let data = std::fs::read(path(file)).unwrap();
     scenario_data(file, data, parts, commands)
 }
@@ -141,6 +160,10 @@ fn scenario(file: &str, parts: &[&str], commands: impl FnOnce(&FlowDocument) -> 
 /// [`scenario`] on a file's bytes (`file` names it in messages).
 fn scenario_data(file: &str, data: Vec<u8>, parts: &[&str], commands: impl FnOnce(&FlowDocument) -> Vec<FlowCommand>) -> Outcome {
     let opened = ibis_formats::open(data.clone()).unwrap();
+    scenario_opened(file, &data, &opened, parts, commands)
+}
+
+fn scenario_opened(file: &str, data: &[u8], opened: &ibis_formats::Opened, parts: &[&str], commands: impl FnOnce(&FlowDocument) -> Vec<FlowCommand>) -> Outcome {
     let mut document = Document::new(opened.presentation.clone());
     let commands = commands(flow(document.presentation()));
     document.execute(commands.into_iter().map(Command::Flow).collect()).unwrap();
@@ -153,11 +176,15 @@ fn scenario_data(file: &str, data: Vec<u8>, parts: &[&str], commands: impl FnOnc
     assert!(document.redo());
     assert!(flow(document.presentation()) == flow(&edited), "redo");
 
-    // Save: only the expected parts differ.
+    // Save: only the expected parts differ. Passing `parts` as `ignore` skips canonicalizing
+    // the already-permitted modified parts (whose content is checked by `ibis_formats::read` below)
+    // while still verifying every other part of the package is unchanged.
     let saved = opened.source.save(&edited, SaveOptions::default()).unwrap_or_else(|e| panic!("{file}: {e}"));
-    let report = diff_packages(&data, &saved, &[]).unwrap();
-    for (part, _) in &report.differences {
-        assert!(parts.contains(&"*") || parts.contains(&part.as_str()), "{file}: {part} changed: {}", report.to_json());
+    if !parts.contains(&"*") {
+        let report = diff_packages(data, &saved, parts).unwrap();
+        for (part, _) in &report.differences {
+            assert!(parts.contains(&part.as_str()), "{file}: {part} changed: {}", report.to_json());
+        }
     }
     let reread = ibis_formats::read(&saved).unwrap();
     let (a, b) = (normalized(flow(&reread)), normalized(flow(&edited)));
@@ -697,6 +724,70 @@ fn table_rows_and_columns() {
     }
 }
 
+// K0423: the rows sorted (a menu's plain command): saved in the new order, with what each row has; with a row added, typed into and deleted in the same save too.
+#[test]
+fn table_rows_sorted() {
+    if !fixtures_present() { return; }
+    use ibis_doc_model::TableEdit;
+    let sort = |column, ascending, has_header| TableEdit::SortRows { column, ascending, has_header };
+    let row_ids = |doc: &FlowDocument, id: u32| doc.body.iter().find_map(|b| if let Block::Table(t) = b && t.id == id { Some(t.rows.iter().map(|r| r.id).collect::<Vec<_>>()) } else { None }).unwrap();
+    let mut moved = 0;
+    for file in [REPORT, STATEMENT] {
+        let data = std::fs::read(path(file)).unwrap();
+        let opened = ibis_formats::open(data.clone()).unwrap();
+        let table = first_table(flow(&opened.presentation), 3, 2).id;
+        let edit = |edit: TableEdit| FlowCommand::EditTable { table, edit };
+        for column in [0, 1] {
+            for ascending in [true, false] {
+                for has_header in [true, false] {
+                    // (An order the table has already is no change.)
+                    let mut probe = Document::new(opened.presentation.clone());
+                    probe.execute(vec![Command::Flow(edit(sort(column, ascending, has_header)))]).unwrap();
+                    if row_ids(flow(probe.presentation()), table) == row_ids(flow(&opened.presentation), table) {
+                        continue;
+                    }
+                    moved += 1;
+                    let more = [
+                        vec![],
+                        vec![edit(TableEdit::InsertRow { row: 0, below: false })],
+                        vec![edit(TableEdit::InsertRow { row: 1, below: true }), edit(sort(column, !ascending, has_header))],
+                        vec![edit(TableEdit::DeleteRows { first: 1, last: 1 })],
+                    ];
+                    for after in more {
+                        eprintln!("{file}: column {column}, ascending {ascending}, header {has_header}, then {after:?}");
+                        scenario_data(file, data.clone(), BODY, |_| std::iter::once(edit(sort(column, ascending, has_header))).chain(after).collect());
+                    }
+                }
+            }
+        }
+    }
+    assert!(moved > 0, "no order moved a row");
+}
+
+// K0423: what stands between the rows stays in its place, and each `w:tr` is the one there was.
+#[test]
+fn table_rows_sorted_keep_what_is_between_them() {
+    if !fixtures_present() { return; }
+    let mut package = ibis_ooxml::Package::open(std::fs::read(path(REPORT)).unwrap()).unwrap();
+    let xml = String::from_utf8(package.read("word/document.xml").unwrap()).unwrap();
+    let row = |i: usize, text: &str| format!(r#"<w:tr><w:trPr><w:trHeight w:val="{}"/></w:trPr><w:tc><w:tcPr><w:tcW w:w="4000" w:type="dxa"/></w:tcPr><w:p><w:r><w:t>{text}</w:t></w:r></w:p></w:tc></w:tr>"#, 400 + i);
+    let table = |rows: [(usize, &str); 3]| {
+        let [a, b, c] = rows.map(|(i, t)| row(i, t));
+        format!(r#"<w:tbl><w:tblPr><w:tblW w:w="4000" w:type="dxa"/></w:tblPr><w:tblGrid><w:gridCol w:w="4000"/></w:tblGrid>{a}<w:bookmarkStart w:id="901" w:name="between"/>{b}<w:bookmarkEnd w:id="901"/>{c}</w:tbl><w:p/>"#)
+    };
+    let body = xml.find("<w:body>").unwrap() + "<w:body>".len();
+    package.set_bytes("word/document.xml", format!("{}{}{}", &xml[..body], table([(1, "c"), (2, "a"), (3, "b")]), &xml[body..]).into_bytes());
+    let opened = ibis_formats::open(package.save(Default::default()).unwrap()).unwrap();
+    let id = first_table(flow(&opened.presentation), 3, 1).id;
+    let mut document = Document::new(opened.presentation.clone());
+    document.execute(vec![Command::Flow(FlowCommand::EditTable { table: id, edit: ibis_doc_model::TableEdit::SortRows { column: 0, ascending: true, has_header: false } })]).unwrap();
+    let saved = opened.source.save(document.presentation(), SaveOptions::default()).unwrap();
+    let out = String::from_utf8(ibis_ooxml::Package::open(saved).unwrap().read("word/document.xml").unwrap()).unwrap();
+    let got = &out[out.find("<w:tbl>").unwrap()..out.find("</w:tbl>").unwrap()];
+    let want = table([(2, "a"), (3, "b"), (1, "c")]);
+    assert_eq!(got, &want[..want.find("</w:tbl>").unwrap()]);
+}
+
 // B3 + T1: a row added and typed into.
 #[test]
 fn typing_in_a_new_row() {
@@ -822,7 +913,8 @@ fn pictures() {
         }).expect("a picture")
     };
     scenario(REPORT, BODY, |doc| vec![FlowCommand::SetPictureSize { at: find(doc), size: ibis_doc_model::EmuSize::new(1_828_800, 1_371_600) }]);
-    scenario(REPORT, BODY, |doc| {
+    // (Its part and its relationship go with it: K0374.)
+    scenario(REPORT, &["word/document.xml", "word/_rels/document.xml.rels", "word/media/image1.png"], |doc| {
         let at = find(doc);
         vec![FlowCommand::Delete { from: at, to: FlowPos::new(at.para, at.offset + 1) }]
     });
@@ -1440,7 +1532,7 @@ fn tracked_changes() {
         let (author, date) = ("Test".to_string(), "2026-10-01T00:00:00Z".to_string());
         let out = scenario_data(file, data.clone(), &["*"], |doc| {
             let p = text_paragraph(doc, 12).id;
-            let insert = Revision { kind: RevisionKind::Insert, author: author.clone(), date: date.clone() };
+            let insert = Revision { kind: RevisionKind::Insert, author: author.clone(), date: date.clone(), also: None };
             vec![
                 FlowCommand::SetTrackChanges(true),
                 FlowCommand::InsertText { at: FlowPos::new(p, 2), text: "追加".into(), format: None },
@@ -1604,7 +1696,7 @@ fn tracked_replacement_preserves_original_deletion_xml() {
             FlowCommand::SetTrackChanges(true),
             FlowCommand::TrackDelete { from: FlowPos::new(p, 1), to: FlowPos::new(p, 6), author: "Test".into(), date: "2026-10-01T00:00:00Z".into() },
             FlowCommand::InsertText { at: FlowPos::new(p, 6), text: "Q".into(), format: None },
-            FlowCommand::MarkRevision { from: FlowPos::new(p, 6), to: FlowPos::new(p, 7), revision: Some(Revision { kind: RevisionKind::Insert, author: "Test".into(), date: "2026-10-01T00:00:00Z".into() }) },
+            FlowCommand::MarkRevision { from: FlowPos::new(p, 6), to: FlowPos::new(p, 7), revision: Some(Revision { kind: RevisionKind::Insert, author: "Test".into(), date: "2026-10-01T00:00:00Z".into(), also: None }) },
         ]
     });
     let xml = String::from_utf8(ibis_ooxml::Package::open(outcome.saved).unwrap().read("word/document.xml").unwrap()).unwrap();
@@ -1715,7 +1807,7 @@ fn note_part_links() {
     let seed=scenario_data("note-link-base",std::fs::read(path(REPORT)).unwrap(),&["*"],|d|{let id=text_paragraph(d,12).id;chained(d,vec![Box::new(move|d|insert_note(d,FlowPos::new(id,3),false).unwrap().0),Box::new(|d|{let p=match &d.footnotes[0].blocks[0]{Block::Paragraph(p)=>p,_=>panic!("note paragraph")};vec![FlowCommand::InsertText{at:FlowPos::new(p.id,p.len()),text:"NoteLinkA".into(),format:None}]}),Box::new(move|d|insert_note(d,FlowPos::new(id,8),true).unwrap().0),Box::new(|d|{let p=match &d.endnotes[0].blocks[0]{Block::Paragraph(p)=>p,_=>panic!("note paragraph")};vec![FlowCommand::InsertText{at:FlowPos::new(p.id,p.len()),text:"NoteLinkB".into(),format:None}]})])});
     let linked=scenario_data("note-link-added",seed.saved,&["word/footnotes.xml","word/endnotes.xml","word/_rels/footnotes.xml.rels","word/_rels/endnotes.xml.rels"],|d|{[(&d.footnotes,"https://example.com/foot"),(&d.endnotes,"https://example.com/end")].into_iter().map(|(notes,url)|{let p=match &notes[0].blocks[0]{Block::Paragraph(p)=>p,_=>panic!("note paragraph")};FlowCommand::SetLink{from:FlowPos::new(p.id,2),to:FlowPos::new(p.id,11),link:Some(Link::Url(url.into()))}}).collect()});
     let changed=scenario_data("note-link-changed",linked.saved.clone(),&["word/footnotes.xml","word/_rels/footnotes.xml.rels"],|d|{let p=match &d.footnotes[0].blocks[0]{Block::Paragraph(p)=>p,_=>panic!("note paragraph")};vec![FlowCommand::SetLink{from:FlowPos::new(p.id,2),to:FlowPos::new(p.id,11),link:Some(Link::Url("https://example.com/foot-changed".into()))}]});
-    scenario_data("note-link-removed",changed.saved,&["word/footnotes.xml"],|d|{let p=match &d.footnotes[0].blocks[0]{Block::Paragraph(p)=>p,_=>panic!("note paragraph")};vec![FlowCommand::SetLink{from:FlowPos::new(p.id,2),to:FlowPos::new(p.id,11),link:None}]});
+    scenario_data("note-link-removed",changed.saved,&["word/footnotes.xml","word/_rels/footnotes.xml.rels"],|d|{let p=match &d.footnotes[0].blocks[0]{Block::Paragraph(p)=>p,_=>panic!("note paragraph")};vec![FlowCommand::SetLink{from:FlowPos::new(p.id,2),to:FlowPos::new(p.id,11),link:None}]});
     let reread=ibis_formats::read(&linked.saved).unwrap();for (notes,url) in [(&flow(&reread).footnotes,"https://example.com/foot"),(&flow(&reread).endnotes,"https://example.com/end")]{let linked:Vec<_>=notes[0].blocks.iter().flat_map(|b|match b{Block::Paragraph(p)=>p.runs.iter().collect::<Vec<_>>(),_=>Vec::new()}).filter(|r|matches!(&r.kind,FlowRunKind::Text(_))&&r.link==Some(Link::Url(url.into()))).collect();assert!(!linked.is_empty());}
 }
 
@@ -3318,7 +3410,9 @@ fn test_mark_as_final_and_read_only() {
 
     let settings_xml = pkg.read("word/settings.xml").unwrap();
     let settings_str = String::from_utf8_lossy(&settings_xml);
-    assert!(settings_str.contains("readOnlyRecommended"));
+    // #460: as Word writes and reads it (`w:writeProtection w:recommended`); Word does not read `w:readOnlyRecommended`, which ibisOffice 0.8.12 wrote.
+    assert!(settings_str.contains("<w:writeProtection") && settings_str.contains("w:recommended=\"1\""), "{settings_str}");
+    assert!(!settings_str.contains("readOnlyRecommended"), "{settings_str}");
 
     // 4. 個別に解除
     document.execute(vec![Command::Flow(FlowCommand::SetMarkAsFinal(false))]).unwrap();
@@ -3461,32 +3555,17 @@ fn test_char_unit_indents() {
         Command::Flow(FlowCommand::SetParagraphFormat {
             first: p_id,
             last: p_id,
-            change: ParaChange::LeftIndent(266_700),
+            change: ParaChange::LeftIndentChars(266_700, 200),
         }),
         Command::Flow(FlowCommand::SetParagraphFormat {
             first: p_id,
             last: p_id,
-            change: ParaChange::LeftIndentChars(Some(200)),
+            change: ParaChange::RightIndentChars(133_350, 100),
         }),
         Command::Flow(FlowCommand::SetParagraphFormat {
             first: p_id,
             last: p_id,
-            change: ParaChange::RightIndent(133_350),
-        }),
-        Command::Flow(FlowCommand::SetParagraphFormat {
-            first: p_id,
-            last: p_id,
-            change: ParaChange::RightIndentChars(Some(100)),
-        }),
-        Command::Flow(FlowCommand::SetParagraphFormat {
-            first: p_id,
-            last: p_id,
-            change: ParaChange::FirstLineIndent(133_350),
-        }),
-        Command::Flow(FlowCommand::SetParagraphFormat {
-            first: p_id,
-            last: p_id,
-            change: ParaChange::FirstLineIndentChars(Some(100)),
+            change: ParaChange::FirstLineIndentChars(133_350, 100),
         }),
     ]).unwrap();
 
@@ -3510,12 +3589,7 @@ fn test_char_unit_indents() {
         Command::Flow(FlowCommand::SetParagraphFormat {
             first: p_id,
             last: p_id,
-            change: ParaChange::FirstLineIndent(-266_700),
-        }),
-        Command::Flow(FlowCommand::SetParagraphFormat {
-            first: p_id,
-            last: p_id,
-            change: ParaChange::FirstLineIndentChars(Some(-200)),
+            change: ParaChange::FirstLineIndentChars(-266_700, -200),
         }),
     ]).unwrap();
 
@@ -3530,6 +3604,7 @@ fn test_char_unit_indents() {
     let doc_reopened2 = flow(&reopened2.presentation);
     let p_reopened2 = paragraphs(doc_reopened2).into_iter().find(|p| p.id == p_id).unwrap();
     assert_eq!(p_reopened2.first_line_chars, Some(-200));
+    assert_eq!(p_reopened2.left_chars, Some(200), "the left indent stays in characters");
 
     // 3. Undo して元に戻る
     while document.can_undo() {
@@ -6957,6 +7032,18 @@ fn unedited_save_keeps_every_part_of_every_test_docx() {
         };
         let saved = opened.source.save(&opened.presentation, SaveOptions::default()).unwrap_or_else(|e| panic!("{}: {e}", file.display()));
         let report = diff_packages(&data, &saved, &[]).unwrap();
+        // #460 (R11, T07): a file of ibisOffice 0.8.12 set to 「常に読み取り専用で開く」 has it as `w:readOnlyRecommended`, which Word does not read: any save
+        // writes it again as Word's `w:writeProtection w:recommended`. That part alone differs, and the file read back is the same.
+        if report.differences.iter().map(|(p, _)| p.as_str()).eq(["word/settings.xml"])
+            && ibis_formats::test_files::part_text(&data, "word/settings.xml").is_some_and(|x| x.contains("<w:readOnlyRecommended"))
+        {
+            let after = ibis_formats::test_files::part_text(&saved, "word/settings.xml").unwrap_or_default();
+            assert!(after.contains("w:recommended=\"1\"") && !after.contains("readOnlyRecommended"), "{}: written in Word's form: {after}", file.display());
+            let reread = ibis_formats::open(saved.clone()).unwrap();
+            assert!(reread.presentation.flow == opened.presentation.flow, "{}: read back the same", file.display());
+            checked += 1;
+            continue;
+        }
         if !report.differences.is_empty() {
             changed.push(format!("{}: {:?}", file.display(), report.differences.iter().map(|(p, _)| p.clone()).collect::<Vec<_>>()));
         }
@@ -8093,6 +8180,7 @@ fn test_docx_ink_stroke_and_effects_roundtrip() {
             guides: Vec::new(),
             paths: vec![path],
             text_rect: None,
+            ..Default::default()
         }),
     });
     let mut stroke = Stroke::solid(Color { rgb: Rgb(0xFF0000), alpha: ibis_doc_model::Alpha::from_u8(128), theme: None }, 57_150);
@@ -8855,6 +8943,107 @@ fn a_built_in_style_the_document_lacks_is_saved_and_read_back() {
     assert_eq!(ibis_doc_model::flow_command::heading_level(styles, paragraph), Some(5), "the outline level survives");
 }
 
+/// The same with each Word's own defaults (the Japanese one's and the others'): the styles part made for a document without one has the text's and the paragraphs' defaults the document is shown with,
+/// the typefaces by name where the document has no theme to refer to.
+#[test]
+fn a_styles_part_made_for_a_document_without_one_has_the_defaults_it_is_shown_with() {
+    if !fixtures_present() { return; }
+    let bytes = std::fs::read(path("editing/docx-korean-font-batang-en.docx")).unwrap();
+    for japanese in [true, false] {
+        ibis_formats::with_word_language(japanese, || {
+            let opened = ibis_formats::open(bytes.clone()).unwrap();
+            let mut document = Document::new(opened.presentation.clone());
+            let (added, _) = ibis_formats::builtin_styles::ensure(&flow(document.presentation()).styles, "heading 5").unwrap();
+            document.execute(added.into_iter().map(|(id, style)| Command::Flow(FlowCommand::SetStyle { id, style: Some(style) })).collect()).unwrap();
+            let saved = opened.source.save(document.presentation(), SaveOptions::default()).unwrap();
+            let reread = ibis_formats::read(&saved).unwrap();
+            let (now, was) = (&flow(&reread).styles, &flow(&opened.presentation).styles);
+            let faces = |s: &ibis_doc_model::FlowStyles| {
+                let r = &s.defaults_run;
+                (r.font.clone(), r.h_ansi_font.clone(), r.east_asian_font.clone(), r.cs_font.clone(), r.size, r.kern)
+            };
+            assert_eq!(faces(now), faces(was), "Japanese Word: {japanese}");
+            assert_eq!(now.defaults_para, was.defaults_para, "Japanese Word: {japanese}");
+        });
+    }
+}
+
+/// A document whose styles part has no `w:docDefaults` keeps having none when a style is added (its defaults are of the Word that opens it), and looks the same.
+#[test]
+fn a_styles_part_without_doc_defaults_is_saved_without_them() {
+    if !fixtures_present() { return; }
+    let mut package = ibis_ooxml::Package::open(std::fs::read(path(REPORT)).unwrap()).unwrap();
+    let styles = String::from_utf8(package.read("word/styles.xml").unwrap()).unwrap();
+    let (from, to) = (styles.find("<w:docDefaults").expect("docDefaults"), styles.find("</w:docDefaults>").expect("its end") + "</w:docDefaults>".len());
+    package.set_bytes("word/styles.xml", format!("{}{}", &styles[..from], &styles[to..]).into_bytes());
+    let data = package.save(Default::default()).unwrap();
+    for japanese in [true, false] {
+        ibis_formats::with_word_language(japanese, || {
+            let (before, after) = with_a_heading_added(&data);
+            let (b, a) = (&flow(&before).styles, &flow(&after).styles);
+            assert_eq!((&a.defaults_run, &a.defaults_para), (&b.defaults_run, &b.defaults_para), "the defaults (Japanese Word: {japanese})");
+        });
+    }
+}
+
+/// A built-in style added has the typefaces of the theme from the start, the document's own where it has one, and the same when it is opened again. (It had the body's until then: the
+/// reference to the theme was not resolved.)
+#[test]
+fn a_built_in_style_added_has_the_themes_typefaces_at_once() {
+    if !fixtures_present() { return; }
+    for (file, themed) in [(REPORT, true), ("editing/docx-korean-font-batang-en.docx", false)] {
+        let mut package = ibis_ooxml::Package::open(std::fs::read(path(file)).unwrap()).unwrap();
+        // (The first document has the style: it is taken out of its styles part.)
+        if let Some(styles) = package.read("word/styles.xml").ok().map(|s| String::from_utf8(s).unwrap())
+            && let Some(name) = styles.find(r#"<w:name w:val="heading 9"/>"#)
+        {
+            let from = styles[..name].rfind("<w:style ").expect("its start");
+            let to = name + styles[name..].find("</w:style>").expect("its end") + "</w:style>".len();
+            package.set_bytes("word/styles.xml", format!("{}{}", &styles[..from], &styles[to..]).into_bytes());
+        }
+        let data = package.save(Default::default()).unwrap();
+        let opened = ibis_formats::open(data.clone()).unwrap();
+        assert_eq!(flow(&opened.presentation).theme_fonts.is_some(), themed, "{file}");
+        let mut document = Document::new(opened.presentation.clone());
+        let (added, id) = ibis_formats::builtin_styles::ensure(&flow(document.presentation()).styles, "heading 9").expect("heading 9");
+        assert!(!added.is_empty(), "{file} lacks it");
+        document.execute(added.into_iter().map(|(id, style)| Command::Flow(FlowCommand::SetStyle { id, style: Some(style) })).collect()).unwrap();
+        let faces = |p: &ibis_doc_model::Presentation| {
+            let run = &flow(p).styles.styles[&id].run;
+            (run.east_asian_font_theme.clone(), run.east_asian_font.clone())
+        };
+        let now = faces(document.presentation());
+        assert!(now.0.is_some() && now.1.is_some(), "{file}: {now:?}");
+        if themed {
+            assert_eq!(now.1, flow(&opened.presentation).theme_fonts.as_ref().unwrap().major.east_asian, "{file}: the document's own");
+        }
+        let saved = opened.source.save(document.presentation(), SaveOptions::default()).unwrap();
+        assert_eq!(faces(&ibis_formats::read(&saved).unwrap()), now, "{file}: read again");
+    }
+}
+
+/// `data` as it is read, and as it is read again after the built-in styles 見出し 9 and Subtle Reference are added and it is saved; the saved styles part has `w:docDefaults` only if it
+/// had them or was made.
+fn with_a_heading_added(data: &[u8]) -> (ibis_doc_model::Presentation, ibis_doc_model::Presentation) {
+    let opened = ibis_formats::open(data.to_vec()).unwrap();
+    let mut document = Document::new(opened.presentation.clone());
+    let mut commands = Vec::new();
+    for name in ["heading 9", "subtle reference"] {
+        let (added, _) = ibis_formats::builtin_styles::ensure(&flow(document.presentation()).styles, name).expect(name);
+        commands.extend(added.into_iter().map(|(id, style)| Command::Flow(FlowCommand::SetStyle { id, style: Some(style) })));
+    }
+    assert!(!commands.is_empty(), "the document has neither style");
+    document.execute(commands).unwrap();
+    let saved = opened.source.save(document.presentation(), SaveOptions::default()).unwrap();
+    let defaults_of = |bytes: &[u8]| {
+        let p = ibis_ooxml::Package::open(bytes.to_vec()).unwrap();
+        p.read("word/styles.xml").ok().map(|s| String::from_utf8(s).unwrap().contains("docDefaults"))
+    };
+    assert_eq!(defaults_of(&saved), Some(defaults_of(data).unwrap_or(true)), "w:docDefaults in the saved styles part");
+    let after = ibis_formats::read(&saved).unwrap();
+    (opened.presentation, after)
+}
+
 /// #331: Word's "Always open read-only" is `<w:writeProtection w:recommended="1"/>` (measured on Word 365 with scripts/corpus/k0331_office_view_recommend_win.ps1:
 /// the file opens ReadOnly with the title "Read-Only"). It reads as read-only recommended, and a file without it does not.
 #[test]
@@ -8977,4 +9166,43 @@ fn a_note_separator_that_is_set_is_named_in_the_settings() {
         assert_eq!(flow(&read).note_separators[0], kind);
         assert!(flow(&read).note_separator_blocks[0].first.is_some());
     }
+}
+
+/// #451: settings written twice are changed and saved as the one setting they are: what was changed is read back, what was not is as Word has it, and undoing it all gives the file
+/// as it was, twice and all.
+#[test]
+fn issue451_settings_written_twice_are_edited() {
+    if !fixtures_present() { return; }
+    let mut package = ibis_ooxml::Package::open(std::fs::read(path(REPORT)).unwrap()).unwrap();
+    let xml = String::from_utf8(package.read("word/document.xml").unwrap()).unwrap();
+    let at = xml.rfind("<w:sectPr").unwrap();
+    let twice = concat!(
+        r#"<w:p><w:pPr><w:jc w:val="center"/><w:ind w:left="720"/></w:pPr><w:pPr><w:jc w:val="right"/></w:pPr><w:r><w:rPr><w:sz w:val="20"/><w:sz w:val="40"/><w:b/></w:rPr><w:rPr><w:color w:val="FF0000"/></w:rPr><w:t>written twice</w:t></w:r></w:p>"#,
+        r#"<w:tbl><w:tblPr><w:tblW w:w="6000" w:type="dxa"/><w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid><w:gridCol w:w="3000"/><w:gridCol w:w="3000"/></w:tblGrid><w:tr><w:trPr><w:trHeight w:val="600" w:hRule="exact"/><w:trHeight w:val="1200" w:hRule="exact"/></w:trPr>"#,
+        r#"<w:tc><w:tcPr><w:tcW w:w="3000" w:type="dxa"/><w:tcW w:w="1000" w:type="dxa"/></w:tcPr><w:p><w:r><w:t>left</w:t></w:r></w:p></w:tc><w:tc><w:tcPr><w:tcW w:w="3000" w:type="dxa"/></w:tcPr><w:p><w:r><w:t>right</w:t></w:r></w:p></w:tc></w:tr></w:tbl><w:p/>"#
+    );
+    package.set_bytes("word/document.xml", format!("{}{twice}{}", &xml[..at], &xml[at..]).into_bytes());
+    let data = package.save(SaveOptions::default()).unwrap();
+    let the = |doc: &FlowDocument| paragraphs(doc).into_iter().find(|p| p.text() == "written twice").expect("the paragraph").clone();
+    for change in [RunChange::Size(3000), RunChange::Bold(false), RunChange::Color(Rgb(0x00ff00))] {
+        scenario_data("issue451-run", data.clone(), BODY, |doc| {
+            let p = the(doc);
+            assert_eq!((p.align, p.runs[0].format.size), (FlowAlign::Right, Some(2000)));
+            vec![FlowCommand::SetRunFormat { from: FlowPos::new(p.id, 2), to: FlowPos::new(p.id, 5), change: change.clone() }]
+        });
+    }
+    for change in [ParaChange::Alignment(FlowAlign::Left), ParaChange::LeftIndent(12_700 * 10)] {
+        scenario_data("issue451-paragraph", data.clone(), BODY, |doc| {
+            let p = the(doc);
+            vec![FlowCommand::SetParagraphFormat { first: p.id, last: p.id, change: change.clone() }]
+        });
+    }
+    scenario_data("issue451-table", data, BODY, |doc| {
+        let (index, table) = doc.body.iter().enumerate().rev().find_map(|(i, b)| if let Block::Table(t) = b { Some((i, t)) } else { None }).unwrap();
+        assert_eq!(table.rows[0].height, ibis_doc_model::RowHeight::Exact(60 * 12_700));
+        let mut t = table.clone();
+        t.rows[0].height = ibis_doc_model::RowHeight::Exact(24 * 12_700);
+        t.columns[0] = 80 * 12_700;
+        vec![FlowCommand::ReplaceBlockRange { container: ibis_doc_model::flow_command::Container::Body, index, remove: 1, blocks: vec![Block::Table(t)] }]
+    });
 }

@@ -1,0 +1,24 @@
+# Word for Mac (Microsoft Word for Mac, "Save as PDF"), 2026-12-21 02:02. PDF Producer: macOS 26.7.3 Quartz PDFContext.
+# f02 was measured again on 2026-12-21 at 21:49 (the first PDF had text typed into Word during the export), after 180 s with no input on the Mac.
+doc	pages	body_lines	last_body_baseline	separator_y	note_baselines
+f01-note-before-0pt	3	22	662.88	679.68	694.80,706.32,717.84
+f02-note-before-2pt	3	22	664.80	679.68	694.80,706.32,717.84
+f03-note-before-4pt	3	22	666.72	679.68	694.80,706.32,717.84
+f04-note-before-6pt	3	22	668.88	679.68	694.80,706.32,717.84
+f05-note-before-8pt	3	21	643.20	679.68	694.80,706.32,717.84
+f06-note-before-10pt	3	21	645.12	679.68	694.80,706.32,717.84
+f07-note-before-12pt	3	21	647.28	679.68	694.80,706.32,717.84
+f08-note-before-14pt	3	21	649.20	679.68	694.80,706.32,717.84
+f09-note-before-16pt	3	21	651.12	679.68	694.80,706.32,717.84
+f10-note-before-18pt	3	21	653.28	679.68	694.80,706.32,717.84
+f11-note-before-20pt	3	21	655.20	679.68	694.80,706.32,717.84
+f12-note-before-22pt	3	21	657.12	679.68	694.80,706.32,717.84
+f13-note-before-24pt	3	21	659.28	679.68	694.80,706.32,717.84
+f14-note-before-26pt	3	21	661.20	679.68	694.80,706.32,717.84
+n01-before-8pt	3	23	698.40		
+n02-before-12pt	3	23	702.48		
+n03-before-16pt	3	23	706.32		
+n04-before-20pt	3	23	710.40		
+n05-before-24pt	3	23	714.48		
+n06-before-26pt	3	23	716.40		
+n07-before-28pt	3	22	690.72		

@@ -252,7 +252,7 @@ impl BaseEditor {
         let left = ((f32::from(window.viewport_size().width) - switcher.width) / 2.0).max(8.0);
         Some(
             deferred(
-                anchored().position(point(px(left), px(bar_bottom()))).anchor(Anchor::TopLeft).snap_to_window_with_margin(px(8.)).child(
+                anchored().position(point(px(left), px(bar_bottom()))).anchor(Anchor::TopLeft).snap_to_window_with_margin(crate::menu_bar::popup_margins()).child(
                     div()
                         .occlude()
                         .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())

@@ -272,6 +272,10 @@ pub fn key_bindings() -> Vec<KeyBinding> {
         KeyBinding::new(&m("shift-a"), ToggleCaps, c),
         KeyBinding::new(&m("shift-k"), ToggleSmallCaps, c),
         KeyBinding::new(&m("shift-="), ToggleSuperscript, c),
+        // Windows names Ctrl+Shift+= "ctrl-+" (the keyboard layer takes the Shift off a shifted symbol key, on the English and the Japanese keyboard): 上付き, as Word's
+        // Ctrl+Shift++ (K0297: Word's Application.FindKey, VK_OEM_PLUS with Shift is Superscript). The numeric keypad's + is named so too and stays the zoom's (#470:
+        // the handler passes it on, `text_keys::numpad_plus_down`), as on the presentation screen.
+        KeyBinding::new(&m("+"), ToggleSuperscript, c),
         KeyBinding::new(&m("="), ToggleSubscript, c),
         KeyBinding::new(&m("l"), AlignLeft, c),
         KeyBinding::new(&m("e"), AlignCenter, c),
@@ -353,6 +357,9 @@ pub(crate) struct CellEnd {
     /// The press was out of the table's last column.
     pub(crate) pressed_out: bool,
 }
+
+/// The part of an em below the baseline in a Japanese face (its em box runs from 0.88 above the baseline to 0.12 below: OpenType's `ideo` baseline, -120 of 1000 units).
+const EM_BELOW_BASELINE: f32 = 0.12;
 
 /// A line of text on a page, from the layout (points from the page's
 /// top-left corner).
@@ -520,11 +527,12 @@ pub(super) fn visible_format_at(view: &crate::flow_layout::MarkupView, p: &FlowP
 pub(super) fn after_tracked_delete(doc: &FlowDocument, from: FlowPos, to: FlowPos) -> FlowPos {
     let Some(p) = flow_command::paragraph(doc, to.para) else { return to };
     let first = if from.para == to.para { from.offset } else { 0 };
+    let author = crate::comments::comment_author().author;
     let mut removed = 0;
     let mut offset = 0;
     for run in &p.runs {
         let end = offset + run.len();
-        if matches!(run.revision.as_ref().map(|r| &r.kind), Some(ibis_doc_model::RevisionKind::Insert)) {
+        if run.revision.as_ref().is_some_and(|r| r.goes_when_deleted_by(&author)) {
             removed += end.min(to.offset).saturating_sub(offset.max(first));
         }
         offset = end;
@@ -540,6 +548,22 @@ pub(super) fn visible_delete_commands(view: &crate::flow_layout::MarkupView, p: 
         else { ranges.push((offset, offset + 1)); }
     }
     ranges.into_iter().rev().map(|(from, to)| FlowCommand::Delete { from: FlowPos::new(p.id, from), to: FlowPos::new(p.id, to) }).collect()
+}
+
+/// The characters a search looks at: those that are seen, where text deleted as a tracked change, which the markup shows, is no text (K0350).
+pub(super) fn searched_chars(view: &crate::flow_layout::MarkupView, p: &FlowParagraph) -> Vec<(usize, char)> {
+    let mut chars = visible_chars(view, p);
+    let mut at = 0;
+    for r in &p.runs {
+        let end = at + r.len();
+        if r.revision.as_ref().is_some_and(|v| v.kind.is_delete()) {
+            for (_, c) in chars.iter_mut().filter(|(o, _)| at <= *o && *o < end) {
+                *c = '\u{fffc}';
+            }
+        }
+        at = end;
+    }
+    chars
 }
 
 pub(super) fn visible_chars(view: &crate::flow_layout::MarkupView, p: &FlowParagraph) -> Vec<(usize, char)> {
@@ -701,6 +725,10 @@ impl BaseEditor {
         let show = self.doc_prefs().show_document_text;
         self.resources.hide_document_text = !show && in_hf;
         self.resources.dim_document_text = show && in_hf;
+        if in_hf && !self.doc_prefs().show_white_space {
+            self.doc_prefs_mut().show_white_space = true;
+        }
+        self.sync_hide_white_space();
         cx.notify();
     }
 
@@ -753,7 +781,7 @@ impl BaseEditor {
         let Some(doc) = self.flow() else { return Arc::new(Vec::new()) };
         let pagination = pages(doc, &self.resources);
         let key = Arc::as_ptr(&pagination) as usize;
-        thread_local! {
+        ibis_tls::thread_local! {
             static FLOW_LINES: std::cell::RefCell<Vec<(usize, Arc<crate::flow_layout::Pagination>, Arc<Vec<LineGeom>>)>> =
                 const { std::cell::RefCell::new(Vec::new()) };
         }
@@ -1306,7 +1334,23 @@ impl BaseEditor {
         self.relayout_if_changed();
         let Some((_, caret)) = self.text_selection() else { return };
         let lines = self.flow_lines_arc();
-        let Some((page, _, y, h)) = self.caret_box(&lines, caret) else { return };
+        self.scroll_caret_into_view(&lines, caret, cx);
+    }
+
+    /// Scroll so the caret at `caret` of `lines` is in view: its whole line, or, where the line is higher than the view (a title on a phone held sideways with its
+    /// keyboard up: K0375), the letters on it (an em on their baseline), and of letters higher than the view their foot. A line that can never be whole in the view
+    /// was brought to its foot and to its top in turn, at each letter typed.
+    pub(crate) fn scroll_caret_into_view(&mut self, lines: &[LineGeom], caret: FlowPos, cx: &mut Context<Self>) {
+        let Some((page, _, mut y, mut h)) = self.caret_box(lines, caret) else { return };
+        if let (Some(view), Some(line)) = (self.scroll_view_height_pt(), Self::line_of(lines, caret))
+            && h > view
+            && !line.vertical
+        {
+            let size = self.current_format().map_or(h, |(_, style)| style.size as f32 / 100.0);
+            let foot = (y + line.base + EM_BELOW_BASELINE * size).min(y + h);
+            h = size.min(h).min(view);
+            y = foot - h;
+        }
         self.scroll_into_view(page, y, h, cx);
     }
 
@@ -1332,6 +1376,8 @@ impl BaseEditor {
         if !is_admin && self.is_read_only() {
             return false;
         }
+        self.note_history_after();
+        let selected = self.history_selected();
         // Edits move the offsets the other ranges of a selection hold.
         if let Some(state) = self.doc_state_mut() {
             state.extra_selections.clear();
@@ -1369,10 +1415,6 @@ impl BaseEditor {
         if !is_admin {
             if self.is_mark_as_final() {
                 log::warn!("edit rejected: document is marked as final");
-                return false;
-            }
-            if self.is_read_only_recommended() && !self.is_read_only_dismissed() {
-                log::warn!("edit rejected: document is read-only recommended");
                 return false;
             }
             if self.is_read_mode() || self.is_viewing_mode() {
@@ -1424,10 +1466,19 @@ impl BaseEditor {
             }
             None => commands,
         };
+        let step = self.document.undo_len();
         let result = self.document.execute(commands.into_iter().map(Command::Flow).collect());
         crate::debug_timing::report("edit", started);
+        self.note_history_before(selected, step);
         if let Err(err) = &result {
             log::warn!("edit rejected: {err}");
+            if *err == ibis_doc_model::EditError::TextBoxTable {
+                self.show_toast(crate::shell::i18n::text("docx.text-box.table-rows-stay"), cx);
+            }
+            // (Word says so too: "The range to sort has merged cells"; K0423.)
+            if *err == ibis_doc_model::EditError::SortMergedCells {
+                self.show_toast(crate::shell::i18n::text("docx.table.sort-merged"), cx);
+            }
         }
         if result.is_ok()
             && let Some(before) = before
@@ -1812,7 +1863,7 @@ impl BaseEditor {
             get: |e| e.doc_state_mut().and_then(|s| s.autocorrect.as_mut()),
             apply: |e, cx| {
                 if let Some(p) = e.doc_state_mut().and_then(|s| s.autocorrect.take()) {
-                    crate::shell::autocorrect::set_settings(p.working);
+                    p.keep();
                 }
                 cx.notify();
             },
@@ -1835,9 +1886,7 @@ impl BaseEditor {
         if text == " " && self.toggle_checkbox_around_caret(cx) {
             return;
         }
-        if self.has_extra_selections() && !text.contains('\n') && !text.contains('\r') && self.flow().is_some_and(|d| !d.track_changes) {
-            return self.type_into_ranges(text, cx);
-        }
+        // With several ranges selected, Word types in place of the one added last only, the caret's: the others stay as they are and are no longer selected (K0472, `test/fixtures/k0472`).
         let Some((start, mut end)) = self.ordered_selection() else { return };
         if self.reject_hidden_history_range(start, end, cx) { return; }
         let Some(doc) = self.flow() else { return };
@@ -2014,16 +2063,21 @@ impl BaseEditor {
             commands.push(FlowCommand::Delete { from: FlowPos::new(start.para, start.offset + 1 - length), to: FlowPos::new(start.para, start.offset + 1) });
             commands.push(FlowCommand::InsertText { at: FlowPos::new(start.para, start.offset + 1 - length), text: to.clone(), format: format.clone() });
         } else {
-            commands.push(FlowCommand::InsertText { at: start, text: text.clone(), format: format.clone() });
+            let insertion = FlowCommand::InsertText { at: start, text: text.clone(), format: format.clone() };
+            // What takes the place of a selection beside a content control is beside it too, as in Word: the deletion and the text are one command (`FlowCommand::Many`).
+            commands.push(insertion);
+            if commands.len() > 1 {
+                commands = vec![FlowCommand::Many(commands)];
+            }
         }
         if track && breaks == 0 && typed > 0 {
-            let revision = ibis_doc_model::Revision { kind: ibis_doc_model::RevisionKind::Insert, author: who.author.clone(), date: who.date.clone() };
+            let revision = ibis_doc_model::Revision { kind: ibis_doc_model::RevisionKind::Insert, author: who.author.clone(), date: who.date.clone(), also: None };
             commands.push(FlowCommand::MarkRevision { from: start, to: FlowPos::new(start.para, start.offset + typed), revision: Some(revision) });
         }
         // Enter (or text of lines) with the changes recorded (#396 S2): the mark of each paragraph it ends is inserted (`w:pPr/w:rPr/w:ins`),
         // as Word records it, and the text typed with it too; the last paragraph keeps the mark the paragraph had.
         if track && breaks > 0 && replacement.is_none() {
-            let revision = ibis_doc_model::Revision { kind: ibis_doc_model::RevisionKind::Insert, author: who.author.clone(), date: who.date.clone() };
+            let revision = ibis_doc_model::Revision { kind: ibis_doc_model::RevisionKind::Insert, author: who.author.clone(), date: who.date.clone(), also: None };
             if text.chars().any(|c| c != '\n') {
                 commands.push(FlowCommand::MarkRevision { from: start, to: FlowPos::new(first_new + breaks as u32 - 1, typed), revision: Some(revision.clone()) });
             }
@@ -2042,25 +2096,17 @@ impl BaseEditor {
         }
     }
 
-    /// Text typed (or pasted as text, in a line) with a selection of several ranges: it takes the place of each range, as one step.
-    /// The caret goes after the text of the first range.
-    fn type_into_ranges(&mut self, text: &str, cx: &mut Context<Self>) {
-        // The ranges and the caret (an empty range too: the carets left after the first typed text).
-        let mut ranges = self.doc_state().map(|s| s.extra_selections.clone()).unwrap_or_default();
-        if let Some(own) = self.ordered_selection() {
-            ranges.push(own);
-        }
-        if let Some(doc) = self.flow() {
-            let order = order(doc);
-            let key = |p: FlowPos| (order.iter().position(|&id| id == p.para).unwrap_or(usize::MAX), p.offset);
-            ranges.sort_by_key(|&(a, _)| key(a));
-        }
+    /// Text (of one line) pasted with a selection of several ranges: it takes the place of each range, as one step. The caret goes before the text put in the place of the
+    /// range added last, as in Word (K0472, `test/fixtures/k0472/keys.tsv`).
+    fn paste_into_ranges(&mut self, text: &str, cx: &mut Context<Self>) {
+        let ranges = self.selection_ranges();
         if ranges.iter().any(|&(a, b)| self.reject_hidden_history_range(a, b, cx)) {
             return;
         }
+        // (Ctrl+click leaves the caret alone, with no range of its own.)
+        let Some((last, _)) = self.ordered_selection() else { return };
         let Some(doc) = self.flow() else { return };
         let pending = self.doc_state().and_then(|s| s.pending.clone());
-        let typed = text.chars().count();
         let mut commands = Vec::new();
         // From the last range up, so that each leaves the offsets of those before it.
         for &(from, to) in ranges.iter().rev() {
@@ -2069,35 +2115,11 @@ impl BaseEditor {
                 let (format, char_style, _) = visible_format_at(&self.resources.markup_view, p, from.offset + 1);
                 Some(InsertFormat { format, char_style })
             });
-            if from != to {
-                commands.push(FlowCommand::Delete { from, to });
-            }
-            commands.push(FlowCommand::InsertText { at: from, text: text.to_string(), format });
+            commands.push(FlowCommand::Many(vec![FlowCommand::Delete { from, to }, FlowCommand::InsertText { at: from, text: text.to_string(), format }]));
         }
-        // Where the caret of each range is after its text, in the document as it is then (an edit earlier in the same paragraph moves the
-        // offsets after it); None when a range ran over paragraphs.
-        let mut shift: std::collections::HashMap<u32, i64> = std::collections::HashMap::new();
-        let mut carets: Option<Vec<FlowPos>> = Some(Vec::new());
-        for &(from, to) in &ranges {
-            if from.para != to.para {
-                carets = None;
-                break;
-            }
-            let moved = shift.entry(from.para).or_insert(0);
-            if let Some(list) = carets.as_mut() {
-                list.push(FlowPos::new(from.para, (from.offset as i64 + *moved) as usize + typed));
-            }
-            *moved += typed as i64 - (to.offset as i64 - from.offset as i64);
-        }
-        let first = ranges[0].0;
+        let caret = after_replacing(&ranges, text.chars().count(), last);
         if self.run_flow(commands, cx) {
-            self.set_caret(FlowPos::new(first.para, first.offset + typed), false, cx);
-            // The other ranges stay as carets after their texts: what is typed next goes to each.
-            if let Some(carets) = carets
-                && let Some(state) = self.doc_state_mut()
-            {
-                state.extra_selections = carets.into_iter().skip(1).map(|c| (c, c)).collect();
-            }
+            self.set_caret(caret, false, cx);
             self.scroll_to_caret(cx);
         }
     }
@@ -2435,13 +2457,8 @@ impl BaseEditor {
     /// Toggle checklist / checkbox on current paragraph or insert one:
     pub fn toggle_checklist(&mut self, cx: &mut Context<Self>) {
         if self.active_shape_text_target().is_some() {
-            let caret_off = self.doc_state().and_then(|s| s.box_edit.as_ref()).map(|b| b.edit.caret);
-            self.mutate_active_shape_text(
-                move |body, range| {
-                    let (s, e) = range.unwrap_or_else(|| {
-                        let c = caret_off.unwrap_or(0);
-                        (c, if caret_off.is_some() { c } else { body.text().chars().count() })
-                    });
+            self.mutate_active_shape_paragraphs(
+                move |body, s, e, _| {
                     let touched = body.paragraphs_in(s, e);
                     let all_checked = !touched.is_empty()
                         && touched.clone().all(|i| {
@@ -3305,9 +3322,8 @@ impl BaseEditor {
     pub(crate) fn toggle_list(&mut self, bullet: bool, cx: &mut Context<Self>) {
         if self.active_shape_text_target().is_some() {
             let want = if bullet { ibis_doc_model::ListKind::Bullet } else { ibis_doc_model::ListKind::Numbered };
-            self.mutate_active_shape_text(
-                move |body, range| {
-                    let (s, e) = range.unwrap_or_else(|| (0, body.text().chars().count()));
+            self.mutate_active_shape_paragraphs(
+                move |body, s, e, _| {
                     let pr = body.paragraphs_in(s, e);
                     let cur_is_same = body
                         .paragraphs
@@ -3422,6 +3438,15 @@ impl BaseEditor {
         false
     }
 
+    /// The tracked change of the position `pos`.
+    fn revision_at(&self, pos: FlowPos) -> Option<ibis_doc_model::Revision> {
+        let mut at = 0;
+        self.paragraph_of(pos.para)?.runs.iter().find(|r| {
+            at += r.len();
+            at > pos.offset
+        })?.revision.clone()
+    }
+
     /// Backspace (`forward` false) or Delete.
     pub fn delete_char(&mut self, forward: bool, cx: &mut Context<Self>) {
         // A shape (or several) selected, not its text being edited: Backspace and Delete take the selected shapes away, as the other keys of the selection do (GitHub issue #327: Backspace took
@@ -3438,14 +3463,40 @@ impl BaseEditor {
             shapes.dedup();
             let first = shapes.first().copied();
             let removed_ids: std::collections::HashSet<ibis_doc_model::ShapeId> = shapes.iter().filter_map(|&at| self.shape_at(at).map(|s| s.id)).collect();
-            let mut commands: Vec<FlowCommand> = shapes
-                .into_iter()
-                .rev()
-                .map(|at| FlowCommand::Delete {
-                    from: at,
-                    to: FlowPos::new(at.para, at.offset + 1),
+            // While the changes are recorded, a shape, or a group with all its shapes, is marked deleted, as Word does. Some of the shapes of a group go at once: Word keeps no record of that.
+            let recorded: std::collections::HashSet<ibis_doc_model::ShapeId> = self
+                .flow()
+                .filter(|d| d.track_changes)
+                .map(|d| {
+                    let parts = flow_command::parts_of_groups(d, &removed_ids);
+                    removed_ids.difference(&parts).copied().collect()
                 })
-                .collect();
+                .unwrap_or_default();
+            let who = crate::comments::comment_author();
+            let mut gone = removed_ids.clone();
+            let mut commands: Vec<FlowCommand> = Vec::new();
+            for at in shapes.into_iter().rev() {
+                let to = FlowPos::new(at.para, at.offset + 1);
+                let id = self.shape_at(at).map(|s| s.id);
+                // (A picture in the line has no shape of its own, and is in no group.)
+                let is_recorded = id.map_or_else(|| self.flow().is_some_and(|d| d.track_changes), |id| recorded.contains(&id));
+                let before = is_recorded.then(|| self.revision_at(at));
+                let deletion = ibis_doc_model::Revision::new(ibis_doc_model::RevisionKind::Delete, &who.author, &who.date);
+                match before.map(|had| (had.clone(), flow_command::deleted_over(had, &deletion))) {
+                    // Deleted already: it stays so.
+                    Some((had, Ok(now))) if had == now => {}
+                    Some((_, Ok(now))) => commands.push(FlowCommand::MarkRevision { from: at, to, revision: now }),
+                    // Not recorded, or inserted by the one who deletes it: it goes.
+                    None | Some((_, Err(_))) => {
+                        commands.push(FlowCommand::Delete { from: at, to });
+                        continue;
+                    }
+                }
+                if let Some(id) = id {
+                    gone.remove(&id);
+                }
+            }
+            let removed_ids = gone;
             if !removed_ids.is_empty()
                 && let Some(doc) = self.flow()
                 && !doc.shape_groups.is_empty()
@@ -3465,7 +3516,8 @@ impl BaseEditor {
             self.apply_para_change(ParaChange::List(None), cx);
             return;
         }
-        if self.has_extra_selections() {
+        // Delete takes every range of a selection of several. Backspace, and a composition started over it, take the one added last, the caret's, as in Word (K0472, `test/fixtures/k0472/keys.tsv`).
+        if self.has_extra_selections() && (forward || self.ordered_selection().is_none_or(|(a, b)| a == b)) {
             let ranges = self.selection_ranges();
             if ranges.iter().any(|&(a, b)| self.reject_hidden_history_range(a, b, cx)) { return; }
             let track = self.flow().is_some_and(|d| d.track_changes);
@@ -4016,6 +4068,11 @@ impl BaseEditor {
         self.apply_run_change(RunChange::Color(color), cx);
     }
 
+    /// 自動: Word's automatic colour, black on a light background and white on a dark one (GitHub #473).
+    pub(crate) fn set_auto_text_color(&mut self, cx: &mut Context<Self>) {
+        self.apply_run_change(RunChange::AutoColor, cx);
+    }
+
     pub(crate) fn set_theme_color(&mut self, color: Rgb, theme_color: ibis_doc_model::FlowThemeColor, cx: &mut Context<Self>) {
         let resolved = theme_color.resolve(&self.presentation().theme_colors).unwrap_or(color);
         self.apply_run_change(RunChange::ThemeColor { color: resolved, theme_color }, cx);
@@ -4116,13 +4173,7 @@ impl BaseEditor {
             let mut pf = ibis_doc_model::ParagraphFormat::default();
             match &change {
                 ParaChange::Alignment(a) => {
-                    pf.align = Some(match a {
-                        FlowAlign::Left => ibis_doc_model::TextAlign::Left,
-                        FlowAlign::Center => ibis_doc_model::TextAlign::Center,
-                        FlowAlign::Right => ibis_doc_model::TextAlign::Right,
-                        FlowAlign::Justify => ibis_doc_model::TextAlign::Justify,
-                        FlowAlign::Distribute => ibis_doc_model::TextAlign::Distributed,
-                    });
+                    pf.align = Some((*a).into());
                 }
                 ParaChange::LineSpacing(LineHeight::Auto(twips)) => {
                     let pct = ((*twips as f64 / 240.0) * 100_000.0).round().max(0.0) as u32;
@@ -4145,16 +4196,21 @@ impl BaseEditor {
                 }
                 _ => return,
             }
-            self.mutate_active_shape_text(
-                move |body, range| {
-                    if let Some((from, to)) = range {
-                        body.format_paragraphs(from, to, &pf);
-                    } else {
-                        if let Some(a) = pf.align {
-                            body.style.align = a;
+            self.mutate_active_shape_paragraphs(
+                move |body, from, to, whole| {
+                    if let Some(a) = pf.align
+                        && whole
+                    {
+                        body.style.align = a;
+                    }
+                    body.format_paragraphs(from, to, &pf);
+                    // Left and right are the start and the end of a paragraph that runs right to left, as in the document's body (Word's `w:jc`; K0458).
+                    if let Some(a) = pf.align {
+                        for i in body.whole_paragraphs_in(from, to) {
+                            if body.paragraphs[i].right_to_left {
+                                body.paragraphs[i].align = Some(a.of_paragraph(true));
+                            }
                         }
-                        let end = body.text().chars().count();
-                        body.format_paragraphs(0, end, &pf);
                     }
                 },
                 cx,
@@ -4192,9 +4248,8 @@ impl BaseEditor {
     pub(crate) fn step_indent(&mut self, increase: bool, cx: &mut Context<Self>) {
         if self.active_shape_text_target().is_some() {
             let delta = if increase { 420 * 635 } else { -420 * 635 };
-            self.mutate_active_shape_text(
-                move |body, range| {
-                    let (s, e) = range.unwrap_or_else(|| (0, body.text().chars().count()));
+            self.mutate_active_shape_paragraphs(
+                move |body, s, e, _| {
                     body.format_paragraphs(
                         s,
                         e,
@@ -4701,6 +4756,17 @@ impl BaseEditor {
                 return;
             }
         }
+        // An inline picture selected as a character (Shift+arrow) goes as the picture it is, as Word puts it: its picture for other programs keeps
+        // its transparency (GitHub issue #493: only its text, the object character, went). A drawn shape and a text box in the line too: a press does not select them, so this is how they are copied.
+        if !self.has_extra_selections()
+            && let Some((start, end)) = self.ordered_selection()
+            && start.para == end.para
+            && end.offset == start.offset + 1
+            && let Some(shape) = self.copied_flow_shape_at(start).filter(|s| matches!(s.kind, ibis_doc_model::ShapeKind::Picture(_) | ibis_doc_model::ShapeKind::Auto(_) | ibis_doc_model::ShapeKind::TextBox(_)))
+            && self.copy_office_shapes(std::slice::from_ref(&shape), cx)
+        {
+            return;
+        }
         let text = self.selected_text();
         // Several ranges: their text, one range to a line (no formatting).
         if self.has_extra_selections() {
@@ -4729,7 +4795,8 @@ impl BaseEditor {
             return;
         }
         self.copy_text(cx);
-        self.delete_char(false, cx);
+        // (All the ranges of a selection of several, as Delete takes them.)
+        self.delete_char(self.has_extra_selections(), cx);
     }
 
     pub(crate) fn default_paste_mode(&self) -> crate::prefs::DefaultPasteMode {
@@ -5158,6 +5225,9 @@ impl BaseEditor {
 
     pub(crate) fn paste_plain_text(&mut self, cx: &mut Context<Self>) {
         let Some(text) = cx.read_from_clipboard().and_then(|item| item.text()) else { return };
+        if self.has_extra_selections() && !text.contains(['\n', '\r']) && self.flow().is_some_and(|d| !d.track_changes) {
+            return self.paste_into_ranges(&text, cx);
+        }
         self.type_text(&text, cx);
     }
 
@@ -5169,6 +5239,28 @@ impl BaseEditor {
             self.type_text(&text, cx);
         }
     }
+}
+
+/// Where `at` is once each of `ranges` (in document order, not over each other) has `typed` characters in its place. `at` is not inside a range; at the start of one, it is before the new text.
+fn after_replacing(ranges: &[(FlowPos, FlowPos)], typed: usize, at: FlowPos) -> FlowPos {
+    // The end of the last range replaced, before and after: what follows it in its paragraph goes along.
+    let mut last: Option<(FlowPos, FlowPos)> = None;
+    let moved = |last: Option<(FlowPos, FlowPos)>, p: FlowPos| match last {
+        Some((old, new)) if old.para == p.para && old.offset <= p.offset => FlowPos::new(new.para, new.offset + p.offset - old.offset),
+        _ => p,
+    };
+    for &(from, to) in ranges {
+        if from == at {
+            break;
+        }
+        // (A range after `at` in its paragraph moves nothing before it.)
+        if from.para == at.para && from.offset > at.offset {
+            break;
+        }
+        let start = moved(last, from);
+        last = Some((to, FlowPos::new(start.para, start.offset + typed)));
+    }
+    moved(last, at)
 }
 
 /// How the caret moves.
@@ -5521,7 +5613,7 @@ impl BaseEditor {
             return vec![FlowCommand::EditTable { table, edit }];
         }
         let who = crate::comments::comment_author();
-        let revision = |kind| ibis_doc_model::Revision { kind, author: who.author.clone(), date: who.date.clone() };
+        let revision = |kind| ibis_doc_model::Revision { kind, author: who.author.clone(), date: who.date.clone(), also: None };
         match edit {
             E::DeleteRows { first, last } => vec![FlowCommand::TrackRows { table, first, last, revision: revision(ibis_doc_model::RevisionKind::Delete) }],
             E::InsertRow { row, below } => {
@@ -5542,7 +5634,7 @@ impl BaseEditor {
         let rows = self.flow().and_then(|d| d.body.iter().chain(d.header.iter()).chain(d.footer.iter()).find_map(|b| find_table(b, table)).map(|t| t.rows.len())).unwrap_or(0);
         if self.flow().is_some_and(|d| d.track_changes) && rows > 0 {
             let who = crate::comments::comment_author();
-            let revision = ibis_doc_model::Revision { kind: ibis_doc_model::RevisionKind::Delete, author: who.author, date: who.date };
+            let revision = ibis_doc_model::Revision { kind: ibis_doc_model::RevisionKind::Delete, author: who.author, date: who.date, also: None };
             return vec![FlowCommand::TrackRows { table, first: 0, last: rows - 1, revision }];
         }
         vec![FlowCommand::DeleteTable { table }]
@@ -5554,7 +5646,7 @@ impl BaseEditor {
             return Vec::new();
         }
         let who = crate::comments::comment_author();
-        let revision = ibis_doc_model::Revision { kind: ibis_doc_model::RevisionKind::Insert, author: who.author, date: who.date };
+        let revision = ibis_doc_model::Revision { kind: ibis_doc_model::RevisionKind::Insert, author: who.author, date: who.date, also: None };
         vec![FlowCommand::TrackRows { table, first: 0, last: rows - 1, revision }]
     }
 
@@ -5793,6 +5885,9 @@ impl BaseEditor {
             log::warn!("invalid or unsupported picture for docx insert");
             return None;
         };
+        // A photo's EXIF tag turns it (K0303): laid out as it is seen.
+        let turn = ibis_formats::photo::PhotoTurn::of(format, &data);
+        let (w, h) = turn.sides((w, h));
         let room = doc.page.size.width - doc.page.left - doc.page.right;
         let (mut cx_emu, mut cy_emu) = crate::shell::shape_items::fit_within_aspect(w as i64 * 9525, h as i64 * 9525, room, i64::MAX);
         if let Some((vw, vh)) = max_visible {
@@ -5802,8 +5897,8 @@ impl BaseEditor {
         let data: Arc<[u8]> = data.into();
         let media = self.document.ids().add_media(format, data.clone());
         self.resources.add_shared_picture(media, format, &data);
-        let size = ibis_doc_model::EmuSize::new(cx_emu, cy_emu);
-        if self.run_flow(vec![FlowCommand::InsertPicture { at: caret, media, size }], cx) {
+        let (cx_emu, cy_emu) = turn.sides((cx_emu, cy_emu));
+        if self.run_flow(ibis_formats::photo::insert_in_text(caret, media, ibis_doc_model::EmuSize::new(cx_emu, cy_emu), turn), cx) {
             self.set_caret(FlowPos::new(caret.para, caret.offset + 1), false, cx);
             Some(caret)
         } else {
@@ -6426,18 +6521,7 @@ impl BaseEditor {
                 colors.push((name.to_string(), rgb));
             }
         }
-        let fonts = ibis_doc_model::ThemeFonts {
-            major: ibis_doc_model::FontSet {
-                latin: Some(font_preset.major_latin.to_string()),
-                east_asian: Some(font_preset.major_ea.to_string()),
-                complex: None,
-            },
-            minor: ibis_doc_model::FontSet {
-                latin: Some(font_preset.minor_latin.to_string()),
-                east_asian: Some(font_preset.minor_ea.to_string()),
-                complex: None,
-            },
-        };
+        let fonts = font_preset.fonts(self.presentation().theme_fonts.as_ref());
         let mut cmds = vec![ibis_doc_model::Command::SetTheme { colors, fonts: Some(fonts) }];
         if let Some(effect_preset) = ibis_formats::theme_effects::find_effect_preset(theme.effect_id) {
             cmds.push(ibis_doc_model::Command::SetThemeEffects { name: Some(effect_preset.name.to_string()) });
@@ -6451,6 +6535,7 @@ impl BaseEditor {
     /// テーマの色とフォントのカスタマイズ パネルを開く（DOCX-STYLE-012, DOCX-STYLE-013）。
     pub fn open_docx_theme_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.theme_colors_ui.editing=false;
+        self.theme_colors_ui.fonts_only=false;
         if let Some(s)=self.doc_state_mut(){s.tab_edit=None;}
         use gpui_kit::component::input::InputState;
         let p = self.presentation();
@@ -6469,17 +6554,16 @@ impl BaseEditor {
                 (*name, *label, input)
             })
             .collect::<Vec<_>>();
-        let fonts = p.theme_fonts.clone().unwrap_or_default();
-        let font = |window: &mut Window, cx: &mut Context<Self>, v: &Option<String>, fallback: &str| {
-            let val = v.clone().unwrap_or_else(|| fallback.to_string());
-            cx.new(|cx| InputState::new(window, cx).default_value(val))
-        };
-        let font_inputs = [
-            font(window, cx, &fonts.major.latin, "Aptos Display"),
-            font(window, cx, &fonts.major.east_asian, "Yu Gothic"),
-            font(window, cx, &fonts.minor.latin, "Aptos"),
-            font(window, cx, &fonts.minor.east_asian, "Yu Gothic"),
-        ];
+        // A document without theme fonts shows Word's Office theme's (Aptos; the East Asian face Japanese only in the Japanese UI, GitHub #491).
+        let mut fonts = p.theme_fonts.clone().unwrap_or_default();
+        let japanese = ibis_formats::ui_east_asian_script() == "Jpan";
+        for (set, latin) in [(&mut fonts.major, "Aptos Display"), (&mut fonts.minor, "Aptos")] {
+            set.latin.get_or_insert_with(|| latin.to_string());
+            if japanese {
+                set.east_asian.get_or_insert_with(|| "Yu Gothic".to_string());
+            }
+        }
+        let font_inputs = crate::shell::theme_panel::font_inputs(&fonts, window, cx);
         if let Some(s) = self.doc_state_mut() {
             s.theme_panel = Some(crate::shell::theme_panel::ThemePanel { colors, fonts: font_inputs, error: None });
             s.compatibility_panel = None;
@@ -6529,21 +6613,8 @@ impl BaseEditor {
                 colors.push((name.to_string(), rgb));
             }
         }
-        let text = |i: usize| Some(panel.fonts[i].read(cx).value().trim().to_string()).filter(|t| !t.is_empty());
         let old = self.presentation().theme_fonts.clone();
-        let fonts = ibis_doc_model::ThemeFonts {
-            major: ibis_doc_model::FontSet {
-                latin: text(0),
-                east_asian: text(1),
-                complex: old.as_ref().and_then(|f| f.major.complex.clone()),
-            },
-            minor: ibis_doc_model::FontSet {
-                latin: text(2),
-                east_asian: text(3),
-                complex: old.as_ref().and_then(|f| f.minor.complex.clone()),
-            },
-        };
-        let fonts = Some(fonts).filter(|f| old.is_some() || *f != ibis_doc_model::ThemeFonts::default());
+        let fonts = crate::shell::theme_panel::fonts_of_inputs(panel, old.as_ref(), cx);
         let _ = self.document.execute(vec![ibis_doc_model::Command::SetTheme { colors, fonts }]);
         self.sync_peers(cx);
         self.status = Some(crate::shell::i18n::text("docx.design.theme-colors.custom-applied"));
@@ -6571,18 +6642,7 @@ impl BaseEditor {
     pub(crate) fn apply_docx_theme_fonts(&mut self, preset_id: &str, cx: &mut Context<Self>) {
         let Some(preset) = DOCX_THEME_FONTS_PRESETS.iter().find(|p| p.id == preset_id) else { return };
         let colors = self.presentation().theme_colors.clone();
-        let fonts = ibis_doc_model::ThemeFonts {
-            major: ibis_doc_model::FontSet {
-                latin: Some(preset.major_latin.to_string()),
-                east_asian: Some(preset.major_ea.to_string()),
-                complex: None,
-            },
-            minor: ibis_doc_model::FontSet {
-                latin: Some(preset.minor_latin.to_string()),
-                east_asian: Some(preset.minor_ea.to_string()),
-                complex: None,
-            },
-        };
+        let fonts = preset.fonts(self.presentation().theme_fonts.as_ref());
         let _ = self.document.execute(vec![ibis_doc_model::Command::SetTheme { colors, fonts: Some(fonts) }]);
         self.sync_peers(cx);
         cx.notify();
@@ -6736,73 +6796,8 @@ pub(crate) const DOCX_STYLE_SET_PRESETS: [DocxStyleSetPreset; 8] = [
     DocxStyleSetPreset { preset: ibis_doc_model::StyleSetPreset::Minimalist, action_id: "docx.design.style-set.minimalist", label_key: "docx.design.style-set.minimalist" },
 ];
 
-#[derive(Clone, Copy, Debug)]
-pub(crate) struct DocxThemeFontsPreset {
-    pub(crate) id: &'static str,
-    pub(crate) action_id: &'static str,
-    pub(crate) label_key: &'static str,
-    pub(crate) major_latin: &'static str,
-    pub(crate) major_ea: &'static str,
-    pub(crate) minor_latin: &'static str,
-    pub(crate) minor_ea: &'static str,
-}
-
-pub(crate) const DOCX_THEME_FONTS_PRESETS: [DocxThemeFontsPreset; 6] = [
-    DocxThemeFontsPreset {
-        id: "office",
-        action_id: "docx.design.theme-fonts.office",
-        label_key: "docx.design.theme-fonts.office",
-        major_latin: "Aptos Display",
-        major_ea: "Yu Gothic",
-        minor_latin: "Aptos",
-        minor_ea: "Yu Gothic",
-    },
-    DocxThemeFontsPreset {
-        id: "calibri",
-        action_id: "docx.design.theme-fonts.calibri",
-        label_key: "docx.design.theme-fonts.calibri",
-        major_latin: "Calibri Light",
-        major_ea: "Yu Gothic Light",
-        minor_latin: "Calibri",
-        minor_ea: "Yu Gothic",
-    },
-    DocxThemeFontsPreset {
-        id: "arial",
-        action_id: "docx.design.theme-fonts.arial",
-        label_key: "docx.design.theme-fonts.arial",
-        major_latin: "Arial",
-        major_ea: "MS Gothic",
-        minor_latin: "Arial",
-        minor_ea: "MS PGothic",
-    },
-    DocxThemeFontsPreset {
-        id: "times",
-        action_id: "docx.design.theme-fonts.times",
-        label_key: "docx.design.theme-fonts.times",
-        major_latin: "Times New Roman",
-        major_ea: "MS Mincho",
-        minor_latin: "Times New Roman",
-        minor_ea: "MS PMincho",
-    },
-    DocxThemeFontsPreset {
-        id: "century-gothic",
-        action_id: "docx.design.theme-fonts.century-gothic",
-        label_key: "docx.design.theme-fonts.century-gothic",
-        major_latin: "Century Gothic",
-        major_ea: "Yu Gothic",
-        minor_latin: "Century Gothic",
-        minor_ea: "Yu Gothic",
-    },
-    DocxThemeFontsPreset {
-        id: "meiryo",
-        action_id: "docx.design.theme-fonts.meiryo",
-        label_key: "docx.design.theme-fonts.meiryo",
-        major_latin: "Meiryo UI",
-        major_ea: "Meiryo UI",
-        minor_latin: "Meiryo",
-        minor_ea: "Meiryo",
-    },
-];
+/// The presets of Design → Fonts: the same in every format (`shell::theme_panel::THEME_FONTS_PRESETS`).
+pub(crate) use crate::shell::theme_panel::THEME_FONTS_PRESETS as DOCX_THEME_FONTS_PRESETS;
 
 #[derive(Clone, Copy, Debug)]
 pub(crate) struct DocxThemeEffectPreset {
@@ -6929,12 +6924,7 @@ impl BaseEditor {
     /// Adding a header (footer): its style (ヘッダー, フッター) first when the
     /// document lacks it (DOCX-HEADER-014).
     pub(crate) fn add_header_commands(&self, footer: bool) -> Vec<FlowCommand> {
-        let mut commands = Vec::new();
-        for (id, style) in self.flow().map(|d| ibis_formats::builtin_styles::missing_header_footer_styles(&d.styles, footer)).unwrap_or_default() {
-            commands.push(FlowCommand::SetStyle { id, style: Some(style) });
-        }
-        commands.push(FlowCommand::AddHeader { footer });
-        commands
+        self.flow().map(|d| ibis_formats::builtin_styles::add_header_commands(d, footer)).unwrap_or_default()
     }
 
     pub(crate) fn edit_header(&mut self, footer: bool, cx: &mut Context<Self>) {
@@ -7119,7 +7109,7 @@ impl BaseEditor {
                 return;
             }
             // The index is made again with the fields.
-            if self.flow().is_some_and(|d| super::index_fields::index_field(d).is_some()) {
+            if self.flow().is_some_and(|d| super::index_fields::index_to_update(d).is_some()) {
                 self.update_index(cx);
             }
         }
@@ -7151,7 +7141,7 @@ impl BaseEditor {
         if self.toc_start_kind(None).is_some() {
             self.update_toc(None, cx);
         }
-        if self.flow().is_some_and(|d| super::index_fields::index_field(d).is_some()) {
+        if self.flow().is_some_and(|d| super::index_fields::index_to_update(d).is_some()) {
             self.update_index(cx);
         }
         let now = crate::clock::local_now();
@@ -7295,6 +7285,15 @@ impl BaseEditor {
 
     pub(crate) fn toggle_dark_page(&mut self, cx: &mut Context<Self>) {
         self.resources.dark_page = !self.resources.dark_page;
+        let next = self.resources.dark_page;
+        let generation = crate::shell::settings_dialog::docx_dark_page_generation();
+        let is_dark_app = crate::shell::palette::is_dark();
+        if let Some(st) = self.doc_state_mut() {
+            st.dark_page_synced = true;
+            st.dark_page_generation = generation;
+            st.dark_page_appearance_dark = is_dark_app;
+            st.dark_page_override = Some(next);
+        }
         crate::flow_layout::clear_layout_caches();
         cx.notify();
     }
@@ -7608,72 +7607,6 @@ impl BaseEditor {
         );
     }
 
-    // The shared revision operation walks its body. Apply it to each DOCX
-    // story, then map replacements back to their real containers. Keep the
-    // common model's body-only traversal unchanged for numbering/captions.
-    fn story_revision_commands_filter(
-        doc: &FlowDocument,
-        range: Option<(FlowPos, FlowPos)>,
-        accept: bool,
-        filter: Option<&std::collections::BTreeSet<String>>,
-    ) -> Option<Vec<FlowCommand>> {
-        // limit-ok: tables nest at most ibis_doc_model::MAX_TABLE_NESTING (64) levels in a document that is read or made, so this walk of cells inside cells is at most that deep
-        fn contains(blocks: &[Block], id: u32) -> bool {
-            blocks.iter().any(|b| match b {
-                Block::Paragraph(p) => p.id == id,
-                Block::Table(t) => t.rows.iter().flat_map(|r| &r.cells).any(|c| contains(&c.blocks, id)),
-            })
-        }
-        let mut stories: Vec<&[Block]> = vec![&doc.body];
-        for block in &doc.body {
-            if let Block::Paragraph(p) = block && let Some(section) = &p.section {
-                stories.extend(section.parts.iter().flatten().map(|b| b.as_slice()));
-            }
-        }
-        stories.extend([doc.header.as_slice(), doc.footer.as_slice(), doc.header_first.as_slice(), doc.footer_first.as_slice(), doc.header_even.as_slice(), doc.footer_even.as_slice()]);
-        stories.extend(doc.footnotes.iter().chain(&doc.endnotes).map(|n| n.blocks.as_slice()));
-        let mut view = doc.clone();
-        let mut seen: std::collections::HashSet<(u32, usize)> = std::collections::HashSet::new();
-        let mut commands = Vec::new();
-        let mut matched = range.is_none();
-        for (n, story) in stories.into_iter().enumerate() {
-            if range.is_some_and(|(a, b)| !contains(story, a.para) || !contains(story, b.para)) { continue; }
-            matched = true;
-            view.body = story.to_vec();
-            for command in flow_command::resolve_revisions_filter(&view, range, accept, filter) {
-                // A table whose tracked rows are settled (#393), or that goes with them: its place is the body's once the text before is
-                // settled, as `resolve_revisions_filter` gave it (the body is the first story, its containers the document's own).
-                if let FlowCommand::ReplaceBlockRange { blocks, .. } = &command
-                    && !matches!(blocks.first(), Some(Block::Paragraph(_)))
-                {
-                    if n == 0 {
-                        commands.push(command);
-                    }
-                    continue;
-                }
-                let (remove, blocks) = match command {
-                    FlowCommand::ReplaceBlockRange { remove, blocks, .. } => (remove, blocks),
-                    // The last section's page setup changed (#396 S6): the document's own, settled with the body.
-                    page @ (FlowCommand::SetPageRevision(_) | FlowCommand::SetPage { .. }) => {
-                        if n == 0 {
-                            commands.push(page);
-                        }
-                        continue;
-                    }
-                    _ => return None,
-                };
-                let Some(Block::Paragraph(p)) = blocks.first() else { return None };
-                let Some((container, index)) = flow_command::locate(doc, p.id) else { return None };
-                if seen.insert((p.id, remove)) { commands.push(FlowCommand::ReplaceBlockRange { container, index, remove, blocks }); }
-            }
-        }
-        matched.then_some(commands)
-    }
-
-    fn story_revision_commands(doc: &FlowDocument, range: Option<(FlowPos, FlowPos)>, accept: bool) -> Option<Vec<FlowCommand>> {
-        Self::story_revision_commands_filter(doc, range, accept, None)
-    }
-
     /// 承諾・却下: the tracked changes in the selection (or at the caret), or
     /// all of them.
     pub(crate) fn resolve_revisions(&mut self, all: bool, accept: bool, cx: &mut Context<Self>) {
@@ -7687,7 +7620,7 @@ impl BaseEditor {
             Some(selection)
         };
         let Some(doc) = self.flow() else { return };
-        let Some(commands) = Self::story_revision_commands(doc, range, accept) else {
+        let Some(commands) = flow_command::resolve_revisions_everywhere(doc, range, accept, None) else {
             self.status = Some(crate::shell::i18n::text("docx.editing.select-changes-accept-reject").into());
             cx.notify();
             return;
@@ -7714,7 +7647,7 @@ impl BaseEditor {
         let Some(doc) = self.flow() else { return };
         let filter = self.resources.markup_view.shown_reviewers.clone();
         let filter = filter.as_deref();
-        let Some(commands) = Self::story_revision_commands_filter(doc, None, accept, filter) else {
+        let Some(commands) = flow_command::resolve_revisions_everywhere(doc, None, accept, filter) else {
             return;
         };
         if commands.is_empty() {
@@ -7737,7 +7670,7 @@ impl BaseEditor {
             return;
         }
         let Some(doc) = self.flow() else { return };
-        let mut commands = Self::story_revision_commands(doc, None, accept).unwrap_or_default();
+        let mut commands = flow_command::resolve_revisions_everywhere(doc, None, accept, None).unwrap_or_default();
         if doc.track_changes {
             commands.push(FlowCommand::SetTrackChanges(false));
         }
@@ -7906,21 +7839,7 @@ impl BaseEditor {
 
     /// The page (its number) each paragraph starts on, for an index.
     fn index_page_of(&self) -> impl Fn(u32) -> Option<u32> + use<> {
-        let pages: std::collections::HashMap<u32, u32> = match self.flow() {
-            Some(doc) => {
-                let laid = super::flow_layout::pages(doc, &self.resources);
-                let mut map = std::collections::HashMap::new();
-                for pg in &laid.pages {
-                    for item in &pg.items {
-                        if let super::flow_layout::Item::Line { para, .. } = item {
-                            map.entry(*para).or_insert(pg.number);
-                        }
-                    }
-                }
-                map
-            }
-            None => Default::default(),
-        };
+        let pages = self.flow().map(|doc| super::flow_layout::page_numbers(&super::flow_layout::pages(doc, &self.resources))).unwrap_or_default();
         move |id| pages.get(&id).copied()
     }
 
@@ -7930,7 +7849,7 @@ impl BaseEditor {
         if self.flow().and_then(|d| flow_command::locate(d, start.para)).map(|l| l.0) != Some(Container::Body) {
             return;
         }
-        if super::index_fields::index_field(self.flow().map(|d| &**d).unwrap_or(&FlowDocument::default())).is_some() {
+        if self.flow().is_some_and(|d| super::index_fields::has_index(d)) {
             return self.update_index(cx);
         }
         self.run_index(start.para, false, "INDEX \\h \"A\" \\z \"1041\"", cx);
@@ -7938,7 +7857,7 @@ impl BaseEditor {
 
     /// 索引の更新: the index made again from the XE fields now.
     pub(crate) fn update_index(&mut self, cx: &mut Context<Self>) {
-        let Some((first, instruction)) = self.flow().and_then(|d| super::index_fields::index_field(d)) else { return };
+        let Some((first, instruction)) = self.flow().and_then(|d| super::index_fields::index_to_update(d)) else { return };
         self.run_index(first, true, &instruction, cx);
     }
 
@@ -7949,7 +7868,7 @@ impl BaseEditor {
         if self.run_flow(commands, cx) {
             // The pages moved with the index: numbered again, in the same step of undo.
             self.relayout_if_changed();
-            if let Some((first, instruction)) = self.flow().and_then(|d| super::index_fields::index_field(d)) {
+            if let Some((first, instruction)) = self.flow().and_then(|d| super::index_fields::index_to_update(d)) {
                 let page_of = self.index_page_of();
                 if let Some(doc) = self.flow() {
                     let again: Vec<Command> = super::index_fields::index_commands(doc, first, true, &instruction, &page_of).into_iter().filter(|c| matches!(c, FlowCommand::SetTableOfContents { .. })).map(Command::Flow).collect();
@@ -8400,26 +8319,44 @@ impl BaseEditor {
         self.doc_prefs().show_white_space
     }
 
-    /// ページ間の余白の表示／非表示をトグル切替する (DOCX-VIEW-017).
+    /// 印刷レイアウト（縦方向）でページ間余白の非表示を切り替えられるかどうか (#468).
+    pub(crate) fn can_hide_white_space(&self) -> bool {
+        self.is_print_layout_mode() && !self.is_page_movement_side_to_side()
+    }
+
+    /// 印刷レイアウトで現在ページ間の空白スペース（上下余白・ヘッダー・フッター）が隠れているかどうか (#468).
+    pub(crate) fn is_white_space_hidden(&self) -> bool {
+        self.can_hide_white_space() && !self.doc_prefs().show_white_space && !self.is_header_footer_editing()
+    }
+
+    /// `resources.hide_white_space` を現在の表示状態へ同期する (#468).
+    pub(crate) fn sync_hide_white_space(&mut self) {
+        self.resources.hide_white_space = self.is_white_space_hidden();
+    }
+
+    /// ページ間の余白の表示／非表示をトグル切替する (DOCX-VIEW-017, #468).
     pub(crate) fn toggle_white_space(&mut self, cx: &mut Context<Self>) {
+        if !self.can_hide_white_space() {
+            return;
+        }
         { let prefs = self.doc_prefs_mut(); prefs.show_white_space = !prefs.show_white_space; }
+        self.sync_hide_white_space();
         cx.notify();
     }
 
-    /// ページ間の余白の表示／非表示を設定する (DOCX-VIEW-017).
+    /// ページ間の余白の表示／非表示を設定する (DOCX-VIEW-017, #468).
     pub(crate) fn set_show_white_space(&mut self, show: bool, cx: &mut Context<Self>) {
         self.doc_prefs_mut().show_white_space = show;
+        self.sync_hide_white_space();
         cx.notify();
     }
 
-    /// 現在の表示設定に基づくページ間隔 (pixels) を取得する (DOCX-VIEW-017, DOCX-VIEW-002, DOCX-VIEW-003).
+    /// 現在の表示設定に基づくページ間隔 (pixels) を取得する (DOCX-VIEW-017, DOCX-VIEW-002, DOCX-VIEW-003, #468).
     pub(crate) fn page_gap(&self) -> f32 {
-        if self.is_web_layout_mode() || self.is_draft_mode() {
+        if self.is_web_layout_mode() || self.is_draft_mode() || self.is_white_space_hidden() {
             super::doc_ui::COLLAPSED_PAGE_GAP
-        } else if self.doc_prefs().show_white_space {
-            super::doc_ui::PAGE_GAP
         } else {
-            super::doc_ui::COLLAPSED_PAGE_GAP
+            super::doc_ui::PAGE_GAP
         }
     }
 
@@ -8581,19 +8518,6 @@ impl BaseEditor {
     /// 読み取り専用を推奨する設定になっているか（Word の「読み取り専用を推奨する」）。
     pub(crate) fn is_read_only_recommended(&self) -> bool {
         self.flow().is_some_and(|d| d.read_only_recommended)
-    }
-
-    /// 読み取り専用推奨の情報バーで「編集を有効にする」を押したか。
-    pub(crate) fn is_read_only_dismissed(&self) -> bool {
-        self.doc_state().is_some_and(|s| s.read_only_dismissed)
-    }
-
-    /// 読み取り専用推奨の情報バーを閉じて編集を有効にする。
-    pub(crate) fn dismiss_read_only(&mut self, cx: &mut Context<Self>) {
-        if let Some(s) = self.doc_state_mut() {
-            s.read_only_dismissed = true;
-            cx.notify();
-        }
     }
 
     /// 最終版としてマークを設定・解除する。

@@ -1,0 +1,3 @@
+Private Sub Worksheet_Calculate()
+    Me.Range("C1") = Me.Range("B1").Value2 + 1
+End Sub

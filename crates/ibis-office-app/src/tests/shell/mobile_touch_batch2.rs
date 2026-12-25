@@ -815,6 +815,8 @@ fn press_cancelled() {
 /// B2-08-07: with a menu open, a finger's touch-down on a row (36 high) shows the row's hover colour, as every button does (B2-08-01). The rows that are not for choosing (the separator, a
 /// heading) are not probed as rows; the ones that open a submenu are left out by their own ids.
 fn press_menu_rows() {
+    // #459: a desktop (Windows, macOS, Linux) keeps its bars on top whatever its input; the bars at the bottom of a narrow window are a phone's or a tablet's (iOS, Android).
+    let _phone = crate::shell::mobile_os::ForcedMobileOs::new();
     use crate::shell::scenario::button_probe as probe;
     let _restore = TouchAuto;
     let _probe = probe::Probe::new();

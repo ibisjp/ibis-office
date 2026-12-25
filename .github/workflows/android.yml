@@ -62,7 +62,7 @@ jobs:
           "$HOME/.cargo/bin/rustc" -Vv
           "$HOME/.cargo/bin/cargo" ndk --version
 
-      - name: Prepare Android NDK r28, build-tools 35, and pinned bundletool
+      - name: Prepare Android NDK r28, build-tools 36, and pinned bundletool
         timeout-minutes: 15
         env:
           BUNDLETOOL_VERSION: 1.18.3
@@ -72,8 +72,8 @@ jobs:
           echo "JAVA_HOME=$JAVA_HOME" >> "$GITHUB_ENV"
           echo "$JAVA_HOME/bin" >> "$GITHUB_PATH"
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
-            "platforms;android-35" \
-            "build-tools;35.0.0" \
+            "platforms;android-36" \
+            "build-tools;36.0.0" \
             "ndk;28.0.13004108" >/dev/null
           mkdir -p "$RUNNER_TEMP/tools"
           jar="$RUNNER_TEMP/tools/bundletool-all-${BUNDLETOOL_VERSION}.jar"

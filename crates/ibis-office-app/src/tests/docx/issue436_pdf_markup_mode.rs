@@ -14,15 +14,15 @@ use ibis_ooxml::zip::{EntryMeta, Writer as ZipWriter};
 const W_NS: &str = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
 const R_NS: &str = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
 
-struct PdfPage {
-    panes: Vec<PdfRect>,
-    vbars: Vec<PdfRect>,
-    hlines: Vec<PdfRect>,
-    chars: Vec<CharBox>,
+pub(crate) struct PdfPage {
+    pub(crate) panes: Vec<PdfRect>,
+    pub(crate) vbars: Vec<PdfRect>,
+    pub(crate) hlines: Vec<PdfRect>,
+    pub(crate) chars: Vec<CharBox>,
 }
 
 impl PdfPage {
-    fn text(&self) -> String {
+    pub(crate) fn text(&self) -> String {
         self.chars.iter().map(|c| c.ch).collect()
     }
 }
@@ -31,7 +31,7 @@ fn is_grey_pane(rgba: Option<[u8; 4]>) -> bool {
     rgba.is_some_and(|c| c[3] > 0 && (240..=244).contains(&c[0]) && (240..=244).contains(&c[1]) && (240..=244).contains(&c[2]))
 }
 
-fn read_pdf(pdf: &[u8]) -> Vec<PdfPage> {
+pub(crate) fn read_pdf(pdf: &[u8]) -> Vec<PdfPage> {
     let mut container = ibis_office_pdf::ibis_pdf::PdfContainer::from_bytes(pdf.to_vec()).expect("valid PDF");
     let page_count = ibis_office_pdf::ibis_pdf::scene::collect_pages(&mut container).expect("collect PDF pages").len();
     let mut pages = Vec::with_capacity(page_count);
@@ -70,7 +70,7 @@ fn read_pdf(pdf: &[u8]) -> Vec<PdfPage> {
     pages
 }
 
-fn build_docx(body_xml: &str, comments_xml: Option<&str>, bg_hex: Option<&str>) -> Vec<u8> {
+pub(crate) fn build_docx(body_xml: &str, comments_xml: Option<&str>, bg_hex: Option<&str>) -> Vec<u8> {
     let mut ct = String::from(
         r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
@@ -146,7 +146,7 @@ fn build_docx(body_xml: &str, comments_xml: Option<&str>, bg_hex: Option<&str>) 
     zip.finish().unwrap()
 }
 
-fn tracked_doc_single() -> Vec<u8> {
+pub(crate) fn tracked_doc_single() -> Vec<u8> {
     let body = r#"
     <w:p>
       <w:r><w:t xml:space="preserve">KeepPrefix </w:t></w:r>
@@ -170,7 +170,7 @@ fn tracked_doc_single() -> Vec<u8> {
     build_docx(body, Some(&comments), None)
 }
 
-fn tracked_doc_two_reviewers() -> Vec<u8> {
+pub(crate) fn tracked_doc_two_reviewers() -> Vec<u8> {
     let body = r#"
     <w:p>
       <w:r><w:t xml:space="preserve">ParaAlice </w:t></w:r>
@@ -236,7 +236,7 @@ fn tracked_doc_special_reviewer() -> Vec<u8> {
     build_docx(body, Some(&comments), None)
 }
 
-fn export_docx_via_cli(docx_bytes: &[u8], tag: &str, cli_args: &[String]) -> Vec<PdfPage> {
+pub(crate) fn export_docx_via_cli(docx_bytes: &[u8], tag: &str, cli_args: &[String]) -> Vec<PdfPage> {
     let mut full = vec!["--export".to_string(), "pdf".to_string()];
     full.extend(cli_args.iter().cloned());
     full.push(format!("{tag}.docx"));
@@ -269,7 +269,7 @@ fn run_t01_no_markup_pdf_is_clean() {
 fn run_t02_all_simple_original_pdf_modes() {
     let docx = tracked_doc_single();
 
-    let all = export_docx_via_cli(&docx, "t02_all", &["--markup-mode".into(), "all".into()]);
+    let all = export_docx_via_cli(&docx, "t02_all", &["--print-markup".into(), "--markup-mode".into(), "all".into()]);
     let all_text = all[0].text();
     assert!(all_text.contains("InsertedWord"), "All keeps insertion: {all_text}");
     assert!(all_text.contains("DeletedWord"), "All shows deletion: {all_text}");
@@ -277,13 +277,13 @@ fn run_t02_all_simple_original_pdf_modes() {
     assert!(!all[0].panes.is_empty(), "All has markup pane");
     assert!(!all[0].vbars.is_empty(), "All has revision bar");
 
-    let simple = export_docx_via_cli(&docx, "t02_simple", &["--markup-mode".into(), "simple".into()]);
+    let simple = export_docx_via_cli(&docx, "t02_simple", &["--print-markup".into(), "--markup-mode".into(), "simple".into()]);
     let simple_text = simple[0].text();
     assert!(simple_text.contains("InsertedWord"), "Simple keeps insertion: {simple_text}");
     assert!(!simple_text.contains("DeletedWord"), "Simple hides deletion: {simple_text}");
     assert!(!simple[0].vbars.is_empty(), "Simple keeps margin revision bar");
 
-    let original = export_docx_via_cli(&docx, "t02_original", &["--markup-mode".into(), "original".into()]);
+    let original = export_docx_via_cli(&docx, "t02_original", &["--print-markup".into(), "--markup-mode".into(), "original".into()]);
     let orig_text = original[0].text();
     assert!(orig_text.contains("DeletedWord"), "Original shows deleted text as normal text: {orig_text}");
     assert!(!orig_text.contains("InsertedWord"), "Original hides inserted text: {orig_text}");
@@ -296,7 +296,7 @@ fn run_t02_all_simple_original_pdf_modes() {
 /// T03: reviewer filter (`--markup-reviewer Alice`) shows only Alice's markup/comments and filters out Bob's.
 fn run_t03_reviewer_filter_in_pdf() {
     let docx = tracked_doc_two_reviewers();
-    let pages = export_docx_via_cli(&docx, "t03_alice_only", &["--markup-reviewer".into(), "Alice".into()]);
+    let pages = export_docx_via_cli(&docx, "t03_alice_only", &["--print-markup".into(), "--markup-reviewer".into(), "Alice".into()]);
     let text = pages[0].text();
     assert!(text.contains("AliceDel"), "Alice deletion shown: {text}");
     assert!(text.contains("AliceIns"), "Alice insertion shown: {text}");
@@ -324,21 +324,23 @@ fn run_t06_no_print_markup_overrides_all_and_simple() {
     }
 }
 
-/// T07: standalone CLI without `--markup-mode` defaults to `All` and exports markup and comments.
+/// T07: standalone CLI without any markup option: the display mode is `All` (as the window's default), but `--export pdf` prints no markup
+/// unless `--print-markup` asks for it (K0192 #400, the user's answer d-400-export-comments A; before, the CLI printed all markup).
 fn run_t07_standalone_cli_default_is_all() {
     let parsed = crate::parse_args_from(["--export".into(), "pdf".into(), "doc.docx".into()]).expect("parse");
     let opts = crate::export_options(&parsed, crate::export::Format::Pdf, std::path::PathBuf::from("."), "doc".into(), None, &[])
         .expect("export_options");
     assert_eq!(opts.markup_view.mode, MarkupDisplayMode::All);
     assert!(opts.markup_view.shown_reviewers.is_none());
+    assert!(!opts.print_markup, "--export pdf prints no markup by default");
 
     let docx = tracked_doc_single();
     let pages = export_docx_via_cli(&docx, "t07_cli_default", &[]);
     let text = pages[0].text();
-    assert!(text.contains("DeletedWord"), "CLI default shows deletions: {text}");
-    assert!(text.contains("InsertedWord"), "CLI default shows insertions: {text}");
-    assert!(text.contains("AliceCommentText"), "CLI default shows comments: {text}");
-    assert!(!pages[0].panes.is_empty(), "CLI default draws markup pane");
+    assert!(!text.contains("DeletedWord"), "CLI default leaves the deletions out: {text}");
+    assert!(text.contains("InsertedWord"), "CLI default keeps the inserted text (the final document): {text}");
+    assert!(!text.contains("AliceCommentText"), "CLI default leaves the comments out: {text}");
+    assert!(pages[0].panes.is_empty(), "CLI default draws no markup pane");
 }
 
 /// T08: `--markup-mode` accepts all 4 values, rejects invalid or missing values, and docs list all new CLI options.
@@ -432,7 +434,7 @@ fn run_t10_empty_and_clean_documents_all_modes() {
 /// T11: all reviewers hidden (`--markup-no-reviewers`) and reviewer names with Japanese, spaces, commas, and quotes.
 fn run_t11_all_reviewers_hidden_and_special_names() {
     let docx_two = tracked_doc_two_reviewers();
-    let none_rev = export_docx_via_cli(&docx_two, "t11_no_reviewers", &["--markup-no-reviewers".into()]);
+    let none_rev = export_docx_via_cli(&docx_two, "t11_no_reviewers", &["--print-markup".into(), "--markup-no-reviewers".into()]);
     let text = none_rev[0].text();
     assert!(!text.contains("AliceDel"), "Alice deletion hidden when all reviewers off: {text}");
     assert!(!text.contains("BobDel"), "Bob deletion hidden when all reviewers off: {text}");
@@ -445,7 +447,7 @@ fn run_t11_all_reviewers_hidden_and_special_names() {
     let pages = export_docx_via_cli(
         &docx_special,
         "t11_special_reviewer",
-        &["--markup-reviewer".into(), special_name.into()],
+        &["--print-markup".into(), "--markup-reviewer".into(), special_name.into()],
     );
     let stext = pages[0].text();
     assert!(stext.contains("SpecialDel"), "special reviewer deletion kept: {stext}");

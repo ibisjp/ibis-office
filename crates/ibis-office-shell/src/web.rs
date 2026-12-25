@@ -125,6 +125,9 @@ extern "C" {
     /// Defined by `www/main.ts`: the fonts kept in IndexedDB, as an array of `{ file, size }`.
     #[wasm_bindgen(catch, js_name = ibisOfficeFontsInstalled)]
     fn fonts_installed_js() -> Result<js_sys::Promise, JsValue>;
+    /// Defined by `www/main.ts`: every key kept in the `ibisoffice-fonts` IndexedDB store (read-only, #257).
+    #[wasm_bindgen(catch, js_name = ibisOfficeIdbKeys)]
+    fn idb_keys_js() -> Result<js_sys::Promise, JsValue>;
     /// Defined by `www/main.ts`: downloads `url` and keeps it in IndexedDB in 1 MiB chunks under the font file's name; resolves to the size.
     #[wasm_bindgen(catch, js_name = ibisOfficeFontDownload)]
     fn font_download_js(file: &str, url: &str, size: f64) -> Result<js_sys::Promise, JsValue>;
@@ -175,6 +178,84 @@ pub(crate) async fn fonts_installed() -> Result<Vec<String>, String> {
 pub(crate) async fn font_download(file: &str, url: &str, size: u64) -> Result<(), String> {
     wasm_bindgen_futures::JsFuture::from(font_download_js(file, url, size as f64).map_err(describe)?).await.map_err(describe)?;
     Ok(())
+}
+
+/// Download the licence and notice files of `entry` into IndexedDB under `resource/license/<kind>/<id>/<name>` (#257 R16).
+pub(crate) async fn download_entry_licenses(entry: &crate::font_setup::FontEntry) -> Result<(), String> {
+    let kind = match entry.kind {
+        crate::font_setup::EntryKind::Font => "font",
+        crate::font_setup::EntryKind::Dictionary => "dictionary",
+    };
+    let mut beside: Vec<(String, String)> = Vec::new();
+    if !entry.license_url.is_empty() {
+        beside.push((entry.license_url.clone(), entry.license_file()));
+    }
+    beside.extend(entry.more_files());
+    for (url, name) in beside {
+        let key = format!("resource/license/{kind}/{}/{name}", entry.id);
+        font_download(&key, &url, 0).await?;
+    }
+    Ok(())
+}
+
+/// Read downloaded fonts and dictionaries and their licence files from IndexedDB (read-only, no network, #257 R16).
+pub(crate) async fn downloaded_item_licenses() -> Vec<crate::about::DownloadedLicenseItem> {
+    let Ok(promise) = idb_keys_js() else { return Vec::new() };
+    let Ok(value) = wasm_bindgen_futures::JsFuture::from(promise).await else { return Vec::new() };
+    let keys: Vec<String> = js_sys::Array::from(&value).iter().filter_map(|v| v.as_string()).collect();
+
+    let mut font_map: std::collections::BTreeMap<String, Vec<crate::about::LicenseFile>> = std::collections::BTreeMap::new();
+    let mut dict_map: std::collections::BTreeMap<String, Vec<crate::about::LicenseFile>> = std::collections::BTreeMap::new();
+    let mut raw_fonts: Vec<String> = Vec::new();
+    let mut has_dict_payload = false;
+
+    for key in &keys {
+        if let Some(rest) = key.strip_prefix("resource/license/font/") {
+            if let Some((id, file)) = rest.split_once('/')
+                && !id.is_empty()
+                && !file.is_empty()
+            {
+                font_map.entry(id.to_string()).or_default().push(crate::about::LicenseFile { name: file.to_string(), idb_key: key.clone() });
+            }
+        } else if let Some(rest) = key.strip_prefix("resource/license/dictionary/") {
+            if let Some((id, file)) = rest.split_once('/')
+                && !id.is_empty()
+                && !file.is_empty()
+            {
+                dict_map.entry(id.to_string()).or_default().push(crate::about::LicenseFile { name: file.to_string(), idb_key: key.clone() });
+            }
+        } else if key == &format!("resource/dictionary/{}", ibis_office_base::app_data::VARIANT_DICTIONARY_FILE) {
+            has_dict_payload = true;
+        } else if !key.starts_with("resource/") {
+            raw_fonts.push(key.clone());
+        }
+    }
+
+    // Any font file already in IndexedDB without a stored `resource/license/font/...` entry still appears by name (R9).
+    if font_map.is_empty() {
+        for file in &raw_fonts {
+            let id = file.rsplit_once('.').map_or(file.as_str(), |(stem, _)| stem).to_string();
+            font_map.entry(id).or_default();
+        }
+    }
+    if has_dict_payload && dict_map.is_empty() {
+        dict_map.insert("variant-dictionary".to_string(), Vec::new());
+    }
+
+    let mut items = Vec::new();
+    if !raw_fonts.is_empty() {
+        for (id, mut files) in font_map {
+            files.sort_by(|a, b| a.name.cmp(&b.name));
+            items.push(crate::about::DownloadedLicenseItem { id, files });
+        }
+    }
+    if has_dict_payload {
+        for (id, mut files) in dict_map {
+            files.sort_by(|a, b| a.name.cmp(&b.name));
+            items.push(crate::about::DownloadedLicenseItem { id, files });
+        }
+    }
+    items
 }
 
 /// The fonts kept in IndexedDB with their sizes, the small ones first (an error is none).
@@ -360,7 +441,8 @@ pub async fn pdf_font_by_id(id: &'static str, file: &'static str) -> Option<(&'s
             if !crate::host::options().font_download {
                 return Err("font downloads are off".to_string());
             }
-            font_download(&entry.file, &entry.url, entry.size).await
+            font_download(&entry.file, &entry.url, entry.size).await?;
+            download_entry_licenses(&entry).await
         },
     )
     .await?;

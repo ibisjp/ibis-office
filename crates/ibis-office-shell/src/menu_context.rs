@@ -7,7 +7,7 @@
 //!
 //! [`visible_contexts`] is a pure function of a [`ContextState`] (the selection as data), so the rule table of the
 //! spec can be tested without a window. [`BaseEditor::context_state`] reads the selection of the open screen into
-//! the state; the lines of each menu are the tables of `menu_layout_data.rs` (`layout_context`).
+//! the state; the lines of each menu are the tables of `menu-layout/*.tsv` (`layout_context`).
 use gpui_kit::SharedString;
 use ibis_formats::Kind;
 

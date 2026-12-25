@@ -28,7 +28,7 @@ pub enum Models {
     Failed(&'static str),
 }
 
-thread_local! {
+ibis_tls::thread_local! {
     /// By connection id: when it was read (milliseconds) and what came of it. (The panel is the window's, on the one thread.)
     static LISTS: RefCell<HashMap<String, (u64, Models)>> = RefCell::new(HashMap::new());
 }

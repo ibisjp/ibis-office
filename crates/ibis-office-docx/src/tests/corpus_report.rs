@@ -1640,20 +1640,19 @@ fn rightmost_underline(s: &mut Scenario, page: usize, (x, y, w, h): (f32, f32, f
 }
 
 /// docx-C022-b1「テキストボックスの行の末尾（段落末）にある、下線つきの空白に下線が出ない」:
-/// 箱の 1 行「事業所名［下線つきの空白 14 字］［空白 1 字］代表者職・氏名［下線つきの空白 11 字］」で、
-/// Word は末尾の 11 字（115pt）にも下線を引き、下線は箱の左端から約 395pt（x 約 467pt）まで
-/// 続く。今は途中の空白までで、x 約 352pt で終わる。下線の右端が x 420pt 以上であること。
-/// 対照（末尾に実字「終」を足しただけ）は通る。
-fn c022_b1_textbox_trailing_underline_check(file: &str) {
-    let mut s = open(file);
-    let pages = pages_of(&mut s);
-    let (x, y, w, h) = pages.pages[0].items.iter().find_map(|i| if let Item::Shape { x, y, w, h, .. } = i { Some((*x, *y, *w, *h)) } else { None }).expect("the text box");
-    let right = rightmost_underline(&mut s, 0, (x, y, w, h));
-    assert!(right.is_some_and(|r| r >= 420.0), "the underline in the box ends at x {right:?}pt; Word: about 467pt (it covers the trailing spaces)");
-}
-
+/// 箱の 1 行「事業所名［下線つきの空白 14 字］［空白 1 字］代表者職・氏名［下線つきの空白 11 字］」。
+/// 末尾の 11 字に下線が付くのは、文書の設定が「行の末尾の空白に下線を引く」（`w:ulTrailSpace`）の時だけ。
+/// Windows の Word（16.0.20625、2026-12-24）の PDF で、下線の右端は、設定の無い最小再現が x 268.4pt
+/// （途中の空白まで）、設定だけを足した写し（`-ultrail`）が x 468.0pt（末尾の空白の終わり）。
+/// 元の試験は、設定を落とした最小再現に、設定のある元の文書の値（約 467pt）を求めていた。
 fn c022_b1_textbox_trailing_underlined_space_is_underlined() {
-    c022_b1_textbox_trailing_underline_check("textbox-trailing-underline-space.docx");
+    for (file, want) in [("textbox-trailing-underline-space.docx", 268.4), ("textbox-trailing-underline-space-ultrail.docx", 468.0)] {
+        let mut s = open(file);
+        let pages = pages_of(&mut s);
+        let place = pages.pages[0].items.iter().find_map(|i| if let Item::Shape { x, y, w, h, .. } = i { Some((*x, *y, *w, *h)) } else { None }).expect("the text box");
+        let right = rightmost_underline(&mut s, 0, place);
+        assert!(right.is_some_and(|r| near(r, want, 1.5)), "{file}: the underline in the box ends at x {right:?}pt; Word: {want}pt");
+    }
 }
 
 /// docx-C022-b2「行グリッド（`w:docGrid` type=lines・linePitch 16.35pt）のある文書で、テキストボックスの

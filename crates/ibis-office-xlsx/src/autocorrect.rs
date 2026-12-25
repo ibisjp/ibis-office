@@ -13,7 +13,7 @@ use crate::shell::editor::BaseEditor;
 #[allow(unused_imports)]
 pub use crate::shell::autocorrect::AutoCorrect;
 pub use crate::shell::autocorrect::{AutoCorrectPanel, correct_typed};
-use crate::shell::autocorrect::{PanelAccess, render_panel, set_settings};
+use crate::shell::autocorrect::{PanelAccess, render_panel};
 use crate::ext::*;
 
 #[ibis_office_macros::editor_ext(Autocorrect)]
@@ -30,7 +30,7 @@ impl BaseEditor {
 
     pub(crate) fn apply_autocorrect_panel(&mut self, cx: &mut Context<Self>) {
         if let Some(p) = self.wb_mut().panels.autocorrect.take() {
-            set_settings(p.working);
+            p.keep();
         }
         cx.notify();
     }

@@ -381,7 +381,7 @@ impl Render for SlidePicture {
                     viewer.unlimit_cache();
                     viewer.begin_frame();
                     let _ = viewer.paint_page(page, bounds.origin, scale, window, cx);
-                    viewer.end_frame(window);
+                    viewer.end_frame(window, cx);
                 })
                 .absolute()
                 .top_0()
@@ -506,7 +506,7 @@ fn sheet_pages_with_text(slide: &Slide, area: EmuRect, titles: Titles, headings:
         // Excel 365 on a 600 dpi printer (many-pattern probes, 2026-11-14: paper A4, Letter, B5, A5, A3, Legal, portrait and landscape, left margins
         // 0 to 180 pt in fractions of a pixel, scales 10 to 200 %, headers, borders, grid lines, 7 Normal fonts: all 218 probes agree with this
         // rule; the 7 does not change with any of them; why 7 is not known: a measured value the user allowed as an exception, 2026-11-14,
-        // docs/rule/implimentationRule.md, tasks/doc/requests/2026-11-14-many-patterns-5-result.md): the page is the paper in whole pixels (rounded), its content runs from the left margin (whole
+        // docs/rule/measuredConstantsRule.md, tasks/doc/requests/2026-11-14-many-patterns-5-result.md): the page is the paper in whole pixels (rounded), its content runs from the left margin (whole
         // pixels, down, at least 8 px) to the right margin's edge (whole pixels, down), and the columns' printed pixels plus 7 fit in it.
         let px = PRINTER_PIXEL;
         let page = (paper_w as f64 / px).round();
@@ -520,7 +520,7 @@ fn sheet_pages_with_text(slide: &Slide, area: EmuRect, titles: Titles, headings:
     // need that line's 8 pixels more than their own: the first row's top half and the last row's bottom half. Excel 365 (pageprobe, 2026-12-05: Letter and A4,
     // the bottom margin 0 to 10 px less than the rows' 37 x 154 and 40 x 154 px take with the room in whole pixels as for the columns) puts that many rows on the
     // page from 8 px of room more than they take, not 7 (`letter_room7`, `letter_room8`, `a4_room7`, `a4_room8` in `test/fixtures/xlsx-truth/page-breaks`).
-    // The 8 (and the columns' 7 above) are measured values the user allowed as exceptions (2026-12-07, board d-104 answer A; docs/rule/implimentationRule.md).
+    // The 8 (and the columns' 7 above) are measured values the user allowed as exceptions (2026-12-07, board d-104 answer A; docs/rule/measuredConstantsRule.md).
     let room_h = if *sheet.printed && ibis_formats::EXCEL_METRICS == ibis_formats::ExcelMetrics::Windows {
         let px = PRINTER_PIXEL;
         let page = (paper_h as f64 / px).round();
@@ -973,6 +973,7 @@ pub(crate) fn windows_print_geometry(presentation: &mut Presentation, resources:
                         }
                     }
                 }
+                *sheet.printed_rows_at_limit = (0..sheet.rows.len() as u32).filter(|&r| sheet.row_at_limit(r)).collect();
                 sheet.rows.iter_mut().enumerate().for_each(|(i, r)| *r = printed_row(declared_at(i, *r), rf));
                 sheet.default_column = if whole { printed_column(sheet.default_column, cf) } else { by(sheet.default_column, cf) };
                 sheet.default_row = printed_row(declared_at(usize::MAX, sheet.default_row), rf);
@@ -985,7 +986,7 @@ pub(crate) fn windows_print_geometry(presentation: &mut Presentation, resources:
 const PRINTER_PIXEL: f64 = ibis_doc_model::EMU_PER_INCH as f64 / 600.0;
 
 /// How many printer pixels inside the margin Excel for Windows puts a printed sheet's corner (the top left of its first cell's fill), at every scale
-/// (`windows_corner`). Its drawings are not moved by them. A measured value the user allowed as an exception (2026-11-14, docs/rule/implimentationRule.md).
+/// (`windows_corner`). Its drawings are not moved by them. A measured value the user allowed as an exception (2026-11-14, docs/rule/measuredConstantsRule.md).
 const WINDOWS_CELLS_INSIDE_MARGIN_PX: f64 = 4.0;
 
 /// How far (EMU, across and down) Excel for Windows moves a sheet laid out for Letter (`letter_on_a4_factor`) on the A4 paper, `room` being A4's
@@ -1557,7 +1558,7 @@ impl crate::export_text::TextLayer for SlideTextLayer<'_> {
 }
 
 #[cfg(target_family = "wasm")]
-thread_local! {
+ibis_tls::thread_local! {
     /// The browser's text system (the fonts it has loaded), kept by `run` for the PDF made in the page (the browser has no platform to
     /// ask: `current_platform` is for the desktop).
     static WEB_TEXT_SYSTEM: RefCell<Option<Arc<dyn PlatformTextSystem>>> = const { RefCell::new(None) };
@@ -1569,7 +1570,7 @@ pub(crate) fn set_web_text_system(text_system: Arc<dyn PlatformTextSystem>) {
     WEB_TEXT_SYSTEM.with(|t| *t.borrow_mut() = Some(text_system));
 }
 
-thread_local! {
+ibis_tls::thread_local! {
     static SHEET_PAGE_CAP: std::cell::Cell<Option<usize>> = const { std::cell::Cell::new(None) };
 }
 
@@ -1578,14 +1579,14 @@ pub(crate) fn set_sheet_page_cap(cap: usize) {
     SHEET_PAGE_CAP.with(|f| f.set((cap > 0).then_some(cap)));
 }
 
-thread_local! {
+ibis_tls::thread_local! {
     static SLIDE_CAP: std::cell::Cell<Option<usize>> = const { std::cell::Cell::new(None) };
     static DOCUMENT_LAST_PAGE_FITTED: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
     static SHEET_PAPER_FIT: std::cell::Cell<Option<SheetPaperFit>> = const { std::cell::Cell::new(None) };
 }
 
-/// Sets a sheet's paper from how wide its printed text is (EMU, the columns it spills into counted).
-pub(crate) type SheetPaperFit = fn(&mut ibis_doc_model::sheet::Sheet, i64);
+/// Sets the paper of a slide's sheets from their printed text (where it is printed, in the slide's EMU) and rows as they print.
+pub(crate) type SheetPaperFit = fn(&mut ibis_doc_model::Slide, &[EmuRect]);
 
 /// Quick Look (K0276): each sheet's paper is set by `fit` once its printed text is measured, before the sheet is cut into pages (a table shown on one page as
 /// large as it is). None: the sheet's own page setup (the export, printing).
@@ -1654,12 +1655,12 @@ fn sheet_pages_allowed(sheet_pages: usize) -> usize {
 /// A headless app to draw in, with the platform's text system (text laid
 /// out as in the editor) and its headless renderer when `needs_renderer` is true, and the
 /// platform, to be kept as long as the app.
-#[cfg(not(any(target_family = "wasm", quicklook_export)))]
+#[cfg(not(any(target_family = "wasm", quicklook_export, in_app_export)))]
 pub(crate) fn headless_app() -> (Option<Rc<dyn Platform>>, HeadlessAppContext) {
     headless_app_with_renderer(true)
 }
 
-#[cfg(not(any(target_family = "wasm", quicklook_export)))]
+#[cfg(not(any(target_family = "wasm", quicklook_export, in_app_export)))]
 pub(crate) fn headless_app_with_renderer(needs_renderer: bool) -> (Option<Rc<dyn Platform>>, HeadlessAppContext) {
     let mut lap_at = crate::clock::Instant::now();
     crate::register_hooks();
@@ -1690,12 +1691,12 @@ pub(crate) fn headless_app_with_renderer(needs_renderer: bool) -> (Option<Rc<dyn
 }
 
 /// The text system of the platform the Quick Look extension made on the main thread (macOS).
-#[cfg(all(target_os = "macos", not(any(target_family = "wasm", quicklook_export))))]
+#[cfg(all(target_os = "macos", not(any(target_family = "wasm", quicklook_export, in_app_export))))]
 static SHARED_TEXT_SYSTEM: std::sync::OnceLock<Arc<dyn PlatformTextSystem>> = std::sync::OnceLock::new();
 
 /// macOS: make the platform (GPUI makes it on the main thread only: `MacPlatform::new`) once and keep its text system for the drawing, which then runs on any thread (the Quick Look extension's
 /// own queue), so that the main queue is not held for the length of a drawing (K0068 Q07). Call it on the main thread; later calls do nothing.
-#[cfg(all(target_os = "macos", not(any(target_family = "wasm", quicklook_export))))]
+#[cfg(all(target_os = "macos", not(any(target_family = "wasm", quicklook_export, in_app_export))))]
 pub fn prepare_shared_text_system() {
     SHARED_TEXT_SYSTEM.get_or_init(|| {
         let platform = gpui_kit::platform::current_platform(true);
@@ -1749,6 +1750,24 @@ pub(crate) fn headless_app() -> ((), HeadlessAppContext) {
     ((), HeadlessAppContext::with_platform(text_system, Arc::new(crate::shell::icons::Assets::new("")), || None))
 }
 
+/// Android's text system (the app's own, with the fonts it has loaded), for the PDF made in the app.
+#[cfg(in_app_export)]
+static APP_TEXT_SYSTEM: std::sync::OnceLock<Arc<dyn PlatformTextSystem>> = std::sync::OnceLock::new();
+
+/// Keep the app's text system for `headless_app`.
+#[cfg(in_app_export)]
+pub(crate) fn set_app_text_system(text_system: Arc<dyn PlatformTextSystem>) {
+    let _ = APP_TEXT_SYSTEM.set(text_system);
+}
+
+/// The headless app of an export in the app (Android, K0305 A13): the app's text system, no renderer (a PDF is made of what is painted, not of pictures).
+#[cfg(in_app_export)]
+pub(crate) fn headless_app() -> ((), HeadlessAppContext) {
+    crate::xlsx::sheet_view::release_layouts();
+    let text_system = APP_TEXT_SYSTEM.get().expect("set as the app starts").clone();
+    ((), HeadlessAppContext::with_platform(text_system, Arc::new(crate::shell::icons::Assets::new("")), || None))
+}
+
 /// The headless app of the browser version: the editor's own text system (its fonts), no renderer (a PDF is made of what is
 /// painted, not of pictures).
 #[cfg(target_family = "wasm")]
@@ -1759,7 +1778,7 @@ pub(crate) fn headless_app() -> Result<HeadlessAppContext, String> {
 }
 
 /// The platform's renderer drawing without a window (the shell's, which its scenarios and the clipboard's pictures use too).
-#[cfg(not(any(target_family = "wasm", quicklook_export)))]
+#[cfg(not(any(target_family = "wasm", quicklook_export, in_app_export)))]
 pub(crate) use crate::shell::headless::headless_renderer;
 
 /// Print the time since `since` (and restart it) under `IBIS_DEBUG_TIMING`.
@@ -1894,6 +1913,9 @@ fn write_whole(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
 pub(crate) struct Rendered {
     /// The vector PDF's pages, not yet written (`finish_pdf`); the browser version first gives fonts to the glyphs the browser drew.
     pub writer: Option<crate::pdf_vector::PdfWriter>,
+    /// The pictures that are not in it (K0304).
+    #[cfg_attr(not(target_family = "wasm"), allow(dead_code))]
+    pub pictures: crate::render::drawn_once::Outcome,
 }
 
 /// A written vector PDF.
@@ -2152,7 +2174,7 @@ fn notes_texts(presentation: &Presentation, numbers: &[usize], options: &Options
 }
 
 #[cfg(feature = "scenarios")]
-thread_local! {
+ibis_tls::thread_local! {
     /// K0119 M6 (a test's reference): the exports made on this thread draw every picture by the SVG way (`Resources::force_derived`), so a test compares the PDF of
     /// the GPU's way with the PDF of the way before it.
     pub(crate) static EXPORT_FORCE_DERIVED: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
@@ -2172,9 +2194,9 @@ pub(crate) fn pptx(mut presentation: Presentation, source: &ibis_formats::Source
     }
     let fit_edited = presentation.marp.is_none() && should_fit_text_boxes();
     if presentation.marp.is_some() || fit_edited {
-        #[cfg(not(any(target_family = "wasm", quicklook_export)))]
+        #[cfg(not(any(target_family = "wasm", quicklook_export, in_app_export)))]
         let (_platform, mut cx) = headless_app_with_renderer(false);
-        #[cfg(quicklook_export)]
+        #[cfg(any(quicklook_export, in_app_export))]
         let (_platform, mut cx) = headless_app();
         cx.update(|app| {
             let resources = Resources::new(&presentation, app);
@@ -2196,6 +2218,13 @@ pub(crate) fn pptx(mut presentation: Presentation, source: &ibis_formats::Source
 pub(crate) fn render(mut presentation: Presentation, options: &Options) -> Result<Rendered, String> {
     // Every picture is drawn in an export, whatever the limit of the screen is (#323 E07).
     let _every_picture = ibis_office_base::picture_cache::unlimited();
+    // Each page is drawn once: what comes late is waited for, and what cannot be had is counted (K0304).
+    let drawing = crate::render::drawn_once::begin();
+    let addresses = image_addresses(&presentation);
+    #[cfg(not(target_family = "wasm"))]
+    crate::render::web_image::wait_for(&addresses);
+    #[cfg(target_family = "wasm")]
+    addresses.iter().for_each(|url| crate::render::web_image::ask(url));
     let mut pdf_writer = None;
     // Pictures are drawn as a PDF rasterizer draws them (the coverage
     // tests' references): glyphs without macOS' font smoothing, which
@@ -2204,9 +2233,9 @@ pub(crate) fn render(mut presentation: Presentation, options: &Options) -> Resul
     #[cfg(target_os = "macos")]
     gpui_macos::set_font_smoothing(false);
     let mut lap_at = crate::clock::Instant::now();
-    #[cfg(not(any(target_family = "wasm", quicklook_export)))]
+    #[cfg(not(any(target_family = "wasm", quicklook_export, in_app_export)))]
     let (_platform, mut cx) = headless_app_with_renderer(options.format != Format::Pdf);
-    #[cfg(quicklook_export)]
+    #[cfg(any(quicklook_export, in_app_export))]
     let (_platform, mut cx) = headless_app();
     #[cfg(target_family = "wasm")]
     let mut cx = headless_app()?;
@@ -2263,11 +2292,7 @@ pub(crate) fn render(mut presentation: Presentation, options: &Options) -> Resul
     let sheet_text = prepare_sheet_print_text(&mut presentation, &resources);
     if let Some(fit) = SHEET_PAPER_FIT.with(std::cell::Cell::get) {
         for slide in &mut presentation.slides {
-            for shape in &mut slide.shapes {
-                if let ibis_doc_model::ShapeKind::Sheet(sheet) = &mut shape.kind {
-                    fit(Arc::make_mut(sheet), shape.frame.width);
-                }
-            }
+            fit(slide, sheet_text.get(&slide.id).map(Vec::as_slice).unwrap_or(&[]));
         }
     }
     lap("fields, pages, pivots", &mut lap_at);
@@ -2678,7 +2703,31 @@ pub(crate) fn render(mut presentation: Presentation, options: &Options) -> Resul
         write_pdf(&path, &pages, options.paper.filter(|_| handout_paper(options).is_none()).map(|p| (p, options.fit_paper)))?;
         println!("{}", path.display());
     }
-    Ok(Rendered { writer: pdf_writer })
+    let pictures = drawing.outcome();
+    #[cfg(not(target_family = "wasm"))]
+    if let Some(warning) = lost_pictures(pictures.waiting + pictures.lost) {
+        eprintln!("ibisOffice: {warning}");
+    }
+    Ok(Rendered { writer: pdf_writer, pictures })
+}
+
+/// What is said of an export that lacks `count` pictures.
+pub(crate) fn lost_pictures(count: usize) -> Option<String> {
+    (count > 0).then(|| format!("{count} pictures could not be read, so they are missing"))
+}
+
+/// The addresses of the pictures IMAGE shows in the workbook, of the cells that still hold a formula.
+fn image_addresses(presentation: &Presentation) -> Vec<String> {
+    let mut urls: Vec<String> = Vec::new();
+    for shape in presentation.slides.iter().flat_map(|slide| &slide.shapes) {
+        let ibis_doc_model::ShapeKind::Sheet(sheet) = &shape.kind else { continue };
+        for ((row, column), spec) in &sheet.web_images {
+            if sheet.cell(*row, *column).is_some_and(|c| c.formula.is_some()) && !urls.contains(&spec.source.to_string()) {
+                urls.push(spec.source.to_string());
+            }
+        }
+    }
+    urls
 }
 
 /// Add the pages of a worksheet to `writer`: each `pages` part of the
@@ -2947,7 +2996,7 @@ fn print_sheet(
         // Measured on Excel 365's PDFs of probes with margins of 0.25 to 1.2 inch at 25 % to 100 %, centred or not: the
         // first fill at the margin + 0.48 pt for all, the centred ones within 0.07 pt (`tasks/doc/xls-goal-20261112.md` 7.).
         // Why 4 and 16 is not known: they are measured values the user allowed as an exception (2026-11-14,
-        // docs/rule/implimentationRule.md "測った係数を使ってよい例外"); replace them when the mechanism is found.
+        // docs/rule/measuredConstantsRule.md "測った係数を使ってよい例外"); replace them when the mechanism is found.
         let windows_corner = |margin: i64, centred: bool, room: f64, whole: f64, letter: f64, at: f64| -> f32 {
             let pixel = PRINTER_PIXEL / 12_700.0;
             let mut want = (margin as f64 / PRINTER_PIXEL).round() + WINDOWS_CELLS_INSIDE_MARGIN_PX;

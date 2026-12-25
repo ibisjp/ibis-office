@@ -167,9 +167,9 @@ fn only_the_dropdown_measures_its_items() {
         ("ibis-office-render/src/math_view.rs", 4),
         ("ibis-office-render/src/rich_text.rs", 5),
         ("ibis-office-render/src/rotated_text.rs", 2),
-        ("ibis-office-render/src/shape_view.rs", 3), // K0192 Phase E: shaped_line_width for Arabic/CS text layout alongside emoji measure; K0129: shaped_advances where the typeface lacks the letters (a47e87416c)
+        ("ibis-office-render/src/shape_view.rs", 4), // fe822fd286: the letters of a document's text, no item of a list; K0192 Phase E: shaped_line_width for Arabic/CS text layout alongside emoji measure; K0129: shaped_advances where the typeface lacks the letters (a47e87416c)
         ("ibis-office-render/src/wordart_vertical.rs", 2),
-        ("ibis-office-shell/src/chrome.rs", 7), // #447: measure_menu_text, the one place that measures a menu line (2210aa87e4)
+        ("ibis-office-shell/src/chrome.rs", 9), // 32ad9a1ab1: the menu search, a name and its key in a row, with the shared label_width; #447: measure_menu_text, the one place that measures a menu line (2210aa87e4)
         ("ibis-office-shell/src/chrome/data_table.rs", 1),
         ("ibis-office-shell/src/chrome/number_stepper.rs", 1),
         ("ibis-office-shell/src/chrome/segment_control.rs", 3),

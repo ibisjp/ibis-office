@@ -182,6 +182,7 @@ fix.help-panels.sample	ตัวอย่าง
 fix.help-panels.urgent	เร่งด่วน
 fix.help-panels.silver	เงิน
 docx.style.new	สไตล์ใหม่…
+docx.style.menu	เมนูสไตล์
 fix.style-new.new-style	สไตล์ใหม่
 fix.style-new.paragraph	ย่อหน้า
 fix.style-new.style-based	สไตล์ยึดตาม
@@ -209,8 +210,11 @@ fix.symbols.circled-numbers-units	ตัวเลขในวงกลมแล�
 fix.symbols.symbols-special-characters	สัญลักษณ์และอักขระพิเศษ
 about.version	เวอร์ชัน {version}
 about.license	เผยแพร่ภายใต้ AGPL-3.0-only หรือใบอนุญาตเชิงพาณิชย์
+about.privacy	นโยบายความเป็นส่วนตัว
 about.hwp-spec-credit	การนำเข้า HWP พัฒนาโดยอ้างอิงจากข้อกำหนดที่ Hancom เผยแพร่
 about.update-available	มีเวอร์ชันใหม่พร้อมใช้งาน
+about.downloaded-licenses	สัญญาอนุญาตของรายการที่ดาวน์โหลด
+about.licenses	สัญญาอนุญาตของส่วนประกอบที่รวมมาด้วย
 fix.picture-panel.rotate-flip	หมุนและพลิก
 fix.picture-panel.rotate-left-90	หมุนซ้าย 90°
 fix.picture-panel.rotate-right-90	หมุนขวา 90°
@@ -471,6 +475,7 @@ fix.update.no	ไม่
 fix.update.failed	อัปเดต ibisOffice ไม่สำเร็จ
 fix.update.failed.detail	โปรดดาวน์โหลดและติดตั้งใหม่จากหน้าดาวน์โหลด: {url}
 fix.update.translocated.detail	ย้าย ibisOffice.app ไปยังโฟลเดอร์ Applications แล้วเปิดใหม่ จากนั้นจะอัปเดตตัวเองโดยอัตโนมัติได้
+fix.update.not-writable.detail	ไม่มีสิทธิ์ในการเขียน โปรดติดต่อผู้ดูแลระบบของคุณ
 fix.update.setting	ตรวจสอบการอัปเดตตอนเริ่มโปรแกรม
 fix.update.setting.note	หากมีเวอร์ชันใหม่กว่า ibisOffice จะดาวน์โหลดและถามว่าต้องการอัปเดตหรือไม่
 fix.update.log-path	บันทึกการอัปเดต: {log}

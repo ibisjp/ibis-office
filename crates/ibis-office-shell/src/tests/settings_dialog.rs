@@ -86,7 +86,6 @@ impl Fresh {
         let _ = std::fs::remove_dir_all(&dir);
         // SAFETY: the scenarios run one at a time on the main thread; nothing else reads the environment meanwhile.
         unsafe { std::env::set_var("IBIS_SETTINGS_DIR", &dir) };
-        crate::qat::reload();
         Fresh
     }
 }
@@ -94,7 +93,6 @@ impl Drop for Fresh {
     fn drop(&mut self) {
         // SAFETY: as in `new`.
         unsafe { std::env::remove_var("IBIS_SETTINGS_DIR") };
-        crate::qat::reload();
         crate::i18n::show(crate::i18n::Language::Japanese);
     }
 }
@@ -611,7 +609,6 @@ fn toolbar_customize_highlight_and_fold() {
 fn old_menu_ids_in_the_settings() {
     let _fresh = Fresh::new("shell::k0038_old_menu_ids_in_the_settings");
     crate::settings::set("app.quick-access-toolbar", "docx.accessibility-check, file.save,pptx.anim.options");
-    crate::qat::reload();
     assert_eq!(crate::qat::commands(), ["review.accessibility-check", "file.save", "pptx.animation.options"]);
     crate::settings::set("toolbar.xlsx.cell", "cmd:xlsx.order-front,|,bold,menu:docx.xref,cmd:file.open");
     assert_eq!(crate::toolbar_layout::saved("xlsx", "cell"), Some(["cmd:arrange.bring-to-front", "|", "bold", "menu:docx.cross-reference", "cmd:file.open"].map(str::to_string).to_vec()));

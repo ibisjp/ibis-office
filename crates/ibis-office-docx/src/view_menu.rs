@@ -49,7 +49,11 @@ pub(crate) fn connect(editor: &BaseEditor, menus: &mut Menus) {
     check(menus, "docx.view.draft", editor.is_draft_mode());
     check(menus, "docx.view.focus", editor.is_focus_mode());
     check(menus, "docx.formatting-marks", editor.marks_state().0);
-    check(menus, "docx.white-space", editor.doc_prefs().show_white_space);
+    let can_hide_ws = editor.can_hide_white_space();
+    if let Some(item) = menus.find_mut("docx.white-space") {
+        item.disabled = !can_hide_ws;
+        item.checked = can_hide_ws && editor.doc_prefs().show_white_space;
+    }
     let side_to_side = editor.is_page_movement_side_to_side();
     check(menus, "docx.page-movement.vertical", !side_to_side);
     check(menus, "docx.page-movement.side-to-side", side_to_side);

@@ -92,7 +92,7 @@ impl crate::picture_cache::Picture for Slot {
     }
 }
 
-thread_local! {
+ibis_tls::thread_local! {
     /// The text pictures made by the browser, in the shared picture cache (one total and one limit for all the pictures: #323).
     static SLOTS: RefCell<crate::picture_cache::PictureCache<u64, Slot>> = RefCell::new(Default::default());
     static LOADING: Cell<usize> = const { Cell::new(0) };
@@ -112,12 +112,20 @@ pub fn vertical_glyph(font: &str, ch: &str, size: f32, color: &str, sideways: bo
     let key = hasher.finish();
     let found = SLOTS.with(|slots| match slots.borrow().get(&key) {
         Some(Slot::Ready(image, ascent)) => Some(Some((image.clone(), *ascent))),
-        Some(Slot::Loading | Slot::Failed) => Some(None),
+        Some(Slot::Loading) => {
+            crate::drawn_once::waits(key);
+            Some(None)
+        }
+        Some(Slot::Failed) => {
+            crate::drawn_once::lost(key);
+            Some(None)
+        }
         None => None,
     });
     if let Some(found) = found {
         return found;
     }
+    crate::drawn_once::waits(key);
     SLOTS.with(|slots| slots.borrow_mut().insert(key, Slot::Loading));
     LOADING.with(|n| n.set(n.get() + 1));
     let args = js_sys::Array::new();

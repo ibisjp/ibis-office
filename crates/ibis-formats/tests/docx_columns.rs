@@ -139,6 +139,30 @@ fn page_color_read() {
     assert_eq!(opened.source.save(&opened.presentation, ibis_formats::SaveOptions::default()).unwrap(), data);
 }
 
+/// A `w:background` the settings do not show is kept as `page_background_hidden` (Word for Mac lays the pages out with it, #400), saved unchanged, and taken
+/// away where the session clears it (`SetPageColor`): the file keeps what the session lays out.
+#[test]
+fn hidden_page_background_kept_and_cleared() {
+    if !fixtures_present() { return; }
+    let mut package = ibis_ooxml::Package::open(std::fs::read(path("editing/docx-report.docx")).unwrap()).unwrap();
+    let xml = String::from_utf8(package.read("word/document.xml").unwrap()).unwrap();
+    let at = xml.find("<w:body").unwrap();
+    package.set_bytes("word/document.xml", format!(r#"{}<w:background w:color="FFFFFF"/>{}"#, &xml[..at], &xml[at..]).into_bytes());
+    let data = package.save(ibis_ooxml::SaveOptions::default()).unwrap();
+    let opened = ibis_formats::open(data.clone()).unwrap();
+    let flow = opened.presentation.flow.as_deref().unwrap();
+    assert_eq!((flow.page_color, flow.page_background_hidden), (None, true));
+    assert_eq!(opened.source.save(&opened.presentation, ibis_formats::SaveOptions::default()).unwrap(), data);
+    let mut p = opened.presentation.clone();
+    let doc = std::sync::Arc::make_mut(p.flow.as_mut().unwrap());
+    ibis_doc_model::flow_command::apply_to(doc, ibis_doc_model::flow_command::FlowCommand::SetPageColor(None)).unwrap();
+    let saved = opened.source.save(&p, ibis_formats::SaveOptions::default()).unwrap();
+    let saved_xml = String::from_utf8(ibis_ooxml::Package::open(saved.clone()).unwrap().read("word/document.xml").unwrap()).unwrap();
+    assert!(!saved_xml.contains("w:background"));
+    let reopened = ibis_formats::read(&saved).unwrap().flow.unwrap();
+    assert_eq!((reopened.page_color, reopened.page_background_hidden), (None, false));
+}
+
 #[test]
 fn page_color_change_save_reopen() {
     if !fixtures_present() { return; }

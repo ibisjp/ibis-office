@@ -795,6 +795,14 @@ impl<'a> Ctx<'a> {
                         return v.clone();
                     }
                 }
+                if let Some(sheet) = r.sheet.as_ref().filter(|s| s.last.is_some())
+                    && self.book.sheet_range(&sheet.first, sheet.last.as_deref()).is_none()
+                    && sheet.book.is_none()
+                    && self.book.sheet_index(&sheet.first).is_none()
+                    && let Some(range) = r.from_name()
+                {
+                    return self.eval(&range);
+                }
                 self.resolve_ref(r)
             }
             Expr::Name { sheet, name } => self.resolve_name(sheet.as_ref(), name),
@@ -864,7 +872,7 @@ impl<'a> Ctx<'a> {
             Expr::Range(a, b) => {
                 let (a, b) = (self.eval(a), self.eval(b));
                 match (a, b) {
-                    (Value::Ref(x), Value::Ref(y)) if x.len() == 1 && y.len() == 1 && x[0].sheet == y[0].sheet => {
+                    (Value::Ref(x), Value::Ref(y)) if x.len() == 1 && y.len() == 1 && x[0].sheet == y[0].sheet && x[0].sheet == x[0].last_sheet && y[0].sheet == y[0].last_sheet => {
                         let (x, y) = (x[0], y[0]);
                         Value::Ref(Rc::new(vec![Area {
                             sheet: x.sheet,
@@ -1125,6 +1133,10 @@ impl<'a> Ctx<'a> {
             return v.clone();
         }
         let scope = match sheet {
+            // (`A:Data!B` is the names A and B, not the sheets A to Data.)
+            Some(s) if s.last.is_some() && s.book.is_none() && self.book.sheet_index(&s.first).is_none() && self.book.sheet_range(&s.first, s.last.as_deref()).is_none() => {
+                return Value::Error(CellError::Name);
+            }
             Some(s) => match self.book.sheet_range(&s.first, s.last.as_deref()) {
                 Some((i, _)) => Some(i),
                 None => return Value::Error(CellError::Ref),
@@ -1142,11 +1154,10 @@ impl<'a> Ctx<'a> {
         if self.depth > 64 {
             return Value::Error(CellError::Num);
         }
-        let Ok(expr) = crate::formula::parse(formula.trim_start_matches('=')) else {
+        let Ok(expr) = crate::formula::name_at(&formula, (self.row, self.column)) else {
             return Value::Error(CellError::Name);
         };
         self.depth += 1;
-        // A name's relative references are relative to A1.
         let v = self.eval(&expr);
         self.depth -= 1;
         v
@@ -1211,7 +1222,7 @@ impl<'a> Ctx<'a> {
             None => {
                 // A defined name holding a LAMBDA, or a function we lack.
                 if let Some(formula) = self.book.defined_name(name, Some(self.sheet))
-                    && let Ok(expr) = crate::formula::parse(formula.trim_start_matches('='))
+                    && let Ok(expr) = crate::formula::name_at(&formula, (self.row, self.column))
                 {
                     let f = self.eval(&expr);
                     return self.invoke(&f, args);

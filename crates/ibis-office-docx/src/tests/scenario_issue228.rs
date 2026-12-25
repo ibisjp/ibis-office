@@ -122,7 +122,7 @@ fn round_trip() {
 
 /// A document of one paragraph per entry of `marks` with a note each (`Some` is the mark of its own of the note); the paragraph numbered `section_end` (0-based) ends the first section.
 /// Every section restarts the numbering where `restart` is "eachSect" and is vertical (`tbRl`) where `vertical` is.
-fn make_sections(name: &str, marks: &[Option<&str>], section_end: usize, restart: &str, vertical: bool) -> String {
+pub(super) fn make_sections(name: &str, marks: &[Option<&str>], section_end: usize, restart: &str, vertical: bool) -> String {
     let endnotes = false;
     use ibis_formats::ibis_ooxml::zip::{EntryMeta, Writer};
     let w = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";

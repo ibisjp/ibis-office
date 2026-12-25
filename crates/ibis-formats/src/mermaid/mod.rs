@@ -63,6 +63,7 @@ mod plantuml_non_uml;
 mod plantuml_style;
 mod text;
 pub mod diagrams;
+pub mod svg_block;
 #[cfg(test)]
 mod test_support;
 

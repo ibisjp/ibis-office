@@ -22,6 +22,7 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
         ("docx::justify164r_t01_t02_t04_t05_t06_mode14_squeezes_what_the_line_needs", mode14_squeezes_what_the_line_needs),
         ("docx::justify164r_t11_every_first_line_keeps_its_characters", every_first_line_keeps_its_characters),
         ("docx::justify164r_t13_a_line_both_modes_break_alike_is_set_alike", a_line_both_modes_break_alike_is_set_alike),
+        ("docx::justify164r_t03_mode14_p3_spread_starts_the_runs_where_word_sets_them", mode14_p3_spread),
         ("docx::justify164r_t24_mode14_the_space_after_the_last_character_is_not_on_the_line", mode14_the_space_after_the_last_character_is_not_on_the_line),
         ("docx::justify164v_t06_mode14_one_stop_gives_what_the_line_needs", || variants_pass("g1-", 14)),
         ("docx::justify164v_t07_mode14_several_stops_share_what_the_line_needs", || variants_pass("g2-", 14)),
@@ -35,7 +36,7 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
 
 /// Tools (not checks): `--ignored`.
 pub(crate) fn ignored() -> Vec<(&'static str, fn())> {
-    vec![("docx::justify164v_dump", variants_dump), ("docx::justify164_dump", dump), ("docx::justify164r_t03_mode14_p3_spread", mode14_p3_spread)]
+    vec![("docx::justify164v_dump", variants_dump), ("docx::justify164_dump", dump)]
 }
 
 /// The first line of each of the paragraphs of `file`: each character with its x and its advance.
@@ -273,14 +274,18 @@ fn a_line_both_modes_break_alike_is_set_alike() {
     }
 }
 
-/// T03 (D3: not yet a rule that holds for the changed documents of T24): mode 14's paragraph 3, a spread line with two spaces between Japanese and Latin. Word's PDF:
-/// す→n 16.36 pt, す to the あ after nn 33.88 pt.
+/// T03: mode 14's paragraph 3, a spread line with two spaces between Japanese and Latin, compared where Word set it: the starts of its runs in Word's PDF
+/// (`Tm`, scripts/corpus/word_pdf_runs.py), nn at 473.86 pt and the あ after it at 491.38 pt (Windows Word, 2026-12-20). Not the glyphs inside a run: Word's
+/// PDF writer moves them by `TJ` amounts that fall about 1/1000 em short at each gap it widens, so す is drawn 0.31 pt left of where Word set it and
+/// す→n reads 16.36 pt (tasks/doc/test-design/issue-164-reopen.md, section 8).
 fn mode14_p3_spread() {
     let l = &first_lines(MODE14)[2];
-    let su = l.iter().position(|g| g.0 == 'す').expect("す");
-    let a = (su + 1..l.len()).find(|&k| l[k].0 == 'あ').expect("あ");
-    println!("T03: す→n {:.2} (Word 16.36), す→あ {:.2} (Word 33.88)", step(l, su), l[a].1 - l[su].1);
-    assert!((step(l, su) - 16.36).abs() <= 0.25 && (l[a].1 - l[su].1 - 33.88).abs() <= 0.25);
+    let n = l.iter().position(|g| g.0 == 'n').expect("n");
+    let a = (n + 1..l.len()).find(|&k| l[k].0 == 'あ').expect("あ");
+    // The line starts at the left margin, 1080 twips: 54 pt in Word's PDF.
+    let left = l[0].1 - 54.0;
+    let (n_x, a_x) = (l[n].1 - left, l[a].1 - left);
+    assert!((n_x - 473.86).abs() <= 0.25 && (a_x - 491.38).abs() <= 0.25, "T03: nn at {n_x:.2} (Word 473.86), あ at {a_x:.2} (Word 491.38)");
 }
 
 /// T24 (#164 reopen): below mode 15 the automatic space after the last character a line would take is past the edge, not on the line: the line takes in

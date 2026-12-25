@@ -16,13 +16,13 @@ ibisOffice のブラウザー版は、静的なファイルの集まり（ロー
 
 いちばん手軽なのは `npm install @ibisjp/ibis-office` です（[npm から入れる](#npm-から入れる)）。同じファイルを、各リリースにアーカイブとしても付けています。
 
-リリースごとに、ブラウザー版をアーカイブにして添付しています。[v0.8.13](https://github.com/ibisjp/ibis-office/releases/tag/v0.8.13) のブラウザー版は、次の 3 つです。
+リリースごとに、ブラウザー版をアーカイブにして添付しています。[v0.8.14](https://github.com/ibisjp/ibis-office/releases/tag/v0.8.14) のブラウザー版は、次の 3 つです。
 
 | ファイル | 内容 |
 |---|---|
-| [`ibisOffice-0.8.13-Web.zip`](https://github.com/ibisjp/ibis-office/releases/download/v0.8.13/ibisOffice-0.8.13-Web.zip) | ブラウザー版 |
-| [`ibisOffice-0.8.13-Web.zip.sha256`](https://github.com/ibisjp/ibis-office/releases/download/v0.8.13/ibisOffice-0.8.13-Web.zip.sha256) | アーカイブの SHA-256 |
-| [`ibisOffice-0.8.13-Web.files.sha256`](https://github.com/ibisjp/ibis-office/releases/download/v0.8.13/ibisOffice-0.8.13-Web.files.sha256) | アーカイブの中の各ファイルのパスと SHA-256 |
+| [`ibisOffice-0.8.14-Web.zip`](https://github.com/ibisjp/ibis-office/releases/download/v0.8.14/ibisOffice-0.8.14-Web.zip) | ブラウザー版 |
+| [`ibisOffice-0.8.14-Web.zip.sha256`](https://github.com/ibisjp/ibis-office/releases/download/v0.8.14/ibisOffice-0.8.14-Web.zip.sha256) | アーカイブの SHA-256 |
+| [`ibisOffice-0.8.14-Web.files.sha256`](https://github.com/ibisjp/ibis-office/releases/download/v0.8.14/ibisOffice-0.8.14-Web.files.sha256) | アーカイブの中の各ファイルのパスと SHA-256 |
 
 各版のファイルは `https://github.com/ibisjp/ibis-office/releases/download/v<版>/<ファイル名>` にあります。公開したリリースのファイルは、後から変わりません。
 
@@ -46,10 +46,10 @@ Windows の PowerShell では、`(Get-FileHash ibisOffice-$V-Web.zip -Algorithm 
 
 ## npm から入れる
 
-同じファイルを npm の [`@ibisjp/ibis-office`](https://www.npmjs.com/package/@ibisjp/ibis-office) でも配っています。パッケージの版はリリースの版と同じです（`0.8.13` は v0.8.13 のブラウザー版）。ホストのローダー（ページが import するもの）と、エディターのファイル（`editor/`）が入っています。
+同じファイルを npm の [`@ibisjp/ibis-office`](https://www.npmjs.com/package/@ibisjp/ibis-office) でも配っています。パッケージの版はリリースの版と同じです（`0.8.14` は v0.8.14 のブラウザー版）。ホストのローダー（ページが import するもの）と、エディターのファイル（`editor/`）が入っています。
 
 ```sh
-npm install @ibisjp/ibis-office          # package.json に 1 行でも可："@ibisjp/ibis-office": "^0.8.13"
+npm install @ibisjp/ibis-office          # package.json に 1 行でも可："@ibisjp/ibis-office": "^0.8.14"
 npx ibis-office-copy public/ibisoffice   # エディターを public/ibisoffice/<版>/ に写す
 ```
 
@@ -75,10 +75,10 @@ npx ibis-office-copy public/ibisoffice   # エディターを public/ibisoffice/
 展開したフォルダーを、Web サーバーが静的ファイルとして配る場所に置き、**中のファイルは動かさずそのまま配ってください**。版ごとにフォルダーを分けるのがいちばん簡単です。
 
 ```text
-/ibisoffice/0.8.13/index.html
-/ibisoffice/0.8.13/main.js
-/ibisoffice/0.8.13/ibisoffice-host.js
-/ibisoffice/0.8.13/pkg/ibis_office_app_bg.wasm
+/ibisoffice/0.8.14/index.html
+/ibisoffice/0.8.14/main.js
+/ibisoffice/0.8.14/ibisoffice-host.js
+/ibisoffice/0.8.14/pkg/ibis_office_app_bg.wasm
 ...
 ```
 
@@ -149,15 +149,15 @@ options: {
 
 ### 文書を開く最小のページ
 
-ご自身のページがエディターを `iframe` に入れ、`attachIframe` でつなぎ、`load` に文書を渡します。次の例では、ページのサーバーがファイルを `/api/files/42`（例です。どんな保存先でもかまいません）に持ち、エディターは `/ibisoffice/0.8.13/` から配っています。
+ご自身のページがエディターを `iframe` に入れ、`attachIframe` でつなぎ、`load` に文書を渡します。次の例では、ページのサーバーがファイルを `/api/files/42`（例です。どんな保存先でもかまいません）に持ち、エディターは `/ibisoffice/0.8.14/` から配っています。
 
 ```html
 <!doctype html>
 <meta charset="utf-8">
-<iframe id="office" src="/ibisoffice/0.8.13/index.html?host=1"
+<iframe id="office" src="/ibisoffice/0.8.14/index.html?host=1"
         style="width:100%; height:100vh; border:0"></iframe>
 <script type="module">
-  import { attachIframe } from '/ibisoffice/0.8.13/ibisoffice-host.js';
+  import { attachIframe } from '/ibisoffice/0.8.14/ibisoffice-host.js';
 
   const handle = await attachIframe(document.getElementById('office'), {
     options: { locale: 'ja', user: { name: '山田太郎' }, ui: { closeButton: true, startWindow: false } },
@@ -242,6 +242,18 @@ options: {
 | `notify(notice \| null)` | 利用者への知らせを情報バーに出す：`{ level: 'info' \| 'warn' \| 'error', message, id? }`。同じ level の前の知らせを置き換えます。`null` で消す。 |
 | `snapshot()` | 今の中身 `{ name, bytes }`（保存と同じバイト列）。閉じる前の確認用。 |
 | `destroy()` | 後片付け。`iframe` を取り除く前に呼びます。 |
+| `listCommandCategories()` | ブラウザー版で使えるツールカタログのカテゴリ一覧（`HostToolCategory[]`：`id`・`title`・`description`・`count`）を返す。 |
+| `listCommands(category?)` | ブラウザー版で使えるツール一覧（`HostTool[]`：`name`・`description`・`inputSchema`・`readOnly`・`returnsContent`。ローカルファイルパスを取るツールは除外）を返す。カテゴリ `id` を渡すと絞り込む。 |
+| `runCommand(name, args?, options?)` | カタログのツールを名前で実行する（`options`：`{ signal?: AbortSignal, timeoutMs?: number }`、既定の上限は 60 秒＝`60000` ms）。`{ ok: true, value }` または `{ ok: false, error: { code, message, line?, partialChanges? } }` を返す。読み取り専用時は更新系を `code: 'readOnly'` で拒否する。 |
+| `newDocument(kind, name?)` | 白紙の `'docx'`・`'xlsx'`・`'pptx'` 文書を新規作成して開く。 |
+| `openBytes(name, bytes)` | `ArrayBuffer` から `.csv`・`.tsv`・`.xlsx`・`.xlsm`・`.docx`・`.pptx`・`.pdf` を開く（CSV/TSV は UTF-8 / CP932 自動判別。壊れたファイルや未対応形式は現在の文書を壊さずエラーで拒否）。 |
+| `setRange(sheet, ref, values)` | シート `sheet` の A1 範囲 `ref` に値または数式（`=...`）の 2 次元配列を書き込み再計算する（`HostToolResult` を返す）。 |
+| `getRangeTsv(sheet, ref, options?)` | 計算済みの値（`options.format: 'value'` 既定。日付は ISO 文字列、タブ・改行は空白に置換、引用符なし）または表示文字列（`'display'`）を TSV で返す。 |
+| `getRange(sheet, ref, options?)` | 計算済みの値（`options.format: 'value'` 既定）または表示文字列（`'display'`）を 2 次元の JSON 配列（`HostCellValue[][]`）で返す。 |
+| `insertChart(args)` | 開いている `xlsx`・`pptx`・`docx` 文書にグラフを挿入する（`HostToolResult` を返す）。 |
+| `addSlide(args?)` | 開いているプレゼンテーションにスライドを追加して選択する（`{ layout?, title?, body? }`、`HostToolResult` を返す）。 |
+| `insertPicture(bytes, args?)` | PNG / JPEG の `ArrayBuffer` を EXIF の向きを反映して挿入する（`args`：`{ fit?: 'slide' \| 'page' \| 'none', slideIndex?: number }`、`slideIndex` は 1 始まりで省略時は現在のスライド）。 |
+| `exportBytes(kind)` | 開いている文書を `'docx'`・`'xlsx'`・`'pptx'`（マクロは除去）または `'pdf'` として `{ name, bytes }`（`ArrayBuffer`）で書き出す。 |
 
 ### ホストが渡す関数（`host`）
 

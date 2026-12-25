@@ -8,7 +8,7 @@ use gpui_kit::component::button::Button;
 use gpui_kit::*;
 use std::collections::BTreeMap;
 
-thread_local! {
+ibis_tls::thread_local! {
     static ENABLED: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
     static BOUNDS: std::cell::RefCell<BTreeMap<String, Bounds<Pixels>>> = const { std::cell::RefCell::new(BTreeMap::new()) };
 }

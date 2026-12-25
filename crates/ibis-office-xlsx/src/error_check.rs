@@ -138,10 +138,9 @@ pub(crate) fn kind_id(kind: ErrorKind) -> &'static str {
     }
 }
 
+use ibis_office_base::kept_file;
+
 fn rules_path() -> Option<std::path::PathBuf> {
-    if cfg!(feature = "scenarios") {
-        return None;
-    }
     let base = crate::shell::app_data::base();
     Some(base?.join("ibisOffice").join("error-check.tsv"))
 }
@@ -170,28 +169,28 @@ fn serialize_rules(rules: &Rules) -> String {
     fields(&mut r).iter().zip(KEYS).map(|(v, k)| format!("{k}\t{}\n", if **v { 1 } else { 0 })).collect()
 }
 
-/// The rules saved (read once, before the first cell is checked).
+/// The rules saved (read before the first cell is checked, and again when another process has written them).
 pub(crate) fn ensure_rules() {
-    static LOADED: std::sync::Once = std::sync::Once::new();
-    LOADED.call_once(|| {
-        if let Some(text) = rules_path().and_then(|p| std::fs::read_to_string(p).ok()) {
-            ibis_doc_model::error_check::set_rules(parse_rules(&text));
-        }
-    });
+    static WATCH: kept_file::Watch = kept_file::Watch::new();
+    if let Some(text) = rules_path().and_then(|p| WATCH.changed(&p)) {
+        ibis_doc_model::error_check::set_rules(parse_rules(&text));
+    }
 }
 
-fn save_rules(rules: &Rules) {
-    ibis_doc_model::error_check::set_rules(*rules);
+/// The rules changed from `old`, as they were when the panel opened, to `new` (what another window changed meanwhile stays).
+fn save_rules(old: &Rules, new: &Rules) {
+    let mut rules = *new;
     if let Some(path) = rules_path() {
-        if let Some(parent) = path.parent() {
-            let _ = std::fs::create_dir_all(parent);
-        }
-        let _ = std::fs::write(path, serialize_rules(rules));
+        let _ = kept_file::change_lines(&path, &serialize_rules(old), &serialize_rules(new), |line| line.split('\t').next().unwrap_or(line));
+        rules = kept_file::held(&path).map_or(rules, |text| parse_rules(&text));
     }
+    ibis_doc_model::error_check::set_rules(rules);
 }
 
 pub(crate) struct ErrorOptionsPanel {
     pub(crate) rules: Rules,
+    /// The rules when the panel opened.
+    opened: Rules,
     pub(crate) ui: std::rc::Rc<std::cell::RefCell<std::collections::BTreeMap<String, Bounds<Pixels>>>>,
 }
 
@@ -213,7 +212,7 @@ impl BaseEditor {
     pub fn open_error_options_panel(&mut self, _window: &mut Window, cx: &mut Context<Self>) {
         self.commit_cell_edit(cx);
         ensure_rules();
-        let panel = ErrorOptionsPanel { rules: ibis_doc_model::error_check::rules(), ui: Default::default() };
+        let panel = ErrorOptionsPanel { rules: ibis_doc_model::error_check::rules(), opened: ibis_doc_model::error_check::rules(), ui: Default::default() };
         let state = self.wb_mut();
         state.close_settings();
         state.panels.error_options = Some(panel);
@@ -224,7 +223,7 @@ impl BaseEditor {
     /// OK: the rules in force, and saved.
     pub(crate) fn apply_error_options_panel(&mut self, cx: &mut Context<Self>) {
         if let Some(p) = self.wb_mut().panels.error_options.take() {
-            save_rules(&p.rules);
+            save_rules(&p.opened, &p.rules);
         }
         cx.notify();
     }

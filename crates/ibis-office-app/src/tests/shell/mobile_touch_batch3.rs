@@ -16,6 +16,7 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
         ("shell::b3_08_the_formula_bars_arrow_and_the_name_box", formula_bar_arrow),
         ("shell::b3_03_04_a_menu_rises_from_the_bar_and_stays_in_the_safe_area", menu_place),
         ("shell::b3_14_a_dialog_rises_above_the_soft_keyboard", dialog_above_keyboard),
+        ("shell::k0354_undo_and_redo_are_taken_before_the_keyboard_app", chords_before_the_keyboard_app),
         ("shell::b3_16_a_number_pads_key_events_type_their_digits_and_signs", ime_key_events),
         ("shell::b3_15_the_caret_of_a_sidebar_panels_field_is_in_view", sidebar_caret),
         ("shell::b3_12_the_quick_access_toolbar_is_called_toolbar_customize", renamed),
@@ -220,7 +221,8 @@ fn fields_and_rows() {
         probe::clear();
         s.update(|_, _, cx| cx.notify());
         s.settle();
-        heights.extend(probe::all().into_iter().filter(|id| id.ends_with("-box")).filter_map(|id| height_of(&id)));
+        // (The boxes of 拡張子の関連付け's buttons on a Mac are no fields: `every_part` looks at them.)
+        heights.extend(probe::all().into_iter().filter(|id| id.ends_with("-box") && !id.starts_with("settings-assoc-default-")).filter_map(|id| height_of(&id)));
         s.key("escape");
     }
     eprintln!("B3-01-02: the text fields of the settings window's pages: {heights:?}");
@@ -374,6 +376,8 @@ fn formula_bar_heights() {
 /// B3-08-01/02 (the arrow of the formula bar at the bottom of a narrow window: up when it is folded, down when it is widened), -03 (at the top the other way), -04 (a narrow window with the
 /// formula widened hides the name box and gives its room to the formula), -05 (a wide window keeps the name box).
 fn formula_bar_arrow() {
+    // A phone (#459: on Windows, macOS and Linux a narrow window keeps its bars on top, a touch screen or not; the bars at the bottom are iOS's and Android's).
+    let _phone = crate::shell::mobile_os::ForcedMobileOs::new();
     let _restore = TouchAuto;
     let _probe = probe::Probe::new();
     let arrow = || (probe::bounds("formula-bar-expand-up").is_some(), probe::bounds("formula-bar-expand-down").is_some());
@@ -434,6 +438,8 @@ fn open_menu(width: f32, height: f32, setting: Setting, id: crate::shell::chrome
 
 /// B3-03-01 (a menu that rises from the bar at the bottom ends where the bar begins), -04-01 (a menu is inside the safe area, above and below) and -04-R (with no safe area the place is the same).
 fn menu_place() {
+    // #459: a desktop (Windows, macOS, Linux) keeps its bars on top whatever its input; the bars at the bottom of a narrow window are a phone's or a tablet's (iOS, Android).
+    let _phone = crate::shell::mobile_os::ForcedMobileOs::new();
     use crate::shell::chrome::MenuId;
     let _restore = TouchAuto;
     let _probe = probe::Probe::new();
@@ -667,7 +673,8 @@ fn sidebar_caret() {
     let _restore = TouchAuto;
     crate::shell::settings::set(touch_mode::SETTING_KEY, Setting::Touch.value());
     let mut s = Scenario::open("test/editing/docx-report.docx");
-    s.size(1000., 640.);
+    // (Since K0375 the bars give their height to so low a window: 488 leaves the panel the 104 points it had in one of 640 with the bars, and it scrolls.)
+    s.size(1000., 488.);
     s.update(|e, _, cx| {
         e.set_touch_seen(true);
         e.soft_keyboard = crate::shell::keyboard_toolbar::SoftKeyboard { height: 340., kind: crate::shell::keyboard_toolbar::KeyboardKind::Docked, duration: 0.25 };
@@ -943,13 +950,13 @@ const DESIGN: &[(Design, &[&str])] = &[
     // The buttons and fields: 36 (B3-01-01, -02; the toolbar's icon buttons, the menu bar's, the status bar's ＜ ＞, the settings' number fields, the dropdowns' arrows).
     (Design::Is(36.0), &["align", "align-center", "align-left", "align-right", "background", "bold", "border-color", "border-color-23-menu", "borders", "borders-24-menu", "bullets", "bullets-33-menu", "checklist", "clear-format", "comma", "currency", "currency-3-menu", "decimal-less", "decimal-more", "equation", "fill", "fill-22-menu", "font-size-caret", "font-size-minus", "font-size-plus", "format-paint", "formatting-marks", "formula-bar-expand-up", "functions", "functions-42-menu", "halign", "highlight", "highlight-15-menu", "highlight-19-menu", "image", "indent-less", "indent-more", "insert-image", "insert-image-6-menu", "insert-line", "insert-line-8-menu", "insert-shape", "insert-shape-7-menu", "interaction-mode", "italic", "layout", "line-spacing", "link", "menu-search", "merge", "merge-25-menu", "name-box-dropdown", "new-slide", "new-slide-1-menu", "number-format", "numbered", "numbered-34-menu", "percent", "set-reading-order-left-to-right", "set-reading-order-right-to-left", "settings-ai-add", "settings-ai-add-empty", "settings-csv-font-size-box", "settings-export-resolution-box", "settings-grid-default-columns-box", "settings-grid-default-rows-box", "settings-interval-box", "settings-sheet-list-search-min-box", "spelling", "status-page-next", "status-page-prev", "strikethrough", "text-color", "text-color-14-menu", "text-color-18-menu", "theme", "tool-select", "tool-text", "transition", "transition-options", "transition-sound", "underline", "underline-13-menu", "underline-16-menu", "valign", "valign-bottom", "valign-center", "valign-top", "vertical-align", "wrap", "zoom-fit"]),
     // The buttons and fields that have a 1 px border: 36 whole, and the probe lies inside the border (the pixels of the cancel button of a dialog show the border 1 px outside the probe: `dialog_buttons`).
-    (Design::Is(34.0), &["cmyk-profile-file", "cmyk-profile-reset", "cmyk-profile-source", "dialog-default-close", "font", "font-size-edit", "settings-ai-log-delete", "settings-ai-log-folder", "settings-ai-log-open", "settings-assoc-default-set-docx", "settings-assoc-default-set-ofd", "settings-assoc-default-set-pptx", "settings-assoc-default-set-xlsx", "settings-assoc-default-set-xps", "settings-csv-font", "settings-formula-bar-font", "settings-language", "settings-momentum-reset", "settings-qat-customize", "settings-region", "settings-toolbar-customize-docx", "settings-toolbar-customize-pptx", "settings-toolbar-customize-xlsx", "settings-touch-mode", "settings-xml-views-open", "style"]),
+    (Design::Is(34.0), &["cmyk-profile-file", "cmyk-profile-reset", "cmyk-profile-source", "dialog-default-close", "font", "font-size-edit", "settings-ai-log-delete", "settings-ai-log-folder", "settings-ai-log-open", "settings-csv-font", "settings-formula-bar-font", "settings-language", "settings-momentum-reset", "settings-qat-customize", "settings-region", "settings-toolbar-customize-docx", "settings-toolbar-customize-pptx", "settings-toolbar-customize-xlsx", "settings-touch-mode", "settings-xml-views-open", "style"]),
     // The sheet tabs' row is 36 (B3-05-01) and its probe lies inside the border above.
     (Design::Is(35.0), &["sheet-add"]),
     // The title row's buttons are squares of the row's height, a finger's 40 (K0133, B2-09; not changed by K0148).
     // The menu bar's buttons fill its row: 40 with fingers (K0153 item 2, B4-02-02).
-    (Design::Is(40.0), &["editor-app-logo", "menu-button-menu.animations", "menu-button-menu.data", "menu-button-menu.design", "menu-button-menu.edit", "menu-button-menu.file", "menu-button-menu.formulas", "menu-button-menu.help", "menu-button-menu.insert", "menu-button-menu.layout", "menu-button-menu.mailings", "menu-button-menu.page-layout", "menu-button-menu.references", "menu-button-menu.review", "menu-button-menu.slide-show", "menu-button-menu.transitions", "menu-button-menu.view", "menu-button-menu.window"]),
-    (Design::Is(40.0), &["ai-assistant", "back-to-start", "help", "notes-pane", "outline", "redo", "show-comments", "sidebar", "thumbnails-pane", "title-draw", "undo"]),
+    (Design::Is(40.0), &["editor-app-logo", "menu-button-menu.animations", "menu-button-menu.data", "menu-button-menu.design", "menu-button-menu.edit", "menu-button-menu.file", "menu-button-menu.formulas", "menu-button-menu.help", "menu-button-menu.insert", "menu-button-menu.layout", "menu-button-menu.mailings", "menu-button-menu.page-layout", "menu-button-menu.references", "menu-button-menu.review", "menu-button-menu.slide-show", "menu-button-menu.transitions", "menu-button-menu.view", "menu-button-menu.window", "menu-button-overflow"]),
+    (Design::Is(40.0), &["ai-assistant", "back-to-start", "notes-pane", "outline", "redo", "show-comments", "sidebar", "thumbnails-pane", "title-draw", "undo"]),
     (Design::Free("a group that is empty when the width does not show it"), &["status-zoom-controls"]),
     (Design::Free("a thin line"), &["notes-divider", "tab-indicator-settings-tab", "pane-divider"]),
     (Design::Free("text"), &["start-version", "status-page"]),
@@ -959,8 +966,9 @@ const DESIGN: &[(Design, &[&str])] = &[
     // The settings window's tabs are pressed with a finger: a control's 36 (item 11 gives their width, the coordinator's decision of 2026-12-02 their height).
     (Design::Is(36.0), &["NamedInteger(\"settings-tab\", 0)", "NamedInteger(\"settings-tab\", 1)", "NamedInteger(\"settings-tab\", 2)", "NamedInteger(\"settings-tab\", 3)", "NamedInteger(\"settings-tab\", 4)", "NamedInteger(\"settings-tab\", 5)", "NamedInteger(\"settings-tab\", 6)", "NamedInteger(\"settings-tab\", 7)", "NamedInteger(\"settings-tab\", 8)", "NamedInteger(\"settings-tab\", 9)", "settings-tab", "settings-tabs"]),
     (Design::AtLeast(40.0), &["cmyk-profile", "cmyk-profile-simple", "settings-ai-apply-ask", "settings-ai-apply-auto", "settings-ai-send-log", "settings-check-updates", "settings-limited-grid", "settings-marks", "settings-scrollbars-always", "settings-autorecover", "settings-backup", "settings-csv-excel-compat", "settings-keep-unsaved", "settings-links-warning", "settings-snap-to-grid"]),
-    (Design::Free("a drawn mark of a selection (a 4 px handle): its touch target is not its drawn size"), &["note-handles", "pptx-selection-handles", "workspace-selection-handles"]),
-    (Design::Free("text"), &["about-powered", "about-url"]),
+    (Design::Free("a drawn mark of a selection (a 4 px handle): its touch target is not its drawn size"), &["note-handles", "pptx-selection-handles", "workspace-group-handles", "workspace-selection-handles"]),
+    // Links in the running text of About, as high as their line (about-privacy, added on 2026-12-23, is one of the same row).
+    (Design::Free("text"), &["about-powered", "about-url", "about-privacy", "about-licenses"]),
     (Design::Free("the start window's rows: the open row's height is fixed by B2-01-06 (44), the tiles are the pages' and the recent files take what is left"), &["start-open", "start-new-docx", "start-new-pptx", "start-new-row", "start-new-vsdx", "start-new-xlsx", "start-recent"]),
 ];
 
@@ -1157,6 +1165,14 @@ fn every_part() {
             for (label, parts) in all_screens {
                 for (id, height) in parts {
                     seen += 1;
+                    // The buttons of the Mac's 拡張子の関連付け wrap their label (K0238: `wrapping_action_button`), and the probe inside one has the label's height; its box is the button's. Which rows have a button
+                    // is the machine's (the application each format opens with).
+                    if id.starts_with("settings-assoc-default-set-") || id.starts_with("settings-assoc-default-restore-") {
+                        if id.ends_with("-box") && height < 35.5 {
+                            wrong.push(format!("{label} {width} phone-os {mobile_os}: {id} is {height}, a button is at least 36"));
+                        }
+                        continue;
+                    }
                     // A cancel button has a 1 px border and its probe lies inside it (34 is 36 whole), or it is a plain button of 36.
                     if id.ends_with("-cancel") && ((height - 34.0).abs() <= 0.5 || (height - 36.0).abs() <= 0.5) {
                         continue;
@@ -1208,6 +1224,8 @@ fn every_part() {
 
 /// B3-07-04: the formula bar at the bottom of a narrow window (fingers) is as high as the one at the top of a wide one, and is where it is said to be.
 fn formula_bar_bottom() {
+    // A phone (#459: on Windows, macOS and Linux a narrow window keeps its bars on top, a touch screen or not; the bars at the bottom are iOS's and Android's).
+    let _phone = crate::shell::mobile_os::ForcedMobileOs::new();
     let _restore = TouchAuto;
     let _probe = probe::Probe::new();
     let narrow = workbook(402., 800., Setting::Touch);
@@ -1224,6 +1242,8 @@ fn formula_bar_bottom() {
 /// B3-08-06: with the formula widened, turning the window (402 wide to 800 wide and back) keeps it widened (the bar stays taller than a folded one), and what depends on the width follows: the name box
 /// is hidden only in the narrow window, and the arrow points the way the bar (at the bottom or at the top) says.
 fn formula_bar_turns() {
+    // A phone (#459: on Windows, macOS and Linux a narrow window keeps its bars on top, a touch screen or not; the bars at the bottom are iOS's and Android's).
+    let _phone = crate::shell::mobile_os::ForcedMobileOs::new();
     let _restore = TouchAuto;
     let _probe = probe::Probe::new();
     let redraw = |s: &mut Scenario| {
@@ -1289,6 +1309,26 @@ fn ime_key_events() {
     }
 }
 
+/// K0354: Ctrl+Z, Ctrl+Shift+Z and Ctrl+Y are taken before the keyboard app; every other key is not (typing, the other shortcuts, with Alt or Meta held), and none while text is being composed.
+fn chords_before_the_keyboard_app() {
+    use ime_key::chord_before_ime;
+    let (y, z) = (53, 54);
+    assert_eq!(chord_before_ime(z, true, false, false, false, false), Some("ctrl-z"));
+    assert_eq!(chord_before_ime(z, true, true, false, false, false), Some("ctrl-shift-z"));
+    assert_eq!(chord_before_ime(y, true, false, false, false, false), Some("ctrl-y"));
+    for key in [y, z] {
+        for shift in [false, true] {
+            assert_eq!(chord_before_ime(key, false, shift, false, false, false), None, "{key} is typed");
+            assert_eq!(chord_before_ime(key, true, shift, true, false, false), None, "{key} with Alt");
+            assert_eq!(chord_before_ime(key, true, shift, false, true, false), None, "{key} with Meta");
+            assert_eq!(chord_before_ime(key, true, shift, false, false, true), None, "{key} while composing");
+        }
+    }
+    for key in (0..320).filter(|k| *k != y && *k != z) {
+        assert_eq!(chord_before_ime(key, true, false, false, false, false), None, "key {key} is not taken");
+    }
+}
+
 fn touch_at(s: &mut Scenario, phase: TouchPhase, at: gpui_kit::Point<gpui_kit::Pixels>) {
     s.dispatch(vec![PlatformInput::Touch(TouchEvent { id: TouchId(1), phase, position: at, predicted_position: None, force: None })]);
 }
@@ -1331,6 +1371,8 @@ fn long_press_does_not_focus_a_button() {
     use crate::shell::scenario::button_probe as probe;
     let _restore = TouchAuto;
     let _probe = probe::Probe::new();
+    // A phone's menu bar scrolls sideways with every menu in it. (#459: a desktop's narrow window folds the last ones into the ▾, a touch screen or not.)
+    let _phone = crate::shell::mobile_os::ForcedMobileOs::new();
     let mut s = phone(KINDS[0]);
     s.size(402., 800.);
     s.update(|_, _, cx| cx.notify());
@@ -1568,6 +1610,8 @@ fn bar_contents() {
 /// B3-02-03 and B3-06-03: in a narrow window with fingers the bars are at the bottom: status bar, then menu bar, then toolbar, each against the next (a bar's probe lies inside a 1 px border: 1.5 px
 /// is allowed), the last at the window's bottom, so that together they are the status bar's 36, the menu bar's 40 and the toolbar's 40 high; the toolbar is 40 as it is at the top.
 fn bottom_bars() {
+    // A phone (#459: on Windows, macOS and Linux a narrow window keeps its bars on top, a touch screen or not; the bars at the bottom are iOS's and Android's).
+    let _phone = crate::shell::mobile_os::ForcedMobileOs::new();
     let _restore = TouchAuto;
     let _probe = probe::Probe::new();
     for path in KINDS {

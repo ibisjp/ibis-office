@@ -133,6 +133,28 @@ fn fallback_typefaces_of_m85() {
     assert_eq!(fallback_typeface('\u{2200}'), Some("Cambria Math"));
     assert_eq!(fallback_typeface('\u{2600}'), Some("Segoe UI Symbol"));
     assert_eq!(fallback_typeface('\u{2473}'), Some("Cambria Math"));
+    // K0279 (2500-259F set apart in Century, Calibri, Candara and Trebuchet MS with eastAsia Yu Mincho): ─ ═ █ in Courier New, ┌ └ ┘ ├ ━ in MS Mincho,
+    // ╭ in Segoe UI Symbol, ▁ in Cambria Math; in Segoe UI (its family's table) ─ ═ █ in Arial and ┌ └ ━ in MS Gothic.
+    use ibis_doc_model::flow::fallback_typeface_in;
+    for c in "─═█▐".chars() {
+        assert_eq!(fallback_typeface(c), Some("Courier New"), "{c:?}");
+        assert_eq!(fallback_typeface_in("Segoe UI", c), Some("Arial"), "{c:?}");
+    }
+    for c in "┌└┘├━┼".chars() {
+        assert_eq!(fallback_typeface(c), Some("ＭＳ 明朝"), "{c:?}");
+        assert_eq!(fallback_typeface_in("Segoe UI", c), Some("ＭＳ ゴシック"), "{c:?}");
+    }
+    assert_eq!(fallback_typeface('╭'), Some("Segoe UI Symbol"));
+    assert_eq!(fallback_typeface_in("Segoe UI", '╭'), Some("Segoe UI Symbol"));
+    assert_eq!(fallback_typeface('▁'), Some("Cambria Math"));
+    // Excel (Calibri, Segoe UI and Candara cells alike): Word's Segoe UI table for 2500-259F, and nothing for the rest (not measured).
+    use ibis_doc_model::flow::excel_fallback_typeface;
+    for c in "─═█▐┌└━╭▁".chars() {
+        assert_eq!(excel_fallback_typeface(c), fallback_typeface_in("Segoe UI", c), "{c:?}");
+    }
+    for c in "■→※①a".chars() {
+        assert_eq!(excel_fallback_typeface(c), None, "{c:?}");
+    }
     // Not measured: none.
     for c in "a漢é㈱〒㎡".chars() {
         assert_eq!(fallback_typeface(c), None, "{c:?}");

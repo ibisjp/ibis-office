@@ -91,6 +91,8 @@ pub enum CursorPlace {
     FillCopy,
     /// What a press moves: a shape's frame, a selected shape (T10 T11, Office's four-way arrow, T26).
     Move,
+    /// Shapes dragged with the copy key: the arrow with a + (#478, as Word, Excel and PowerPoint show it).
+    ShapeCopying,
     /// A sizing handle of a shape, a box.
     Size(Sizing),
     /// An edge or a corner handle of a picture's crop: the cursor of the OS for resizing a window (the user, 12-07: "トリミングはウィンドウの
@@ -128,6 +130,7 @@ impl CursorPlace {
             CellsMoving => CursorStyle::ClosedHand,
             FillHandle => CursorStyle::Crosshair,
             Move => CursorStyle::Move,
+            ShapeCopying => CursorStyle::DragCopy,
             Size(Sizing::LeftRight) => CursorStyle::ResizeLeftRight,
             Size(Sizing::UpDown) => CursorStyle::ResizeUpDown,
             Size(Sizing::UpLeftDownRight) => CursorStyle::ResizeUpLeftDownRight,

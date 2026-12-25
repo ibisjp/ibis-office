@@ -39,12 +39,12 @@ fn xml_parts_come_through_the_package() {
     let unlisted: Vec<&String> = found.iter().filter(|n| !LISTED.iter().any(|(l, _)| l == n)).collect();
     assert!(unlisted.is_empty(), "these read an archive entry by themselves, round the nesting check of `Package::read`: {unlisted:?}");
     let package = std::fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("src/package.rs")).unwrap();
-    // In package.rs the entries are read in `read` and in `relationships`, and both check the nesting.
+    // In package.rs the entries are read in `read` alone, which checks the nesting (`relationships` goes through it since GitHub issue #499).
     let ppt = std::fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("src/ppt.rs")).unwrap();
     assert_eq!(ppt.matches("archive.read(").count(), 1, "ppt.rs reads an archive entry outside `xml_bytes`");
-    assert_eq!(package.matches("archive.read(").count(), 2, "package.rs reads an entry in a third place: check its nesting too");
-    // The third is `read_xml_stepped` (GitHub issue #418, D2): it unpacks a big part a slice at a time through `archive.open(` (so it is not one of the two `archive.read(` above) and checks the nesting
+    assert_eq!(package.matches("archive.read(").count(), 1, "package.rs reads an entry in a second place: check its nesting too");
+    // The other is `read_xml_stepped` (GitHub issue #418, D2): it unpacks a big part a slice at a time through `archive.open(` (so it is not the `archive.read(` above) and checks the nesting
     // of the whole part before it gives it back. `read_head` also opens an entry, for the first bytes only (what stands at the start of a part); it hands no part to a parser, so it needs no check.
     assert_eq!(package.matches("archive.open(").count(), 2, "package.rs opens an entry in a third place (`read_xml_stepped`, `read_head`): say what it does and check its nesting");
-    assert_eq!(package.matches("nesting::check_bytes(").count(), 3, "each of them (`read`, `relationships`, `read_xml_stepped`) checks XML limits");
+    assert_eq!(package.matches("nesting::check_bytes(").count(), 2, "each of them (`read`, `read_xml_stepped`) checks XML limits");
 }

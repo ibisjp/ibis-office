@@ -208,11 +208,11 @@ impl SourceEntry {
 }
 
 fn escape_field(s: &str) -> String {
-    s.replace('\\', "\\\\").replace('\t', "\\t").replace('\n', "\\n")
+    s.replace('\\', "\\\\").replace('\t', "\\t").replace('\n', "\\n").replace('\r', "\\r")
 }
 
 fn unescape_field(s: &str) -> String {
-    s.replace("\\n", "\n").replace("\\t", "\t").replace("\\\\", "\\")
+    crate::shell::kept_file::unescape(s)
 }
 
 pub(crate) fn encode_sources(sources: &[SourceEntry]) -> String {
@@ -234,10 +234,7 @@ pub(crate) const DOC_SOURCES_VAR: &str = "_sources";
 /// マスター一覧の読込
 pub(crate) fn load_master_sources() -> Vec<SourceEntry> {
     if let Some(data) = crate::shell::settings::get(MASTER_SOURCES_KEY) {
-        let entries = decode_sources(&data);
-        if !entries.is_empty() {
-            return entries;
-        }
+        return decode_sources(&data);
     }
     // 既定のサンプルエントリ
     vec![
@@ -255,9 +252,10 @@ pub(crate) fn load_master_sources() -> Vec<SourceEntry> {
 }
 
 /// マスター一覧の保存
-pub(crate) fn save_master_sources(sources: &[SourceEntry]) {
-    let data = encode_sources(sources);
-    crate::shell::settings::set(MASTER_SOURCES_KEY, &data);
+/// （`old` はこのウィンドウが読んだ時の一覧。ほかのウィンドウが足した・消したものはそのまま残る）
+pub(crate) fn save_master_sources(old: &[SourceEntry], new: &[SourceEntry]) {
+    let lines = |list: &[SourceEntry]| list.iter().map(SourceEntry::encode).collect::<Vec<_>>();
+    crate::shell::settings::update_list(MASTER_SOURCES_KEY, '\r', &lines(old), &lines(new));
 }
 
 /// 文書一覧の読込（doc_variables["_sources"] と CITATION フィールドの結合）
@@ -426,6 +424,7 @@ impl BaseEditor {
             let Some(s) = self.doc_state() else { return };
             s.source_manager.as_ref().map(|m| m.master_list.clone()).unwrap_or_default()
         };
+        let before = master.clone();
 
         if let Some(pos) = master.iter().position(|s| s.tag.eq_ignore_ascii_case(&entry.tag)) {
             master[pos] = entry.clone();
@@ -434,7 +433,7 @@ impl BaseEditor {
             master.sort_by(|a, b| a.tag.to_lowercase().cmp(&b.tag.to_lowercase()));
         }
 
-        save_master_sources(&master);
+        save_master_sources(&before, &master);
 
         if let Some(s) = self.doc_state_mut().and_then(|s| s.source_manager.as_mut()) {
             s.master_list = master;
@@ -456,9 +455,10 @@ impl BaseEditor {
                 let Some(s) = self.doc_state_mut().and_then(|s| s.source_manager.as_mut()) else { return };
                 if let Some(idx) = s.selected_master {
                     if idx < s.master_list.len() {
+                        let before = s.master_list.clone();
                         let removed = s.master_list.remove(idx);
                         s.selected_master = None;
-                        save_master_sources(&s.master_list);
+                        save_master_sources(&before, &s.master_list);
                         s.message = Some(crate::shell::i18n::format("docx.source-manager.deleted-master", &[("tag", &removed.tag)]));
                     }
                 }
@@ -641,6 +641,7 @@ impl BaseEditor {
         match target {
             ActiveList::Master => {
                 let Some(s) = self.doc_state_mut().and_then(|s| s.source_manager.as_mut()) else { return };
+                let before = s.master_list.clone();
                 if is_new {
                     if let Some(pos) = s.master_list.iter().position(|x| x.tag.eq_ignore_ascii_case(&entry.tag)) {
                         s.master_list[pos] = entry.clone();
@@ -651,7 +652,7 @@ impl BaseEditor {
                     s.master_list[pos] = entry.clone();
                 }
                 s.master_list.sort_by(|a, b| a.tag.to_lowercase().cmp(&b.tag.to_lowercase()));
-                save_master_sources(&s.master_list);
+                save_master_sources(&before, &s.master_list);
                 s.edit_form = None;
                 s.message = Some(crate::shell::i18n::format("docx.source-manager.saved-master2", &[("tag", &entry.tag)]));
             }

@@ -28,6 +28,7 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
         ("shell::k0133_t10_popups_stay_above_the_keyboard", t10_popups_above_the_keyboard as fn()),
         ("docx::k0133_t12_the_back_button", t12_back_button as fn()),
         ("shell::k0133_t07_the_lists_stay_in_the_safe_area", t07_lists_stay_in_the_safe_area as fn()),
+        ("shell::phone_menu_search_is_in_the_window", the_menu_search_is_in_a_phones_window),
         ("shell::k0133_t08_a_tap_outside_a_list_only_closes_it", t08_an_outside_tap_only_closes as fn()),
         ("docx::k0133_t09_a_tapped_item_of_the_style_list_applies", t09_a_tapped_item_applies as fn()),
         ("docx::k0133_t09_a_quick_tap_on_an_item_applies", t09_a_quick_tap_on_an_item_applies as fn()),
@@ -241,6 +242,8 @@ fn toolbar_children(s: &mut Scenario) -> ((f32, f32), Vec<(String, f32, f32)>) {
 }
 
 fn t06_toolbar_row() {
+    // A phone (#459: the narrow window's bars scroll sideways with all their buttons on iOS and Android; a desktop folds them into the ︙).
+    let _phone = crate::shell::mobile_os::ForcedMobileOs::new();
     let _probe = buttons::Probe::new();
     for kind in KINDS {
         for width in [402., 1000.] {
@@ -273,6 +276,8 @@ fn t06_toolbar_row() {
 // Item 13 (T-13): the arrows of the sheet tabs are not shown where the bars are at the bottom (a narrow window).
 
 fn t13_sheet_tab_arrows() {
+    // #459: a desktop (Windows, macOS, Linux) keeps its bars on top whatever its input; the bars at the bottom of a narrow window are a phone's or a tablet's (iOS, Android).
+    let _phone = crate::shell::mobile_os::ForcedMobileOs::new();
     let _probe = buttons::Probe::new();
     for (setting, width, shown) in [(Setting::Touch, 402., false), (Setting::Mouse, 402., false), (Setting::Touch, 719., false), (Setting::Mouse, 720., true), (Setting::Touch, 720., true), (Setting::Mouse, 1000., true)] {
         let _m = Mode::new(setting);
@@ -509,13 +514,27 @@ fn phone_docx() -> Scenario {
     let mut s = Scenario::open("test/editing/docx-report.docx");
     s.use_test_clock();
     s.size(402., 800.);
+    s.fit_page_as_a_phone();
     s.update(|e, _, _| e.set_touch_seen(true));
     s.settle();
     probed(&mut s);
     s
 }
 
+/// The row of the open style list whose style the paragraph does not have and that can be chosen, with its label. (The list's first line is 「スタイルメニュー」 since K0286: it opens a submenu.)
+fn another_style_row(s: &mut Scenario) -> (String, String) {
+    let (ix, label) = s.with(|e, _| {
+        let items = &e.toolbar_search_popup_items.as_ref().expect("the style list is open").1;
+        let (ix, item) = items.iter().enumerate().find(|(_, i)| i.submenu.is_none() && i.enabled() && !i.checked && i.id.starts_with("docx.style.")).expect("another style to choose");
+        (ix, item.label.to_string())
+    });
+    let row = rows_of("style").into_iter().find(|r| r.0.ends_with(&format!(", {ix})"))).unwrap_or_else(|| panic!("the row of {label} ({ix}) is drawn")).0;
+    (row, label)
+}
+
 fn t07_lists_stay_in_the_safe_area() {
+    // A phone (#459: on Windows, macOS and Linux a narrow window keeps its bars on top, a touch screen or not; the bars at the bottom are iOS's and Android's).
+    let _phone = crate::shell::mobile_os::ForcedMobileOs::new();
     let _probe = buttons::Probe::new();
     let _m = Mode::new(Setting::Touch);
     let _area = crate::shell::safe_area::ForcedSafeArea::new([0.0, 32.0, 0.0, 24.0]);
@@ -538,6 +557,29 @@ fn t07_lists_stay_in_the_safe_area() {
     let menu = s.with(|e, _| e.open_menu.as_ref().map(|m| m.popup_entity().clone())).expect("the menu is open");
     let popup = s.with_app(|cx| menu.read(cx).painted_bounds());
     assert!(f32::from(popup.bottom()) <= 776.5 && f32::from(popup.top()) >= 31.5, "T-07-05: the File menu is in the safe area: {popup:?}");
+}
+
+/// (Found on Android 2026-12-24: the list of the menu search went out of an upright phone's window at the right.)
+fn the_menu_search_is_in_a_phones_window() {
+    let _phone = crate::shell::mobile_os::ForcedMobileOs::new();
+    let _probe = buttons::Probe::new();
+    let _m = Mode::new(Setting::Touch);
+    let mut s = phone_docx();
+    for width in [360., 402.] {
+        s.size(width, 800.);
+        s.update(|e, w, cx| e.open_toolbar_menu_search(w, cx));
+        s.settle();
+        probed(&mut s);
+        let surface = b("dropdown-surface").unwrap_or_else(|| panic!("the search is open: {:?}", buttons::all()));
+        assert!(surface.0 >= -0.5 && surface.0 + surface.2 <= width + 0.5, "{width}: the list {surface:?} is in the window");
+        // The commands' names are read, their places give way. (The first rows: the history's and the heading's have no place.)
+        let names: Vec<_> = (0..40).filter_map(|n| b(&format!("searchable-name-{n}"))).collect();
+        assert!(names.len() > 5, "{width}: the names of the commands are drawn: {}", names.len());
+        assert!(names.iter().all(|n| n.2 >= 5. && n.0 >= surface.0 && n.0 + n.2 <= surface.0 + surface.2), "{width}: the names {names:?} are in the list {surface:?}");
+        s.key("escape");
+        s.settle();
+        probed(&mut s);
+    }
 }
 
 fn t08_an_outside_tap_only_closes() {
@@ -576,13 +618,7 @@ fn t09_a_tapped_item_applies() {
     probed(&mut s);
     let rows = rows_of("style");
     assert!(rows.len() > 2, "T-09 setup: the list has rows");
-    let selected = s.with(|e, _| e.toolbar_search_popup_items.as_ref().unwrap().1.iter().position(|i| i.checked).unwrap_or(0));
-    let target = rows.iter().find(|r| !r.0.ends_with(&format!(", {selected})"))).expect("another row").0.clone();
-    let wanted_label = s.with(|e, _| {
-        let items = &e.toolbar_search_popup_items.as_ref().unwrap().1;
-        let ix: usize = target.rsplit(", ").next().unwrap().trim_end_matches(')').parse().unwrap();
-        items[ix].label.to_string()
-    });
+    let (target, wanted_label) = another_style_row(&mut s);
     tap(&mut s, center(&target));
     assert!(s.with(|e, _| e.toolbar_search_open.is_none()), "T-09-01: the list closes");
     let style = style_of(&mut s);
@@ -615,7 +651,7 @@ fn t05_no_keyboard_on_new_and_open() {
     let mut s = Scenario::open("test/editing/docx-report.docx");
     s.use_test_clock();
     s.size(402., 800.);
-    s.settle();
+    s.fit_page_as_a_phone();
     s.advance_ms(1000);
     assert!(!s.update(|e, w, cx| e.accepts_text_now(w, cx)), "T-05-02: a file that was opened takes no typing");
     // T-05-03: a tap on the text brings the keyboard.
@@ -629,6 +665,8 @@ fn t05_no_keyboard_on_new_and_open() {
 // Item 10 (T-10): the soft keyboard: what a popup may cover ends where the keyboard begins.
 
 fn t10_popups_above_the_keyboard() {
+    // A phone (#459: on Windows, macOS and Linux a narrow window keeps its bars on top, a touch screen or not; the bars at the bottom are iOS's and Android's).
+    let _phone = crate::shell::mobile_os::ForcedMobileOs::new();
     use crate::shell::keyboard_toolbar::{KeyboardKind, SoftKeyboard};
     // T-10-01: the bottom of the area that a popup keeps to is the system's and the keyboard's together.
     assert_eq!(crate::shell::safe_area::bottom_with_keyboard(24.0, 300.0), 324.0);
@@ -1006,8 +1044,8 @@ fn t11_edge_colors_are_the_title_rows() {
 }
 
 fn t20_splash_resources() {
-    let root = crate::shell::scenario::repo_root();
-    let read = |p: &str| std::fs::read_to_string(root.join(p)).unwrap_or_else(|e| panic!("{p}: {e}"));
+    // The Android project (apps/) is not in the public tree: there the scenario is skipped.
+    let read = |p: &str| ibis_doc_model::test_fixture::require_app_text(p);
     let manifest = read("apps/android/AndroidManifest.xml");
     assert!(manifest.contains("android:theme=\"@style/IbisTheme\""), "T-20-01: the activity's theme is the splash's");
     let styles = read("apps/android/res/values/styles.xml");
@@ -1084,9 +1122,7 @@ fn t09_a_slightly_moving_tap_applies_and_a_drag_does_not() {
         let id = toolbar_button("style");
         tap(&mut s, center(&id));
         probed(&mut s);
-        let rows = rows_of("style");
-        let selected = s.with(|e, _| e.toolbar_search_popup_items.as_ref().unwrap().1.iter().position(|i| i.checked).unwrap_or(0));
-        let target = rows.iter().find(|r| !r.0.ends_with(&format!(", {selected})"))).expect("another row").0.clone();
+        let (target, _) = another_style_row(&mut s);
         let before = style_of(&mut s);
         let (x, y) = center(&target);
         s.dispatch(vec![touch_event(TouchPhase::Started, point(px(x), px(y)))]);
@@ -1127,9 +1163,7 @@ fn t09_a_quick_tap_on_an_item_applies() {
     let before = style_of(&mut s);
     quick_tap(&mut s, center(&toolbar_button("style")));
     probed(&mut s);
-    let rows = rows_of("style");
-    let selected = s.with(|e, _| e.toolbar_search_popup_items.as_ref().unwrap().1.iter().position(|i| i.checked).unwrap_or(0));
-    let target = rows.iter().find(|r| !r.0.ends_with(&format!(", {selected})"))).expect("another row").0.clone();
+    let (target, _) = another_style_row(&mut s);
     quick_tap(&mut s, center(&target));
     assert!(s.with(|e, _| e.toolbar_search_open.is_none()), "T-09-07: a tap as Android makes it closes the list");
     assert_ne!(style_of(&mut s), before, "T-09-07: and applies the item");

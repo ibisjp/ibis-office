@@ -12,7 +12,7 @@ use crate::shell::palette::rgb;
 use ibis_doc_model::{CharacterFormat, ChartType, Color, Fill, GradientPath, LineSpacing, ListKind, MediaStart, MediaVolume, ParagraphFormat, Rgb, ShapeKind, Stroke, TextAlign};
 
 use super::editing::{Align, ArrowKind, CHANGE_SHAPE_IDS, COLORS, LineKind, Order, SHAPES, SelectionKind, TableOption, Tool, WIDTHS};
-use crate::shell::chrome::{Handler, MenuEntry, MenuId, MenuItem, Menus, SidebarPanel, Submenu, ToolButton, ToolItem};
+use crate::shell::chrome::{Handler, MenuEntry, MenuItem, Menus, SidebarPanel, Submenu, ToolButton, ToolItem};
 use crate::shell::editor::BaseEditor;
 use crate::ext::*;
 
@@ -20,8 +20,9 @@ fn sep() -> ToolItem {
     ToolItem::Separator
 }
 
+/// (K0283: traced in the scenarios: `chrome::traced`.)
 fn handler(f: impl Fn(&mut BaseEditor, &mut Window, &mut Context<BaseEditor>) + 'static) -> Handler {
-    std::rc::Rc::new(f)
+    crate::shell::chrome::traced("", f)
 }
 
 /// Replace the items of submenu `id` (in any menu).
@@ -172,45 +173,45 @@ fn format_copy_items(editor: &BaseEditor) -> Vec<MenuEntry> {
     ]
 }
 
-pub(crate) fn crop_items() -> Vec<MenuEntry> {
+pub(crate) fn crop_items(enabled: bool) -> Vec<MenuEntry> {
     use ibis_doc_model::Crop;
     vec![
-        MenuItem::new("pptx.crop.mode", "_shell.crop-mode").icon("crop").on(|e, w, cx| e.begin_crop_mode(w, cx)).into(),
+        MenuItem::new("pptx.crop.mode", "_shell.crop-mode").disabled(!enabled).icon("crop").on(|e, w, cx| e.begin_crop_mode(w, cx)).into(),
         MenuEntry::Separator,
-        MenuItem::tr("pptx.crop.left").on(|e, _, cx| e.crop_selected_pictures(Crop { left: 10_000, ..Default::default() }, cx)).into(),
-        MenuItem::tr("pptx.crop.right").on(|e, _, cx| e.crop_selected_pictures(Crop { right: 10_000, ..Default::default() }, cx)).into(),
-        MenuItem::tr("pptx.crop.top").on(|e, _, cx| e.crop_selected_pictures(Crop { top: 10_000, ..Default::default() }, cx)).into(),
-        MenuItem::tr("pptx.crop.bottom").on(|e, _, cx| e.crop_selected_pictures(Crop { bottom: 10_000, ..Default::default() }, cx)).into(),
-        MenuItem::tr("pptx.crop.center").on(|e, _, cx| e.crop_selected_pictures(Crop { left: 10_000, top: 10_000, right: 10_000, bottom: 10_000 }, cx)).into(),
+        MenuItem::tr("pptx.crop.left").disabled(!enabled).on(|e, _, cx| e.crop_selected_pictures(Crop { left: 10_000, ..Default::default() }, cx)).into(),
+        MenuItem::tr("pptx.crop.right").disabled(!enabled).on(|e, _, cx| e.crop_selected_pictures(Crop { right: 10_000, ..Default::default() }, cx)).into(),
+        MenuItem::tr("pptx.crop.top").disabled(!enabled).on(|e, _, cx| e.crop_selected_pictures(Crop { top: 10_000, ..Default::default() }, cx)).into(),
+        MenuItem::tr("pptx.crop.bottom").disabled(!enabled).on(|e, _, cx| e.crop_selected_pictures(Crop { bottom: 10_000, ..Default::default() }, cx)).into(),
+        MenuItem::tr("pptx.crop.center").disabled(!enabled).on(|e, _, cx| e.crop_selected_pictures(Crop { left: 10_000, top: 10_000, right: 10_000, bottom: 10_000 }, cx)).into(),
         MenuEntry::Separator,
         Submenu::tr("pptx.crop.aspect", "crop", vec![
-            MenuItem::tr("pptx.crop.aspect.1-1").on(|e, _, cx| e.crop_selected_pictures_aspect(1, 1, cx)).into(),
+            MenuItem::tr("pptx.crop.aspect.1-1").disabled(!enabled).on(|e, _, cx| e.crop_selected_pictures_aspect(1, 1, cx)).into(),
             MenuEntry::Separator,
             Submenu::tr("pptx.crop.aspect.portrait", "crop", vec![
-                MenuItem::tr("pptx.crop.aspect.2-3").on(|e, _, cx| e.crop_selected_pictures_aspect(2, 3, cx)).into(),
-                MenuItem::tr("pptx.crop.aspect.3-4").on(|e, _, cx| e.crop_selected_pictures_aspect(3, 4, cx)).into(),
-                MenuItem::tr("pptx.crop.aspect.3-5").on(|e, _, cx| e.crop_selected_pictures_aspect(3, 5, cx)).into(),
-                MenuItem::tr("pptx.crop.aspect.4-5").on(|e, _, cx| e.crop_selected_pictures_aspect(4, 5, cx)).into(),
-                MenuItem::tr("pptx.crop.aspect.9-16").on(|e, _, cx| e.crop_selected_pictures_aspect(9, 16, cx)).into(),
+                MenuItem::tr("pptx.crop.aspect.2-3").disabled(!enabled).on(|e, _, cx| e.crop_selected_pictures_aspect(2, 3, cx)).into(),
+                MenuItem::tr("pptx.crop.aspect.3-4").disabled(!enabled).on(|e, _, cx| e.crop_selected_pictures_aspect(3, 4, cx)).into(),
+                MenuItem::tr("pptx.crop.aspect.3-5").disabled(!enabled).on(|e, _, cx| e.crop_selected_pictures_aspect(3, 5, cx)).into(),
+                MenuItem::tr("pptx.crop.aspect.4-5").disabled(!enabled).on(|e, _, cx| e.crop_selected_pictures_aspect(4, 5, cx)).into(),
+                MenuItem::tr("pptx.crop.aspect.9-16").disabled(!enabled).on(|e, _, cx| e.crop_selected_pictures_aspect(9, 16, cx)).into(),
             ]).into(),
             Submenu::tr("pptx.crop.aspect.landscape", "crop", vec![
-                MenuItem::tr("pptx.crop.aspect.3-2").on(|e, _, cx| e.crop_selected_pictures_aspect(3, 2, cx)).into(),
-                MenuItem::tr("pptx.crop.aspect.4-3").on(|e, _, cx| e.crop_selected_pictures_aspect(4, 3, cx)).into(),
-                MenuItem::tr("pptx.crop.aspect.5-3").on(|e, _, cx| e.crop_selected_pictures_aspect(5, 3, cx)).into(),
-                MenuItem::tr("pptx.crop.aspect.5-4").on(|e, _, cx| e.crop_selected_pictures_aspect(5, 4, cx)).into(),
-                MenuItem::tr("pptx.crop.aspect.16-9").on(|e, _, cx| e.crop_selected_pictures_aspect(16, 9, cx)).into(),
-                MenuItem::tr("pptx.crop.aspect.16-10").on(|e, _, cx| e.crop_selected_pictures_aspect(16, 10, cx)).into(),
+                MenuItem::tr("pptx.crop.aspect.3-2").disabled(!enabled).on(|e, _, cx| e.crop_selected_pictures_aspect(3, 2, cx)).into(),
+                MenuItem::tr("pptx.crop.aspect.4-3").disabled(!enabled).on(|e, _, cx| e.crop_selected_pictures_aspect(4, 3, cx)).into(),
+                MenuItem::tr("pptx.crop.aspect.5-3").disabled(!enabled).on(|e, _, cx| e.crop_selected_pictures_aspect(5, 3, cx)).into(),
+                MenuItem::tr("pptx.crop.aspect.5-4").disabled(!enabled).on(|e, _, cx| e.crop_selected_pictures_aspect(5, 4, cx)).into(),
+                MenuItem::tr("pptx.crop.aspect.16-9").disabled(!enabled).on(|e, _, cx| e.crop_selected_pictures_aspect(16, 9, cx)).into(),
+                MenuItem::tr("pptx.crop.aspect.16-10").disabled(!enabled).on(|e, _, cx| e.crop_selected_pictures_aspect(16, 10, cx)).into(),
             ]).into(),
         ]).into(),
         Submenu::tr("pptx.crop.shape", "crop", vec![
-            MenuItem::tr("pptx.crop.shape.rect").on(|e, _, cx| e.crop_selected_pictures_corner(0, cx)).into(),
-            MenuItem::tr("pptx.crop.shape.round-small").on(|e, _, cx| e.crop_selected_pictures_corner(10_000, cx)).into(),
-            MenuItem::tr("pptx.crop.shape.round-medium").on(|e, _, cx| e.crop_selected_pictures_corner(20_000, cx)).into(),
-            MenuItem::tr("pptx.crop.shape.round-large").on(|e, _, cx| e.crop_selected_pictures_corner(33_333, cx)).into(),
-            MenuItem::tr("pptx.crop.shape.round-full").on(|e, _, cx| e.crop_selected_pictures_corner(50_000, cx)).into(),
+            MenuItem::tr("pptx.crop.shape.rect").disabled(!enabled).on(|e, _, cx| e.crop_selected_pictures_corner(0, cx)).into(),
+            MenuItem::tr("pptx.crop.shape.round-small").disabled(!enabled).on(|e, _, cx| e.crop_selected_pictures_corner(10_000, cx)).into(),
+            MenuItem::tr("pptx.crop.shape.round-medium").disabled(!enabled).on(|e, _, cx| e.crop_selected_pictures_corner(20_000, cx)).into(),
+            MenuItem::tr("pptx.crop.shape.round-large").disabled(!enabled).on(|e, _, cx| e.crop_selected_pictures_corner(33_333, cx)).into(),
+            MenuItem::tr("pptx.crop.shape.round-full").disabled(!enabled).on(|e, _, cx| e.crop_selected_pictures_corner(50_000, cx)).into(),
         ]).into(),
         MenuEntry::Separator,
-        MenuItem::tr("pptx.crop.custom").on(|e, w, cx| e.open_crop_panel(w, cx)).into(),
+        MenuItem::tr("pptx.crop.custom").disabled(!enabled).on(|e, w, cx| e.open_crop_panel(w, cx)).into(),
     ]
 }
 
@@ -679,12 +680,13 @@ fn layout_items(editor: &BaseEditor) -> Vec<MenuEntry> {
 // The theme palette and effect menu items are with the theme panel they apply (shell/theme_panel.rs): the formats share it.
 pub use crate::shell::chart_panel::chart_type_items_for;
 pub use crate::shell::shape_items::smartart_insert_items;
-pub use crate::shell::theme_panel::{theme_effects_items, theme_palette_items, theme_palette_selected_items};
+pub use crate::shell::theme_panel::{theme_effects_items, theme_fonts_items, theme_palette_items, theme_palette_selected_items};
 
 pub(crate) fn theme_menu(editor: &BaseEditor) -> Vec<MenuEntry> {
     vec![
         Submenu::tr("pptx.theme.palette", "palette", theme_palette_items(editor)).into(),
         Submenu::tr("pptx.theme.palette-selected", "palette", theme_palette_selected_items(editor)).into(),
+        Submenu::tr("pptx.theme-fonts", "font_download", theme_fonts_items(editor)).into(),
         Submenu::tr("pptx.theme.effects", "auto_awesome", theme_effects_items(editor)).into(),
         MenuEntry::Separator,
         MenuItem::tr("pptx.theme-colors").icon("tune").on(|e, w, cx| e.open_theme_panel(w, cx)).into(),
@@ -765,12 +767,20 @@ pub(crate) fn menus(editor: &BaseEditor, menus: &mut Menus) {
             MenuItem::tr("pptx.cut-slide").disabled(editor.presentation().slides.len() < 2).on(|e, w, cx| e.cut_current_slide(w, cx)).into(),
             MenuItem::tr("pptx.paste-slide").disabled(!has_clip).on(|e, w, cx| { e.paste_slides(w, cx); }).into(),
             MenuItem::tr("pptx.paste-slide-keep").disabled(!has_clip).on(|e, w, cx| { e.paste_slides_keeping_formatting(w, cx); }).into(),
+            MenuItem::tr("pptx.paste-picture")
+                .icon("image")
+                .disabled(
+                    editor.is_read_only()
+                        || editor.is_pptx_mark_as_final()
+                        || editor.is_pptx_read_only_blocked()
+                        || !crate::shell::native_shape_clipboard::has_cell_picture(),
+                )
+                .on(|e, w, cx| {
+                    e.paste_cells_as_picture(w, cx);
+                })
+                .into(),
         ];
-        let items = menus.items_mut(MenuId::Slide);
-        let at = items.iter().position(|e| matches!(e, MenuEntry::Item(i) if i.id == "pptx.duplicate-slide")).map_or(items.len(), |i| i + 1);
-        for (k, entry) in entries.into_iter().enumerate() {
-            items.insert(at + k, entry);
-        }
+        menus.register_all(entries);
     }
     // アニメーションのコピー・貼り付け（書式のコピー・貼り付けの直後）.
     {
@@ -780,11 +790,7 @@ pub(crate) fn menus(editor: &BaseEditor, menus: &mut Menus) {
             MenuItem::tr("pptx.animation.copy").shortcut("⌥⇧⌘C").disabled(!can_copy).on(|e, _, cx| e.copy_shape_animations(cx)).into(),
             MenuItem::tr("pptx.animation.paste").shortcut("⌥⇧⌘V").disabled(!can_paste).on(|e, _, cx| e.paste_shape_animations(cx)).into(),
         ];
-        let items = menus.items_mut(MenuId::Edit);
-        let at = items.iter().position(|e| matches!(e, MenuEntry::Item(i) if i.id == "edit.paste-format")).map_or(items.len(), |i| i + 1);
-        for (k, entry) in anim_entries.into_iter().enumerate() {
-            items.insert(at + k, entry);
-        }
+        menus.register_all(anim_entries);
     }
     // ファイル情報・プロパティパネル
     menus.connect("file.info", |this, window, cx| this.open_presentation_properties_panel(window, cx));
@@ -800,81 +806,57 @@ pub(crate) fn menus(editor: &BaseEditor, menus: &mut Menus) {
     menus.connect("pptx.mark-as-final", |this, _, cx| this.toggle_pptx_mark_as_final(cx));
     menus.connect("pptx.read-only-recommended", |this, _, cx| this.toggle_pptx_read_only_recommended(cx));
     {
-        let file = menus.items_mut(MenuId::File);
-        let at = file.iter().position(|e| matches!(e, MenuEntry::Item(i) if i.id == "file.info")).map_or(file.len(), |i| i + 1);
-        file.insert(
-            at,
-            MenuItem::tr("pptx.mark-as-final")
+        menus.register(MenuItem::tr("pptx.mark-as-final")
                 .icon("lock")
                 .checked(editor.is_pptx_mark_as_final())
                 .on(|this, _, cx| this.toggle_pptx_mark_as_final(cx))
-                .into(),
-        );
-        file.insert(
-            at + 1,
-            MenuItem::tr("pptx.read-only-recommended")
+                );
+        menus.register(MenuItem::tr("pptx.read-only-recommended")
                 .icon("visibility")
                 .checked(editor.is_pptx_read_only_recommended())
                 .on(|this, _, cx| this.toggle_pptx_read_only_recommended(cx))
-                .into(),
-        );
-        file.insert(at + 2, MenuItem::tr("pptx.modify-password").icon("edit_off").on(|this, window, cx| this.ask_modify_password_to_set(window, cx)).into());
-        file.insert(
-            at + 3,
-            MenuItem::tr("pptx.inspect-document")
+                );
+        menus.register(MenuItem::tr("pptx.modify-password").icon("edit_off").on(|this, window, cx| this.ask_modify_password_to_set(window, cx)));
+        menus.register(MenuItem::tr("pptx.inspect-document")
                 .icon("find_in_page")
                 .on(|this, window, cx| this.open_presentation_inspect_panel(window, cx))
-                .into(),
-        );
-        file.insert(
-            at + 4,
-            MenuItem::tr("review.accessibility-check")
+                );
+        menus.register(MenuItem::tr("review.accessibility-check")
                 .icon("accessibility")
                 .on(|this, window, cx| this.open_pptx_accessibility_panel(window, cx))
-                .into(),
-        );
-        file.insert(
-            at + 5,
-            MenuItem::tr("review.compatibility-check")
+                );
+        menus.register(MenuItem::tr("review.compatibility-check")
                 .icon("rule")
                 .on(|this, window, cx| this.open_pptx_compatibility_panel(window, cx))
-                .into(),
-        );
-        file.insert(
-            at + 6,
-            MenuItem::tr("pptx.recover-unsaved")
+                );
+        menus.register(MenuItem::tr("pptx.recover-unsaved")
                 .icon("history")
                 .on(|this, _window, cx| this.open_recover_unsaved(cx))
-                .into(),
-        );
+                );
     }
-    menus.items_mut(MenuId::Tools).push(crate::shell::pii_check::pii_check_item().into());
-    menus.items_mut(MenuId::Tools).push(crate::shell::dicom_dialog::insert_medical_image_item().into());
-    menus.items_mut(MenuId::Tools).push(
+    menus.register(crate::shell::pii_check::pii_check_item());
+    menus.register(crate::shell::dicom_dialog::insert_medical_image_item());
+    menus.register(
         MenuItem::tr("review.accessibility-check")
             .icon("accessibility")
             .on(|this, window, cx| this.open_pptx_accessibility_panel(window, cx))
-            .into(),
     );
-    menus.items_mut(MenuId::Tools).push(
+    menus.register(
         MenuItem::tr("review.compatibility-check")
             .icon("rule")
             .on(|this, window, cx| this.open_pptx_compatibility_panel(window, cx))
-            .into(),
     );
-    menus.items_mut(MenuId::Tools).push(
+    menus.register(
         MenuItem::tr("pptx.autorecover-settings")
             .icon("settings_backup_restore")
             .on(|this, window, cx| this.open_autorecover_settings(window, cx))
-            .into(),
     );
-    menus.items_mut(MenuId::Tools).push(
+    menus.register(
         MenuItem::tr("pptx.recover-unsaved")
             .icon("history")
             .on(|this, _window, cx| this.open_recover_unsaved(cx))
-            .into(),
     );
-    menus.items_mut(MenuId::Tools).push(Submenu::tr("pptx.proofing-language", "language", proofing_language_menu_items(editor)).into());
+    menus.register(Submenu::tr("pptx.proofing-language", "language", proofing_language_menu_items(editor)));
     // プレゼンテーションの比較と変更の統合 (PPTX-REVIEW-019)
     let comparing = editor.is_comparing_presentations();
     let has_diffs = editor.pptx().and_then(|p| p.compare_panel.as_ref()).is_some_and(|p| !p.diffs.is_empty());
@@ -885,46 +867,40 @@ pub(crate) fn menus(editor: &BaseEditor, menus: &mut Menus) {
     menus.connect("pptx.review.reject-all", |this, _, cx| this.compare_reject_all(cx));
     menus.connect("pptx.review.end-review", |this, window, cx| this.compare_end_review(window, cx));
 
-    menus.items_mut(MenuId::Tools).push(
+    menus.register(
         MenuItem::tr("pptx.review.compare")
             .icon("rate_review")
             .on(|this, window, cx| this.pick_compare_presentation_file(window, cx))
-            .into(),
     );
     if comparing {
-        menus.items_mut(MenuId::Tools).push(
+        menus.register(
             MenuItem::tr("pptx.review.accept")
                 .icon("check")
                 .disabled(!has_diffs)
                 .on(|this, _, cx| this.compare_accept_current(cx))
-                .into(),
         );
-        menus.items_mut(MenuId::Tools).push(
+        menus.register(
             MenuItem::tr("pptx.review.accept-all")
                 .icon("checklist")
                 .disabled(!has_diffs)
                 .on(|this, _, cx| this.compare_accept_all(cx))
-                .into(),
         );
-        menus.items_mut(MenuId::Tools).push(
+        menus.register(
             MenuItem::tr("pptx.review.reject")
                 .icon("close")
                 .disabled(!has_diffs)
                 .on(|this, _, cx| this.compare_reject_current(cx))
-                .into(),
         );
-        menus.items_mut(MenuId::Tools).push(
+        menus.register(
             MenuItem::tr("pptx.review.reject-all")
                 .icon("delete")
                 .disabled(!has_diffs)
                 .on(|this, _, cx| this.compare_reject_all(cx))
-                .into(),
         );
-        menus.items_mut(MenuId::Tools).push(
+        menus.register(
             MenuItem::tr("pptx.review.end-review")
                 .icon("close")
                 .on(|this, window, cx| this.compare_end_review(window, cx))
-                .into(),
         );
     }
     menus.connect("pptx.autorecover-settings", |this, window, cx| this.open_autorecover_settings(window, cx));
@@ -975,40 +951,36 @@ pub(crate) fn menus(editor: &BaseEditor, menus: &mut Menus) {
         this.add_hidden_slide_title(slide_id, None, cx);
     });
     {
-        let items = menus.items_mut(MenuId::Slide);
-        let at = items.iter().position(|e| matches!(e, MenuEntry::Item(i) if i.id == "pptx.skip-slide")).map_or(items.len(), |i| i + 1);
-        items.insert(
-            at,
-            MenuItem::tr("pptx.slide.add-hidden-title")
+        menus.register(MenuItem::tr("pptx.slide.add-hidden-title")
                 .icon("title")
                 .on(|this, _, cx| {
                     let slide_id = this.current_slide;
                     this.add_hidden_slide_title(slide_id, None, cx);
                 })
-                .into(),
-        );
+                );
     }
     menus.connect("insert.comment", |this, window, cx| this.open_slide_comments(window, cx));
-    menus.items_mut(MenuId::Arrange).push(MenuItem::tr("pptx.selection-pane").icon("visibility").checked(editor.shape_edit.selection_pane.is_some()).on(|e, _, cx| e.toggle_selection_pane(cx)).into());
-    menus.items_mut(MenuId::Arrange).push(MenuItem::tr("pptx.reading-order").icon("format_list_numbered").checked(editor.pptx().is_some_and(|s| s.reading_order_pane.is_some())).on(|e, _, cx| e.toggle_reading_order_pane(cx)).into());
-    menus.items_mut(MenuId::Format).push(Submenu::tr("pptx.theme.palette", "palette", theme_palette_items(editor)).into());
-    menus.items_mut(MenuId::Format).push(Submenu::tr("pptx.theme.palette-selected", "palette", theme_palette_selected_items(editor)).into());
-    menus.items_mut(MenuId::Format).push(Submenu::tr("pptx.theme.effects", "auto_awesome", theme_effects_items(editor)).into());
-    menus.items_mut(MenuId::Format).push(MenuItem::tr("pptx.theme-colors").icon("tune").on(|e, w, cx| e.open_theme_panel(w, cx)).into());
-    menus.items_mut(MenuId::Format).push(MenuItem::tr("pptx.theme.save-theme").icon("save").on(|e, w, cx| e.export_thmx(w, cx)).into());
-    menus.items_mut(MenuId::Format).push(MenuItem::tr("pptx.replace-fonts").icon("font_download").on(|e, w, cx| e.open_replace_fonts_panel(w, cx)).into());
+    menus.register(MenuItem::tr("pptx.selection-pane").icon("visibility").checked(editor.shape_edit.selection_pane.is_some()).on(|e, _, cx| e.toggle_selection_pane(cx)));
+    menus.register(MenuItem::tr("pptx.reading-order").icon("format_list_numbered").checked(editor.pptx().is_some_and(|s| s.reading_order_pane.is_some())).on(|e, _, cx| e.toggle_reading_order_pane(cx)));
+    menus.register(Submenu::tr("pptx.theme.palette", "palette", theme_palette_items(editor)));
+    menus.register(Submenu::tr("pptx.theme.palette-selected", "palette", theme_palette_selected_items(editor)));
+    menus.register(Submenu::tr("pptx.theme-fonts", "font_download", theme_fonts_items(editor)));
+    menus.register(Submenu::tr("pptx.theme.effects", "auto_awesome", theme_effects_items(editor)));
+    menus.register(MenuItem::tr("pptx.theme-colors").icon("tune").on(|e, w, cx| e.open_theme_panel(w, cx)));
+    menus.register(MenuItem::tr("pptx.theme.save-theme").icon("save").on(|e, w, cx| e.export_thmx(w, cx)));
+    menus.register(MenuItem::tr("pptx.replace-fonts").icon("font_download").on(|e, w, cx| e.open_replace_fonts_panel(w, cx)));
     menus.connect("insert.symbol", |this, window, cx| this.open_symbols_panel(window, cx));
-    menus.items_mut(MenuId::Insert).push(Submenu::tr("pptx.lines-and-connectors", "horizontal_rule", line_items()).into());
-    menus.items_mut(MenuId::Insert).push(MenuItem::tr("pptx.photo-album").icon("photo_library").on(|e, w, cx| e.open_photo_album_panel(w, cx)).into());
-    menus.items_mut(MenuId::Insert).push(MenuItem::tr("pptx.3d-model").icon("view_in_ar").on(|e, w, cx| e.pick_3d_model(w, cx)).into());
-    menus.items_mut(MenuId::Insert).push(MenuItem::tr("pptx.insert-object").icon("attachment").on(|e, w, cx| e.pick_insert_object(w, cx)).into());
-    menus.items_mut(MenuId::Insert).push(MenuItem::new("pptx.ink", crate::shell::i18n::text("xlsx.ink")).icon("draw").on(|e, w, cx| e.open_pptx_ink_panel(w, cx)).into());
-    menus.items_mut(MenuId::Insert).push(MenuItem::tr("pptx.video-link").icon("movie").on(|e, w, cx| e.pick_clip_link(false, w, cx)).into());
-    menus.items_mut(MenuId::Insert).push(MenuItem::tr("pptx.audio-link").icon("music_note").on(|e, w, cx| e.pick_clip_link(true, w, cx)).into());
-    menus.items_mut(MenuId::Insert).push(MenuItem::tr("pptx.audio-record").icon("mic").on(|e, w, cx| e.open_audio_record_panel(w, cx)).into());
+    menus.register(Submenu::tr("pptx.lines-and-connectors", "horizontal_rule", line_items()));
+    menus.register(MenuItem::tr("pptx.photo-album").icon("photo_library").on(|e, w, cx| e.open_photo_album_panel(w, cx)));
+    menus.register(MenuItem::tr("pptx.3d-model").icon("view_in_ar").on(|e, w, cx| e.pick_3d_model(w, cx)));
+    menus.register(MenuItem::tr("pptx.insert-object").icon("attachment").on(|e, w, cx| e.pick_insert_object(w, cx)));
+    menus.register(MenuItem::new("pptx.ink", crate::shell::i18n::text("xlsx.ink")).icon("draw").on(|e, w, cx| e.open_pptx_ink_panel(w, cx)));
+    menus.register(MenuItem::tr("pptx.video-link").icon("movie").on(|e, w, cx| e.pick_clip_link(false, w, cx)));
+    menus.register(MenuItem::tr("pptx.audio-link").icon("music_note").on(|e, w, cx| e.pick_clip_link(true, w, cx)));
+    menus.register(MenuItem::tr("pptx.audio-record").icon("mic").on(|e, w, cx| e.open_audio_record_panel(w, cx)));
     let has_clip = editor.selected_clip_options().is_some();
-    menus.items_mut(MenuId::Insert).push(MenuItem::tr("pptx.clip.caption.add").icon("closed_caption").disabled(!has_clip).on(|e, _, cx| e.add_selected_clip_caption(&crate::shell::i18n::text("_pptx.caption-track-language"), crate::shell::i18n::language().tag(), &crate::shell::i18n::text("_pptx.caption-template"), cx)).into());
-    menus.items_mut(MenuId::Insert).push(MenuItem::tr("pptx.clip.caption.clear").icon("delete").disabled(!has_clip).on(|e, _, cx| e.clear_selected_clip_captions(cx)).into());
+    menus.register(MenuItem::tr("pptx.clip.caption.add").icon("closed_caption").disabled(!has_clip).on(|e, _, cx| e.add_selected_clip_caption(&crate::shell::i18n::text("_pptx.caption-track-language"), crate::shell::i18n::language().tag(), &crate::shell::i18n::text("_pptx.caption-template"), cx)));
+    menus.register(MenuItem::tr("pptx.clip.caption.clear").icon("delete").disabled(!has_clip).on(|e, _, cx| e.clear_selected_clip_captions(cx)));
     let has_sections = !editor.presentation().sections.is_empty();
     let zoom_shape = editor.selected_shapes().first().map(|s| s.id).filter(|id| {
         matches!(editor.slide().shape_links.get(id), Some(ibis_doc_model::SlideLink::Slide(_)))
@@ -1073,7 +1045,7 @@ pub(crate) fn menus(editor: &BaseEditor, menus: &mut Menus) {
             .into(),
         Submenu::tr("pptx.zoom.duration", "timer", zoom_duration_items(editor, zoom_shape)).into(),
     ];
-    menus.items_mut(MenuId::Insert).push(Submenu::tr("pptx.insert.zoom", "zoom_in", zoom_items).into());
+    menus.register(Submenu::tr("pptx.insert.zoom", "zoom_in", zoom_items));
     menus.connect("pptx.insert.summary-zoom", |this, window, cx| this.open_summary_zoom_dialog(window, cx));
     menus.connect("pptx.insert.slide-zoom", |this, window, cx| this.open_slide_zoom_dialog(window, cx));
     menus.connect("pptx.insert.section-zoom", |this, window, cx| this.open_section_zoom_dialog(window, cx));
@@ -1109,10 +1081,10 @@ pub(crate) fn menus(editor: &BaseEditor, menus: &mut Menus) {
             }
         });
     }
-    menus.items_mut(MenuId::Insert).push(MenuItem::tr("pptx.header-footer").icon("view_quilt").on(|e, w, cx| e.open_header_footer(w, cx)).into());
-    menus.items_mut(MenuId::Insert).push(MenuItem::tr("pptx.notes-header-footer").icon("sticky_note_2").on(|e, w, cx| e.open_notes_marks(w, cx)).into());
-    menus.items_mut(MenuId::Insert).push(MenuItem::tr("pptx.insert.wordart").icon("title").on(|e, _, cx| { e.insert_wordart(0, None, cx); }).into());
-    menus.items_mut(MenuId::Insert).push(Submenu::tr("pptx.insert.wordart-styles", "title", wordart_insert_items()).into());
+    menus.register(MenuItem::tr("pptx.header-footer").icon("view_quilt").on(|e, w, cx| e.open_header_footer(w, cx)));
+    menus.register(MenuItem::tr("pptx.notes-header-footer").icon("sticky_note_2").on(|e, w, cx| e.open_notes_marks(w, cx)));
+    menus.register(MenuItem::tr("pptx.insert.wordart").icon("title").on(|e, _, cx| { e.insert_wordart(0, None, cx); }));
+    menus.register(Submenu::tr("pptx.insert.wordart-styles", "title", wordart_insert_items()));
     for (idx, preset) in crate::editing::WORDART_PRESETS.iter().enumerate() {
         let insert_id = preset.insert_id;
         let apply_id = preset.apply_id;
@@ -1136,66 +1108,67 @@ pub(crate) fn menus(editor: &BaseEditor, menus: &mut Menus) {
         cx.notify();
     });
     menus.connect("slideshow.settings", |this, window, cx| this.open_show_panel(window, cx));
-    menus.items_mut(MenuId::Slide).push(MenuItem::tr("slideshow.rehearse-timings").icon("schedule").on(|e, w, cx| e.start_rehearsal(w, cx)).into());
+    menus.register(MenuItem::tr("slideshow.rehearse-timings").icon("schedule").on(|e, w, cx| e.start_rehearsal(w, cx)));
     // The Slide Show menu's lines (the layout names them; the toolbar's button has the first ones too).
     {
         let custom_shows: Vec<(u32, String)> = editor.presentation().custom_shows.iter().map(|c| (c.id, c.name.clone())).collect();
         let props = editor.presentation().show_properties.clone();
-        let items = menus.items_mut(MenuId::SlideShow);
-        items.push(MenuItem::tr("slideshow.from-start").icon("play_arrow").on(|e, w, cx| { e.select_first_show_slide(w, cx); e.start_slideshow(w, cx); }).into());
-        items.push(MenuItem::tr("slideshow.from-current").icon("slideshow").on(|e, w, cx| e.start_slideshow(w, cx)).into());
-        items.push(MenuItem::tr("slideshow.presenter").icon("co_present").shortcut("⌥⌘↩").on(|e, w, cx| e.start_presenter_view(w, cx)).into());
+        // PowerPoint's keys, as the app binds them (ibis-office-app's lib.rs: F5, Shift+F5 and Alt+F5; on the Mac ⇧⌘↩, ⌘↩ and ⌥⌘↩), in the marks the menus write (shown as Shift+F5 off the Mac).
+        let mac = cfg!(target_os = "macos");
+        menus.register(MenuItem::tr("slideshow.from-start").icon("play_arrow").shortcut(if mac { "⇧⌘↩" } else { "F5" }).on(|e, w, cx| { e.select_first_show_slide(w, cx); e.start_slideshow(w, cx); }));
+        menus.register(MenuItem::tr("slideshow.from-current").icon("slideshow").shortcut(if mac { "⌘↩" } else { "⇧F5" }).on(|e, w, cx| e.start_slideshow(w, cx)));
+        menus.register(MenuItem::tr("slideshow.presenter").icon("co_present").shortcut(if mac { "⌥⌘↩" } else { "⌥F5" }).on(|e, w, cx| e.start_presenter_view(w, cx)));
         if custom_shows.is_empty() {
-            items.push(MenuItem::tr("slideshow.custom-shows").icon("filter_none").disabled(true).into());
+            menus.register(MenuItem::tr("slideshow.custom-shows").icon("filter_none").disabled(true));
         } else {
             let subs = custom_shows.into_iter().map(|(id, name)| MenuItem::new("slideshow.custom-show-item", name).icon("filter_none").on(move |e, w, cx| e.start_custom_slideshow(id, w, cx)).into()).collect();
-            items.push(Submenu::tr("slideshow.custom-shows", "filter_none", subs).into());
+            menus.register(Submenu::tr("slideshow.custom-shows", "filter_none", subs));
         }
-        items.push(MenuItem::tr("slideshow.narration").checked(props.show_narration).on(|e, _, cx| e.toggle_show_property(true, cx)).into());
-        items.push(MenuItem::tr("slideshow.use-timings").checked(props.use_timings).on(|e, _, cx| e.toggle_show_property(false, cx)).into());
+        menus.register(MenuItem::tr("slideshow.narration").checked(props.show_narration).on(|e, _, cx| e.toggle_show_property(true, cx)));
+        menus.register(MenuItem::tr("slideshow.use-timings").checked(props.use_timings).on(|e, _, cx| e.toggle_show_property(false, cx)));
         // Not made yet: shown grey (the menu keeps the lines of its design).
         for id in ["slideshow.media-controls", "slideshow.captions-always", "slideshow.captions-settings", "slideshow.monitor", "slideshow.presenter-tools"] {
-            items.push(MenuItem::tr(id).disabled(true).into());
+            menus.register(MenuItem::tr(id).disabled(true));
         }
     }
     if editor.pptx().is_some_and(|s|s.section_panel.is_some()) {
-        menus.items_mut(MenuId::Slide).push(Submenu::tr("pptx.section-actions", "view_quilt",vec![MenuItem::tr("pptx.section.apply").on(|e,w,cx|e.apply_section_panel(w,cx)).into(),MenuItem::tr("pptx.section.cancel").on(|e,w,cx|e.close_section_panel(w,cx)).into()]).into());
+        menus.register(Submenu::tr("pptx.section-actions", "view_quilt",vec![MenuItem::tr("pptx.section.apply").on(|e,w,cx|e.apply_section_panel(w,cx)).into(),MenuItem::tr("pptx.section.cancel").on(|e,w,cx|e.close_section_panel(w,cx)).into()]));
     }
     if editor.pptx().is_some_and(|s| s.show_panel.is_some()) {
-        menus.items_mut(MenuId::Slide).push(Submenu::tr("pptx.show-settings-actions", "settings", vec![
+        menus.register(Submenu::tr("pptx.show-settings-actions", "settings", vec![
             MenuItem::tr("pptx.show-settings.apply").on(|e, w, cx| e.apply_show_panel(w, cx)).into(),
             MenuItem::tr("pptx.show-settings.cancel").on(|e, w, cx| e.close_show_panel(w, cx)).into(),
-        ]).into());
+        ]));
     }
     if editor.shape_edit.size_panel.is_some() {
-        menus.items_mut(MenuId::Slide).push(Submenu::tr("pptx.slide-size-actions", "aspect_ratio", vec![
+        menus.register(Submenu::tr("pptx.slide-size-actions", "aspect_ratio", vec![
             MenuItem::tr("pptx.slide-size.apply").on(|e, w, cx| e.apply_slide_size_panel(w, cx)).into(),
             MenuItem::tr("pptx.slide-size.cancel").on(|e, w, cx| e.close_slide_size_panel(w, cx)).into(),
-        ]).into());
+        ]));
     }
     if editor.shape_edit.insets_panel.is_some() {
-        menus.items_mut(MenuId::Format).push(Submenu::tr("pptx.insets-actions", "format_indent_increase", vec![
+        menus.register(Submenu::tr("pptx.insets-actions", "format_indent_increase", vec![
             MenuItem::tr("pptx.insets.apply").on(|e, w, cx| e.apply_text_insets_panel(w, cx)).into(),
             MenuItem::tr("pptx.insets.cancel").on(|e, w, cx| e.close_text_insets_panel(w, cx)).into(),
-        ]).into());
+        ]));
     }
     if editor.shape_edit.chart_panel.is_some() {
-        menus.items_mut(MenuId::Format).push(Submenu::tr("pptx.chart-actions", "insert_chart", vec![
+        menus.register(Submenu::tr("pptx.chart-actions", "insert_chart", vec![
             MenuItem::tr("pptx.chart.apply").on(|e, w, cx| e.apply_chart_panel(w, cx)).into(),
             MenuItem::tr("pptx.chart.cancel").on(|e, w, cx| e.close_chart_panel(w, cx)).into(),
-        ]).into());
+        ]));
     }
     if editor.shape_edit.frame_panel.is_some() {
-        menus.items_mut(MenuId::Format).push(Submenu::tr("pptx.frame-actions", "aspect_ratio", vec![
+        menus.register(Submenu::tr("pptx.frame-actions", "aspect_ratio", vec![
             MenuItem::tr("pptx.frame.apply").on(|e, w, cx| e.apply_frame_panel(w, cx)).into(),
             MenuItem::tr("pptx.frame.cancel").on(|e, w, cx| e.close_frame_panel(w, cx)).into(),
-        ]).into());
+        ]));
     }
     if editor.shape_edit.crop_panel.is_some() {
-        menus.items_mut(MenuId::Format).push(Submenu::tr("pptx.crop-actions", "crop", vec![
+        menus.register(Submenu::tr("pptx.crop-actions", "crop", vec![
             MenuItem::tr("pptx.crop.apply").on(|e, w, cx| e.apply_crop_panel(w, cx)).into(),
             MenuItem::tr("pptx.crop.cancel").on(|e, w, cx| e.close_crop_panel(w, cx)).into(),
-        ]).into());
+        ]));
     }
     if let Some(p)=editor.pptx().and_then(|_|editor.shape_edit.gradient_panel.as_ref()) {
         let mut actions=vec![MenuItem::tr("pptx.gradient.apply").on(|e,w,cx|e.apply_gradient_panel(w,cx)).into(),MenuItem::tr("pptx.gradient.cancel").on(|e,w,cx|e.close_gradient_panel(w,cx)).into(),MenuItem::tr("pptx.gradient.add").disabled(p.pattern.is_some()).on(|e,w,cx|e.add_gradient_stop(w,cx)).into()];
@@ -1207,27 +1180,27 @@ pub(crate) fn menus(editor: &BaseEditor, menus: &mut Menus) {
         }
         actions.push(MenuItem::tr("pptx.gradient.remove-first").disabled(p.pattern.is_some() || p.stops.len()<=2).on(|e,w,cx|e.remove_gradient_stop(0,w,cx)).into());
         actions.push(MenuItem::tr("pptx.gradient.remove-last").disabled(p.pattern.is_some() || p.stops.len()<=2).on(|e,w,cx| {let Some(n)=e.pptx().and_then(|_|e.shape_edit.gradient_panel.as_ref()).map(|p|p.stops.len()) else {return};e.remove_gradient_stop(n-1,w,cx);}).into());
-        menus.items_mut(MenuId::Format).push(Submenu::new("pptx.gradient-actions","format_color_fill",if p.pattern.is_some() { crate::shell::i18n::text("pptx.chrome.pattern-fill") } else { crate::shell::i18n::text("pptx.chrome.gradient-fill") },actions).into());
+        menus.register(Submenu::new("pptx.gradient-actions","format_color_fill",if p.pattern.is_some() { crate::shell::i18n::text("pptx.chrome.pattern-fill") } else { crate::shell::i18n::text("pptx.chrome.gradient-fill") },actions));
     }
     if editor.shape_edit.glow_panel.is_some() {
-        menus.items_mut(MenuId::Format).push(Submenu::tr("pptx.glow-actions", "format_color_fill", vec![
+        menus.register(Submenu::tr("pptx.glow-actions", "format_color_fill", vec![
             MenuItem::tr("pptx.glow.apply").on(|e,w,cx|e.apply_glow_panel(w,cx)).into(),
             MenuItem::tr("pptx.glow.cancel").on(|e,w,cx|e.close_glow_panel(w,cx)).into(),
-        ]).into());
+        ]));
     }
     if editor.shape_edit.shadow_panel.is_some() {
-        menus.items_mut(MenuId::Format).push(Submenu::tr("pptx.shadow-actions", "format_color_fill", vec![
+        menus.register(Submenu::tr("pptx.shadow-actions", "format_color_fill", vec![
             MenuItem::tr("pptx.shadow.apply").on(|e,w,cx|e.apply_shadow_panel(w,cx)).into(),
             MenuItem::tr("pptx.shadow.cancel").on(|e,w,cx|e.close_shadow_panel(w,cx)).into(),
-        ]).into());
+        ]));
     }
     if editor.pptx().is_some_and(|s| s.timing_panel.is_some()) {
-        menus.items_mut(MenuId::Slide).push(Submenu::tr("pptx.timing-actions", "transition_slide", vec![
+        menus.register(Submenu::tr("pptx.timing-actions", "transition_slide", vec![
             MenuItem::tr("pptx.timing.auto").on(|e, _, cx| e.toggle_timing_panel(true, cx)).into(),
             MenuItem::tr("pptx.timing.click").on(|e, _, cx| e.toggle_timing_panel(false, cx)).into(),
             MenuItem::tr("pptx.timing.apply").on(|e, w, cx| e.apply_timing_panel(w, cx)).into(),
             MenuItem::tr("pptx.timing.cancel").on(|e, w, cx| e.close_timing_panel(w, cx)).into(),
-        ]).into());
+        ]));
     }
     let mut text_outline_items = color_menu(editor, "pptx.text-outline", Some(crate::shell::i18n::text("pptx.text-outline.none")), |e, rgb, w, cx| {
         e.set_text_outline_color(w, cx, rgb);
@@ -1259,19 +1232,19 @@ pub(crate) fn menus(editor: &BaseEditor, menus: &mut Menus) {
         MenuItem::tr("pptx.text-outline.4-5pt").on(|e, w, cx| e.set_text_outline_weight(w, cx, 57_150)).into(),
         MenuItem::tr("pptx.text-outline.6pt").on(|e, w, cx| e.set_text_outline_weight(w, cx, 76_200)).into(),
     ]).into());
-    menus.items_mut(MenuId::Format).push(Submenu::tr("pptx.text-outline", "format_color_text", text_outline_items).into());
+    menus.register(Submenu::tr("pptx.text-outline", "format_color_text", text_outline_items));
     let has_table = editor.selected_shapes().iter().any(|s| matches!(s.kind, ShapeKind::Table(_)));
-    menus.items_mut(MenuId::Format).push(Submenu::tr("table.borders", "border_all", table_borders_menu_items(has_table, ibis_formats::document_theme_colors(&editor.presentation().theme_colors))).into());
+    menus.register(Submenu::tr("table.borders", "border_all", table_borders_menu_items(has_table, ibis_formats::document_theme_colors(&editor.presentation().theme_colors))));
     let has_line_or_connector = editor.selected_shapes().iter().any(|s| matches!(&s.kind, ShapeKind::Line(_)) || matches!(&s.kind, ShapeKind::Auto(a) if super::editing::is_connector_geometry(&a.geometry)));
     if has_line_or_connector {
-        menus.items_mut(MenuId::Format).push(Submenu::tr("pptx.chrome.begin-arrow", "line_start", line_end_menu(editor, true)).into());
-        menus.items_mut(MenuId::Format).push(Submenu::tr("pptx.chrome.end-arrow", "line_end_arrow_notch", line_end_menu(editor, false)).into());
+        menus.register(Submenu::tr("pptx.chrome.begin-arrow", "line_start", line_end_menu(editor, true)));
+        menus.register(Submenu::tr("pptx.chrome.end-arrow", "line_end_arrow_notch", line_end_menu(editor, false)));
     }
     let can_edit_chart_data = selected_single_chart(editor).is_some_and(|(sl, sh, c)| editor.can_open_chart_data(sl, sh, c));
     let no_chart = !editor.selected_shapes().first().is_some_and(|s| matches!(s.kind, ShapeKind::Chart(_)));
     // A chart of a new kind (chartEx): only its data (in its workbook) is edited yet.
     let chart_ex = editor.selected_shapes().first().is_some_and(|s| matches!(&s.kind, ShapeKind::Chart(c) if c.ex.is_some()));
-    menus.items_mut(MenuId::Format).push(MenuItem::tr("pptx.chart.data").disabled(!can_edit_chart_data).on(|e, w, cx| e.open_chart_data(w, cx)).into());
+    menus.register(MenuItem::tr("pptx.chart.data").disabled(!can_edit_chart_data).on(|e, w, cx| e.open_chart_data(w, cx)));
     if !no_chart && !chart_ex {
         let chart_group = editor.selected_shapes().first().and_then(|s| match &s.kind {
             ShapeKind::Chart(c) => c.groups.first().map(|g| g.kind),
@@ -1281,51 +1254,51 @@ pub(crate) fn menus(editor: &BaseEditor, menus: &mut Menus) {
         let is_doughnut = chart_group.is_some_and(|k| matches!(k, ChartType::Doughnut { .. }));
         let is_bubble = chart_group.is_some_and(|k| matches!(k, ChartType::Bubble { .. }));
         let is_scatter = chart_group.is_some_and(|k| matches!(k, ChartType::Scatter { .. }));
-        menus.items_mut(MenuId::Format).push(Submenu::tr("pptx.chart.title-menu", "title", chart_title_items(editor)).into());
-        menus.items_mut(MenuId::Format).push(Submenu::tr("pptx.chart.legend-menu", "legend_toggle", legend_items(editor)).into());
-        menus.items_mut(MenuId::Format).push(Submenu::tr("pptx.chart.labels-menu", "label", chart_labels_items(editor)).into());
+        menus.register(Submenu::tr("pptx.chart.title-menu", "title", chart_title_items(editor)));
+        menus.register(Submenu::tr("pptx.chart.legend-menu", "legend_toggle", legend_items(editor)));
+        menus.register(Submenu::tr("pptx.chart.labels-menu", "label", chart_labels_items(editor)));
         if is_pie_family {
-            menus.items_mut(MenuId::Format).push(Submenu::tr("pptx.chart.first-angle-menu", "rotate_right", chart_first_angle_items(editor)).into());
+            menus.register(Submenu::tr("pptx.chart.first-angle-menu", "rotate_right", chart_first_angle_items(editor)));
         }
         if is_doughnut {
-            menus.items_mut(MenuId::Format).push(Submenu::tr("pptx.chart.hole-size-menu", "donut_large", chart_hole_size_items(editor)).into());
+            menus.register(Submenu::tr("pptx.chart.hole-size-menu", "donut_large", chart_hole_size_items(editor)));
         }
         if is_bubble {
-            menus.items_mut(MenuId::Format).push(Submenu::tr("pptx.chart.bubble-scale-menu", "aspect_ratio", chart_bubble_scale_items(editor)).into());
+            menus.register(Submenu::tr("pptx.chart.bubble-scale-menu", "aspect_ratio", chart_bubble_scale_items(editor)));
         }
         if is_scatter {
-            menus.items_mut(MenuId::Format).push(Submenu::tr("pptx.chart.scatter-smooth-menu", "polyline", chart_scatter_smooth_items(editor)).into());
+            menus.register(Submenu::tr("pptx.chart.scatter-smooth-menu", "polyline", chart_scatter_smooth_items(editor)));
         }
         if !is_pie_family {
-            menus.items_mut(MenuId::Format).push(Submenu::tr("pptx.chart.axis-menu", "timeline", chart_axis_items(editor)).into());
-            menus.items_mut(MenuId::Format).push(Submenu::tr("pptx.chart.trendline-menu", "show_chart", chart_trendline_items(editor)).into());
-            menus.items_mut(MenuId::Format).push(Submenu::tr("pptx.chart.error-bars-menu", "error", chart_error_bars_items(editor)).into());
+            menus.register(Submenu::tr("pptx.chart.axis-menu", "timeline", chart_axis_items(editor)));
+            menus.register(Submenu::tr("pptx.chart.trendline-menu", "show_chart", chart_trendline_items(editor)));
+            menus.register(Submenu::tr("pptx.chart.error-bars-menu", "error", chart_error_bars_items(editor)));
         }
-        menus.items_mut(MenuId::Format).push(Submenu::tr("pptx.chart.series-format-menu", "palette", chart_series_format_items(editor)).into());
-        menus.items_mut(MenuId::Format).push(Submenu::tr("pptx.chart.plot-area-menu", "crop_free", chart_plot_area_items(editor)).into());
-        menus.items_mut(MenuId::Format).push(Submenu::tr("pptx.chart.style-menu", "palette", chart_style_items(editor)).into());
-        menus.items_mut(MenuId::Format).push(Submenu::tr("pptx.chart.palette-menu", "palette", chart_palette_items(editor)).into());
+        menus.register(Submenu::tr("pptx.chart.series-format-menu", "palette", chart_series_format_items(editor)));
+        menus.register(Submenu::tr("pptx.chart.plot-area-menu", "crop_free", chart_plot_area_items(editor)));
+        menus.register(Submenu::tr("pptx.chart.style-menu", "palette", chart_style_items(editor)));
+        menus.register(Submenu::tr("pptx.chart.palette-menu", "palette", chart_palette_items(editor)));
     }
-    menus.items_mut(MenuId::Format).push(MenuItem::tr("pptx.default-shape").disabled(!matches!(editor.selected_shapes().as_slice(), [s] if matches!(s.kind, ShapeKind::Auto(_) | ShapeKind::Line(_) | ShapeKind::TextBox(_)))).on(|e, _, cx| e.set_object_default(cx)).into());
+    menus.register(MenuItem::tr("pptx.default-shape").disabled(!matches!(editor.selected_shapes().as_slice(), [s] if matches!(s.kind, ShapeKind::Auto(_) | ShapeKind::Line(_) | ShapeKind::TextBox(_)))).on(|e, _, cx| e.set_object_default(cx)));
     // 図形の書式設定… (the right-click's first item: the pane that follows the selection) in the menus too, so the command search finds it (GitHub issue #365 T8).
-    menus.items_mut(MenuId::Format).push(MenuItem::tr(crate::shell::shape_format_pane::SHAPE_FORMAT_ITEM).icon("format_shapes").disabled(editor.selected_shapes().is_empty()).on(|e, _, cx| { if let Some(s) = e.pptx_mut() { s.format_pane_open = true; } e.promote_right_pane("pptx_format_panel"); cx.notify(); }).into());
-    menus.items_mut(MenuId::Format).push(MenuItem::tr("pptx.frame.settings").disabled(editor.selected_shapes().is_empty()).on(|e, w, cx| e.open_frame_panel(w, cx)).into());
-    menus.items_mut(MenuId::Format).push(MenuItem::tr("pptx.alt-text").disabled(editor.selected_shapes().is_empty()).on(|e, w, cx| e.open_alt_text_panel(w, cx)).into());
-    menus.items_mut(MenuId::Format).push(MenuItem::tr("pptx.math.copy-selection-latex").icon("functions").disabled(editor.selected_math().is_none()).on(|e, _, cx| e.copy_selected_math_as_latex(cx)).into());
+    menus.register(MenuItem::tr(crate::shell::shape_format_pane::SHAPE_FORMAT_ITEM).icon("format_shapes").disabled(editor.selected_shapes().is_empty()).on(|e, _, cx| { if let Some(s) = e.pptx_mut() { s.format_pane_open = true; } e.promote_right_pane("pptx_format_panel"); cx.notify(); }));
+    menus.register(MenuItem::tr("pptx.frame.settings").disabled(editor.selected_shapes().is_empty()).on(|e, w, cx| e.open_frame_panel(w, cx)));
+    menus.register(MenuItem::tr("pptx.alt-text").disabled(editor.selected_shapes().is_empty()).on(|e, w, cx| e.open_alt_text_panel(w, cx)));
+    menus.register(MenuItem::tr("pptx.math.copy-selection-latex").icon("functions").disabled(editor.selected_math().is_none()).on(|e, _, cx| e.copy_selected_math_as_latex(cx)));
     if let Some(shape_id) = zoom_shape {
         let is_custom = editor.slide().shape(shape_id).is_some_and(|s| matches!(s.kind, ibis_doc_model::ShapeKind::Picture(_)));
-        menus.items_mut(MenuId::Format).push(MenuItem::tr("pptx.zoom.change-image").icon("image").on(|e, w, cx| e.pick_zoom_image(w, cx)).into());
-        menus.items_mut(MenuId::Format).push(MenuItem::tr("pptx.zoom.reset-image").icon("refresh").disabled(!is_custom).on(move |e, _, cx| { e.reset_zoom_image(shape_id, cx); }).into());
+        menus.register(MenuItem::tr("pptx.zoom.change-image").icon("image").on(|e, w, cx| e.pick_zoom_image(w, cx)));
+        menus.register(MenuItem::tr("pptx.zoom.reset-image").icon("refresh").disabled(!is_custom).on(move |e, _, cx| { e.reset_zoom_image(shape_id, cx); }));
         let is_rtz = editor.slide().shape_return_to_zoom.contains(&shape_id);
-        menus.items_mut(MenuId::Format).push(MenuItem::tr("pptx.zoom.return-to-zoom").icon("undo").checked(is_rtz).on(move |e, _, cx| e.toggle_shape_return_to_zoom(shape_id, cx)).into());
+        menus.register(MenuItem::tr("pptx.zoom.return-to-zoom").icon("undo").checked(is_rtz).on(move |e, _, cx| e.toggle_shape_return_to_zoom(shape_id, cx)));
         let is_bg = editor.shape_zoom_show_bg(shape_id);
-        menus.items_mut(MenuId::Format).push(MenuItem::tr("pptx.zoom.background").icon("wallpaper").checked(is_bg).on(move |e, _, cx| e.toggle_shape_zoom_show_bg(shape_id, cx)).into());
-        menus.items_mut(MenuId::Format).push(Submenu::tr("pptx.zoom.duration", "timer", zoom_duration_items(editor, Some(shape_id))).into());
+        menus.register(MenuItem::tr("pptx.zoom.background").icon("wallpaper").checked(is_bg).on(move |e, _, cx| e.toggle_shape_zoom_show_bg(shape_id, cx)));
+        menus.register(Submenu::tr("pptx.zoom.duration", "timer", zoom_duration_items(editor, Some(shape_id))));
     }
-    menus.items_mut(MenuId::Format).push(MenuItem::tr("pptx.paragraph.settings").on(|e, w, cx| e.open_paragraph_panel(w, cx)).into());
+    menus.register(MenuItem::tr("pptx.paragraph.settings").on(|e, w, cx| e.open_paragraph_panel(w, cx)));
     if editor.shape_edit.paragraph_panel.is_some() {
         use super::paragraph_panel::Mode;
-        menus.items_mut(MenuId::Format).push(Submenu::tr("pptx.paragraph-actions", "format_line_spacing", vec![
+        menus.register(Submenu::tr("pptx.paragraph-actions", "format_line_spacing", vec![
             MenuItem::tr("pptx.paragraph.default").on(|e, w, cx| e.set_paragraph_panel_mode(Mode::Default, w, cx)).into(),
             MenuItem::tr("pptx.paragraph.multiple").on(|e, w, cx| e.set_paragraph_panel_mode(Mode::Multiple, w, cx)).into(),
             MenuItem::tr("pptx.paragraph.points").on(|e, w, cx| e.set_paragraph_panel_mode(Mode::Points, w, cx)).into(),
@@ -1338,17 +1311,17 @@ pub(crate) fn menus(editor: &BaseEditor, menus: &mut Menus) {
             ].into_iter().map(|(id, value)| MenuItem::tr(id).on(move |e, _, cx| e.set_paragraph_panel_font_align(value, cx)).into()).collect()).into(),
             MenuItem::tr("pptx.paragraph.apply").on(|e, w, cx| e.apply_paragraph_panel(w, cx)).into(),
             MenuItem::tr("pptx.paragraph.cancel").on(|e, w, cx| e.close_paragraph_panel(w, cx)).into(),
-        ]).into());
+        ]));
     }
     menus.connect("edit.find-replace", |e, w, cx| e.open_pptx_find(w, cx));
-    menus.items_mut(MenuId::Edit).push(Submenu::tr("pptx.find-menu", "find_replace", vec![
+    menus.register(Submenu::tr("pptx.find-menu", "find_replace", vec![
         MenuItem::tr("pptx.find-case").on(|e, _, cx| e.toggle_pptx_find_option(true, cx)).into(),
         MenuItem::tr("pptx.find-word").on(|e, _, cx| e.toggle_pptx_find_option(false, cx)).into(),
         MenuItem::tr("pptx.find-next").on(|e, w, cx| e.pptx_find_next(true, w, cx)).into(),
         MenuItem::tr("pptx.find-previous").on(|e, w, cx| e.pptx_find_next(false, w, cx)).into(),
         MenuItem::tr("pptx.replace-one").on(|e, w, cx| e.pptx_replace(false, w, cx)).into(),
         MenuItem::tr("pptx.replace-all").on(|e, w, cx| e.pptx_replace(true, w, cx)).into(),
-    ]).into());
+    ]));
     menus.connect("edit.select-all", |this, window, cx| this.select_all_shapes(window, cx));
     if has {
         let selected = editor.selected_shapes();
@@ -1372,7 +1345,7 @@ pub(crate) fn menus(editor: &BaseEditor, menus: &mut Menus) {
         menus.connect("pptx.rotate.flip-v", |this, _, cx| this.flip_selected(false, cx));
     }
     let align = |id: &'static str, icon: &'static str, a: Align| -> MenuEntry { MenuItem::tr(id).icon(icon).disabled(!has).on(move |this, _, cx| this.align_selected(a, cx)).into() };
-    fill_submenu(menus, "pptx.align", vec![
+    menus.register_all(vec![
         align("arrange.align-left", "align_horizontal_left", Align::Left),
         align("arrange.align-center", "align_horizontal_center", Align::Center),
         align("arrange.align-right", "align_horizontal_right", Align::Right),
@@ -1396,7 +1369,7 @@ pub(crate) fn menus(editor: &BaseEditor, menus: &mut Menus) {
         use ibis_doc_model::shape_merge::MergeOp;
         let can = editor.can_merge_shapes();
         let item = |id: &'static str, icon: &'static str, op: MergeOp| -> MenuEntry { MenuItem::tr(id).icon(icon).disabled(!can).on(move |this, window, cx| this.merge_selected_shapes(op, window, cx)).into() };
-        fill_submenu(menus, "pptx.merge", vec![
+        menus.register_all(vec![
             item("pptx.merge.union", "cell_merge", MergeOp::Union),
             item("pptx.merge.combine", "cell_merge", MergeOp::Combine),
             item("pptx.merge.fragment", "content_cut", MergeOp::Fragment),
@@ -1410,8 +1383,8 @@ pub(crate) fn menus(editor: &BaseEditor, menus: &mut Menus) {
             MenuItem::tr("pptx.distribute.v").icon("vertical_distribute").disabled(editor.selected_ids().len() < 3).on(|this, _, cx| this.distribute_selected(false, cx)).into(),
         ]);
     }
-    menus.items_mut(MenuId::Tools).push(MenuItem::tr("pptx.autocorrect-options").icon("spellcheck").on(|e, w, cx| e.open_pptx_autocorrect_panel(w, cx)).into());
-    fill_submenu(menus, "tools.spelling", vec![
+    menus.register(MenuItem::tr("pptx.autocorrect-options").icon("spellcheck").on(|e, w, cx| e.open_pptx_autocorrect_panel(w, cx)));
+    menus.register_all(vec![
         MenuItem::tr("pptx.spelling.check").icon("spellcheck").on(|e, w, cx| e.open_spelling(w, cx)).into(),
         MenuItem::tr("pptx.thesaurus").icon("menu_book").on(|e, w, cx| e.open_pptx_thesaurus(w, cx)).into(),
     ]);
@@ -1532,12 +1505,12 @@ pub(crate) fn menus(editor: &BaseEditor, menus: &mut Menus) {
         });
     }
     fill_submenu(menus, "insert.shape", shape_items());
-    fill_submenu(menus, "insert.table", table_size_items());
+    menus.register_all(table_size_items());
     // 挿入 > グラフ: the shared grid of pictures of fixed data (`shell::chart_insert`, K0032), three to a row.
     {
         let mut items = crate::shell::chart_insert::chart_items_with_thumbs(BaseEditor::insert_slide_chart_kind, Some(slide_chart_kind_thumbnail));
         items.extend(crate::shell::chart_insert::chart_ex_items_with_thumbs(BaseEditor::insert_slide_chart_kind, slide_chart_kind_thumbnail));
-        fill_submenu(menus, "insert.chart", items);
+        menus.register_all(items);
     }
     fill_submenu(menus, "insert.smartart", smartart_insert_items());
     // 表示形式 > テキスト: 上付き・下付き・大文字・文字の間隔・大文字と小文字の変更.
@@ -1568,11 +1541,11 @@ pub(crate) fn menus(editor: &BaseEditor, menus: &mut Menus) {
             MenuItem::tr("pptx.case.toggle").on(|e, w, cx| e.change_case(crate::editing::TextCase::Toggle, w, cx)).into(),
         ]).into(),
     ]);
-    menus.items_mut(MenuId::Format).push(Submenu::tr("pptx.proofing-language", "language", proofing_language_menu_items(editor)).into());
-    menus.items_mut(MenuId::Format).push(Submenu::tr("pptx.format-copy-menu", "format_paint", format_copy_items(editor)).into());
-    menus.items_mut(MenuId::Format).push(Submenu::tr("pptx.text-body", "format_textdirection_l_to_r", text_body_items(editor)).into());
+    menus.register(Submenu::tr("pptx.proofing-language", "language", proofing_language_menu_items(editor)));
+    menus.register(Submenu::tr("pptx.format-copy-menu", "format_paint", format_copy_items(editor)));
+    menus.register(Submenu::tr("pptx.text-body", "format_textdirection_l_to_r", text_body_items(editor)));
     let text_selected = editor.selected_text_style().is_some();
-    menus.items_mut(MenuId::Format).push(Submenu::tr("pptx.text.shadow", "format_color_fill", [
+    menus.register(Submenu::tr("pptx.text.shadow", "format_color_fill", [
         ("pptx.text.shadow.none", None),
         ("pptx.text.shadow.offset-diagonal-bottom-right", Some((2_700_000, 19_050, 25_400))),
         ("pptx.text.shadow.offset-bottom", Some((5_400_000, 19_050, 25_400))),
@@ -1592,10 +1565,10 @@ pub(crate) fn menus(editor: &BaseEditor, menus: &mut Menus) {
             rot_with_shape: true,
         });
         MenuItem::tr(id).disabled(!text_selected).on(move |e, w, cx| e.set_text_shadow(preset, w, cx)).into()
-    }).collect()).into());
-    menus.items_mut(MenuId::Format).push(Submenu::tr("pptx.text.warp", "transform", text_warp_items(editor)).into());
-    menus.items_mut(MenuId::Format).push(Submenu::tr("pptx.text.wordart-styles", "title", wordart_style_items(editor)).into());
-    menus.items_mut(MenuId::Format).push(Submenu::tr("pptx.shadow", "format_color_fill",[
+    }).collect()));
+    menus.register(Submenu::tr("pptx.text.warp", "transform", text_warp_items(editor)));
+    menus.register(Submenu::tr("pptx.text.wordart-styles", "title", wordart_style_items(editor)));
+    menus.register(Submenu::tr("pptx.shadow", "format_color_fill",[
         ("pptx.shadow.none",None),
         ("pptx.shadow.right",Some((0,0))),
         ("pptx.shadow.diagonal",Some((2_700_000,0))),
@@ -1603,30 +1576,30 @@ pub(crate) fn menus(editor: &BaseEditor, menus: &mut Menus) {
     ].into_iter().map(|(id,value)| {
         let shadow=value.map(|(direction,blur)| ibis_doc_model::Shadow::simple(Color {rgb:Rgb(0),alpha: ibis_doc_model::Alpha::from_u8(128), theme: None },blur,50_800,direction));
         MenuItem::tr(id).disabled(!editor.selected_shapes().iter().any(|s|matches!(s.kind,ShapeKind::Auto(_) | ShapeKind::Picture(_)))).on(move |e,_,cx|e.set_shape_shadow(shadow,cx)).into()
-    }).collect()).into());
-    menus.items_mut(MenuId::Format).push(MenuItem::tr("pptx.fill.custom").disabled(editor.selected_shapes().is_empty() || editor.selected_shapes().iter().any(|s|!matches!(s.kind,ShapeKind::Auto(_)|ShapeKind::Table(_)))).on(|e,w,cx|e.open_gradient_panel(false,w,cx)).into());
-    menus.items_mut(MenuId::Format).push(MenuItem::tr("pptx.background.custom").on(|e,w,cx|e.open_gradient_panel(true,w,cx)).into());
-    menus.items_mut(MenuId::Format).push(MenuItem::tr("pptx.fill.custom-path").disabled(editor.selected_shapes().is_empty() || editor.selected_shapes().iter().any(|s|!matches!(s.kind,ShapeKind::Auto(_)|ShapeKind::Table(_)))).on(|e,w,cx|e.open_path_gradient_panel(false,w,cx)).into());
-    menus.items_mut(MenuId::Format).push(MenuItem::tr("pptx.background.custom-path").on(|e,w,cx|e.open_path_gradient_panel(true,w,cx)).into());
-    menus.items_mut(MenuId::Format).push(MenuItem::tr("pptx.fill.custom-pattern").disabled(editor.selected_shapes().is_empty() || editor.selected_shapes().iter().any(|s|!matches!(s.kind,ShapeKind::Auto(_)|ShapeKind::Table(_)))).on(|e,w,cx|e.open_pattern_panel(false,w,cx)).into());
-    menus.items_mut(MenuId::Format).push(MenuItem::tr("pptx.background.custom-pattern").on(|e,w,cx|e.open_pattern_panel(true,w,cx)).into());
-    menus.items_mut(MenuId::Format).push(MenuItem::tr("pptx.fill.picture").disabled(editor.selected_shapes().is_empty() || editor.selected_shapes().iter().any(|s|!matches!(s.kind,ShapeKind::Auto(_)|ShapeKind::Table(_)))).on(|e,w,cx|e.pick_fill_picture(w,cx)).into());
-    menus.items_mut(MenuId::Format).push(MenuItem::tr("pptx.background.picture").on(|e,w,cx|e.pick_background_picture(w,cx)).into());
-    menus.items_mut(MenuId::Format).push(MenuItem::tr("pptx.glow.custom").disabled(editor.selected_shapes().is_empty() || editor.selected_shapes().iter().any(|s| !matches!(s.kind,ShapeKind::Auto(_)))).on(|e,w,cx|e.open_glow_panel(w,cx)).into());
-    menus.items_mut(MenuId::Format).push(MenuItem::tr("pptx.shadow.custom").disabled(editor.selected_shapes().is_empty() || editor.selected_shapes().iter().any(|s| !matches!(s.kind,ShapeKind::Auto(_)))).on(|e,w,cx|e.open_shadow_panel(w,cx)).into());
-    menus.items_mut(MenuId::Format).push(Submenu::tr("pptx.glow", "format_color_fill",[
+    }).collect()));
+    menus.register(MenuItem::tr("pptx.fill.custom").disabled(editor.selected_shapes().is_empty() || editor.selected_shapes().iter().any(|s|!matches!(s.kind,ShapeKind::Auto(_)|ShapeKind::Table(_)))).on(|e,w,cx|e.open_gradient_panel(false,w,cx)));
+    menus.register(MenuItem::tr("pptx.background.custom").on(|e,w,cx|e.open_gradient_panel(true,w,cx)));
+    menus.register(MenuItem::tr("pptx.fill.custom-path").disabled(editor.selected_shapes().is_empty() || editor.selected_shapes().iter().any(|s|!matches!(s.kind,ShapeKind::Auto(_)|ShapeKind::Table(_)))).on(|e,w,cx|e.open_path_gradient_panel(false,w,cx)));
+    menus.register(MenuItem::tr("pptx.background.custom-path").on(|e,w,cx|e.open_path_gradient_panel(true,w,cx)));
+    menus.register(MenuItem::tr("pptx.fill.custom-pattern").disabled(editor.selected_shapes().is_empty() || editor.selected_shapes().iter().any(|s|!matches!(s.kind,ShapeKind::Auto(_)|ShapeKind::Table(_)))).on(|e,w,cx|e.open_pattern_panel(false,w,cx)));
+    menus.register(MenuItem::tr("pptx.background.custom-pattern").on(|e,w,cx|e.open_pattern_panel(true,w,cx)));
+    menus.register(MenuItem::tr("pptx.fill.picture").disabled(editor.selected_shapes().is_empty() || editor.selected_shapes().iter().any(|s|!matches!(s.kind,ShapeKind::Auto(_)|ShapeKind::Table(_)))).on(|e,w,cx|e.pick_fill_picture(w,cx)));
+    menus.register(MenuItem::tr("pptx.background.picture").on(|e,w,cx|e.pick_background_picture(w,cx)));
+    menus.register(MenuItem::tr("pptx.glow.custom").disabled(editor.selected_shapes().is_empty() || editor.selected_shapes().iter().any(|s| !matches!(s.kind,ShapeKind::Auto(_)))).on(|e,w,cx|e.open_glow_panel(w,cx)));
+    menus.register(MenuItem::tr("pptx.shadow.custom").disabled(editor.selected_shapes().is_empty() || editor.selected_shapes().iter().any(|s| !matches!(s.kind,ShapeKind::Auto(_)))).on(|e,w,cx|e.open_shadow_panel(w,cx)));
+    menus.register(Submenu::tr("pptx.glow", "format_color_fill",[
         ("pptx.glow.none",None),
         ("pptx.glow.blue5",Some((Color { rgb:Rgb(0x4472C4),alpha: ibis_doc_model::Alpha::from_u8(128), theme: None },63_500))),
         ("pptx.glow.blue10",Some((Color { rgb:Rgb(0x4472C4),alpha: ibis_doc_model::Alpha::from_u8(128), theme: None },127_000))),
         ("pptx.glow.yellow10",Some((Color { rgb:Rgb(0xFFC000),alpha: ibis_doc_model::Alpha::from_u8(160), theme: None },127_000))),
-    ].into_iter().map(|(id,value)| MenuItem::tr(id).disabled(!editor.selected_shapes().iter().any(|s| matches!(s.kind,ShapeKind::Auto(_)))).on(move |e,_,cx| e.set_shape_glow(value,cx)).into()).collect()).into());
-    menus.items_mut(MenuId::Format).push(Submenu::tr("pptx.reflection", "flip", [
+    ].into_iter().map(|(id,value)| MenuItem::tr(id).disabled(!editor.selected_shapes().iter().any(|s| matches!(s.kind,ShapeKind::Auto(_)))).on(move |e,_,cx| e.set_shape_glow(value,cx)).into()).collect()));
+    menus.register(Submenu::tr("pptx.reflection", "flip", [
         ("pptx.reflection.none", None),
         ("pptx.reflection.tight", Some(reflection_preset(0, 35_000))),
         ("pptx.reflection.half", Some(reflection_preset(38_100, 55_000))),
         ("pptx.reflection.full", Some(reflection_preset(38_100, 90_000))),
-    ].into_iter().map(|(id, value)| MenuItem::tr(id).disabled(!editor.selected_shapes().iter().any(|s| matches!(s.kind, ShapeKind::Auto(_) | ShapeKind::Picture(_)))).on(move |e, _, cx| e.set_shape_reflection(value, cx)).into()).collect()).into());
-    menus.items_mut(MenuId::Format).push(Submenu::tr("pptx.soft-edge", "auto_awesome", [
+    ].into_iter().map(|(id, value)| MenuItem::tr(id).disabled(!editor.selected_shapes().iter().any(|s| matches!(s.kind, ShapeKind::Auto(_) | ShapeKind::Picture(_)))).on(move |e, _, cx| e.set_shape_reflection(value, cx)).into()).collect()));
+    menus.register(Submenu::tr("pptx.soft-edge", "auto_awesome", [
         ("pptx.soft-edge.none", None),
         ("pptx.soft-edge.1pt", Some(12_700)),
         ("pptx.soft-edge.2-5pt", Some(31_750)),
@@ -1634,8 +1607,8 @@ pub(crate) fn menus(editor: &BaseEditor, menus: &mut Menus) {
         ("pptx.soft-edge.10pt", Some(127_000)),
         ("pptx.soft-edge.25pt", Some(317_500)),
         ("pptx.soft-edge.50pt", Some(635_000)),
-    ].into_iter().map(|(id, value)| MenuItem::tr(id).disabled(!editor.selected_shapes().iter().any(|s| matches!(s.kind, ShapeKind::Auto(_) | ShapeKind::Picture(_)))).on(move |e, _, cx| e.set_shape_soft_edge(value, cx)).into()).collect()).into());
-    menus.items_mut(MenuId::Format).push(Submenu::tr("pptx.bevel", "layers", [
+    ].into_iter().map(|(id, value)| MenuItem::tr(id).disabled(!editor.selected_shapes().iter().any(|s| matches!(s.kind, ShapeKind::Auto(_) | ShapeKind::Picture(_)))).on(move |e, _, cx| e.set_shape_soft_edge(value, cx)).into()).collect()));
+    menus.register(Submenu::tr("pptx.bevel", "layers", [
         ("pptx.bevel.none", None),
         ("pptx.bevel.circle", Some(ibis_doc_model::Bevel::standard(ibis_doc_model::BevelPreset::Circle))),
         ("pptx.bevel.relaxed-inset", Some(ibis_doc_model::Bevel::standard(ibis_doc_model::BevelPreset::RelaxedInset))),
@@ -1647,8 +1620,8 @@ pub(crate) fn menus(editor: &BaseEditor, menus: &mut Menus) {
         ("pptx.bevel.cool-slant", Some(ibis_doc_model::Bevel::standard(ibis_doc_model::BevelPreset::CoolSlant))),
         ("pptx.bevel.hard-edge", Some(ibis_doc_model::Bevel::standard(ibis_doc_model::BevelPreset::HardEdge))),
         ("pptx.bevel.art-deco", Some(ibis_doc_model::Bevel::standard(ibis_doc_model::BevelPreset::ArtDeco))),
-    ].into_iter().map(|(id, value)| MenuItem::tr(id).disabled(!editor.selected_shapes().iter().any(|s| matches!(s.kind, ShapeKind::Auto(_)))).on(move |e, _, cx| e.set_shape_bevel(value, cx)).into()).collect()).into());
-    menus.items_mut(MenuId::Format).push(Submenu::tr("pptx.3d-rotation", "3d_rotation", [
+    ].into_iter().map(|(id, value)| MenuItem::tr(id).disabled(!editor.selected_shapes().iter().any(|s| matches!(s.kind, ShapeKind::Auto(_)))).on(move |e, _, cx| e.set_shape_bevel(value, cx)).into()).collect()));
+    menus.register(Submenu::tr("pptx.3d-rotation", "3d_rotation", [
         ("pptx.3d-rotation.none", None),
         ("pptx.3d-rotation.isometric-right-up", Some(ibis_doc_model::CameraPreset::IsometricRightUp)),
         ("pptx.3d-rotation.isometric-left-up", Some(ibis_doc_model::CameraPreset::IsometricLeftUp)),
@@ -1663,74 +1636,65 @@ pub(crate) fn menus(editor: &BaseEditor, menus: &mut Menus) {
         ("pptx.3d-rotation.perspective-right", Some(ibis_doc_model::CameraPreset::PerspectiveRight)),
         ("pptx.3d-rotation.oblique-top-left", Some(ibis_doc_model::CameraPreset::ObliqueTopLeft)),
         ("pptx.3d-rotation.oblique-top-right", Some(ibis_doc_model::CameraPreset::ObliqueTopRight)),
-    ].into_iter().map(|(id, value)| MenuItem::tr(id).disabled(!editor.selected_shapes().iter().any(|s| matches!(s.kind, ShapeKind::Auto(_)))).on(move |e, _, cx| e.set_shape_3d_rotation_preset(value, cx)).into()).collect()).into());
-    menus.items_mut(MenuId::Format).push(Submenu::tr("pptx.3d-depth", "view_in_ar", [
+    ].into_iter().map(|(id, value)| MenuItem::tr(id).disabled(!editor.selected_shapes().iter().any(|s| matches!(s.kind, ShapeKind::Auto(_)))).on(move |e, _, cx| e.set_shape_3d_rotation_preset(value, cx)).into()).collect()));
+    menus.register(Submenu::tr("pptx.3d-depth", "view_in_ar", [
         ("pptx.3d-depth.none", 0),
         ("pptx.3d-depth.10pt", 127_000),
         ("pptx.3d-depth.20pt", 254_000),
         ("pptx.3d-depth.36pt", 457_200),
         ("pptx.3d-depth.72pt", 914_400),
-    ].into_iter().map(|(id, value)| MenuItem::tr(id).disabled(!editor.selected_shapes().iter().any(|s| matches!(s.kind, ShapeKind::Auto(_)))).on(move |e, _, cx| e.set_shape_3d_depth(value, None, cx)).into()).collect()).into());
+    ].into_iter().map(|(id, value)| MenuItem::tr(id).disabled(!editor.selected_shapes().iter().any(|s| matches!(s.kind, ShapeKind::Auto(_)))).on(move |e, _, cx| e.set_shape_3d_depth(value, None, cx)).into()).collect()));
     let has_pic = editor.selected_shapes().iter().any(|s| matches!(s.kind, ShapeKind::Picture(_)));
     let has_svg = editor.has_selected_svg_picture();
-    menus.items_mut(MenuId::Format).push(MenuItem::tr("pptx.picture.convert-to-shape")
+    menus.register(MenuItem::tr("pptx.picture.convert-to-shape")
         .icon("category")
         .disabled(!has_svg)
-        .on(|e, _, cx| { e.convert_selected_svg_to_shape(cx); }).into());
-    menus.items_mut(MenuId::Format).push(Submenu::tr("pptx.picture.color", "palette", picture_color_items(has_pic)).into());
-    menus.items_mut(MenuId::Format).push(MenuItem::tr("pptx.picture.remove-background")
+        .on(|e, _, cx| { e.convert_selected_svg_to_shape(cx); }));
+    menus.register(Submenu::tr("pptx.picture.color", "palette", picture_color_items(has_pic)));
+    menus.register(MenuItem::tr("pptx.picture.remove-background")
         .icon("auto_fix_high")
         .disabled(!has_pic)
-        .on(|e, _, cx| { e.set_selected_pictures_clear(Some(ibis_doc_model::Rgb(0xffffff)), cx); }).into());
-    menus.items_mut(MenuId::Format).push(Submenu::tr("pptx.picture.correction", "tune", picture_correction_items(editor, has_pic)).into());
-    menus.items_mut(MenuId::Format).push(Submenu::tr("pptx.picture.artistic-effect", "auto_fix_high", picture_artistic_effect_items(has_pic)).into());
-    menus.items_mut(MenuId::Format).push(MenuItem::tr("pptx.picture.reset-colors")
+        .on(|e, _, cx| { e.set_selected_pictures_clear(Some(ibis_doc_model::Rgb(0xffffff)), cx); }));
+    menus.register(Submenu::tr("pptx.chrome.crop-picture", "crop", crop_items(has_pic)));
+    menus.register(Submenu::tr("pptx.picture.correction", "tune", picture_correction_items(editor, has_pic)));
+    menus.register(Submenu::tr("pptx.picture.artistic-effect", "auto_fix_high", picture_artistic_effect_items(has_pic)));
+    menus.register(MenuItem::tr("pptx.picture.reset-colors")
         .disabled(!editor.selected_shapes().iter().any(|s| matches!(&s.kind, ShapeKind::Picture(p) if p.duotone.is_some() || p.clear.is_some() || p.luminance.is_some() || p.artistic_effect.is_some())))
-        .on(|e, _, cx| e.reset_picture_color_effects(cx)).into());
+        .on(|e, _, cx| e.reset_picture_color_effects(cx)));
     #[cfg(all(any(target_os = "macos", windows), feature = "export"))]
-    menus.items_mut(MenuId::Format).push(MenuItem::tr("pptx.picture.compress").icon("image").on(|e, w, cx| e.open_compress_panel(w, cx)).into());
-    menus.items_mut(MenuId::Format).push(Submenu::tr("pptx.media.compress", "video_settings", vec![
+    menus.register(MenuItem::tr("pptx.picture.compress").icon("image").on(|e, w, cx| e.open_compress_panel(w, cx)));
+    menus.register(Submenu::tr("pptx.media.compress", "video_settings", vec![
         MenuItem::tr("pptx.media.compress-1080p").on(|e, _, cx| { e.compress_presentation_media(super::MediaQuality::FullHd, cx); }).into(),
         MenuItem::tr("pptx.media.compress-720p").on(|e, _, cx| { e.compress_presentation_media(super::MediaQuality::Hd, cx); }).into(),
         MenuItem::tr("pptx.media.compress-480p").on(|e, _, cx| { e.compress_presentation_media(super::MediaQuality::Standard, cx); }).into(),
         MenuItem::tr("pptx.media.optimize-compatibility").on(|e, _, cx| { e.optimize_media_compatibility(cx); }).into(),
-    ]).into());
-    menus.items_mut(MenuId::Format).push(Submenu::tr("pptx.clip.playback", "play_circle", clip_playback_items(editor)).into());
-    menus.items_mut(MenuId::Format).push(Submenu::tr("pptx.video.styles", "style", video_style_items(editor, has_pic)).into());
-    menus.items_mut(MenuId::Format).push(Submenu::tr("pptx.video.shape", "image", video_shape_items(editor, has_pic)).into());
-    menus.items_mut(MenuId::Format).push(crate::ibis_text::wrap_menu(editor, has_pic));
-    menus.items_mut(MenuId::Format).push(crate::ibis_text::wrap_ignore_item(editor));
-    menus.items_mut(MenuId::Format).push(crate::ibis_text::chain_menu(editor));
-    menus.items_mut(MenuId::Format).push(MenuItem::tr("pptx.video.reset-effects")
+    ]));
+    menus.register(Submenu::tr("pptx.clip.playback", "play_circle", clip_playback_items(editor)));
+    menus.register(Submenu::tr("pptx.video.styles", "style", video_style_items(editor, has_pic)));
+    menus.register(Submenu::tr("pptx.video.shape", "image", video_shape_items(editor, has_pic)));
+    menus.register(crate::ibis_text::wrap_menu(editor, has_pic));
+    menus.register(crate::ibis_text::wrap_ignore_item(editor));
+    menus.register(crate::ibis_text::chain_menu(editor));
+    menus.register(MenuItem::tr("pptx.video.reset-effects")
         .disabled(!editor.selected_shapes().iter().any(|s| matches!(&s.kind, ShapeKind::Picture(p) if p.stroke.is_some() || p.corner > 0 || p.shadow.is_some() || p.reflection.is_some() || p.soft_edge.is_some() || p.artistic_effect.is_some())))
-        .on(|e, _, cx| e.reset_picture_effects(cx)).into());
+        .on(|e, _, cx| e.reset_picture_effects(cx)));
     let has_table = editor.selected_shapes().iter().any(|s| matches!(s.kind, ShapeKind::Table(_)));
-    menus.items_mut(MenuId::Format).push(Submenu::tr("pptx.table-style", "grid_view", table_style_items(editor, has_table)).into());
-    menus.items_mut(MenuId::Format).push(Submenu::tr("pptx.table-style-options", "table", table_style_option_items(editor, has_table)).into());
+    menus.register(Submenu::tr("pptx.table-style", "grid_view", table_style_items(editor, has_table)));
+    menus.register(Submenu::tr("pptx.table-style-options", "table", table_style_option_items(editor, has_table)));
     // 行と列, 結合, 分割: the lines of the toolbar's table button (`table.insert-above`, `table.merge`...). The table layout menu of the bar names them, and
     // only the toolbar and the right-click menu had them, so the bar's lines never showed.
     if let ToolItem::Button(button) = table_button(editor) {
         if let Some(items) = button.menu {
-            menus.items_mut(MenuId::Format).push(Submenu::new("table.rows", "table", crate::shell::i18n::text("pptx.chrome.rows-columns"), items).into());
+            menus.register(Submenu::new("table.rows", "table", crate::shell::i18n::text("pptx.chrome.rows-columns"), items));
         }
     }
-    menus.items_mut(MenuId::Format).push(Submenu::tr("pptx.menu.animation", "animation", super::animation_ui::animation_items(editor)).into());
+    menus.register(Submenu::tr("pptx.menu.animation", "animation", super::animation_ui::animation_items(editor)));
     menus.connect("format.clear", |this, window, cx| this.clear_formats(window, cx));
-    fill_submenu(menus, "insert.image", image_items());
-    let mut screenshot_entry: MenuEntry = Submenu::tr("pptx.insert.screenshot", "fit_screen", screenshot_menu_items()).into();
-    for (_, entries) in menus.menus.iter_mut() {
-        match insert_after(entries, "insert.image", screenshot_entry) {
-            Ok(()) => break,
-            Err(back) => screenshot_entry = back,
-        }
-    }
-    let mut icon_entry: MenuEntry = Submenu::tr("pptx.insert.icon", "category", icon_menu_items()).into();
-    for (_, entries) in menus.menus.iter_mut() {
-        match insert_after(entries, "pptx.insert.screenshot", icon_entry) {
-            Ok(()) => break,
-            Err(back) => icon_entry = back,
-        }
-    }
+    menus.register_all(image_items());
+    let screenshot_entry: MenuEntry = Submenu::tr("pptx.insert.screenshot", "fit_screen", screenshot_menu_items()).into();
+    menus.register(screenshot_entry);
+    let icon_entry: MenuEntry = Submenu::tr("pptx.insert.icon", "category", icon_menu_items()).into();
+    menus.register(icon_entry);
     menus.connect("pptx.insert.screenshot.available-windows", |this, _, cx| {
         this.insert_screenshot_window(cx);
     });
@@ -1778,106 +1742,47 @@ pub(crate) fn menus(editor: &BaseEditor, menus: &mut Menus) {
         item.checked = editor.is_master_view();
     }
     // 新しいスライド from a chosen layout, after 新しいスライド.
-    let slide_menu = menus.items_mut(MenuId::Slide);
-    if let Some(pos) = slide_menu.iter().position(|e| matches!(e, MenuEntry::Item(i) if i.id == "pptx.transition")) {
-        slide_menu[pos] = Submenu::tr("pptx.transition", "animation", transition_menu(editor)).into();
-    }
-    if let Some(pos) = slide_menu.iter().position(|e| matches!(e, MenuEntry::Item(i) if i.id == "pptx.theme")) {
-        slide_menu[pos] = Submenu::tr("pptx.theme", "palette", theme_menu(editor)).into();
-    }
-    slide_menu.push(MenuItem::tr("pptx.reset-slide").icon("restart_alt").disabled(editor.slide().layout.is_none()).on(|e, w, cx| e.reset_slide(w, cx)).into());
-    slide_menu.push(MenuItem::tr("pptx.reset-placement").disabled(editor.slide().layout.is_none()).on(|e, w, cx| e.reset_placeholder_frames(w, cx)).into());
-    slide_menu.push(Submenu::tr("pptx.sections", "view_quilt", section_menu_items(editor)).into());
-    slide_menu.push(Submenu::tr("pptx.slide-size", "aspect_ratio", slide_size_menu_items(editor)).into());
-    slide_menu.push(MenuItem::tr("pptx.export-slide-png").icon("image").on(|e, w, cx| e.export_current_slide_png(w, cx)).into());
-    slide_menu.push(MenuItem::tr("pptx.export-all-slides-png").icon("image").on(|e, w, cx| e.export_all_slides_png(w, cx)).into());
-    slide_menu.push(MenuItem::tr("pptx.export-gif").icon("animation").on(|e, w, cx| e.export_gif(w, cx)).into());
-    let at = slide_menu.iter().position(|e| matches!(e, MenuEntry::Item(i) if i.id == "pptx.new-slide")).map_or(0, |i| i + 1);
-    slide_menu.insert(at, Submenu::tr("pptx.new-slide-layout", "view_quilt", new_slide_menu(editor)).into());
+    menus.replace("pptx.transition", Submenu::tr("pptx.transition", "animation", transition_menu(editor)));
+    menus.replace("pptx.theme", Submenu::tr("pptx.theme", "palette", theme_menu(editor)));
+    menus.register(MenuItem::tr("pptx.reset-slide").icon("restart_alt").disabled(editor.slide().layout.is_none()).on(|e, w, cx| e.reset_slide(w, cx)));
+    menus.register(MenuItem::tr("pptx.reset-placement").disabled(editor.slide().layout.is_none()).on(|e, w, cx| e.reset_placeholder_frames(w, cx)));
+    menus.register(Submenu::tr("pptx.sections", "view_quilt", section_menu_items(editor)));
+    menus.register(Submenu::tr("pptx.slide-size", "aspect_ratio", slide_size_menu_items(editor)));
+    menus.register(MenuItem::tr("pptx.export-slide-png").icon("image").on(|e, w, cx| e.export_current_slide_png(w, cx)));
+    menus.register(MenuItem::tr("pptx.export-all-slides-png").icon("image").on(|e, w, cx| e.export_all_slides_png(w, cx)));
+    menus.register(MenuItem::tr("pptx.export-gif").icon("animation").on(|e, w, cx| e.export_gif(w, cx)));
+    menus.register(Submenu::tr("pptx.new-slide-layout", "view_quilt", new_slide_menu(editor)));
     menus.connect("insert.text-box", |this, window, cx| this.set_pptx_tool(Tool::TextBox, window, cx));
 
     // ファイル > 書き出し > Web ページ（.html）
-    let mut html_entry: MenuEntry = MenuItem::tr("pptx.export-html").icon("description").on(|this, window, cx| this.export_html(window, cx)).into();
-    for (_, entries) in menus.menus.iter_mut() {
-        match insert_after(entries, "file.export.odp", html_entry) {
-            Ok(()) => break,
-            Err(back) => html_entry = back,
-        }
-    }
+    let html_entry: MenuEntry = MenuItem::tr("pptx.export-html").icon("description").on(|this, window, cx| this.export_html(window, cx)).into();
+    menus.register(html_entry);
     menus.connect("pptx.export-html", |this, window, cx| this.export_html(window, cx));
 
     // ファイル > 書き出し > 配布資料（.docx）（GitHub #404 stage 2-D）
-    let mut handout_entry: MenuEntry = MenuItem::tr("pptx.export-handout-docx").icon("description").on(|this, window, cx| this.export_handout_docx(window, cx)).into();
-    for (_, entries) in menus.menus.iter_mut() {
-        match insert_after(entries, "pptx.export-html", handout_entry) {
-            Ok(()) => break,
-            Err(back) => handout_entry = back,
-        }
-    }
+    let handout_entry: MenuEntry = MenuItem::tr("pptx.export-handout-docx").icon("description").on(|this, window, cx| this.export_handout_docx(window, cx)).into();
+    menus.register(handout_entry);
     menus.connect("pptx.export-handout-docx", |this, window, cx| this.export_handout_docx(window, cx));
 
     // ファイル > 書き出し > PowerPoint スライドショー（.ppsx）
-    let mut ppsx_entry: MenuEntry = MenuItem::tr("pptx.export-ppsx").icon("slideshow").on(|this, window, cx| this.export_ppsx(window, cx)).into();
-    for (_, entries) in menus.menus.iter_mut() {
-        match insert_after(entries, "file.export.svg", ppsx_entry) {
-            Ok(()) => break,
-            Err(back) => ppsx_entry = back,
-        }
-    }
+    let ppsx_entry: MenuEntry = MenuItem::tr("pptx.export-ppsx").icon("slideshow").on(|this, window, cx| this.export_ppsx(window, cx)).into();
+    menus.register(ppsx_entry);
 
     // ファイル > 書き出し > PowerPoint テンプレート（.potx）
-    let mut potx_entry: MenuEntry = MenuItem::tr("pptx.export-potx").icon("description").on(|this, window, cx| this.export_potx(window, cx)).into();
-    for (_, entries) in menus.menus.iter_mut() {
-        match insert_after(entries, "pptx.export-ppsx", potx_entry) {
-            Ok(()) => break,
-            Err(back) => potx_entry = back,
-        }
-    }
+    let potx_entry: MenuEntry = MenuItem::tr("pptx.export-potx").icon("description").on(|this, window, cx| this.export_potx(window, cx)).into();
+    menus.register(potx_entry);
 
     // ファイル > 書き出し > Office テーマ（.thmx）
-    let mut thmx_entry: MenuEntry = MenuItem::tr("pptx.export-thmx").icon("palette").on(|this, window, cx| this.export_thmx(window, cx)).into();
-    for (_, entries) in menus.menus.iter_mut() {
-        match insert_after(entries, "pptx.export-potx", thmx_entry) {
-            Ok(()) => break,
-            Err(back) => thmx_entry = back,
-        }
-    }
+    let thmx_entry: MenuEntry = MenuItem::tr("pptx.export-thmx").icon("palette").on(|this, window, cx| this.export_thmx(window, cx)).into();
+    menus.register(thmx_entry);
 
     // ファイル > 新規 > テンプレートから新規作成…
-    let mut tmpl_entry: MenuEntry = MenuItem::tr("pptx.new-from-template")
+    let tmpl_entry: MenuEntry = MenuItem::tr("pptx.new-from-template")
         .icon("dashboard_customize")
         .shortcut("⇧⌘P")
         .on(|this, window, cx| this.new_from_template(window, cx))
         .into();
-    for (_, entries) in menus.menus.iter_mut() {
-        match insert_after(entries, "file.new.presentation", tmpl_entry) {
-            Ok(()) => break,
-            Err(back) => tmpl_entry = back,
-        }
-    }
-}
-
-/// Put `new` after the item or submenu `id` (in whatever menu or submenu it is).
-// limit-ok: walks the menu tree the program builds in its own code (a few levels), not data of a file
-fn insert_after(entries: &mut Vec<MenuEntry>, id: &str, new: MenuEntry) -> Result<(), MenuEntry> {
-    if let Some(i) = entries.iter().position(|e| match e {
-        MenuEntry::Item(item) => item.id == id,
-        MenuEntry::Submenu(sub) => sub.id == id,
-        _ => false,
-    }) {
-        entries.insert(i + 1, new);
-        return Ok(());
-    }
-    let mut new = new;
-    for e in entries.iter_mut() {
-        if let MenuEntry::Submenu(sub) = e {
-            match insert_after(&mut sub.items, id, new) {
-                Ok(()) => return Ok(()),
-                Err(back) => new = back,
-            }
-        }
-    }
-    Err(new)
+    menus.register(tmpl_entry);
 }
 
 /// レイアウトを適用: each layout, the current slide's checked.
@@ -3168,7 +3073,7 @@ pub(crate) fn toolbar_right(editor: &BaseEditor) -> Vec<ToolItem> {
                     items.push(ToolButton::new("clip-background", "music_note", crate::shell::i18n::text("pptx.clip.background")).on(opt.is_background_play()).click(|e, _, cx| e.toggle_selected_clip_background(cx)).into());
                 }
             }
-            items.extend([sep(), ToolButton::new("crop", "crop", crate::shell::i18n::text("pptx.chrome.crop-picture")).menu(crop_items()).into(), ToolButton::new("reset-image", "reset_image", crate::shell::i18n::text("pptx.chrome.reset-crop")).click(|e, _, cx| e.crop_selected_pictures(ibis_doc_model::Crop::default(), cx)).into(), ToolButton::new("replace-image", "swap_horiz", crate::shell::i18n::text("pptx.chrome.replace-picture")).click(|e, w, cx| e.pick_replacement_picture(w, cx)).into(), ToolButton::new("picture-color", "palette", crate::shell::i18n::text("pptx.chrome.picture-color")).menu(picture_color_items(true)).into(), ToolButton::new("remove-background", "auto_fix_high", crate::shell::i18n::text("pptx.picture.remove-background")).click(|e, _, cx| e.set_selected_pictures_clear(Some(ibis_doc_model::Rgb(0xffffff)), cx)).into(), ToolButton::new("picture-correction", "tune", crate::shell::i18n::text("pptx.chrome.brightness-contrast")).menu(picture_correction_items(editor, true)).into(), ToolButton::new("picture-artistic", "auto_fix_high", crate::shell::i18n::text("pptx.chrome.artistic-effects")).menu(picture_artistic_effect_items(true)).into()]);
+            items.extend([sep(), ToolButton::new("crop", "crop", crate::shell::i18n::text("pptx.chrome.crop-picture")).menu(crop_items(true)).into(), ToolButton::new("reset-image", "reset_image", crate::shell::i18n::text("pptx.chrome.reset-crop")).click(|e, _, cx| e.crop_selected_pictures(ibis_doc_model::Crop::default(), cx)).into(), ToolButton::new("replace-image", "swap_horiz", crate::shell::i18n::text("pptx.chrome.replace-picture")).click(|e, w, cx| e.pick_replacement_picture(w, cx)).into(), ToolButton::new("picture-color", "palette", crate::shell::i18n::text("pptx.chrome.picture-color")).menu(picture_color_items(true)).into(), ToolButton::new("remove-background", "auto_fix_high", crate::shell::i18n::text("pptx.picture.remove-background")).click(|e, _, cx| e.set_selected_pictures_clear(Some(ibis_doc_model::Rgb(0xffffff)), cx)).into(), ToolButton::new("picture-correction", "tune", crate::shell::i18n::text("pptx.chrome.brightness-contrast")).menu(picture_correction_items(editor, true)).into(), ToolButton::new("picture-artistic", "auto_fix_high", crate::shell::i18n::text("pptx.chrome.artistic-effects")).menu(picture_artistic_effect_items(true)).into()]);
             if editor.has_selected_svg_picture() {
                 items.push(ToolButton::new("convert-to-shape", "category", crate::shell::i18n::text("pptx.picture.convert-to-shape")).click(|e, _, cx| { e.convert_selected_svg_to_shape(cx); }).into());
             }

@@ -343,7 +343,8 @@ fn docx_k0192_h3_t04_t08_notabhang_and_decimal() {
     }
 }
 
-/// T05: `<w:tab w:val="clear" w:pos="1890"/>` suppresses the implicit hanging tab at `left = 1890`.
+/// T05: `<w:tab w:val="clear" w:pos="1890"/>` does not take away the implicit hanging tab at `left = 1890` (Windows Word's PDFs in modes 12, 14, 15 and a file that names
+/// none put the text 94.5 pt right of the margin: K0192 Phase H8 H8-7, which replaced this test's first, unmeasured expectation of a default stop).
 #[test]
 fn docx_k0192_h3_t05_clear_hanging_tab() {
     let body = r#"
@@ -358,10 +359,7 @@ fn docx_k0192_h3_t05_clear_hanging_tab() {
     let docx = build_docx(body, letter_sect(), &[default_settings(""), default_styles("")]);
     let pages = read_pdf(&export_pdf_bytes(&docx, "t05_clear_hang"));
     let (x, _, _) = pages[0].find_word("ClearedVal").expect("ClearedVal");
-    assert!(
-        (x - 108.0).abs() <= 0.5 || (x - 144.0).abs() <= 0.5,
-        "T05: cleared hanging tab should advance to default tab stop (108/144), got {x:.2}"
-    );
+    assert!((x - 166.5).abs() <= 0.5, "T05: a cleared hanging tab still advances to the indent (72 + 94.5 pt), got {x:.2}");
 }
 
 /// T06 & T25: `TabAlign::Bar` non-consumption + vertical bar + `center`/`decimal`/`right dot` + `ptab` (`h5_03_tab_align_leader_ptab`).

@@ -57,9 +57,10 @@ fn settle_frames(s: &mut Scenario, n: usize) {
 }
 
 fn snap(s: &mut Scenario, name: &str) -> (image::RgbaImage, f32) {
+    let width = s.update(|_, w, _| f32::from(w.viewport_size().width));
     let path = s.screenshot(name);
     let img = image::open(path).expect("open shot").to_rgba8();
-    let scale = img.width() as f32 / 900.0;
+    let scale = img.width() as f32 / width;
     (img, scale)
 }
 
@@ -618,6 +619,8 @@ pub(crate) fn resize_undo_sheets_dark_and_off() {
         e.grid_add(Axis::Columns, 3, cx);
         e.grid_add(Axis::Rows, 10, cx);
     });
+    // Room for the twenty rows at 96 pixels an inch too (#431).
+    s.size(900., 800.);
     settle_frames(&mut s, 2);
     assert_eq!(s.with(|e, _| e.grid_caps()), (8, 20), "T52: sheet 2 is 8x20");
     let (_, c_s2, r_s2, _, _) = header_bounds(&mut s);
@@ -648,7 +651,8 @@ pub(crate) fn resize_undo_sheets_dark_and_off() {
     drop(s);
     set_limited(false);
     let mut s_off = Scenario::start_view();
-    s_off.size(900., 640.);
+    // As many points as before, at 96 pixels an inch too (#431).
+    s_off.size(1200., 860.);
     s_off.update(|e, w, cx| e.new_file(ibis_formats::Kind::Workbook, w, cx));
     settle_frames(&mut s_off, 2);
     let (_, cols_off, rows_off, _, _) = header_bounds(&mut s_off);
@@ -663,6 +667,8 @@ pub(crate) fn rtl_right_aligned_plus_hit_test_and_drag() {
     let _probe = buttons::Probe::new();
 
     let mut s = new_limited_book(8, 10);
+    // Wide enough for an 8-column RTL grid to leave a clear left margin at both 72 and 96 px/in (#431).
+    s.size(1100., 640.);
     s.update(|e, _, cx| {
         let slide = e.current_slide;
         e.run_sheet(vec![Command::Sheet(SheetCommand::SetRightToLeft { sheet: slide, on: true })], cx);

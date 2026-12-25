@@ -78,7 +78,8 @@ fn pixels(s: &mut Scenario, label: &str) -> usize {
 
 fn open() -> Scenario {
     let mut s = Scenario::open("test/editing/docx-report.docx");
-    s.size(1200., 800.);
+    // Tall enough for spaces, tabs, and paragraph marks to stay inside the viewport at both 72 and 96 px/in (#431).
+    s.size(1200., 1100.);
     s
 }
 
@@ -223,13 +224,15 @@ type Way = (&'static str, fn(&mut Scenario), fn(&mut Scenario));
 
 fn ways() -> Vec<Way> {
     use ibis_doc_model::{DocumentProtection, FlowCommand};
-    vec![
+    let ways: Vec<Way> = vec![
         ("--read-only (E3)", |s| s.update(|e, _, _| e.read_only = true), |s| s.update(|e, _, _| e.read_only = false)),
         ("marked as final (E9)", |s| s.update(|e, _, cx| e.set_mark_as_final(true, cx)), |s| s.update(|e, _, cx| e.set_mark_as_final(false, cx))),
-        ("recommended read-only (E10)", |s| s.update(|e, _, cx| { if let Some(st) = e.doc_state_mut() { st.read_only_dismissed = false; } e.set_read_only_recommended(true, cx) }), |s| s.update(|e, _, cx| e.dismiss_read_only(cx))),
+        ("recommended read-only (E10)", |s| s.update(|e, w, _| e.set_read_only_bar(true, w)), |s| s.update(|e, w, cx| e.lift_read_only_bar(w, cx))),
         ("read-only protection (E11)", |s| s.update(|e, _, cx| { e.run_flow(vec![FlowCommand::SetDocumentProtection(DocumentProtection::ReadOnly)], cx); }), |s| s.update(|e, _, cx| { e.run_flow(vec![FlowCommand::SetDocumentProtection(DocumentProtection::None)], cx); })),
         ("reading mode (E12)", |s| s.update(|e, w, cx| e.set_read_mode(true, w, cx)), |s| s.update(|e, w, cx| e.set_read_mode(false, w, cx))),
-    ]
+    ];
+    // #460 (the C plan): E10 is the bar of a document opened set to 「常に読み取り専用で開く」 (the shell's, until ［編集する］).
+    ways
 }
 
 /// T03: each way in (the ones a document window has: E3, E9, E10, E11, E12) shows no marks, and the marks are back when it is taken off; the editing state shows them. T01/T02: the answer is

@@ -13,8 +13,14 @@
 import {
   HOST_METHODS,
   IBISOFFICE_HOST_PROTOCOL,
+  type HostCellValue,
+  type HostDocKind,
   type HostDocument,
   type HostFailure,
+  type HostNewDocKind,
+  type HostTool,
+  type HostToolCategory,
+  type HostToolResult,
   type IbisOfficeBridgeFunctions,
   type IbisOfficeEvent,
   type IbisOfficeHandle,
@@ -30,6 +36,18 @@ export interface LoaderHooks {
   setReadOnly(readOnly: boolean, message?: string): void;
   notify(notice: { level: 'info' | 'warn' | 'error'; message: string; id?: string } | null): void;
   snapshot(): Promise<{ name: string; bytes: ArrayBuffer }>;
+  listCommandCategories?(): Promise<HostToolCategory[]>;
+  listCommands?(category?: string): Promise<HostTool[]>;
+  runCommand?(name: string, argsJson: string): Promise<HostToolResult>;
+  newDocument?(kind: HostNewDocKind, name?: string): Promise<void>;
+  openBytes?(name: string, bytes: ArrayBuffer): Promise<void>;
+  setRange?(sheet: string, ref: string, values: HostCellValue[][]): Promise<HostToolResult>;
+  getRangeTsv?(sheet: string, ref: string, format?: 'value' | 'display'): Promise<string>;
+  getRange?(sheet: string, ref: string, format?: 'value' | 'display'): Promise<HostCellValue[][]>;
+  insertChart?(args: Record<string, unknown>): Promise<HostToolResult>;
+  addSlide?(args?: { layout?: string; title?: string; body?: string }): Promise<HostToolResult>;
+  insertPicture?(bytes: ArrayBuffer, args?: { fit?: 'slide' | 'page' | 'none'; slideIndex?: number }): Promise<HostToolResult>;
+  exportBytes?(kind: HostDocKind): Promise<{ name: string; bytes: ArrayBuffer }>;
 }
 
 /** What the editor (Rust) calls: the host's functions as a session. */
@@ -265,6 +283,98 @@ class Session implements HostSession {
   }
 }
 
+const DEFAULT_COMMAND_TIMEOUT_MS = 60000;
+const CHUNK_CELL_THRESHOLD = 4000;
+const CHUNK_ROW_BATCH = 200;
+
+function nextMacrotask(): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, 0));
+}
+
+function estimatePayloadSize(args: Record<string, unknown>): number {
+  let count = 0;
+  for (const value of Object.values(args)) {
+    if (Array.isArray(value)) {
+      if (value.length > 0 && Array.isArray(value[0])) {
+        count += value.length * Math.max(1, (value[0] as unknown[]).length);
+      } else {
+        count += value.length;
+      }
+    }
+  }
+  return count;
+}
+
+/**
+ * Serialises `args` to JSON, yielding on large array payloads so `AbortSignal` and `timeoutMs` can cancel before
+ * touching WASM (K0295 R32 / T17-T19). Small payloads serialize synchronously without timer overhead.
+ */
+async function serializeArgsCooperatively(
+  args: Record<string, unknown>,
+  deadline: number,
+  signal?: AbortSignal,
+): Promise<{ ok: true; json: string } | { ok: false; result: HostToolResult }> {
+  const aborted = (): { ok: false; result: HostToolResult } => ({
+    ok: false,
+    result: { ok: false, error: { code: 'aborted', message: 'The command was aborted', partialChanges: false } },
+  });
+  const timedOut = (): { ok: false; result: HostToolResult } => ({
+    ok: false,
+    result: { ok: false, error: { code: 'timeout', message: 'The command timed out', partialChanges: false } },
+  });
+  if (signal?.aborted) {
+    return aborted();
+  }
+  if (Date.now() >= deadline) {
+    return timedOut();
+  }
+  const size = estimatePayloadSize(args);
+  if (size <= CHUNK_CELL_THRESHOLD) {
+    return { ok: true, json: JSON.stringify(args) };
+  }
+  await nextMacrotask();
+  if (signal?.aborted) {
+    return aborted();
+  }
+  if (Date.now() >= deadline) {
+    return timedOut();
+  }
+  const entries = Object.entries(args);
+  const parts: string[] = [];
+  for (const [key, value] of entries) {
+    if (value === undefined) {
+      continue;
+    }
+    const encodedKey = JSON.stringify(key);
+    if (Array.isArray(value) && value.length > CHUNK_ROW_BATCH) {
+      const items: string[] = [];
+      for (let i = 0; i < value.length; i += CHUNK_ROW_BATCH) {
+        if (signal?.aborted) {
+          return aborted();
+        }
+        if (Date.now() >= deadline) {
+          return timedOut();
+        }
+        const end = Math.min(i + CHUNK_ROW_BATCH, value.length);
+        for (let j = i; j < end; j++) {
+          items.push(JSON.stringify(value[j]));
+        }
+        await nextMacrotask();
+      }
+      parts.push(`${encodedKey}:[${items.join(',')}]`);
+    } else {
+      parts.push(`${encodedKey}:${JSON.stringify(value)}`);
+    }
+  }
+  if (signal?.aborted) {
+    return aborted();
+  }
+  if (Date.now() >= deadline) {
+    return timedOut();
+  }
+  return { ok: true, json: `{${parts.join(',')}}` };
+}
+
 /** The loader inside the iframe. Returns `null` when the page was not started for a host (`?host=1` is absent). */
 export function installHostLoader(win: LoaderWindow, search: string, tuning: LoaderTuning = {}): HostLoader | null {
   const params = new URLSearchParams(search);
@@ -283,6 +393,16 @@ export function installHostLoader(win: LoaderWindow, search: string, tuning: Loa
   let connected = false;
   let pendingFailure: string | null = null;
   let sendError: ((message: string) => void) | null = null;
+
+  let commandTail: Promise<unknown> = Promise.resolve();
+  const enqueueCommand = <T>(run: () => Promise<T>): Promise<T> => {
+    const next = commandTail.then(run, run);
+    commandTail = next.then(
+      () => undefined,
+      () => undefined,
+    );
+    return next;
+  };
 
   /** The handle's operations, for both forms. `destroy` is given by the form. */
   const operations = {
@@ -310,6 +430,133 @@ export function installHostLoader(win: LoaderWindow, search: string, tuning: Loa
     },
     async snapshot(): Promise<{ name: string; bytes: ArrayBuffer }> {
       return (await whenHooks()).snapshot();
+    },
+    async listCommandCategories(): Promise<HostToolCategory[]> {
+      const h = await whenHooks();
+      if (!h.listCommandCategories) {
+        throw new Error('ibisOffice: listCommandCategories is not available');
+      }
+      return h.listCommandCategories();
+    },
+    async listCommands(category?: string): Promise<HostTool[]> {
+      const h = await whenHooks();
+      if (!h.listCommands) {
+        throw new Error('ibisOffice: listCommands is not available');
+      }
+      return h.listCommands(typeof category === 'string' ? category : undefined);
+    },
+    runCommand(name: string, args?: Record<string, unknown>, options?: { signal?: AbortSignal; timeoutMs?: number }): Promise<HostToolResult> {
+      const signal = options?.signal;
+      if (signal?.aborted) {
+        return Promise.resolve({ ok: false, error: { code: 'aborted', message: 'The command was aborted', partialChanges: false } });
+      }
+      const timeoutMs = typeof options?.timeoutMs === 'number' && options.timeoutMs > 0 ? options.timeoutMs : DEFAULT_COMMAND_TIMEOUT_MS;
+      const deadline = Date.now() + timeoutMs;
+      return enqueueCommand(async () => {
+        if (signal?.aborted) {
+          return { ok: false, error: { code: 'aborted', message: 'The command was aborted', partialChanges: false } };
+        }
+        if (Date.now() >= deadline) {
+          return { ok: false, error: { code: 'timeout', message: `The command timed out after ${timeoutMs} ms`, partialChanges: false } };
+        }
+        const h = await whenHooks();
+        if (!h.runCommand) {
+          return { ok: false, error: { code: 'internal', message: 'ibisOffice: runCommand is not available' } };
+        }
+        const payload = args && typeof args === 'object' ? args : {};
+        const encoded = await serializeArgsCooperatively(payload, deadline, signal);
+        if (!encoded.ok) {
+          return encoded.result;
+        }
+        return h.runCommand(typeof name === 'string' ? name : '', encoded.json);
+      });
+    },
+    newDocument(kind: HostNewDocKind, name?: string): Promise<void> {
+      return enqueueCommand(async () => {
+        const h = await whenHooks();
+        if (!h.newDocument) {
+          throw new Error('ibisOffice: newDocument is not available');
+        }
+        return h.newDocument(kind, typeof name === 'string' ? name : undefined);
+      });
+    },
+    openBytes(name: string, bytes: ArrayBuffer): Promise<void> {
+      if (typeof name !== 'string' || !isArrayBuffer(bytes)) {
+        return Promise.reject(new Error('ibisOffice: openBytes needs (name: string, bytes: ArrayBuffer)'));
+      }
+      return enqueueCommand(async () => {
+        const h = await whenHooks();
+        if (!h.openBytes) {
+          throw new Error('ibisOffice: openBytes is not available');
+        }
+        return h.openBytes(name, bytes);
+      });
+    },
+    setRange(sheet: string, ref: string, values: HostCellValue[][]): Promise<HostToolResult> {
+      return enqueueCommand(async () => {
+        const h = await whenHooks();
+        if (!h.setRange) {
+          return { ok: false, error: { code: 'internal', message: 'ibisOffice: setRange is not available' } };
+        }
+        return h.setRange(sheet, ref, values);
+      });
+    },
+    getRangeTsv(sheet: string, ref: string, options?: { format?: 'value' | 'display' }): Promise<string> {
+      return enqueueCommand(async () => {
+        const h = await whenHooks();
+        if (!h.getRangeTsv) {
+          throw new Error('ibisOffice: getRangeTsv is not available');
+        }
+        return h.getRangeTsv(sheet, ref, options?.format);
+      });
+    },
+    getRange(sheet: string, ref: string, options?: { format?: 'value' | 'display' }): Promise<HostCellValue[][]> {
+      return enqueueCommand(async () => {
+        const h = await whenHooks();
+        if (!h.getRange) {
+          throw new Error('ibisOffice: getRange is not available');
+        }
+        return h.getRange(sheet, ref, options?.format);
+      });
+    },
+    insertChart(args: Record<string, unknown>): Promise<HostToolResult> {
+      return enqueueCommand(async () => {
+        const h = await whenHooks();
+        if (!h.insertChart) {
+          return { ok: false, error: { code: 'internal', message: 'ibisOffice: insertChart is not available' } };
+        }
+        return h.insertChart(args && typeof args === 'object' ? args : {});
+      });
+    },
+    addSlide(args?: { layout?: string; title?: string; body?: string }): Promise<HostToolResult> {
+      return enqueueCommand(async () => {
+        const h = await whenHooks();
+        if (!h.addSlide) {
+          return { ok: false, error: { code: 'internal', message: 'ibisOffice: addSlide is not available' } };
+        }
+        return h.addSlide(args);
+      });
+    },
+    insertPicture(bytes: ArrayBuffer, args?: { fit?: 'slide' | 'page' | 'none'; slideIndex?: number }): Promise<HostToolResult> {
+      if (!isArrayBuffer(bytes)) {
+        return Promise.resolve({ ok: false, error: { code: 'invalid_argument', message: 'ibisOffice: insertPicture needs an ArrayBuffer' } });
+      }
+      return enqueueCommand(async () => {
+        const h = await whenHooks();
+        if (!h.insertPicture) {
+          return { ok: false, error: { code: 'internal', message: 'ibisOffice: insertPicture is not available' } };
+        }
+        return h.insertPicture(bytes, args);
+      });
+    },
+    exportBytes(kind: HostDocKind): Promise<{ name: string; bytes: ArrayBuffer }> {
+      return enqueueCommand(async () => {
+        const h = await whenHooks();
+        if (!h.exportBytes) {
+          throw new Error('ibisOffice: exportBytes is not available');
+        }
+        return h.exportBytes(kind);
+      });
     },
   };
 
@@ -394,10 +641,36 @@ export function installHostLoader(win: LoaderWindow, search: string, tuning: Loa
         if (pendingFailure !== null) {
           sendError(pendingFailure);
         }
+        let destroyed = false;
+        const guard = <T>(fn: () => Promise<T>): Promise<T> => (destroyed ? Promise.reject(new Error('ibisOffice: destroyed')) : fn());
         const handle: IbisOfficeHandle = {
-          ...operations,
+          load: (doc) => guard(() => operations.load(doc)),
+          setReadOnly: (readOnly, message) => {
+            if (!destroyed) {
+              operations.setReadOnly(readOnly, message);
+            }
+          },
+          notify: (notice) => {
+            if (!destroyed) {
+              operations.notify(notice);
+            }
+          },
+          snapshot: () => guard(() => operations.snapshot()),
+          listCommandCategories: () => guard(() => operations.listCommandCategories()),
+          listCommands: (category) => guard(() => operations.listCommands(category)),
+          runCommand: (name, args, options) => guard(() => operations.runCommand(name, args, options)),
+          newDocument: (kind, name) => guard(() => operations.newDocument(kind, name)),
+          openBytes: (name, bytes) => guard(() => operations.openBytes(name, bytes)),
+          setRange: (sheet, ref, values) => guard(() => operations.setRange(sheet, ref, values)),
+          getRangeTsv: (sheet, ref, options) => guard(() => operations.getRangeTsv(sheet, ref, options)),
+          getRange: (sheet, ref, options) => guard(() => operations.getRange(sheet, ref, options)),
+          insertChart: (args) => guard(() => operations.insertChart(args)),
+          addSlide: (args) => guard(() => operations.addSlide(args)),
+          insertPicture: (bytes, args) => guard(() => operations.insertPicture(bytes, args)),
+          exportBytes: (kind) => guard(() => operations.exportBytes(kind)),
           destroy(): void {
             // The host's functions are let go, so they do not stay in the iframe's memory.
+            destroyed = true;
             current?.close();
             current = null;
             host = undefined;
@@ -461,27 +734,94 @@ export function installHostLoader(win: LoaderWindow, search: string, tuning: Loa
         port.postMessage({ event: e }, transfer);
       }, scale, invokeStream);
       sendError = (message) => port.postMessage({ event: { type: 'error', message } });
+      const commandControllers = new Map<number, AbortController>();
       port.onmessage = (message: MessageEvent) => {
-        const m = message.data as { id?: number; method?: string; params?: Record<string, unknown>; result?: unknown; error?: { message: string } } | null;
-        if (!m || typeof m.id !== 'number') {
+        const m = message.data as { id?: number; abortCommand?: number; method?: string; params?: Record<string, unknown>; result?: unknown; error?: { message: string } } | null;
+        if (!m) {
+          return;
+        }
+        if (typeof m.abortCommand === 'number') {
+          commandControllers.get(m.abortCommand)?.abort();
+          commandControllers.delete(m.abortCommand);
+          return;
+        }
+        if (typeof m.id !== 'number') {
           return;
         }
         if (typeof m.method === 'string') {
           const id = m.id;
           const reply = (body: { result?: unknown; error?: { message: string } }, transfer: Transferable[] = []): void => port.postMessage({ id, ...body }, transfer);
           const p = m.params ?? {};
-          const run: Promise<unknown> =
-            m.method === 'load'
-              ? operations.load(p as unknown as HostDocument)
-              : m.method === 'setReadOnly'
-                ? Promise.resolve(operations.setReadOnly(p.readOnly === true, p.message as string | undefined))
-                : m.method === 'notify'
-                  ? Promise.resolve(operations.notify((p.notice as never) ?? null))
-                  : m.method === 'snapshot'
-                    ? operations.snapshot()
-                    : m.method === 'destroy'
-                      ? Promise.resolve(void (current?.close(), (current = null), (sendError = null), port.close()))
-                      : Promise.reject(new Error(`no such operation: ${m.method}`));
+          let run: Promise<unknown>;
+          switch (m.method) {
+            case 'load':
+              run = operations.load(p as unknown as HostDocument);
+              break;
+            case 'setReadOnly':
+              run = Promise.resolve(operations.setReadOnly(p.readOnly === true, p.message as string | undefined));
+              break;
+            case 'notify':
+              run = Promise.resolve(operations.notify((p.notice as never) ?? null));
+              break;
+            case 'snapshot':
+              run = operations.snapshot();
+              break;
+            case 'listCommandCategories':
+              run = operations.listCommandCategories();
+              break;
+            case 'listCommands':
+              run = operations.listCommands(typeof p.category === 'string' ? p.category : undefined);
+              break;
+            case 'runCommand': {
+              const controller = new AbortController();
+              commandControllers.set(id, controller);
+              run = operations
+                .runCommand(
+                  typeof p.name === 'string' ? p.name : '',
+                  (p.args as Record<string, unknown> | undefined) ?? {},
+                  { signal: controller.signal, timeoutMs: typeof p.timeoutMs === 'number' ? p.timeoutMs : undefined },
+                )
+                .finally(() => void commandControllers.delete(id));
+              break;
+            }
+            case 'newDocument':
+              run = operations.newDocument(p.kind as HostNewDocKind, typeof p.name === 'string' ? p.name : undefined);
+              break;
+            case 'openBytes':
+              run = operations.openBytes(p.name as string, p.bytes as ArrayBuffer);
+              break;
+            case 'setRange':
+              run = operations.setRange(p.sheet as string, p.ref as string, p.values as HostCellValue[][]);
+              break;
+            case 'getRangeTsv':
+              run = operations.getRangeTsv(p.sheet as string, p.ref as string, typeof p.format === 'string' ? { format: p.format as 'value' | 'display' } : undefined);
+              break;
+            case 'getRange':
+              run = operations.getRange(p.sheet as string, p.ref as string, typeof p.format === 'string' ? { format: p.format as 'value' | 'display' } : undefined);
+              break;
+            case 'insertChart':
+              run = operations.insertChart((p.args as Record<string, unknown> | undefined) ?? {});
+              break;
+            case 'addSlide':
+              run = operations.addSlide(p.args as { layout?: string; title?: string; body?: string } | undefined);
+              break;
+            case 'insertPicture':
+              run = operations.insertPicture(p.bytes as ArrayBuffer, p.args as { fit?: 'slide' | 'page' | 'none'; slideIndex?: number } | undefined);
+              break;
+            case 'exportBytes':
+              run = operations.exportBytes(p.kind as HostDocKind);
+              break;
+            case 'destroy':
+              for (const controller of commandControllers.values()) {
+                controller.abort();
+              }
+              commandControllers.clear();
+              run = Promise.resolve(void (current?.close(), (current = null), (sendError = null), port.close()));
+              break;
+            default:
+              run = Promise.reject(new Error(`no such operation: ${m.method}`));
+              break;
+          }
           run.then(
             (result) => {
               const transfer = result && typeof result === 'object' && isArrayBuffer((result as { bytes?: unknown }).bytes) ? [(result as { bytes: ArrayBuffer }).bytes] : [];
@@ -525,7 +865,33 @@ export function installHostLoader(win: LoaderWindow, search: string, tuning: Loa
     });
     // hello: to the page that embeds (the origin named by `origin=` only; never `*`).
     // host-lint-allow: the other-origin form's hello, sent to the origin named by `origin=` only (never `*`)
-    win.parent.postMessage({ source: 'ibisoffice', type: 'hello', protocol: IBISOFFICE_HOST_PROTOCOL, capabilities: ['load', 'setReadOnly', 'notify', 'snapshot', 'destroy'] }, origin);
+    win.parent.postMessage(
+      {
+        source: 'ibisoffice',
+        type: 'hello',
+        protocol: IBISOFFICE_HOST_PROTOCOL,
+        capabilities: [
+          'load',
+          'setReadOnly',
+          'notify',
+          'snapshot',
+          'destroy',
+          'listCommandCategories',
+          'listCommands',
+          'runCommand',
+          'newDocument',
+          'openBytes',
+          'setRange',
+          'getRangeTsv',
+          'getRange',
+          'insertChart',
+          'addSlide',
+          'insertPicture',
+          'exportBytes',
+        ],
+      },
+      origin,
+    );
   }
 
   return {

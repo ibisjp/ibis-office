@@ -64,12 +64,10 @@ fn kept_and_taken_out() {
     let mut lost = Vec::new();
     for id in &ids {
         crate::shell::qat::add(id);
-        crate::shell::qat::reload();
         if crate::shell::qat::commands() != [id.clone()] {
             lost.push(format!("{id} (kept)"));
         }
         crate::shell::qat::remove(id);
-        crate::shell::qat::reload();
         if !crate::shell::qat::commands().is_empty() {
             lost.push(format!("{id} (taken out)"));
         }
@@ -102,7 +100,6 @@ fn own_commands_and_old_id() {
     let mut s = Scenario::new_document(Kind::Document);
     s.settle();
     crate::shell::settings::set("app.quick-access-toolbar", "docx.xref");
-    crate::shell::qat::reload();
     assert_eq!(buttons(&mut s), 1, "an old id in the setting shows its command");
     crate::shell::qat::reset();
 }
@@ -143,7 +140,6 @@ fn reopen_and_count() {
     assert_eq!(buttons(&mut s), 3, "the command of another format draws nothing, the other three are buttons");
     let first = crate::shell::qat::commands();
     drop(s);
-    crate::shell::qat::reload();
     let mut again = Scenario::new_document(Kind::Document);
     again.settle();
     assert_eq!(crate::shell::qat::commands(), first, "the same commands in the same order after the reopen");
@@ -163,27 +159,23 @@ fn other_format_in_setting() {
     crate::shell::qat::reset();
 }
 
-/// T16: the button's tooltip is the name the list shows (the menu item's own label, as the row draws it): every listed command has a name, and it is words, not the id (3 docx commands had
+/// T16: the button's tooltip is the name the list shows (`quick_access_name`, which the row and the list both take): every listed command has a name, and it is words, not the id (3 docx commands had
 /// tooltips of raw ids: `docx.text.tate-chu-yoko`, `docx.text.fit-text`, `window.open-in-office`, because the tooltip looked the id up in the tables where it is not).
 fn list_and_row_agree() {
     for (kind, ext) in KINDS {
         let mut s = Scenario::new_document(kind);
         s.settle();
-        let menus = s.with(|e, _| e.menus());
         let mut bad = Vec::new();
         let mut checked = 0;
         for id in listed(&mut s) {
-            let label = match menus.find_entry(&id) {
-                Some(crate::shell::chrome::MenuEntry::Item(item)) => item.label.to_string(),
-                Some(crate::shell::chrome::MenuEntry::Submenu(sub)) => sub.label.to_string(),
-                _ => continue,
-            };
+            let Some(label) = s.with(|e, _| e.quick_access_name(&id)) else { continue };
             checked += 1;
             if label.trim().is_empty() || label == id || (label.contains('.') && !label.contains(' ') && label.chars().all(|c| c.is_ascii())) {
                 bad.push(format!("{id}: \"{label}\""));
             }
         }
         eprintln!("ISSUE205-T16 {ext}: {checked} names checked, {} are no words", bad.len());
+        assert!(checked > 100, "{ext}: the commands of the list have names ({checked})");
         assert!(bad.is_empty(), "{ext}: {} commands have no name in words: {}", bad.len(), bad.join("; "));
     }
 }

@@ -1,5 +1,5 @@
 # ibisOffice UI text (Polish): xlsx. key<TAB>text (shell/i18n.rs).
-xlsx.sort	Sortuj zakres
+xlsx.sort	Sortuj rosnąco
 xlsx.delete-row	Usuń wiersz
 xlsx.delete-column	Usuń kolumnę
 xlsx.delete-cells	Usuń komórki…
@@ -645,6 +645,7 @@ xlsx.sparkline-date-axis-menu	Oś daty
 xlsx.sparkline-date-axis-on	Użyj osi daty
 xlsx.sparkline-date-axis-off	Oś ogólna (równe odstępy)
 xlsx.protect-workbook	Chroń skoroszyt…
+xlsx.read-only-recommended	Zalecane tylko do odczytu
 xlsx.unprotect-workbook	Nie chroń skoroszytu…
 _xlsx.protect-structure-and-windows	Chroń strukturę i okna
 _xlsx.protect	Chroń
@@ -1150,6 +1151,7 @@ _xlsx.name-solid	{name} (pełny)
 _xlsx.name-reverse	{name} (odwrócony)
 _xlsx.could-not-create-the-folder-e	Nie można utworzyć folderu: {e}
 _xlsx.could-not-save-the-template-e	Nie można zapisać szablonu: {e}
+_xlsx.could-not-delete-the-template-e	Nie można usunąć szablonu: {e}
 _xlsx.template-name-was-saved	Zapisano szablon „{name}”.
 _xlsx.could-not-load-the-template-e	Nie można załadować szablonu: {e}
 _xlsx.applied-template-name	Zastosowano szablon „{name}”.
@@ -2776,6 +2778,11 @@ xlsx.cf.other-rule	Inna reguła
 xlsx.cf.manage-title	Reguły formatowania warunkowego
 xlsx.cf.edit-title	Edytuj regułę formatowania warunkowego
 xlsx.sort-level.edit	Edytuj warunek sortowania
+xlsx.sort-ask.title	Wybierz zakres sortowania
+xlsx.sort-ask.message	Obok zaznaczonych komórek znajdują się dane. Co chcesz posortować?
+xlsx.sort-ask.expand	Sortuj także sąsiednie dane
+xlsx.sort-ask.selection	Sortuj tylko zaznaczone komórki
+xlsx.sort-merged	Nie można posortować tego zakresu, ponieważ jego scalone komórki nie mają tego samego rozmiaru. Rozdziel je lub scal wszystkie komórki zakresu do tego samego rozmiaru.
 xlsx.sort.has-header	Użyj pierwszego wiersza jako nagłówków
 text-columns.quote-label	Kwalifikator tekstu
 text-columns.column-label	Kolumna {n}
@@ -3304,3 +3311,60 @@ xlsx.ods-unkept.pivot-tables	tabele przestawne
 xlsx.xls-unkept.cells-out-of-range	komórki powyżej 65 536 wierszy lub 256 kolumn
 xlsx.xls-unkept.sparklines	wykresy przebiegu w czasie
 xlsx.xls-unkept.tables	tabele
+xlsx.apply-medical-master	Nazwij kody rozliczenia na podstawie słownika…
+xlsx.medical-master.not-receipt	Ten skoroszyt nie jest otwartym rozliczeniem (RECEIPTC.UKE). Nazwy nadaje się na arkuszu szczegółów skoroszytu otwartego z rozliczenia.
+xlsx.medical-master.no-names	Wybrany plik nie zawiera par kodu i nazwy (wybierz plik CSV lub TSV z kodem w pierwszej kolumnie i nazwą w drugiej). Niczego nie zmieniono.
+xlsx.medical-master.no-match	Słownik nie zawiera żadnego kodu tego rozliczenia (poza tymi, które mają już tę samą nazwę). Niczego nie zmieniono.
+xlsx.medical-master.applied	Nazwano wiersze ze słownika: {count}
+xlsx.medical-master.read-failed	Nie można odczytać pliku: {error}
+xlsx.medical-data-check	Sprawdź jakość danych medycznych…
+xlsx.medical-check.clean	Nie znaleziono dat zapisanych w erze japońskiej ani nazwisk zapisanych wariantami znaków.
+xlsx.medical-check.found	Komórki do sprawdzenia: {count}
+xlsx.medical-check.era-heading	Daty zapisane w erze japońskiej (w kalendarzu zachodnim inne systemy mogą je odczytać):
+xlsx.medical-check.variant-heading	Nazwiska zapisane wariantami znaków (może to być ta sama osoba):
+xlsx.medical-check.hidden	 (ukryty arkusz)
+xlsx.medical-check.more	i jeszcze {count}
+xlsx.vba.runtime-unavailable-title	Środowisko uruchomieniowe VBA niedostępne
+xlsx.vba.runtime-unavailable	Nie znaleziono środowiska uruchomieniowego VBA (ibis_vba) lub jego wersja jest niezgodna. Zainstaluj ponownie ibisOffice.
+xlsx.infobar.vba.title	Ostrzeżenie o zabezpieczeniach
+xlsx.infobar.vba.message	Makra zostały wyłączone. Włącz je tylko wtedy, gdy ufasz temu skoroszytowi.
+xlsx.infobar.vba.enable	Włącz makra
+xlsx.infobar.vba-adodb.title	Ostrzeżenie o zewnętrznym połączeniu danych
+xlsx.infobar.vba-adodb.message	Makro próbowało połączyć się z bazą danych spoza folderu skoroszytu.
+xlsx.infobar.vba-adodb.allow	Zezwól na połączenie zewnętrzne
+xlsx.open-vba-editor	Edytor Visual Basic…
+xlsx.open-vba-macros	Makra…
+xlsx.record-macro	Zarejestruj makro
+xlsx.stop-recording-macro	Zatrzymaj rejestrowanie
+xlsx.vba.editor-title	Edytor Visual Basic
+xlsx.vba.macros-title	Makra
+xlsx.vba.module	Moduł
+xlsx.vba.code	Kod
+xlsx.vba.procedure	Procedura
+xlsx.vba.run	Uruchom
+xlsx.vba.save-project	Zapisz projekt
+xlsx.vba.add-module	Dodaj moduł
+xlsx.vba.delete-module	Usuń moduł
+xlsx.vba.complete	Uzupełnianie kodu
+xlsx.vba.module-actions	Akcje modułu
+xlsx.vba.immediate	Wynik natychmiastowy
+xlsx.vba.diagnostics	Diagnostyka
+xlsx.vba.no-errors	Brak błędów składni
+xlsx.vba.debug-start	Rozpocznij debugowanie
+xlsx.vba.debug-step-in	Wejdź do procedury
+xlsx.vba.debug-step-over	Przejdź nad procedurą
+xlsx.vba.debug-continue	Kontynuuj
+xlsx.vba.debug-stop	Zatrzymaj
+xlsx.vba.debug-breakpoint	Wiersz punktu przerwania
+xlsx.vba.debug-watch	Oblicz wyrażenie
+xlsx.vba.debug-eval	Oblicz
+xlsx.vba.debug-locals	Zmienne lokalne
+xlsx.vba.sqlite-db	Baza danych SQLite
+xlsx.vba.record-started	Rozpoczęto rejestrowanie makra
+xlsx.vba.record-stopped	Zatrzymano rejestrowanie makra
+xlsx.vba.save-as-xlsm-notice	Zapisz jako skoroszyt z obsługą makr (.xlsm), aby zachować makra VBA.
+xlsx.vba.project-saved	Projekt VBA zapisany w skoroszycie
+xlsx.vba.read-only-blocked	Nie można edytować ani zapisywać makr w skoroszycie tylko do odczytu.
+xlsx.vba.no-macros	Brak dostępnych makr do uruchomienia
+xlsx.vba.macros-disabled	Nie można uruchomić makra, ponieważ makra w tym skoroszycie są wyłączone. Jeśli ufasz temu skoroszytowi, naciśnij „{enable}” na pasku ostrzeżenia i uruchom makro ponownie.
+xlsx.vba.userform-title	Formularz użytkownika

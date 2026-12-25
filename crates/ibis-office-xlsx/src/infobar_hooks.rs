@@ -6,6 +6,7 @@
 
 use gpui_kit::*;
 
+use crate::ext::*;
 use crate::shell::editor::BaseEditor;
 use crate::shell::infobar::InfoBarKind;
 
@@ -19,6 +20,14 @@ impl BaseEditor {
         } else if self.opened_from_legacy && !self.read_only {
             // An old .xls: same rule as the document screen's compatibility bar (no bar under `?view=1`).
             Some(InfoBarKind::LegacyFormat)
+        } else if self.sheet_state().is_some_and(|st| st.vba_external_adodb_pending.is_some() && !st.vba_external_adodb_approved) {
+            // D2: an external ADODB connection attempted by a macro awaits explicit user opt-in.
+            Some(InfoBarKind::VbaExternalAdodb)
+        } else if self.source.as_deref().is_some_and(|src| src.has_vba_project())
+            && !self.sheet_state().is_some_and(|st| st.vba_macros_enabled)
+        {
+            // T18 / R10: `.xlsm` opens with macros disabled by default and `ibis_vba.dll` unloaded.
+            Some(InfoBarKind::VbaMacrosDisabled)
         } else {
             None
         }
@@ -29,6 +38,18 @@ impl BaseEditor {
         let _ = &window;
         match kind {
             InfoBarKind::MarkAsFinal => self.xlsx_edit_anyway(cx),
+            InfoBarKind::VbaMacrosDisabled => {
+                if let Err(err) = crate::vba_bridge::enable_workbook_macros(self, None, cx) {
+                    log::warn!("enable_workbook_macros failed: {err}");
+                }
+            }
+            InfoBarKind::VbaExternalAdodb => {
+                if let Some(st) = self.sheet_state_mut() {
+                    st.vba_external_adodb_approved = true;
+                    st.vba_external_adodb_pending = None;
+                }
+                cx.notify();
+            }
             _ => {}
         }
     }

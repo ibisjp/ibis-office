@@ -218,8 +218,8 @@ impl BaseEditor {
     }
 
     /// The divider between the slide and the notes pane (#39); none while the pane is hidden.
-    pub(crate) fn render_notes_divider(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
-        if !self.notes_shown() || !self.pages_are_slides() || !self.has_document {
+    pub(crate) fn render_notes_divider(&self, window: &Window, cx: &mut Context<Self>) -> Option<AnyElement> {
+        if !self.notes_shown() || !self.pages_are_slides() || !self.has_document || self.notes_give_way(window, cx) {
             return None;
         }
         let h0 = self.pptx().map_or(PANE_HEIGHT, |s| s.notes_height);
@@ -529,9 +529,14 @@ impl BaseEditor {
         self.pptx()?.notes_field.as_ref().map(|f| f.state.clone())
     }
 
+    /// The notes give their height to the slide that is typed on over the soft keyboard, when both do not fit.
+    fn notes_give_way(&self, window: &Window, cx: &App) -> bool {
+        self.typing_room.is_some_and(|room| room - self.pptx().map_or(PANE_HEIGHT, |s| s.notes_height) < SLIDE_PANE_MIN_HEIGHT) && !self.notes_input().is_some_and(|field| field.focus_handle(cx).is_focused(window))
+    }
+
     /// The notes pane, when it shows.
     pub(crate) fn render_notes_pane(&mut self, window: &mut Window, cx: &mut Context<Self>) -> Option<AnyElement> {
-        if !self.notes_shown() || !self.pages_are_slides() || !self.has_document {
+        if !self.notes_shown() || !self.pages_are_slides() || !self.has_document || self.notes_give_way(window, cx) {
             return None;
         }
         // The first frame with the room known sizes a pane that opened with a share of the panes (the file's normal view).
@@ -549,7 +554,7 @@ impl BaseEditor {
         Some(
             div()
                 .id("speaker-notes")
-                .h(px(self.pptx().map_or(PANE_HEIGHT, |s| s.notes_height)))
+                .h(px(self.pptx().map_or(PANE_HEIGHT, |s| s.notes_height).min(self.typing_room.unwrap_or(f32::MAX))))
                 .relative()
                 .flex_shrink_0()
                 .border_t_1()

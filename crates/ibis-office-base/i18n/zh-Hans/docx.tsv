@@ -367,7 +367,7 @@ docx.toolbar.subtitle	副标题
 docx.toolbar.heading-1	标题 1
 docx.toolbar.heading-2	标题 2
 docx.toolbar.heading-3	标题 3
-docx.toolbar.automatic-black	自动（黑色）
+docx.toolbar.automatic-color	自动
 docx.toolbar.bright-green	鲜绿色
 docx.toolbar.pink	粉红色
 docx.toolbar.gray-25-percent	灰色 25%
@@ -843,6 +843,7 @@ docx.design.theme-fonts.arial	Arial
 docx.design.theme-fonts.times	Times New Roman
 docx.design.theme-fonts.century-gothic	Century Gothic
 docx.design.theme-fonts.meiryo	Meiryo
+docx.design.theme-fonts.customize	自定义字体…
 docx.design.set-as-default	设为默认值
 docx.design.set-as-default.done	已将当前样式和主题设为新文档的默认值。
 docx.toolbar.right-left-text-direction	从右向左的文字方向
@@ -919,9 +920,6 @@ docx.read-only-recommended	建议只读
 docx.infobar.final.title	已标记为最终状态
 docx.infobar.final.message	作者已将此文档标记为最终状态，以防止编辑。
 docx.infobar.final.edit-anyway	仍然编辑
-docx.infobar.readonly.title	建议只读
-docx.infobar.readonly.message	作者希望您以只读方式打开此文档，除非您需要进行更改。
-docx.infobar.readonly.enable-editing	启用编辑
 docx.infobar.readmode.title	阅读视图
 docx.infobar.readmode.message	文档以只读模式显示。
 docx.infobar.readmode.exit	返回页面视图
@@ -2439,3 +2437,12 @@ docx.borders-shading.table	表格
 docx.borders-shading.paragraph	段落
 docx.ruby-panel.help-mouse	在预览中选择基准文字后，右键单击即可合并。显示红色竖线时，右键单击即可拆分。
 docx.ruby-panel.help-touch	在预览中选择基准文字后，长按即可合并。显示红色竖线时，长按即可拆分。
+docx.export-fhir-json	HL7 FHIR 文档(.json)…
+docx.fhir-exported	已导出 HL7 FHIR 资源包：{path}
+docx.white-space.hide-tooltip	双击可隐藏空白
+docx.white-space.show-tooltip	双击可显示空白
+docx.shape.cannot-group-chart	图表无法与其他形状组合
+docx.find.text-boxes-not-recorded	记录修订时，无法替换文本框中的文字。请关闭修订后重试。
+docx.table.sort-merged	无法对这些行排序，因为其中有合并的单元格。请拆分上下合并的单元格。
+docx.text-box.table-rows-stay	无法通过编辑文字更改文本框中表格的行和单元格
+docx.controls-made-rich	已保存。以下纯文本控件中包含不允许的内容（例如链接），因此已转换为格式文本：{controls}

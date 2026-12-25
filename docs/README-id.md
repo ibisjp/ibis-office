@@ -28,33 +28,33 @@ Tujuan kami sederhana: dokumen yang dibuat di Microsoft Office harus tampil sama
 <table>
   <tr>
     <td align="center" valign="top">
-      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.13/ibisOffice-0.8.13-Windows.zip">
+      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.14/ibisOffice-0.8.14-Windows.zip">
         <img src="../asset/download-windows.svg" alt="Unduh untuk Windows" height="54">
       </a><br>
-      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.13/ibisOffice-0.8.13-Windows.zip"><code>ibisOffice-0.8.13-Windows.zip</code></a><br>
+      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.14/ibisOffice-0.8.14-Windows.zip"><code>ibisOffice-0.8.14-Windows.zip</code></a><br>
       <small>Windows 10 / 11 (64-bit)</small><br>
       <small>ARM64: lihat tautan di bawah</small>
     </td>
     <td align="center" valign="top">
-      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.13/ibisOffice-0.8.13-macOS.zip">
+      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.14/ibisOffice-0.8.14-macOS.zip">
         <img src="../asset/download-mac.svg" alt="Unduh untuk Mac" height="54">
       </a><br>
-      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.13/ibisOffice-0.8.13-macOS.zip"><code>ibisOffice-0.8.13-macOS.zip</code></a><br>
+      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.14/ibisOffice-0.8.14-macOS.zip"><code>ibisOffice-0.8.14-macOS.zip</code></a><br>
       <small>macOS 11 atau yang lebih baru (Apple silicon)</small>
     </td>
     <td align="center" valign="top">
-      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.13/ibisOffice-0.8.13-Linux.AppImage">
+      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.14/ibisOffice-0.8.14-Linux.AppImage">
         <img src="../asset/download-linux.svg" alt="Unduh untuk Linux" height="54">
       </a><br>
-      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.13/ibisOffice-0.8.13-Linux.AppImage"><code>ibisOffice-0.8.13-Linux.AppImage</code></a><br>
+      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.14/ibisOffice-0.8.14-Linux.AppImage"><code>ibisOffice-0.8.14-Linux.AppImage</code></a><br>
       <small>Linux x86_64</small>
     </td>
   </tr>
 </table>
 
-- **Windows**: unduh dan ekstrak `ibisOffice-0.8.13-Windows.zip`, lalu jalankan `ibisOffice.exe` di dalam folder `ibisOffice`. Pada PC Windows on ARM (Snapdragon dan lainnya), gunakan [`ibisOffice-0.8.10-Windows-arm64.zip`](https://github.com/ibisjp/ibis-office/releases/download/v0.8.10/ibisOffice-0.8.10-Windows-arm64.zip) dengan cara yang sama.
-- **macOS**: unduh dan ekstrak `ibisOffice-0.8.13-macOS.zip`, lalu pindahkan `ibisOffice.app` ke folder Applications.
-- **Linux**: unduh `ibisOffice-0.8.13-Linux.AppImage`, izinkan agar bisa dijalankan sebagai program (`chmod +x`), lalu klik dua kali. Berjalan di distribusi Linux desktop utama (glibc 2.31 atau yang lebih baru: Ubuntu, Debian, Fedora, Arch Linux, dan lainnya). Tidak perlu instalasi maupun FUSE.
+- **Windows**: unduh dan ekstrak `ibisOffice-0.8.14-Windows.zip`, lalu jalankan `ibisOffice.exe` di dalam folder `ibisOffice`. Pada PC Windows on ARM (Snapdragon dan lainnya), gunakan [`ibisOffice-0.8.14-Windows-arm64.zip`](https://github.com/ibisjp/ibis-office/releases/download/v0.8.14/ibisOffice-0.8.14-Windows-arm64.zip) dengan cara yang sama.
+- **macOS**: unduh dan ekstrak `ibisOffice-0.8.14-macOS.zip`, lalu pindahkan `ibisOffice.app` ke folder Applications.
+- **Linux**: unduh `ibisOffice-0.8.14-Linux.AppImage`, izinkan agar bisa dijalankan sebagai program (`chmod +x`), lalu klik dua kali. Berjalan di distribusi Linux desktop utama (glibc 2.31 atau yang lebih baru: Ubuntu, Debian, Fedora, Arch Linux, dan lainnya). Tidak perlu instalasi maupun FUSE.
   Di NixOS, lihat [ibisOffice on NixOS](nixos.md) (dalam bahasa Inggris).
 - **Coba versi web**: buka [playground](https://ibisjp.github.io/ibis-office/) di peramban Anda — tanpa instalasi (peramban dengan WebGPU). Buka contoh dokumen Word, Excel, dan PowerPoint dan langsung coba.
 - **Catatan rilis**: lihat [CHANGELOG.md](../CHANGELOG.md) untuk catatan rilis dan pembaruan terbaru.
@@ -84,7 +84,7 @@ ibisOffice bertujuan menjadi suite perkantoran open source kelas dunia.
 - **Dokumen (.docx)**: paragraf dan gaya, poin dan penomoran, tabel, kolom, teks vertikal, ruby dan tipografi Asia Timur, catatan kaki dan catatan akhir, header dan footer, field (nomor halaman, daftar isi, indeks, referensi silang), persamaan (OMML, LaTeX, UnicodeMath), bentuk, gambar, bagan, SmartArt, anotasi tinta, perubahan dan komentar yang dilacak, surat massal, kontrol konten, proteksi dokumen, serta konversi format (.doc, .rtf, .odt, .html, .txt, .pdf).
 - **Spreadsheet (.xlsx)**: lebih dari 500 fungsi lembar kerja, array dinamis dan spill, `LET` dan `LAMBDA`, referensi terstruktur dan 3D, pemformatan bersyarat (bilah data, skala warna, kumpulan ikon), format angka (termasuk era Jepang dan format kustom), teks kaya dan panduan fonetik (furigana) di dalam sel, AutoFilter, pengurutan multi-kolom, tabel, PivotTable dan PivotChart, slicer dan timeline, bagan 2D/3D dan bagan Office 2016+ (Waterfall, Treemap, Sunburst, Histogram, Pareto, Box & Whisker, Funnel), sparkline, kontrol formulir, anotasi tinta, validasi data, Flash Fill, konsolidasi, subtotal, What-If Analysis (Goal Seek, Data Table, Scenario Manager, Forecast Sheet, Solver), tabel data Power Query, komentar dan catatan berulir, proteksi lembar dan buku kerja, serta konversi format (.xls, .ods, .csv, .tsv, .txt, .html, .dif, .slk, .pdf).
 - **Presentasi (.pptx)**: slide master, tata letak, tema dan varian, ukuran slide kustom, bagian, header dan footer, catatan pembicara dan handout; bentuk (seluruh 187 geometri preset ECMA-376, operasi penggabungan boolean, pengeditan titik, rotasi 3D, bevel dan ekstrusi), WordArt dan efek teks, persamaan, tabel, bagan, SmartArt, gambar (potong ke bentuk, efek artistik, hapus latar belakang), model 3D, video dan audio (potong, fade, bookmark, teks tertutup), anotasi tinta, tombol aksi dan tautan zoom; animasi (masuk, penekanan, keluar, jalur gerak, pemicu, langkah build bagan/SmartArt), transisi slide (termasuk Morph dan efek suara), pertunjukan slide dan Presenter View (dua layar, teleprompter, laser dan anotasi pena), pertunjukan kustom, pratinjau latihan dan rekaman, komentar, perbandingan presentasi, pemeriksa aksesibilitas, enkripsi kata sandi, serta konversi/ekspor format (.ppt, .odp, .ppsx, .potx, .pdf, .png, .gif animasi).
-- **File berisi makro** (.docm, .xlsm, .pptm) juga dapat dibuka dan disimpan. Makro tidak pernah dijalankan; makro dipertahankan apa adanya.
+- **File berisi makro** (.docm, .xlsm, .pptm) juga dapat dibuka dan disimpan. Di Windows, macOS, dan Linux, makro VBA dalam buku kerja dapat dijalankan, diedit, dan di-debug setelah Anda menekan **Aktifkan Makro**; sebelum itu tidak ada yang dijalankan. Fitur ini bersifat eksperimental. Makro dalam dokumen dan presentasi, serta semua makro di browser dan di ponsel, dipertahankan apa adanya dan tidak dijalankan.
 
 ### Kompatibilitas, diukur — bukan ditebak
 
@@ -191,7 +191,7 @@ npm install @ibisjp/ibis-office
 
 Paket [`@ibisjp/ibis-office`](https://www.npmjs.com/package/@ibisjp/ibis-office) berisi editor dan loader yang diimpor oleh halaman Anda. `npx ibis-office-copy public/ibisoffice` menyalin editor ke folder yang disajikan server Anda, dan `npm update` mengambil rilis berikutnya. Tanpa npm, gunakan arsip di bawah ini.
 
-Edisi peramban adalah sekumpulan file statis. Unduh [`ibisOffice-0.8.13-Web.zip`](https://github.com/ibisjp/ibis-office/releases/download/v0.8.13/ibisOffice-0.8.13-Web.zip) (edisi peramban dari [v0.8.13](https://github.com/ibisjp/ibis-office/releases/tag/v0.8.13)), periksa dengan [SHA-256-nya](https://github.com/ibisjp/ibis-office/releases/download/v0.8.13/ibisOffice-0.8.13-Web.zip.sha256), dan letakkan di server web Anda sendiri. Halaman Anda memuatnya dalam `iframe` dan memberikan beberapa fungsi kepada ibisOffice (daftar, buka, dan simpan file); sistem Anda tetap menyimpan file, login, dan izin, sedangkan editor berjalan di peramban pengunjung.
+Edisi peramban adalah sekumpulan file statis. Unduh [`ibisOffice-0.8.14-Web.zip`](https://github.com/ibisjp/ibis-office/releases/download/v0.8.14/ibisOffice-0.8.14-Web.zip) (edisi peramban dari [v0.8.14](https://github.com/ibisjp/ibis-office/releases/tag/v0.8.14)), periksa dengan [SHA-256-nya](https://github.com/ibisjp/ibis-office/releases/download/v0.8.14/ibisOffice-0.8.14-Web.zip.sha256), dan letakkan di server web Anda sendiri. Halaman Anda memuatnya dalam `iframe` dan memberikan beberapa fungsi kepada ibisOffice (daftar, buka, dan simpan file); sistem Anda tetap menyimpan file, login, dan izin, sedangkan editor berjalan di peramban pengunjung.
 
 [Menyematkan versi peramban](web-embedding.md) (dalam bahasa Inggris) memuat unduhan dan pemeriksaan, pengaturan minimal (letak file, pengaturan server, halaman terkecil yang membuka dokumen), serta setiap opsi, fungsi, dan event.
 

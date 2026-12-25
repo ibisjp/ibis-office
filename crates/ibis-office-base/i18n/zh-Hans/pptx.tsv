@@ -870,6 +870,7 @@ pptx.timing-panel.transition-timing-slide-index	幻灯片 {index} 的切换计�
 pptx.copy-slide	复制幻灯片
 pptx.cut-slide	剪切幻灯片
 pptx.paste-slide	粘贴幻灯片
+pptx.paste-picture	图片
 xlsx.new-note	新建备注
 xlsx.note-edit	编辑备注
 xlsx.note-delete	删除备注
@@ -1035,6 +1036,16 @@ pptx.theme-panel.heading-font-latin	标题字体（西文）
 pptx.theme-panel.heading-font-east-asian	标题字体（东亚文字）
 pptx.theme-panel.body-font-latin	正文字体（西文）
 pptx.theme-panel.body-font-east-asian	正文字体（东亚文字）
+pptx.theme-panel.heading-font-complex	标题字体（复杂文种）
+pptx.theme-panel.body-font-complex	正文字体（复杂文种）
+pptx.theme-fonts	主题字体
+pptx.theme-fonts.office	Office (Aptos)
+pptx.theme-fonts.calibri	Office 2007-2022 (Calibri)
+pptx.theme-fonts.arial	Arial
+pptx.theme-fonts.times	Times New Roman
+pptx.theme-fonts.century-gothic	Century Gothic
+pptx.theme-fonts.meiryo	Meiryo
+pptx.theme-fonts.customize	自定义字体…
 pptx.theme-panel.theme-colors-fonts	主题颜色和字体
 chart.type.column	簇状柱形图
 chart.type.column-stacked	堆积柱形图
@@ -1255,9 +1266,6 @@ pptx.infobar.final.edit-anyway	仍然编辑
 pptx.infobar.legacy.title	[兼容模式]（PowerPoint 97-2003）
 pptx.infobar.legacy.message	此演示文稿是以旧格式（兼容模式）打开的。请转换为当前格式以使用所有新功能。
 pptx.infobar.legacy.convert	转换为最新格式
-pptx.infobar.readonly.title	建议只读
-pptx.infobar.readonly.message	作者希望您以只读方式打开此演示文稿，除非需要进行更改。
-pptx.infobar.readonly.enable-editing	启用编辑
 pptx.properties-panel.presentation-properties	演示文稿属性
 pptx.properties-panel.slides	幻灯片
 pptx.properties-panel.shapes	形状

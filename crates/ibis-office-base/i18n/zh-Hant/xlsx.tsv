@@ -1,5 +1,5 @@
 # ibisOffice UI text (Traditional Chinese): xlsx 負責人。鍵<TAB>文字（shell/i18n.rs）。
-xlsx.sort	排序範圍
+xlsx.sort	從小到大排序
 xlsx.delete-row	刪除列
 xlsx.delete-column	刪除欄
 xlsx.delete-cells	刪除儲存格…
@@ -645,6 +645,7 @@ xlsx.sparkline-date-axis-menu	日期座標軸
 xlsx.sparkline-date-axis-on	使用日期座標軸
 xlsx.sparkline-date-axis-off	一般座標軸 (等距)
 xlsx.protect-workbook	保護活頁簿…
+xlsx.read-only-recommended	建議唯讀
 xlsx.unprotect-workbook	取消保護活頁簿…
 _xlsx.protect-structure-and-windows	保護結構與視窗
 _xlsx.protect	保護
@@ -1142,6 +1143,7 @@ _xlsx.name-solid	{name} (實心)
 _xlsx.name-reverse	{name} (反向)
 _xlsx.could-not-create-the-folder-e	無法建立資料夾：{e}
 _xlsx.could-not-save-the-template-e	無法儲存範本：{e}
+_xlsx.could-not-delete-the-template-e	無法刪除範本：{e}
 _xlsx.template-name-was-saved	已儲存範本「{name}」。
 _xlsx.could-not-load-the-template-e	無法載入範本：{e}
 _xlsx.applied-template-name	已套用範本「{name}」。
@@ -2749,6 +2751,11 @@ xlsx.cf.edit-title	編輯設定格式化的條件規則
 
 
 xlsx.sort-level.edit	編輯排序條件
+xlsx.sort-ask.title	確認排序範圍
+xlsx.sort-ask.message	所選儲存格旁邊有資料。要排序哪個範圍？
+xlsx.sort-ask.expand	連同旁邊的資料一起排序
+xlsx.sort-ask.selection	僅排序所選儲存格
+xlsx.sort-merged	合併儲存格的大小不一致，無法排序。請取消合併，或將範圍內的所有儲存格合併為相同大小。
 
 xlsx.sort.has-header	將第一列用作標題
 
@@ -3258,3 +3265,60 @@ xlsx.ods-unkept.pivot-tables	樞紐分析表
 xlsx.xls-unkept.cells-out-of-range	超出 65,536 列或 256 欄的儲存格
 xlsx.xls-unkept.sparklines	走勢圖
 xlsx.xls-unkept.tables	表格
+xlsx.apply-medical-master	以主檔為帳單代碼命名…
+xlsx.medical-master.not-receipt	此活頁簿不是已開啟的醫療帳單（RECEIPTC.UKE）。名稱會加在從帳單開啟的活頁簿的明細工作表上。
+xlsx.medical-master.no-names	所選檔案中沒有代碼與名稱的組合（請選擇第一欄為代碼、第二欄為名稱的 CSV 或 TSV）。未做任何變更。
+xlsx.medical-master.no-match	主檔中沒有此帳單的任何代碼（已有相同名稱者除外）。未做任何變更。
+xlsx.medical-master.applied	已用主檔為 {count} 列命名。
+xlsx.medical-master.read-failed	無法讀取檔案：{error}
+xlsx.medical-data-check	檢查醫療資料品質…
+xlsx.medical-check.clean	未發現以日本年號書寫的日期，也未發現以異體字書寫的姓名。
+xlsx.medical-check.found	需要確認的儲存格：{count} 個
+xlsx.medical-check.era-heading	以日本年號書寫的日期（改用西元書寫，其他系統也能讀取）：
+xlsx.medical-check.variant-heading	以異體字書寫的姓名（可能是同一個人）：
+xlsx.medical-check.hidden	（隱藏的工作表）
+xlsx.medical-check.more	另有 {count} 項
+xlsx.vba.runtime-unavailable-title	無法載入 VBA 執行階段
+xlsx.vba.runtime-unavailable	找不到 VBA 執行階段（ibis_vba）或版本不符。請重新安裝 ibisOffice。
+xlsx.infobar.vba.title	安全性警告
+xlsx.infobar.vba.message	巨集已停用。僅在信任此活頁簿時才啟用巨集。
+xlsx.infobar.vba.enable	啟用巨集
+xlsx.infobar.vba-adodb.title	外部資料連線警告
+xlsx.infobar.vba-adodb.message	巨集嘗試連線到活頁簿資料夾以外的資料庫。
+xlsx.infobar.vba-adodb.allow	允許外部連線
+xlsx.open-vba-editor	Visual Basic 編輯器…
+xlsx.open-vba-macros	巨集…
+xlsx.record-macro	錄製巨集
+xlsx.stop-recording-macro	停止錄製
+xlsx.vba.editor-title	Visual Basic 編輯器
+xlsx.vba.macros-title	巨集
+xlsx.vba.module	模組
+xlsx.vba.code	程式碼
+xlsx.vba.procedure	程序
+xlsx.vba.run	執行
+xlsx.vba.save-project	儲存專案
+xlsx.vba.add-module	新增模組
+xlsx.vba.delete-module	刪除模組
+xlsx.vba.complete	程式碼自動完成
+xlsx.vba.module-actions	模組操作
+xlsx.vba.immediate	即時輸出
+xlsx.vba.diagnostics	語法診斷
+xlsx.vba.no-errors	無語法錯誤
+xlsx.vba.debug-start	開始偵錯
+xlsx.vba.debug-step-in	逐步執行
+xlsx.vba.debug-step-over	不進入函式
+xlsx.vba.debug-continue	繼續
+xlsx.vba.debug-stop	停止
+xlsx.vba.debug-breakpoint	中斷點行
+xlsx.vba.debug-watch	評估運算式
+xlsx.vba.debug-eval	評估
+xlsx.vba.debug-locals	區域變數
+xlsx.vba.sqlite-db	SQLite 資料庫
+xlsx.vba.record-started	已開始錄製巨集
+xlsx.vba.record-stopped	已停止錄製巨集
+xlsx.vba.save-as-xlsm-notice	請儲存為啟用巨集的活頁簿 (.xlsm) 以保留 VBA 巨集。
+xlsx.vba.project-saved	VBA 專案已儲存至活頁簿
+xlsx.vba.read-only-blocked	無法在唯讀活頁簿中編輯或儲存巨集。
+xlsx.vba.no-macros	沒有可執行的巨集
+xlsx.vba.macros-disabled	此活頁簿的巨集已停用，無法執行巨集。如果您信任此活頁簿，請在警告列上按「{enable}」，然後再執行一次。
+xlsx.vba.userform-title	使用者表單

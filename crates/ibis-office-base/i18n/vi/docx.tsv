@@ -367,7 +367,7 @@ docx.toolbar.subtitle	Phụ đề
 docx.toolbar.heading-1	Đề mục 1
 docx.toolbar.heading-2	Đề mục 2
 docx.toolbar.heading-3	Đề mục 3
-docx.toolbar.automatic-black	Tự động (Đen)
+docx.toolbar.automatic-color	Tự động
 docx.toolbar.bright-green	Xanh lục tươi
 docx.toolbar.pink	Hồng
 docx.toolbar.gray-25-percent	Xám 25%
@@ -843,6 +843,7 @@ docx.design.theme-fonts.arial	Arial
 docx.design.theme-fonts.times	Times New Roman
 docx.design.theme-fonts.century-gothic	Century Gothic
 docx.design.theme-fonts.meiryo	Meiryo
+docx.design.theme-fonts.customize	Tùy chỉnh Phông chữ…
 docx.design.set-as-default	Đặt làm mặc định
 docx.design.set-as-default.done	Đã đặt kiểu và chủ đề hiện tại làm mặc định cho tài liệu mới.
 docx.toolbar.right-left-text-direction	Hướng văn bản phải sang trái
@@ -919,9 +920,6 @@ docx.read-only-recommended	Nên mở ở chế độ chỉ đọc
 docx.infobar.final.title	Đã đánh dấu là bản cuối
 docx.infobar.final.message	Tác giả đã đánh dấu tài liệu này là bản cuối để hạn chế chỉnh sửa.
 docx.infobar.final.edit-anyway	Vẫn chỉnh sửa
-docx.infobar.readonly.title	Nên mở ở chế độ chỉ đọc
-docx.infobar.readonly.message	Tác giả đề nghị bạn mở tài liệu này ở chế độ chỉ đọc trừ khi cần thay đổi.
-docx.infobar.readonly.enable-editing	Bật chỉnh sửa
 docx.infobar.readmode.title	Chế độ đọc
 docx.infobar.readmode.message	Tài liệu đang được hiển thị ở chế độ chỉ đọc.
 docx.infobar.readmode.exit	Quay lại Bố cục in
@@ -2439,3 +2437,12 @@ docx.borders-shading.table	Bảng
 docx.borders-shading.paragraph	Đoạn văn
 docx.ruby-panel.help-mouse	Chọn văn bản gốc trong bản xem trước rồi nhấp chuột phải để gộp. Khi hiện đường dọc màu đỏ, nhấp chuột phải để tách.
 docx.ruby-panel.help-touch	Chọn văn bản gốc trong bản xem trước rồi nhấn giữ để gộp. Khi hiện đường dọc màu đỏ, nhấn giữ để tách.
+docx.export-fhir-json	Tài liệu HL7 FHIR (.json)…
+docx.fhir-exported	Đã xuất gói HL7 FHIR: {path}
+docx.white-space.hide-tooltip	Nhấp đúp để ẩn khoảng trắng
+docx.white-space.show-tooltip	Nhấp đúp để hiện khoảng trắng
+docx.shape.cannot-group-chart	Không thể nhóm biểu đồ với các hình khác
+docx.find.text-boxes-not-recorded	Không thể thay thế văn bản trong hộp văn bản khi đang theo dõi thay đổi. Hãy tắt theo dõi thay đổi rồi thử lại.
+docx.table.sort-merged	Không thể sắp xếp các hàng này vì một số ô đã được hợp nhất. Hãy tách các ô được hợp nhất theo chiều dọc.
+docx.text-box.table-rows-stay	Không thể thay đổi hàng và ô của bảng trong hộp văn bản bằng cách chỉnh sửa văn bản
+docx.controls-made-rich	Đã lưu. Các điều khiển chỉ chứa văn bản này có nội dung không được phép (ví dụ: liên kết) nên đã được chuyển thành văn bản có định dạng: {controls}

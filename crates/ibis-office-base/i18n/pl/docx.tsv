@@ -256,7 +256,7 @@ docx.section	Sekcja
 docx.print-layout	Układ wydruku
 docx.view.read-mode	Tryb czytania
 docx.view.web-layout	Układ sieci Web
-docx.view.web-layout-width	Szerokość układu WWW
+docx.view.web-layout-width	Szerokość układu sieci Web
 docx.view.web-layout-width-standard	Standardowa (A4)
 docx.view.web-layout-width-wide	Szeroka
 docx.view.web-layout-width-window	Szerokość okna
@@ -367,7 +367,7 @@ docx.toolbar.subtitle	Podtytuł
 docx.toolbar.heading-1	Nagłówek 1
 docx.toolbar.heading-2	Nagłówek 2
 docx.toolbar.heading-3	Nagłówek 3
-docx.toolbar.automatic-black	Automatyczny (czarny)
+docx.toolbar.automatic-color	Automatyczny
 docx.toolbar.bright-green	Jasnozielony
 docx.toolbar.pink	Różowy
 docx.toolbar.gray-25-percent	Szary 25%
@@ -847,6 +847,7 @@ docx.design.theme-fonts.arial	Arial
 docx.design.theme-fonts.times	Times New Roman
 docx.design.theme-fonts.century-gothic	Century Gothic
 docx.design.theme-fonts.meiryo	Meiryo
+docx.design.theme-fonts.customize	Dostosuj czcionki…
 docx.design.set-as-default	Ustaw jako domyślne
 docx.design.set-as-default.done	Bieżące style i motyw ustawiono jako domyślne dla nowych dokumentów.
 docx.toolbar.right-left-text-direction	Kierunek tekstu od prawej do lewej
@@ -923,9 +924,6 @@ docx.read-only-recommended	Zalecane tylko do odczytu
 docx.infobar.final.title	Oznaczono jako wersję ostateczną
 docx.infobar.final.message	Autor oznaczył ten dokument jako wersję ostateczną, aby zniechęcić do edytowania.
 docx.infobar.final.edit-anyway	Edytuj mimo to
-docx.infobar.readonly.title	Zalecane tylko do odczytu
-docx.infobar.readonly.message	Autor chce, aby ten dokument był otwierany tylko do odczytu, chyba że musisz wprowadzić zmiany.
-docx.infobar.readonly.enable-editing	Włącz edytowanie
 docx.infobar.readmode.title	Tryb czytania
 docx.infobar.readmode.message	Dokument jest wyświetlany w trybie tylko do odczytu.
 docx.infobar.readmode.exit	Wróć do układu wydruku
@@ -2479,3 +2477,12 @@ docx.borders-shading.table	Tabela
 docx.borders-shading.paragraph	Akapit
 docx.ruby-panel.help-mouse	Zaznacz tekst podstawowy w podglądzie i kliknij prawym przyciskiem myszy, aby scalić. Gdy widoczna jest czerwona pionowa linia, kliknij prawym przyciskiem myszy, aby podzielić.
 docx.ruby-panel.help-touch	Zaznacz tekst podstawowy w podglądzie i naciśnij długo, aby scalić. Gdy widoczna jest czerwona pionowa linia, naciśnij długo, aby podzielić.
+docx.export-fhir-json	Dokument HL7 FHIR (.json)…
+docx.fhir-exported	Wyeksportowano pakiet HL7 FHIR: {path}
+docx.white-space.hide-tooltip	Kliknij dwukrotnie, aby ukryć puste miejsce
+docx.white-space.show-tooltip	Kliknij dwukrotnie, aby pokazać puste miejsce
+docx.shape.cannot-group-chart	Nie można zgrupować wykresu z innymi kształtami
+docx.find.text-boxes-not-recorded	Nie można zamienić tekstu w polach tekstowych podczas śledzenia zmian. Wyłącz śledzenie zmian i spróbuj ponownie.
+docx.table.sort-merged	Nie można posortować tych wierszy, ponieważ niektóre komórki są scalone. Podziel komórki scalone w pionie.
+docx.text-box.table-rows-stay	Wierszy i komórek tabeli w polu tekstowym nie można zmienić przez edycję tekstu
+docx.controls-made-rich	Zapisano. Te formanty samego tekstu zawierały niedozwolone elementy (na przykład link), więc zmieniono je na tekst sformatowany: {controls}

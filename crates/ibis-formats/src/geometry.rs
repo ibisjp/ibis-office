@@ -10,7 +10,7 @@
 use std::collections::HashMap;
 use std::sync::{Arc, OnceLock};
 
-use ibis_doc_model::{FormulaGeometry, Geometry, GeometryDef, GeometryPath, Guide, PathFill, PathOp};
+use ibis_doc_model::{AdjustHandle, ConnectionSite, FormulaGeometry, Geometry, GeometryDef, GeometryPath, Guide, HandleValue, PathFill, PathOp};
 use roxmltree::Node;
 
 use crate::xml::{attr, attr_bool, attr_i64, child, children, elements};
@@ -81,6 +81,7 @@ fn up_arrow() -> GeometryDef {
         ],
         paths: vec![GeometryPath { width: 0, height: 0, fill: PathFill::Normal, stroke: true, ops }],
         text_rect: Some(["x1", "y1", "x2", "b"].map(str::to_string)),
+        ..GeometryDef::default()
     }
 }
 
@@ -137,7 +138,30 @@ fn definition(node: Node) -> GeometryDef {
         })
         .collect();
     let text_rect = child(node, "rect").map(|r| ["l", "t", "r", "b"].map(|k| attr(r, k).unwrap_or("0").to_string()));
-    GeometryDef { adjust: guides(child(node, "avLst")), guides: guides(child(node, "gdLst")), paths, text_rect }
+    let at = |n: Node| child(n, "pos").and_then(|pos| Some((attr(pos, "x")?.to_string(), attr(pos, "y")?.to_string())));
+    let handles = child(node, "ahLst")
+        .into_iter()
+        .flat_map(elements)
+        .filter_map(|h| {
+            let polar = match h.tag_name().name() {
+                "ahXY" => false,
+                "ahPolar" => true,
+                _ => return None,
+            };
+            let values = handle_attributes(polar).map(|names| {
+                let [guide, min, max] = names.map(|name| attr(h, name).map(str::to_string));
+                HandleValue { guide, min, max }
+            });
+            Some(AdjustHandle { polar, values, at: at(h)? })
+        })
+        .collect();
+    let sites = child(node, "cxnLst").into_iter().flat_map(|l| children(l, "cxn")).filter_map(|c| Some(ConnectionSite { angle: attr(c, "ang")?.to_string(), at: at(c)? })).collect();
+    GeometryDef { adjust: guides(child(node, "avLst")), guides: guides(child(node, "gdLst")), paths, text_rect, handles, sites }
+}
+
+/// The attributes of each of a handle's two values: the guide, its least and its greatest (`a:ahPolar` or `a:ahXY`).
+pub(crate) fn handle_attributes(polar: bool) -> [[&'static str; 3]; 2] {
+    if polar { [["gdRefR", "minR", "maxR"], ["gdRefAng", "minAng", "maxAng"]] } else { [["gdRefX", "minX", "maxX"], ["gdRefY", "minY", "maxY"]] }
 }
 
 /// The names of every preset shape of ECMA-376's `presetShapeDefinitions.xml`, in order of name.

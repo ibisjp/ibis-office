@@ -663,6 +663,17 @@ file.cannot-write	{path} पर लिख नहीं सकते: {error}
 file.save-failed	सहेजा नहीं जा सका: {error}
 file.save-failed-dialog	फ़ाइल सहेजने में विफल।
 file.save-failed-detail	विवरण: {error}
+file.change-not-saved-yet	इस दस्तावेज़ में कुछ ऐसा है जिसे अभी सहेजा नहीं जा सकता। ({error})
+file.change-not-saved-yet.undo	यह परिवर्तन अभी सहेजा नहीं जा सकता। दस्तावेज़ सहेजने के लिए इसे पूर्ववत करें। ({error})
+file.original.lost	मूल फ़ाइल का स्थान अब ज्ञात नहीं है। दूसरे नाम से सहेजें।
+file.original.missing	मूल फ़ाइल नहीं मिली। दूसरे नाम से सहेजें।
+file.original.denied	मूल फ़ाइल में लिखने की अनुमति नहीं है (फ़ाइल को ले जाने या हटाने पर भी अनुमति जा सकती है)। दूसरे नाम से सहेजें।
+file.original.full	सहेजने के स्थान पर पर्याप्त खाली जगह नहीं है।
+file.original.incomplete	फ़ाइल को अंत तक नहीं लिखा जा सका।
+file.original.restored	मूल फ़ाइल की पिछली सामग्री वापस रख दी गई है।
+file.original.damaged	मूल फ़ाइल खाली या अधूरी हो सकती है। दूसरे नाम से सहेजें।
+file.partly-written	{written} निर्यात हो गई, लेकिन {path} निर्यात नहीं हो सकी: {error}
+file.only-one-file	इस डिवाइस पर एक निर्यात में केवल एक फ़ाइल सहेजी जा सकती है।
 file.export-failed	निर्यात नहीं हो सका: {error}
 file.new-failed	नई फ़ाइल नहीं बनाई जा सकी: {error}
 file.copy-name	{name} की प्रति.{ext}
@@ -779,6 +790,14 @@ shell.autorecover.deleted	हटाया गया
 shell.autorecover.open-failed	खोला नहीं जा सका
 shell.autorecover.opened	स्वतः पुनर्प्राप्ति फ़ाइल खोली गई। इसे किसी नाम से सहेजें
 shell.autorecover.recovered-name	[पुनर्प्राप्त] {file_name}
+shell.kept-file.not-saved	बदलाव अभी तक सहेजा नहीं गया है। सहेजने की कोशिश अपने आप दोहराई जाएगी।
+shell.kept-file.in-use	कोई दूसरा ऐप फ़ाइल का उपयोग कर रहा है या आपके पास लिखने की अनुमति नहीं है।
+shell.kept-file.read-only	फ़ाइल केवल पढ़ने के लिए है।
+shell.kept-file.disk-full	डिस्क भर गई है।
+shell.kept-file.broken	फ़ाइल का कुछ हिस्सा क्षतिग्रस्त है और पढ़ा नहीं जा सका। जो पढ़ा जा सका, वह उपयोग में है।
+shell.kept-file.emptied	फ़ाइल खाली थी, इसलिए डिफ़ॉल्ट मान उपयोग किए जा रहे हैं।
+shell.kept-file.keys-lost	कुंजियों की सुरक्षा करने वाली फ़ाइल क्षतिग्रस्त थी और फिर से बनाई गई है। कृपया अपने दूसरे कनेक्शन की API कुंजियाँ फिर से डालें।
+shell.kept-file.lost-at-quit	पिछली बार ऐप बंद होने पर अंतिम बदलाव सहेजा नहीं जा सका।
 file.without-macros-done	मैक्रो के बिना निर्यात किया गया: {path}
 settings.save	सहेजें
 settings.trust	ट्रस्ट सेंटर
@@ -798,6 +817,7 @@ settings.trust.links-warning	दूसरी कार्यपुस्ति�
 settings.trust.links-note	लिंक के मान अंतिम सहेजे गए रूप में रहते हैं। पट्टी से या डेटा > कार्यपुस्तिका लिंक से उन्हें अद्यतन करें।
 settings.trust.macros	मैक्रो
 settings.trust.macros-note	VBA मैक्रो नहीं चलाए जाते। मैक्रो वाली फ़ाइल (.xlsm आदि) अपने मैक्रो सहित जैसी है वैसी ही सहेजी जाती है।
+settings.trust.macros-note-desktop	कार्यपुस्तिका खोलने भर से उसके VBA मैक्रो नहीं चलते। केवल उसी कार्यपुस्तिका के मैक्रो चलते हैं जिसकी चेतावनी पट्टी पर आपने “{enable}” दबाया हो। दस्तावेज़ों और प्रस्तुतियों के मैक्रो नहीं चलाए जाते। हर फ़ाइल अपने मैक्रो सहित जैसी है वैसी ही सहेजी जाती है।
 settings.qat.note	टूलबार के ऊपर, पूर्ववत और फिर से करें के साथ शीर्षक पंक्ति में रखने वाले आदेश चुनें। तीनों प्रारूपों के लिए यही है; जो आदेश दस्तावेज़ में नहीं है, वह उसमें नहीं दिखता।
 settings.qat.order	चयनित आदेश (क्रम)
 settings.qat.add	जोड़ें
@@ -868,6 +888,8 @@ file.save-format.odp	OpenDocument प्रस्तुति (.odp)
 file.print-opened-pdf	PDF को डिफ़ॉल्ट ऐप में खोला गया
 menu.window	विंडो
 window.open-in-word	Word में खोलें
+window.open-in-ichitaro	Ichitaro में खोलें
+window.open-in-ichitaro.name	Ichitaro
 window.open-in-excel	Excel में खोलें
 window.open-in-powerpoint	PowerPoint में खोलें
 window.open-in-office.confirm-title	पुष्टि करें
@@ -901,6 +923,7 @@ hyperlink.remove	लिंक हटाएँ
 autocorrect.tab.settings	सेटिंग
 autocorrect.tab.dictionary	बदलाव शब्दकोश
 theme.custom-editor	कस्टम रंग संपादित करें
+theme.customize-fonts	फ़ॉन्ट अनुकूलित करें
 theme.palette-list	रंग योजनाएँ
 math.editor.title	समीकरण
 math.editor.hint	UnicodeMath या LaTeX में समीकरण लिखें
@@ -961,6 +984,7 @@ shell.comments.save-hint-other	सहेजने के लिए Ctrl+Enter
 shell.menu-search.history	इतिहास
 shell.menu-search.commands	आदेश
 file.modify-locked-no-overwrite	इस फ़ाइल को संशोधित करने के लिए पासवर्ड चाहिए, इसलिए इसे बदला नहीं जा सकता। इस नाम से सहेजें का उपयोग करें
+file.reading-again-no-overwrite	फ़ाइल किसी अन्य ऐप में बदली गई है और फिर से लोड हो रही है। लोड होने के बाद फिर से सहेजें
 start.update	ibisOffice अपडेट करें
 start.version	संस्करण {version}
 shell.open-failed.title	फ़ाइल नहीं खोली जा सकी
@@ -1287,6 +1311,8 @@ shell.host-file.error-rename	फ़ाइल का नाम नहीं ब�
 shell.host-file.error-path-title	पथ प्राप्त नहीं हो सकता
 shell.host-file.error-path	पथ प्राप्त नहीं हो सका।
 shell.infobar.host.readonly.title	केवल-पठन
+shell.infobar.read-only-recommended.message	यह फ़ाइल केवल-पढ़ने के लिए खुलने हेतु सेट है।
+shell.infobar.read-only-recommended.edit	संपादित करें
 shell.infobar.host.readonly.message	यह दस्तावेज़ केवल-पठन है।
 shell.infobar.host.save-as	इस नाम से सहेजें
 shell.infobar.host.notice.title	सूचना
@@ -1300,6 +1326,8 @@ shell.web-pdf.print-opened	PDF नए टैब में खोला गया
 shell.web-pdf.pictures-skipped	ब्राउज़र संस्करण में रंग, फ़्रेम, हैंडआउट, नोट्स और रूपरेखा की छपाई सेटिंग PDF पर लागू नहीं होतीं। पृष्ठ जैसे हैं वैसे बनाए गए
 shell.web-pdf.missing-glyphs#one	फ़ॉन्ट डेटा नहीं मिल सका, इसलिए PDF में {count} वर्ण नहीं है
 shell.web-pdf.missing-glyphs#other	फ़ॉन्ट डेटा नहीं मिल सका, इसलिए PDF में {count} वर्ण नहीं हैं
+shell.web-pdf.missing-pictures#one	{count} चित्र पढ़ा नहीं जा सका, इसलिए वह PDF में नहीं है
+shell.web-pdf.missing-pictures#other	{count} चित्र पढ़े नहीं जा सके, इसलिए वे PDF में नहीं हैं
 shell.host.export-not-allowed	इस प्रारूप में निर्यात बंद है।
 shell.host.local-save-refused	फ़ाइल इस कंप्यूटर पर सहेजी नहीं गई।
 shell.infobar.signature.title	डिजिटल हस्ताक्षर
@@ -1315,6 +1343,10 @@ shell.signature.report.head	हस्ताक्षर {n} ({part}): {result}
 shell.signature.report.signer	  हस्ताक्षरकर्ता (प्रमाणपत्र में लिखा नाम): {name}
 shell.signature.report.value	  हस्ताक्षर मान: {state}
 shell.signature.report.trust	  प्रमाणपत्र: {state}
+shell.signature.report.timestamp	  टाइम स्टैंप: {time} ({state})
+shell.signature.report.timestamp-no-time	  टाइम स्टैंप: {state}
+shell.signature.report.timestamp-none	  टाइम स्टैंप: कोई नहीं
+shell.signature.report.timestamp-tsa-trust	  टाइम स्टैंप प्राधिकरण प्रमाणपत्र: {state}
 shell.signature.trust.checking	जाँचा जा रहा है...
 shell.signature.trust.trusted	भरोसेमंद (OS के ट्रस्ट स्टोर से जाँचा; श्रृंखला, निरस्तीकरण या वैधता अवधि में कोई समस्या नहीं)
 shell.signature.trust.revocation-unknown	श्रृंखला भरोसेमंद है, पर निरस्तीकरण नहीं जाँचा जा सका
@@ -1333,12 +1365,13 @@ shell.signature.report.content-type-changed	  जिन भागों का �
 shell.signature.report.unlisted-relationships	  हस्ताक्षर के बाद जोड़े गए संबंध: {count} (Microsoft Office ऐसी फ़ाइल को अमान्य कहता है)
 shell.signature.report.duplicate-names	  फ़ाइल में दो भाग हैं जिनके नाम केवल अक्षर-आकार में अलग हैं (पैकेज में मान्य नहीं): उनमें से कौन हस्ताक्षरित है, यह नहीं जाँचा गया
 shell.signature.report.uncovered-by-all	फ़ाइल का कोई हस्ताक्षर सूचीबद्ध न करने वाले भाग: {count}
-shell.signature.report.notice	जाँचा गया: हस्ताक्षर मान, हस्ताक्षर द्वारा ढके भागों के डाइजेस्ट, और हस्ताक्षर प्रमाणपत्र का भरोसा (श्रृंखला, निरस्तीकरण और वैधता अवधि, OS ट्रस्ट स्टोर के आधार पर)। टाइम स्टैंप और हस्ताक्षर पूरे दस्तावेज़ को ढकता है या नहीं, यह नहीं जाँचा गया, इसलिए यह हस्ताक्षर के वैध होने का निर्णय नहीं है। संपादन के बाद दस्तावेज़ जाँचने के लिए उसे सहेजें और सहेजी फ़ाइल फिर से खोलें।
+shell.signature.report.notice	जाँचा गया: हस्ताक्षर मान, हस्ताक्षर द्वारा ढके भागों के डाइजेस्ट, हस्ताक्षर प्रमाणपत्र का भरोसा (श्रृंखला, निरस्तीकरण और वैधता अवधि, OS ट्रस्ट स्टोर के आधार पर), और मौजूद टाइम स्टैंप। यह हस्ताक्षर की कानूनी वैधता का निर्णय नहीं है। संपादन के बाद दस्तावेज़ जाँचने के लिए उसे सहेजें और सहेजी फ़ाइल फिर से खोलें।
 shell.signature.result.consistent	हस्ताक्षर मान और डाइजेस्ट मेल खाते हैं
 shell.signature.result.mismatch	कुछ मेल नहीं खाता (हस्ताक्षर के बाद फ़ाइल बदली गई हो सकती है)
 shell.signature.result.unsupported	एल्गोरिदम या ट्रांसफ़ॉर्म समर्थित नहीं है, इसलिए कुछ भाग नहीं जाँचे जा सके
 shell.signature.result.uninspectable	कुछ भाग नहीं जाँचे जा सके
 shell.signature.result.malformed	हस्ताक्षर खराब है ({reason})
+shell.signature.timestamp.malformed	अमान्य प्रारूप
 shell.signature.check.match	मेल खाता है
 shell.signature.check.mismatch	मेल नहीं खाता
 shell.signature.check.part-missing	भाग गायब है
@@ -1349,6 +1382,7 @@ shell.signature.reason.no-key	हस्ताक्षर में प्रम
 shell.signature.reason.bad-key	प्रमाणपत्र पढ़ा नहीं जा सकता
 shell.signature.reason.target-missing	लक्ष्य मौजूद नहीं है
 shell.signature.reason.not-xml	यह XML नहीं है
+shell.signature.reason.bad-token	टाइम स्टैंप टोकन पढ़ा नहीं जा सकता
 shell.signature.malformed.relationships	संबंध भाग पढ़ा नहीं जा सकता
 shell.signature.malformed.origin-missing	हस्ताक्षर भाग हैं, पर हस्ताक्षर मूल से कोई संबंध नहीं है
 shell.signature.malformed.origin-part-missing	हस्ताक्षर मूल भाग गायब है
@@ -1595,6 +1629,10 @@ xdw.error.unsupported-drawing	पृष्ठ पर असमर्थित �
 xdw.error.limit	यह DocuWorks दस्तावेज़ पढ़ने की सीमा से अधिक है।
 settings.document.marks	फ़ॉर्मैटिंग चिह्न
 settings.document.marks-note	दस्तावेज़ विंडो में हमेशा दिखने वाले फ़ॉर्मैटिंग चिह्न चुनें। ¶ बटन इन सबको दिखाता है, जिनमें यहाँ न चुने गए चिह्न भी शामिल हैं।
+settings.document.dark-page.off	बंद
+settings.document.dark-page.follow-appearance	रूप के अनुसार
+settings.document.dark-page.always	हमेशा चालू
+settings.document.dark-page-note	दस्तावेज़ खोलने पर "डार्क मोड (पृष्ठ)" का डिफ़ॉल्ट व्यवहार। प्रिंट और PDF निर्यात हमेशा सफेद कागज पर ही रहते हैं।
 settings.spreadsheet.sheet-list	शीट सूची
 settings.spreadsheet.sheet-list-search-min	इतनी शीट से खोज बॉक्स दिखाएँ
 settings.spreadsheet.sheet-list-search-min-unit	शीट
@@ -2115,6 +2153,9 @@ settings.multiple-files	एकाधिक फ़ाइलें
 settings.multiple-files.tab	टैब
 settings.multiple-files.window	अलग विंडो
 settings.multiple-files.note	चुनें कि एकाधिक फ़ाइलें एक ही विंडो में टैब के रूप में खुलें या अलग-अलग विंडो में। परिवर्तन आगे खुलने वाली फ़ाइलों पर लागू होंगे।
+settings.startup-window-size	प्रारंभ के समय विंडो का आकार
+settings.startup-window-size.start-fixed	प्रारंभ विंडो निश्चित, संपादन विंडो याद रखें
+settings.startup-window-size.remember-all	सभी याद रखें
 tab.new	नया टैब
 tab.new-menu	प्रकार के अनुसार नया टैब
 tab.close	टैब बंद करें
@@ -2232,4 +2273,15 @@ a11y.target.slide	स्लाइड {n}
 a11y.target.picture	चित्र
 a11y.target.shape	आकृति
 a11y.target.chart	चार्ट
-quicklook.table-preview-limit	पूर्वावलोकन अधिकतम 1000 पंक्तियाँ दिखाता है।
+quicklook.table-preview-head#one	पूर्वावलोकन पहली {n} पंक्ति दिखाता है।
+quicklook.table-preview-head#other	पूर्वावलोकन पहली {n} पंक्तियाँ दिखाता है।
+dicom.profile.load	प्रोफ़ाइल लोड करें…
+dicom.profile.bad	चुनी गई फ़ाइल को अनामीकरण प्रोफ़ाइल (JSON ऑब्जेक्ट) के रूप में पढ़ा नहीं जा सका। सेटिंग्स नहीं बदलीं।
+dicom.profile.unreadable-tags	प्रोफ़ाइल के ये टैग पढ़े नहीं जा सके और हटाए नहीं जाएँगे: {tags}
+dicom.profile.outside	चित्र के बाहर प्रोफ़ाइल के क्षेत्र (नहीं जोड़े गए): {count}
+dicom.profile.loaded	प्रोफ़ाइल लोड की गई: {name}
+settings.trust.vba-trusted	विश्वसनीय मैक्रो कार्यपुस्तिकाएँ
+settings.trust.vba-clear-all	सभी विश्वसनीय मैक्रो हटाएँ
+settings.trust.vba-cleared	सभी विश्वसनीय मैक्रो रिकॉर्ड हटा दिए गए हैं।
+view.show-markdown-source	Markdown स्रोत दिखाएँ
+shell.host.read-only	केवल-पढ़ने के मोड में खोले गए दस्तावेज़ को संशोधित नहीं किया जा सकता

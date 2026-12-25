@@ -421,7 +421,7 @@ impl BaseEditor {
                             reflection: pic.reflection.clone(),
                             clear: pic.clear,
                             effects: pic.effects,
-                            geometry: pic.geometry.clone(),
+                            geometry: pic.cut_to(),
                             effect_extent: [0; 4],
                         });
                     }

@@ -249,19 +249,21 @@ fn d5_text_box() {
         s.menu("insert.text-box"); { use crate::docx::scenarios::DocSteps as _; s.place_armed_here(); }
         assert!(s.with(|e, _| e.doc_state().unwrap().box_edit.is_some()), "the caret is in the text box");
         let place = |s: &mut Scenario| {
-            let (x, y, w) = s.with(|e, _| {
+            let (x, y, w, k) = s.with(|e, _| {
                 let edit = e.doc_state().unwrap().box_edit.as_ref().unwrap();
                 let (page, (x, y, w, _), _) = e.floating_text_box_frame_of(edit.at).unwrap();
                 let (o, k) = e.page_origin(page).unwrap();
-                (f32::from(o.x) + x * k, f32::from(o.y) + y * k, w * k)
+                (f32::from(o.x) + x * k, f32::from(o.y) + y * k, w * k, k)
             });
-            // The empty box's first line, inside its border.
-            Place { strip: (x + 4.0, x + w * 0.5, y + 4.0, y + 18.0), around: (x + 4.0, x + w * 0.5, y + 4.0, y + 18.0) }
+            // The empty box's first line, inside its border: the inset (3.6 pt) and a line of 18 pt under it, at the page's scale.
+            let line = (x + 4.0, x + w * 0.5, y + 4.0, y + 21.6 * k);
+            Place { strip: line, around: line }
         };
         check(&format!("docx text box without fill, dark page {page_dark}"), &mut s, &mut f, place, |s| {
             s.type_text("x");
             s.key("backspace");
         });
+        s.screenshot(&format!("d5-dark-page-{page_dark}"));
     }
     report("D5", f);
 }

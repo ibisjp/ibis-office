@@ -1,4 +1,5 @@
-# Word 365 (Windows) draws a character, set apart from its neighbours, in these typefaces when the typeface of its font slot has no glyph for it (#M98, measured 2026-11-11).
+# Word 365 (Windows) draws a character, set apart from its neighbours, in these typefaces when the typeface of its font slot has no glyph for it (#M98, measured 2026-11-11;
+# 2500-259F K0279, measured 2026-12-18 with hAnsi Century, Calibri, Candara and Trebuchet MS, eastAsia Yu Mincho).
 # Made by scripts/gen-word-fallback-typefaces.py from tasks/doc/m98-fallback-isolated.tsv: do not edit by hand. Columns: first, last (hex), typeface.
 2010	2011	Cambria Math
 2012	2012	Courier New
@@ -51,6 +52,22 @@
 24D0	24E9	ＭＳ 明朝
 24EA	24F4	Cambria Math
 24F5	24FF	Segoe UI Symbol
+2500	2500	Courier New
+2501	254B	ＭＳ 明朝
+254C	254F	Segoe UI Symbol
+2550	256C	Courier New
+256D	257F	Segoe UI Symbol
+2580	2580	Courier New
+2581	2581	Cambria Math
+2582	2583	Segoe UI Symbol
+2584	2584	Courier New
+2585	2587	Segoe UI Symbol
+2588	2588	Courier New
+2589	258B	Segoe UI Symbol
+258C	258C	Courier New
+258D	258F	Segoe UI Symbol
+2590	2593	Courier New
+2594	259F	Segoe UI Symbol
 25A0	25A0	Courier New
 25A2	25A9	Cambria Math
 25AC	25AC	Courier New

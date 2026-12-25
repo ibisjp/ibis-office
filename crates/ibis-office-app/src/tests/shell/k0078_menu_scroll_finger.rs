@@ -344,6 +344,8 @@ fn ms9_submenu() {
 
 /// MS10: the menu of a narrow touch window (K0061: the bars at the bottom; the menu rises from the bar): it is cut, and a finger scrolls it as in MS1.
 fn ms10_narrow() {
+    // #459: a desktop (Windows, macOS, Linux) keeps its bars on top whatever its input; the bars at the bottom of a narrow window are a phone's or a tablet's (iOS, Android).
+    let _phone = crate::shell::mobile_os::ForcedMobileOs::new();
     let _probe = buttons::Probe::new();
     let (mut s, at) = open(400., 560., true);
     let max = state(&mut s).2;

@@ -545,7 +545,7 @@ pub fn forget_last_folder() {
     LAST_FOLDER.with(|f| *f.borrow_mut() = None);
 }
 
-thread_local! {
+ibis_tls::thread_local! {
     static NEXT_ID: std::cell::Cell<u64> = const { std::cell::Cell::new(1) };
     /// The folder last used in a window, for the next one of this run.
     static LAST_FOLDER: std::cell::RefCell<Option<String>> = const { std::cell::RefCell::new(None) };

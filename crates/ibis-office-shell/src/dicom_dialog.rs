@@ -353,12 +353,18 @@ impl BaseEditor {
 
     /// Whether 元に戻す can do something now: the dialog's own history while it is open, else the document's.
     pub fn can_undo_now(&self) -> bool {
-        self.dicom_dialog.as_ref().map_or_else(|| self.document.can_undo(), |s| !s.undo.is_empty())
+        self.dicom_dialog.as_ref().map_or_else(
+            || with_format!(self, typed_history(self)).map_or_else(|| self.document.can_undo() || self.is_markdown_split_dirty(), |(undo, _)| undo),
+            |s| !s.undo.is_empty(),
+        )
     }
 
     /// Whether やり直し can do something now (as [`Self::can_undo_now`]).
     pub fn can_redo_now(&self) -> bool {
-        self.dicom_dialog.as_ref().map_or_else(|| self.document.can_redo(), |s| !s.redo.is_empty())
+        self.dicom_dialog.as_ref().map_or_else(
+            || with_format!(self, typed_history(self)).map_or_else(|| self.document.can_redo() || self.is_markdown_split_open(), |(_, redo)| redo),
+            |s| !s.redo.is_empty(),
+        )
     }
 
     /// Choose only the rectangle `index` (for the scenarios and the keys).
@@ -827,6 +833,80 @@ impl BaseEditor {
         Some(SidebarPanel::with_footer(text("dicom.tags.title"), body.into_any_element(), actions))
     }
 
+    /// プロファイルを読み込む…: a JSON file is chosen (the open dialog shows JSON files), then read as the dialog's settings (`dicom_apply_profile`).
+    /// Cancelling the choice changes nothing and says nothing.
+    pub fn dicom_load_profile(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        #[cfg(not(target_family = "wasm"))]
+        {
+            let picked = cx.prompt_for_paths(PathPromptOptions { files: true, directories: false, filters: crate::open_filters::extensions_filters("file.open-filter.subset.json", &["json"]), multiple: false, prompt: None });
+            cx.spawn_in(window, async move |this, cx| {
+                let Ok(Ok(Some(paths))) = picked.await else { return };
+                let Some(path) = paths.into_iter().next() else { return };
+                let name = path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
+                let bytes = std::fs::read(&path);
+                this.update_in(cx, |this, _, cx| match bytes {
+                    Ok(bytes) => this.dicom_apply_profile(&name, &bytes, cx),
+                    Err(error) => this.show_alert(dialog_title(), format("dicom.insert.read-failed", &[("error", &error)]).into(), cx),
+                })
+                .ok();
+            })
+            .detach();
+        }
+        #[cfg(target_family = "wasm")]
+        cx.spawn_in(window, async move |this, cx| {
+            let picked = crate::web::pick_files(".json").await;
+            this.update_in(cx, |this, _, cx| match picked {
+                Ok(files) => {
+                    if let Some((name, bytes)) = files.into_iter().next() {
+                        this.dicom_apply_profile(&name, &bytes, cx);
+                    }
+                }
+                Err(error) => this.show_alert(dialog_title(), format("dicom.insert.read-failed", &[("error", &error)]).into(), cx),
+            })
+            .ok();
+        })
+        .detach();
+    }
+
+    /// The profile file `bytes` (called `name`) read with `ibis_formats`' reader as the dialog's settings: the dates when it names them, its tags
+    /// added to the chosen ones, its areas (cut to the picture) added after those drawn, as one step of the dialog's own undo. A file that is no
+    /// profile is told and changes nothing; tags that cannot be read and areas wholly outside the picture are told, the rest is taken.
+    pub fn dicom_apply_profile(&mut self, name: &str, bytes: &[u8], cx: &mut Context<Self>) {
+        let Some(state) = self.dicom_dialog.as_mut() else { return };
+        let read = match DicomAnonymizationProfile::from_json_bytes(bytes) {
+            Ok(read) => read,
+            Err(error) => {
+                log::info!("DICOM profile {name}: {error}");
+                self.show_alert(dialog_title(), text("dicom.profile.bad").to_string().into(), cx);
+                return;
+            }
+        };
+        if read.names_dates {
+            state.strip_dates = read.profile.strip_dates;
+        }
+        state.chosen.extend(read.profile.extra_strip_tags.iter().map(|t| (t.0, t.1)));
+        let areas: Vec<RedactionRect> = read.profile.roi_masks.iter().filter_map(|r| r.clipped_to(state.size)).collect();
+        let outside = read.profile.roi_masks.len() - areas.len();
+        if !areas.is_empty() {
+            let before = state.step();
+            state.rects.extend(areas);
+            state.record(before);
+        }
+        let mut told = Vec::new();
+        if !read.unreadable_tags.is_empty() {
+            told.push(format("dicom.profile.unreadable-tags", &[("tags", &read.unreadable_tags.join(", "))]).to_string());
+        }
+        if outside > 0 {
+            told.push(format("dicom.profile.outside", &[("count", &outside)]).to_string());
+        }
+        if told.is_empty() {
+            self.set_status(format("dicom.profile.loaded", &[("name", &name)]).to_string(), cx);
+        } else {
+            self.show_alert(dialog_title(), told.join("\n\n").into(), cx);
+        }
+        cx.notify();
+    }
+
     /// The picture the dialog would insert: the file anonymised with the dialog's choices, the rectangles painted into the pixels. The
     /// PNG is the only pixels there are (the original ones are in no file).
     pub fn dicom_made_picture(&self, _cx: &App) -> Result<Vec<u8>, String> {
@@ -983,6 +1063,8 @@ impl BaseEditor {
             .min_w(px(RIGHT_MIN_W))
             .child(chrome::panel_note(text("dicom.insert.hint").to_string()))
             .child(chrome::panel_note(format("dicom.insert.hint-select", &[("key", &secondary_key_name())]).to_string()))
+            // A declarative profile (JSON: the dates, more tags, the areas) sets the dialog's own settings (GitHub issue #246).
+            .child(chrome::action_button("dicom-load-profile").label(text("dicom.profile.load")).on_click(cx.listener(|this, _, w, cx| this.dicom_load_profile(w, cx))))
             .child(chrome::checkbox_row("", [chrome::checkbox_button("dicom-strip-dates", text("dicom.insert.strip-dates"), strip_dates, false, cx.listener(|this, _, _, cx| {
                 if let Some(state) = this.dicom_dialog.as_mut() {
                     state.strip_dates = !state.strip_dates;
@@ -1037,7 +1119,7 @@ fn dialog_title() -> SharedString {
 #[cfg(feature = "scenarios")]
 pub mod scenario_file {
     use std::cell::RefCell;
-    thread_local! { static FILE: RefCell<Option<(String, Vec<u8>)>> = const { RefCell::new(None) }; }
+    ibis_tls::thread_local! { static FILE: RefCell<Option<(String, Vec<u8>)>> = const { RefCell::new(None) }; }
     /// The next 校閲 > 医療画像（DICOM）の匿名化と挿入… takes this file instead of asking for one.
     pub fn set(name: &str, bytes: Vec<u8>) {
         FILE.with(|f| *f.borrow_mut() = Some((name.to_string(), bytes)));

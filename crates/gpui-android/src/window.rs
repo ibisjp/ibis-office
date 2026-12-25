@@ -76,6 +76,8 @@ pub struct AndroidWindowInner {
     pub modifiers: Cell<Modifiers>,
     pub is_active: Cell<bool>,
     pub is_hovered: Cell<bool>,
+    /// The system's bars are hidden (a slide show; K0305 A5).
+    pub fullscreen: Cell<bool>,
     title: RefCell<crate::input::TitleTracker>,
     pub visibility: Cell<WindowVisibility>,
     pub frame_requested: Arc<Mutex<bool>>,
@@ -114,6 +116,7 @@ impl AndroidWindowInner {
             modifiers: Cell::new(Modifiers::default()),
             is_active: Cell::new(true),
             is_hovered: Cell::new(false),
+            fullscreen: Cell::new(false),
             title: RefCell::new(crate::input::TitleTracker::default()),
             visibility: Cell::new(WindowVisibility::Visible),
             frame_requested: Arc::new(Mutex::new(true)),
@@ -435,10 +438,14 @@ impl PlatformWindow for AndroidWindow {
 
     fn zoom(&self) {}
 
-    fn toggle_fullscreen(&self) {}
+    fn toggle_fullscreen(&self) {
+        let on = !self.inner.fullscreen.get();
+        self.inner.fullscreen.set(on);
+        crate::jni_bridge::set_full_screen(on);
+    }
 
     fn is_fullscreen(&self) -> bool {
-        crate::input::window_bounds_for_mode(self.bounds(), crate::jni_bridge::in_multi_window()).2
+        self.inner.fullscreen.get()
     }
 
     fn frame_waker(&self) -> Option<Rc<dyn Fn()>> {

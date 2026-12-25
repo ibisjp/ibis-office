@@ -29,10 +29,8 @@ pub const MAX_SIDE: u32 = ibis_ooxml::image_limit::MAX_SIDE;
 /// The kinds of picture that are shrunk while they are decoded.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Kind {
-    // (The browser's build has the browser decode a JPEG or a PNG, `browser_shrink`: only the GIF's frames are shrunk here there.)
-    #[cfg(not(target_family = "wasm"))]
+    // (On the screen of the browser's build the browser shrinks a JPEG or a PNG, `browser_shrink`; a page drawn once, an export, has them from here: K0304.)
     Jpeg,
-    #[cfg(not(target_family = "wasm"))]
     Png,
     /// A GIF of one frame (a GIF that plays keeps its frames: `Unsupported`).
     Gif,
@@ -67,8 +65,8 @@ pub struct Shrinker {
     src_h: usize,
     w: usize,
     h: usize,
-    /// For each target column, the source columns it covers and by how much (in pixels, a fraction at the two ends).
-    columns: Vec<Vec<(usize, f32)>>,
+    /// For each target column, the source columns `[lo, hi)` it covers (fractions at the two ends): what is held is the target's width, never the source's (K0298: a source over the limit).
+    columns: Vec<(f64, f64)>,
     /// The sums of the target row being made: r*a, g*a, b*a, a for each target pixel.
     sums: Vec<f32>,
     /// One source row shrunk across: the same four sums.
@@ -82,14 +80,7 @@ pub struct Shrinker {
 impl Shrinker {
     // limit-ok: w and h are at most the target size, and the source passed `check` (image_limit::within, 16384 per side) before this is made
     pub fn new(src_w: usize, src_h: usize, w: usize, h: usize) -> Self {
-        let columns = (0..w)
-            .map(|ox| {
-                let (lo, hi) = (ox as f64 * src_w as f64 / w as f64, (ox + 1) as f64 * src_w as f64 / w as f64);
-                let first = lo.floor() as usize;
-                let last = (hi.ceil() as usize).min(src_w);
-                (first..last).map(|sx| (sx, ((hi.min(sx as f64 + 1.0)) - lo.max(sx as f64)).max(0.0) as f32)).collect()
-            })
-            .collect();
+        let columns = (0..w).map(|ox| (ox as f64 * src_w as f64 / w as f64, (ox + 1) as f64 * src_w as f64 / w as f64)).collect();
         Self { src_w, src_h, w, h, columns, sums: vec![0.0; w * 4], across: vec![0.0; w * 4], out: RgbaImage::new(w as u32, h as u32), next_row: 0, out_row: 0 }
     }
 
@@ -112,13 +103,19 @@ impl Shrinker {
 
     /// The next source row, as RGBA bytes (`src_w` x 4).
     pub fn push_row(&mut self, rgba: &[u8]) {
+        self.push_row_by(|sx| [rgba[sx * 4], rgba[sx * 4 + 1], rgba[sx * 4 + 2], rgba[sx * 4 + 3]]);
+    }
+
+    /// The next source row, pixel `sx` given by `pixel` (as RGBA): for a reader whose row is in its own layout, so that no RGBA row of the source's width is made.
+    pub fn push_row_by(&mut self, pixel: impl Fn(usize) -> [u8; 4]) {
         if self.next_row >= self.src_h || self.out_row >= self.h {
             return;
         }
-        for (ox, columns) in self.columns.iter().enumerate() {
+        for (ox, &(lo, hi)) in self.columns.iter().enumerate() {
             let mut sum = [0f32; 4];
-            for &(sx, weight) in columns {
-                let p = &rgba[sx * 4..sx * 4 + 4];
+            for sx in lo.floor() as usize..(hi.ceil() as usize).min(self.src_w) {
+                let weight = ((hi.min(sx as f64 + 1.0)) - lo.max(sx as f64)).max(0.0) as f32;
+                let p = pixel(sx);
                 let a = p[3] as f32;
                 sum[0] += weight * p[0] as f32 * a;
                 sum[1] += weight * p[1] as f32 * a;
@@ -161,33 +158,28 @@ struct Scatter {
     src_h: usize,
     w: usize,
     h: usize,
-    across: Vec<Vec<(usize, f32)>>,
-    down: Vec<Vec<(usize, f32)>>,
     sums: Vec<f32>,
 }
 
 impl Scatter {
     // limit-ok: w and h are at most the target size, and the source passed `check` (image_limit::within, 16384 per side) before this is made
     fn new(src_w: usize, src_h: usize, w: usize, h: usize) -> Self {
-        // For each source pixel along one axis: the target pixels it overlaps and by how much (in source pixels).
-        let axis = |src: usize, dst: usize| -> Vec<Vec<(usize, f32)>> {
-            (0..src)
-                .map(|s| {
-                    let (lo, hi) = (s as f64, s as f64 + 1.0);
-                    let first = (lo * dst as f64 / src as f64).floor() as usize;
-                    let last = ((hi * dst as f64 / src as f64).ceil() as usize).min(dst);
-                    (first..last).map(|o| (o, ((hi.min((o + 1) as f64 * src as f64 / dst as f64)) - lo.max(o as f64 * src as f64 / dst as f64)).max(0.0) as f32)).collect()
-                })
-                .collect()
-        };
-        Self { src_w, src_h, w, h, across: axis(src_w, w), down: axis(src_h, h), sums: vec![0.0; w * h * 4] }
+        Self { src_w, src_h, w, h, sums: vec![0.0; w * h * 4] }
+    }
+
+    /// The target pixels source pixel `s` (of `src` along an axis) overlaps along it, and by how much (in source pixels). Made as each pixel comes, so nothing of the source's size is held.
+    fn overlaps(s: usize, src: usize, dst: usize) -> impl Iterator<Item = (usize, f32)> {
+        let (lo, hi) = (s as f64, s as f64 + 1.0);
+        let first = (lo * dst as f64 / src as f64).floor() as usize;
+        let last = ((hi * dst as f64 / src as f64).ceil() as usize).min(dst);
+        (first..last).map(move |o| (o, ((hi.min((o + 1) as f64 * src as f64 / dst as f64)) - lo.max(o as f64 * src as f64 / dst as f64)).max(0.0) as f32))
     }
 
     fn put(&mut self, x: usize, y: usize, rgba: [u8; 4]) {
         let a = f32::from(rgba[3]);
         let c = [f32::from(rgba[0]) * a, f32::from(rgba[1]) * a, f32::from(rgba[2]) * a, a];
-        for &(oy, wy) in &self.down[y] {
-            for &(ox, wx) in &self.across[x] {
+        for (oy, wy) in Self::overlaps(y, self.src_h, self.h) {
+            for (ox, wx) in Self::overlaps(x, self.src_w, self.w) {
                 let at = (oy * self.w + ox) * 4;
                 let weight = wx * wy;
                 for k in 0..4 {
@@ -210,10 +202,28 @@ impl Scatter {
 }
 
 /// The passes of Adam7: (x start, y start, x step, y step).
-#[cfg(not(target_family = "wasm"))]
 const ADAM7: [(usize, usize, usize, usize); 7] = [(0, 0, 8, 8), (4, 0, 8, 8), (0, 4, 4, 8), (2, 0, 4, 4), (0, 2, 2, 4), (1, 0, 2, 2), (0, 1, 1, 2)];
 
+/// `check` for a reader that shrinks while it reads (PNG, JPEG; K0298): a picture over the limit is read too, when its data can fill the size it declares
+/// (`image_limit::readable_size`, the one gate: a bomb is refused before anything is made); what is made has no side over the limit.
+fn check_shrinking(data: &[u8], width: u64, height: u64, target: (u32, u32)) -> Result<(), Error> {
+    let (Ok(w), Ok(h)) = (u32::try_from(width), u32::try_from(height)) else { return Err(Error::TooLarge) };
+    // K0298: inside the limit, as before; over it, below.
+    if ibis_ooxml::image_limit::within(w, h) {
+        return check(width, height, target);
+    }
+    // K0298: what is made is inside the limit; the picture's own size only has to be one its data can fill.
+    if !ibis_ooxml::image_limit::within(target.0.max(1), target.1.max(1)) || ibis_ooxml::image_limit::readable_size(data) != Some((w, h)) {
+        return Err(Error::TooLarge);
+    }
+    if target.0 == 0 || target.1 == 0 {
+        return Err(Error::NotSmaller);
+    }
+    Ok(())
+}
+
 fn check(width: u64, height: u64, target: (u32, u32)) -> Result<(), Error> {
+    // K0298: stays for the readers that make more than a row of the source (a GIF's frame, a TIFF's strip or tile, a BMP's RLE, a WebP; the second stage: K0298.md, 6); PNG and JPEG ask `check_shrinking`.
     if !(u32::try_from(width).is_ok_and(|w| u32::try_from(height).is_ok_and(|h| ibis_ooxml::image_limit::within(w, h)))) {
         return Err(Error::TooLarge);
     }
@@ -226,9 +236,7 @@ fn check(width: u64, height: u64, target: (u32, u32)) -> Result<(), Error> {
 /// `data` (a picture of `kind`) decoded to `target` (width, height), the area average of the whole picture. The target is made no bigger than the picture in either direction.
 pub fn decode_shrunk(data: &[u8], kind: Kind, target: (u32, u32)) -> Result<RgbaImage, Error> {
     match kind {
-        #[cfg(not(target_family = "wasm"))]
         Kind::Jpeg => jpeg(data, target),
-        #[cfg(not(target_family = "wasm"))]
         Kind::Png => png(data, target),
         Kind::Gif => gif(data, target),
         Kind::Bmp => bmp(data, target),
@@ -239,7 +247,6 @@ pub fn decode_shrunk(data: &[u8], kind: Kind, target: (u32, u32)) -> Result<Rgba
 }
 
 /// `decode_shrunk` for the kinds that have more than a picture: a GIF that plays gives each of its frames shrunk to `target`, with its delay; the others give the one picture.
-#[cfg_attr(target_family = "wasm", allow(unreachable_patterns))] // On the browser build `Kind` has the GIF only.
 pub fn decode_shrunk_frames(data: &[u8], kind: Kind, target: (u32, u32)) -> Result<Vec<image::Frame>, Error> {
     match kind {
         Kind::Gif => gif_frames(data, target),
@@ -301,6 +308,7 @@ impl GifCanvas {
         let (left, top, fw, fh) = (info.left as usize, info.top as usize, info.width as usize, info.height as usize);
         let (dispose, delay) = (info.dispose, info.delay);
         // A frame says its own size, which may be larger than the picture's (checked when it was opened): the same one limit, before its pixels are made.
+        // K0298: stays: a GIF's frame is made whole on the canvas (the decoder gives it whole, and the frames after it are drawn over it), so one over the limit is not read.
         if !(u32::try_from(fw).is_ok_and(|w| u32::try_from(fh).is_ok_and(|h| ibis_ooxml::image_limit::within(w, h)))) {
             return None;
         }
@@ -413,9 +421,7 @@ pub fn cover_target(natural: (u32, u32), shown: (u32, u32)) -> Option<(u32, u32)
 /// The kind of a picture from the first bytes of its file; `None` for a kind that is not read shrunk here (WebP, ICO, SVG, a CMYK or any other: `read_at` decodes those whole).
 pub fn kind_of(bytes: &[u8]) -> Option<Kind> {
     match bytes {
-        #[cfg(not(target_family = "wasm"))]
         [0xFF, 0xD8, 0xFF, ..] => Some(Kind::Jpeg),
-        #[cfg(not(target_family = "wasm"))]
         [0x89, b'P', b'N', b'G', ..] => Some(Kind::Png),
         [b'G', b'I', b'F', b'8', ..] => Some(Kind::Gif),
         [b'B', b'M', ..] => Some(Kind::Bmp),
@@ -427,17 +433,35 @@ pub fn kind_of(bytes: &[u8]) -> Option<Kind> {
 }
 
 /// The picture in `bytes` as RGBA, read at `target` (smaller than its own size: shrunk while it is read, `decode_shrunk`) or at its own size (`target` `None`, or a kind that cannot be
-/// read shrunk: decoded whole). A picture with a side over the app's one limit (`image_limit`) is refused before anything is made of it. The one way the app reads a picture it draws.
+/// read shrunk: decoded whole). A picture with a side over the app's one limit (`image_limit`) is read shrunk to fit it (K0298: `target`, or its own size, made no bigger than
+/// `image_limit::fit_within`), when it is a kind read shrunk and its data can fill its size (`image_limit::readable_size`); else it is refused before anything is made of it. The one
+/// way the app reads a picture it draws.
 pub fn read_at(bytes: &[u8], target: Option<(u32, u32)>) -> Result<RgbaImage, Error> {
-    if !ibis_ooxml::image_limit::bytes_within(bytes) {
+    // K0298: the one gate (`readable_size`): a picture over the limit passes only when it is read shrunk below and its data can fill its size.
+    if !ibis_ooxml::image_limit::bytes_readable(bytes) {
         return Err(Error::TooLarge);
     }
+    // K0298: over the limit (and through the gate above): read shrunk to fit it.
+    let over = ibis_ooxml::image_limit::declared_size(bytes).filter(|&(w, h)| !ibis_ooxml::image_limit::within(w, h));
+    let target = match over {
+        // Asked for no size, or for one over the limit: the largest inside it, in the shape asked for.
+        Some(own) => {
+            let (w, h) = target.unwrap_or(own);
+            Some(ibis_ooxml::image_limit::fit_within(w, h))
+        }
+        None => target,
+    };
     if let (Some(target), Some(kind)) = (target, kind_of(bytes)) {
         match decode_shrunk(bytes, kind, target) {
             Ok(shrunk) => return Ok(shrunk),
-            Err(Error::NotSmaller | Error::Unsupported) => {}
+            Err(Error::NotSmaller | Error::Unsupported) if over.is_none() => {}
+            Err(Error::NotSmaller | Error::Unsupported) => return Err(Error::TooLarge),
             Err(other) => return Err(other),
         }
+    }
+    if over.is_some() {
+        // Never decoded whole (K0298).
+        return Err(Error::TooLarge);
     }
     // The one reader of a picture's pixels (`shrink_decode`'s crate): the first decode of the body's pictures (`ibis_office_render::preload`) and the fixed-layout pages' pictures
     // read at the size shown (K0181) call it. limit-ok: the picture passed `bytes_within` (image_limit, 16384 per side) above. decode-ok: the one reader, not a decode of its own.
@@ -600,13 +624,12 @@ fn cmyk_ink_to_rgb(c: u8, m: u8, y: u8, k: u8) -> [u8; 3] {
 /// Decode a four-component CMYK/YCCK JPEG using `jpeg-decoder`'s DCT scaling (`1/2`, `1/4`, `1/8`) to cover `target`,
 /// returning `(scaled_width, scaled_height, canonical_cmyk_inks)` where each pixel is 4 bytes `[C, M, Y, K]` (`0` = no ink, `255` = full ink).
 /// Used by `ibis-office-render::cmyk_jpeg` so ICC profiles and user CMYK converters run on DCT-downscaled pixels (#369).
-#[cfg(not(target_family = "wasm"))]
 // limit-ok: the frame passed `check` (image_limit::within) before decoding
 pub fn decode_cmyk_jpeg_scaled(data: &[u8], target: (u32, u32)) -> Result<(u32, u32, Vec<u8>), Error> {
     let mut decoder = jpeg_decoder::Decoder::new(Cursor::new(data));
     decoder.read_info().map_err(|e| Error::Broken(e.to_string()))?;
     let info = decoder.info().ok_or_else(|| Error::Broken("no frame".into()))?;
-    check(info.width as u64, info.height as u64, target)?;
+    check_shrinking(data, info.width as u64, info.height as u64, target)?;
     if info.pixel_format != jpeg_decoder::PixelFormat::CMYK32 {
         return Err(Error::Unsupported);
     }
@@ -620,13 +643,12 @@ pub fn decode_cmyk_jpeg_scaled(data: &[u8], target: (u32, u32)) -> Result<(u32, 
     Ok((u32::from(scaled_w), u32::from(scaled_h), pixels))
 }
 
-#[cfg(not(target_family = "wasm"))]
 // limit-ok: the frame passed `check` (image_limit::within) above, and the pixels are as long as the frame says
 fn jpeg(data: &[u8], target: (u32, u32)) -> Result<RgbaImage, Error> {
     let mut decoder = jpeg_decoder::Decoder::new(Cursor::new(data));
     decoder.read_info().map_err(|e| Error::Broken(e.to_string()))?;
     let info = decoder.info().ok_or_else(|| Error::Broken("no frame".into()))?;
-    check(info.width as u64, info.height as u64, target)?;
+    check_shrinking(data, info.width as u64, info.height as u64, target)?;
     let (scaled_w, scaled_h) = decoder.scale(target.0.min(u16::MAX as u32) as u16, target.1.min(u16::MAX as u32) as u16).map_err(|e| Error::Broken(e.to_string()))?;
     let pixels = decoder.decode().map_err(|e| Error::Broken(e.to_string()))?;
     let info = decoder.info().ok_or_else(|| Error::Broken("no frame".into()))?;
@@ -1168,7 +1190,6 @@ fn tiff(data: &[u8], target: (u32, u32)) -> Result<RgbaImage, Error> {
     }
 }
 
-#[cfg(not(target_family = "wasm"))]
 fn png(data: &[u8], target: (u32, u32)) -> Result<RgbaImage, Error> {
     let mut decoder = png::Decoder::new(Cursor::new(data));
     decoder.set_transformations(png::Transformations::EXPAND | png::Transformations::STRIP_16);
@@ -1177,7 +1198,7 @@ fn png(data: &[u8], target: (u32, u32)) -> Result<RgbaImage, Error> {
         let info = reader.info();
         (info.width as u64, info.height as u64, info.interlaced)
     };
-    check(width, height, target)?;
+    check_shrinking(data, width, height, target)?;
     let (color, depth) = reader.output_color_type();
     if depth != png::BitDepth::Eight {
         return Err(Error::Unsupported);
@@ -1219,17 +1240,14 @@ fn png(data: &[u8], target: (u32, u32)) -> Result<RgbaImage, Error> {
         return Ok(scatter.finish());
     }
     let mut shrinker = Shrinker::new(src_w, src_h, w, h);
-    let mut row = vec![0u8; src_w * 4];
     for _ in 0..src_h {
+        // A file that ends before the rows it says (a bomb) is an error here, with no more held than a row (K0298).
         let source = reader.next_row().map_err(|e| Error::Broken(e.to_string()))?.ok_or_else(|| Error::Broken("the picture has fewer rows than it says".into()))?;
         let source = source.data();
         if source.len() < src_w * channels {
             return Err(Error::Broken("a row is short".into()));
         }
-        for (x, p) in source.chunks_exact(channels).take(src_w).enumerate() {
-            row[x * 4..x * 4 + 4].copy_from_slice(&to_rgba(p));
-        }
-        shrinker.push_row(&row);
+        shrinker.push_row_by(|x| to_rgba(&source[x * channels..x * channels + channels]));
     }
     Ok(shrinker.finish())
 }

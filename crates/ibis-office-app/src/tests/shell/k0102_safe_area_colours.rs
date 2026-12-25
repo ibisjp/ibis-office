@@ -59,6 +59,8 @@ fn wide_document() {
 
 /// A narrow window of a touch device: the bars are at the bottom (K0061), so the band below is the app's colour.
 fn narrow_document() {
+    // #459: a desktop (Windows, macOS, Linux) keeps its bars on top whatever its input; the bars at the bottom of a narrow window are a phone's or a tablet's (iOS, Android).
+    let _phone = crate::shell::mobile_os::ForcedMobileOs::new();
     let _area = ForcedSafeArea::new([0., TOP, 0., BOTTOM]);
     let mut s = Scenario::open("test/editing/docx-report.docx");
     s.size(390., 844.);
@@ -72,6 +74,8 @@ fn narrow_document() {
 
 /// A narrow touch window of a worksheet: the toolbar is the last row, as on every screen (K0164 moved the formula bar above the sheet tabs), so the band below is the app's colour.
 fn narrow_worksheet() {
+    // #459: a desktop (Windows, macOS, Linux) keeps its bars on top whatever its input; the bars at the bottom of a narrow window are a phone's or a tablet's (iOS, Android).
+    let _phone = crate::shell::mobile_os::ForcedMobileOs::new();
     let _area = ForcedSafeArea::new([0., TOP, 0., BOTTOM]);
     let mut s = Scenario::open("test/editing/xlsx-sales.xlsx");
     s.size(390., 844.);

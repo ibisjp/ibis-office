@@ -69,7 +69,6 @@ impl Fresh {
         let _ = std::fs::remove_dir_all(&dir);
         // SAFETY: scenarios run sequentially on the main thread.
         unsafe { std::env::set_var("IBIS_SETTINGS_DIR", &dir) };
-        crate::qat::reload();
         Self { dir }
     }
 }
@@ -78,7 +77,6 @@ impl Drop for Fresh {
     fn drop(&mut self) {
         // SAFETY: scenarios run sequentially on the main thread.
         unsafe { std::env::remove_var("IBIS_SETTINGS_DIR") };
-        crate::qat::reload();
         let _ = std::fs::remove_dir_all(&self.dir);
     }
 }

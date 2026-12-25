@@ -161,13 +161,15 @@ impl BaseEditor {
                 let media = self.document.ids().add_media(photo.format, photo.data.clone());
                 self.resources.add_picture(media, photo.format, &photo.data);
 
-                // 写真アスペクト比フィッティング
+                // 写真アスペクト比フィッティング (EXIF の向きに回して見える形で置く、K0303)
+                let turn = ibis_formats::photo::PhotoTurn::of(photo.format, &photo.data);
+                let (seen_w, seen_h) = turn.sides((photo.width, photo.height));
                 let (pic_frame, caption_frame) = if options.layout == PhotoAlbumLayout::FitToSlide {
                     (slot, None)
                 } else {
                     let caption_h = if options.show_captions { 320_000 } else { 0 };
                     let max_pic_h = slot.height.saturating_sub(caption_h);
-                    let aspect = photo.width as f64 / (photo.height as f64).max(1.0);
+                    let aspect = seen_w as f64 / (seen_h as f64).max(1.0);
                     let (target_w, target_h) = if (slot.width as f64 / max_pic_h as f64) > aspect {
                         ((max_pic_h as f64 * aspect) as i64, max_pic_h)
                     } else {
@@ -196,8 +198,7 @@ impl BaseEditor {
                     }
                     PhotoAlbumFrame::FrameStyle2 => {
                         // 角丸長方形
-                        picture.corner = 16_667;
-                        picture.geometry = ibis_formats::preset_geometry("roundRect");
+                        picture.cut(Some(ibis_doc_model::Geometry::RoundRect { radius: 16_667 }));
                     }
                     PhotoAlbumFrame::FrameStyle3 => {
                         // 単純な枠、白
@@ -224,7 +225,9 @@ impl BaseEditor {
                 }
 
                 let pic_shape_id = self.document.ids().new_shape_id();
-                slide.shapes.push(Shape::new(pic_shape_id, pic_frame, ShapeKind::Picture(picture)));
+                let mut pic_shape = Shape::new(pic_shape_id, pic_frame, ShapeKind::Picture(picture));
+                turn.turn(&mut pic_shape);
+                slide.shapes.push(pic_shape);
 
                 // キャプションの追加
                 if let Some(c_rect) = caption_frame {

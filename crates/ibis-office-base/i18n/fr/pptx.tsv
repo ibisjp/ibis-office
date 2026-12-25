@@ -871,6 +871,7 @@ pptx.timing-panel.transition-timing-slide-index	Minutage de la transition de la 
 pptx.copy-slide	Copier la diapositive
 pptx.cut-slide	Couper la diapositive
 pptx.paste-slide	Coller la diapositive
+pptx.paste-picture	Image
 xlsx.new-note	Nouvelle note
 xlsx.note-edit	Modifier la note
 xlsx.note-delete	Supprimer la note
@@ -1036,6 +1037,16 @@ pptx.theme-panel.heading-font-latin	Police des titres (latine)
 pptx.theme-panel.heading-font-east-asian	Police des titres (asiatique)
 pptx.theme-panel.body-font-latin	Police du corps (latine)
 pptx.theme-panel.body-font-east-asian	Police du corps (asiatique)
+pptx.theme-panel.heading-font-complex	Police des titres (scripts complexes)
+pptx.theme-panel.body-font-complex	Police du corps (scripts complexes)
+pptx.theme-fonts	Polices du thème
+pptx.theme-fonts.office	Office (Aptos)
+pptx.theme-fonts.calibri	Office 2007-2022 (Calibri)
+pptx.theme-fonts.arial	Arial
+pptx.theme-fonts.times	Times New Roman
+pptx.theme-fonts.century-gothic	Century Gothic
+pptx.theme-fonts.meiryo	Meiryo
+pptx.theme-fonts.customize	Personnaliser les polices…
 pptx.theme-panel.theme-colors-fonts	Couleurs et polices du thème
 chart.type.column	Histogramme groupé
 chart.type.column-stacked	Histogramme empilé
@@ -1258,9 +1269,6 @@ pptx.infobar.final.edit-anyway	Modifier quand même
 pptx.infobar.legacy.title	[Mode de compatibilité] (PowerPoint 97-2003)
 pptx.infobar.legacy.message	Cette présentation a été ouverte dans l'ancien format (mode de compatibilité). Convertissez-la au format actuel pour utiliser toutes les nouvelles fonctionnalités.
 pptx.infobar.legacy.convert	Convertir au dernier format
-pptx.infobar.readonly.title	Lecture seule recommandée
-pptx.infobar.readonly.message	L'auteur souhaite que vous ouvriez cette présentation en lecture seule, sauf si vous devez la modifier.
-pptx.infobar.readonly.enable-editing	Activer la modification
 pptx.properties-panel.presentation-properties	Propriétés de la présentation
 pptx.properties-panel.slides	Diapositives
 pptx.properties-panel.shapes	Formes

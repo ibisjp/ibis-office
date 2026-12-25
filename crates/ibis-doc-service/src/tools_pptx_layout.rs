@@ -687,6 +687,14 @@ fn replace_slide_markdown(service: &mut Service, args: &Value) -> Result<Value, 
             layout_override.as_deref(),
             base_dir.as_deref(),
         );
+        // The slide as opening the deck's Markdown makes it (read back through the deck's package, as `marp::open` makes every slide): else saving the deck as
+        // its Markdown takes the built slide's own shapes for edits the Markdown cannot say (K0284).
+        let mut built = built;
+        let mut deck = open.document.presentation().clone();
+        deck.slides[number - 1] = built.slide.clone();
+        if let Some(read) = ibis_formats::marp::as_opened(&open.source, &deck, slide_id) {
+            built.slide = read;
+        }
         let marp_cmd = existing_origin
             .as_deref()
             .and_then(|o| updated_marp_origin(o, slide_id, &effective_markdown, &built))

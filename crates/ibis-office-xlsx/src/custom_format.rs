@@ -540,7 +540,7 @@ impl BaseEditor {
                 s.format_tab = tab.header_tab();
             }
             s.custom_format = Some(FormatPanel {
-                custom_selected: !super::toolbar::NUMBER_FORMATS.iter().any(|(_, f)| *f == style.number_format),
+                custom_selected: !super::toolbar::number_formats().iter().any(|(_, f)| *f == style.number_format),
                 code, font, size, rotation, indent, font_color, fill_color, pattern_color, border_color, grad_color, grad_pos,
                 rotation_custom: !ROTATIONS.iter().any(|(_, d)| *d == style.rotation),
                 seen: RefCell::new((style.number_format.clone(), style.rotation)),
@@ -773,7 +773,8 @@ impl BaseEditor {
         let style = self.panel_style();
         let (live, draft_empty) = (panel.live, panel.draft.is_empty());
         // カスタム is what the user chose, or what the document's code is (a code that is not in the list).
-        let custom_selected = panel.custom_selected || !super::toolbar::NUMBER_FORMATS.iter().any(|(_, f)| *f == style.number_format);
+        let formats = super::toolbar::number_formats();
+        let custom_selected = panel.custom_selected || !formats.iter().any(|(_, f)| *f == style.number_format);
         let pane = Pane { ui: panel.ui.clone(), menus: panel.menus.clone(), editor: cx.entity().downgrade() };
         let current_tab = self.wb().format_tab.min(2);
         pane.menus.borrow_mut().clear();
@@ -803,13 +804,13 @@ impl BaseEditor {
                     let typed = code.read(cx).value().to_string();
                     // What the selected cell shows in it.
                     let sample = self.current_cell().and_then(|(c, r)| self.current_sheet().and_then(|(_, s)| s.cell(r, c).map(|x| x.value.clone()))).map(|v| ibis_calc::numfmt::format(&v, &typed, false).text).unwrap_or_default();
-                    let current = super::toolbar::NUMBER_FORMATS.iter().find(|(_, f)| *f == style.number_format).map(|(name, _)| text(name)).unwrap_or_else(|| text("xlsx.format-pane.custom"));
+                    let current = formats.iter().find(|(_, f)| *f == style.number_format).map(|(name, _)| text(name)).unwrap_or_else(|| text("xlsx.format-pane.custom"));
                     let current_icon = if custom_selected { super::toolbar::number_format_icon("") } else { super::toolbar::number_format_icon(&style.number_format) };
-                    let mut items:Vec<MenuEntry>=super::toolbar::NUMBER_FORMATS.iter().map(|&(name,format)|{
-                        MenuItem::new("xlsx.number-format",text(name)).icon(super::toolbar::number_format_icon(format)).checked(!custom_selected&&style.number_format==format).on(move |e,_,cx|{
+                    let mut items:Vec<MenuEntry>=formats.iter().map(|(name,format)|{let (name,format)=(*name,format.clone());
+                        MenuItem::new("xlsx.number-format",text(name)).icon(super::toolbar::number_format_icon(&format)).checked(!custom_selected&&style.number_format==format).on(move |e,_,cx|{
                             if let Some(p)=e.wb_mut().custom_format.as_mut(){p.custom_selected=false;}
                             // The format's own code shows in the user-defined field by itself (the field follows the document).
-                            e.panel_change(StyleChange::NumberFormat(format.into()),cx);
+                            e.panel_change(StyleChange::NumberFormat(format.clone()),cx);
                         }).into()}).collect();
                     items.push(MenuItem::new("xlsx.number-format.custom",text("xlsx.format-pane.custom")).icon(super::toolbar::number_format_icon("")).checked(custom_selected).on(|e,_,cx|{if let Some(p)=e.wb_mut().custom_format.as_mut(){p.custom_selected=true;}cx.notify();}).into());
                     section = section

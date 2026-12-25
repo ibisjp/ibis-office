@@ -1,5 +1,5 @@
 # ibisOffice UI text (Arabic): xlsx. key<TAB>text (shell/i18n.rs).
-xlsx.sort	فرز النطاق
+xlsx.sort	فرز تصاعدي
 xlsx.delete-row	حذف الصف
 xlsx.delete-column	حذف العمود
 xlsx.delete-cells	حذف الخلايا…
@@ -645,6 +645,7 @@ xlsx.sparkline-date-axis-menu	محور التواريخ
 xlsx.sparkline-date-axis-on	استخدام محور التواريخ
 xlsx.sparkline-date-axis-off	محور عام (تباعد متساوٍ)
 xlsx.protect-workbook	حماية المصنف…
+xlsx.read-only-recommended	يُوصى بالقراءة فقط
 xlsx.unprotect-workbook	إلغاء حماية المصنف…
 _xlsx.protect-structure-and-windows	حماية البنية والنوافذ
 _xlsx.protect	حماية
@@ -1162,6 +1163,7 @@ _xlsx.name-solid	{name} (مصمت)
 _xlsx.name-reverse	{name} (معكوس)
 _xlsx.could-not-create-the-folder-e	تعذّر إنشاء المجلد: {e}
 _xlsx.could-not-save-the-template-e	تعذّر حفظ القالب: {e}
+_xlsx.could-not-delete-the-template-e	تعذّر حذف القالب: {e}
 _xlsx.template-name-was-saved	تم حفظ القالب "{name}".
 _xlsx.could-not-load-the-template-e	تعذّر تحميل القالب: {e}
 _xlsx.applied-template-name	تم تطبيق القالب "{name}".
@@ -2834,6 +2836,11 @@ xlsx.cf.edit-title	تحرير قاعدة التنسيق الشرطي
 
 
 xlsx.sort-level.edit	تحرير شرط الفرز
+xlsx.sort-ask.title	اختيار نطاق الفرز
+xlsx.sort-ask.message	توجد بيانات بجوار الخلايا المحددة. ما الذي تريد فرزه؟
+xlsx.sort-ask.expand	فرز البيانات المجاورة أيضًا
+xlsx.sort-ask.selection	فرز الخلايا المحددة فقط
+xlsx.sort-merged	لا يمكن فرز هذا النطاق لأن خلاياه المدمجة ليست كلها بالحجم نفسه. ألغِ الدمج أو ادمج كل خلايا النطاق بالحجم نفسه.
 
 xlsx.sort.has-header	استخدام الصف الأول كترويسات
 
@@ -3403,3 +3410,60 @@ xlsx.ods-unkept.pivot-tables	الجداول المحورية
 xlsx.xls-unkept.cells-out-of-range	خلايا تتجاوز 65,536 صفاً أو 256 عموداً
 xlsx.xls-unkept.sparklines	الخطوط المصغّرة
 xlsx.xls-unkept.tables	الجداول
+xlsx.apply-medical-master	تسمية رموز المطالبة من ملف رئيسي…
+xlsx.medical-master.not-receipt	هذا المصنف ليس مطالبة مفتوحة (RECEIPTC.UKE). تُعطى الأسماء في ورقة التفاصيل لمصنف فُتح من مطالبة.
+xlsx.medical-master.no-names	لا يحتوي الملف المختار على أزواج من رمز واسم (اختر ملف CSV أو TSV فيه الرمز في العمود الأول والاسم في الثاني). لم يتغير شيء.
+xlsx.medical-master.no-match	لا يحتوي الملف الرئيسي على أي رمز من رموز هذه المطالبة (عدا ما له الاسم نفسه). لم يتغير شيء.
+xlsx.medical-master.applied	عدد الصفوف التي سُميت من الملف الرئيسي: {count}
+xlsx.medical-master.read-failed	تعذرت قراءة الملف: {error}
+xlsx.medical-data-check	التحقق من جودة البيانات الطبية…
+xlsx.medical-check.clean	لم يُعثر على تواريخ مكتوبة بالحقبة اليابانية ولا على أسماء مكتوبة بأحرف متغايرة.
+xlsx.medical-check.found	الخلايا المطلوب التحقق منها: {count}
+xlsx.medical-check.era-heading	تواريخ مكتوبة بالحقبة اليابانية (بالتقويم الميلادي يمكن للأنظمة الأخرى قراءتها):
+xlsx.medical-check.variant-heading	أسماء مكتوبة بأحرف متغايرة (قد تكون للشخص نفسه):
+xlsx.medical-check.hidden	 (ورقة مخفية)
+xlsx.medical-check.more	و{count} أخرى
+xlsx.vba.runtime-unavailable-title	بيئة تشغيل VBA غير متوفرة
+xlsx.vba.runtime-unavailable	تعذر العثور على بيئة تشغيل VBA (ibis_vba) أو أن إصدارها غير متطابق. يُرجى إعادة تثبيت ibisOffice.
+xlsx.infobar.vba.title	تحذير أمان
+xlsx.infobar.vba.message	تم تعطيل وحدات الماكرو. قم بالتمكين فقط إذا كنت تثق في هذا المصنف.
+xlsx.infobar.vba.enable	تمكين وحدات الماكرو
+xlsx.infobar.vba-adodb.title	تحذير اتصال بيانات خارجي
+xlsx.infobar.vba-adodb.message	حاول ماكرو الاتصال بقاعدة بيانات خارج مجلد المصنف.
+xlsx.infobar.vba-adodb.allow	السماح بالاتصال الخارجي
+xlsx.open-vba-editor	محرر Visual Basic…
+xlsx.open-vba-macros	وحدات الماكرو…
+xlsx.record-macro	تسجيل ماكرو
+xlsx.stop-recording-macro	إيقاف التسجيل
+xlsx.vba.editor-title	محرر Visual Basic
+xlsx.vba.macros-title	وحدات الماكرو
+xlsx.vba.module	وحدة نمطية
+xlsx.vba.code	التعليمات البرمجية
+xlsx.vba.procedure	إجراء
+xlsx.vba.run	تشغيل
+xlsx.vba.save-project	حفظ المشروع
+xlsx.vba.add-module	إضافة وحدة نمطية
+xlsx.vba.delete-module	حذف الوحدة النمطية
+xlsx.vba.complete	إكمال التعليمات البرمجية
+xlsx.vba.module-actions	إجراءات الوحدة النمطية
+xlsx.vba.immediate	المخرجات الفورية
+xlsx.vba.diagnostics	التشخيصات
+xlsx.vba.no-errors	لا توجد أخطاء نحوية
+xlsx.vba.debug-start	بدء التصحيح
+xlsx.vba.debug-step-in	الخطو للداخل
+xlsx.vba.debug-step-over	الخطو فوق
+xlsx.vba.debug-continue	متابعة
+xlsx.vba.debug-stop	إيقاف
+xlsx.vba.debug-breakpoint	سطر نقطة التوقف
+xlsx.vba.debug-watch	تقييم التعبير
+xlsx.vba.debug-eval	تقييم
+xlsx.vba.debug-locals	المتغيرات المحلية
+xlsx.vba.sqlite-db	قاعدة بيانات SQLite
+xlsx.vba.record-started	بدأ تسجيل الماكرو
+xlsx.vba.record-stopped	توقف تسجيل الماكرو
+xlsx.vba.save-as-xlsm-notice	احفظ المصنف بصيغة تدعم الماكرو (.xlsm) للاحتفاظ بوحدات ماكرو VBA.
+xlsx.vba.project-saved	تم حفظ مشروع VBA في المصنف
+xlsx.vba.read-only-blocked	لا يمكن تحرير وحدات الماكرو أو حفظها في مصنف للقراءة فقط.
+xlsx.vba.no-macros	لا توجد وحدات ماكرو قابلة للتشغيل
+xlsx.vba.macros-disabled	لا يمكن تشغيل الماكرو لأن وحدات الماكرو في هذا المصنف معطّلة. إذا كنت تثق بالمصنف، فاضغط على «{enable}» في شريط التحذير ثم شغّله مرة أخرى.
+xlsx.vba.userform-title	نموذج المستخدم

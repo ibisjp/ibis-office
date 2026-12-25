@@ -357,7 +357,7 @@ fn dash_dropdown(prefix: &'static str, ui: DashUi, hooks: ShapeFormatHooks, cx: 
 }
 
 #[cfg(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)))]
-thread_local! {
+ibis_tls::thread_local! {
     /// The id prefix (`docx`, `pptx`, `xlsx`), the tab, whether it has the effects' tabs, and the 図形／画像 tab (K0180: `None` when it had no such tabs, `Some(1)` when the 画像
     /// tab showed) of the pane built last: the scenarios check that every screen builds this pane. (The tab shown is the editor's `shape_pane_picture_tab`; this is only what was drawn.)
     pub static LAST_BUILT: std::cell::RefCell<Option<(&'static str, usize, bool, Option<usize>)>> = const { std::cell::RefCell::new(None) };

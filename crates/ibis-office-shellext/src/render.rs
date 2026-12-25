@@ -108,7 +108,8 @@ fn odf_thumbnail(bytes: &[u8]) -> Option<Vec<u8>> {
 /// against the 0.3 s of the drawing, K0114 Y8).
 pub fn embedded_thumbnail(bytes: &[u8], width: u32) -> Option<image::RgbaImage> {
     let picture = ooxml_thumbnail(bytes).or_else(|| odf_thumbnail(bytes))?;
-    let (w, h) = ibis_ooxml::image_limit::declared_size(&picture).filter(|&(w, h)| ibis_ooxml::image_limit::within(w, h))?;
+    // The one gate (K0298: one over the limit that its data can fill is read shrunk, `read_at`).
+    let (w, h) = ibis_ooxml::image_limit::readable_size(&picture)?;
     let longer = w.max(h);
     if width == 0 || longer < width {
         return None;

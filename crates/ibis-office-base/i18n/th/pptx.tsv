@@ -870,6 +870,7 @@ pptx.timing-panel.transition-timing-slide-index	การจับเวลา�
 pptx.copy-slide	คัดลอกสไลด์
 pptx.cut-slide	ตัดสไลด์
 pptx.paste-slide	วางสไลด์
+pptx.paste-picture	รูปภาพ
 xlsx.new-note	บันทึกใหม่
 xlsx.note-edit	แก้ไขบันทึก
 xlsx.note-delete	ลบบันทึก
@@ -1035,6 +1036,16 @@ pptx.theme-panel.heading-font-latin	แบบอักษรหัวเรื�
 pptx.theme-panel.heading-font-east-asian	แบบอักษรหัวเรื่อง (เอเชียตะวันออก)
 pptx.theme-panel.body-font-latin	แบบอักษรเนื้อหา (ละติน)
 pptx.theme-panel.body-font-east-asian	แบบอักษรเนื้อหา (เอเชียตะวันออก)
+pptx.theme-panel.heading-font-complex	แบบอักษรหัวเรื่อง (สคริปต์ซับซ้อน)
+pptx.theme-panel.body-font-complex	แบบอักษรเนื้อหา (สคริปต์ซับซ้อน)
+pptx.theme-fonts	แบบอักษรของธีม
+pptx.theme-fonts.office	Office (Aptos)
+pptx.theme-fonts.calibri	Office 2007-2022 (Calibri)
+pptx.theme-fonts.arial	Arial
+pptx.theme-fonts.times	Times New Roman
+pptx.theme-fonts.century-gothic	Century Gothic
+pptx.theme-fonts.meiryo	Meiryo
+pptx.theme-fonts.customize	ปรับแต่งแบบอักษร…
 pptx.theme-panel.theme-colors-fonts	สีและแบบอักษรของธีม
 chart.type.column	คอลัมน์จัดกลุ่ม
 chart.type.column-stacked	คอลัมน์ซ้อน
@@ -1255,9 +1266,6 @@ pptx.infobar.final.edit-anyway	แก้ไขต่อไป
 pptx.infobar.legacy.title	[โหมดความเข้ากันได้] (PowerPoint 97-2003)
 pptx.infobar.legacy.message	งานนำเสนอนี้เปิดในรูปแบบเก่า (โหมดความเข้ากันได้) แปลงเป็นรูปแบบปัจจุบันเพื่อใช้คุณสมบัติใหม่ทั้งหมด
 pptx.infobar.legacy.convert	แปลงเป็นรูปแบบล่าสุด
-pptx.infobar.readonly.title	แนะนำให้อ่านอย่างเดียว
-pptx.infobar.readonly.message	ผู้เขียนขอให้เปิดงานนำเสนอนี้แบบอ่านอย่างเดียว เว้นแต่คุณต้องแก้ไข
-pptx.infobar.readonly.enable-editing	เปิดใช้การแก้ไข
 pptx.properties-panel.presentation-properties	คุณสมบัติงานนำเสนอ
 pptx.properties-panel.slides	สไลด์
 pptx.properties-panel.shapes	รูปร่าง

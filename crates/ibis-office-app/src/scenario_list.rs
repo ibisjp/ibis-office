@@ -23,6 +23,8 @@ mod host_scenarios;
 mod font_setup_scenarios;
 #[path = "tests/shell/issue257_mj_setup.rs"]
 mod issue257_mj_setup;
+#[path = "tests/shell/issue257_about_licenses.rs"]
+mod issue257_about_licenses;
 #[path = "tests/shell/shared_equation_editor.rs"]
 mod shared_equation_editor;
 #[path = "tests/shell/hyperlinks.rs"]
@@ -81,6 +83,8 @@ mod issue143_140;
 mod access_key_scenarios;
 #[path = "tests/shell/issue235_pdf.rs"]
 mod issue235_pdf;
+#[path = "tests/shell/android_first_release.rs"]
+mod android_first_release;
 #[path = "tests/shell/autorecover_names.rs"]
 mod autorecover_names;
 #[path = "tests/shell/issue405_redaction_ui.rs"]
@@ -152,12 +156,26 @@ mod k0245_k0246_print_dialogs;
 mod momentum_params_reach;
 #[path = "tests/shell/k0156_scroll_physics.rs"]
 mod k0156_scroll_physics;
+#[path = "tests/shell/mac_hbounce.rs"]
+mod mac_hbounce;
 #[path = "tests/shell/k0152_pressed_colour.rs"]
 mod k0152_pressed_colour;
 #[path = "tests/shell/k0230_image_drop.rs"]
 mod k0230_image_drop;
+#[path = "tests/shell/k0303_photo_orientation.rs"]
+mod k0303_photo_orientation;
+#[path = "tests/shell/k0304_drawn_once.rs"]
+mod k0304_drawn_once;
 #[path = "tests/shell/k0242_map_chart.rs"]
 mod k0242_map_chart;
+#[path = "tests/shell/issue252_vba_phase1.rs"]
+mod issue252_vba_phase1;
+#[path = "tests/shell/issue252_vba_phase2.rs"]
+mod issue252_vba_phase2;
+#[path = "tests/shell/issue252_vba_phase3.rs"]
+mod issue252_vba_phase3;
+#[path = "tests/shell/issue252_macro_ranges.rs"]
+mod issue252_macro_ranges;
 #[path = "tests/shell/k0153_batch4.rs"]
 mod k0153_batch4;
 #[cfg(all(target_os = "linux", target_env = "gnu"))]
@@ -169,6 +187,8 @@ mod narrow_page_fit;
 mod pdf_page_fit;
 #[path = "tests/shell/mobile_touch_batch.rs"]
 mod mobile_touch_batch;
+#[path = "tests/shell/kept_file_band.rs"]
+mod kept_file_band;
 #[path = "tests/shell/issue205_qat.rs"]
 mod issue205_qat;
 #[path = "tests/shell/limits_nested_tables.rs"]
@@ -195,6 +215,12 @@ mod menu_every_item_scenarios;
 mod menu_contexts_scenarios;
 #[path = "tests/shell/access_key_menus.rs"]
 mod access_key_menus_scenarios;
+#[path = "tests/shell/k0294_menu_words.rs"]
+mod k0294_menu_words;
+#[path = "tests/shell/k0282_markdown_split.rs"]
+mod k0282_markdown_split;
+#[path = "tests/shell/k0286_style_menu.rs"]
+mod k0286_style_menu;
 #[path = "tests/shell/bar_keys.rs"]
 mod bar_keys_scenarios;
 #[path = "tests/shell/ios_edit_marks.rs"]
@@ -207,10 +233,16 @@ mod issue229_law_save;
 mod k0065_touch_scroll;
 #[path = "tests/shell/k0070_access_keys.rs"]
 mod k0070_access_keys;
+#[path = "tests/shell/issue466_alt_tab_menu_bar.rs"]
+mod issue466_alt_tab_menu_bar;
 #[path = "tests/shell/issue234_backspace_pages.rs"]
 mod issue234_backspace_pages;
 #[path = "tests/shell/issue245_caret_contrast.rs"]
 mod issue245_caret_contrast;
+#[path = "tests/shell/issue473_auto_text_colour.rs"]
+mod issue473_auto_text_colour;
+#[path = "tests/shell/issue480_paste_table_as_picture.rs"]
+mod issue480_paste_table_as_picture;
 #[path = "tests/shell/issue295_word_count.rs"]
 mod issue295_word_count;
 #[path = "tests/shell/k0074_overlap_submenu.rs"]
@@ -245,10 +277,14 @@ mod k0134_controls_press;
 mod issue310_find_escape;
 #[path = "tests/shell/find_replace_key.rs"]
 mod find_replace_key;
+#[path = "tests/shell/issue458_find_newline_other_screens.rs"]
+mod issue458_find_newline_other_screens;
 #[path = "tests/shell/issue353_cascade.rs"]
 mod issue353_cascade;
 #[path = "tests/shell/issue352_password.rs"]
 mod issue352_password;
+#[path = "tests/shell/k0401_secret_fields.rs"]
+mod k0401_secret_fields;
 #[path = "tests/shell/issue347_password.rs"]
 mod issue347_password;
 #[path = "tests/shell/k0092_kbd_hide_commits_ime.rs"]
@@ -277,6 +313,12 @@ mod k0142_rule;
 mod k0167_unturnable;
 #[path = "tests/shell/k0142_gestures.rs"]
 mod k0142_gestures;
+#[path = "tests/shell/issue478_line_adjust.rs"]
+mod issue478_line_adjust;
+#[path = "tests/shell/issue479_aspect_lock.rs"]
+mod issue479_aspect_lock;
+#[path = "tests/docx/issue485_indent_units.rs"]
+mod issue485_indent_units;
 #[path = "tests/shell/k0142_cursor_places.rs"]
 mod k0142_cursor_places;
 #[path = "tests/shell/k0116_box_entry_rule.rs"]
@@ -293,10 +335,36 @@ mod k_live_undo;
 mod issue372_pixels;
 #[path = "tests/xlsx/issue372_entries.rs"]
 mod issue372_entries;
+#[path = "tests/xlsx/issue429_entries.rs"]
+mod issue429_entries;
 #[path = "tests/xlsx/k0179_t12_outputs.rs"]
 mod k0179_t12_outputs;
+#[path = "tests/shell/k0435_replaced_typeface.rs"]
+mod k0435_replaced_typeface;
+#[path = "tests/shell/k0375_phone_sideways.rs"]
+mod k0375_phone_sideways;
+#[path = "tests/shell/k0376_caret_after_redo.rs"]
+mod k0376_caret_after_redo;
+#[path = "tests/shell/k0377_android_small_faults.rs"]
+mod k0377_android_small_faults;
+#[path = "tests/shell/k0456_drawn_shape_paste.rs"]
+mod k0456_drawn_shape_paste;
+#[path = "tests/shell/k0457_cut_picture_paste.rs"]
+mod k0457_cut_picture_paste;
+#[path = "tests/shell/k0426_answers_while_opening.rs"]
+mod k0426_answers_while_opening;
+#[path = "tests/shell/k0426_composing_while_read_again.rs"]
+mod k0426_composing_while_read_again;
+#[path = "tests/shell/k0411_deleted_objects_on_the_screen.rs"]
+mod k0411_deleted_objects_on_the_screen;
+#[path = "tests/shell/issue502_picture_fill_on_screen.rs"]
+mod issue502_picture_fill_on_screen;
+#[path = "tests/shell/k0435_replaced_fonts_are_drawn.rs"]
+mod k0435_replaced_fonts_are_drawn;
 #[path = "tests/shell/issue350_undo.rs"]
 mod issue350_undo_scenarios;
+#[path = "tests/shell/k_typing_room.rs"]
+mod k_typing_room;
 #[path = "tests/shell/k_keyboard_scroll.rs"]
 mod k_keyboard_scroll;
 #[path = "tests/shell/k_android_enter.rs"]
@@ -360,6 +428,8 @@ mod pii_check;
 mod dicom_dialog;
 #[path = "tests/shell/k0216_dicom.rs"]
 mod k0216_dicom;
+#[path = "tests/shell/issue246_rest.rs"]
+mod issue246_rest;
 #[path = "tests/shell/issue418_load_notices.rs"]
 mod issue418_load_notices;
 #[path = "tests/xlsx/issue418_lazy_rows.rs"]
@@ -376,6 +446,8 @@ mod k0238_settings_assoc_fit;
 mod pdf_cache_bench;
 #[path = "tests/shell/pdf_cache_redraw.rs"]
 mod pdf_cache_redraw;
+#[path = "tests/shell/picture_left_the_atlas.rs"]
+mod picture_left_the_atlas;
 #[path = "tests/shell/office_picture_redraw.rs"]
 mod office_picture_redraw;
 #[path = "tests/shell/issue384_picture_redraw.rs"]
@@ -406,6 +478,10 @@ mod grey_frames;
 mod xlsx_picture_clip;
 #[path = "tests/shell/narrow_touch_device.rs"]
 mod narrow_touch_device;
+#[path = "tests/shell/issue460_read_only_recommended.rs"]
+mod issue460_read_only_recommended;
+#[path = "tests/shell/issue459_desktop_bars_on_top.rs"]
+mod issue459_desktop_bars_on_top;
 #[path = "tests/shell/pdf_quartz_line_width.rs"]
 mod pdf_quartz_line_width;
 #[path = "tests/shell/k0323_sheet_scroll.rs"]
@@ -426,6 +502,10 @@ mod k0273_metrics;
 mod k0119_pdf;
 #[path = "tests/shell/k0119_screens.rs"]
 mod k0119_screens;
+#[path = "tests/shell/k0324_index_after_reading.rs"]
+mod k0324_index_after_reading;
+#[path = "tests/shell/k0301_android_first_edition.rs"]
+mod k0301_android_first_edition;
 #[path = "tests/shell/k0293_xml_view.rs"]
 mod k0293_xml_view;
 #[path = "tests/shell/k0039_region.rs"]
@@ -466,6 +546,8 @@ mod k0256_tab_bar_popup_menu;
 mod k0257_unified_tab_drag;
 #[path = "tests/shell/issue417_a11y_panel.rs"]
 mod issue417_a11y_panel;
+#[path = "tests/shell/k0325_scrollbar_under.rs"]
+mod k0325_scrollbar_under;
 #[path = "tests/shell/k0258_ctrl_tab_window_list.rs"]
 mod k0258_ctrl_tab_window_list;
 #[path = "tests/shell/k0262_gemini_roundtrip.rs"]
@@ -484,12 +566,22 @@ mod k0260_eml_ui;
 mod k0265_master_bg_alpha;
 #[path = "tests/pptx/issue453_prompts.rs"]
 mod issue453_prompts;
+#[path = "tests/pptx/issue481_view_only_guides_prompts.rs"]
+mod issue481_view_only_guides_prompts;
 #[path = "tests/shell/issue450_cmyk_inserted.rs"]
 mod issue450_cmyk_inserted;
 #[path = "tests/shell/issue447_448_452_menus.rs"]
 mod issue447_448_452_menus;
 #[path = "tests/shell/issue377_wpd.rs"]
 mod issue377_wpd;
+#[path = "tests/shell/k0289_tab_shrink.rs"]
+mod k0289_tab_shrink;
+#[path = "tests/shell/k0293_open_in_ichitaro.rs"]
+mod k0293_open_in_ichitaro;
+#[path = "tests/shell/k0283_menu_layout.rs"]
+mod k0283_menu_layout;
+#[path = "tests/shell/k0283_menu_dispatch.rs"]
+mod k0283_menu_dispatch;
 #[path = "tests/shell/k0221_compress.rs"]
 mod k0221_compress;
 #[path = "tests/shell/k0221_action_bar.rs"]
@@ -560,6 +652,8 @@ mod issue66_emoji_pitch;
 mod k0188_markdown;
 #[path = "tests/shell/issue421_extended_markdown.rs"]
 mod issue421_extended_markdown;
+#[path = "tests/shell/issue286_callouts.rs"]
+mod issue286_callouts;
 #[path = "tests/shell/issue404_marp_open.rs"]
 mod issue404_marp_open;
 #[path = "tests/shell/k0284_marp_save_loss.rs"]
@@ -574,6 +668,40 @@ mod issue455_altgr;
 mod issue456_table_cells;
 #[path = "tests/shell/issue431_zoom_base.rs"]
 mod issue431_zoom_base;
+#[path = "tests/shell/issue471_dark_page_setting.rs"]
+mod issue471_dark_page_setting;
+#[path = "tests/shell/issue470_zoom_anchor.rs"]
+mod issue470_zoom_anchor;
+#[path = "tests/shell/k0297_superscript_key.rs"]
+mod k0297_superscript_key;
+#[path = "tests/shell/k0298_big_pictures.rs"]
+mod k0298_big_pictures;
+#[path = "tests/vba_dll.rs"]
+pub(crate) mod vba_dll;
+#[path = "tests/shell/issue252_vba_text_open_local.rs"]
+mod issue252_vba_text_open_local;
+#[path = "tests/shell/issue493_clipboard_alpha.rs"]
+mod issue493_clipboard_alpha;
+#[path = "tests/shell/issue491_theme_fonts_language.rs"]
+mod issue491_theme_fonts_language;
+#[path = "tests/shell/issue477_region_currency.rs"]
+mod issue477_region_currency;
+#[path = "tests/shell/issue119_ods_editing_speed.rs"]
+mod issue119_ods_editing_speed;
+#[path = "tests/shell/issue464_hidden_lines.rs"]
+mod issue464_hidden_lines;
+#[path = "tests/shell/issue465_pinch_master_picture.rs"]
+mod issue465_pinch_master_picture;
+#[path = "tests/shell/issue489_callout_text.rs"]
+mod issue489_callout_text;
+#[path = "tests/shell/issue490_fullscreen_title_inset.rs"]
+mod issue490_fullscreen_title_inset;
+#[path = "tests/shell/issue461_rtl_visual_perf.rs"]
+mod issue461_rtl_visual_perf;
+#[path = "tests/shell/issue461_rest.rs"]
+mod issue461_rest;
+#[path = "tests/shell/issue400_ea_fallback.rs"]
+mod issue400_ea_fallback;
 #[cfg(windows)]
 #[path = "tests/shell/issue443_shell_new.rs"]
 mod issue443_shell_new;
@@ -583,6 +711,8 @@ mod issue445_front;
 mod k0190_k0191_window_size;
 #[path = "tests/shell/k0233_window_state.rs"]
 mod k0233_window_state;
+#[path = "tests/shell/issue424_start_window_size.rs"]
+mod issue424_start_window_size;
 #[path = "tests/shell/scenario_fix.rs"]
 pub(crate) mod scenario_fix;
 #[path = "tests/shell/scenario_open_save.rs"]
@@ -616,6 +746,7 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
     all.extend(k0215_rows_everywhere::all());
     all.extend(font_setup_scenarios::all());
     all.extend(issue257_mj_setup::all());
+    all.extend(issue257_about_licenses::all());
     all.extend(ui_refinements::all());
     all.extend(issue229_law_save::all());
     all.extend(layout_refinements::all());
@@ -637,6 +768,7 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
     all.extend(issue143_140::all());
     all.extend(access_key_scenarios::all());
     all.extend(issue235_pdf::all());
+    all.extend(android_first_release::all());
     all.extend(autorecover_names::all());
     all.extend(issue405_redaction_ui::all());
     all.extend(issue434_locale_defaults::all());
@@ -648,6 +780,8 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
     all.extend(issue245_caret::all());
     all.extend(k0074_overlap_submenu::all());
     all.extend(issue245_caret_contrast::all());
+    all.extend(issue473_auto_text_colour::all());
+    all.extend(issue480_paste_table_as_picture::all());
     all.extend(ui_20261028::all());
     all.extend(ui_20261029_align::all());
     all.extend(editing_20261028::all());
@@ -667,6 +801,8 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
     all.extend(renamed_runner::all());
     all.extend(pii_check::all());
     all.extend(dicom_dialog::all());
+    // #246 the rest (tasks/doc/test-design/issue-246-rest.md): FHIR export, the receipt master, the medical data check, the DICOM profile.
+    all.extend(issue246_rest::all());
     all.extend(k0216_dicom::all());
     all.extend(issue418_load_notices::all());
     all.extend(issue418_lazy_rows::all());
@@ -677,6 +813,7 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
     all.extend(pdf_cache_bench::all());
     all.extend(pdf_cache_redraw::all());
     all.extend(office_picture_redraw::all());
+    all.extend(picture_left_the_atlas::all());
     all.extend(issue384_picture_redraw::all());
     all.extend(pptx_page_flicker::all());
     all.extend(k0254_svg_slide_flicker::all());
@@ -686,6 +823,8 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
     all.extend(k0148_settings_window::all());
     all.extend(k0152_pressed_colour::all());
     all.extend(k0230_image_drop::all());
+    all.extend(k0303_photo_orientation::all());
+    all.extend(k0304_drawn_once::all());
     all.extend(k0153_batch4::all());
     all.extend(k0150_keep_running::all());
     all.extend(k0149_csv_setting::all());
@@ -694,6 +833,8 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
     all.extend(grey_frames::all());
     all.extend(xlsx_picture_clip::all());
     all.extend(narrow_touch_device::all());
+    all.extend(issue460_read_only_recommended::all());
+    all.extend(issue459_desktop_bars_on_top::all());
     all.extend(pdf_quartz_line_width::all());
     all.extend(k0323_sheet_scroll::all());
     all.extend(k0401_sheet_scroll::all());
@@ -703,6 +844,7 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
     all.extend(k0119_pdf::all());
     all.extend(k0119_screens::all());
     all.extend(k0293_xml_view::all());
+    all.extend(k0301_android_first_edition::all());
     all.extend(k0039_region::all());
     all.extend(issue454_decimal_separator::all());
     all.extend(issue454_number_region::all());
@@ -720,6 +862,7 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
     all.extend(k0256_tab_bar_popup_menu::all());
     all.extend(k0257_unified_tab_drag::all());
     all.extend(issue417_a11y_panel::all());
+    all.extend(k0325_scrollbar_under::all());
     all.extend(k0258_ctrl_tab_window_list::all());
     all.extend(k0262_gemini_roundtrip::all());
     all.extend(k0263_ai_tool_declarations::all());
@@ -737,9 +880,14 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
     all.extend(k0260_eml_ui::all());
     all.extend(k0265_master_bg_alpha::all());
     all.extend(issue453_prompts::all());
+    all.extend(issue481_view_only_guides_prompts::all());
     all.extend(issue450_cmyk_inserted::all());
     all.extend(issue447_448_452_menus::all());
     all.extend(issue377_wpd::all());
+    all.extend(k0289_tab_shrink::all());
+    all.extend(k0293_open_in_ichitaro::all());
+    all.extend(k0283_menu_layout::all());
+    all.extend(k0283_menu_dispatch::all());
     all.extend(k0221_compress::all());
     all.extend(k0221_action_bar::all());
     all.extend(key_overlap_rule::all());
@@ -786,6 +934,7 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
     all.extend(issue66_emoji_pitch::all());
     all.extend(k0188_markdown::all());
     all.extend(issue421_extended_markdown::all());
+    all.extend(issue286_callouts::all());
     all.extend(issue404_marp_open::all());
     all.extend(k0284_marp_save_loss::all());
     all.extend(issue397_math_on_screen::all());
@@ -793,16 +942,34 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
     all.extend(issue455_altgr::all());
     all.extend(issue456_table_cells::all());
     all.extend(issue431_zoom_base::all());
+    all.extend(issue471_dark_page_setting::all());
+    all.extend(issue470_zoom_anchor::all());
+    all.extend(k0297_superscript_key::all());
+    all.extend(k0298_big_pictures::all());
+    all.extend(issue252_vba_text_open_local::all());
+    all.extend(issue493_clipboard_alpha::all());
+    all.extend(issue491_theme_fonts_language::all());
+    all.extend(issue477_region_currency::all());
+    all.extend(issue119_ods_editing_speed::all());
+    all.extend(issue464_hidden_lines::all());
+    all.extend(issue465_pinch_master_picture::all());
+    all.extend(issue489_callout_text::all());
+    all.extend(issue490_fullscreen_title_inset::all());
+    all.extend(issue461_rtl_visual_perf::all());
+    all.extend(issue461_rest::all());
+    all.extend(issue400_ea_fallback::all());
     #[cfg(windows)]
     all.extend(issue443_shell_new::all());
     all.extend(issue445_front::all());
     all.extend(k0190_k0191_window_size::all());
     all.extend(k0233_window_state::all());
+    all.extend(issue424_start_window_size::all());
     all.extend(scenario_fix::all());
     all.extend(scenario_open_save::all());
     all.extend(issue232_signature::all());
     all.extend(xlsx_no_styles_save::all());
     all.extend(crate::shell::scenario_menus::all());
+    all.extend(crate::shell::k0414_picture_let_go_of_while_drawn::all());
     all.extend(scenario_menu_search::all());
     all.extend(menu_layout_scenarios::all());
     all.extend(menus_20261109_scenarios::all());
@@ -835,6 +1002,7 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
     all.extend(pdf_page_fit::all());
     all.extend(mobile_touch_batch::all());
     all.extend(issue205_qat::all());
+    all.extend(kept_file_band::all());
     all.extend(limits_nested_tables::all());
     all.extend(issue104_preview::all());
     all.extend(k0113_hit::all());
@@ -850,10 +1018,12 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
     all.extend(k0134_child_dialogs::all());
     all.extend(k0134_controls_press::all());
     all.extend(issue347_password::all());
+    all.extend(k0401_secret_fields::all());
     all.extend(issue352_password::all());
     all.extend(issue353_cascade::all());
     all.extend(issue310_find_escape::all());
     all.extend(find_replace_key::all());
+    all.extend(issue458_find_newline_other_screens::all());
     all.extend(kbd_hide_commits_ime::all());
     all.extend(k0140_ime_commit_on_focus::all());
     all.extend(k0140_double_commit::all());
@@ -867,6 +1037,9 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
     all.extend(k0142_rule::all());
     all.extend(k0167_unturnable::all());
     all.extend(k0142_gestures::all());
+    all.extend(issue478_line_adjust::all());
+    all.extend(issue479_aspect_lock::all());
+    all.extend(issue485_indent_units::all());
     all.extend(k0142_cursor_places::all());
     all.extend(k0116_box_entry_rule::all());
     all.extend(k0116_text_handles::all());
@@ -875,8 +1048,18 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
     all.extend(k0166_touch_reorder::all());
     all.extend(k_live_undo::all());
     all.extend(issue372_entries::all());
+    all.extend(issue429_entries::all());
     all.extend(k0179_t12_outputs::all());
+    all.extend(k0375_phone_sideways::all());
+    all.extend(k0435_replaced_typeface::all());
+    all.extend(k0435_replaced_fonts_are_drawn::all());
+    all.extend(k0376_caret_after_redo::all());
+    all.extend(k0377_android_small_faults::all());
+    all.extend(k0411_deleted_objects_on_the_screen::all());
+    all.extend(k0456_drawn_shape_paste::all());
+    all.extend(k0457_cut_picture_paste::all());
     all.extend(issue350_undo_scenarios::all());
+    all.extend(k_typing_room::all());
     all.extend(k_keyboard_scroll::all());
     all.extend(k_android_enter::all());
     all.extend(k_formula_bar_kbd::all());
@@ -891,6 +1074,7 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
     all.extend(k0189_open_list::all());
     all.extend(k0064_keyboard_toolbar_scenarios::all());
     all.extend(k0065_touch_scroll::all());
+    all.extend(mac_hbounce::all());
     all.extend(ios_edit_marks::all());
     all.extend(k0066_emoji::all());
     all.extend(touch_gesture_scenarios::all());
@@ -902,6 +1086,10 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
     all.extend(k0235_chart_data_menu::all());
     all.extend(k0160_youtube26::all());
     all.extend(k0242_map_chart::all());
+    all.extend(issue252_vba_phase1::all());
+    all.extend(issue252_vba_phase2::all());
+    all.extend(issue252_vba_phase3::all());
+    all.extend(issue252_macro_ranges::all());
     all.extend(crate::docx_k0242_map_chart::scenarios());
     all.extend(crate::docx_k0192_phase_h4::scenarios());
     all.extend(crate::pptx_issue249_chart_outer_manual_layout::scenarios());
@@ -910,7 +1098,11 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
     all.extend(crate::shell::scenario::title_buttons_scenarios::all());
     all.extend(bar_keys_scenarios::all());
     all.extend(access_key_menus_scenarios::all());
+    all.extend(k0294_menu_words::all());
+    all.extend(k0282_markdown_split::all());
+    all.extend(k0286_style_menu::all());
     all.extend(k0070_access_keys::all());
+    all.extend(issue466_alt_tab_menu_bar::all());
     all.extend(menu_dump_scenarios::all());
     #[cfg(not(target_family = "wasm"))]
     all.extend(window_menu_scenarios::all());
@@ -921,6 +1113,7 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
     // The document's layout checks that export a page stay in the app (tasks/doc/crate-split-plan.md, 15.2).
     all.extend(shared_equation_editor::all());
     all.extend(crate::docx_issue436_pdf_markup_mode::scenarios::all());
+    all.extend(crate::docx_k0192_export_markup::scenarios::all());
     all.extend(crate::docx_k0261_web_layout::scenarios());
     all.extend(crate::docx_markdown_line_spacing::scenarios());
     #[cfg(not(windows))]
@@ -937,6 +1130,8 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
     {
         all.extend(crate::export_print::export_print_tests::all());
     }
+    all.extend(k0426_answers_while_opening::all());
+    all.extend(k0426_composing_while_read_again::all());
     all.extend(registry_guard::last());
     all.extend(linux_files_guard::last());
     all
@@ -946,11 +1141,35 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
 /// run with `--ignored` or `--include-ignored`.
 pub(crate) fn ignored() -> Vec<(&'static str, fn())> {
     let mut out: Vec<(&'static str, fn())> = vec![("shell::dump_all_right_panels", panel_catalog::dump_all_right_panels)];
+    // K0414: waiting for the fix (tasks/doc/test-design/K0414.md).
+    out.extend(issue502_picture_fill_on_screen::ignored());
     // K0274: 実装待ち（tasks/doc/test-design/K0274.md）。
     out.extend(k0274_visio_pictures::ignored());
+    // K0324: 実装待ち（tasks/doc/test-design/K0324.md）。
+    out.extend(k0324_index_after_reading::ignored());
+    // K0301: 実装待ち（tasks/doc/test-design/K0301.md）。
+    // K0297: 実装済み（T01〜T04 は all()）。
+    // K0298: 実装待ち（tasks/doc/test-design/K0298.md）。
+    // K0297: 実装待ち（tasks/doc/test-design/K0297.md）。
+    // K0298 T11, tall.docx: `w:t` without `xml:space="preserve"` keeps its leading space here, Word drops it.
+    out.extend(k0298_big_pictures::ignored());
+    // K0329: a GIF cut in its frame is read for ever by GPUI.
+    out.extend(k0304_drawn_once::ignored());
+    // #257 rest: waiting for the licences of the downloads in About (tasks/doc/test-design/issue-257-about-licenses.md).
+    out.extend(issue257_about_licenses::ignored());
+    // #473: 実装待ち（tasks/doc/test-design/issue-473.md）。
+    out.extend(issue473_auto_text_colour::ignored());
+    // #480: waiting for the implementation (tasks/doc/test-design/issue-480.md).
+    out.extend(issue480_paste_table_as_picture::ignored());
     out.extend(k0129_languages::ignored());
     out.extend(issue232_signature::ignored());
     out.extend(issue377_wpd::ignored());
+    // K0289: waiting for the tabs to shrink to an icon (tasks/doc/test-design/K0289-tab-shrink.md).
+    out.extend(k0289_tab_shrink::ignored());
+    // K0283: waiting for the move of the layout to menu-layout/*.tsv (tasks/doc/test-design/K0283-menu-layout.md).
+    out.extend(k0283_menu_layout::ignored());
+    // K0286: 実装待ち（tasks/doc/test-design/K0286.md）。
+    out.extend(k0286_style_menu::ignored());
     // #454 T24: run on Linux with `LC_NUMERIC=de_DE.UTF-8` (tasks/doc/requests/issue-454-os-region-check.md).
     out.extend(issue454_number_region::ignored());
     // K0129: waiting for the implementation (tasks/doc/test-design/K0129-rtl-glyph-order.md).
@@ -966,7 +1185,10 @@ pub(crate) fn ignored() -> Vec<(&'static str, fn())> {
     out.extend(momentum_params_reach::ignored());
     out.extend(k0129_overflow::ignored());
     out.extend(issue456_table_cells::ignored());
-    out.extend(issue431_zoom_base::ignored());
+    // #460: 実装待ち (the C plan, an info bar instead of the question: tasks/doc/test-design/issue-460.md).
+    // #431 scenarios moved to all().
+    // #481 scenarios moved to all().
+    out.extend(issue481_view_only_guides_prompts::ignored());
     #[cfg(windows)]
     out.extend(issue443_shell_new::ignored());
     out.extend(limits_nested_tables::ignored());
@@ -1006,6 +1228,7 @@ pub(crate) fn ignored() -> Vec<(&'static str, fn())> {
     out.extend(issue353_cascade::ignored());
     out.extend(issue310_find_escape::ignored());
     out.extend(find_replace_key::ignored());
+    out.extend(issue458_find_newline_other_screens::ignored());
     out.extend(k0208_emacs_keys::ignored());
     out.extend(k0210_dock_windows::ignored());
     out.extend(kbd_hide_commits_ime::ignored());
@@ -1016,6 +1239,12 @@ pub(crate) fn ignored() -> Vec<(&'static str, fn())> {
     out.extend(k0142_rule::ignored());
     out.extend(k0167_unturnable::ignored());
     out.extend(k0142_gestures::ignored());
+    // #478: 実装待ち（tasks/doc/test-design/issue-478.md）。
+    out.extend(issue478_line_adjust::ignored());
+    // #479: 実装待ち（tasks/doc/test-design/issue-479.md）。
+    out.extend(issue479_aspect_lock::ignored());
+    // #485: 実装待ち（tasks/doc/test-design/issue-485.md）。
+    out.extend(issue485_indent_units::ignored());
     out.extend(k0142_cursor_places::ignored());
     out.extend(k0116_box_entry_rule::ignored());
     out.extend(k_kbd_close::ignored());
@@ -1032,6 +1261,27 @@ pub(crate) fn ignored() -> Vec<(&'static str, fn())> {
     // K0249 scenarios moved to all().
     out.extend(k0252_picture_copy_paste::ignored());
     out.extend(k0252_picture_copy_paste_touch::ignored());
+    // #461 scenarios moved to all().
+    // #461 の残り: T01〜T07 は all()。T08（添付の Digital が 8 ページ）は数式（OMML）の行の幅が残り（tasks/doc/test-design/issue-461-rest.md 2 節の外）。
+    out.extend(issue461_rest::ignored());
+    // #471: 実装済み（T01〜T17 は all()）。
+    // #400 東アジアの字の置き換え: 実装済み（T01〜T09 は all()）。
+    // #471: 実装待ち（tasks/doc/test-design/issue-471.md）。
+    out.extend(issue471_dark_page_setting::ignored());
+    // #493 scenarios moved to all().
+    // #252 VBA の Range.Text・Open・OpenText・*Local: 実装待ち（tasks/doc/test-design/issue-252-vba-text-open-local.md）。
+    out.extend(issue252_vba_text_open_local::ignored());
+    // #491: 実装済み（T05b も all()）。
+    // #477: 実装済み（T01〜T10 は all()、T11・T12 は実機）。
+    out.extend(issue477_region_currency::ignored());
+    // #119: 画面なしでは直す前も通る（tasks/doc/test-design/issue-119.md）。遅い .ods が見つかったらここ。
+    out.extend(issue119_ods_editing_speed::ignored());
+    // #464 scenarios moved to all().
+    // #465: 画面なしでは直す前も通る（tasks/doc/test-design/issue-465.md）。実機で落ちる層の試験が足されたらここ。
+    out.extend(issue465_pinch_master_picture::ignored());
+    out.extend(issue489_callout_text::ignored());
+    // #490: 実装待ち (design tasks/doc/test-design/issue-490.md).
+    // #470 scenarios moved to all().
     out.extend(crate::pptx_scenarios::ignored());
     for (_, driver) in crate::shell::format::drivers() {
         out.extend(driver.ignored_scenarios());
@@ -1044,6 +1294,7 @@ pub(crate) fn ignored() -> Vec<(&'static str, fn())> {
     out.extend(crate::docx_layout_tests_grid::ignored());
     #[cfg(target_os = "macos")]
     out.extend(crate::xlsx_corpus_report::ignored());
+    out.extend(k0435_replaced_fonts_are_drawn::ignored());
     out
 }
 

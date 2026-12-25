@@ -35,6 +35,12 @@ pub struct PasswordState {
 impl PasswordState {
     /// Whether an error is shown (tests).
     pub fn has_error(&self) -> bool { self.error.is_some() }
+
+    /// The fields a password is typed in.
+    #[cfg(any(test, feature = "scenarios"))]
+    pub fn secret_fields(&self) -> Vec<Entity<InputState>> {
+        vec![self.first.clone(), self.second.clone()]
+    }
 }
 
 impl BaseEditor {

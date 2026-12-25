@@ -672,6 +672,22 @@ pub fn translate_hardware_key(
     })
 }
 
+/// Whether the modifiers held can be AltGr's: the right Alt and no other but Shift.
+pub fn may_be_alt_gr(ctrl: bool, alt_left: bool, alt_right: bool, meta: bool) -> bool {
+    alt_right && !ctrl && !alt_left && !meta
+}
+
+/// The text a hardware key that came to the app itself types (K0355): a keyboard app that is not connected yet, or that leaves the keys alone, gives them to the app and nothing typed them. `None` for a
+/// key something of the app took (`taken`: a shortcut), a chord (Ctrl, Alt, the Meta key), a dead accent waiting for its letter (`dead`) and a key without a character. A key the keyboard app
+/// typed does not come here, so no key is typed twice.
+pub fn text_of_key(keystroke: &Keystroke, taken: bool, meta: bool, dead: bool) -> Option<&str> {
+    let m = &keystroke.modifiers;
+    if taken || meta || dead || m.control || m.alt || m.platform || m.function {
+        return None;
+    }
+    keystroke.key_char.as_deref().filter(|t| !t.is_empty() && t.chars().all(is_printable))
+}
+
 /// Sanitize a display scale factor, rejecting `0`, negative, `NaN`, and infinite values (G5-1 / T06).
 pub fn sanitize_scale_factor(scale: f32, fallback: f32) -> f32 {
     if scale.is_finite() && scale > 0.0 {
@@ -1039,6 +1055,26 @@ mod tests {
             assert_eq!(ks.key, expected);
             assert!(ks.modifiers.control);
             assert_eq!(ks.key_char, None);
+        }
+
+        // K0355: what the key types when it came to the app itself.
+        let typed = |code, modifiers, c| text_of_key(&translate_hardware_key(code, modifiers, c).unwrap(), false, false, false).map(str::to_string);
+        assert_eq!(typed(AKEYCODE_0 + 7, none, Some('7')).as_deref(), Some("7"));
+        assert_eq!(typed(AKEYCODE_A, shift, Some('A')).as_deref(), Some("A"));
+        assert_eq!(typed(AKEYCODE_0 + 2, shift, Some('"')).as_deref(), Some("\""), "Shift+2 of a Japanese keyboard");
+        assert_eq!(typed(AKEYCODE_0 + 2, shift, Some('@')).as_deref(), Some("@"), "Shift+2 of an English keyboard");
+        assert_eq!(typed(AKEYCODE_SPACE, none, Some(' ')).as_deref(), Some(" "));
+        assert_eq!(typed(AKEYCODE_NUMPAD_ADD, none, None).as_deref(), Some("+"));
+        for (code, modifiers, c) in [(AKEYCODE_A, ctrl, Some('\x01')), (AKEYCODE_A, Modifiers { alt: true, ..none }, Some('a')), (AKEYCODE_TAB, none, Some('\t')), (AKEYCODE_NUMPAD_ENTER, none, Some('\n')), (AKEYCODE_F1, none, None)] {
+            assert_eq!(typed(code, modifiers, c), None, "key {code} types nothing");
+        }
+        let a = translate_hardware_key(AKEYCODE_A, none, Some('a')).unwrap();
+        assert_eq!(text_of_key(&a, true, false, false), None, "a key the app took");
+        assert_eq!(text_of_key(&a, false, true, false), None, "with the Meta key held");
+        assert_eq!(text_of_key(&a, false, false, true), None, "a dead accent");
+        assert!(may_be_alt_gr(false, false, true, false), "the right Alt alone");
+        for (ctrl, left, right, meta) in [(false, true, false, false), (false, true, true, false), (true, false, true, false), (false, false, true, true), (false, false, false, false)] {
+            assert!(!may_be_alt_gr(ctrl, left, right, meta), "ctrl {ctrl} left {left} right {right} meta {meta}");
         }
 
         let shift_tab = translate_hardware_key(AKEYCODE_TAB, ctrl_shift, Some('\t')).unwrap();

@@ -96,8 +96,8 @@ impl BaseEditor {
         self.presentation().workbook.as_ref().and_then(|w| w.sheets.iter().position(|s| s.slide == Some(slide_id)))
     }
 
-    /// What a name typed as `formula` stands for: references without a sheet get the active sheet (absolute), an
-    /// empty formula is the selected range. `None` when there is nothing to stand for.
+    /// What a name typed as `formula` stands for: references without a sheet get the active sheet (absolute), those with one keep
+    /// their `$` and are seen from the selected cell where they have none (Excel; K0475). An empty formula is the selected range. `None` when there is nothing to stand for.
     pub(crate) fn name_target_formula(&self, formula: &str) -> Option<String> {
         let clean = formula.trim().trim_start_matches('=').trim().to_string();
         let current_sheet = self.slide().name.clone().unwrap_or_else(|| "Sheet1".to_string());
@@ -106,18 +106,13 @@ impl BaseEditor {
         } else {
             let qualified = ibis_calc::formula::rewrite_references(&clean, |area| {
                 if area.sheet.is_none() {
-                    let mut a = area.clone();
-                    a.sheet = Some(ibis_calc::formula::SheetRef { first: current_sheet.clone(), last: None, book: None, path: None });
-                    a.start.row_fixed = true;
-                    a.start.column_fixed = true;
-                    a.end.row_fixed = true;
-                    a.end.column_fixed = true;
-                    Some(a)
+                    let sheet = Some(ibis_calc::formula::SheetRef { first: current_sheet.clone(), last: None, book: None, path: None });
+                    Some(ibis_calc::formula::AreaRef { sheet, ..ibis_calc::formula::fixed(area) })
                 } else {
                     Some(area.clone())
                 }
             });
-            ibis_calc::formula::strip_formula_spaces(&qualified)
+            ibis_calc::formula::name_typed_at(&qualified, self.selected_place())
         };
         (!target.is_empty()).then_some(target)
     }

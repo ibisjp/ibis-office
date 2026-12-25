@@ -58,7 +58,7 @@ impl std::fmt::Debug for Progress {
     }
 }
 
-thread_local! {
+ibis_tls::thread_local! {
     static CURRENT: RefCell<Option<Progress>> = const { RefCell::new(None) };
 }
 

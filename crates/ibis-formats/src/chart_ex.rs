@@ -759,6 +759,7 @@ fn funnel(chart: Node, plot: Node, series: Node, dims: &[Dim]) -> Option<String>
 /// `value_labels` at the middle of each bar (a funnel's labels sit in it, in white).
 fn value_labels_centered(series: Node, texts: &[String]) -> String {
     let labels = value_labels(series, texts).replace("outEnd", "ctr");
+    // #499: `labels` is XML this program wrote (`value_labels`), not a part as read.
     if labels.contains("<c:txPr>") || labels.is_empty() {
         return labels;
     }
@@ -1155,6 +1156,18 @@ mod tests {
     use super::*;
     use ibis_doc_model::{ChartType, Grouping};
 
+    /// Two sources are the same by what they hold, not by how the XML is written (a part written again has other spaces); other cells are another source.
+    #[test]
+    fn sources_are_compared_by_their_settings_and_references() {
+        let source = |space: &str, cells: &str| {
+            let raw = format!(r#"<cx:chartSpace xmlns:cx="{CX_NS}"><cx:chartData><cx:data id="0"><cx:numDim type="val"><cx:f>_xlchart.v1.1</cx:f></cx:numDim></cx:data></cx:chartData><cx:chart><cx:plotArea><cx:plotAreaRegion><cx:series layoutId="boxWhisker"><cx:layoutPr><cx:visibility meanLine="0"{space}/></cx:layoutPr></cx:series></cx:plotAreaRegion></cx:plotArea></cx:chart></cx:chartSpace>"#);
+            let names = std::collections::HashMap::from([("_xlchart.v1.1".to_string(), cells.to_string())]);
+            ibis_doc_model::ExSourceRef(std::sync::Arc::new(ExSourceImpl::new(raw, std::sync::Arc::new(names), Default::default())), true)
+        };
+        assert!(source("", "Sheet1!$A$1:$A$3") == source(" ", "Sheet1!$A$1:$A$3"));
+        assert!(source("", "Sheet1!$A$1:$A$3") != source("", "Sheet1!$A$1:$A$4"));
+    }
+
     const WATERFALL: &str = r#"<cx:chartSpace xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:cx="http://schemas.microsoft.com/office/drawing/2014/chartex"><cx:chartData><cx:data id="0"><cx:strDim type="cat"><cx:lvl ptCount="5"><cx:pt idx="0">Start</cx:pt><cx:pt idx="1">Up</cx:pt><cx:pt idx="2">Down</cx:pt><cx:pt idx="3">Across</cx:pt><cx:pt idx="4">End</cx:pt></cx:lvl></cx:strDim><cx:numDim type="val"><cx:lvl ptCount="5" formatCode="General"><cx:pt idx="0">100</cx:pt><cx:pt idx="1">40</cx:pt><cx:pt idx="2">-30</cx:pt><cx:pt idx="3">-130</cx:pt><cx:pt idx="4">-20</cx:pt></cx:lvl></cx:numDim></cx:data></cx:chartData><cx:chart><cx:plotArea><cx:plotAreaRegion><cx:series layoutId="waterfall"><cx:dataId val="0"/><cx:layoutPr><cx:subtotals><cx:idx val="0"/><cx:idx val="4"/></cx:subtotals></cx:layoutPr></cx:series></cx:plotAreaRegion><cx:axis id="0"><cx:catScaling gapWidth="0.5"/></cx:axis><cx:axis id="1"><cx:valScaling/></cx:axis></cx:plotArea></cx:chart></cx:chartSpace>"#;
 
     fn values(chart: &Chart, name: &str, which: usize) -> Vec<Option<f64>> {
@@ -1231,7 +1244,7 @@ fn target_of(text: &str, names: &std::collections::HashMap<String, String>) -> O
     let target = names.get(text).map(String::as_str).unwrap_or(text);
     let first = target.split(',').next()?;
     let (sheet, _) = first.rsplit_once('!')?;
-    let sheet = sheet.trim().trim_matches('\'').replace("''", "'");
+    let sheet = ibis_calc::formula::unquote_sheet(sheet);
     Some((sheet, crate::xlsx::parse_range(first)?))
 }
 
@@ -1357,6 +1370,13 @@ impl ibis_doc_model::ChartExSource for ExSourceImpl {
             }
         }
         o
+    }
+
+    /// (Those a hidden name stands for, `_xlchart.v1.3`, as the name says.)
+    fn references(&self) -> Vec<String> {
+        let Ok(doc) = roxmltree::Document::parse(&self.raw) else { return Vec::new() };
+        let written = doc.descendants().filter(|n| n.is_element() && n.tag_name().namespace() == Some(CX_NS) && n.tag_name().name() == "f").filter_map(|n| n.text());
+        written.map(str::trim).map(|f| self.names.get(f).cloned().unwrap_or_else(|| f.to_string())).collect()
     }
 
     fn with_options(&self, o: &ibis_doc_model::ChartExOptions) -> Option<ibis_doc_model::ExSourceRef> {

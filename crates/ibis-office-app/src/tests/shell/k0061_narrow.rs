@@ -48,6 +48,8 @@ fn rows(s: &mut Scenario) -> (f32, f32, f32, f32) {
 }
 
 fn order_at_719_and_720() {
+    // #459: a desktop (Windows, macOS, Linux) keeps its bars on top whatever its input; the bars at the bottom of a narrow window are a phone's or a tablet's (iOS, Android).
+    let _phone = crate::shell::mobile_os::ForcedMobileOs::new();
     let mut s = touch_document(720.);
     let (ws_bottom, ws_top, toolbar_top, menu_top) = rows(&mut s);
     assert!(menu_top < toolbar_top && toolbar_top < ws_top, "720: menu bar, toolbar, then the document ({menu_top} {toolbar_top} {ws_top})");
@@ -66,6 +68,8 @@ fn order_at_719_and_720() {
 }
 
 fn no_hide_menus_button() {
+    // #459: a desktop (Windows, macOS, Linux) keeps its bars on top whatever its input; the bars at the bottom of a narrow window are a phone's or a tablet's (iOS, Android).
+    let _phone = crate::shell::mobile_os::ForcedMobileOs::new();
     for (width, shown) in [(720., true), (719., false)] {
         let mut s = touch_document(width);
         let _probe = buttons::Probe::new();
@@ -76,6 +80,8 @@ fn no_hide_menus_button() {
 }
 
 fn touch_bars_scroll() {
+    // A phone (#459: on Windows, macOS and Linux a narrow window folds its bars into the ︙ and the ▾, a touch screen or not; the bars that scroll are iOS's and Android's).
+    let _phone = crate::shell::mobile_os::ForcedMobileOs::new();
     // The scenario works the window with a mouse's events, which turn the use of the window to mouse: the setting fixes it to touch (K0113).
     let _touch = ibis_office_base::touch_mode::ForcedTouch::new();
     let mut s = document(400.);
@@ -115,6 +121,8 @@ fn mouse_bars_fold() {
 }
 
 fn menu_rises() {
+    // #459: a desktop (Windows, macOS, Linux) keeps its bars on top whatever its input; the bars at the bottom of a narrow window are a phone's or a tablet's (iOS, Android).
+    let _phone = crate::shell::mobile_os::ForcedMobileOs::new();
     let mut s = touch_document(600.);
     let _probe = buttons::Probe::new();
     s.update(|_, _, cx| cx.notify());
@@ -131,6 +139,8 @@ fn menu_rises() {
 /// K0131 (was K0077 T1 to T3): a narrow window has its bars below the document whatever the input is (a mouse's, a finger's): the width alone puts them there, so a phone with a mouse or a
 /// stylus keeps them, and a hover or a swipe cannot move them. The menu rises from the bar at the bottom.
 fn mouse_keeps_top() {
+    // #459: a desktop (Windows, macOS, Linux) keeps its bars on top whatever its input; the bars at the bottom of a narrow window are a phone's or a tablet's (iOS, Android).
+    let _phone = crate::shell::mobile_os::ForcedMobileOs::new();
     let mut s = document(400.);
     let (ws_bottom, ws_top, toolbar_top, menu_top) = rows(&mut s);
     assert!(ws_top < ws_bottom && ws_bottom <= menu_top + 1. && menu_top < toolbar_top, "mouse, 400: the bars are at the bottom ({ws_bottom} {menu_top} {toolbar_top})");

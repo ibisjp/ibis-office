@@ -516,7 +516,8 @@ impl BaseEditor {
             this.host.last_auto_save_ms = crate::clock::unix_millis();
             this.cleanup_active_autorecover_file();
             if still_active {
-                this.set_status(text("_shell.saved").to_string(), cx);
+                let words = this.saved_words();
+                this.set_status(words, cx);
                 this.host_text_save_note(name_saved, cx);
             }
             host::emit(HostEvent::saved_for(file_id.clone(), trigger));
@@ -677,7 +678,8 @@ impl BaseEditor {
                             this.document.mark_clean();
                             this.cleanup_active_autorecover_file();
                             this.opened_from_legacy = false;
-                            this.set_status(text("_shell.saved").to_string(), cx);
+                            let words = this.saved_words();
+                            this.set_status(words, cx);
                             this.host_text_save_note(Some(&saved.file_name), cx);
                             host::emit(HostEvent::saved_for(new_file_id, SaveTrigger::User));
                             this.host_sync_dirty();

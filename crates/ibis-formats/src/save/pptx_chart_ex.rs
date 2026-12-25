@@ -60,6 +60,57 @@ fn prefix_of(doc: &XmlDocument, node: NodeId) -> String {
     doc.name(node).split_once(':').map(|(p, _)| format!("{p}:")).unwrap_or_default()
 }
 
+/// A dimension of the data (`cx:strDim`, `cx:numDim`) written as the cells `list` of the range `f`.
+fn write_dimension(doc: &mut XmlDocument, dim: NodeId, numeric: bool, f: &str, list: &[Option<&ibis_doc_model::SheetCell>]) {
+    // Categories over several columns (a treemap's or a sunburst's levels): a `cx:lvl` for each column, the last
+    // column (the innermost level) first.
+    let rows = parse_ref(f).map_or(list.len(), |(_, r)| (r.last_row - r.first_row + 1) as usize).max(1);
+    let columns: Vec<&[Option<&ibis_doc_model::SheetCell>]> = if !numeric && list.len() > rows { list.chunks(rows).rev().collect() } else { vec![&list[..]] };
+    let p = prefix_of(doc, dim);
+    let format = doc.child(dim, "lvl").and_then(|l| doc.attr(l, "formatCode")).map(str::to_string);
+    let direction = doc.child(dim, "f").and_then(|f| doc.attr(f, "dir")).map(str::to_string);
+    for old in doc.children(dim).to_vec() {
+        if doc.is_element(old) && matches!(doc.local_name(old), "f" | "lvl") {
+            doc.detach(old);
+        }
+    }
+    let fnode = doc.insert_element(dim, 0, &format!("{p}f"));
+    doc.set_text(fnode, f);
+    if let Some(direction) = direction {
+        doc.set_attr(fnode, "dir", &direction);
+    }
+    for column in columns {
+        let end = doc.children(dim).len();
+        let lvl = doc.insert_element(dim, end, &format!("{p}lvl"));
+        doc.set_attr(lvl, "ptCount", &column.len().to_string());
+        if numeric {
+            doc.set_attr(lvl, "formatCode", format.as_deref().unwrap_or("General"));
+        }
+        for (i, cell) in column.iter().enumerate() {
+            let text = if numeric { number(*cell).map(super::pptx_chart::number_text) } else { Some(shown(*cell)).filter(|t| !t.is_empty()) };
+            if let Some(text) = text {
+                let pt = doc.append_element(lvl, &format!("{p}pt"));
+                doc.set_attr(pt, "idx", &i.to_string());
+                doc.set_text(pt, &text);
+            }
+        }
+    }
+}
+
+/// The data in `chart_part` written again from the cells its references name, where they name cells of `workbook` (K0384: a chart
+/// put in and its cells moved since).
+pub(crate) fn refill(package: &mut Package, chart_part: &str, workbook: &Presentation) -> Result<(), Error> {
+    let doc = package.xml_mut(chart_part)?;
+    let Some(root) = doc.root_element() else { return Ok(()) };
+    for dim in doc.descendants(root).into_iter().filter(|&d| matches!(doc.local_name(d), "strDim" | "numDim")).collect::<Vec<_>>() {
+        let Some(f) = doc.child(dim, "f").map(|f| doc.text(f)) else { continue };
+        let Some(list) = cells(workbook, &f) else { continue };
+        let numeric = doc.local_name(dim) == "numDim";
+        write_dimension(doc, dim, numeric, &f, &list);
+    }
+    Ok(())
+}
+
 /// The caches of the data of `chart_part` rewritten from `data`'s workbook (by the references
 /// of its first series), and the workbook put in the file.
 pub(crate) fn write_chart_data(package: &mut Package, chart_part: &str, data: &ChartData) -> Result<(), Error> {
@@ -77,35 +128,7 @@ pub(crate) fn write_chart_data(package: &mut Package, chart_part: &str, data: &C
         };
         let Some(f) = reference else { continue };
         let list = cells(&workbook, f).ok_or_else(|| unsupported("グラフのデータの範囲"))?;
-        // Categories over several columns (a treemap's or a sunburst's levels): a `cx:lvl` for each column, the last
-        // column (the innermost level) first.
-        let rows = parse_ref(f).map_or(list.len(), |(_, r)| (r.last_row - r.first_row + 1) as usize).max(1);
-        let columns: Vec<&[Option<&ibis_doc_model::SheetCell>]> = if !numeric && list.len() > rows { list.chunks(rows).rev().collect() } else { vec![&list[..]] };
-        let p = prefix_of(doc, dim);
-        let format = doc.child(dim, "lvl").and_then(|l| doc.attr(l, "formatCode")).map(str::to_string);
-        for old in doc.children(dim).to_vec() {
-            if doc.is_element(old) && matches!(doc.local_name(old), "f" | "lvl") {
-                doc.detach(old);
-            }
-        }
-        let fnode = doc.insert_element(dim, 0, &format!("{p}f"));
-        doc.set_text(fnode, f);
-        for column in columns {
-            let end = doc.children(dim).len();
-            let lvl = doc.insert_element(dim, end, &format!("{p}lvl"));
-            doc.set_attr(lvl, "ptCount", &column.len().to_string());
-            if numeric {
-                doc.set_attr(lvl, "formatCode", format.as_deref().unwrap_or("General"));
-            }
-            for (i, cell) in column.iter().enumerate() {
-                let text = if numeric { number(*cell).map(super::pptx_chart::number_text) } else { Some(shown(*cell)).filter(|t| !t.is_empty()) };
-                if let Some(text) = text {
-                    let pt = doc.append_element(lvl, &format!("{p}pt"));
-                    doc.set_attr(pt, "idx", &i.to_string());
-                    doc.set_text(pt, &text);
-                }
-            }
-        }
+        write_dimension(doc, dim, numeric, f, &list);
     }
     // The series' name.
     let txdata = {

@@ -625,8 +625,17 @@ fn t13() {
         let lines: Vec<&str> = text.lines().collect();
         for (i, line) in lines.iter().enumerate() {
             if line.contains("\"help.update-log\"") && line.contains("push(") {
-                let before = lines[i.saturating_sub(8)..i].join("\n");
-                assert!(before.contains("target_family = \"wasm\"") || file == "chrome_defaults.rs", "{file}:{}: the update log line is not behind the web cfg", i + 1);
+                // The attribute is on the line itself or on one of the blocks it is in: each line above that is less indented than the last opens one, and its attributes are just above it.
+                let depth = |l: &str| l.len() - l.trim_start().len();
+                let mut inside = usize::MAX;
+                let mut behind = false;
+                for j in (0..=i).rev().filter(|&j| !lines[j].trim().is_empty()) {
+                    if depth(lines[j]) < inside {
+                        inside = depth(lines[j]);
+                        behind |= lines[..j].iter().rev().take_while(|l| l.trim_start().starts_with("#[") || l.trim_start().starts_with("//")).any(|l| l.trim() == "#[cfg(not(target_family = \"wasm\"))]");
+                    }
+                }
+                assert!(behind || file == "chrome_defaults.rs", "{file}:{}: the update log line is not behind the web cfg", i + 1);
             }
         }
     }

@@ -93,17 +93,29 @@ pub fn setting_key(extension: &str, scene: &str) -> String {
 /// The order the user saved for a scene; `None` when none is (the buttons stay as they are made).
 pub fn saved(extension: &str, scene: &str) -> Option<Vec<String>> {
     let value = settings::get(&setting_key(extension, scene))?;
-    // A command or submenu kept under an id that was renamed (K0038) is read as the new id.
-    let current = |key: &str| match key.split_once(':') {
-        Some((kind, id)) => format!("{kind}:{}", crate::menu_id_migration::current(id)),
-        None => key.to_string(),
-    };
-    Some(value.split(',').map(str::trim).filter(|k| !k.is_empty()).map(current).collect())
+    Some(value.split(',').map(str::trim).filter(|k| !k.is_empty()).map(current_key).collect())
 }
 
 /// Keep an order for a scene (an empty order is kept as the empty line, which is not "none saved").
 pub fn save(extension: &str, scene: &str, keys: &[String]) {
     settings::set(&setting_key(extension, scene), &keys.join(","));
+}
+
+/// Keep an order changed from `before`, the one that was read (separators are no items of their own kind, so the order is kept whole unless another window changed it).
+pub fn save_from(extension: &str, scene: &str, before: &[String], keys: &[String]) {
+    let (before, keys) = (before.to_vec(), keys.to_vec());
+    settings::update(&setting_key(extension, scene), move |now| {
+        let now: Vec<String> = now.map_or_else(|| before.clone(), |v| v.split(',').map(str::trim).filter(|k| !k.is_empty()).map(current_key).collect());
+        Some(if now == before { keys.join(",") } else { crate::kept_file::merged(&before, &keys, &now).join(",") })
+    });
+}
+
+/// A command or submenu kept under an id that was renamed (K0038), as the new id.
+fn current_key(key: &str) -> String {
+    match key.split_once(':') {
+        Some((kind, id)) => format!("{kind}:{}", crate::menu_id_migration::current(id)),
+        None => key.to_string(),
+    }
 }
 
 /// Take a scene's saved order away: its buttons are the format's own again.
@@ -160,11 +172,13 @@ pub fn menu_button(menus: &Menus, key: &str) -> Option<ToolItem> {
         let item = match crate::chrome::quick_access_entry(menus, id)? {
             crate::chrome::QuickAccess::Item(item) => item,
             // A command that is a submenu in the menus is a button that opens it (as a submenu put in the toolbar is).
-            crate::chrome::QuickAccess::Menu(sub) => return Some(ToolButton::new(sub.id, sub.icon.filter(|n| !n.is_empty()).unwrap_or("more_horiz"), sub.label.clone()).menu(sub.items.clone()).into()),
+            crate::chrome::QuickAccess::Menu(sub) => return Some(ToolButton::new(sub.id, sub.icon.filter(|n| !n.is_empty()).unwrap_or("more_horiz"), crate::i18n::text(&sub.label)).menu(sub.items.clone()).into()),
         };
+        // The words the menu shows (a line's label may be the key of its words: the button's tooltip showed the key).
+        let label = crate::chrome::menu_item_base_label(&item);
         let mut button = match item.icon.filter(|n| !n.is_empty()) {
-            Some(icon) => ToolButton::new(item.id, icon, item.label.clone()),
-            None => ToolButton::text(item.id, item.label.clone(), item.label.clone()),
+            Some(icon) => ToolButton::new(item.id, icon, label),
+            None => ToolButton::text(item.id, label.clone(), label),
         };
         button.disabled = item.disabled;
         button.on = item.checked;
@@ -173,7 +187,7 @@ pub fn menu_button(menus: &Menus, key: &str) -> Option<ToolItem> {
     }
     let id = key.strip_prefix(SUBMENU)?;
     match menus.find_entry(id)? {
-        MenuEntry::Submenu(sub) => Some(ToolButton::new(sub.id, sub.icon.filter(|n| !n.is_empty()).unwrap_or("more_horiz"), sub.label.clone()).menu(sub.items.clone()).into()),
+        MenuEntry::Submenu(sub) => Some(ToolButton::new(sub.id, sub.icon.filter(|n| !n.is_empty()).unwrap_or("more_horiz"), crate::i18n::text(&sub.label)).menu(sub.items.clone()).into()),
         _ => None,
     }
 }
@@ -230,7 +244,7 @@ pub fn apply(items: Vec<ToolItem>, layout: &[String], menus: Option<&Menus>) -> 
     out
 }
 
-thread_local! {
+ibis_tls::thread_local! {
     /// What the buttons seen so far look like (their icon and words), by key: the dialog draws the buttons of a scene the open document
     /// is not in (and the preview) from this.
     static KNOWN: std::cell::RefCell<std::collections::HashMap<&'static str, (Option<&'static str>, gpui_kit::SharedString)>> = Default::default();

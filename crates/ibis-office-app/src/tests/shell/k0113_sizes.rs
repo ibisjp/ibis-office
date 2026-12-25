@@ -17,6 +17,7 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
         ("shell::k0113_d03_the_layout_is_the_width_s_and_the_size_is_the_value_s", layout_and_size),
         ("shell::k0113_d01_every_control_is_a_finger_s_size_with_fingers", survey),
         ("shell::k0113_d04_d05_d08_a_narrow_window_with_fingers_still_reaches_the_main_buttons_and_the_icons_fit_their_boxes", narrow_and_fit),
+        ("shell::k0113_window_buttons_stay_in_a_narrow_window_with_fingers", window_buttons_inside),
     ]
 }
 
@@ -74,7 +75,10 @@ fn layout_and_size() {
         s.settle();
         let (ws, tb) = s.with(|e, _| (e.workspace_bounds.unwrap(), e.toolbar_bounds.get()));
         let bars_at_the_bottom = f32::from(tb.top()) > f32::from(ws.top());
-        assert_eq!(bars_at_the_bottom, width < 720., "{width} px, {setting:?}: the bars are at the bottom in a narrow window, whatever the value (K0131: the width's alone)");
+        // #459 (the user's decision of 2026-12-19): a desktop (Windows, macOS, Linux) keeps its bars on top whatever its input or the value; only a phone or
+        // a tablet (iOS, Android) moves them to the bottom of a narrow window. Before, this expected the bottom on every machine (K0131).
+        let wanted = width < 720. && crate::shell::mobile_os::is_mobile_os();
+        assert_eq!(bars_at_the_bottom, wanted, "{width} px, {setting:?}: the bars are at the bottom in a narrow window of a phone or tablet only, whatever the value (K0131, #459)");
         crate::shell::settings::set(touch_mode::SETTING_KEY, Setting::Auto.value());
     }
 }
@@ -155,4 +159,38 @@ fn survey() {
     let zoom_in = buttons::bounds("status-zoom-in").expect("the zoom button of the status bar");
     assert_eq!((f32::from(zoom_in.size.width), f32::from(zoom_in.size.height)), (22., 22.), "with a mouse the zoom button is 22");
     crate::shell::settings::set(touch_mode::SETTING_KEY, Setting::Auto.value());
+}
+
+/// The window's own buttons (minimize, maximize, close) are inside a 400 px window with the setting `touch` on every screen with a title row (the 3 formats,
+/// the start window, a PDF), with and without the compact bars: the buttons before them are cut or left out, never these (2026-12-23: the close button ran
+/// past the right edge).
+fn window_buttons_inside() {
+    let _restore = RestoreAuto;
+    let _controls = crate::shell::chrome::scenario_client_window_controls();
+    crate::shell::settings::set(touch_mode::SETTING_KEY, Setting::Touch.value());
+    let screens: Vec<(&str, fn() -> Scenario)> = vec![
+        ("document", || Scenario::new_document(ibis_formats::Kind::Document)),
+        ("workbook", || Scenario::new_document(ibis_formats::Kind::Workbook)),
+        ("presentation", || Scenario::new_document(ibis_formats::Kind::Presentation)),
+        ("start", Scenario::start_view),
+        ("pdf", || Scenario::open("test/editing/mac-office-shape.pdf")),
+    ];
+    for (name, make) in screens {
+        for compact in [false, true] {
+            let mut s = make();
+            s.size(400., 800.);
+            s.update(|e, _, cx| {
+                e.chrome_compact = compact;
+                cx.notify();
+            });
+            s.settle();
+            let _probe = buttons::Probe::new();
+            s.update(|_, _, cx| cx.notify());
+            s.settle();
+            for id in ["window-control-minimize", "window-control-maximize", "window-control-close"] {
+                let b = buttons::bounds(id).unwrap_or_else(|| panic!("{name}, compact={compact}: {id} is drawn"));
+                assert!(f32::from(b.left()) >= -0.5 && f32::from(b.right()) <= 400.5 && f32::from(b.size.width) > 20., "{name}, compact={compact}: {id} is inside the 400 px window: {b:?}");
+            }
+        }
+    }
 }

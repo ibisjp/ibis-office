@@ -3,7 +3,7 @@
 // Additional terms under AGPL-3.0 section 7(b): see NOTICE.
 //! Office Math markup (`m:oMath`) read into a [`Math`] tree.
 
-use ibis_doc_model::math::{FracKind, Math, stacked_by_default};
+use ibis_doc_model::math::{FracKind, Math, MathAlphabet, map_math_alphabet_char, stacked_by_default};
 use roxmltree::Node;
 
 pub(crate) const M: &str = "http://schemas.openxmlformats.org/officeDocument/2006/math";
@@ -16,6 +16,40 @@ fn m_child<'a, 'i>(n: Node<'a, 'i>, name: &str) -> Option<Node<'a, 'i>> {
 fn pr_val<'a>(n: Node<'a, '_>, name: &str) -> Option<&'a str> {
     let pr = n.children().find(|c| c.is_element() && crate::package::is_math_ns(c.tag_name().namespace()) && c.tag_name().name().ends_with("Pr"))?;
     m_child(pr, name)?.attributes().find(|a| a.name() == "val" && crate::package::is_math_ns(a.namespace())).map(|a| a.value())
+}
+
+/// Whether the OMML `ST_OnOff` property `m:<pr>/m:<name>` is enabled (ECMA-376 §22.1.3.8: an omitted `m:val` means `true`).
+fn pr_on(n: Node, name: &str) -> bool {
+    let Some(pr) = n.children().find(|c| c.is_element() && crate::package::is_math_ns(c.tag_name().namespace()) && c.tag_name().name().ends_with("Pr")) else {
+        return false;
+    };
+    let Some(el) = m_child(pr, name) else {
+        return false;
+    };
+    el.attributes()
+        .find(|a| a.name() == "val" && crate::package::is_math_ns(a.namespace()))
+        .is_none_or(|a| matches!(a.value(), "1" | "true" | "on"))
+}
+
+/// Collect the text of an `<m:r>` run, descending into Word revision wrappers (`w:ins`, `w:del`, `w:moveFrom`, `w:moveTo`)
+/// that wrap `<m:t>` in tracked-changes equations (#400 Wave N).
+fn collect_math_run_text(n: Node, out: &mut String, depth: usize) {
+    if depth >= ibis_doc_model::MAX_PARSE_DEPTH {
+        return;
+    }
+    for c in n.children().filter(|c| c.is_element()) {
+        match c.tag_name().name() {
+            "t" | "delText" => {
+                if let Some(t) = c.text() {
+                    out.push_str(t);
+                }
+            }
+            "ins" | "del" | "moveFrom" | "moveTo" if crate::package::is_word_ns(c.tag_name().namespace()) => {
+                collect_math_run_text(c, out, depth + 1);
+            }
+            _ => {}
+        }
+    }
 }
 
 /// The content of a child such as `m:e` or `m:num`.
@@ -48,13 +82,19 @@ fn node(n: Node) -> Option<Math> {
 }
 
 fn node_plain(n: Node) -> Option<Math> {
+    if crate::package::is_word_ns(n.tag_name().namespace())
+        && matches!(n.tag_name().name(), "ins" | "del" | "moveFrom" | "moveTo")
+    {
+        return Some(row(n));
+    }
     if !crate::package::is_math_ns(n.tag_name().namespace()) {
         return None;
     }
     let boxed = |m: Math| Box::new(m);
     Some(match n.tag_name().name() {
         "r" => {
-            let raw: String = n.children().filter(|c| c.is_element() && c.tag_name().name() == "t").filter_map(|t| t.text()).collect();
+            let mut raw = String::new();
+            collect_math_run_text(n, &mut raw, 0);
             let rendered = match pr_val(n, "scr") {
                 Some(scr) => apply_math_script(&raw, scr),
                 None => raw,
@@ -82,9 +122,8 @@ fn node_plain(n: Node) -> Option<Math> {
         "sSub" => Math::Script { base: boxed(part(n, "e")), sub: opt(n, "sub"), sup: None },
         "sSubSup" => Math::Script { base: boxed(part(n, "e")), sub: opt(n, "sub"), sup: opt(n, "sup") },
         "sPre" => Math::Row(vec![Math::Script { base: boxed(Math::Text(String::new())), sub: opt(n, "sub"), sup: opt(n, "sup") }, part(n, "e")]),
-        "rad" => Math::Radical { degree: if pr_val(n, "degHide").is_some_and(|v| v == "1" || v == "true" || v == "on") { None } else { opt(n, "deg") }, body: boxed(part(n, "e")) },
+        "rad" => Math::Radical { degree: if pr_on(n, "degHide") { None } else { opt(n, "deg") }, body: boxed(part(n, "e")) },
         "nary" => {
-            let hide = |name: &str| pr_val(n, name).is_some_and(|v| v == "1" || v == "true" || v == "on");
             let op = pr_val(n, "chr").unwrap_or("∫").to_string();
             let stacked = match pr_val(n, "limLoc") {
                 Some("undOvr") => true,
@@ -94,8 +133,8 @@ fn node_plain(n: Node) -> Option<Math> {
             Math::Nary {
                 stacked,
                 op,
-                sub: if hide("subHide") { None } else { opt(n, "sub") },
-                sup: if hide("supHide") { None } else { opt(n, "sup") },
+                sub: if pr_on(n, "subHide") { None } else { opt(n, "sub") },
+                sup: if pr_on(n, "supHide") { None } else { opt(n, "sup") },
                 body: boxed(part(n, "e")),
             }
         }
@@ -130,51 +169,13 @@ const W: &str = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
 
 /// Map ASCII letters in an OMML `<m:r>` according to `<m:rPr><m:scr m:val="..."/>` (ECMA-376 22.1.2.94, #399 S15 `\ell`).
 fn apply_math_script(text: &str, scr: &str) -> String {
-    text.chars()
-        .map(|c| match scr {
-            "script" => match c {
-                'l' => 'ℓ', // Word saves `\ell` as `<m:scr m:val="script"/><m:t>l</m:t>` (U+2113).
-                'B' => '\u{212C}',
-                'E' => '\u{2130}',
-                'F' => '\u{2131}',
-                'H' => '\u{210B}',
-                'I' => '\u{2110}',
-                'L' => '\u{2112}',
-                'M' => '\u{2133}',
-                'R' => '\u{211B}',
-                'e' => '\u{212F}',
-                'g' => '\u{210A}',
-                'o' => '\u{2134}',
-                'A'..='Z' => char::from_u32(0x1D49C + (c as u32 - 'A' as u32)).unwrap_or(c),
-                'a'..='z' => char::from_u32(0x1D4B6 + (c as u32 - 'a' as u32)).unwrap_or(c),
-                _ => c,
-            },
-            "double-struck" => match c {
-                'C' => '\u{2102}',
-                'H' => '\u{210D}',
-                'N' => '\u{2115}',
-                'P' => '\u{2119}',
-                'Q' => '\u{211A}',
-                'R' => '\u{211D}',
-                'Z' => '\u{2124}',
-                'A'..='Z' => char::from_u32(0x1D538 + (c as u32 - 'A' as u32)).unwrap_or(c),
-                'a'..='z' => char::from_u32(0x1D552 + (c as u32 - 'a' as u32)).unwrap_or(c),
-                '0'..='9' => char::from_u32(0x1D7D8 + (c as u32 - '0' as u32)).unwrap_or(c),
-                _ => c,
-            },
-            "fraktur" => match c {
-                'C' => '\u{212D}',
-                'H' => '\u{210C}',
-                'I' => '\u{2111}',
-                'R' => '\u{211C}',
-                'Z' => '\u{2128}',
-                'A'..='Z' => char::from_u32(0x1D504 + (c as u32 - 'A' as u32)).unwrap_or(c),
-                'a'..='z' => char::from_u32(0x1D51E + (c as u32 - 'a' as u32)).unwrap_or(c),
-                _ => c,
-            },
-            _ => c,
-        })
-        .collect()
+    let style = match scr {
+        "script" => MathAlphabet::Script,
+        "double-struck" => MathAlphabet::DoubleStruck,
+        "fraktur" => MathAlphabet::Fraktur,
+        _ => return text.to_string(),
+    };
+    text.chars().map(|c| map_math_alphabet_char(c, style)).collect()
 }
 
 /// The colour a run (`m:r`) is given (`w:rPr/w:color/@w:val`): Word writes the colour of a formula's text on its runs, each its own (#171).
@@ -324,13 +325,18 @@ fn content(m: &Math, upright: bool) -> String {
             } else if !*over && matches!(mark.as_str(), "\u{332}" | "_") {
                 // Under the base: Word writes no `m:pos` (its default, `bot`).
                 wrap("bar", wrap("e", content(base, upright)))
-            } else if *over && matches!(mark.as_str(), "→" | "←" | "↔" | "⏞" | "⏜" | "⎴") || !*over && matches!(mark.as_str(), "⏟" | "⏝" | "⎵") {
-                // A character stretched over or under the base (`\overrightarrow`, `\overbrace`: Word's `m:groupChr`, #399).
+            } else if *over && matches!(mark.as_str(), "→" | "←" | "↔" | "⏞" | "⏜" | "⎴") || !*over && matches!(mark.as_str(), "→" | "←" | "↔" | "⏟" | "⏝" | "⎵") {
+                // A character stretched over or under the base (`\overrightarrow`, `\overbrace`, `\underrightarrow`: Word's `m:groupChr`, #399, #403).
                 let place = if *over { "<m:pos m:val=\"top\"/><m:vertJc m:val=\"bot\"/>" } else { "" };
                 wrap("groupChr", format!("<m:groupChrPr><m:chr m:val=\"{}\"/>{place}</m:groupChrPr>{}", esc(mark), wrap("e", content(base, upright))))
             } else {
                 let tag = if *over { "limUpp" } else { "limLow" };
-                wrap(tag, format!("{}{}", wrap("e", content(base, upright)), wrap("lim", run(mark, false, None))))
+                let lim = if mark.starts_with("█(") && mark.ends_with(')') {
+                    content(&ibis_doc_model::math::parse_linear(mark), false)
+                } else {
+                    run(mark, false, None)
+                };
+                wrap(tag, format!("{}{}", wrap("e", content(base, upright)), wrap("lim", lim)))
             }
         }
         Math::EqArray(rows) => wrap("eqArr", rows.iter().map(|r| wrap("e", content(r, upright))).collect::<String>()),
@@ -388,5 +394,15 @@ mod tests {
             let doc = roxmltree::Document::parse(&xml).unwrap_or_else(|e| panic!("{text}: {e}\n{xml}"));
             assert_eq!(read_math(doc.root_element()).linear(), math.linear(), "{text}\n{xml}");
         }
+    }
+
+    #[test]
+    fn reads_tracked_changes_inside_math_runs_and_bare_onoff_flags() {
+        let xml = format!(
+            r#"<m:oMath xmlns:m="{M}" xmlns:w="{W}"><m:rad><m:deg><m:r><w:ins w:id="1"><m:t>3</m:t></w:ins></m:r></m:deg><m:e><m:r><w:ins w:id="2"><m:t>x</m:t></w:ins></m:r></m:e></m:rad><m:r><w:del w:id="3"><m:t>+</m:t></w:del></m:r><m:nary><m:naryPr><m:subHide/><m:supHide m:val="0"/></m:naryPr><m:sub><m:r><m:t>0</m:t></m:r></m:sub><m:sup><m:r><m:t>1</m:t></m:r></m:sup><m:e><m:r><m:t>y</m:t></m:r></m:e></m:nary></m:oMath>"#
+        );
+        let doc = roxmltree::Document::parse(&xml).unwrap();
+        let math = read_math(doc.root_element());
+        assert_eq!(math.linear(), "∛x+∫^1y");
     }
 }

@@ -18,6 +18,31 @@ use crate::render::shape_view::{place, polygon, shape_element, shape_element_wit
 const PAGE_BREAK_SCROLL_TRACK_ALPHA: f32 = 0.5;
 
 impl BaseEditor {
+    /// `child`, the body's scrolled view (`scroll`, the editor's `workspace_scroll`), stretched past an end of its scroll on either axis and sprung back as `UIScrollView` does (K0065, `gpui-base`'s
+    /// `ScrollBounce`, one for each axis: `{id}-y` outside, `{id}-x` inside), the stretch reported in `overscroll_x` and `overscroll_y`. The one place every screen's body gets
+    /// its stretch from (K0287: the document's body had the vertical one only, and did not stretch across). Takes the editor's parts, not the editor, so that the child can
+    /// be built from the editor in the same expression.
+    pub fn body_bounce(
+        id: &str,
+        scroll: &ScrollHandle,
+        overscroll: (&std::rc::Rc<std::cell::Cell<f32>>, &std::rc::Rc<std::cell::Cell<f32>>),
+        child: impl IntoElement,
+    ) -> AnyElement {
+        gpui_kit::base::ScrollBounce::new(
+            SharedString::from(format!("{id}-y")),
+            scroll,
+            gpui_kit::base::ScrollBounce::new(SharedString::from(format!("{id}-x")), scroll, child)
+                .axis(Axis::Horizontal)
+                .enabled(true)
+                .touch_only()
+                .report_displacement(overscroll.0),
+        )
+        .enabled(true)
+        .touch_only()
+        .report_displacement(overscroll.1)
+        .into_any_element()
+    }
+
     pub fn render_workspace(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let entity = cx.entity();
         // The scrolling in bounds before anything reads it: the wheel adds
@@ -60,15 +85,13 @@ impl BaseEditor {
             // The page, the frozen panes, the headers and the cell being typed into stretch together past an end of the scroll and spring back, as
             // `UIScrollView` does (K0065, `gpui-base`'s `ScrollBounce`, one for each axis); the scrollbars and the rest stay outside.
             .child(
-                gpui_kit::base::ScrollBounce::new(
-                    "workspace-bounce-y",
+                Self::body_bounce(
+                    "workspace-bounce",
                     &bounce_scroll,
-                    gpui_kit::base::ScrollBounce::new(
-                        "workspace-bounce-x",
-                        &bounce_scroll,
-                        div()
-                            .relative()
-                            .size_full()
+                    (&overscroll_x, &overscroll_y),
+                    div()
+                        .relative()
+                        .size_full()
             .child(crate::cell_area_clip::cell_area_only(
                 with_format!(self, workspace_cell_area_insets(self)),
                 div()
@@ -104,14 +127,8 @@ impl BaseEditor {
             // Under the scrollbars, which stay usable at the headers' ends.
             .when_some(content.filter(|_| !with_format!(self, workspace_page_layout_shown(self))).and_then(|content| with_format!(self, workspace_headers(self, content, cx))), |d, headers| {
                 d.child(headers)
-            })
-                    )
-                    .axis(Axis::Horizontal)
-                    .enabled(true).touch_only()
-                    .report_displacement(&overscroll_x),
-                )
-                .enabled(true).touch_only()
-                .report_displacement(&overscroll_y),
+            }),
+                ),
             )
             .children(self.render_loading(cx))
             .child(crate::editor::wheel_zoom_listener(cx))
@@ -312,6 +329,7 @@ impl BaseEditor {
         let positions = editing.map(|e| e.positions.clone()).or_else(|| crate::shape_click::has_letters(shape.text_body()).then(|| self.resources.drawn_texts.slot(id)));
         let mut drawn = shape.clone();
         drawn.rotation = self.display_rotation(shape);
+        (drawn.flip_h, drawn.flip_v) = self.display_flips(shape);
         if let Some(composing) = self.composing_body(id)
             && let Some(b) = drawn.text_body_mut()
         {
@@ -345,6 +363,7 @@ impl BaseEditor {
                         cx.listener(move |this, event: &MouseDownEvent, _window, cx| {
                             cx.stop_propagation();
                             if let Some(origin) = this.slide().shape(id).map(|s| s.frame) {
+                                this.shape_edit.copy_at_press = this.shape_edit.copy_key || crate::shape_gesture::is_copy_key(&event.modifiers);
                                 this.drag = Some(crate::editor::Drag::Shape(crate::shape_gesture::ShapeDrag::carry(vec![(id, origin)], event.position).at_scroll(this.workspace_scroll.offset())));
                             }
                             cx.notify();
@@ -563,7 +582,8 @@ impl BaseEditor {
     /// The selection of one shape: its outline, the band that moves it, its eight handles and its rotation handle.
     fn render_shape_selection(&self, shape: &ibis_doc_model::Shape, scale: f32, cx: &mut Context<Self>) -> Div {
         let id = shape.id;
-        let frame = self.display_frame(shape);
+        // The outline goes with the drag, also where a copy's drag leaves the shape (#478: the outline is where the copy goes).
+        let frame = self.display_frame_moved(shape);
         let editing = self.editing.as_ref().is_some_and(|e| e.shape == id);
 
         let rotation = self.display_rotation(shape);

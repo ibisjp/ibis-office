@@ -747,6 +747,20 @@ impl BlipEffects {
 }
 
 impl Picture {
+    /// The shape it is cut to, `None` for its whole frame: round corners (`corner`, how a slide's and a sheet's are kept) are one as any other (`geometry`, how a document's are). What says the
+    /// picture's shape to a file asks this, not one of the two.
+    pub fn cut_to(&self) -> Option<Geometry> {
+        if self.corner > 0 { Some(Geometry::RoundRect { radius: self.corner }) } else { self.geometry.clone() }
+    }
+
+    /// Cut it to `shape`, `None` for its whole frame. It has one shape: what it was cut to before goes, round corners too (K0460).
+    pub fn cut(&mut self, shape: Option<Geometry>) {
+        (self.corner, self.geometry) = match shape {
+            Some(Geometry::RoundRect { radius }) => (radius, None),
+            shape => (0, shape),
+        };
+    }
+
     pub fn new(media: MediaId) -> Self {
         Self {
             media,
@@ -2669,6 +2683,13 @@ impl Presentation {
             return layout;
         }
         self.layouts.iter().filter(|l| l.master == current.master).nth(1).map_or(layout, |l| l.id)
+    }
+
+    /// The layouts to look for one in where no slide says which: those of the first slide's master, then the others, each in the list's order.
+    /// The list is in the file's order, where a master no slide uses may come first (K0509).
+    pub fn layouts_in_use_first(&self) -> impl Iterator<Item = &Layout> {
+        let master = self.slides.first().and_then(|s| s.layout).and_then(|l| self.layout(l)).map(|l| l.master);
+        self.layouts.iter().filter(move |l| Some(l.master) == master).chain(self.layouts.iter().filter(move |l| Some(l.master) != master))
     }
 
     /// A copy of slide `slide` as slide `id`. Its shapes keep their ids

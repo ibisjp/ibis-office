@@ -11,7 +11,8 @@
 use std::collections::HashMap;
 use std::sync::{Arc, Condvar, Mutex};
 
-use ibis_calc::eval::Book;
+use ibis_calc::eval::Book as _;
+use ibis_doc_model::sheet_calc::OneSheet;
 use ibis_doc_model::{CellKind, CellRange, CellValue, CfKind, CfStyle, CfValue, Rgb, Sheet, SheetCell};
 
 /// A drawn data bar segment and optional axis line.
@@ -43,105 +44,6 @@ pub struct Overlay {
     pub(crate) bars: Vec<DataBarMark>,
     /// An icon: the cell, its colour and its shape (0 circle, 1 up, 2 side, 3 down).
     pub(crate) icons: Vec<((u32, u32), Rgb, u8)>,
-}
-
-/// One sheet as the calculation sees it, backed by [`Sheet::book_context`]
-/// for defined names, sheet names/indices, `date1904`, and cross-sheet cells.
-pub(crate) struct OneSheet<'a>(pub &'a Sheet);
-
-impl Book for OneSheet<'_> {
-    fn sheet_count(&self) -> usize {
-        self.0.book_context.sheets.len().max(1)
-    }
-    fn sheet_name(&self, sheet: usize) -> &str {
-        if let Some((name, _)) = self.0.book_context.sheets.get(sheet) {
-            name.as_str()
-        } else if sheet == self.0.book_context.sheet_index {
-            self.0.book_context.sheet_name.as_str()
-        } else {
-            ""
-        }
-    }
-    fn value(&self, sheet: usize, row: u32, column: u32) -> CellValue {
-        if sheet == self.0.book_context.sheet_index || self.0.book_context.sheets.is_empty() {
-            self.0.cell(row, column).map(|c| c.value.clone()).unwrap_or_default()
-        } else if let Some((_, cells)) = self.0.book_context.sheets.get(sheet) {
-            cells
-                .binary_search_by_key(&(row, column), |c| (c.row, c.column))
-                .ok()
-                .map(|i| &cells[i])
-                .or_else(|| cells.iter().find(|c| c.row == row && c.column == column))
-                .map(|c| c.value.clone())
-                .unwrap_or_default()
-        } else {
-            CellValue::Empty
-        }
-    }
-    fn formula(&self, sheet: usize, row: u32, column: u32) -> Option<&str> {
-        if sheet == self.0.book_context.sheet_index || self.0.book_context.sheets.is_empty() {
-            self.0.cell(row, column)?.formula.as_deref()
-        } else {
-            let (_, cells) = self.0.book_context.sheets.get(sheet)?;
-            let cell = cells
-                .binary_search_by_key(&(row, column), |c| (c.row, c.column))
-                .ok()
-                .map(|i| &cells[i])
-                .or_else(|| cells.iter().find(|c| c.row == row && c.column == column))?;
-            cell.formula.as_deref()
-        }
-    }
-    fn for_each_cell(&self, sheet: usize, area: (u32, u32, u32, u32), f: &mut dyn FnMut(u32, u32, &CellValue)) {
-        let cells = if sheet == self.0.book_context.sheet_index || self.0.book_context.sheets.is_empty() {
-            &self.0.cells
-        } else if let Some((_, cells)) = self.0.book_context.sheets.get(sheet) {
-            cells
-        } else {
-            return;
-        };
-        let (r0, c0, r1, c1) = area;
-        for c in cells {
-            if (r0..=r1).contains(&c.row) && (c0..=c1).contains(&c.column) && (!c.value.is_empty() || c.formula.is_some()) {
-                f(c.row, c.column, &c.value);
-            }
-        }
-    }
-    fn extent(&self, sheet: usize) -> (u32, u32) {
-        let cells = if sheet == self.0.book_context.sheet_index || self.0.book_context.sheets.is_empty() {
-            &self.0.cells
-        } else if let Some((_, cells)) = self.0.book_context.sheets.get(sheet) {
-            cells
-        } else {
-            return (0, 0);
-        };
-        cells.iter().fold((0, 0), |(r, c), x| (r.max(x.row + 1), c.max(x.column + 1)))
-    }
-    fn defined_name(&self, name: &str, sheet: Option<usize>) -> Option<String> {
-        let matches = |d: &&ibis_doc_model::DefinedName| d.name.eq_ignore_ascii_case(name);
-        if let Some(s) = sheet
-            && let Some(d) = self.0.book_context.defined_names.iter().filter(matches).find(|d| d.sheet == Some(s))
-        {
-            return Some(d.formula.clone());
-        }
-        self.0.book_context.defined_names.iter().filter(matches).find(|d| d.sheet.is_none()).map(|d| d.formula.clone())
-    }
-    fn date1904(&self) -> bool {
-        self.0.book_context.date1904
-    }
-    fn pivot_data(
-        &self,
-        _: usize,
-        row: u32,
-        column: u32,
-        data_field: &str,
-        fields: &[(&str, &str)],
-    ) -> Option<CellValue> {
-        for pivot in &self.0.pivots {
-            if pivot.contains_cell(row, column) {
-                return pivot.get_pivot_data(self.0, data_field, fields);
-            }
-        }
-        None
-    }
 }
 
 fn number(v: &CellValue) -> Option<f64> {
@@ -349,16 +251,23 @@ pub fn apply(sheet: &Sheet) -> Option<(Sheet, Overlay)> {
             if let Some(m) = moves.borrow().get(f) {
                 return *m;
             }
-            let up = f.to_uppercase();
-            let has_relative_name = sheet.book_context.defined_names.iter().any(|d| {
-                up.contains(&d.name.to_uppercase()) && {
-                    let nf = d.formula.trim_start_matches('=');
-                    let nbase = ibis_calc::formula::shift(nf, 0, 0);
-                    placed(nf)
-                        || nbase != ibis_calc::formula::shift(nf, 0, 1)
-                        || nbase != ibis_calc::formula::shift(nf, 1, 0)
+            // The names it uses, and the names they use (a name without a `$` is another cell in each cell).
+            let mut has_relative_name = false;
+            let mut seen: std::collections::HashSet<String> = Default::default();
+            let mut todo = vec![f];
+            while let Some(text) = todo.pop() {
+                for (_, word) in ibis_calc::formula::name_candidates(text) {
+                    if !seen.insert(word.to_lowercase()) {
+                        continue;
+                    }
+                    for d in sheet.book_context.defined_names.iter().filter(|d| d.name.eq_ignore_ascii_case(&word)) {
+                        let nf = d.formula.trim_start_matches('=');
+                        let nbase = ibis_calc::formula::shift(nf, 0, 0);
+                        has_relative_name |= placed(nf) || nbase != ibis_calc::formula::shift(nf, 0, 1) || nbase != ibis_calc::formula::shift(nf, 1, 0);
+                        todo.push(nf);
+                    }
                 }
-            });
+            }
             let base = ibis_calc::formula::shift(f, 0, 0);
             let m = if placed(f) || has_relative_name {
                 (false, false)
@@ -1067,7 +976,7 @@ mod tests {
                 state: Default::default(),
                 slide: Some(slide_id),
                 hidden: None,
-                other: false,
+                other: false, hidden_shapes: Vec::new(),
             });
             wb.names.push(DefinedName {
                 name: "_NAME_".into(),
@@ -1173,8 +1082,8 @@ mod tests {
         slide2.shapes.push(Shape::new(ShapeId(2), EmuRect::default(), ShapeKind::Sheet(Arc::new(sheet2))));
 
         let mut wb = Workbook::default();
-        wb.sheets.push(WorkbookSheet { name: "Sheet1".into(), state: Default::default(), slide: Some(s1_id), hidden: None, other: false });
-        wb.sheets.push(WorkbookSheet { name: "OtherSheet".into(), state: Default::default(), slide: Some(s2_id), hidden: None, other: false });
+        wb.sheets.push(WorkbookSheet { name: "Sheet1".into(), state: Default::default(), slide: Some(s1_id), hidden: None, other: false, hidden_shapes: Vec::new() });
+        wb.sheets.push(WorkbookSheet { name: "OtherSheet".into(), state: Default::default(), slide: Some(s2_id), hidden: None, other: false, hidden_shapes: Vec::new() });
         wb.names.push(DefinedName {
             name: "THRESHOLD".into(),
             sheet: None,

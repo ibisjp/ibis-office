@@ -213,7 +213,8 @@ fn area_tokens(r: &AreaRef, class: Class, cx: &Cx, refs: &mut Refs, out: &mut Ve
         return None;
     }
     let sheet = sheet_numbers(&r.sheet, own, refs)?;
-    let single = r.is_cell();
+    // (Corners fixed differently are both kept: `$A$1:$A1`, K0417.)
+    let single = r.is_cell() && r.start == r.end;
     match (sheet, single) {
         (None, true) => {
             out.push(class_bits(if cx.base.is_some() { 0x0C } else { 0x04 }, class));

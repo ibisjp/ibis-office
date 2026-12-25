@@ -9,8 +9,6 @@
 
 use std::rc::Rc;
 
-use fancy_regex::RegexBuilder;
-
 use super::{Func, arg_array, array_value, collect_values, err, number, numeric};
 use crate::eval::{Array, Ctx, Value, to_number, to_text};
 use crate::formula::Expr;
@@ -1025,22 +1023,23 @@ fn dollar(c: &mut Ctx, a: &[Expr]) -> Value {
             Ok(x) => x,
             Err(e) => return err(e),
         };
-        // The Japanese locale's currency has no decimals by default.
+        // The places: Excel's DOLLAR 2, Japanese Excel's YEN 0 (`numfmt::dollar_default_places`).
         let d = if n > 1 {
             match to_number(&v[1], c.date1904()) {
                 Ok(d) => d.trunc(),
                 Err(e) => return err(e),
             }
         } else {
-            0.0
+            f64::from(crate::numfmt::dollar_default_places(&crate::region::current()))
         };
         if d > 127.0 {
             return err(CellError::Value);
         }
-        let s = with_separators(x.abs(), d as i32, true);
         let r = super::math::round_toward(x, d as i32, super::math::Direction::Nearest);
-        // The Japanese currency format: ¥#,##0;¥-#,##0.
-        Value::Text(if r < 0.0 { format!("¥-{s}") } else { format!("¥{s}") })
+        // A value rounded to zero has no minus (Excel: DOLLAR(-0.4,0) is `$0`).
+        let r = if r == 0.0 { 0.0 } else { r };
+        // In the currency format of the region (GitHub #477: Excel writes the computer's currency).
+        Value::Text(crate::numfmt::dollar_text(r, d as i32))
     })
 }
 
@@ -1352,60 +1351,11 @@ fn arraytotext(c: &mut Ctx, a: &[Expr]) -> Value {
     Value::Text(out)
 }
 
-/// PCRE2 (Excel's engine) accepts only fixed-length lookbehinds (each top-level alternative of fixed length); Excel gives #VALUE! for
-/// `(?<=a+)b` (measured, #259). fancy-regex accepts some variable-length ones, so reject a lookbehind whose body has a `*`, `+`, `?`
-/// or `{n,}`/`{n,m}` quantifier (escapes and character classes skipped).
-fn has_variable_lookbehind(pattern: &str) -> bool {
-    let b: Vec<char> = pattern.chars().collect();
-    let mut i = 0;
-    // Stack of group kinds: true = a lookbehind.
-    let mut stack: Vec<bool> = Vec::new();
-    while i < b.len() {
-        match b[i] {
-            '\\' => i += 1,
-            '[' => {
-                // Skip the character class (a `]` first is literal).
-                i += 1;
-                if i < b.len() && b[i] == '^' {
-                    i += 1;
-                }
-                if i < b.len() && b[i] == ']' {
-                    i += 1;
-                }
-                while i < b.len() && b[i] != ']' {
-                    if b[i] == '\\' {
-                        i += 1;
-                    }
-                    i += 1;
-                }
-            }
-            '(' => {
-                let lb = b.get(i + 1) == Some(&'?') && b.get(i + 2) == Some(&'<') && matches!(b.get(i + 3), Some('=') | Some('!'));
-                stack.push(lb);
-                if b.get(i + 1) == Some(&'?') {
-                    // Skip the `?` of the group syntax so it is not read as a quantifier.
-                    i += 1;
-                }
-            }
-            ')' => {
-                stack.pop();
-            }
-            '*' | '+' | '?' if stack.iter().any(|&l| l) => return true,
-            '{' if stack.iter().any(|&l| l) => {
-                // {n} is fixed; {n,} and {n,m} are not.
-                let mut j = i + 1;
-                while j < b.len() && b[j] != '}' {
-                    if b[j] == ',' {
-                        return true;
-                    }
-                    j += 1;
-                }
-            }
-            _ => {}
-        }
-        i += 1;
-    }
-    false
+/// The regular expression of a formula (REGEXTEST, REGEXEXTRACT, REGEXREPLACE, and XLOOKUP and XMATCH's match_mode 3), made in this
+/// one place so that every function reads a pattern the same way: as Excel's PCRE2 (GitHub #494, `crate::pcre`). A pattern PCRE2 does
+/// not read, or a search past PCRE2's match limit, is #VALUE!.
+pub(crate) fn excel_regex(pattern: &str, case_insensitive: bool) -> Result<crate::pcre::Regex, CellError> {
+    crate::pcre::Regex::new(pattern, case_insensitive).map_err(|_| CellError::Value)
 }
 
 fn regextest(c: &mut Ctx, a: &[Expr]) -> Value {
@@ -1429,12 +1379,9 @@ fn regextest(c: &mut Ctx, a: &[Expr]) -> Value {
         if case_sens != 0.0 && case_sens != 1.0 {
             return err(CellError::Value);
         }
-        if has_variable_lookbehind(&pattern) {
-            return err(CellError::Value);
-        }
-        let re = match RegexBuilder::new(&pattern).case_insensitive(case_sens == 1.0).build() {
+        let re = match excel_regex(&pattern, case_sens == 1.0) {
             Ok(r) => r,
-            Err(_) => return err(CellError::Value),
+            Err(e) => return err(e),
         };
         match re.is_match(&text) {
             Ok(b) => Value::Bool(b),
@@ -1473,28 +1420,32 @@ fn regexextract(c: &mut Ctx, a: &[Expr]) -> Value {
     if case_sens != 0.0 && case_sens != 1.0 {
         return err(CellError::Value);
     }
-    if has_variable_lookbehind(&pattern) {
-        return err(CellError::Value);
-    }
-    let re = match RegexBuilder::new(&pattern).case_insensitive(case_sens == 1.0).build() {
+    let re = match excel_regex(&pattern, case_sens == 1.0) {
         Ok(r) => r,
-        Err(_) => return err(CellError::Value),
+        Err(e) => return err(e),
     };
 
     if return_mode == 0.0 {
-        match re.find(&text) {
-            Ok(Some(m)) => limit(m.as_str().to_string()),
+        match re.first(&text) {
+            Ok(Some(m)) => {
+                let (s, e) = m.get(0).unwrap();
+                limit(text[s..e].to_string())
+            }
             Ok(None) => err(CellError::NA),
             Err(_) => err(CellError::Value),
         }
     } else if return_mode == 1.0 {
-        let mut matches: Vec<Value> = Vec::new();
-        for m in re.find_iter(&text) {
-            match m {
-                Ok(m) => matches.push(Value::Text(m.as_str().to_string())),
-                Err(_) => return err(CellError::Value),
-            }
-        }
+        let all = match re.all(&text) {
+            Ok(all) => all,
+            Err(_) => return err(CellError::Value),
+        };
+        let matches: Vec<Value> = all
+            .iter()
+            .map(|m| {
+                let (s, e) = m.get(0).unwrap();
+                Value::Text(text[s..e].to_string())
+            })
+            .collect();
         if matches.is_empty() {
             err(CellError::NA)
         } else {
@@ -1507,17 +1458,15 @@ fn regexextract(c: &mut Ctx, a: &[Expr]) -> Value {
         }
     } else {
         // return_mode == 2.0: Capturing groups for first match
-        let num_groups = re.captures_len() - 1;
+        let num_groups = re.groups();
         if num_groups == 0 {
             return err(CellError::Value);
         }
-        match re.captures(&text) {
+        match re.first(&text) {
             Err(_) => err(CellError::Value),
             Ok(Some(caps)) => {
                 let items: Vec<Value> = (1..=num_groups)
-                    .map(|i| {
-                        caps.get(i).map_or(Value::Text(String::new()), |m| Value::Text(m.as_str().to_string()))
-                    })
+                    .map(|i| caps.get(i).map_or(Value::Text(String::new()), |(s, e)| Value::Text(text[s..e].to_string())))
                     .collect();
                 Value::Array(Rc::new(Array {
                     rows: 1,
@@ -1554,62 +1503,50 @@ fn regexreplace(c: &mut Ctx, a: &[Expr]) -> Value {
         if case_sens != 0.0 && case_sens != 1.0 {
             return err(CellError::Value);
         }
-        if has_variable_lookbehind(&pattern) {
-            return err(CellError::Value);
-        }
-        let re = match RegexBuilder::new(&pattern).case_insensitive(case_sens == 1.0).build() {
+        let re = match excel_regex(&pattern, case_sens == 1.0) {
             Ok(r) => r,
+            Err(e) => return err(e),
+        };
+        let captures = match re.all(&text) {
+            Ok(all) => all,
             Err(_) => return err(CellError::Value),
         };
-
-        {
-            let mut captures = Vec::new();
-            for m in re.captures_iter(&text) {
-                match m {
-                    Ok(m) => captures.push(m),
-                    Err(_) => return err(CellError::Value),
-                }
-            }
-            let count = captures.len();
-            if count == 0 {
-                return limit(text);
-            }
-            let target_idx = if occurrence == 0 {
-                // All matches: replace each, left to right.
-                let mut result = String::with_capacity(text.len());
-                let mut last = 0;
-                for m in &captures {
-                    let range = m.get(0).unwrap().range();
-                    result.push_str(&text[last..range.start]);
-                    m.expand(&replacement, &mut result);
-                    last = range.end;
-                }
-                result.push_str(&text[last..]);
-                return limit(result);
-            } else if occurrence > 0 {
-                (occurrence as usize) - 1
-            } else {
-                let rev_idx = occurrence.unsigned_abs() as usize;
-                if rev_idx <= count {
-                    count - rev_idx
-                } else {
-                    usize::MAX
-                }
-            };
-            if target_idx >= count {
-                return limit(text);
-            }
-            let m = &captures[target_idx];
-            let range = m.get(0).unwrap().range();
-            let mut expanded = String::new();
-            m.expand(&replacement, &mut expanded);
-
-            let mut result = String::with_capacity(text.len() + expanded.len());
-            result.push_str(&text[..range.start]);
-            result.push_str(&expanded);
-            result.push_str(&text[range.end..]);
-            limit(result)
+        let count = captures.len();
+        if count == 0 {
+            return limit(text);
         }
+        let target_idx = if occurrence == 0 {
+            // All matches: replace each, left to right.
+            let mut result = String::with_capacity(text.len());
+            let mut last = 0;
+            for m in &captures {
+                let (s, e) = m.get(0).unwrap();
+                result.push_str(&text[last..s.max(last)]);
+                re.expand(m, &text, &replacement, &mut result);
+                last = e.max(last);
+            }
+            result.push_str(&text[last..]);
+            return limit(result);
+        } else if occurrence > 0 {
+            (occurrence as usize) - 1
+        } else {
+            let rev_idx = occurrence.unsigned_abs() as usize;
+            if rev_idx <= count {
+                count - rev_idx
+            } else {
+                usize::MAX
+            }
+        };
+        if target_idx >= count {
+            return limit(text);
+        }
+        let m = &captures[target_idx];
+        let (s, e) = m.get(0).unwrap();
+        let mut result = String::with_capacity(text.len());
+        result.push_str(&text[..s]);
+        re.expand(m, &text, &replacement, &mut result);
+        result.push_str(&text[e..]);
+        limit(result)
     })
 }
 
@@ -1872,12 +1809,10 @@ mod tests {
         // 7, 8: an atomic group and a possessive quantifier do not backtrack.
         assert_eq!(eval_func("REGEXTEST", vec![t("aaa"), t("(?>a+)a")]), Value::Bool(false));
         assert_eq!(eval_func("REGEXTEST", vec![t("aaa"), t("a++a")]), Value::Bool(false));
-        // 9: Excel gives #VALUE! at once (0.12 s); whether from a match limit or another reason is not known. ibisOffice runs a
-        // pattern without lookaround or back references on the linear-time regex engine, so it gives the true answer (no
-        // match, FALSE) at once and never explodes. A known difference from Excel (reported on #259); what matters here is that it is fast.
+        // 9: Excel gives #VALUE! at once: PCRE2's match limit (#494: from 19 `a` on, measured). ibisOffice stops at the limit too, quickly.
         let start = crate::clock::monotonic_nanos();
         let res = eval_func("REGEXTEST", vec![Expr::Text(format!("{}b", "a".repeat(30))), t("(a+)+$")]);
-        assert_eq!(res, Value::Bool(false));
+        assert_eq!(res, Value::Error(CellError::Value));
         // (`None` in the browser: no timing there.)
         if let (Some(a), Some(b)) = (start, crate::clock::monotonic_nanos()) {
             assert!(b - a < 1_000_000_000);

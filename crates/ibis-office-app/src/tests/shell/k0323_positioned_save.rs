@@ -65,6 +65,8 @@ fn positioned_open_and_save() {
     assert_eq!(saved.slides[0].shapes[1].text_body().unwrap().text(), format!("{before}!"));
     let (a, b) = (ibis_formats::zip::Archive::new(&original).unwrap(), std::fs::read(&path).unwrap());
     let edited = ibis_formats::zip::Archive::new(&b).unwrap();
-    let same = a.names().into_iter().filter(|n| a.read(n).unwrap() == edited.read(n).unwrap()).count();
-    assert!(same + 2 >= a.names().len(), "only the part of the slide (and the like) changed: {same} of {} parts are the same", a.names().len());
+    // (The picture of the first page as it was is not saved after an edit, nor its relationship: PowerPoint does not keep it either, K0374.)
+    let kept: Vec<_> = a.names().into_iter().filter(|n| !n.starts_with("docProps/thumbnail") && n != "_rels/.rels").collect();
+    let same = kept.iter().filter(|n| a.read(n).unwrap() == edited.read(n).unwrap()).count();
+    assert!(same + 2 >= kept.len(), "only the part of the slide (and the like) changed: {same} of {} parts are the same", kept.len());
 }

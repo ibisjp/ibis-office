@@ -28,33 +28,33 @@ ibisOffice Word, Excel और PowerPoint दस्तावेज़ों क�
 <table>
   <tr>
     <td align="center" valign="top">
-      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.13/ibisOffice-0.8.13-Windows.zip">
+      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.14/ibisOffice-0.8.14-Windows.zip">
         <img src="../asset/download-windows.svg" alt="Windows के लिए डाउनलोड" height="54">
       </a><br>
-      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.13/ibisOffice-0.8.13-Windows.zip"><code>ibisOffice-0.8.13-Windows.zip</code></a><br>
+      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.14/ibisOffice-0.8.14-Windows.zip"><code>ibisOffice-0.8.14-Windows.zip</code></a><br>
       <small>Windows 10 / 11 (64-बिट)</small><br>
       <small>ARM64: नीचे दिया गया लिंक देखें</small>
     </td>
     <td align="center" valign="top">
-      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.13/ibisOffice-0.8.13-macOS.zip">
+      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.14/ibisOffice-0.8.14-macOS.zip">
         <img src="../asset/download-mac.svg" alt="Mac के लिए डाउनलोड" height="54">
       </a><br>
-      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.13/ibisOffice-0.8.13-macOS.zip"><code>ibisOffice-0.8.13-macOS.zip</code></a><br>
+      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.14/ibisOffice-0.8.14-macOS.zip"><code>ibisOffice-0.8.14-macOS.zip</code></a><br>
       <small>macOS 11 या उसके बाद (Apple silicon)</small>
     </td>
     <td align="center" valign="top">
-      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.13/ibisOffice-0.8.13-Linux.AppImage">
+      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.14/ibisOffice-0.8.14-Linux.AppImage">
         <img src="../asset/download-linux.svg" alt="Linux के लिए डाउनलोड" height="54">
       </a><br>
-      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.13/ibisOffice-0.8.13-Linux.AppImage"><code>ibisOffice-0.8.13-Linux.AppImage</code></a><br>
+      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.14/ibisOffice-0.8.14-Linux.AppImage"><code>ibisOffice-0.8.14-Linux.AppImage</code></a><br>
       <small>Linux x86_64</small>
     </td>
   </tr>
 </table>
 
-- **Windows**: `ibisOffice-0.8.13-Windows.zip` डाउनलोड करके अनज़िप करें, फिर `ibisOffice` फ़ोल्डर में `ibisOffice.exe` चलाएँ। Windows on ARM वाले PC (Snapdragon और अन्य) पर उसी तरीके से [`ibisOffice-0.8.10-Windows-arm64.zip`](https://github.com/ibisjp/ibis-office/releases/download/v0.8.10/ibisOffice-0.8.10-Windows-arm64.zip) का उपयोग करें।
-- **macOS**: `ibisOffice-0.8.13-macOS.zip` डाउनलोड करके अनज़िप करें, फिर `ibisOffice.app` को अपने Applications फ़ोल्डर में ले जाएँ।
-- **Linux**: `ibisOffice-0.8.13-Linux.AppImage` डाउनलोड करें, उसे प्रोग्राम के रूप में चलने की अनुमति दें (`chmod +x`), और डबल-क्लिक करें। प्रमुख डेस्कटॉप Linux वितरणों पर चलता है (glibc 2.31 या बाद का: Ubuntu, Debian, Fedora, Arch Linux आदि)। किसी इंस्टॉलेशन या FUSE की ज़रूरत नहीं है।
+- **Windows**: `ibisOffice-0.8.14-Windows.zip` डाउनलोड करके अनज़िप करें, फिर `ibisOffice` फ़ोल्डर में `ibisOffice.exe` चलाएँ। Windows on ARM वाले PC (Snapdragon और अन्य) पर उसी तरीके से [`ibisOffice-0.8.14-Windows-arm64.zip`](https://github.com/ibisjp/ibis-office/releases/download/v0.8.14/ibisOffice-0.8.14-Windows-arm64.zip) का उपयोग करें।
+- **macOS**: `ibisOffice-0.8.14-macOS.zip` डाउनलोड करके अनज़िप करें, फिर `ibisOffice.app` को अपने Applications फ़ोल्डर में ले जाएँ।
+- **Linux**: `ibisOffice-0.8.14-Linux.AppImage` डाउनलोड करें, उसे प्रोग्राम के रूप में चलने की अनुमति दें (`chmod +x`), और डबल-क्लिक करें। प्रमुख डेस्कटॉप Linux वितरणों पर चलता है (glibc 2.31 या बाद का: Ubuntu, Debian, Fedora, Arch Linux आदि)। किसी इंस्टॉलेशन या FUSE की ज़रूरत नहीं है।
   NixOS पर, [ibisOffice on NixOS](nixos.md) देखें (केवल अंग्रेज़ी में)।
 - **वेब संस्करण आज़माएँ**: ब्राउज़र में [playground](https://ibisjp.github.io/ibis-office/) खोलें — कोई इंस्टॉलेशन नहीं (WebGPU वाला ब्राउज़र चाहिए)। नमूना Word, Excel और PowerPoint दस्तावेज़ खोलें और तुरंत आज़माएँ।
 - **Changelog**: रिलीज़ नोट्स और हाल के अपडेट के लिए [CHANGELOG.md](../CHANGELOG.md) देखें।
@@ -84,7 +84,7 @@ ibisOffice एक विश्व-स्तरीय ओपन-सोर्स �
 - **दस्तावेज़ (.docx)**: अनुच्छेद और स्टाइल, बुलेट और नंबरिंग, टेबल, कॉलम, वर्टिकल टेक्स्ट, रूबी और पूर्वी एशियाई टाइपोग्राफ़ी, फ़ुटनोट और एंडनोट, हेडर और फ़ुटर, फ़ील्ड (पेज नंबर, विषय-सूचियाँ, इंडेक्स, क्रॉस-रेफ़रेंस), समीकरण (OMML, LaTeX, UnicodeMath), आकृतियाँ, इमेज, चार्ट, SmartArt, इंक एनोटेशन, ट्रैक चेंजेस और कमेंट, मेल मर्ज, कंटेंट कंट्रोल, दस्तावेज़ सुरक्षा, और फ़ॉर्मेट रूपांतरण (.doc, .rtf, .odt, .html, .txt, .pdf)।
 - **स्प्रेडशीट (.xlsx)**: 500 से अधिक वर्कशीट फ़ंक्शन, डायनामिक ऐरे और स्पिलिंग, `LET` और `LAMBDA`, स्ट्रक्चर्ड और 3D रेफ़रेंस, कंडीशनल फ़ॉर्मेटिंग (डेटा बार, कलर स्केल, आइकन सेट), नंबर फ़ॉर्मेट (जापानी युग और कस्टम फ़ॉर्मेट सहित), सेल के भीतर रिच टेक्स्ट और फ़्यूरिगाना, AutoFilter, मल्टी-कॉलम सॉर्ट, टेबल, PivotTable और PivotChart, स्लाइसर और टाइमलाइन, 2D/3D और Office 2016+ चार्ट (Waterfall, Treemap, Sunburst, Histogram, Pareto, Box & Whisker, Funnel), स्पार्कलाइन, फ़ॉर्म कंट्रोल, इंक एनोटेशन, डेटा वैलिडेशन, Flash Fill, कंसोलिडेशन, सबटोटल, What-If Analysis (Goal Seek, Data Tables, Scenario Manager, Forecast Sheet, Solver), Power Query डेटा टेबल, थ्रेडेड कमेंट और नोट्स, शीट और वर्कबुक सुरक्षा, और फ़ॉर्मेट रूपांतरण (.xls, .ods, .csv, .tsv, .txt, .html, .dif, .slk, .pdf)।
 - **प्रेज़ेंटेशन (.pptx)**: स्लाइड मास्टर, लेआउट, थीम और वेरिएंट, कस्टम स्लाइड आकार, सेक्शन, हेडर और फ़ुटर, स्पीकर नोट्स और हैंडआउट; आकृतियाँ (ECMA-376 की सभी 187 प्रीसेट ज्यामितियाँ, बूलियन मर्ज ऑपरेशन, वर्टेक्स एडिटिंग, 3D रोटेशन, बेवल और एक्सट्रूज़न), WordArt और टेक्स्ट इफ़ेक्ट, समीकरण, टेबल, चार्ट, SmartArt, चित्र (आकृति में क्रॉप, आर्टिस्टिक इफ़ेक्ट, बैकग्राउंड हटाना), 3D मॉडल, वीडियो और ऑडियो (ट्रिम, फ़ेड, बुकमार्क, क्लोज़्ड कैप्शन), इंक एनोटेशन, एक्शन बटन और ज़ूम लिंक; एनिमेशन (एंट्रेंस, एम्फ़सिस, एग्ज़िट, मोशन पाथ, ट्रिगर, चार्ट/SmartArt बिल्ड स्टेप), स्लाइड ट्रांज़िशन (Morph और साउंड इफ़ेक्ट सहित), स्लाइड शो और प्रेज़ेंटर व्यू (डुअल-डिस्प्ले, टेलीप्रॉम्पटर, लेज़र और पेन एनोटेशन), कस्टम शो, रिहर्सल और रिकॉर्डिंग प्रीव्यू, कमेंट, प्रेज़ेंटेशन तुलना, एक्सेसिबिलिटी चेकर, पासवर्ड एन्क्रिप्शन, और फ़ॉर्मेट रूपांतरण/एक्सपोर्ट (.ppt, .odp, .ppsx, .potx, .pdf, .png, एनिमेटेड .gif)।
-- **मैक्रो-सक्षम फ़ाइलें** (.docm, .xlsm, .pptm) भी खुलती और सहेजी जाती हैं। मैक्रो कभी नहीं चलते; वे जैसे हैं वैसे ही रखे जाते हैं।
+- **मैक्रो-सक्षम फ़ाइलें** (.docm, .xlsm, .pptm) भी खुलती और सहेजी जाती हैं। Windows, macOS और Linux पर **मैक्रो सक्षम करें** दबाने के बाद कार्यपुस्तिका के VBA मैक्रो चलाए, संपादित और डीबग किए जा सकते हैं; उससे पहले कोई मैक्रो नहीं चलता। यह सुविधा प्रायोगिक है। दस्तावेज़ों और प्रस्तुतियों के मैक्रो, और ब्राउज़र तथा फ़ोन पर सभी मैक्रो, जैसे हैं वैसे ही रखे जाते हैं और नहीं चलते।
 
 ### संगतता, नापी हुई — अंदाज़े से नहीं
 
@@ -191,7 +191,7 @@ npm install @ibisjp/ibis-office
 
 पैकेज [`@ibisjp/ibis-office`](https://www.npmjs.com/package/@ibisjp/ibis-office) में एडिटर और वह लोडर है जिसे आपका पेज इम्पोर्ट करता है। `npx ibis-office-copy public/ibisoffice` एडिटर को उस फ़ोल्डर में कॉपी करता है जिसे आपका सर्वर सर्व करता है, और `npm update` अगला रिलीज़ लाता है। npm के बिना, नीचे दिया आर्काइव इस्तेमाल करें।
 
-ब्राउज़र संस्करण स्टैटिक फ़ाइलों का समूह है। [`ibisOffice-0.8.13-Web.zip`](https://github.com/ibisjp/ibis-office/releases/download/v0.8.13/ibisOffice-0.8.13-Web.zip) डाउनलोड करें ([v0.8.13](https://github.com/ibisjp/ibis-office/releases/tag/v0.8.13) का ब्राउज़र संस्करण), उसे [उसके SHA-256](https://github.com/ibisjp/ibis-office/releases/download/v0.8.13/ibisOffice-0.8.13-Web.zip.sha256) से जाँचें, और अपने वेब सर्वर पर रखें। आपका पेज उसे `iframe` में लोड करता है और ibisOffice को कुछ फ़ंक्शन देता है (फ़ाइलों की सूची, खोलना और सहेजना); फ़ाइलें, साइन-इन और अनुमतियाँ आपके सिस्टम के पास रहती हैं, और एडिटर विज़िटर के ब्राउज़र में चलता है।
+ब्राउज़र संस्करण स्टैटिक फ़ाइलों का समूह है। [`ibisOffice-0.8.14-Web.zip`](https://github.com/ibisjp/ibis-office/releases/download/v0.8.14/ibisOffice-0.8.14-Web.zip) डाउनलोड करें ([v0.8.14](https://github.com/ibisjp/ibis-office/releases/tag/v0.8.14) का ब्राउज़र संस्करण), उसे [उसके SHA-256](https://github.com/ibisjp/ibis-office/releases/download/v0.8.14/ibisOffice-0.8.14-Web.zip.sha256) से जाँचें, और अपने वेब सर्वर पर रखें। आपका पेज उसे `iframe` में लोड करता है और ibisOffice को कुछ फ़ंक्शन देता है (फ़ाइलों की सूची, खोलना और सहेजना); फ़ाइलें, साइन-इन और अनुमतियाँ आपके सिस्टम के पास रहती हैं, और एडिटर विज़िटर के ब्राउज़र में चलता है।
 
 [Embedding the browser version](web-embedding.md) में डाउनलोड और जाँच, न्यूनतम सेटअप (फ़ाइलें कहाँ रखें, सर्वर सेटिंग, वह सबसे छोटा पेज जो दस्तावेज़ खोलता है) और हर विकल्प, फ़ंक्शन और इवेंट दिए गए हैं (केवल अंग्रेज़ी में)।
 

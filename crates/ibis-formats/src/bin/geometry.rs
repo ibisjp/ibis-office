@@ -88,12 +88,12 @@ fn run() -> Result<(), String> {
     let mut out_ranges = Vec::new();
     for spec in ranges {
         let (sheet_name, addr) = spec.rsplit_once('!').ok_or(format!("{spec}: 「シート名!A1:B2」の形で指定してください"))?;
-        let sheet_name = sheet_name.trim_matches('\'');
+        let sheet_name = ibis_calc::formula::unquote_sheet(sheet_name);
         let (index, slide) = presentation
             .slides
             .iter()
             .enumerate()
-            .find(|(_, s)| s.name.as_deref() == Some(sheet_name))
+            .find(|(_, s)| s.name.as_deref() == Some(sheet_name.as_str()))
             .ok_or(format!("{spec}: シート {sheet_name} がありません"))?;
         let sheet = slide
             .shapes

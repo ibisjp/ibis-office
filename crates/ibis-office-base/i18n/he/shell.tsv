@@ -663,6 +663,17 @@ file.cannot-write	לא ניתן לכתוב אל {path}: {error}
 file.save-failed	לא ניתן לשמור: {error}
 file.save-failed-dialog	שמירת הקובץ נכשלה.
 file.save-failed-detail	פרטים: {error}
+file.change-not-saved-yet	המסמך הזה כולל משהו שעדיין אי אפשר לשמור. ({error})
+file.change-not-saved-yet.undo	עדיין אי אפשר לשמור את השינוי הזה. יש לבטל אותו כדי לשמור את המסמך. ({error})
+file.original.lost	מיקום הקובץ המקורי אינו ידוע עוד. יש לשמור בשם אחר.
+file.original.missing	הקובץ המקורי לא נמצא. יש לשמור בשם אחר.
+file.original.denied	אין הרשאה לכתוב בקובץ המקורי (ההרשאה עלולה לאבוד גם כשהקובץ מועבר או נמחק). יש לשמור בשם אחר.
+file.original.full	אין די מקום פנוי במיקום השמירה.
+file.original.incomplete	לא ניתן היה לכתוב את הקובץ עד הסוף.
+file.original.restored	התוכן הקודם של הקובץ המקורי שוחזר.
+file.original.damaged	ייתכן שהקובץ המקורי ריק או חלקי. יש לשמור בשם אחר.
+file.partly-written	{written} יוצא, אך לא ניתן היה לייצא את {path}: {error}
+file.only-one-file	במכשיר זה כל ייצוא יכול לשמור קובץ אחד בלבד.
 file.export-failed	לא ניתן לייצא: {error}
 file.new-failed	לא ניתן ליצור קובץ חדש: {error}
 file.copy-name	עותק של {name}.{ext}
@@ -779,6 +790,14 @@ shell.autorecover.deleted	נמחק
 shell.autorecover.open-failed	לא ניתן לפתוח
 shell.autorecover.opened	קובץ השחזור האוטומטי נפתח. שמור אותו בשם
 shell.autorecover.recovered-name	[שוחזר] {file_name}
+shell.kept-file.not-saved	השינוי עדיין לא נשמר. השמירה תנוסה שוב באופן אוטומטי.
+shell.kept-file.in-use	אפליקציה אחרת משתמשת בקובץ, או שאין לך הרשאת כתיבה.
+shell.kept-file.read-only	הקובץ הוא לקריאה בלבד.
+shell.kept-file.disk-full	הדיסק מלא.
+shell.kept-file.broken	חלק מהקובץ פגום ולא ניתן היה לקרוא אותו. מה שנקרא ממשיך לשמש.
+shell.kept-file.emptied	הקובץ היה ריק, ולכן נעשה שימוש בברירות המחדל.
+shell.kept-file.keys-lost	הקובץ שמגן על המפתחות היה פגום ונוצר מחדש. יש להזין שוב את מפתחות ה-API של החיבורים האחרים.
+shell.kept-file.lost-at-quit	לא ניתן היה לשמור את השינוי האחרון בסגירה הקודמת של האפליקציה.
 file.without-macros-done	יוצא ללא מאקרו: {path}
 settings.save	שמירה
 settings.trust	מרכז האמון
@@ -798,6 +817,7 @@ settings.trust.links-warning	הצג סרגל אזהרה כשאני פותח חו
 settings.trust.links-note	ערכי הקישורים נשארים כפי שנשמרו לאחרונה. עדכן אותם מהסרגל או מנתונים > קישורי חוברות.
 settings.trust.macros	מאקרו
 settings.trust.macros-note	מאקרו VBA אינם מופעלים. קובץ עם מאקרו (.xlsm וכדומה) נשמר עם המאקרו כפי שהם.
+settings.trust.macros-note-desktop	פתיחת חוברת עבודה אינה מפעילה את פקודות המאקרו של VBA שבה. פועלות רק פקודות המאקרו של חוברת עבודה שבה לחצתם על „{enable}” בסרגל האזהרה. פקודות מאקרו במסמכים ובמצגות אינן מופעלות. כל קובץ נשמר עם פקודות המאקרו שלו כפי שהן.
 settings.qat.note	בחר את הפקודות שייכנסו לשורת הכותרת מעל סרגל הכלים, לצד ביטול ביצוע. אותו הדבר לשלושת הפורמטים; פקודה שאין למסמך אינה מוצגת בו.
 settings.qat.order	פקודות שנבחרו (סדר)
 settings.qat.add	הוסף
@@ -870,6 +890,8 @@ file.save-format.odp	מצגת OpenDocument (.odp)
 file.print-opened-pdf	ה-PDF נפתח ביישום ברירת המחדל
 menu.window	חלון
 window.open-in-word	פתח ב-Word
+window.open-in-ichitaro	פתח ב-Ichitaro
+window.open-in-ichitaro.name	Ichitaro
 window.open-in-excel	פתח ב-Excel
 window.open-in-powerpoint	פתח ב-PowerPoint
 window.open-in-office.confirm-title	אישור
@@ -903,6 +925,7 @@ hyperlink.remove	הסר קישור
 autocorrect.tab.settings	הגדרות
 autocorrect.tab.dictionary	מילון החלפות
 theme.custom-editor	ערוך צבעים מותאמים אישית
+theme.customize-fonts	התאמה אישית של גופנים
 theme.palette-list	ערכות צבעים
 math.editor.title	משוואה
 math.editor.hint	הזן משוואה ב-UnicodeMath או ב-LaTeX
@@ -963,6 +986,7 @@ shell.comments.save-hint-other	Ctrl+Enter לשמירה
 shell.menu-search.history	היסטוריה
 shell.menu-search.commands	פקודות
 file.modify-locked-no-overwrite	לקובץ זה נדרשת סיסמה לשינוי, ולכן לא ניתן לשכתב אותו. השתמש בשמור בשם
+file.reading-again-no-overwrite	הקובץ השתנה באפליקציה אחרת ונטען מחדש. שמור שוב לאחר סיום הטעינה
 start.update	עדכן את ibisOffice
 start.version	גרסה {version}
 shell.open-failed.title	לא ניתן לפתוח את הקובץ
@@ -1289,6 +1313,8 @@ shell.host-file.error-rename	לא ניתן לשנות את שם הקובץ.
 shell.host-file.error-path-title	לא ניתן לקבל את הנתיב
 shell.host-file.error-path	לא ניתן לקבל את הנתיב.
 shell.infobar.host.readonly.title	לקריאה בלבד
+shell.infobar.read-only-recommended.message	קובץ זה מוגדר להיפתח לקריאה בלבד.
+shell.infobar.read-only-recommended.edit	עריכה
 shell.infobar.host.readonly.message	מסמך זה לקריאה בלבד.
 shell.infobar.host.save-as	שמור בשם
 shell.infobar.host.notice.title	הודעה
@@ -1303,6 +1329,9 @@ shell.web-pdf.pictures-skipped	בגרסת הדפדפן, הגדרות ההדפס�
 shell.web-pdf.missing-glyphs#one	לא ניתן היה לקבל את נתוני הגופנים, ולכן {count} תו חסר ב-PDF
 shell.web-pdf.missing-glyphs#two	לא ניתן היה לקבל את נתוני הגופנים, ולכן {count} תווים חסרים ב-PDF
 shell.web-pdf.missing-glyphs#other	לא ניתן היה לקבל את נתוני הגופנים, ולכן {count} תווים חסרים ב-PDF
+shell.web-pdf.missing-pictures#one	לא ניתן היה לקרוא תמונה {count}, והיא חסרה ב-PDF
+shell.web-pdf.missing-pictures#two	לא ניתן היה לקרוא {count} תמונות, והן חסרות ב-PDF
+shell.web-pdf.missing-pictures#other	לא ניתן היה לקרוא {count} תמונות, והן חסרות ב-PDF
 shell.host.export-not-allowed	ייצוא בפורמט זה כבוי.
 shell.host.local-save-refused	הקובץ לא נשמר במחשב זה.
 shell.infobar.signature.title	חתימה דיגיטלית
@@ -1318,6 +1347,10 @@ shell.signature.report.head	חתימה {n} ({part}): {result}
 shell.signature.report.signer	  החותם (השם שכתוב בתעודה): {name}
 shell.signature.report.value	  ערך החתימה: {state}
 shell.signature.report.trust	  תעודה: {state}
+shell.signature.report.timestamp	  חותמת זמן: {time} ({state})
+shell.signature.report.timestamp-no-time	  חותמת זמן: {state}
+shell.signature.report.timestamp-none	  חותמת זמן: אין
+shell.signature.report.timestamp-tsa-trust	  תעודת רשות חותמת הזמן: {state}
 shell.signature.trust.checking	בודק...
 shell.signature.trust.trusted	מהימנה (נבדקה מול מאגר האמון של מערכת ההפעלה; אין בעיה בשרשרת, בביטול או בתקופת התוקף)
 shell.signature.trust.revocation-unknown	השרשרת מהימנה, אך לא ניתן היה לבדוק ביטול
@@ -1336,12 +1369,13 @@ shell.signature.report.content-type-changed	  חלקים שסוג התוכן ש�
 shell.signature.report.unlisted-relationships	  קשרים שנוספו אחרי החתימה: {count} (Microsoft Office מכריז על קובץ כזה כלא תקין)
 shell.signature.report.duplicate-names	  לקובץ יש שני חלקים ששמותיהם נבדלים רק באותיות גדולות וקטנות (לא תקין בחבילה): לא נבדק איזה מהם חתום
 shell.signature.report.uncovered-by-all	חלקים שאף חתימה בקובץ אינה מפרטת: {count}
-shell.signature.report.notice	מה נבדק: ערך החתימה, התקצירים של החלקים שהחתימה מכסה, ומהימנות תעודת החותם (שרשרת, ביטול ותקופת תוקף, לפי מאגר האמון של מערכת ההפעלה). חותמות זמן ושאלה אם החתימה מכסה את כל המסמך לא נבדקו, ולכן זו אינה קביעה שהחתימה תקפה. כדי לבדוק את המסמך לאחר עריכה, שמור אותו ופתח מחדש את הקובץ השמור.
+shell.signature.report.notice	מה נבדק: ערך החתימה, התקצירים של החלקים שהחתימה מכסה, מהימנות תעודת החותם (שרשרת, ביטול ותקופת תוקף, לפי מאגר האמון של מערכת ההפעלה) וחותמות זמן אם קיימות. זו אינה קביעה משפטית שהחתימה תקפה. כדי לבדוק את המסמך לאחר עריכה, שמור אותו ופתח מחדש את הקובץ השמור.
 shell.signature.result.consistent	ערך החתימה והתקצירים תואמים
 shell.signature.result.mismatch	משהו אינו תואם (ייתכן שהקובץ שונה לאחר החתימה)
 shell.signature.result.unsupported	אלגוריתם או טרנספורמציה אינם נתמכים, ולכן לא ניתן היה לבדוק חלק מהחלקים
 shell.signature.result.uninspectable	לא ניתן היה לבדוק חלק מהחלקים
 shell.signature.result.malformed	החתימה פגומה ({reason})
+shell.signature.timestamp.malformed	מבנה לא תקין
 shell.signature.check.match	תואם
 shell.signature.check.mismatch	אינו תואם
 shell.signature.check.part-missing	החלק חסר
@@ -1352,6 +1386,7 @@ shell.signature.reason.no-key	לחתימה אין תעודה או מפתח
 shell.signature.reason.bad-key	לא ניתן לקרוא את התעודה
 shell.signature.reason.target-missing	היעד אינו קיים
 shell.signature.reason.not-xml	זה אינו XML
+shell.signature.reason.bad-token	לא ניתן לקרוא את אסימון חותמת הזמן
 shell.signature.malformed.relationships	לא ניתן לקרוא חלק של קשרים
 shell.signature.malformed.origin-missing	יש חלקי חתימה, אבל אין קשר למקור החתימות
 shell.signature.malformed.origin-part-missing	חלק מקור החתימות חסר
@@ -1602,6 +1637,10 @@ xdw.error.unsupported-drawing	בעמוד יש שרטוט שאינו נתמך.
 xdw.error.limit	מסמך DocuWorks זה חורג מהמגבלות לקריאה.
 settings.document.marks	תווי עיצוב
 settings.document.marks-note	בחר את תווי העיצוב שחלון המסמך מציג תמיד. הלחצן ¶ מציג את כולם, גם את אלה שלא נבחרו כאן.
+settings.document.dark-page.off	כבוי
+settings.document.dark-page.follow-appearance	לפי המראה
+settings.document.dark-page.always	תמיד פעיל
+settings.document.dark-page-note	התנהגות ברירת המחדל של "מצב כהה (עמוד)" בעת פתיחת מסמכים. הדפסה וייצוא ל-PDF נשארים תמיד על דף לבן.
 settings.spreadsheet.sheet-list	רשימת גיליונות
 settings.spreadsheet.sheet-list-search-min	הצג את תיבת החיפוש מכמות גיליונות זו
 settings.spreadsheet.sheet-list-search-min-unit	גיליונות
@@ -2142,6 +2181,9 @@ settings.multiple-files	מספר קבצים
 settings.multiple-files.tab	כרטיסיות
 settings.multiple-files.window	חלונות נפרדים
 settings.multiple-files.note	בחר אם לפתוח מספר קבצים ככרטיסיות באותו חלון או בחלונות נפרדים. השינוי יחול על הקבצים הבאים שייפתחו.
+settings.startup-window-size	גודל חלון בהפעלה
+settings.startup-window-size.start-fixed	חלון התחלה קבוע, זכירת חלונות עריכה
+settings.startup-window-size.remember-all	זכור הכול
 tab.new	כרטיסייה חדשה
 tab.new-menu	כרטיסייה חדשה לפי סוג
 tab.close	סגור כרטיסייה
@@ -2260,4 +2302,16 @@ a11y.target.slide	שקופית {n}
 a11y.target.picture	תמונה
 a11y.target.shape	צורה
 a11y.target.chart	תרשים
-quicklook.table-preview-limit	התצוגה המקדימה מציגה עד 1000 שורות.
+quicklook.table-preview-head#one	התצוגה המקדימה מציגה את השורה הראשונה.
+quicklook.table-preview-head#two	התצוגה המקדימה מציגה את {n} השורות הראשונות.
+quicklook.table-preview-head#other	התצוגה המקדימה מציגה את {n} השורות הראשונות.
+dicom.profile.load	טעינת פרופיל…
+dicom.profile.bad	לא ניתן לקרוא את הקובץ שנבחר כפרופיל התממה (אובייקט JSON). ההגדרות לא שונו.
+dicom.profile.unreadable-tags	לא ניתן לקרוא את התגים האלה של הפרופיל והם לא יוסרו: {tags}
+dicom.profile.outside	אזורי פרופיל מחוץ לתמונה (לא נוספו): {count}
+dicom.profile.loaded	הפרופיל נטען: {name}
+settings.trust.vba-trusted	חוברות עבודה מהימנות עם מאקרו
+settings.trust.vba-clear-all	נקה את כל פקודות המאקרו המהימנות
+settings.trust.vba-cleared	כל רשומות המאקרו המהימנות נוקו.
+view.show-markdown-source	הצג מקור Markdown
+shell.host.read-only	לא ניתן לשנות מסמך שנפתח לקריאה בלבד

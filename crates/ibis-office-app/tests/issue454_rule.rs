@@ -73,7 +73,7 @@ const LITERALS: &[(&str, usize, &str)] = &[
     ("ibis-office-docx/src/cell_borders.rs", 2, "a list whose labels go through number_text"),
     ("ibis-office-docx/src/flow_layout.rs", 4, "the balloon of a tracked change (the page, not a field)"),
     ("ibis-office-docx/src/paragraph_decorations.rs", 2, "a list whose labels go through number_text"),
-    ("ibis-office-docx/src/table_formula_panel.rs", 2, "the code of a number format"),
+    ("ibis-office-docx/src/table_formula_panel.rs", 1, "the code of a number format"),
     ("ibis-office-docx/src/tab_panel.rs", 1, "format_pt is number_text"),
     ("ibis-office-docx/src/toolbar.rs", 2, "spacing() gives its label to number_text"),
     ("ibis-office-xlsx/src/analysis_panel.rs", 7, "the first values of the fields, set with number_text"),

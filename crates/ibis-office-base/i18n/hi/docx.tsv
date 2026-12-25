@@ -367,7 +367,7 @@ docx.toolbar.subtitle	उपशीर्षक
 docx.toolbar.heading-1	शीर्षक 1
 docx.toolbar.heading-2	शीर्षक 2
 docx.toolbar.heading-3	शीर्षक 3
-docx.toolbar.automatic-black	स्वचालित (काला)
+docx.toolbar.automatic-color	स्वचालित
 docx.toolbar.bright-green	चमकीला हरा
 docx.toolbar.pink	गुलाबी
 docx.toolbar.gray-25-percent	ग्रे 25%
@@ -845,6 +845,7 @@ docx.design.theme-fonts.arial	Arial
 docx.design.theme-fonts.times	Times New Roman
 docx.design.theme-fonts.century-gothic	Century Gothic
 docx.design.theme-fonts.meiryo	Meiryo
+docx.design.theme-fonts.customize	फ़ॉन्ट अनुकूलित करें…
 docx.design.set-as-default	डिफ़ॉल्ट के रूप में सेट करें
 docx.design.set-as-default.done	वर्तमान शैलियाँ और थीम नए दस्तावेज़ों के लिए डिफ़ॉल्ट के रूप में सेट हो गईं।
 docx.toolbar.right-left-text-direction	दाएँ-से-बाएँ टेक्स्ट दिशा
@@ -921,9 +922,6 @@ docx.read-only-recommended	केवल-पठन की सिफ़ारि�
 docx.infobar.final.title	अंतिम के रूप में चिह्नित
 docx.infobar.final.message	एक लेखक ने संपादन से बचने के लिए इस दस्तावेज़ को अंतिम के रूप में चिह्नित किया है।
 docx.infobar.final.edit-anyway	फिर भी संपादित करें
-docx.infobar.readonly.title	केवल-पठन की सिफ़ारिश
-docx.infobar.readonly.message	लेखक चाहते हैं कि आप बदलाव करने की ज़रूरत न हो तो इसे केवल-पठन में खोलें।
-docx.infobar.readonly.enable-editing	संपादन सक्षम करें
 docx.infobar.readmode.title	पठन मोड
 docx.infobar.readmode.message	दस्तावेज़ केवल-पठन मोड में दिखाया जा रहा है।
 docx.infobar.readmode.exit	प्रिंट लेआउट पर लौटें
@@ -2462,3 +2460,12 @@ docx.borders-shading.table	तालिका
 docx.borders-shading.paragraph	अनुच्छेद
 docx.ruby-panel.help-mouse	पूर्वावलोकन में आधार पाठ चुनें और राइट-क्लिक से जोड़ें। लाल ऊर्ध्वाधर रेखा दिखने पर राइट-क्लिक से विभाजित करें।
 docx.ruby-panel.help-touch	पूर्वावलोकन में आधार पाठ चुनें और देर तक दबाने से जोड़ें। लाल ऊर्ध्वाधर रेखा दिखने पर देर तक दबाने से विभाजित करें।
+docx.export-fhir-json	HL7 FHIR दस्तावेज़ (.json)…
+docx.fhir-exported	HL7 FHIR बंडल निर्यात किया गया: {path}
+docx.white-space.hide-tooltip	सफ़ेद स्थान छिपाने के लिए डबल-क्लिक करें
+docx.white-space.show-tooltip	सफ़ेद स्थान दिखाने के लिए डबल-क्लिक करें
+docx.shape.cannot-group-chart	चार्ट को अन्य आकृतियों के साथ समूहित नहीं किया जा सकता
+docx.find.text-boxes-not-recorded	परिवर्तनों को ट्रैक करते समय टेक्स्ट बॉक्स का टेक्स्ट बदला नहीं जा सकता। ट्रैकिंग बंद करके फिर से प्रयास करें।
+docx.table.sort-merged	इन पंक्तियों को क्रमबद्ध नहीं किया जा सकता क्योंकि इनके कुछ कक्ष मर्ज किए गए हैं। ऊपर-नीचे मर्ज किए गए कक्षों को विभाजित करें।
+docx.text-box.table-rows-stay	टेक्स्ट बॉक्स में तालिका की पंक्तियाँ और कक्ष टेक्स्ट संपादित करके नहीं बदले जा सकते
+docx.controls-made-rich	सहेज दिया गया। केवल टेक्स्ट वाले इन नियंत्रणों में ऐसी चीज़ें थीं जो इनमें नहीं रखी जा सकतीं (जैसे लिंक), इसलिए इन्हें रिच टेक्स्ट में बदल दिया गया: {controls}

@@ -1,0 +1,40 @@
+# The typeface Word draws a run in whose typeface Word's PC lacks, by the run's typeface name (not by the font table's panose, family, pitch or sig: those of
+# Myriad Pro, Futura, Minion Pro and Zzq Sans were changed with no other typeface drawn). README: word-name-stand-ins.md.
+# name	Windows Word 16.0.20625 (the typeface of its PDF)	Word for Mac 16.115.3 (itself: the typeface of the name, which macOS has)
+Courier	Courier New	Courier New
+ArialMT	Arial	Arial
+Arial-BoldMT	Arial	Arial
+Arial-ItalicMT	Arial	Arial
+Arial-BoldItalicMT	Arial	Arial
+Arial MT	Arial	Arial
+Arial (W1)	Arial	Arial
+Arial Unicode MS	Arial	itself
+Liberation Sans	Arial	Arial
+Helv	Arial	Arial
+Helvetica Neue	Arial	itself
+HelveticaNeue	Arial	Arial
+Helvetica Neue Medium	Arial	itself
+Helvetica Neue LT Pro 55 Roman	Arial	Arial
+Helvetica Neue LT Pro 45 Light	Arial	Arial
+HelveticaNeueLT Pro 55 Roman	Arial	Arial
+HelveticaNeueLT Pro 65 Md	Arial	Arial
+Geneva	Arial	itself
+Andalus	Arial	Arial
+PT Astra Serif	Arial	Arial
+Lucida Grande	Segoe UI	itself
+Myriad Pro	Segoe UI	Segoe UI
+Liberation Serif	Times New Roman	Times New Roman
+CG Times	Times New Roman	Times New Roman
+CG Times (W1)	Times New Roman	Times New Roman
+TimesLT	Times New Roman	Times New Roman
+Times New Roman CYR	Times New Roman	Times New Roman
+New York	Times New Roman	Times New Roman
+Palatino	Palatino Linotype	itself
+DejaVu Sans Mono	Verdana	Verdana
+Baskerville	Baskerville Old Face	itself
+Stencil Std	Impact	Impact
+Adobe Garamond Pro	Garamond	Garamond
+MS Sans Serif	Microsoft Sans Serif	Microsoft Sans Serif
+Albertus Medium	Eras Medium ITC	Eras Medium ITC
+Avenir Book	Tw Cen MT	itself
+Copperplate Gothic Light	itself	Copperplate

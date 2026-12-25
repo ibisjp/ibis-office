@@ -144,6 +144,17 @@ file.cannot-write	{path} に書き込めません: {error}
 file.save-failed	保存できませんでした: {error}
 file.save-failed-dialog	ファイルの保存に失敗しました。
 file.save-failed-detail	詳細: {error}
+file.change-not-saved-yet	{error}
+file.change-not-saved-yet.undo	{error}
+file.original.lost	元のファイルの場所が分からなくなりました。別の名前で保存してください。
+file.original.missing	元のファイルが見つかりません。別の名前で保存してください。
+file.original.denied	元のファイルに書き込む許可がありません（ファイルを移動・削除したときも、許可が無くなることがあります）。別の名前で保存してください。
+file.original.full	保存先の空き容量が足りません。
+file.original.incomplete	最後まで書き込めませんでした。
+file.original.restored	元のファイルは、前の内容に戻しました。
+file.original.damaged	元のファイルは、空か、途中までの内容になっているおそれがあります。別の名前で保存してください。
+file.partly-written	「{written}」は書き出しましたが、「{path}」は書き出せませんでした: {error}
+file.only-one-file	この端末では、1 回の書き出しで保存できるファイルは 1 つだけです。
 file.export-failed	書き出せませんでした: {error}
 file.new-failed	新しいファイルを作れませんでした: {error}
 file.copy-name	{name} のコピー.{ext}
@@ -777,6 +788,14 @@ shell.autorecover.deleted	削除しました
 shell.autorecover.open-failed	開けませんでした
 shell.autorecover.opened	自動回復のファイルを開きました。名前を付けて保存してください
 shell.autorecover.recovered-name	[回復済み] {file_name}
+shell.kept-file.not-saved	変更をまだ保存できていません。保存できるまで、自動でやり直します。
+shell.kept-file.in-use	ほかのアプリがファイルを使用しているか、書き込む権限がありません。
+shell.kept-file.read-only	ファイルが読み取り専用になっています。
+shell.kept-file.disk-full	ディスクの空き容量が足りません。
+shell.kept-file.broken	ファイルの一部が壊れていて、読み込めませんでした。読み込めた分はそのまま使えます。
+shell.kept-file.emptied	ファイルが空になっていたため、既定の状態で始めました。
+shell.kept-file.keys-lost	キーを保護するファイルが壊れていたため、作り直しました。ほかの接続の API キーは、入力し直してください。
+shell.kept-file.lost-at-quit	前回の終了時に、最後の変更を保存できませんでした。
 file.without-macros-done	マクロなしで書き出しました: {path}
 settings.save	保存
 settings.trust	セキュリティ センター
@@ -796,6 +815,7 @@ settings.trust.links-warning	他のブックへのリンクがあるブックを
 settings.trust.links-note	リンクの値は最後に保存されたままです。バーの「値を更新」か、データ > ブックのリンクで更新します。
 settings.trust.macros	マクロ
 settings.trust.macros-note	VBA マクロは実行しません。マクロを含むファイル（.xlsm など）は、マクロをそのまま残して保存します。
+settings.trust.macros-note-desktop	ブックを開いただけでは、VBA マクロは動きません。警告のバーの「{enable}」を押したブックのマクロだけが動きます。文書とプレゼンテーションのマクロは実行しません。どのファイルのマクロも、そのまま残して保存します。
 settings.qat.note	ツール バーの上のタイトル行（元に戻す・やり直しの隣）に置くコマンドを選びます。3 つの形式で共通です。開いている文書にないコマンドは、その文書では表示されません。
 settings.qat.order	選択したコマンドの並び順
 settings.qat.add	追加
@@ -864,6 +884,8 @@ file.save-format.odp	OpenDocument プレゼンテーション (.odp)
 file.print-opened-pdf	PDF を既定のアプリで開きました
 menu.window	ウィンドウ
 window.open-in-word	Wordで開く
+window.open-in-ichitaro	一太郎で開く
+window.open-in-ichitaro.name	一太郎
 window.open-in-excel	Excelで開く
 window.open-in-powerpoint	PowerPointで開く
 window.open-in-office.confirm-title	確認
@@ -897,6 +919,7 @@ hyperlink.remove	リンクを削除
 autocorrect.tab.settings	設定
 autocorrect.tab.dictionary	補正辞書
 theme.custom-editor	カスタム配色の編集
+theme.customize-fonts	フォントのカスタマイズ
 theme.palette-list	配色
 math.editor.title	数式
 math.editor.hint	数式（UnicodeMath または LaTeX）を入力
@@ -957,6 +980,7 @@ shell.comments.save-hint-other	Ctrl+Enterで保存
 shell.menu-search.history	履歴
 shell.menu-search.commands	コマンド
 file.modify-locked-no-overwrite	書き込みパスワードが必要なため、このファイルには上書きできません。名前を付けて保存してください
+file.reading-again-no-overwrite	ほかのアプリで変更されたファイルを読み込み直しています。読み込みが終わってから、もう一度保存してください
 start.update	ibisOffice を更新する
 start.version	ver.{version}
 shell.open-failed.title	ファイルを開けませんでした
@@ -1283,6 +1307,8 @@ shell.host-file.error-rename	名前を変更できませんでした。
 shell.host-file.error-path-title	パスを取得できません
 shell.host-file.error-path	パスを取得できませんでした。
 shell.infobar.host.readonly.title	読み取り専用
+shell.infobar.read-only-recommended.message	ファイルに読み取り専用設定がされています。
+shell.infobar.read-only-recommended.edit	編集
 shell.infobar.host.readonly.message	この文書は読み取り専用です。
 shell.infobar.host.save-as	名前を付けて保存
 shell.infobar.host.notice.title	お知らせ
@@ -1295,6 +1321,7 @@ shell.web-pdf.exported	PDF を書き出しました
 shell.web-pdf.print-opened	PDF を新しいタブで開きました。ブラウザーの印刷で印刷してください
 shell.web-pdf.pictures-skipped	ブラウザー版では、色・枠・配布資料・ノート・アウトラインの印刷設定は PDF に反映されません。ページをそのまま PDF にしました
 shell.web-pdf.missing-glyphs#other	書体のデータが取れず、{count} 文字を PDF に入れられませんでした
+shell.web-pdf.missing-pictures#other	読み込めなかった画像 {count} 個を PDF に入れられませんでした
 shell.host.export-not-allowed	この形式での書き出しは、使えないように設定されています。
 shell.host.local-save-refused	このパソコンには保存できませんでした。
 shell.infobar.signature.title	電子署名
@@ -1310,6 +1337,10 @@ shell.signature.report.head	署名 {n}（{part}）：{result}
 shell.signature.report.signer	　署名者（証明書に書かれた名前）：{name}
 shell.signature.report.value	　署名値：{state}
 shell.signature.report.trust	　証明書：{state}
+shell.signature.report.timestamp	　タイムスタンプ：{time}（{state}）
+shell.signature.report.timestamp-no-time	　タイムスタンプ：{state}
+shell.signature.report.timestamp-none	　タイムスタンプ：なし
+shell.signature.report.timestamp-tsa-trust	　タイムスタンプ局の証明書：{state}
 shell.signature.trust.checking	確認中…
 shell.signature.trust.trusted	信頼できます（OS の信頼のストアで確認。発行元の鎖・失効・有効期間に問題なし）
 shell.signature.trust.revocation-unknown	発行元の鎖は信頼できますが、失効を確認できませんでした
@@ -1328,12 +1359,13 @@ shell.signature.report.content-type-changed	　署名したときと内容の種
 shell.signature.report.unlisted-relationships	　署名の後に足された関係：{count} 件（Microsoft Office は、このような文書を無効と判定します）
 shell.signature.report.duplicate-names	　大文字小文字だけ違う部品名が 2 つあります（パッケージとして正しくありません）：どちらが署名されているかは確かめていません
 shell.signature.report.uncovered-by-all	どの署名も覆っていない部品：{count} 件
-shell.signature.report.notice	確認したのは、署名値と、署名が対象にする部分のダイジェストの一致と、署名した証明書の信頼（OS の信頼のストアによる鎖・失効・有効期間）です。タイムスタンプと、署名が文書全体を対象にしているかは確認していないため、署名が有効であるという判定ではありません。編集後の状態は、保存したファイルを開き直して確認してください。
+shell.signature.report.notice	確認したのは、署名値と、署名が対象にする部分のダイジェストの一致、署名した証明書の信頼（OS の信頼のストアによる鎖・失効・有効期間）、タイムスタンプ（ある場合）です。法律上の有効性までは判定しません。編集後の状態は、保存したファイルを開き直して確認してください。
 shell.signature.result.consistent	署名値とダイジェストは一致しています
 shell.signature.result.mismatch	一致しない部分があります（署名の後で変更された可能性があります）
 shell.signature.result.unsupported	未対応のアルゴリズムや変換があり、確認できない部分があります
 shell.signature.result.uninspectable	確認できない部分があります
 shell.signature.result.malformed	署名の構造が不正です（{reason}）
+shell.signature.timestamp.malformed	形式が不正です
 shell.signature.check.match	一致
 shell.signature.check.mismatch	一致しません
 shell.signature.check.part-missing	対象の部品がありません
@@ -1344,6 +1376,7 @@ shell.signature.reason.no-key	署名に証明書も鍵もありません
 shell.signature.reason.bad-key	証明書を読めません
 shell.signature.reason.target-missing	参照先がありません
 shell.signature.reason.not-xml	XML ではありません
+shell.signature.reason.bad-token	タイムスタンプのトークンを読めません
 shell.signature.malformed.relationships	関係の部品を読めません
 shell.signature.malformed.origin-missing	署名の部品はあるが、署名の起点への関係がありません
 shell.signature.malformed.origin-part-missing	署名の起点の部品がありません
@@ -1586,6 +1619,10 @@ xdw.error.unsupported-drawing	対応していない描画が含まれていま�
 xdw.error.limit	DocuWorks 文書が読み込みの上限を超えています。
 settings.document.marks	編集記号
 settings.document.marks-note	文書画面に常に表示する編集記号を選びます。¶ ボタンはここで選ばなかった記号も含めてすべて表示します。
+settings.document.dark-page.off	オフ
+settings.document.dark-page.follow-appearance	外観に合わせる
+settings.document.dark-page.always	常にオン
+settings.document.dark-page-note	文書を開いたときの「ダークモード（ページ）」の既定動作です。印刷や PDF 書き出しは白紙のまま変わりません。
 settings.spreadsheet.sheet-list	シート一覧
 settings.spreadsheet.sheet-list-search-min	検索欄を表示するシート数
 settings.spreadsheet.sheet-list-search-min-unit	枚以上
@@ -2086,6 +2123,9 @@ settings.multiple-files	複数ファイル
 settings.multiple-files.tab	タブ
 settings.multiple-files.window	別ウィンドウ
 settings.multiple-files.note	複数のファイルを開くときに、同じウィンドウのタブで開くか、別のウィンドウで開くかを選びます。切り替えると次回以降に開くファイルから適用されます。
+settings.startup-window-size	起動時のウィンドウサイズ
+settings.startup-window-size.start-fixed	スタートウィンドウ固定、編集ウィンドウ記憶
+settings.startup-window-size.remember-all	すべて記憶
 tab.new	新しいタブ
 tab.new-menu	種類を選んで新しいタブを作成
 tab.close	タブを閉じる
@@ -2202,4 +2242,14 @@ a11y.target.slide	スライド {n}
 a11y.target.picture	画像
 a11y.target.shape	図形
 a11y.target.chart	グラフ
-quicklook.table-preview-limit	プレビューは最大1000行の表示となります
+quicklook.table-preview-head#other	プレビューは先頭の {n} 行の表示となります
+dicom.profile.load	プロファイルを読み込む…
+dicom.profile.bad	選んだファイルは、匿名化のプロファイル（JSON のオブジェクト）として読めませんでした。設定は変えていません。
+dicom.profile.unreadable-tags	プロファイルの次のタグは読めなかったので、取り除きません: {tags}
+dicom.profile.outside	プロファイルの範囲のうち {count} 個は画像の外にあるので、足しませんでした。
+dicom.profile.loaded	プロファイルを読み込みました: {name}
+settings.trust.vba-trusted	信頼済みマクロ ブック
+settings.trust.vba-clear-all	信頼済みマクロをすべて解除
+settings.trust.vba-cleared	信頼済みマクロの登録をすべて解除しました。
+view.show-markdown-source	ソースを表示
+shell.host.read-only	読み取り専用で開いているため変更できません

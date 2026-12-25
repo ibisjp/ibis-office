@@ -200,6 +200,7 @@ impl BaseEditor {
             return;
         }
         if let Some(edit) = self.cell_edit_mut() {
+            edit.before_change(super::cell_edit_history::Change::Other);
             edit.text = formula;
             edit.caret = edit.text.encode_utf16().count();
             edit.anchor = None;

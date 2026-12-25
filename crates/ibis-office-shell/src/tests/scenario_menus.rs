@@ -3,13 +3,15 @@
 // Additional terms under AGPL-3.0 section 7(b): see NOTICE.
 //! Scenarios of the menus: no menu of the menu bar and no drop-down of the
 //! toolbar has a submenu with nothing in it (no items, or only separators).
-//! The menus as the shell and the formats build them are listed first
-//! (`menus_unpruned`); a submenu that is empty there must be one of the
-//! ids in `the hidden lists` (not yet made; the menu leaves it out), and the
-//! menus as drawn have none.
+//! The menus are made from the layout's table (K0283): every submenu the table
+//! names for the bar and for the coloured tabs that show must be drawn with
+//! lines (a submenu without any is left out of the bar without a word). The
+//! commands as they are registered are no menu: a submenu is empty there when
+//! its lines come from the table, or when nothing it works on is selected.
 use ibis_doc_model::ShapeKind;
 
 use crate::chrome::{MenuEntry, ToolItem};
+use crate::menu_layout::{LayoutItem, bar_specs, layout_context};
 use crate::scenario::Scenario;
 
 pub fn all() -> Vec<(&'static str, fn())> {
@@ -28,15 +30,30 @@ pub fn all() -> Vec<(&'static str, fn())> {
     ]
 }
 
-/// Submenus that have no items yet (a feature that is not made): the menu
-/// leaves them out. Take an id out of here when its items are made.
-/// Excel has no table menu (it is the item 表), nor list and spacing for cells.
-const DOCX_HIDDEN: &[&str] = &[];
-const XLSX_HIDDEN: &[&str] = &["insert.table", "format.spacing", "format.lists"];
-const PPTX_HIDDEN: &[&str] = &[];
-
 fn is_blank(entries: &[MenuEntry]) -> bool {
     entries.iter().all(|e| matches!(e, MenuEntry::Separator))
+}
+
+/// The menus the user opens: the bar's, the coloured tabs of the selection and the Draw button's (K0283: the layout's table makes them;
+/// `menus()` is the list of the registered commands, which nothing draws as it is).
+fn drawn_menus(e: &crate::editor::BaseEditor) -> Vec<Vec<MenuEntry>> {
+    let bar = e.menu_bar_all();
+    let mut menus: Vec<Vec<MenuEntry>> = bar.statics.menus.into_iter().map(|(_, entries)| entries).collect();
+    menus.extend(bar.contexts.into_iter().map(|(_, entries)| entries));
+    menus.push(bar.draw);
+    menus
+}
+
+/// The ids of the submenus that have a line, in `entries`.
+fn filled_ids(entries: &[MenuEntry], out: &mut Vec<&'static str>) {
+    for entry in entries {
+        if let MenuEntry::Submenu(sub) = entry {
+            if !is_blank(&sub.items) {
+                out.push(sub.id);
+            }
+            filled_ids(&sub.items, out);
+        }
+    }
 }
 
 /// The ids of the submenus with nothing in them, in `entries`.
@@ -62,45 +79,65 @@ fn toolbar_menus(items: Vec<ToolItem>) -> Vec<Vec<MenuEntry>> {
         .collect()
 }
 
+/// The submenus `items` of the table name: the words' keys of the groups, the ids of the others.
+fn table_submenus(items: &[LayoutItem], out: &mut Vec<&'static str>) {
+    for item in items {
+        if let LayoutItem::Sub { id, label_key, items, .. } = item {
+            out.push(id.unwrap_or(label_key));
+            table_submenus(items, out);
+        }
+    }
+}
+
 /// Check the open document's menus: `what` names the state.
-fn check(s: &mut Scenario, what: &str, hidden: &[&str]) {
-    let (raw, shown, tools) = s.with(|e, _| {
-        let mut raw = Vec::new();
-        for (_, entries) in &e.menus_unpruned().menus {
-            empty_ids(entries, &mut raw);
+fn check(s: &mut Scenario, what: &str) {
+    let (named, shown, tools, filled) = s.with(|e, _| {
+        let mut named = Vec::new();
+        for (menu, extra, _) in bar_specs(e.kind(), e.document_bar_slots()) {
+            table_submenus(menu.items, &mut named);
+            table_submenus(extra, &mut named);
+        }
+        let shown_tabs: Vec<_> = e.menu_bar_all().contexts.into_iter().map(|(id, _)| id).collect();
+        for tab in layout_context(e.kind()).iter().filter(|tab| shown_tabs.contains(&tab.id)) {
+            table_submenus(tab.items, &mut named);
         }
         let mut shown = Vec::new();
         for (_, entries) in &e.menus().menus {
             empty_ids(entries, &mut shown);
         }
-        let mut tools = Vec::new();
-        for menu in toolbar_menus(e.toolbar_items()) {
-            empty_ids(&crate::chrome::prune_entries(menu.clone()), &mut tools);
-            let mut raw_tool = Vec::new();
-            empty_ids(&menu, &mut raw_tool);
-            raw.extend(raw_tool);
+        let mut filled = Vec::new();
+        for entries in &drawn_menus(e) {
+            empty_ids(entries, &mut shown);
+            filled_ids(entries, &mut filled);
         }
-        (raw, shown, tools)
+        let (mut tools, mut raw_tools) = (Vec::new(), Vec::new());
+        for menu in toolbar_menus(e.toolbar_items()) {
+            empty_ids(&menu, &mut raw_tools);
+            empty_ids(&crate::chrome::prune_entries(menu), &mut tools);
+        }
+        named.extend(raw_tools);
+        (named, shown, tools, filled)
     });
     assert!(shown.is_empty(), "{what}: the menu bar draws empty submenus {shown:?}");
     assert!(tools.is_empty(), "{what}: a toolbar drop-down draws empty submenus {tools:?}");
-    let unknown: Vec<_> = raw.iter().filter(|id| !hidden.contains(id)).collect();
-    assert!(unknown.is_empty(), "{what}: submenus with nothing in them (make them, or list them in the hidden list above): {unknown:?}");
+    assert!(named.len() > 20, "{what}: the table's submenus are read ({})", named.len());
+    let unmade: Vec<_> = named.iter().filter(|id| !filled.contains(id)).collect();
+    assert!(unmade.is_empty(), "{what}: submenus of the table with nothing in them, which the menus leave out: {unmade:?}");
 }
 
 fn menus_docx_no_empty_submenu() {
     let mut s = Scenario::open("test/editing/docx-report.docx");
-    check(&mut s, "docx", DOCX_HIDDEN);
+    check(&mut s, "docx");
 }
 
 fn menus_xlsx_no_empty_submenu() {
     let mut s = Scenario::open("test/editing/xlsx-compatibility-v1.xlsx");
-    check(&mut s, "xlsx", XLSX_HIDDEN);
+    check(&mut s, "xlsx");
 }
 
 fn menus_pptx_no_empty_submenu() {
     let mut s = Scenario::open("test/benchmark/earnings-presentation.pptx");
-    check(&mut s, "pptx, nothing selected", PPTX_HIDDEN);
+    check(&mut s, "pptx, nothing selected");
 }
 
 /// Text, a picture, a chart, a table, and two shapes together selected.
@@ -120,10 +157,10 @@ fn menus_pptx_selected_no_empty_submenu() {
         };
         s.page(page);
         s.click_shape(shape);
-        check(&mut s, &format!("pptx, a {name} selected"), PPTX_HIDDEN);
+        check(&mut s, &format!("pptx, a {name} selected"));
     }
     s.key("cmd-a");
-    check(&mut s, "pptx, everything selected", PPTX_HIDDEN);
+    check(&mut s, "pptx, everything selected");
 }
 
 /// Items of the menu bar that are shown but do nothing: no handler (the menu draws them greyed for good), not disabled by
@@ -311,8 +348,17 @@ fn sibling_labels(entries: &[MenuEntry], found: &mut Vec<(String, &'static str, 
 fn check_labels(s: &mut Scenario, what: &str) {
     let (found, total) = s.with(|e, _| {
         let (mut found, mut total) = (Vec::new(), 0);
-        for (_, entries) in &e.menus().menus {
+        for entries in &drawn_menus(e) {
             sibling_labels(entries, &mut found, &mut total);
+        }
+        // The submenus as they are registered too: a button of the toolbar opens them. The top of that list is no menu (K0283): the
+        // table picks a command from it by its id, and `k0283-first-entry-golden` holds the ids registered more than once.
+        for (_, entries) in &e.menus().menus {
+            for entry in entries {
+                if let MenuEntry::Submenu(sub) = entry {
+                    sibling_labels(&sub.items, &mut found, &mut total);
+                }
+            }
         }
         (found, total)
     });

@@ -5,18 +5,18 @@
 //! one of Git Bash is Xpdf's: no `-bbox`, so it printed nothing and the tests failed without the environment that puts Poppler first on the PATH). So Poppler's is looked for: the
 //! `PDFTOTEXT` variable, the PATH, and where winget puts it; a `pdftotext` that says "poppler" for `-v` is the one taken.
 
-#[cfg(any(test, not(windows)))]
+#[cfg(any(test, feature = "scenarios", not(windows)))]
 use std::process::Command;
-#[cfg(any(test, not(windows)))]
+#[cfg(any(test, feature = "scenarios", not(windows)))]
 use std::sync::OnceLock;
 
-// Poppler's pdftotext: its users on Windows are tests of `cargo test --lib` (the scenarios that use it are Mac and Linux only).
-#[cfg(any(test, not(windows)))]
+// Poppler's pdftotext: its users on Windows are the tests of `cargo test --lib` and the scenarios.
+#[cfg(any(test, feature = "scenarios", not(windows)))]
 fn is_poppler(program: &std::path::Path) -> bool {
     Command::new(program).arg("-v").output().is_ok_and(|o| String::from_utf8_lossy(&o.stderr).to_ascii_lowercase().contains("poppler") || String::from_utf8_lossy(&o.stdout).to_ascii_lowercase().contains("poppler"))
 }
 
-#[cfg(any(test, not(windows)))]
+#[cfg(any(test, feature = "scenarios", not(windows)))]
 fn candidates() -> Vec<std::path::PathBuf> {
     let mut found = Vec::new();
     if let Some(p) = std::env::var_os("PDFTOTEXT") {
@@ -47,7 +47,7 @@ fn candidates() -> Vec<std::path::PathBuf> {
     found
 }
 
-#[cfg(any(test, not(windows)))]
+#[cfg(any(test, feature = "scenarios", not(windows)))]
 /// A command for Poppler's `pdftotext` (the first that says it is Poppler's; else the PATH's, as before).
 pub(crate) fn pdftotext() -> Command {
     static PROGRAM: OnceLock<std::path::PathBuf> = OnceLock::new();

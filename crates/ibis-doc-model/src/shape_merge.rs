@@ -411,7 +411,7 @@ fn build(id: ShapeId, like: &Shape, polygons: &Polygons, keep_text: bool) -> Opt
         ops.push(PathOp::Close);
     }
     let path = GeometryPath { width: frame.width, height: frame.height, fill: PathFill::Normal, stroke: true, ops };
-    let def = GeometryDef { adjust: Vec::new(), guides: Vec::new(), paths: vec![path], text_rect: None };
+    let def = GeometryDef { adjust: Vec::new(), guides: Vec::new(), paths: vec![path], text_rect: None, ..Default::default() };
     let geometry = Geometry::Formula(FormulaGeometry { preset: None, adjust: Vec::new(), def: Arc::new(def) });
     let shape_auto = AutoShape { geometry, text: if keep_text { auto.text.clone() } else { None }, ..auto.clone() };
     Some(Shape::new(id, frame, ShapeKind::Auto(shape_auto)))
@@ -710,7 +710,7 @@ pub fn reshaped_nodes(like: &Shape, nodes: &Nodes) -> Option<Shape> {
         ops.push(PathOp::Close);
     }
     let path = GeometryPath { width: frame.width, height: frame.height, fill: PathFill::Normal, stroke: true, ops };
-    let def = GeometryDef { adjust: Vec::new(), guides: Vec::new(), paths: vec![path], text_rect: None };
+    let def = GeometryDef { adjust: Vec::new(), guides: Vec::new(), paths: vec![path], text_rect: None, ..Default::default() };
     let geometry = Geometry::Formula(FormulaGeometry { preset: None, adjust: Vec::new(), def: Arc::new(def) });
     let shape_auto = AutoShape { geometry, text: auto.text.clone(), ..auto.clone() };
     Some(Shape::new(like.id, frame, ShapeKind::Auto(shape_auto)))

@@ -51,6 +51,16 @@ pub fn face_file_with_variations(name: &str) -> Option<(Arc<Vec<u8>>, u32, Vec<(
     Some((data, index, variations))
 }
 
+/// Whether this PC has the typeface `name` itself, by any of its names (`typeface_lookup::resolve_same_typeface`), not only a typeface of another design that stands in for it;
+/// false where the text system is not handed over yet. Excel's rows ask it (`font_metrics::excel_row_metrics_by`, GitHub issue #305 T22). The same lookup as `Resources`'
+/// (`typeface_lookup::resolve_same_typeface`, its `Fonts::itself`), here for GDI's metrics where GDI is not there (`font_metrics::face_gdi_metrics`), which `ibis_formats` calls
+/// by a function pointer with no `Resources` (the PC's own list, as `face_file`).
+pub fn has_typeface_itself(name: &str) -> bool {
+    let Some(source) = SOURCE.get() else { return false };
+    let installed = crate::shape_view::system_font_names().unwrap_or(&source.installed); // typeface-ok: the list handed to the one lookup, not a name looked for
+    crate::typeface_lookup::resolve_same_typeface(name.trim(), installed, None, true).is_some()
+}
+
 /// The file of the installed typeface `name`'s regular face and its index in a collection; `None` where this PC has not the typeface (GitHub issue #364: what GDI files a
 /// face's family by, `font_metrics::face_class`) or the text system is not handed over yet.
 pub fn face_file(name: &str) -> Option<(Arc<Vec<u8>>, u32)> {

@@ -663,6 +663,17 @@ file.cannot-write	{path}에 쓸 수 없습니다: {error}
 file.save-failed	저장할 수 없습니다: {error}
 file.save-failed-dialog	파일을 저장하지 못했습니다.
 file.save-failed-detail	자세한 내용: {error}
+file.change-not-saved-yet	이 문서에는 아직 저장할 수 없는 내용이 있습니다. ({error})
+file.change-not-saved-yet.undo	이 변경 내용은 아직 저장할 수 없습니다. 실행을 취소하면 문서를 저장할 수 있습니다. ({error})
+file.original.lost	원본 파일의 위치를 더 이상 알 수 없습니다. 다른 이름으로 저장하세요.
+file.original.missing	원본 파일을 찾을 수 없습니다. 다른 이름으로 저장하세요.
+file.original.denied	원본 파일에 쓸 권한이 없습니다(파일을 옮기거나 삭제한 경우에도 권한이 없어질 수 있습니다). 다른 이름으로 저장하세요.
+file.original.full	저장 위치의 여유 공간이 부족합니다.
+file.original.incomplete	파일을 끝까지 쓰지 못했습니다.
+file.original.restored	원본 파일을 이전 내용으로 되돌렸습니다.
+file.original.damaged	원본 파일이 비어 있거나 불완전할 수 있습니다. 다른 이름으로 저장하세요.
+file.partly-written	{written}은(는) 내보냈지만 {path}은(는) 내보내지 못했습니다: {error}
+file.only-one-file	이 기기에서는 한 번의 내보내기로 파일 하나만 저장할 수 있습니다.
 file.export-failed	내보낼 수 없습니다: {error}
 file.new-failed	새 파일을 만들 수 없습니다: {error}
 file.copy-name	{name} 사본.{ext}
@@ -779,6 +790,14 @@ shell.autorecover.deleted	삭제됨
 shell.autorecover.open-failed	열 수 없습니다
 shell.autorecover.opened	자동 복구 파일을 열었습니다. 이름을 지정하여 저장하십시오
 shell.autorecover.recovered-name	[복구됨] {file_name}
+shell.kept-file.not-saved	변경 내용을 아직 저장하지 못했습니다. 저장될 때까지 자동으로 다시 시도합니다.
+shell.kept-file.in-use	다른 앱에서 파일을 사용 중이거나 쓰기 권한이 없습니다.
+shell.kept-file.read-only	파일이 읽기 전용입니다.
+shell.kept-file.disk-full	디스크 공간이 부족합니다.
+shell.kept-file.broken	파일의 일부가 손상되어 읽을 수 없습니다. 읽은 내용은 그대로 사용됩니다.
+shell.kept-file.emptied	파일이 비어 있어 기본값으로 시작했습니다.
+shell.kept-file.keys-lost	키를 보호하는 파일이 손상되어 다시 만들었습니다. 다른 연결의 API 키를 다시 입력하세요.
+shell.kept-file.lost-at-quit	지난번에 앱을 종료할 때 마지막 변경 내용을 저장하지 못했습니다.
 file.without-macros-done	매크로 없이 내보냈습니다: {path}
 settings.save	저장
 settings.trust	신뢰 센터
@@ -798,6 +817,7 @@ settings.trust.links-warning	다른 통합 문서에 연결된 통합 문서를 
 settings.trust.links-note	연결된 값은 마지막으로 저장한 상태 그대로 유지됩니다. 경고 표시줄 또는 데이터 > 통합 문서 링크에서 업데이트하십시오.
 settings.trust.macros	매크로
 settings.trust.macros-note	VBA 매크로는 실행되지 않습니다. 매크로가 있는 파일(.xlsm 등)은 매크로를 그대로 둔 채 저장됩니다.
+settings.trust.macros-note-desktop	통합 문서를 여는 것만으로는 VBA 매크로가 실행되지 않습니다. 경고 표시줄에서 “{enable}”을(를) 누른 통합 문서의 매크로만 실행됩니다. 문서와 프레젠테이션의 매크로는 실행되지 않습니다. 모든 파일은 매크로를 그대로 둔 채 저장됩니다.
 settings.qat.note	도구 모음 위의 제목 줄, 실행 취소 및 다시 실행 옆에 넣을 명령을 선택하십시오. 세 형식 모두 같으며, 문서에 없는 명령은 그 문서에 표시되지 않습니다.
 settings.qat.order	선택한 명령(순서)
 settings.qat.add	추가
@@ -866,6 +886,8 @@ file.save-format.odp	OpenDocument 프레젠테이션(.odp)
 file.print-opened-pdf	기본 앱에서 PDF를 열었습니다
 menu.window	창
 window.open-in-word	Word에서 열기
+window.open-in-ichitaro	Ichitaro에서 열기
+window.open-in-ichitaro.name	Ichitaro
 window.open-in-excel	Excel에서 열기
 window.open-in-powerpoint	PowerPoint에서 열기
 window.open-in-office.confirm-title	확인
@@ -899,6 +921,7 @@ hyperlink.remove	링크 제거
 autocorrect.tab.settings	설정
 autocorrect.tab.dictionary	바꾸기 사전
 theme.custom-editor	사용자 지정 색 편집
+theme.customize-fonts	글꼴 사용자 지정
 theme.palette-list	색 구성표
 math.editor.title	수식
 math.editor.hint	UnicodeMath 또는 LaTeX로 수식을 입력하십시오
@@ -959,6 +982,7 @@ shell.comments.save-hint-other	Ctrl+Enter로 저장
 shell.menu-search.history	기록
 shell.menu-search.commands	명령
 file.modify-locked-no-overwrite	이 파일은 수정하려면 암호가 필요하므로 덮어쓸 수 없습니다. 다른 이름으로 저장을 사용하십시오
+file.reading-again-no-overwrite	다른 앱에서 변경된 파일을 다시 불러오고 있습니다. 불러오기가 끝난 후 다시 저장하세요
 start.update	ibisOffice 업데이트
 start.version	버전 {version}
 shell.open-failed.title	파일을 열 수 없습니다
@@ -1209,7 +1233,7 @@ settings.spreadsheet.formula-bar-font-note	수식 입력줄에서 영문자와 �
 settings.spreadsheet.formula-bar-font-default	기본(앱 글꼴)
 settings.spreadsheet.csv	CSV, TSV 및 텍스트 파일을 열 때
 settings.spreadsheet.csv-font	표시 글꼴
-settings.spreadsheet.csv-font-default	기본(유 고딕)
+settings.spreadsheet.csv-font-default	기본(맑은 고딕)
 settings.spreadsheet.csv-font-size	글꼴 크기
 settings.spreadsheet.csv-font-size-unit	pt
 settings.spreadsheet.csv-note	CSV(csv, tsv, txt) 파일을 열 때 셀에 표시되는 글꼴과 크기입니다. 이미 열린 파일은 바뀌지 않습니다.
@@ -1285,6 +1309,8 @@ shell.host-file.error-rename	파일 이름을 바꿀 수 없습니다.
 shell.host-file.error-path-title	경로를 가져올 수 없음
 shell.host-file.error-path	경로를 가져올 수 없습니다.
 shell.infobar.host.readonly.title	읽기 전용
+shell.infobar.read-only-recommended.message	이 파일은 읽기 전용으로 열리도록 설정되어 있습니다.
+shell.infobar.read-only-recommended.edit	편집
 shell.infobar.host.readonly.message	이 문서는 읽기 전용입니다.
 shell.infobar.host.save-as	다른 이름으로 저장
 shell.infobar.host.notice.title	알림
@@ -1297,6 +1323,7 @@ shell.web-pdf.exported	PDF로 내보냈습니다
 shell.web-pdf.print-opened	PDF를 새 탭에서 열었습니다. 브라우저에서 인쇄하십시오
 shell.web-pdf.pictures-skipped	웹 브라우저 버전에서는 색, 틀, 유인물, 노트 및 개요의 인쇄 설정이 PDF에 적용되지 않습니다. 페이지는 있는 그대로 만들었습니다
 shell.web-pdf.missing-glyphs#other	글꼴 데이터를 가져올 수 없어 PDF에서 문자 {count}개가 빠졌습니다
+shell.web-pdf.missing-pictures#other	그림 {count}개를 읽을 수 없어 PDF에서 빠졌습니다
 shell.host.export-not-allowed	이 형식으로 내보내기는 꺼져 있습니다.
 shell.host.local-save-refused	파일이 이 컴퓨터에 저장되지 않았습니다.
 shell.infobar.signature.title	디지털 서명
@@ -1312,6 +1339,10 @@ shell.signature.report.head	서명 {n}({part}): {result}
 shell.signature.report.signer	  서명자(인증서에 적힌 이름): {name}
 shell.signature.report.value	  서명 값: {state}
 shell.signature.report.trust	  인증서: {state}
+shell.signature.report.timestamp	  타임스탬프: {time} ({state})
+shell.signature.report.timestamp-no-time	  타임스탬프: {state}
+shell.signature.report.timestamp-none	  타임스탬프: 없음
+shell.signature.report.timestamp-tsa-trust	  타임스탬프 기관 인증서: {state}
 shell.signature.trust.checking	확인 중...
 shell.signature.trust.trusted	신뢰됨(OS 신뢰 저장소로 확인; 인증 경로, 해지 및 유효 기간에 문제 없음)
 shell.signature.trust.revocation-unknown	인증 경로는 신뢰되지만 해지 여부를 확인할 수 없습니다
@@ -1330,12 +1361,13 @@ shell.signature.report.content-type-changed	  서명 당시와 콘텐츠 형식�
 shell.signature.report.unlisted-relationships	  서명 후에 추가된 관계: {count}개(Microsoft Office는 이런 파일을 올바르지 않다고 표시함)
 shell.signature.report.duplicate-names	  이름이 대/소문자만 다른 부분이 두 개 있습니다(패키지에서는 올바르지 않음). 어느 쪽이 서명되었는지는 확인하지 않았습니다
 shell.signature.report.uncovered-by-all	파일의 어떤 서명에도 나오지 않는 부분: {count}개
-shell.signature.report.notice	확인 내용: 서명 값, 서명이 다루는 부분의 다이제스트, 서명 인증서의 신뢰(인증 경로, 해지 및 유효 기간, OS 신뢰 저장소 기준). 타임스탬프와 서명이 문서 전체를 다루는지는 확인하지 않았으므로, 서명이 유효하다는 판단이 아닙니다. 편집 후 문서를 확인하려면 저장한 다음 저장한 파일을 다시 여십시오.
+shell.signature.report.notice	확인한 항목: 서명 값, 서명이 포함하는 부분의 다이제스트, 서명 인증서의 신뢰(OS 신뢰 저장소에 따른 체인, 폐지 및 유효 기간), 타임스탬프(있는 경우)입니다. 서명의 법적 효력을 판정하는 것은 아닙니다. 편집 후 상태를 확인하려면 저장한 파일을 다시 열어 확인하세요.
 shell.signature.result.consistent	서명 값과 다이제스트가 일치합니다
 shell.signature.result.mismatch	일치하지 않는 부분이 있습니다(서명 후에 파일이 바뀌었을 수 있음)
 shell.signature.result.unsupported	지원하지 않는 알고리즘이나 변환이 있어 일부 부분을 확인하지 못했습니다
 shell.signature.result.uninspectable	일부 부분을 확인하지 못했습니다
 shell.signature.result.malformed	서명이 올바르지 않습니다({reason})
+shell.signature.timestamp.malformed	형식이 올바르지 않습니다
 shell.signature.check.match	일치
 shell.signature.check.mismatch	일치하지 않음
 shell.signature.check.part-missing	부분이 없음
@@ -1346,6 +1378,7 @@ shell.signature.reason.no-key	서명에 인증서나 키가 없습니다
 shell.signature.reason.bad-key	인증서를 읽을 수 없습니다
 shell.signature.reason.target-missing	대상이 없습니다
 shell.signature.reason.not-xml	XML이 아닙니다
+shell.signature.reason.bad-token	타임스탬프 토큰을 읽을 수 없습니다
 shell.signature.malformed.relationships	관계 부분을 읽을 수 없습니다
 shell.signature.malformed.origin-missing	서명 부분은 있지만 서명 원점과의 관계가 없습니다
 shell.signature.malformed.origin-part-missing	서명 원점 부분이 없습니다
@@ -1588,6 +1621,10 @@ xdw.error.unsupported-drawing	이 페이지에 지원되지 않는 그리기가 
 xdw.error.limit	이 DocuWorks 문서는 읽기 제한을 넘었습니다.
 settings.document.marks	서식 기호
 settings.document.marks-note	문서 창에 항상 표시할 서식 기호를 선택하십시오. ¶ 단추는 여기서 선택하지 않은 것을 포함하여 모든 서식 기호를 표시합니다.
+settings.document.dark-page.off	끄기
+settings.document.dark-page.follow-appearance	화면 모드에 맞추기
+settings.document.dark-page.always	항상 켜기
+settings.document.dark-page-note	문서를 열 때 "다크 모드(페이지)"의 기본 동작입니다. 인쇄 및 PDF 내보내기는 항상 흰 용지로 유지됩니다.
 settings.spreadsheet.sheet-list	시트 목록
 settings.spreadsheet.sheet-list-search-min	이 개수 이상의 시트에서 검색 상자 표시
 settings.spreadsheet.sheet-list-search-min-unit	시트
@@ -2088,6 +2125,9 @@ settings.multiple-files	여러 파일
 settings.multiple-files.tab	탭
 settings.multiple-files.window	별도 창
 settings.multiple-files.note	여러 파일을 열 때 같은 창의 탭으로 열지 별도의 창으로 열지 선택합니다. 변경 사항은 다음에 여는 파일부터 적용됩니다.
+settings.startup-window-size	시작 시 창 크기
+settings.startup-window-size.start-fixed	시작 창 고정, 편집 창 기억
+settings.startup-window-size.remember-all	모두 기억
 tab.new	새 탭
 tab.new-menu	형식별 새 탭
 tab.close	탭 닫기
@@ -2204,4 +2244,14 @@ a11y.target.slide	슬라이드 {n}
 a11y.target.picture	그림
 a11y.target.shape	도형
 a11y.target.chart	차트
-quicklook.table-preview-limit	미리 보기에는 최대 1000행까지 표시됩니다.
+quicklook.table-preview-head#other	미리 보기에는 처음 {n}행이 표시됩니다.
+dicom.profile.load	프로필 불러오기…
+dicom.profile.bad	선택한 파일을 익명화 프로필(JSON 객체)로 읽을 수 없습니다. 설정은 바꾸지 않았습니다.
+dicom.profile.unreadable-tags	프로필의 다음 태그는 읽을 수 없어 제거하지 않습니다: {tags}
+dicom.profile.outside	그림 밖에 있어 추가하지 않은 프로필 범위: {count}개
+dicom.profile.loaded	프로필을 불러왔습니다: {name}
+settings.trust.vba-trusted	신뢰할 수 있는 매크로 통합 문서
+settings.trust.vba-clear-all	신뢰할 수 있는 매크로 모두 해제
+settings.trust.vba-cleared	신뢰할 수 있는 매크로 기록을 모두 해제했습니다.
+view.show-markdown-source	Markdown 소스 표시
+shell.host.read-only	읽기 전용 모드로 연 문서는 수정할 수 없습니다

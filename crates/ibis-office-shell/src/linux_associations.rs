@@ -15,6 +15,7 @@
 
 use std::path::{Path, PathBuf};
 
+use crate::kept_file;
 use crate::settings_associations::FORMATS;
 
 /// The launcher's name in the user's folder: the application's own name, so that it takes the place of one a package installed in the system's folders.
@@ -95,7 +96,7 @@ pub fn thumbnailer_file(exe: &str, mimes: &[String]) -> String {
 pub fn mimeapps_without_default(text: &str, mime: &str, desktop: &str) -> String {
     let mut out = String::new();
     let mut section = String::new();
-    for line in text.lines() {
+    for line in text.split_inclusive('\n') {
         let trimmed = line.trim();
         if trimmed.starts_with('[') && trimmed.ends_with(']') {
             section = trimmed.to_string();
@@ -113,7 +114,6 @@ pub fn mimeapps_without_default(text: &str, mime: &str, desktop: &str) -> String
             }
         }
         out.push_str(line);
-        out.push('\n');
     }
     out
 }
@@ -129,7 +129,9 @@ pub fn mimes_of_formats(ids: &[String]) -> Vec<String> {
 /// The section `[Added Associations]` of `mimeapps.list` with `desktop` listed for `mime` (the other programs listed stay; a line is added where there is none, the section
 /// where there is none). The default application is not touched: "プログラムから開く" puts ibisOffice among the programs a type opens with, and does not take the default.
 pub fn mimeapps_with_added(text: &str, mime: &str, desktop: &str) -> String {
-    let mut lines: Vec<String> = text.lines().map(str::to_string).collect();
+    let mut lines: Vec<String> = text.split('\n').map(str::to_string).collect();
+    // (The end of a file that ends its last line is no line.)
+    lines.pop_if(|last| last.is_empty());
     let header = |l: &str| {
         let t = l.trim();
         t.starts_with('[') && t.ends_with(']')
@@ -170,7 +172,7 @@ pub fn mimeapps_with_added(text: &str, mime: &str, desktop: &str) -> String {
 pub fn mimeapps_without(text: &str, mime: &str, desktop: &str) -> String {
     let mut out = String::new();
     let mut section = String::new();
-    for line in text.lines() {
+    for line in text.split_inclusive('\n') {
         let trimmed = line.trim();
         if trimmed.starts_with('[') && trimmed.ends_with(']') {
             section = trimmed.to_string();
@@ -188,7 +190,6 @@ pub fn mimeapps_without(text: &str, mime: &str, desktop: &str) -> String {
             }
         }
         out.push_str(line);
-        out.push('\n');
     }
     out
 }
@@ -240,16 +241,17 @@ pub fn apply_table(dirs: &Dirs, runner: &mut dyn Runner, base: &str, exe: &str, 
         writes += 1;
     }
     let mimeapps = dirs.mimeapps();
-    let text = std::fs::read_to_string(&mimeapps).unwrap_or_default();
-    let mut edited = text.clone();
-    for mime in &all_types {
-        edited = if open.contains(mime) { mimeapps_with_added(&edited, mime, DESKTOP_NAME) } else { mimeapps_without(&edited, mime, DESKTOP_NAME) };
-    }
-    if edited != text && (std::path::Path::new(&mimeapps).exists() || !edited.trim().is_empty()) {
-        std::fs::create_dir_all(mimeapps.parent().unwrap()).map_err(|e| e.to_string())?;
-        std::fs::write(&mimeapps, edited).map_err(|e| format!("{}: {e}", mimeapps.display()))?;
-        writes += 1;
-    }
+    let edited = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
+    let told = edited.clone();
+    // (The file has the other programs' lines too: one that cannot be read is left as it is.)
+    kept_file::change_shared(&mimeapps, move |text| {
+        let new = all_types.iter().fold(text.to_string(), |t, mime| if open.contains(mime) { mimeapps_with_added(&t, mime, DESKTOP_NAME) } else { mimeapps_without(&t, mime, DESKTOP_NAME) });
+        let differs = new != text;
+        told.store(differs, std::sync::atomic::Ordering::Relaxed);
+        differs.then_some(new)
+    })
+    .map_err(|e| format!("{}: {e}", mimeapps.display()))?;
+    writes += usize::from(edited.load(std::sync::atomic::Ordering::Relaxed));
     Ok(writes)
 }
 
@@ -335,7 +337,7 @@ impl Dirs {
 }
 
 #[cfg(feature = "scenarios")]
-thread_local! {
+ibis_tls::thread_local! {
     static TEST_DIRS: std::cell::RefCell<Option<Dirs>> = const { std::cell::RefCell::new(None) };
     static TEST_SYSTEM_THUMBNAILERS: std::cell::RefCell<Option<Vec<PathBuf>>> = const { std::cell::RefCell::new(None) };
 }
@@ -376,15 +378,12 @@ pub fn apply(dirs: &Dirs, runner: &mut dyn Runner, base: &str, exe: &str, extens
     }
     // The types that are not checked: ibisOffice is taken out of the default applications. (Before the checked ones are set: a type is in one list or the other.)
     let mimeapps = dirs.mimeapps();
-    if let Ok(text) = std::fs::read_to_string(&mimeapps) {
-        let mut edited = text.clone();
-        for mime in all_types.iter().filter(|m| !checked.contains(m)) {
-            edited = mimeapps_without_default(&edited, mime, DESKTOP_NAME);
-        }
-        if edited != text {
-            std::fs::write(&mimeapps, edited).map_err(|e| format!("{}: {e}", mimeapps.display()))?;
-        }
-    }
+    let others: Vec<String> = all_types.iter().filter(|m| !checked.contains(m)).cloned().collect();
+    kept_file::change_shared(&mimeapps, move |text| {
+        let new = others.iter().fold(text.to_string(), |t, mime| mimeapps_without_default(&t, mime, DESKTOP_NAME));
+        (new != text).then_some(new)
+    })
+    .map_err(|e| format!("{}: {e}", mimeapps.display()))?;
     let mut failed = Vec::new();
     for mime in &checked {
         if let Err(e) = runner.xdg_mime_default(DESKTOP_NAME, mime) {
@@ -428,6 +427,22 @@ pub fn toggle_in(dirs: &Dirs, runner: &mut dyn Runner, base: &str, exe: &str, cu
 
 /// K0111 on a real Linux (the real `xdg-mime`, the real `sh`): the user's folders are a folder of the test's own (`HOME`, `XDG_CONFIG_HOME` and `XDG_DATA_HOME` given to the
 /// commands, the test process's own environment untouched), so nothing of the person who runs it is written. Skipped where `xdg-mime` is not installed.
+#[cfg(test)]
+mod shared_list_tests {
+    use super::{mimeapps_with_added, mimeapps_without, mimeapps_without_default, DESKTOP_NAME};
+
+    /// The lines of the other programs, the comments, the sections that are not known, the carriage returns and the last line with no end are the same to the byte after ibisOffice is put in and taken out again.
+    #[test]
+    fn the_other_programs_lines_stay_to_the_byte() {
+        let text = "# mine\r\n[Default Applications]\r\ntext/csv = gedit.desktop ;\r\n\r\n[Added Associations]\r\ntext/plain=a.desktop;b.desktop\r\n\r\n[X-Unknown]\r\nk = \u{ff}v";
+        assert_eq!(mimeapps_without(text, "application/pdf", DESKTOP_NAME), text);
+        assert_eq!(mimeapps_without_default(text, "text/csv", DESKTOP_NAME), text);
+        let with = mimeapps_with_added(text, "text/csv", DESKTOP_NAME);
+        assert!(text.split('\n').all(|line| with.split('\n').any(|l| l == line)), "{with:?}");
+        assert_eq!(mimeapps_without(&with, "text/csv", DESKTOP_NAME).trim_end_matches('\n'), text);
+    }
+}
+
 #[cfg(all(test, target_os = "linux"))]
 mod real_system_tests {
     use super::*;

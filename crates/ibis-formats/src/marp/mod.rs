@@ -44,8 +44,8 @@ pub fn is_marp(data: &[u8]) -> bool {
 /// Open the Marp deck `data` (UTF-8 Markdown): a presentation of its slides, made on the blank presentation (whose package saving writes the .pptx),
 /// its pictures read from `base_dir`. The presentation keeps where it came from (`Presentation::marp`) for saving it as Markdown.
 pub fn open(data: &[u8], base_dir: Option<&std::path::Path>) -> Result<Opened, Error> {
-    let text = std::str::from_utf8(data).map_err(|_| Error::new("Markdown ファイルが UTF-8 ではありません"))?;
-    let text = text.strip_prefix('\u{feff}').unwrap_or(text);
+    let raw = std::str::from_utf8(data).map_err(|_| Error::new("Markdown ファイルが UTF-8 ではありません"))?;
+    let text = raw.strip_prefix('\u{feff}').unwrap_or(raw);
     let mut blank = crate::save::open(crate::new_file::new_presentation()?)?;
     let mut origin = build::build_with_source(text, base_dir, &mut blank.presentation, Some(&blank.source));
     // The slides are written to a package and read back, so that the deck's file is its own (its theme, slides and pictures parts of it) and a
@@ -72,5 +72,41 @@ pub fn open(data: &[u8], base_dir: Option<&std::path::Path>) -> Result<Opened, E
         own.built = slide.clone();
     }
     opened.presentation.marp = Some(Arc::new(origin));
+    opened.source.set_raw_markdown(raw);
     Ok(opened)
+}
+
+/// Slide `slide` of `presentation` (a Marp deck) as `open` makes every slide of a deck it opens: the deck written to its own package by `source` and read
+/// back, under the model's ids, with the slide's background and layout as they are (`open` puts the built background back too) and its pictures on the
+/// deck's own media. A slide built from a Markdown fragment (`build::build_single_slide`, the MCP's `pptx_replace_slide_markdown`) is so the slide that
+/// reading the deck's Markdown again gives, and saving the deck as its Markdown does not take it for an edit the Markdown cannot say (K0284 `loss`).
+/// None when the slide does not read back shape for shape (the caller keeps the slide as built).
+pub fn as_opened(source: &crate::Source, presentation: &ibis_doc_model::Presentation, slide: ibis_doc_model::SlideId) -> Option<ibis_doc_model::Slide> {
+    use ibis_doc_model::ShapeKind;
+    let index = presentation.slide_index(slide)?;
+    let now = &presentation.slides[index];
+    // A deck that cannot be written or read back keeps the slide as built: saving it as its Markdown then asks (lists the slide), nothing is lost unasked.
+    let read = match source.save(presentation, crate::SaveOptions::default()).and_then(crate::save::open) {
+        Ok(read) => read.presentation,
+        Err(err) => {
+            log::warn!("the replaced Marp slide is not read back: {err}");
+            return None;
+        }
+    };
+    let again = read.slides.get(index).filter(|s| s.shapes.len() == now.shapes.len())?;
+    let ids = again.shapes.iter().zip(&now.shapes).map(|(r, n)| (r.id, n.id)).collect();
+    let mut out = crate::save::renumbered(again, slide, &ids);
+    out.background = now.background.clone();
+    out.layout = now.layout;
+    for (shape, was) in out.shapes.iter_mut().zip(&now.shapes) {
+        // A picture read back names the read package's media: the deck's own media of the same bytes, else the picture as it was.
+        if let ShapeKind::Picture(picture) = &mut shape.kind {
+            let data = read.media(picture.media).map(|m| m.data.clone());
+            match data.and_then(|d| presentation.media.iter().find(|m| m.data == d)) {
+                Some(own) => picture.media = own.id,
+                None => shape.kind = was.kind.clone(),
+            }
+        }
+    }
+    Some(out)
 }

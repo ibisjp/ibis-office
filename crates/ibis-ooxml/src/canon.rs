@@ -226,22 +226,41 @@ fn canonical_items(doc: &Document) -> Vec<Item> {
         items.push(Item { text: format!("?xml {}", normalize_declaration(decl)), path: String::new(), plain: None });
     }
     enum Step {
-        Open(NodeId, String),
+        Open(NodeId, String, usize),
         Close(String),
     }
-    let mut stack: Vec<Step> = doc.children(Document::ROOT).iter().rev().map(|&c| Step::Open(c, String::new())).collect();
+    fn push_children(doc: &Document, parent: NodeId, parent_path: &str, skip_ws: bool, stack: &mut Vec<Step>) {
+        let mut counts: std::collections::HashMap<&str, usize> = std::collections::HashMap::new();
+        let mut pending: Vec<(NodeId, usize)> = Vec::new();
+        for &child in doc.children(parent) {
+            match doc.kind(child) {
+                NodeKind::Element => {
+                    let count = counts.entry(doc.name(child)).or_insert(0);
+                    let index = *count;
+                    *count += 1;
+                    pending.push((child, index));
+                }
+                NodeKind::Text if skip_ws && doc.text(child).chars().all(|c| c.is_ascii_whitespace()) => {}
+                _ => pending.push((child, 0)),
+            }
+        }
+        for (child, index) in pending.into_iter().rev() {
+            stack.push(Step::Open(child, parent_path.to_string(), index));
+        }
+    }
+    let mut stack: Vec<Step> = Vec::new();
+    push_children(doc, Document::ROOT, "", false, &mut stack);
     while let Some(step) = stack.pop() {
-        let (id, parent_path) = match step {
+        let (id, parent_path, index) = match step {
             Step::Close(path) => {
                 items.push(Item { text: "/".into(), path, plain: None });
                 continue;
             }
-            Step::Open(id, path) => (id, path),
+            Step::Open(id, path, index) => (id, path, index),
         };
         match doc.kind(id) {
             NodeKind::Element => {
                 let name = expanded(doc, id, doc.name(id), true);
-                let index = doc.parent(id).map_or(0, |p| doc.elements(p).take_while(|&c| c != id).filter(|&c| doc.name(c) == doc.name(id)).count());
                 let path = format!("{parent_path}/{name}[{index}]");
                 let mut attributes: Vec<String> = doc
                     .attributes(id)
@@ -257,12 +276,7 @@ fn canonical_items(doc: &Document) -> Vec<Item> {
                 items.push(Item { text: format!("<{name} {}", attributes.join(" ")), path: path.clone(), plain: None });
                 let has_elements = doc.elements(id).next().is_some();
                 stack.push(Step::Close(path.clone()));
-                for &child in doc.children(id).iter().rev() {
-                    let skip = has_elements && doc.kind(child) == NodeKind::Text && doc.text(child).chars().all(|c| c.is_ascii_whitespace());
-                    if !skip {
-                        stack.push(Step::Open(child, path.clone()));
-                    }
-                }
+                push_children(doc, id, &path, has_elements, &mut stack);
             }
             NodeKind::Text | NodeKind::CData => {
                 if doc.parent(id) == Some(Document::ROOT) {

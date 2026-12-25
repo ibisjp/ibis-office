@@ -130,9 +130,7 @@ impl BaseEditor {
         if reveal && let Some((para, offset, text, _)) = want {
             let lines = self.flow_lines_arc();
             // The end of the composing text: the layout has it typed in.
-            if let Some((page, _, y, h)) = self.caret_box(&lines, FlowPos::new(para, offset + text.chars().count())) {
-                self.scroll_into_view(page, y, h, cx);
-            }
+            self.scroll_caret_into_view(&lines, FlowPos::new(para, offset + text.chars().count()), cx);
         }
     }
 

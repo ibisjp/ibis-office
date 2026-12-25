@@ -43,19 +43,34 @@ pub(crate) fn chart_part_at(package: &Package, part: &str, path: &[u32]) -> Resu
 /// Chart part `part` changed from `before` to `after`: with `data` (データ
 /// の編集 in the workbook editor) its series and workbook from that first,
 /// then the rest; else the changes, and the cells changed in its workbook.
-pub(crate) fn write_chart_changes(package: &mut Package, part: &str, before: &ibis_doc_model::Chart, after: &ibis_doc_model::Chart, data: Option<&super::pptx_chart_data::ChartData>) -> Result<(), Error> {
+// limit-ok: one step: the second call has no `data`, and only a call with it calls again
+pub(crate) fn write_chart_changes(package: &mut Package, part: &str, before: &ibis_doc_model::Chart, after: &ibis_doc_model::Chart, data: Option<&(ibis_doc_model::Chart, super::pptx_chart_data::ChartData)>) -> Result<(), Error> {
     // A chartEx chart: its data (from the workbook), its title and its legend are written; nothing else is yet.
     if super::pptx_chart_ex::is_chart_ex(package, part) {
-        if let Some(data) = data {
+        if let Some((_, data)) = data {
             super::pptx_chart_ex::write_chart_data(package, part, data)?;
         }
         // (With the data edited, the rest of the chart differs by what the workbook gave it.)
         return super::pptx_chart_ex::write_chart_format(package, part, before, after, data.is_some());
     }
+    // Its data as it was edited, in another look since: the change of the look alone where that can be written, as before.
+    if let Some((made, _)) = data
+        && made != after
+    {
+        let mut tried = package.clone();
+        if write_chart_changes(&mut tried, part, before, after, None).is_ok() {
+            *package = tried;
+            return Ok(());
+        }
+    }
     match data {
-        Some(data) => {
-            super::pptx_chart_data::write_chart_data(package, part, after, data)?;
-            super::pptx_chart::write_chart(package, part, &super::pptx_chart_data::as_before(before, after), after)?;
+        Some((made, data)) => {
+            super::pptx_chart_data::write_chart_data(package, part, made, data)?;
+            super::pptx_chart::write_chart(package, part, &super::pptx_chart_data::as_before(before, made), made)?;
+            // What changed in its look since the data was edited (K0347).
+            if made != after {
+                super::pptx_chart::write_chart(package, part, made, after)?;
+            }
         }
         None => {
             let cells = super::pptx_chart::write_chart(package, part, before, after)?;
@@ -653,8 +668,48 @@ fn write_connector_glue(
     Ok(())
 }
 
+/// Whether text was typed into a drawn shape that had none (no `txBody`), or all of it was taken out.
+fn has_text_element_changed(old: &Shape, new: &Shape) -> bool {
+    matches!((&old.kind, &new.kind), (ShapeKind::Auto(a), ShapeKind::Auto(b)) if a.text.is_some() != b.text.is_some())
+}
+
+/// The shape's `txBody`, of a slide or of a sheet, made as `new` has it, or taken out.
+fn write_text_element(doc: &mut XmlDocument, node: NodeId, new: &Shape) -> Result<(), Error> {
+    if let Some(body) = doc.child(node, "txBody") {
+        doc.detach(body);
+    }
+    if new.text_body().is_some() {
+        let on_a_sheet = doc.namespace(node).is_some_and(|ns| ns.contains("spreadsheetDrawing"));
+        let x = if on_a_sheet { Prefixes::drawing(doc, node) } else { Prefixes::at(doc, node) };
+        let whole = x.import(doc, &new::shape_xml(&x, new, 1, None)?)?;
+        let body = doc.child(whole, "txBody").ok_or_else(|| unsupported("この図形の文字"))?;
+        doc.detach(body);
+        // Before a slide shape's `p:extLst`, the last of `CT_Shape`.
+        match doc.child(node, "extLst") {
+            Some(ext) => doc.insert_before(ext, body),
+            None => {
+                let end = doc.children(node).len();
+                doc.insert(node, end, body);
+            }
+        }
+    }
+    Ok(())
+}
+
 /// Write the changes from `old` to `new` of one shape.
-fn write_shape(doc: &mut XmlDocument, node: NodeId, source: &ShapeSource, old: &Shape, new: &Shape, picture_rel: Option<&str>) -> Result<(), Error> {
+pub(super) fn write_shape(doc: &mut XmlDocument, node: NodeId, source: &ShapeSource, old: &Shape, new: &Shape, picture_rel: Option<&str>) -> Result<(), Error> {
+    let with_text;
+    let old = if has_text_element_changed(old, new) {
+        write_text_element(doc, node, new)?;
+        let mut as_new = old.clone();
+        if let (ShapeKind::Auto(a), ShapeKind::Auto(b)) = (&mut as_new.kind, &new.kind) {
+            a.text = b.text.clone();
+        }
+        with_text = as_new;
+        &with_text
+    } else {
+        old
+    };
     // What may change: the frame, rotation and flips, text inside runs, fill and outline.
     let mut rest = old.clone();
     rest.frame = new.frame;
@@ -682,17 +737,19 @@ fn write_shape(doc: &mut XmlDocument, node: NodeId, source: &ShapeSource, old: &
         }
         (ShapeKind::Picture(a), ShapeKind::Picture(b)) => {
             a.stroke = b.stroke.clone(); a.crop = b.crop; a.media = b.media;
-            a.corner = b.corner;
+            (a.corner, a.geometry) = (b.corner, b.geometry.clone());
             a.duotone = b.duotone;
             a.clear = b.clear;
             a.luminance = b.luminance;
-            // The picture's transparency (`a:alphaModFix`, GitHub issue #365): the one colour effect written for a picture that is not new.
-            a.effects.opacity = b.effects.opacity;
+            // Its transparency and its other colour effects (`write_picture_colour`); what is behind it (`background`) is not written.
+            a.effects = ibis_doc_model::BlipEffects { background: a.effects.background, ..b.effects };
             a.shadow = b.shadow.clone();
             a.reflection = b.reflection.clone();
             a.soft_edge = b.soft_edge;
             a.clip = b.clip.clone();
             a.artistic_effect = b.artistic_effect;
+            // These are written with the names (`cNvPr`), from what the slide or the sheet keeps of its shapes.
+            (a.name, a.alt_text, a.decorative) = (b.name.clone(), b.alt_text.clone(), b.decorative);
         },
         (ShapeKind::Line(a), ShapeKind::Line(b)) => *a = b.clone(),
         // A table's cells' text (セルの文字の編集).
@@ -771,11 +828,15 @@ fn write_shape(doc: &mut XmlDocument, node: NodeId, source: &ShapeSource, old: &
             }
             if a.stroke != b.stroke { write_stroke(doc, node, a.stroke.as_ref(), b.stroke.as_ref())?; }
             if a.crop != b.crop { write_picture_crop(doc, node, b.crop)?; }
-            if a.corner != b.corner { write_picture_corner(doc, node, b.corner)?; }
+            if a.cut_to() != b.cut_to() { write_picture_cut(doc, node, &b.cut_to().unwrap_or(ibis_doc_model::Geometry::Rect))?; }
             if a.duotone != b.duotone { write_picture_duotone(doc, node, b.duotone)?; }
             if a.clear != b.clear { write_picture_clear(doc, node, b.clear)?; }
             if a.luminance != b.luminance { write_picture_luminance(doc, node, b.luminance)?; }
-            if a.effects.opacity != b.effects.opacity { write_picture_opacity(doc, node, b.effects.opacity)?; }
+            if (ibis_doc_model::BlipEffects { opacity: b.effects.opacity, ..a.effects }) != b.effects {
+                write_picture_colour(doc, node, b)?;
+            } else if a.effects.opacity != b.effects.opacity {
+                write_picture_opacity(doc, node, b.effects.opacity)?;
+            }
             if a.shadow != b.shadow { write_picture_shadow(doc, node, a, b)?; }
             if a.reflection != b.reflection { write_picture_reflection(doc, node, a, b)?; }
             if a.soft_edge != b.soft_edge { write_picture_soft_edge(doc, node, a, b)?; }
@@ -789,38 +850,52 @@ fn write_shape(doc: &mut XmlDocument, node: NodeId, source: &ShapeSource, old: &
     Ok(())
 }
 
-/// The fill, outline and effects of a drawn shape, a line or a picture that differ between `old` and `new`, written into the shape element
-/// `node` (a slide's `p:sp`, a sheet drawing's `xdr:sp` or `xdr:pic`) in the schema's order. Nothing is touched when nothing differs.
-pub(super) fn write_visuals(doc: &mut XmlDocument, node: NodeId, old: &Shape, new: &Shape) -> Result<(), Error> {
-    match (&old.kind, &new.kind) {
-        (ShapeKind::Auto(a), ShapeKind::Auto(b)) => {
-            if a.fill != b.fill { write_fill(doc, node, &a.fill, &b.fill)?; }
-            if a.stroke != b.stroke { write_stroke(doc, node, a.stroke.as_ref(), b.stroke.as_ref())?; }
-            if a.glow != b.glow { write_shape_glow(doc, node, a, b)?; }
-            if a.shadow != b.shadow { write_shape_shadow(doc, node, a, b)?; }
-            if a.reflection != b.reflection { write_shape_reflection(doc, node, a, b)?; }
-            if a.soft_edge != b.soft_edge { write_shape_soft_edge(doc, node, a, b)?; }
-        }
-        (ShapeKind::Picture(a), ShapeKind::Picture(b)) => {
-            if a.stroke != b.stroke { write_stroke(doc, node, a.stroke.as_ref(), b.stroke.as_ref())?; }
-            if a.shadow != b.shadow { write_picture_shadow(doc, node, a, b)?; }
-            if a.reflection != b.reflection { write_picture_reflection(doc, node, a, b)?; }
-            if a.soft_edge != b.soft_edge { write_picture_soft_edge(doc, node, a, b)?; }
-        }
-        (ShapeKind::Line(a), ShapeKind::Line(b)) if a != b => write_stroke(doc, node, Some(a), Some(b))?,
-        _ => {}
+/// A shape of a sheet's drawing (`xdr:sp`, `xdr:cxnSp`, `xdr:pic`) changed from `old` to `new`, written into its element `node` by the writer of
+/// the slides' shapes (`write_shape`): what can be saved on a slide can on a sheet, and what cannot is refused, not lost (K0365, K0380).
+pub(super) fn write_sheet_shape(doc: &mut XmlDocument, node: NodeId, source: &ShapeSource, old: &Shape, new: &Shape, picture_rel: Option<&str>) -> Result<(), Error> {
+    let mut old = old.clone();
+    // A text box given a fill or an outline becomes a drawn shape; its element is the same.
+    if let (ShapeKind::TextBox(body), ShapeKind::Auto(b)) = (&old.kind, &new.kind) {
+        old.kind = ShapeKind::Auto(ibis_doc_model::AutoShape { text_box: b.text_box, ..ibis_doc_model::AutoShape::text_box(Fill::None, body.clone()) });
     }
-    Ok(())
+    if old == *new {
+        return Ok(());
+    }
+    let source = at_node(doc, node, source);
+    write_shape(doc, node, &source, &old, new, picture_rel)
 }
 
-/// Whether `write_visuals` has something to write for `old` and `new`.
-pub(super) fn visuals_differ(old: &Shape, new: &Shape) -> bool {
-    match (&old.kind, &new.kind) {
-        (ShapeKind::Auto(a), ShapeKind::Auto(b)) => a.fill != b.fill || a.stroke != b.stroke || a.glow != b.glow || a.shadow != b.shadow || a.reflection != b.reflection || a.soft_edge != b.soft_edge,
-        (ShapeKind::Picture(a), ShapeKind::Picture(b)) => a.stroke != b.stroke || a.shadow != b.shadow || a.reflection != b.reflection || a.soft_edge != b.soft_edge,
-        (ShapeKind::Line(a), ShapeKind::Line(b)) => a != b,
-        _ => false,
+/// Where `new` is in its group on a sheet, written into its element `node`: only its place and size.
+pub(super) fn write_place_in_group(doc: &mut XmlDocument, node: NodeId, source: &ShapeSource, old: &Shape, new: &Shape) -> Result<(), Error> {
+    write_xfrm(doc, node, source, &Shape { frame: old.frame, ..new.clone() }, new)
+}
+
+/// `source` with its paths where `node` is now (anchors before it may have come or gone since the file was read).
+fn at_node(doc: &XmlDocument, node: NodeId, source: &ShapeSource) -> ShapeSource {
+    let mut now = Vec::new();
+    let mut at = node;
+    while doc.root_element() != Some(at)
+        && let Some(parent) = doc.parent(at)
+    {
+        now.push(doc.elements(parent).position(|c| c == at).unwrap_or(0) as u32);
+        at = parent;
     }
+    now.reverse();
+    let mut out = source.clone();
+    let moved = |path: &mut Vec<u32>| {
+        if path.starts_with(&source.path) {
+            path.splice(..source.path.len(), now.iter().copied());
+        }
+    };
+    for run in out.runs.iter_mut().flatten().flatten().flatten() {
+        moved(&mut run.t);
+    }
+    for paragraph in &mut out.paragraphs {
+        moved(&mut paragraph.p);
+        paragraph.runs.iter_mut().for_each(&moved);
+    }
+    out.path = now;
+    out
 }
 
 /// Get a direct effect list; reject implicit inheritance before overriding it.
@@ -1190,36 +1265,18 @@ fn write_picture_crop(doc: &mut XmlDocument, node: NodeId, crop: ibis_doc_model:
     Ok(())
 }
 
-fn write_picture_corner(doc: &mut XmlDocument, node: NodeId, corner: u32) -> Result<(), Error> {
-    let props = doc.child(node, "spPr").ok_or_else(|| unsupported("この画像の角丸"))?;
-    let prst = match doc.child(props, "prstGeom") {
-        Some(prst) => prst,
-        None => {
-            let a = Prefixes::at(doc, props).a;
-            doc.append_element(props, &format!("{a}prstGeom"))
-        }
-    };
-    let a = Prefixes::at(doc, prst).a;
-    if corner > 0 {
-        doc.set_attr(prst, "prst", "roundRect");
-        let av = match doc.child(prst, "avLst") {
-            Some(av) => av,
-            None => doc.insert_element(prst, 0, &format!("{a}avLst")),
-        };
-        for c in doc.children(av).to_vec() {
-            doc.detach(c);
-        }
-        let gd = doc.append_element(av, &format!("{a}gd"));
-        doc.set_attr(gd, "name", "adj");
-        doc.set_attr(gd, "fmla", &format!("val {corner}"));
-    } else {
-        doc.set_attr(prst, "prst", "rect");
-        if let Some(av) = doc.child(prst, "avLst") {
-            for c in doc.children(av).to_vec() {
-                doc.detach(c);
-            }
-        }
+/// The shape a picture is cut to: the one geometry of its `spPr` (two of them, and Office opens no file; K0460).
+fn write_picture_cut(doc: &mut XmlDocument, node: NodeId, cut: &ibis_doc_model::Geometry) -> Result<(), Error> {
+    let props = doc.child(node, "spPr").ok_or_else(|| unsupported("この画像の形"))?;
+    if doc.child(props, "custGeom").or_else(|| doc.child(props, "prstGeom")).is_some() {
+        return write_geometry(doc, node, cut);
     }
+    // One that says none (a placeholder's): after its place.
+    let x = Prefixes::at(doc, props);
+    let xml = super::pptx_new::geometry_xml(&x, cut)?;
+    let new = x.import(doc, &xml)?;
+    let at = doc.child(props, "xfrm").and_then(|xfrm| doc.children(props).iter().position(|&c| c == xfrm)).map_or(0, |i| i + 1);
+    doc.insert(props, at, new);
     Ok(())
 }
 
@@ -1259,7 +1316,7 @@ fn write_picture_clear(doc: &mut XmlDocument, node: NodeId, clear: Option<ibis_d
 /// The picture's opacity (`a:blip/a:alphaModFix/@amt`, 100 000ths; `None`: opaque, no element), the transparency of GitHub issue #365.
 fn write_picture_opacity(doc: &mut XmlDocument, node: NodeId, opacity: Option<i32>) -> Result<(), Error> {
     let blip = doc.path(node, &["blipFill", "blip"]).ok_or_else(|| unsupported("この画像の透明度"))?;
-    let existing: Vec<_> = doc.elements(blip).filter(|&n| doc.namespace(n) == Some(new::NS_A) && doc.local_name(n) == "alphaModFix").collect();
+    let existing: Vec<_> = doc.elements(blip).filter(|&n| doc.namespace(n) == Some(new::NS_A) && matches!(doc.local_name(n), "alphaModFix" | "alphaRepl")).collect();
     for n in existing {
         doc.detach(n);
     }
@@ -1267,6 +1324,23 @@ fn write_picture_opacity(doc: &mut XmlDocument, node: NodeId, opacity: Option<i3
         let x = Prefixes::at(doc, blip);
         let element = x.import(doc, &format!("<{}alphaModFix amt=\"{amount}\"/>", x.a))?;
         doc.insert(blip, 0, element);
+    }
+    Ok(())
+}
+
+/// All the colour effects of the picture (grey, saturation, one colour for all, ...), in place of those the file has.
+fn write_picture_colour(doc: &mut XmlDocument, node: NodeId, picture: &ibis_doc_model::Picture) -> Result<(), Error> {
+    let blip = doc.path(node, &["blipFill", "blip"]).ok_or_else(|| unsupported("この画像の色効果"))?;
+    let known = |n: &str| matches!(n, "alphaModFix" | "alphaRepl" | "biLevel" | "clrChange" | "clrRepl" | "duotone" | "grayscl" | "lum" | "satMod");
+    let existing: Vec<_> = doc.elements(blip).filter(|&n| doc.namespace(n) == Some(new::NS_A) && known(doc.local_name(n))).collect();
+    for n in existing {
+        doc.detach(n);
+    }
+    let x = Prefixes::at(doc, blip);
+    let colour = super::blip_effects::PictureColour { effects: picture.effects, clear: picture.clear, duotone: picture.duotone, luminance: picture.luminance };
+    for (at, (_, xml)) in super::blip_effects::elements(&x, &colour).into_iter().enumerate() {
+        let element = x.import(doc, &xml)?;
+        doc.insert(blip, at, element);
     }
     Ok(())
 }

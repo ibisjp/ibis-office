@@ -30,33 +30,33 @@ ibisOffice היא חבילת משרד לצפייה, עריכה ושמירה של
 <table>
   <tr>
     <td align="center" valign="top">
-      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.13/ibisOffice-0.8.13-Windows.zip">
+      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.14/ibisOffice-0.8.14-Windows.zip">
         <img src="../asset/download-windows.svg" alt="הורדה ל-Windows" height="54">
       </a><br>
-      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.13/ibisOffice-0.8.13-Windows.zip"><code>ibisOffice-0.8.13-Windows.zip</code></a><br>
+      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.14/ibisOffice-0.8.14-Windows.zip"><code>ibisOffice-0.8.14-Windows.zip</code></a><br>
       <small>Windows 10 / 11 (64 סיביות)</small><br>
       <small>ARM64: ראו את הקישור למטה</small>
     </td>
     <td align="center" valign="top">
-      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.13/ibisOffice-0.8.13-macOS.zip">
+      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.14/ibisOffice-0.8.14-macOS.zip">
         <img src="../asset/download-mac.svg" alt="הורדה ל-Mac" height="54">
       </a><br>
-      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.13/ibisOffice-0.8.13-macOS.zip"><code>ibisOffice-0.8.13-macOS.zip</code></a><br>
+      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.14/ibisOffice-0.8.14-macOS.zip"><code>ibisOffice-0.8.14-macOS.zip</code></a><br>
       <small>macOS 11 ומעלה (שבבי Apple silicon)</small>
     </td>
     <td align="center" valign="top">
-      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.13/ibisOffice-0.8.13-Linux.AppImage">
+      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.14/ibisOffice-0.8.14-Linux.AppImage">
         <img src="../asset/download-linux.svg" alt="הורדה ל-Linux" height="54">
       </a><br>
-      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.13/ibisOffice-0.8.13-Linux.AppImage"><code>ibisOffice-0.8.13-Linux.AppImage</code></a><br>
+      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.14/ibisOffice-0.8.14-Linux.AppImage"><code>ibisOffice-0.8.14-Linux.AppImage</code></a><br>
       <small>Linux x86_64</small>
     </td>
   </tr>
 </table>
 
-- **Windows**: הורידו ופתחו את `ibisOffice-0.8.13-Windows.zip`, ואז הריצו את `ibisOffice.exe` שבתיקייה `ibisOffice`. במחשב Windows על ARM (Snapdragon ואחרים), השתמשו באותה דרך עם [`ibisOffice-0.8.10-Windows-arm64.zip`](https://github.com/ibisjp/ibis-office/releases/download/v0.8.10/ibisOffice-0.8.10-Windows-arm64.zip).
-- **macOS**: הורידו ופתחו את `ibisOffice-0.8.13-macOS.zip`, ואז העבירו את `ibisOffice.app` לתיקיית היישומים (Applications).
-- **Linux**: הורידו את `ibisOffice-0.8.13-Linux.AppImage`, אפשרו לו לרוץ כתוכנית (`chmod +x`), ולחצו עליו פעמיים. פועל בהפצות Linux מרכזיות לשולחן העבודה (glibc 2.31 ומעלה: Ubuntu, Debian, Fedora, Arch Linux ועוד). אין צורך בהתקנה או ב-FUSE.
+- **Windows**: הורידו ופתחו את `ibisOffice-0.8.14-Windows.zip`, ואז הריצו את `ibisOffice.exe` שבתיקייה `ibisOffice`. במחשב Windows על ARM (Snapdragon ואחרים), השתמשו באותה דרך עם [`ibisOffice-0.8.14-Windows-arm64.zip`](https://github.com/ibisjp/ibis-office/releases/download/v0.8.14/ibisOffice-0.8.14-Windows-arm64.zip).
+- **macOS**: הורידו ופתחו את `ibisOffice-0.8.14-macOS.zip`, ואז העבירו את `ibisOffice.app` לתיקיית היישומים (Applications).
+- **Linux**: הורידו את `ibisOffice-0.8.14-Linux.AppImage`, אפשרו לו לרוץ כתוכנית (`chmod +x`), ולחצו עליו פעמיים. פועל בהפצות Linux מרכזיות לשולחן העבודה (glibc 2.31 ומעלה: Ubuntu, Debian, Fedora, Arch Linux ועוד). אין צורך בהתקנה או ב-FUSE.
   ב-NixOS, ראו [ibisOffice על NixOS](nixos.md) (באנגלית בלבד).
 - **נסו את הגרסה לדפדפן**: פתחו את [המגרש לניסוי](https://ibisjp.github.io/ibis-office/) בדפדפן שלכם — ללא התקנה (נדרש דפדפן עם WebGPU). פתחו את מסמכי הדוגמה של Word, Excel ו-PowerPoint ונסו מיד.
 - **יומן השינויים**: הערות השחרור והעדכונים האחרונים נמצאים ב-[CHANGELOG.md](../CHANGELOG.md).
@@ -86,7 +86,7 @@ ibisOffice שואפת להיות חבילת משרד קוד פתוח ברמה ע
 - **מסמכים (.docx)**: פסקאות וסגנונות, תבליטים ומספור, טבלאות, עמודות, טקסט אנכי, הערות צד (ruby) וטיפוגרפיה מזרח-אסייתית, הערות שוליים והערות סיום, כותרות עליונות ותחתונות, שדות (מספרי עמודים, תוכן עניינים, מפתחות והפניות צולבות), משוואות (OMML, LaTeX, UnicodeMath), צורות, תמונות, תרשימים, SmartArt, הערות דיו, מעקב שינויים והערות, מיזוג דואר, בקרי תוכן, הגנה על מסמכים, והמרת פורמטים (.doc, .rtf, .odt, .html, .txt, .pdf).
 - **גיליונות חישוב (.xlsx)**: יותר מ-500 פונקציות גיליון, מערכים דינמיים והתפשטות, `LET` ו-`LAMBDA`, הפניות מובנות ותלת-ממדיות, עיצוב מותנה (פסי נתונים, סולמות צבע, קבוצות סמלים), פורמטים של מספרים (כולל שנים יפניות ופורמטים מותאמים אישית), טקסט עשיר והערות הגייה (furigana) בתוך תאים, סינון אוטומטי, מיון לפי כמה עמודות, טבלאות, טבלאות ציר (PivotTable) ותרשימי ציר (PivotChart), חותכנים (slicers) וציר זמן, תרשימים דו-ממדיים ותלת-ממדיים ותרשימים מ-Office 2016 ואילך (Waterfall, Treemap, Sunburst, Histogram, Pareto, Box & Whisker, Funnel), גרפי מיני (sparklines), פקדי טופס, הערות דיו, אימות נתונים, Flash Fill, איחוד, סיכומי ביניים, ניתוח מה-אם (Goal Seek, טבלאות נתונים, מנהל תרחישים, גיליון תחזית, Solver), טבלאות נתונים של Power Query, הערות והערות בשרשור, הגנה על גיליון ועל חוברת, והמרת פורמטים (.xls, .ods, .csv, .tsv, .txt, .html, .dif, .slk, .pdf).
 - **מצגות (.pptx)**: מאסטרים של שקפים, פריסות, ערכות נושא וגרסאות, גדלי שקפים מותאמים אישית, מקטעים, כותרות עליונות ותחתונות, הערות דובר וחוברות הדפסה; צורות (כל 187 הגיאומטריות המוגדרות מראש של ECMA-376, פעולות איחוד בוליאניות, עריכת קודקודים, סיבוב תלת-ממדי, שיפוע והבלטה), WordArt ואפקטי טקסט, משוואות, טבלאות, תרשימים, SmartArt, תמונות (חיתוך לצורה, אפקטים אמנותיים, הסרת רקע), מודלים תלת-ממדיים, וידאו ושמע (חיתוך, דהייה, סימניות, כתוביות סגורות), הערות דיו, כפתורי פעולה וקישורי זום; אנימציות (כניסה, הדגשה, יציאה, נתיבי תנועה, טריגרים, שלבי בנייה של תרשימים ו-SmartArt), מעברי שקפים (כולל Morph ואפקטי צליל), הקרנת מצגות ותצוגת מגיש (תצוגה כפולה, טלפרומפטר, לייזר וסימון בעט), הקרנות מותאמות אישית, תצוגה מקדימה של חזרה והקלטה, הערות, השוואת מצגות, בודק נגישות, הצפנה בסיסמה, והמרה/ייצוא של פורמטים (.ppt, .odp, .ppsx, .potx, .pdf, .png, ‏.gif מונפש).
-- **קבצים עם מאקרואים** (.docm, .xlsm, .pptm) נפתחים ונשמרים גם הם. מאקרואים אינם מופעלים לעולם; הם נשמרים כפי שהם.
+- **קבצים עם מאקרואים** (.docm, .xlsm, .pptm) נפתחים ונשמרים גם הם. ב-Windows, ב-macOS וב-Linux אפשר להריץ, לערוך ולנפות באגים במאקרואים של VBA בחוברת עבודה לאחר לחיצה על **הפעל פקודות מאקרו**; לפני כן אף אחד מהם אינו רץ. תכונה זו ניסיונית. מאקרואים במסמכים ובמצגות, וכל המאקרואים בדפדפן ובטלפונים, נשמרים כפי שהם ואינם מופעלים.
 
 ### תאימות, נמדדת — לא נבדקת בעין
 
@@ -193,7 +193,7 @@ npm install @ibisjp/ibis-office
 
 החבילה [`@ibisjp/ibis-office`](https://www.npmjs.com/package/@ibisjp/ibis-office) כוללת את העורך ואת הטוען שהדף שלכם מייבא. ‏`npx ibis-office-copy public/ibisoffice` מעתיק את העורך לתיקייה שהשרת שלכם מגיש, ו-`npm update` מביא את הגרסה הבאה. בלי npm, השתמשו בארכיון שלמטה.
 
-הגרסה לדפדפן היא קבוצת קבצים סטטיים. הורידו את [`ibisOffice-0.8.13-Web.zip`](https://github.com/ibisjp/ibis-office/releases/download/v0.8.13/ibisOffice-0.8.13-Web.zip) (הגרסה לדפדפן של [v0.8.13](https://github.com/ibisjp/ibis-office/releases/tag/v0.8.13)), בדקו אותו עם [ה-SHA-256 שלו](https://github.com/ibisjp/ibis-office/releases/download/v0.8.13/ibisOffice-0.8.13-Web.zip.sha256), והציבו אותו בשרת האינטרנט שלכם. הדף שלכם טוען אותו ב-`iframe` ומעניק ל-ibisOffice כמה פונקציות (רשימת קבצים, פתיחה ושמירה); המערכת שלכם שומרת על הקבצים, על ההתחברות ועל ההרשאות, והעורך פועל בדפדפן של המבקר.
+הגרסה לדפדפן היא קבוצת קבצים סטטיים. הורידו את [`ibisOffice-0.8.14-Web.zip`](https://github.com/ibisjp/ibis-office/releases/download/v0.8.14/ibisOffice-0.8.14-Web.zip) (הגרסה לדפדפן של [v0.8.14](https://github.com/ibisjp/ibis-office/releases/tag/v0.8.14)), בדקו אותו עם [ה-SHA-256 שלו](https://github.com/ibisjp/ibis-office/releases/download/v0.8.14/ibisOffice-0.8.14-Web.zip.sha256), והציבו אותו בשרת האינטרנט שלכם. הדף שלכם טוען אותו ב-`iframe` ומעניק ל-ibisOffice כמה פונקציות (רשימת קבצים, פתיחה ושמירה); המערכת שלכם שומרת על הקבצים, על ההתחברות ועל ההרשאות, והעורך פועל בדפדפן של המבקר.
 
 [הטמעת הגרסה לדפדפן](web-embedding.md) כוללת את ההורדה והבדיקה, ההגדרה המינימלית (איפה למקם את הקבצים, הגדרות השרת, הדף הקטן ביותר שפותח מסמך) וכל האפשרויות, הפונקציות והאירועים (באנגלית בלבד).
 

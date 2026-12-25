@@ -262,6 +262,7 @@ const FIND_HOOKS: crate::shell::find_fields::FindHooks = crate::shell::find_fiel
         let forward = this.doc_state().and_then(|s| s.find.as_ref()).map_or(true, |f| f.direction != SearchDirection::Up);
         this.find_next(forward != previous, cx);
     },
+    line_breaks: false,
 };
 
 /// The paragraphs searched, in order: the body (with its tables), the
@@ -271,7 +272,7 @@ pub(super) fn paragraphs(view: &crate::flow_layout::MarkupView, doc: &FlowDocume
     fn walk(view: &crate::flow_layout::MarkupView, blocks: &[Block], out: &mut Vec<(u32, Vec<(usize, char)>)>) {
         for b in blocks {
             match b {
-                Block::Paragraph(p) => out.push((p.id, super::editing::visible_chars(view, p))),
+                Block::Paragraph(p) => out.push((p.id, super::editing::searched_chars(view, p))),
                 Block::Table(t) => {
                     for row in &t.rows {
                         for cell in &row.cells {
@@ -567,8 +568,7 @@ pub(crate) fn find_all_with_options(
                     let mut run_off = 0usize;
                     for r in &p.runs {
                         let rlen = r.len();
-                        let hidden_del = !view.showing_markup()
-                            && matches!(r.revision.as_ref().map(|v| &v.kind), Some(ibis_doc_model::RevisionKind::Delete));
+                        let hidden_del = r.revision.as_ref().is_some_and(|v| v.kind.is_delete());
                         if !hidden_del
                             && let ibis_doc_model::FlowRunKind::Math { math, .. } = &r.kind
                         {
@@ -636,7 +636,7 @@ pub(crate) fn expand_replacement_for_match(
     let Some(p) = flow_command::paragraph(doc, a.para) else {
         return special_characters(replacement_template);
     };
-    let chars_with_pos = super::editing::visible_chars(view, p);
+    let chars_with_pos = super::editing::searched_chars(view, p);
     let text_chars: Vec<char> = chars_with_pos.iter().map(|(_, c)| *c).collect();
     let Ok(pattern) = super::wildcard::parse_wildcard(query) else {
         return special_characters(replacement_template);
@@ -657,11 +657,48 @@ pub(crate) fn expand_replacement_for_match(
     special_characters(replacement_template)
 }
 
+/// What "Replace All" changes in the text boxes of the document's every part, in their order (K0369): the box's place, where the match begins in its text, its length and what goes there. The
+/// text of a box is searched as the lines of a document of its own, so every option of the search is the one of the text around it. What a table in the box is told apart by is not replaced.
+fn box_replacements(doc: &FlowDocument, query: &str, text: &str, case_sensitive: bool, whole_words: bool, wildcards: bool) -> Vec<(FlowPos, usize, usize, String)> {
+    let view = crate::flow_layout::MarkupView::default();
+    let mut out = Vec::new();
+    for (id, _) in paragraphs(&view, doc, SearchScope::All) {
+        for (at, body) in flow_command::paragraph(doc, id).map(flow_command::searched_text_boxes).unwrap_or_default() {
+            let whole = body.text();
+            let (mut lines, mut starts, mut next) = (FlowDocument::default(), Vec::new(), 0);
+            for (i, line) in whole.split('\n').enumerate() {
+                let runs = if line.is_empty() { Vec::new() } else { vec![ibis_doc_model::FlowRun::new(ibis_doc_model::FlowRunKind::Text(line.into()), Default::default())] };
+                lines.body.push(Block::Paragraph(ibis_doc_model::FlowParagraph { id: i as u32 + 1, runs, ..Default::default() }));
+                starts.push(next);
+                next += line.chars().count() + 1;
+            }
+            let place = |p: FlowPos| starts[p.para as usize - 1] + p.offset;
+            for (a, b) in find_all_with_options(&view, &lines, query, case_sensitive, whole_words, wildcards, SearchScope::All, None, None) {
+                let new = replacement_for(&view, &lines, (a, b), query, text, case_sensitive, wildcards);
+                let (start, end) = (place(a), place(b));
+                if body.keeps_table_rows(start, end - start, &new) {
+                    out.push((at, start, end - start, new));
+                }
+            }
+        }
+    }
+    out
+}
+
+/// What goes in the place of the match `a..b`: `text`, its special characters and what was found (`^&`, the groups of wildcards) written out.
+fn replacement_for(view: &crate::flow_layout::MarkupView, doc: &FlowDocument, (a, b): (FlowPos, FlowPos), query: &str, text: &str, case_sensitive: bool, wildcards: bool) -> String {
+    if wildcards {
+        return expand_replacement_for_match(view, doc, a, b, query, text, case_sensitive);
+    }
+    let raw = special_characters(text);
+    if raw.contains("^&") { raw.replace("^&", &matched_text(view, doc, a, b)) } else { raw }
+}
+
 /// マッチ範囲の一致テキストを取得する。
 fn matched_text(view: &crate::flow_layout::MarkupView, doc: &FlowDocument, a: FlowPos, b: FlowPos) -> String {
     if a.para == b.para {
         if let Some(p) = flow_command::paragraph(doc, a.para) {
-            let chars = super::editing::visible_chars(view, p);
+            let chars = super::editing::searched_chars(view, p);
             return chars
                 .iter()
                 .filter(|(off, _)| *off >= a.offset && *off < b.offset)
@@ -669,7 +706,7 @@ fn matched_text(view: &crate::flow_layout::MarkupView, doc: &FlowDocument, a: Fl
                 .collect();
         }
     } else if let Some(p) = flow_command::paragraph(doc, a.para) {
-        let chars = super::editing::visible_chars(view, p);
+        let chars = super::editing::searched_chars(view, p);
         let mut out: String = chars.into_iter().filter(|(off, _)| *off >= a.offset).map(|(_, c)| c).collect();
         out.push('\n');
         return out;
@@ -905,7 +942,7 @@ impl BaseEditor {
             if !text.is_empty() {
                 commands.push(FlowCommand::InsertText { at: insert, text: text.to_string(), format });
                 commands.push(FlowCommand::MarkRevision { from: insert, to: FlowPos::new(insert.para, insert.offset + text.chars().count()),
-                    revision: Some(ibis_doc_model::Revision { kind: ibis_doc_model::RevisionKind::Insert, author: who.author, date: who.date }) });
+                    revision: Some(ibis_doc_model::Revision { kind: ibis_doc_model::RevisionKind::Insert, author: who.author, date: who.date, also: None }) });
             }
         } else {
             if view.showing_markup() {
@@ -914,6 +951,20 @@ impl BaseEditor {
                 commands.extend(super::editing::visible_delete_commands(view, p, a.offset, b.offset));
             }
             if !text.is_empty() { commands.push(FlowCommand::InsertText { at: insert, text: text.to_string(), format }); }
+        }
+
+        // As one command: the text goes where the deleted one was, not into a content control that ends there (K0348).
+        if !text.is_empty() {
+            commands = vec![FlowCommand::Many(commands)];
+        }
+
+        // What replaces the text of a link stays in it, as in Word (K0348).
+        if a.para == b.para
+            && !text.is_empty()
+            && !text.contains(['\n', '\r'])
+            && let Some(link) = paragraph.and_then(|p| p.link_of(a.offset, b.offset))
+        {
+            commands.push(FlowCommand::SetLink { from: insert, to: FlowPos::new(insert.para, insert.offset + text.chars().count()), link: Some(link) });
         }
 
         // テキスト置換後の追加書式適用
@@ -978,17 +1029,7 @@ impl BaseEditor {
             cx.notify();
             return;
         }
-        let effective_text = if wildcards {
-            expand_replacement_for_match(&self.resources.markup_view, &doc, a, b, &query, text, case_sensitive)
-        } else {
-            let raw = special_characters(text);
-            if raw.contains("^&") {
-                let match_str = matched_text(&self.resources.markup_view, &doc, a, b);
-                raw.replace("^&", &match_str)
-            } else {
-                raw
-            }
-        };
+        let effective_text = replacement_for(&self.resources.markup_view, &doc, (a, b), &query, text, case_sensitive, wildcards);
         if doc.track_changes && (effective_text.contains(['\n', '\r']) || a.para != b.para) {
             self.status = Some(crate::shell::i18n::text("docx.find.replacing-across-multiple").into());
             cx.notify();
@@ -1027,21 +1068,19 @@ impl BaseEditor {
             .map(|s| (s.wildcards, s.match_case, s.whole_word, s.scope, s.selection_range, s.find_format.clone(), s.replace_format.clone()))
             .unwrap_or((false, false, false, SearchScope::All, None, FindFormatting::default(), ReplaceFormatting::default()));
         let matches = find_all_with_options(&self.resources.markup_view, &doc, query, case_sensitive, whole_words, wildcards, scope, selection_range, Some(&find_format));
-        if matches.is_empty() { return 0; }
+        // The text boxes of the whole document (K0369). Not when a format is looked for or given: the text of a box has its own formats.
+        let in_boxes = if scope == SearchScope::All && find_format.is_empty() && replace_format.is_empty() { box_replacements(&doc, query, text, case_sensitive, whole_words, wildcards) } else { Vec::new() };
+        let boxes_left = doc.track_changes && !in_boxes.is_empty();
+        if boxes_left {
+            // A change in a text box cannot be recorded yet: it is left as it is, and said.
+            self.show_toast(crate::shell::i18n::text("docx.find.text-boxes-not-recorded"), cx);
+        }
+        let in_boxes = if boxes_left { Vec::new() } else { in_boxes };
+        if matches.is_empty() && in_boxes.is_empty() { return 0; }
 
         let mut replacements: Vec<(FlowPos, FlowPos, String)> = Vec::with_capacity(matches.len());
         for &(a, b) in &matches {
-            let rep = if wildcards {
-                expand_replacement_for_match(&self.resources.markup_view, &doc, a, b, query, text, case_sensitive)
-            } else {
-                let raw = special_characters(text);
-                if raw.contains("^&") {
-                    let match_str = matched_text(&self.resources.markup_view, &doc, a, b);
-                    raw.replace("^&", &match_str)
-                } else {
-                    raw
-                }
-            };
+            let rep = replacement_for(&self.resources.markup_view, &doc, (a, b), query, text, case_sensitive, wildcards);
             if doc.track_changes && rep.contains(['\n', '\r']) {
                 self.status = Some(crate::shell::i18n::text("docx.find.replacing-across-multiple").into());
                 cx.notify();
@@ -1050,12 +1089,12 @@ impl BaseEditor {
             replacements.push((a, b, rep));
         }
 
-        // From the last, so the earlier positions stay where they are.
-        let mut commands = Vec::new();
+        let count = matches.len() + in_boxes.len();
+        // From the last, so the earlier positions stay where they are; the text boxes before the text they are anchored in.
+        let mut commands: Vec<FlowCommand> = in_boxes.into_iter().rev().flat_map(|(at, start, remove, insert)| flow_command::replacement_in_text_box(at, start, remove, insert)).collect();
         for (a, b, rep) in replacements.into_iter().rev() {
             commands.extend(Self::replacement_commands(&self.resources.markup_view, &doc, a, b, &rep, Some(&replace_format)).0);
         }
-        let count = matches.len();
         if count > 0 && !self.run_flow(commands, cx) { return 0; }
         if let Some(state) = self.doc_state_mut().and_then(|s| s.find.as_mut()) {
             state.matches.clear();

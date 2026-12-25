@@ -162,6 +162,11 @@ fn ofd_text() {
     picks_and_copies(&file, "OFD", "OFD Signed Text");
 }
 
+/// The PDF of `cjk_pdf_bytes` as a file of the name `name` (K0301 too).
+pub(crate) fn cjk_pdf_file(name: &str) -> String {
+    write(name, &cjk_pdf_bytes())
+}
+
 /// A one page PDF whose text is in a Japanese CID font it does not embed (Ryumin-Light, Adobe-Japan1): the PC's fonts stand in, or the bar asks for them.
 fn cjk_pdf_bytes() -> Vec<u8> {
     let page = "BT /F1 48 Tf 72 640 Td <3042304430463048304A> Tj ET";

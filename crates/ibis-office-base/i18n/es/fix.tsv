@@ -186,6 +186,7 @@ fix.help-panels.sample	MUESTRA
 fix.help-panels.urgent	URGENTE
 fix.help-panels.silver	Plata
 docx.style.new	Nuevo estilo…
+docx.style.menu	Menú de estilos
 fix.style-new.new-style	Nuevo estilo
 fix.style-new.paragraph	Párrafo
 fix.style-new.style-based	Estilo basado en
@@ -213,8 +214,11 @@ fix.symbols.circled-numbers-units	Números en círculo y unidades
 fix.symbols.symbols-special-characters	Símbolos y caracteres especiales
 about.version	Versión {version}
 about.license	Distribuido bajo AGPL-3.0-only o con licencia comercial.
+about.privacy	Política de privacidad
 about.hwp-spec-credit	La importación de HWP se basa en la especificación publicada por Hancom.
 about.update-available	Hay una nueva versión disponible.
+about.downloaded-licenses	Licencias de los elementos descargados
+about.licenses	Licencias de los componentes incluidos
 fix.picture-panel.rotate-flip	Girar y voltear
 fix.picture-panel.rotate-left-90	Girar 90° a la izquierda
 fix.picture-panel.rotate-right-90	Girar 90° a la derecha
@@ -475,6 +479,7 @@ fix.update.no	No
 fix.update.failed	No se pudo actualizar ibisOffice.
 fix.update.failed.detail	Descárguelo e instálelo de nuevo desde la página de descarga: {url}
 fix.update.translocated.detail	Mueva ibisOffice.app a la carpeta Aplicaciones y ábralo de nuevo; así podrá actualizarse automáticamente.
+fix.update.not-writable.detail	No tiene permiso de escritura. Póngase en contacto con su administrador.
 fix.update.setting	Buscar actualizaciones al iniciar
 fix.update.setting.note	Si hay una versión más reciente, ibisOffice la descarga y le pregunta si desea actualizar.
 fix.update.log-path	Registro de actualización: {log}

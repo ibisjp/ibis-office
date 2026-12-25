@@ -88,7 +88,7 @@ fn config_store_path() -> Option<PathBuf> {
 
 pub fn load_backup_save_config() -> BackupSaveConfig {
     let Some(path) = config_store_path() else { return BackupSaveConfig::default() };
-    let Ok(content) = std::fs::read_to_string(path) else { return BackupSaveConfig::default() };
+    let Ok(Some(content)) = crate::kept_file::read_text(&path) else { return BackupSaveConfig::default() };
     let mut config = BackupSaveConfig::default();
     for line in content.lines() {
         let parts: Vec<&str> = line.splitn(2, '\t').collect();
@@ -101,7 +101,7 @@ pub fn load_backup_save_config() -> BackupSaveConfig {
                     config.default_save_location = if parts[1].trim().is_empty() {
                         None
                     } else {
-                        Some(PathBuf::from(parts[1].trim()))
+                        Some(PathBuf::from(crate::kept_file::whole(parts[1].trim())))
                     };
                 }
                 "backup_format" => {
@@ -112,7 +112,7 @@ pub fn load_backup_save_config() -> BackupSaveConfig {
                     config.backup_location = if loc_str.is_empty() || loc_str == "same" {
                         BackupLocation::SameFolder
                     } else {
-                        BackupLocation::Custom(PathBuf::from(loc_str))
+                        BackupLocation::Custom(PathBuf::from(crate::kept_file::whole(loc_str)))
                     };
                 }
                 _ => {}
@@ -123,23 +123,28 @@ pub fn load_backup_save_config() -> BackupSaveConfig {
 }
 
 pub fn save_backup_save_config(config: &BackupSaveConfig) -> std::io::Result<()> {
+    change_backup_save_config(&load_backup_save_config(), config)
+}
+
+/// 読んだ時の `old` と違う所だけを書く（その間にほかのウィンドウが変えたものは残る）.
+pub fn change_backup_save_config(old: &BackupSaveConfig, new: &BackupSaveConfig) -> std::io::Result<()> {
     let Some(path) = config_store_path() else { return Ok(()) };
-    if let Some(parent) = path.parent() {
-        let _ = std::fs::create_dir_all(parent);
-    }
+    crate::kept_file::change_lines(&path, &config_text(old), &config_text(new), |line| line.split('\t').next().unwrap_or(line))
+}
+
+fn config_text(config: &BackupSaveConfig) -> String {
     let def_loc_str = config.default_save_location.as_ref().map(|p| p.to_string_lossy().into_owned()).unwrap_or_default();
     let loc_str = match &config.backup_location {
         BackupLocation::SameFolder => "same".to_string(),
         BackupLocation::Custom(p) => p.to_string_lossy().into_owned(),
     };
-    let text = format!(
+    format!(
         "always_create_backup\t{}\ndefault_save_location\t{}\nbackup_format\t{}\nbackup_location\t{}\n",
         if config.always_create_backup { "1" } else { "0" },
-        def_loc_str,
+        crate::kept_file::part(&def_loc_str, &['\r']),
         config.backup_format.as_str(),
-        loc_str
-    );
-    std::fs::write(path, text)
+        crate::kept_file::part(&loc_str, &['\r'])
+    )
 }
 
 /// OS の既定の保存場所（Documents または HOME）.
@@ -215,7 +220,7 @@ pub fn create_backup_copy_if_enabled(
         let backup_name = generate_backup_file_name(target_path, config.backup_format);
         let backup_path = dest_dir.join(backup_name);
 
-        std::fs::copy(target_path, &backup_path).map_err(|e| crate::i18n::format("_xlsx.could-not-create-the-backup-e", &[("e", &e)]))?;
+        crate::kept_file::copy(target_path, &backup_path).map_err(|e| crate::i18n::format("_xlsx.could-not-create-the-backup-e", &[("e", &e)]))?;
         Ok(Some(backup_path))
     }
 }
@@ -231,5 +236,7 @@ pub struct BackupSaveSettingsPanel {
     pub custom_backup_folder_input: Entity<InputState>,
     pub default_save_folder_input: Entity<InputState>,
     pub workbook_override: Option<bool>,
+    /// The settings when the panel opened.
+    pub opened: BackupSaveConfig,
     pub message: Option<String>,
 }

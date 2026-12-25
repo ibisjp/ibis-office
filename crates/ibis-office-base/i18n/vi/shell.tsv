@@ -663,6 +663,17 @@ file.cannot-write	Không thể ghi vào {path}: {error}
 file.save-failed	Không thể lưu: {error}
 file.save-failed-dialog	Không lưu được tệp.
 file.save-failed-detail	Chi tiết: {error}
+file.change-not-saved-yet	Tài liệu này có nội dung chưa thể lưu. ({error})
+file.change-not-saved-yet.undo	Chưa thể lưu thay đổi này. Hãy hoàn tác thay đổi để lưu tài liệu. ({error})
+file.original.lost	Không còn biết vị trí của tệp gốc. Hãy lưu bằng tên khác.
+file.original.missing	Không tìm thấy tệp gốc. Hãy lưu bằng tên khác.
+file.original.denied	Không có quyền ghi vào tệp gốc (quyền cũng có thể mất khi tệp bị di chuyển hoặc xóa). Hãy lưu bằng tên khác.
+file.original.full	Nơi lưu không đủ dung lượng trống.
+file.original.incomplete	Không thể ghi tệp đến hết.
+file.original.restored	Đã khôi phục nội dung trước đó của tệp gốc.
+file.original.damaged	Tệp gốc có thể trống hoặc không đầy đủ. Hãy lưu bằng tên khác.
+file.partly-written	Đã xuất {written}, nhưng không xuất được {path}: {error}
+file.only-one-file	Trên thiết bị này, mỗi lần xuất chỉ lưu được một tệp.
 file.export-failed	Không thể xuất: {error}
 file.new-failed	Không thể tạo tệp mới: {error}
 file.copy-name	Bản sao {name}.{ext}
@@ -779,6 +790,14 @@ shell.autorecover.deleted	Đã xóa
 shell.autorecover.open-failed	Không thể mở
 shell.autorecover.opened	Đã mở tệp tự động khôi phục. Hãy lưu với một tên
 shell.autorecover.recovered-name	[Đã khôi phục] {file_name}
+shell.kept-file.not-saved	Thay đổi chưa được lưu. Ứng dụng sẽ tự động thử lưu lại.
+shell.kept-file.in-use	Một ứng dụng khác đang dùng tệp hoặc bạn không có quyền ghi.
+shell.kept-file.read-only	Tệp ở chế độ chỉ đọc.
+shell.kept-file.disk-full	Đĩa đã đầy.
+shell.kept-file.broken	Một phần của tệp bị hỏng nên không đọc được. Phần đọc được vẫn được sử dụng.
+shell.kept-file.emptied	Tệp trống nên các giá trị mặc định được sử dụng.
+shell.kept-file.keys-lost	Tệp bảo vệ khóa bị hỏng và đã được tạo lại. Vui lòng nhập lại khóa API của các kết nối khác.
+shell.kept-file.lost-at-quit	Không thể lưu thay đổi cuối cùng khi đóng ứng dụng lần trước.
 file.without-macros-done	Đã xuất không có macro: {path}
 settings.save	Lưu
 settings.trust	Trung tâm tin cậy
@@ -798,6 +817,7 @@ settings.trust.links-warning	Hiển thị thanh cảnh báo khi tôi mở sổ l
 settings.trust.links-note	Giá trị của liên kết được giữ như lần lưu cuối. Cập nhật bằng thanh cảnh báo hoặc Dữ liệu > Liên kết sổ làm việc.
 settings.trust.macros	Macro
 settings.trust.macros-note	Macro VBA không được chạy. Tệp có macro (.xlsm và tương tự) được lưu với macro giữ nguyên.
+settings.trust.macros-note-desktop	Mở sổ làm việc không chạy macro VBA trong đó. Chỉ macro của sổ làm việc mà bạn đã nhấn “{enable}” trên thanh cảnh báo mới chạy. Macro trong tài liệu và bản trình bày không được chạy. Mọi tệp đều được lưu với macro giữ nguyên.
 settings.qat.note	Chọn lệnh để đặt trên hàng tiêu đề phía trên thanh công cụ, cạnh hoàn tác và làm lại. Áp dụng chung cho cả ba định dạng; lệnh mà tài liệu không có sẽ không hiển thị trong tài liệu đó.
 settings.qat.order	Lệnh đã chọn (Thứ tự)
 settings.qat.add	Thêm
@@ -866,6 +886,8 @@ file.save-format.odp	Bản trình bày OpenDocument (.odp)
 file.print-opened-pdf	Đã mở PDF bằng ứng dụng mặc định
 menu.window	Cửa sổ
 window.open-in-word	Mở trong Word
+window.open-in-ichitaro	Mở trong Ichitaro
+window.open-in-ichitaro.name	Ichitaro
 window.open-in-excel	Mở trong Excel
 window.open-in-powerpoint	Mở trong PowerPoint
 window.open-in-office.confirm-title	Xác nhận
@@ -899,6 +921,7 @@ hyperlink.remove	Gỡ liên kết
 autocorrect.tab.settings	Cài đặt
 autocorrect.tab.dictionary	Từ điển thay thế
 theme.custom-editor	Sửa màu tùy chỉnh
+theme.customize-fonts	Tùy chỉnh Phông chữ
 theme.palette-list	Bảng màu
 math.editor.title	Công thức
 math.editor.hint	Nhập công thức bằng UnicodeMath hoặc LaTeX
@@ -959,6 +982,7 @@ shell.comments.save-hint-other	Ctrl+Enter để lưu
 shell.menu-search.history	Lịch sử
 shell.menu-search.commands	Lệnh
 file.modify-locked-no-overwrite	Tệp này cần mật khẩu để sửa nên không thể ghi đè. Hãy dùng Lưu thành
+file.reading-again-no-overwrite	Tệp đã được thay đổi trong ứng dụng khác và đang được tải lại. Hãy lưu lại sau khi tải xong
 start.update	Cập nhật ibisOffice
 start.version	ver.{version}
 shell.open-failed.title	Không thể mở tệp
@@ -1285,6 +1309,8 @@ shell.host-file.error-rename	Không thể đổi tên tệp.
 shell.host-file.error-path-title	Không thể lấy đường dẫn
 shell.host-file.error-path	Không thể lấy đường dẫn.
 shell.infobar.host.readonly.title	Chỉ đọc
+shell.infobar.read-only-recommended.message	Tệp này được đặt để mở ở chế độ chỉ đọc.
+shell.infobar.read-only-recommended.edit	Chỉnh sửa
 shell.infobar.host.readonly.message	Tài liệu này chỉ đọc.
 shell.infobar.host.save-as	Lưu thành
 shell.infobar.host.notice.title	Thông báo
@@ -1297,6 +1323,7 @@ shell.web-pdf.exported	Đã xuất PDF
 shell.web-pdf.print-opened	PDF đã được mở trong tab mới. Hãy in từ trình duyệt
 shell.web-pdf.pictures-skipped	Trong phiên bản trình duyệt, các cài đặt in về màu, khung, tờ phát, ghi chú và dàn ý không áp dụng cho PDF. Các trang được tạo như hiện có
 shell.web-pdf.missing-glyphs#other	Không thể lấy dữ liệu phông chữ, nên {count} ký tự bị thiếu trong PDF
+shell.web-pdf.missing-pictures#other	Không thể đọc {count} hình ảnh nên chúng bị thiếu trong PDF
 shell.host.export-not-allowed	Đã tắt xuất theo định dạng này.
 shell.host.local-save-refused	Tệp chưa được lưu vào máy tính này.
 shell.infobar.signature.title	Chữ ký số
@@ -1312,6 +1339,10 @@ shell.signature.report.head	Chữ ký {n} ({part}): {result}
 shell.signature.report.signer	  Người ký (tên ghi trong chứng chỉ): {name}
 shell.signature.report.value	  Giá trị chữ ký: {state}
 shell.signature.report.trust	  Chứng chỉ: {state}
+shell.signature.report.timestamp	  Dấu thời gian: {time} ({state})
+shell.signature.report.timestamp-no-time	  Dấu thời gian: {state}
+shell.signature.report.timestamp-none	  Dấu thời gian: không có
+shell.signature.report.timestamp-tsa-trust	  Chứng chỉ cơ quan cấp dấu thời gian: {state}
 shell.signature.trust.checking	đang kiểm tra...
 shell.signature.trust.trusted	đáng tin cậy (đã kiểm tra với kho tin cậy của hệ điều hành; chuỗi, thu hồi và thời hạn hiệu lực đều không có vấn đề)
 shell.signature.trust.revocation-unknown	chuỗi đáng tin cậy, nhưng không thể kiểm tra thu hồi
@@ -1330,12 +1361,13 @@ shell.signature.report.content-type-changed	  Các phần có kiểu nội dung 
 shell.signature.report.unlisted-relationships	  Quan hệ được thêm sau khi ký: {count} (Microsoft Office coi tệp như vậy là không hợp lệ)
 shell.signature.report.duplicate-names	  Tệp có hai phần chỉ khác nhau về chữ hoa/thường trong tên (không hợp lệ trong gói): chưa kiểm tra phần nào đã được ký
 shell.signature.report.uncovered-by-all	Các phần không có trong bất kỳ chữ ký nào của tệp: {count}
-shell.signature.report.notice	Đã kiểm tra: giá trị chữ ký, giá trị băm của các phần chữ ký bao phủ, và độ tin cậy của chứng chỉ người ký (chuỗi, thu hồi và thời hạn hiệu lực, đánh giá theo kho tin cậy của hệ điều hành). Dấu thời gian và việc chữ ký có bao phủ toàn bộ tài liệu hay không chưa được kiểm tra, nên đây không phải là kết luận chữ ký có hợp lệ. Để kiểm tra tài liệu sau khi sửa, hãy lưu rồi mở lại tệp đã lưu.
+shell.signature.report.notice	Đã kiểm tra: giá trị chữ ký, giá trị băm của các phần chữ ký bao phủ, độ tin cậy của chứng chỉ người ký (chuỗi, thu hồi và thời hạn hiệu lực, đánh giá theo kho tin cậy của hệ điều hành) và dấu thời gian nếu có. Đây không phải là kết luận pháp lý rằng chữ ký hợp lệ. Để kiểm tra tài liệu sau khi sửa, hãy lưu rồi mở lại tệp đã lưu.
 shell.signature.result.consistent	giá trị chữ ký và giá trị băm khớp
 shell.signature.result.mismatch	có chỗ không khớp (tệp có thể đã bị thay đổi sau khi ký)
 shell.signature.result.unsupported	thuật toán hoặc phép biến đổi không được hỗ trợ nên một số phần không kiểm tra được
 shell.signature.result.uninspectable	một số phần không kiểm tra được
 shell.signature.result.malformed	chữ ký bị lỗi cấu trúc ({reason})
+shell.signature.timestamp.malformed	định dạng không hợp lệ
 shell.signature.check.match	khớp
 shell.signature.check.mismatch	không khớp
 shell.signature.check.part-missing	thiếu phần
@@ -1346,6 +1378,7 @@ shell.signature.reason.no-key	chữ ký không có chứng chỉ hoặc khóa
 shell.signature.reason.bad-key	không đọc được chứng chỉ
 shell.signature.reason.target-missing	đích không tồn tại
 shell.signature.reason.not-xml	không phải XML
+shell.signature.reason.bad-token	không thể đọc mã thông báo dấu thời gian
 shell.signature.malformed.relationships	không đọc được phần quan hệ
 shell.signature.malformed.origin-missing	có phần chữ ký nhưng không có quan hệ đến gốc chữ ký
 shell.signature.malformed.origin-part-missing	thiếu phần gốc chữ ký
@@ -1588,6 +1621,10 @@ xdw.error.unsupported-drawing	Trang này có hình vẽ không được hỗ tr�
 xdw.error.limit	Tài liệu DocuWorks này vượt giới hạn đọc.
 settings.document.marks	Dấu định dạng
 settings.document.marks-note	Chọn các dấu định dạng luôn hiển thị trong cửa sổ tài liệu. Nút ¶ hiển thị tất cả, kể cả các dấu không chọn ở đây.
+settings.document.dark-page.off	Tắt
+settings.document.dark-page.follow-appearance	Theo giao diện
+settings.document.dark-page.always	Luôn bật
+settings.document.dark-page-note	Hành vi mặc định cho "Chế độ tối (Trang)" khi mở tài liệu. In ấn và xuất PDF luôn giữ nguyên trên giấy trắng.
 settings.spreadsheet.sheet-list	Danh sách trang tính
 settings.spreadsheet.sheet-list-search-min	Hiển thị hộp tìm kiếm từ số trang tính này trở lên
 settings.spreadsheet.sheet-list-search-min-unit	trang tính
@@ -2088,6 +2125,9 @@ settings.multiple-files	Nhiều tệp
 settings.multiple-files.tab	Thẻ
 settings.multiple-files.window	Cửa sổ riêng
 settings.multiple-files.note	Chọn mở nhiều tệp dưới dạng thẻ trong cùng cửa sổ hay trong các cửa sổ riêng. Thay đổi áp dụng cho các tệp mở tiếp theo.
+settings.startup-window-size	Kích thước cửa sổ khi khởi động
+settings.startup-window-size.start-fixed	Cửa sổ khởi động cố định, ghi nhớ cửa sổ chỉnh sửa
+settings.startup-window-size.remember-all	Ghi nhớ tất cả
 tab.new	Thẻ mới
 tab.new-menu	Thẻ mới theo loại
 tab.close	Đóng thẻ
@@ -2204,4 +2244,14 @@ a11y.target.slide	Trang chiếu {n}
 a11y.target.picture	Hình ảnh
 a11y.target.shape	Hình dạng
 a11y.target.chart	Biểu đồ
-quicklook.table-preview-limit	Bản xem trước hiển thị tối đa 1000 hàng.
+quicklook.table-preview-head#other	Bản xem trước hiển thị {n} hàng đầu tiên.
+dicom.profile.load	Tải hồ sơ…
+dicom.profile.bad	Không thể đọc tệp đã chọn như một hồ sơ ẩn danh hóa (đối tượng JSON). Cài đặt không thay đổi.
+dicom.profile.unreadable-tags	Không đọc được các thẻ sau của hồ sơ và chúng sẽ không bị xóa: {tags}
+dicom.profile.outside	Số vùng của hồ sơ nằm ngoài hình (không thêm): {count}
+dicom.profile.loaded	Đã tải hồ sơ: {name}
+settings.trust.vba-trusted	Sổ làm việc macro tin cậy
+settings.trust.vba-clear-all	Xóa tất cả macro tin cậy
+settings.trust.vba-cleared	Đã xóa tất cả bản ghi macro tin cậy.
+view.show-markdown-source	Hiển thị mã nguồn Markdown
+shell.host.read-only	Không thể chỉnh sửa tài liệu đang mở ở chế độ chỉ đọc

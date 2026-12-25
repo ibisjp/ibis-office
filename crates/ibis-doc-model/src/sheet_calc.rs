@@ -35,6 +35,105 @@ struct BookSheet<'a> {
     external: Option<(&'a str, &'a crate::sheet::ExternalSheet)>,
 }
 
+/// One sheet as the calculation sees it, backed by [`Sheet::book_context`]
+/// for defined names, sheet names/indices, `date1904`, and cross-sheet cells.
+pub struct OneSheet<'a>(pub &'a Sheet);
+
+impl Book for OneSheet<'_> {
+    fn sheet_count(&self) -> usize {
+        self.0.book_context.sheets.len().max(1)
+    }
+    fn sheet_name(&self, sheet: usize) -> &str {
+        if let Some((name, _)) = self.0.book_context.sheets.get(sheet) {
+            name.as_str()
+        } else if sheet == self.0.book_context.sheet_index {
+            self.0.book_context.sheet_name.as_str()
+        } else {
+            ""
+        }
+    }
+    fn value(&self, sheet: usize, row: u32, column: u32) -> CellValue {
+        if sheet == self.0.book_context.sheet_index || self.0.book_context.sheets.is_empty() {
+            self.0.cell(row, column).map(|c| c.value.clone()).unwrap_or_default()
+        } else if let Some((_, cells)) = self.0.book_context.sheets.get(sheet) {
+            cells
+                .binary_search_by_key(&(row, column), |c| (c.row, c.column))
+                .ok()
+                .map(|i| &cells[i])
+                .or_else(|| cells.iter().find(|c| c.row == row && c.column == column))
+                .map(|c| c.value.clone())
+                .unwrap_or_default()
+        } else {
+            CellValue::Empty
+        }
+    }
+    fn formula(&self, sheet: usize, row: u32, column: u32) -> Option<&str> {
+        if sheet == self.0.book_context.sheet_index || self.0.book_context.sheets.is_empty() {
+            self.0.cell(row, column)?.formula.as_deref()
+        } else {
+            let (_, cells) = self.0.book_context.sheets.get(sheet)?;
+            let cell = cells
+                .binary_search_by_key(&(row, column), |c| (c.row, c.column))
+                .ok()
+                .map(|i| &cells[i])
+                .or_else(|| cells.iter().find(|c| c.row == row && c.column == column))?;
+            cell.formula.as_deref()
+        }
+    }
+    fn for_each_cell(&self, sheet: usize, area: (u32, u32, u32, u32), f: &mut dyn FnMut(u32, u32, &CellValue)) {
+        let cells = if sheet == self.0.book_context.sheet_index || self.0.book_context.sheets.is_empty() {
+            &self.0.cells
+        } else if let Some((_, cells)) = self.0.book_context.sheets.get(sheet) {
+            cells
+        } else {
+            return;
+        };
+        let (r0, c0, r1, c1) = area;
+        for c in cells {
+            if (r0..=r1).contains(&c.row) && (c0..=c1).contains(&c.column) && (!c.value.is_empty() || c.formula.is_some()) {
+                f(c.row, c.column, &c.value);
+            }
+        }
+    }
+    fn extent(&self, sheet: usize) -> (u32, u32) {
+        let cells = if sheet == self.0.book_context.sheet_index || self.0.book_context.sheets.is_empty() {
+            &self.0.cells
+        } else if let Some((_, cells)) = self.0.book_context.sheets.get(sheet) {
+            cells
+        } else {
+            return (0, 0);
+        };
+        cells.iter().fold((0, 0), |(r, c), x| (r.max(x.row + 1), c.max(x.column + 1)))
+    }
+    fn defined_name(&self, name: &str, sheet: Option<usize>) -> Option<String> {
+        let matches = |d: &&crate::DefinedName| d.name.eq_ignore_ascii_case(name);
+        if let Some(s) = sheet
+            && let Some(d) = self.0.book_context.defined_names.iter().filter(matches).find(|d| d.sheet == Some(s))
+        {
+            return Some(d.formula.clone());
+        }
+        self.0.book_context.defined_names.iter().filter(matches).find(|d| d.sheet.is_none()).map(|d| d.formula.clone())
+    }
+    fn date1904(&self) -> bool {
+        self.0.book_context.date1904
+    }
+    fn pivot_data(
+        &self,
+        _: usize,
+        row: u32,
+        column: u32,
+        data_field: &str,
+        fields: &[(&str, &str)],
+    ) -> Option<CellValue> {
+        for pivot in &self.0.pivots {
+            if pivot.contains_cell(row, column) {
+                return pivot.get_pivot_data(self.0, data_field, fields);
+            }
+        }
+        None
+    }
+}
+
 /// The worksheet shape of a slide.
 pub fn sheet_of_slide(slide: &crate::model::Slide) -> Option<&std::sync::Arc<Sheet>> {
     slide.shapes.iter().find_map(|s| match &s.kind {
@@ -194,6 +293,19 @@ impl<'a> BookView<'a> {
             guard.as_ref().unwrap().calculate_only(self, cells)
         } else {
             ibis_calc::recalc::DependencyIndex::build(self, &self.formula_cells()).calculate_only(self, cells)
+        }
+    }
+
+    /// The formula cells that refer to a cell of `changed` (see `DependencyIndex::readers`).
+    pub(crate) fn readers(&self, changed: &ibis_calc::recalc::ChangedCells) -> Vec<CellId> {
+        if let Some(calc_index) = &self.calc_index {
+            let mut guard = calc_index.0.lock().unwrap();
+            if guard.is_none() {
+                *guard = Some(calc_index.build(self, &self.formula_cells()));
+            }
+            guard.as_ref().unwrap().readers(changed)
+        } else {
+            ibis_calc::recalc::DependencyIndex::build(self, &self.formula_cells()).readers(changed)
         }
     }
 
@@ -510,7 +622,7 @@ mod tests {
         slide.name = Some("Sheet1".to_string());
         slide.shapes.push(Shape::new(crate::model::ShapeId(1), crate::geometry::EmuRect::default(), ShapeKind::Sheet(Arc::new(sheet))));
         let mut wb = Workbook::default();
-        wb.sheets.push(WorkbookSheet { name: "Sheet1".to_string(), slide: Some(slide_id), hidden: None, state: crate::sheet::SheetState::Visible, other: false });
+        wb.sheets.push(WorkbookSheet { name: "Sheet1".to_string(), slide: Some(slide_id), hidden: None, state: crate::sheet::SheetState::Visible, other: false, hidden_shapes: Vec::new() });
         let mut presentation = Presentation::empty(crate::geometry::EmuSize::WIDESCREEN);
         presentation.slides.push(slide);
         presentation.workbook = Some(Arc::new(wb));
@@ -574,7 +686,7 @@ mod tests {
             slide: Some(slide_id),
             hidden: None,
             state: crate::sheet::SheetState::Visible,
-            other: false,
+            other: false, hidden_shapes: Vec::new(),
         });
 
         let mut presentation = Presentation::empty(crate::geometry::EmuSize::WIDESCREEN);

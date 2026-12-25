@@ -17,3 +17,7 @@ ibisOffice-mcp.exe
 
 # 0.8.11: the Explorer thumbnail and preview handlers (K0106), in bin/ (K0112; never shipped beside ibisOffice.exe)
 bin/ibis_office_shellext.dll
+
+# 0.8.14: the on-demand VBA runtime library and Windows local COM server (GitHub issue #252), in bin/
+bin/ibis_vba.dll
+bin/ibis-office-com.exe

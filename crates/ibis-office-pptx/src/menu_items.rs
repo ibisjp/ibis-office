@@ -41,7 +41,8 @@ fn view_start(editor: &BaseEditor) -> Vec<MenuEntry> {
         item("pptx.handout-master", "view_agenda").into(),
         item("pptx.reading-view", "chrome_reader_mode").into(),
         SEP,
-        item("view.slideshow", "play_arrow").shortcut("⌘↩").into(),
+        // No key of its own: スライド ショー ▸ 現在のスライドから開始 (the same action) shows it (Shift+F5, the Mac's ⌘↩), and one key has one line.
+        item("view.slideshow", "play_arrow").into(),
         item("pptx.motion", "animation").shortcut("⌥⌘⇧B").into(),
         SEP,
         item("pptx.gridlines", "grid_on").shortcut("⇧F9").checked(editor.is_pptx_gridlines_enabled()).on(|this, _, cx| this.toggle_pptx_gridlines(cx)).into(),

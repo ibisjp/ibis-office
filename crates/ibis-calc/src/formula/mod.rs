@@ -24,6 +24,7 @@ use crate::functions::table::function_info;
 /// needed to distinguish names from cell references or Boolean literals.
 // limit-ok: sized by the array or the text already held (the cells of the file or of a range), not by a number in an argument
 pub fn from_file(text: &str) -> String {
+    let text = &without_joined_quotes(text);
     if !text.contains("_xl") {
         return text.to_string();
     }
@@ -59,6 +60,47 @@ pub fn from_file(text: &str) -> String {
     out
 }
 
+/// Whether the sheet at `i` stands after a `:` that joins two references (`Data!A2:Data!B4`, not `Jan:Mar!A1`).
+fn joined(tokens: &[lexer::Spanned], i: usize) -> bool {
+    matches!(tokens[i].token, Token::Sheet { last: None, .. }) && i > 0 && tokens[i - 1].token == Token::Op(Op::Range)
+}
+
+/// The sheets `write` gives of the joined ones ([`joined`]), as they are to be written.
+// limit-ok: sized by the array or the text already held (the cells of the file or of a range), not by a number in an argument
+fn rewrite_joined(text: &str, write: impl Fn(&str, &SheetRef) -> Option<String>) -> String {
+    let Ok(tokens) = tokenize(text) else { return text.to_string() };
+    let mut out = String::with_capacity(text.len() + 8);
+    let mut at = 0;
+    for (i, t) in tokens.iter().enumerate() {
+        let Token::Sheet { first, last, book, path } = &t.token else { continue };
+        if joined(&tokens, i)
+            && let Some(new) = write(&text[t.start..t.end], &SheetRef { first: first.clone(), last: last.clone(), book: book.clone(), path: path.clone() })
+        {
+            out.push_str(&text[at..t.start]);
+            out.push_str(&new);
+            at = t.end;
+        }
+    }
+    out.push_str(&text[at..]);
+    out
+}
+
+/// Excel shows `Data!A2:Data!B4` and writes `Data!A2:'Data'!B4` to the file (K0332): the quotes tell the second sheet from the last one of `Jan:Mar!A1`.
+fn with_joined_quotes(text: &str) -> String {
+    if !text.contains(':') || !text.contains('!') {
+        return text.to_string();
+    }
+    rewrite_joined(text, |written, sheet| (!written.starts_with('\'')).then(|| quoted_prefix(sheet)))
+}
+
+/// The formula as Excel shows it: the second sheet of `Data!A2:'Data'!B4` in quotes only where its name needs them.
+pub fn without_joined_quotes(text: &str) -> String {
+    if !text.contains(':') || !text.contains('\'') {
+        return text.to_string();
+    }
+    rewrite_joined(text, |written, sheet| (written.starts_with('\'')).then(|| sheet_prefix(sheet)))
+}
+
 fn strip_prefixes(word: &str) -> &str {
     let mut w = word;
     loop {
@@ -74,22 +116,6 @@ fn strip_prefixes(word: &str) -> &str {
     }
 }
 
-/// Strip whitespace outside string literals for Excel OpenXML compatibility.
-// limit-ok: sized by the array or the text already held (the cells of the file or of a range), not by a number in an argument
-pub fn strip_formula_spaces(formula: &str) -> String {
-    let mut out = String::with_capacity(formula.len());
-    let mut in_str = false;
-    for c in formula.chars() {
-        if c == '"' {
-            in_str = !in_str;
-            out.push(c);
-        } else if in_str || !c.is_whitespace() {
-            out.push(c);
-        }
-    }
-    out
-}
-
 /// A formula as the user sees it, as a file stores it: the functions that
 /// need a prefix get it (`_xlfn.`, `_xlfn._xlws.`), and the parameters of
 /// LAMBDA and LET get `_xlpm.`.
@@ -97,12 +123,51 @@ pub fn to_file(text: &str) -> String {
     to_file_with_names(text, None)
 }
 
+/// [`to_file`] of a formula of a conditional format or of a data validation. Excel does not open a workbook where one has a sheet on both sides of a `:`
+/// (`Data!A2:'Data'!B4`), and refuses it typed there (measured, K0332): the same cells are written with one sheet, `Data!A2:B4`, and a range with an end that is gone as that error.
+// limit-ok: sized by the text already held, not by a number in an argument
+pub fn to_rule_file(text: &str) -> String {
+    let Ok(tokens) = tokenize(text) else { return to_file(text) };
+    let mut out = String::with_capacity(text.len());
+    let (mut at, mut i) = (0, 0);
+    // An end of a range: its sheet's token, if it has one, and the token of the cell or of the error.
+    let end = |i: usize| match (tokens.get(i).map(|t| &t.token), tokens.get(i + 1).map(|t| &t.token)) {
+        (Some(Token::Sheet { .. }), Some(Token::Word(_) | Token::Error(_))) => Some((Some(i), i + 1)),
+        (Some(Token::Word(_) | Token::Error(_)), _) => Some((None, i)),
+        _ => None,
+    };
+    while i < tokens.len() {
+        if let Some((sheet, first)) = end(i)
+            && tokens.get(first + 1).map(|t| &t.token) == Some(&Token::Op(Op::Range))
+            && let Some((other, second)) = end(first + 2)
+            && !matches!(tokens.get(second + 1).map(|t| &t.token), Some(Token::LParen | Token::Brackets(_)))
+        {
+            let error = [first, second].into_iter().find(|&k| matches!(tokens[k].token, Token::Error(_)));
+            let cells = matches!((&tokens[first].token, &tokens[second].token), (Token::Word(a), Token::Word(b)) if parser::parse_cell(a).is_some() && parser::parse_cell(b).is_some());
+            let same = matches!((sheet, other), (Some(a), Some(b)) if tokens[a].token == tokens[b].token);
+            if let Some(k) = error {
+                out.push_str(&text[at..tokens[i].start]);
+                out.push_str(&text[tokens[k].start..tokens[k].end]);
+                at = tokens[second].end;
+            } else if cells && same {
+                out.push_str(&text[at..tokens[first + 2].start]);
+                at = tokens[second].start;
+            }
+            i = second + 1;
+            continue;
+        }
+        i += 1;
+    }
+    out.push_str(&text[at..]);
+    to_file(&out)
+}
+
 /// [`to_file`] of a formula of a workbook whose defined names `is_name` knows (any case): a function's name that is the whole formula
 /// (`=SUM`, `=@SUM`: the function itself, #CALC!) is then written as the function, `_xleta.SUM` as Excel writes it, when no name is
 /// so called (Excel lets a name be called SUM, measured: test/fixtures/office-truth/issue395-excel.tsv).
 // limit-ok: sized by the array or the text already held (the cells of the file or of a range), not by a number in an argument
 pub fn to_file_with_names(text: &str, is_name: Option<&dyn Fn(&str) -> bool>) -> String {
-    let text = &implicit_to_single_calls(&spills_to_anchor_arrays(&trim_operators_to_calls(text)));
+    let text = &implicit_to_single_calls(&spills_to_anchor_arrays(&trim_operators_to_calls(&with_joined_quotes(&name_error_ranges(text)))));
     let Ok(tokens) = tokenize(text) else { return text.to_string() };
     let (params, optional) = lambda_parameters(&tokens);
     let values = function_values(text, &tokens, &params, is_name);
@@ -492,68 +557,201 @@ fn lambda_parameters(tokens: &[lexer::Spanned]) -> (Vec<String>, Vec<usize>) {
     (names, optional)
 }
 
+/// The formula of a cell that a sort, or the removal of duplicates above it, moves by `rows`: only what names no sheet moves (Excel, measured: K0332, test/fixtures/k0332/excel.tsv).
+pub fn shift_sorted(formula: &str, rows: i64) -> String {
+    rewrite_references(formula, |r| if r.sheet.is_some() { Some(r.clone()) } else { moved(r, rows, 0, Edge::Lost) })
+}
+
 /// Move the relative references of `formula` by `rows` and `columns` (a
 /// formula copied, or a shared formula at one of its cells). Fixed parts
 /// (`$`) stay. A reference moved off the sheet becomes `#REF!`.
 pub fn shift(formula: &str, rows: i64, columns: i64) -> String {
-    rewrite_references(formula, |r| {
-        let mut r = r.clone();
-        for corner in [&mut r.start, &mut r.end] {
-            if !corner.row_fixed && !r.whole_columns {
-                let v = corner.row as i64 + rows;
-                if !(0..=MAX_ROW as i64).contains(&v) {
-                    return None;
-                }
-                corner.row = v as u32;
-            }
-            if !corner.column_fixed && !r.whole_rows {
-                let v = corner.column as i64 + columns;
-                if !(0..=MAX_COLUMN as i64).contains(&v) {
-                    return None;
-                }
-                corner.column = v as u32;
-            }
-        }
-        Some(r)
-    })
+    rewrite_references(formula, |r| moved(r, rows, columns, Edge::Lost))
 }
 
-/// The formula of a cell copied from (`from_row`, `from_column`) and pasted transposed at (`row`, `column`) (形式を選択して貼り付け
-/// with 行列を入れ替える): the offset of every relative reference swaps its rows and columns (`A1` in `B1`, pasted one down and
-/// one across, is the cell above), and a fixed part (`$`) stays fixed on the other axis. Whole rows and columns are left as
-/// written. A reference moved off the sheet becomes `#REF!`.
-pub fn transpose(formula: &str, from_row: u32, from_column: u32, row: u32, column: u32) -> String {
+/// The formula of a defined name as it is for the cell `at` (row, column) that uses it: what has no `$` is written as seen from A1, and is as far from
+/// the cell as it is from A1 (Excel, measured: K0422 D1, `test/fixtures/k0422/names.xlsx`). A name in the formula stays a name, to be read the same way for the same cell.
+/// Whoever calculates a name or follows what it refers to for the order of the calculation reads it here, so that the two agree (K0475).
+// limit-ok: sized by the array or the text already held (the cells of the file or of a range), not by a number in an argument
+pub fn name_at(formula: &str, at: (u32, u32)) -> Result<Expr, ParseError> {
+    let mut expr = parse(formula.trim_start_matches('='))?;
+    if at == (0, 0) {
+        return Ok(expr);
+    }
+    // A list, not a function that calls itself: a chain of operators is as deep as the formula is long.
+    let mut todo = vec![&mut expr];
+    while let Some(e) = todo.pop() {
+        match e {
+            // (Most names have every `$`: nothing to copy.)
+            Expr::Ref(r) if is_fixed(r) => {}
+            Expr::Ref(r) => {
+                if let Some(seen) = moved(r, at.0 as i64, at.1 as i64, Edge::Around) {
+                    *r = seen;
+                }
+            }
+            Expr::Array(rows) => todo.extend(rows.iter_mut().flatten()),
+            Expr::Call { args, .. } | Expr::Union(args) => todo.extend(args.iter_mut()),
+            Expr::Invoke { callee, args } => {
+                todo.push(&mut **callee);
+                todo.extend(args.iter_mut());
+            }
+            Expr::Neg(x) | Expr::Plus(x) | Expr::Percent(x) | Expr::Spill(x) | Expr::Implicit(x) => todo.push(&mut **x),
+            Expr::Binary(_, a, b) | Expr::Range(a, b) | Expr::Intersect(a, b) => todo.extend([&mut **a, &mut **b]),
+            Expr::Number(_) | Expr::Text(_) | Expr::Bool(_) | Expr::Error(_) | Expr::Name { .. } | Expr::Structured { .. } | Expr::Missing => {}
+        }
+    }
+    Ok(expr)
+}
+
+/// A name's formula as it is kept (seen from A1), as it is shown while the cell `at` (row, column) is selected.
+// limit-ok: sized by the array or the text already held (the cells of the file or of a range), not by a number in an argument
+pub fn name_shown_at(formula: &str, at: (u32, u32)) -> String {
+    rewrite_references(formula, |r| moved(r, at.0 as i64, at.1 as i64, Edge::Around))
+}
+
+/// A name's formula typed while the cell `at` (row, column) is selected, as it is kept: seen from A1 ([`name_shown_at`] the other way).
+// limit-ok: sized by the array or the text already held (the cells of the file or of a range), not by a number in an argument
+pub fn name_typed_at(formula: &str, at: (u32, u32)) -> String {
+    rewrite_references(formula, |r| moved(r, -(at.0 as i64), -(at.1 as i64), Edge::Around))
+}
+
+/// `formula` with a `$` at every row and column of its references: the same cells wherever it is used.
+// limit-ok: sized by the array or the text already held (the cells of the file or of a range), not by a number in an argument
+pub fn with_fixed_references(formula: &str) -> String {
+    rewrite_references(formula, |r| Some(fixed(r)))
+}
+
+/// `r` with a `$` at each of its rows and columns.
+pub fn fixed(r: &AreaRef) -> AreaRef {
+    let mut r = r.clone();
+    for corner in [&mut r.start, &mut r.end] {
+        corner.row_fixed = true;
+        corner.column_fixed = true;
+    }
+    r
+}
+
+/// What follows the `R` or the `C` of an R1C1 reference, and the text after it: `5` (0-based, fixed), `[-1]` (a distance) or nothing (the distance 0).
+pub(crate) fn r1c1_part(s: &str) -> Option<((i64, bool), &str)> {
+    if let Some(rest) = s.strip_prefix('[') {
+        let end = rest.find(']')?;
+        return Some(((rest[..end].parse().ok()?, false), &rest[end + 1..]));
+    }
+    let digits = s.bytes().take_while(|b| b.is_ascii_digit()).count();
+    if digits == 0 {
+        return Some(((0, false), s));
+    }
+    let n: u32 = s[..digits].parse().ok()?;
+    (n > 0).then(|| ((i64::from(n) - 1, true), &s[digits..]))
+}
+
+/// A name's formula given in R1C1 references, as it is kept: seen from A1, a distance over the edge going round (`R[-1]C` is A1048576). `None`: a whole row or
+/// column (`R5`, `C[1]`), or a place that is not on the sheet.
+// limit-ok: sized by the array or the text already held (the cells of the file or of a range), not by a number in an argument
+pub fn name_from_r1c1(formula: &str) -> Option<String> {
+    let in_word = |c: char| c.is_alphanumeric() || matches!(c, '_' | '.' | '\\');
+    // A reference ends where no word, function, sheet or bracket goes on.
+    let ends = |rest: &str| rest.chars().next().is_none_or(|c| !(in_word(c) || matches!(c, '(' | '!' | '[')));
+    let to = |(v, fixed): (i64, bool), max: u32| -> Option<u32> {
+        let size = i64::from(max) + 1;
+        if fixed { (v < size).then_some(v as u32) } else { Some(v.rem_euclid(size) as u32) }
+    };
+    let mut out = String::with_capacity(formula.len());
+    let mut rest = formula;
+    while let Some(c) = rest.chars().next() {
+        let length = if c == '"' || c == '\'' {
+            rest[1..].find(c).map_or(rest.len(), |i| i + 2)
+        } else if in_word(c) {
+            let part = c.eq_ignore_ascii_case(&'R').then(|| r1c1_part(&rest[1..])).flatten();
+            let both = part.and_then(|(row, after)| Some((row, r1c1_part(after.strip_prefix(['C', 'c'])?)?)));
+            if let Some((row, (column, after))) = both
+                && ends(after)
+            {
+                let corner = Corner { row: to(row, MAX_ROW)?, column: to(column, MAX_COLUMN)?, row_fixed: row.1, column_fixed: column.1 };
+                out.push_str(&write_reference(&AreaRef { sheet: None, start: corner, end: corner, whole_columns: false, whole_rows: false }));
+                rest = after;
+                continue;
+            }
+            if matches!(c, 'R' | 'r' | 'C' | 'c') && r1c1_part(&rest[1..]).is_some_and(|(_, after)| ends(after)) {
+                return None;
+            }
+            rest.find(|c: char| !in_word(c)).unwrap_or(rest.len())
+        } else {
+            c.len_utf8()
+        };
+        out.push_str(&rest[..length]);
+        rest = &rest[length..];
+    }
+    Some(out)
+}
+
+/// Whether `r` is the same cells wherever it is used (whole rows have no column to move, whole columns no row).
+pub fn is_fixed(r: &AreaRef) -> bool {
+    [&r.start, &r.end].iter().all(|c| (c.row_fixed || r.whole_columns) && (c.column_fixed || r.whole_rows))
+}
+
+/// What becomes of a reference moved over the edge of the sheet.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Edge {
+    /// `#REF!` (a formula copied).
+    Lost,
+    /// It goes on from the other edge (a defined name: the cell above, seen from A1, is A1048576). Always a reference.
+    Around,
+}
+
+fn moved(r: &AreaRef, rows: i64, columns: i64, edge: Edge) -> Option<AreaRef> {
+    let mut r = r.clone();
+    let to = |v: u32, by: i64, max: u32| -> Option<u32> {
+        let v = v as i64 + by;
+        match edge {
+            Edge::Around => Some(v.rem_euclid(max as i64 + 1) as u32),
+            Edge::Lost => (0..=max as i64).contains(&v).then_some(v as u32),
+        }
+    };
+    for corner in [&mut r.start, &mut r.end] {
+        if !corner.row_fixed && !r.whole_columns {
+            corner.row = to(corner.row, rows, MAX_ROW)?;
+        }
+        if !corner.column_fixed && !r.whole_rows {
+            corner.column = to(corner.column, columns, MAX_COLUMN)?;
+        }
+    }
+    // `A2:$B$4` copied to E6 is `$B$4:E6`: the smaller row and column come first, each with its `$` (Excel).
+    let (s, e) = (&mut r.start, &mut r.end);
+    if s.row > e.row {
+        std::mem::swap(&mut s.row, &mut e.row);
+        std::mem::swap(&mut s.row_fixed, &mut e.row_fixed);
+    }
+    if s.column > e.column {
+        std::mem::swap(&mut s.column, &mut e.column);
+        std::mem::swap(&mut s.column_fixed, &mut e.column_fixed);
+    }
+    Some(r)
+}
+
+/// The formula of the cell `from` (row, column) copied and pasted transposed at `to` (形式を選択して貼り付け with 行列を入れ替える), as Excel writes it (measured, `test/fixtures/k0421/excel.tsv`; the rule is
+/// in `tasks/doc/test-design/K0421.md`). A reference is turned over when one of its two corners has no `$` at all, or is one of the copied cells: both corners go as far from the new cell as they were from
+/// the old one, rows for columns, and each `$` goes with its row or column to the other axis. Any other reference stays as it is written in the copied cell. Off the sheet it becomes `#REF!`.
+/// `copied` says whether a cell (sheet as written, row, column) is one of the copied ones.
+pub fn transpose(formula: &str, from: (u32, u32), to: (u32, u32), copied: impl Fn(Option<&SheetRef>, u32, u32) -> bool) -> String {
     rewrite_references(formula, |r| {
-        if r.whole_columns || r.whole_rows {
+        // The rows of whole columns (and the columns of whole rows) are not written: they do not count as fixed, and are the sheet's first and last.
+        let free = |c: &Corner| (!c.row_fixed || r.whole_columns) && (!c.column_fixed || r.whole_rows);
+        let turned = if r.whole_columns || r.whole_rows { free(&r.start) && free(&r.end) } else { free(&r.start) || free(&r.end) };
+        if !turned && ![&r.start, &r.end].iter().any(|c| copied(r.sheet.as_ref(), c.row, c.column)) {
             return Some(r.clone());
         }
-        let mut out = r.clone();
-        for (new, old) in [(&mut out.start, &r.start), (&mut out.end, &r.end)] {
-            // The new row comes from the old column, and the new column from the old row.
-            if old.column_fixed {
-                new.row = old.column;
-                new.row_fixed = true;
-            } else {
-                let v = row as i64 + (old.column as i64 - from_column as i64);
-                if !(0..=MAX_ROW as i64).contains(&v) {
-                    return None;
-                }
-                new.row = v as u32;
-                new.row_fixed = false;
-            }
-            if old.row_fixed {
-                new.column = old.row;
-                new.column_fixed = true;
-            } else {
-                let v = column as i64 + (old.row as i64 - from_row as i64);
-                if !(0..=MAX_COLUMN as i64).contains(&v) {
-                    return None;
-                }
-                new.column = v as u32;
-                new.column_fixed = false;
-            }
-        }
-        Some(out)
+        let turn = |c: &Corner, end: bool| -> Option<Corner> {
+            let row = if end && r.whole_rows { MAX_ROW as i64 } else { to.0 as i64 + c.column as i64 - from.1 as i64 };
+            let column = if end && r.whole_columns { MAX_COLUMN as i64 } else { to.1 as i64 + c.row as i64 - from.0 as i64 };
+            let on_the_sheet = (0..=MAX_ROW as i64).contains(&row) && (0..=MAX_COLUMN as i64).contains(&column);
+            on_the_sheet.then_some(Corner { row: row as u32, column: column as u32, row_fixed: c.column_fixed, column_fixed: c.row_fixed })
+        };
+        let (start, end) = (turn(&r.start, false)?, turn(&r.end, true)?);
+        // The whole of a row or a column is written as one.
+        let whole_rows = start.column == 0 && end.column == MAX_COLUMN;
+        let whole_columns = !whole_rows && start.row == 0 && end.row == MAX_ROW;
+        Some(AreaRef { sheet: r.sheet.clone(), start, end, whole_columns, whole_rows })
     })
 }
 
@@ -561,8 +759,21 @@ pub fn transpose(formula: &str, from_row: u32, from_column: u32, row: u32, colum
 /// columns, with their sheet) through `f`; `None` makes it `#REF!`. The
 /// rest of the text is kept as written.
 // limit-ok: sized by the array or the text already held (the cells of the file or of a range), not by a number in an argument
-pub fn rewrite_references(formula: &str, mut f: impl FnMut(&AreaRef) -> Option<AreaRef>) -> String {
-    let Ok(tokens) = tokenize(formula) else { return formula.to_string() };
+pub fn rewrite_references(formula: &str, f: impl FnMut(&AreaRef) -> Option<AreaRef>) -> String {
+    rewrite_references_in(formula, &[], f)
+}
+
+/// [`rewrite_references`] where the workbook's sheets are known ([`lexer::tokenize_with`]).
+// limit-ok: sized by the array or the text already held (the cells of the file or of a range), not by a number in an argument
+pub fn rewrite_references_in(formula: &str, sheets: &[String], f: impl FnMut(&AreaRef) -> Option<AreaRef>) -> String {
+    rewrite(formula, sheets, true, f)
+}
+
+/// `books`: whether what became `#REF!` keeps the workbook it was in (`'[Book.xlsx]Data'!#REF!`, a reference moved off the sheet); a workbook that is gone does not
+/// (its number would mean another).
+// limit-ok: sized by the array or the text already held (the cells of the file or of a range), not by a number in an argument
+fn rewrite(formula: &str, sheets: &[String], books: bool, mut f: impl FnMut(&AreaRef) -> Option<AreaRef>) -> String {
+    let Ok(tokens) = lexer::tokenize_with(formula, sheets) else { return formula.to_string() };
     let mut out = String::with_capacity(formula.len());
     let mut at = 0;
     let mut i = 0;
@@ -611,13 +822,26 @@ pub fn rewrite_references(formula: &str, mut f: impl FnMut(&AreaRef) -> Option<A
         };
         area.sheet = sheet;
         out.push_str(&formula[at..tokens[start].start]);
+        // The quotes a file has after a `:` stay.
+        let quotes = joined(&tokens, start) && formula[tokens[start].start..].starts_with('\'');
         match f(&area) {
-            Some(new) => out.push_str(&write_reference(&new)),
+            Some(new) => {
+                if let Some(s) = &new.sheet {
+                    out.push_str(&if quotes { quoted_prefix(s) } else { sheet_prefix(s) });
+                }
+                let bare = AreaRef { sheet: None, ..new };
+                let text = write_reference(&bare);
+                out.push_str(&text);
+                // `A3:A5` whose rows 4 and 5 are deleted is `A3:A3` (Excel): an area, which another reference after a `:` does not run into.
+                if next == j + 3 && !text.contains(':') {
+                    out.push(':');
+                    out.push_str(&text);
+                }
+            }
             None => {
-                // The sheet stays (`Sheet1!#REF!`), as Excel writes it; a
-                // workbook that is gone does not (its number would mean another).
-                if let Some(s) = area.sheet.as_ref().filter(|s| s.book.is_none()) {
-                    out.push_str(&sheet_prefix(s));
+                // The sheet stays (`Sheet1!#REF!`), as Excel writes it.
+                if let Some(s) = area.sheet.as_ref().filter(|s| books || s.book.is_none()) {
+                    out.push_str(&if quotes { quoted_prefix(s) } else { sheet_prefix(s) });
                 }
                 out.push_str("#REF!");
             }
@@ -637,7 +861,7 @@ pub fn rewrite_references(formula: &str, mut f: impl FnMut(&AreaRef) -> Option<A
 /// read is returned as it is.
 // limit-ok: sized by the array or the text already held (the cells of the file or of a range), not by a number in an argument
 pub fn normalize_case(formula: &str, sheets: &[&str]) -> String {
-    let refs = rewrite_references(formula, |area| {
+    let refs = rewrite_references(&without_joined_quotes(formula), |area| {
         let mut area = area.clone();
         if let Some(sheet) = area.sheet.as_mut().filter(|s| s.book.is_none()) {
             let own = |name: &str| sheets.iter().find(|s| s.eq_ignore_ascii_case(name)).map(|s| s.to_string());
@@ -768,7 +992,7 @@ pub fn renumber_books(formula: &str, map: &[(usize, Option<usize>)]) -> String {
     if !has_external_book(formula) {
         return formula.to_string();
     }
-    rewrite_references(formula, |r| {
+    rewrite(formula, &[], false, |r| {
         let mut r = r.clone();
         if let Some(s) = r.sheet.as_mut()
             && let Some(n) = s.book.as_deref().and_then(|b| b.parse::<usize>().ok())
@@ -790,7 +1014,7 @@ pub fn without_book(formula: &str, name: &str) -> String {
         return formula.to_string();
     }
     let target_raw = book_raw_name(name);
-    rewrite_references(formula, |r| {
+    rewrite(formula, &[], false, |r| {
         if r.sheet.as_ref().and_then(|s| s.book.as_deref()).is_some_and(|b| {
             let b_raw = book_raw_name(b);
             b.eq_ignore_ascii_case(name) || b.eq_ignore_ascii_case(target_raw) || b_raw.eq_ignore_ascii_case(name) || b_raw.eq_ignore_ascii_case(target_raw)
@@ -881,6 +1105,11 @@ pub fn rewrite_structured(formula: &str, mut f: impl FnMut(&str, &str) -> Option
     out
 }
 
+/// `formula` with `table` written before each structured reference that names none (`[@Qty]` -> `Table1[@Qty]`): a formula of a cell of the table, copied out of it (Excel, measured: K0421).
+pub fn with_table_named(formula: &str, table: &str) -> String {
+    rewrite_structured(formula, |named, spec| named.is_empty().then(|| format!("{table}{spec}")))
+}
+
 /// `formula` with the this-row shorthand of structured references (`[@Qty]`,
 /// `Table1[@[Qty 1]]`) in the form a file stores them (`Table1[[#This Row],[Qty]]`):
 /// the shorthand is how Excel shows them, and a file written with it does
@@ -943,6 +1172,16 @@ pub fn quote_sheet(name: &str) -> String {
     if plain { name.to_string() } else { format!("'{}'", name.replace('\'', "''")) }
 }
 
+/// The sheet name that a formula writes as `text` (`Data`, `'my data'`, `'it''s'`): the quotes taken off, and those in it
+/// written once. The other way of [`quote_sheet`].
+pub fn unquote_sheet(text: &str) -> String {
+    let text = text.trim();
+    match text.strip_prefix('\'').and_then(|t| t.strip_suffix('\'')) {
+        Some(inner) => inner.replace("''", "'"),
+        None => text.to_string(),
+    }
+}
+
 fn looks_like_r1c1(name: &str) -> bool {
     let upper = name.to_ascii_uppercase();
     let b = upper.as_bytes();
@@ -953,6 +1192,21 @@ fn looks_like_r1c1(name: &str) -> bool {
 }
 
 fn sheet_prefix(s: &SheetRef) -> String {
+    let name = whole_name(s);
+    let quoted = s.path.is_some()
+        || quote_sheet(&s.first) != s.first
+        || s.last.as_ref().is_some_and(|l| quote_sheet(l) != *l)
+        || s.book.as_ref().is_some_and(|b| b.chars().any(|c| !(c.is_alphanumeric() || matches!(c, '_' | '.' | '[' | ']') || (c as u32) > 0x7f && !c.is_whitespace())))
+        || name.contains(' ');
+    if quoted { quoted_prefix(s) } else { format!("{name}!") }
+}
+
+fn quoted_prefix(s: &SheetRef) -> String {
+    format!("'{}'!", whole_name(s).replace('\'', "''"))
+}
+
+/// The workbook and the sheets of a reference as one name.
+fn whole_name(s: &SheetRef) -> String {
     let mut name = String::new();
     if let Some(path) = &s.path {
         name.push_str(path);
@@ -971,12 +1225,7 @@ fn sheet_prefix(s: &SheetRef) -> String {
         name.push(':');
         name.push_str(last);
     }
-    let quoted = s.path.is_some()
-        || quote_sheet(&s.first) != s.first
-        || s.last.as_ref().is_some_and(|l| quote_sheet(l) != *l)
-        || s.book.as_ref().is_some_and(|b| b.contains(' ') || b.contains('\\') || b.contains('/') || b.contains(':'))
-        || name.contains(' ');
-    if quoted { format!("'{}'!", name.replace('\'', "''")) } else { format!("{name}!") }
+    name
 }
 
 fn column_letters(column: u32) -> String {
@@ -990,7 +1239,7 @@ fn column_letters(column: u32) -> String {
     letters
 }
 
-/// A reference written out: `Sheet1!$A$1:B2`, `A:C`, `$3:$5`.
+/// A reference written out: `Sheet1!$A$1:B2`, `A:C`, `$3:$5`. An area of one cell whose corners are fixed differently has both (`$A$1:$A1`, the first cell of a running total: K0417).
 pub fn write_reference(r: &AreaRef) -> String {
     let mut out = r.sheet.as_ref().map(sheet_prefix).unwrap_or_default();
     let dollar = |fixed: bool| if fixed { "$" } else { "" };
@@ -1000,7 +1249,7 @@ pub fn write_reference(r: &AreaRef) -> String {
         out.push_str(&format!("{}:{}", col(&r.start), col(&r.end)));
     } else if r.whole_rows {
         out.push_str(&format!("{}:{}", row(&r.start), row(&r.end)));
-    } else if r.is_cell() {
+    } else if r.is_cell() && r.start == r.end {
         out.push_str(&format!("{}{}", col(&r.start), row(&r.start)));
     } else {
         out.push_str(&format!("{}{}:{}{}", col(&r.start), row(&r.start), col(&r.end), row(&r.end)));
@@ -1113,6 +1362,14 @@ mod tests {
     use super::*;
 
     #[test]
+    fn a_sheet_name_goes_into_a_formula_and_out_again() {
+        for name in ["Data", "my data", "it's", "a'b'c", "2026", "a!b", "売上"] {
+            assert_eq!(unquote_sheet(&quote_sheet(name)), name);
+        }
+        assert_eq!(unquote_sheet(" 'Data' "), "Data");
+    }
+
+    #[test]
     fn external_workbooks_are_renumbered_and_broken() {
         assert_eq!(renumber_books("[1]Alpha!B1+[3]Calc!D2+[2]East!F3", &[(1, None), (2, Some(1)), (3, Some(2))]), "#REF!+[2]Calc!D2+[1]East!F3");
         assert_eq!(renumber_books("SUM(A1:A3)", &[(1, None)]), "SUM(A1:A3)");
@@ -1161,11 +1418,12 @@ mod tests {
 
     #[test]
     fn transposing() {
+        let at = |formula: &str, from: (u32, u32), to: (u32, u32)| transpose(formula, from, to, |sheet, row, column| sheet.is_none() && (row, column) == from);
         // B1 =A1*2 pasted transposed at A2: the cell above.
-        assert_eq!(transpose("A1*2", 0, 1, 1, 0), "A1*2");
-        assert_eq!(transpose("A1*2", 0, 1, 5, 4), "E5*2");
-        assert_eq!(transpose("SUM($A$1:B1)", 0, 2, 5, 4), "SUM($A$1:E5)");
-        assert_eq!(transpose("$A1+B$2", 3, 3, 3, 3), "A$1+$B2");
+        assert_eq!(at("A1*2", (0, 1), (1, 0)), "A1*2");
+        assert_eq!(at("A1*2", (0, 1), (5, 4)), "E5*2");
+        assert_eq!(at("SUM($A$1:B1)", (0, 2), (5, 4)), "SUM($E$4:E5)");
+        assert_eq!(at("$A1+B$2", (3, 3), (3, 3)), "$A1+B$2");
     }
 
     #[test]
@@ -1254,10 +1512,40 @@ pub enum Axis {
 /// `target` moved, grown or shrunk as Excel does. A reference to cells that
 /// are all deleted becomes `#REF!`.
 pub fn adjust_references(formula: &str, own: &str, target: &str, axis: Axis, at: u32, count: i64) -> String {
+    adjust_references_in(formula, &[], own, target, axis, at, count)
+}
+
+/// [`adjust_references`] where the workbook's sheets are known ([`lexer::tokenize_with`]), as they are before the change.
+// limit-ok: sized by the array or the text already held (the cells of the file or of a range), not by a number in an argument
+pub fn adjust_references_in(formula: &str, sheets: &[String], own: &str, target: &str, axis: Axis, at: u32, count: i64) -> String {
     if surely_unaffected(formula, own, target, axis) {
         return formula.to_string();
     }
-    rewrite_references(formula, |r| adjust_area(r, own, target, axis, at, count))
+    rewrite_references_in(formula, sheets, |r| adjust_area(r, own, target, axis, at, count))
+}
+
+/// [`adjust_references_in`] for the formula of a defined name: only a row or a column with a `$` moves or is taken away. One without is a distance from the
+/// cell that uses the name, and stays (Excel, measured: K0475, `tasks/doc/test-design/K0475.md`).
+// limit-ok: sized by the array or the text already held (the cells of the file or of a range), not by a number in an argument
+pub fn adjust_name_references_in(formula: &str, sheets: &[String], own: &str, target: &str, axis: Axis, at: u32, count: i64) -> String {
+    if surely_unaffected(formula, own, target, axis) {
+        return formula.to_string();
+    }
+    rewrite_references_in(formula, sheets, |r| {
+        let fixed = |c: &Corner| if axis == Axis::Rows { c.row_fixed } else { c.column_fixed };
+        match (fixed(&r.start), fixed(&r.end)) {
+            (true, true) => adjust_area(r, own, target, axis, at, count),
+            (false, false) => Some(r.clone()),
+            // One end alone: it goes as a reference to that cell would.
+            (start, _) => {
+                let end = if start { r.start } else { r.end };
+                let end = adjust_area(&AreaRef { start: end, end, ..r.clone() }, own, target, axis, at, count)?.start;
+                let new = if start { AreaRef { start: end, ..r.clone() } } else { AreaRef { end, ..r.clone() } };
+                // (The smaller row and column come first.)
+                moved(&new, 0, 0, Edge::Around)
+            }
+        }
+    })
 }
 
 /// Whether `formula` of the sheet `own` certainly has nothing to change when
@@ -1265,9 +1553,9 @@ pub fn adjust_references(formula: &str, own: &str, target: &str, axis: Axis, at:
 /// place it names `target` is a whole column (for rows) or whole row (for
 /// columns) range, or names it nowhere. (A workbook of hundreds of thousands
 /// of formulas took seconds to read each one for nothing.) Conservative: `false`
-/// whenever it is not sure.
+/// whenever it is not sure, as for a name with a `'`, which a formula writes twice (K0383).
 fn surely_unaffected(formula: &str, own: &str, target: &str, axis: Axis) -> bool {
-    if !(formula.is_ascii() && own.is_ascii() && target.is_ascii()) || own.eq_ignore_ascii_case(target) || target.is_empty() {
+    if !(formula.is_ascii() && own.is_ascii() && target.is_ascii()) || own.eq_ignore_ascii_case(target) || target.is_empty() || target.contains('\'') {
         return false;
     }
     let (f, t) = (formula.as_bytes(), target.as_bytes());
@@ -1338,6 +1626,10 @@ pub fn adjust_area(r: &AreaRef, own: &str, target: &str, axis: Axis, at: u32, co
     let max = if axis == Axis::Rows { MAX_ROW } else { MAX_COLUMN } as i64;
     let get = |c: &Corner| if axis == Axis::Rows { c.row } else { c.column } as i64;
     let (s, e) = (get(&r.start), get(&r.end));
+    // The whole sheet (`1:1048576`, `A1:B1048576`) stays the whole sheet, and an area that ends at the sheet's last row or column still ends there (Excel, measured: K0332 T06).
+    if s == 0 && e == max {
+        return Some(r.clone());
+    }
     let at = at as i64;
     let (ns, ne) = if count > 0 {
         let n = count;
@@ -1355,7 +1647,7 @@ pub fn adjust_area(r: &AreaRef, own: &str, target: &str, axis: Axis, at: u32, co
             return None;
         }
         let ns = if s < at { s } else if s <= end_del { at } else { s - n };
-        let ne = if e < at { e } else if e <= end_del { at - 1 } else { e - n };
+        let ne = if e < at || (e == max && s < e) { e } else if e <= end_del { at - 1 } else { e - n };
         (ns, ne)
     };
     let mut out = r.clone();
@@ -1368,6 +1660,17 @@ pub fn adjust_area(r: &AreaRef, own: &str, target: &str, axis: Axis, at: u32, co
 #[cfg(test)]
 mod adjust_tests {
     use super::*;
+
+    /// K0383: a formula of another sheet follows the rows and columns of a sheet whose name has a `'`, with the names around it.
+    #[test]
+    fn a_sheet_with_an_apostrophe_in_its_name_is_followed() {
+        for (name, written) in [("a'b", "'a''b'"), ("'", "''''"), ("a''b", "'a''''b'"), ("b", "b"), ("売'上", "'売''上'")] {
+            assert_eq!(adjust_references(&format!("{written}!B2+1"), "Sales", name, Axis::Rows, 0, 1), format!("{written}!B3+1"), "a row put in, {name}");
+            assert_eq!(adjust_references(&format!("SUM({written}!B2:B9)"), "Sales", name, Axis::Rows, 3, -1), format!("SUM({written}!B2:B8)"), "a row taken out, {name}");
+            assert_eq!(adjust_references(&format!("{written}!$B$2"), "Sales", name, Axis::Columns, 0, 1), format!("{written}!$C$2"), "a column put in, {name}");
+        }
+        assert_eq!(adjust_references("'a''b'!B2", "Sales", "b", Axis::Rows, 0, 1), "'a''b'!B2", "another sheet whose name ends the same");
+    }
 
     #[test]
     fn formulas_of_other_sheets_that_name_the_target_only_by_whole_lines_are_left_alone() {
@@ -1383,6 +1686,7 @@ mod adjust_tests {
         assert!(!surely_unaffected("Raw!C:C", "Sales", "Raw", Axis::Columns));
         assert!(surely_unaffected("Raw!3:4", "Sales", "Raw", Axis::Columns));
         assert!(surely_unaffected("1+Other!A1", "Sales", "Raw", Axis::Rows));
+        assert!(!surely_unaffected("'a''b'!B2", "Sales", "a'b", Axis::Rows), "a ' in the sheet's name (K0383)");
         assert_eq!(adjust_references("Raw!C:C+Raw!D4", "Sales", "Raw", Axis::Rows, 0, 1), "Raw!C:C+Raw!D5");
         assert_eq!(adjust_references("'My S'!B:B", "x", "My S", Axis::Rows, 0, 1), "'My S'!B:B");
     }
@@ -1413,18 +1717,25 @@ mod adjust_tests {
 /// References to the sheet `old` renamed `new` (quoted as need be).
 // limit-ok: sized by the array or the text already held (the cells of the file or of a range), not by a number in an argument
 pub fn rename_sheet(formula: &str, old: &str, new: &str) -> String {
-    let Ok(tokens) = tokenize(formula) else { return formula.to_string() };
+    rename_sheet_in(formula, &[], old, new)
+}
+
+/// [`rename_sheet`] where the workbook's sheets are known ([`lexer::tokenize_with`]), as they are before the change.
+// limit-ok: sized by the array or the text already held (the cells of the file or of a range), not by a number in an argument
+pub fn rename_sheet_in(formula: &str, sheets: &[String], old: &str, new: &str) -> String {
+    let Ok(tokens) = lexer::tokenize_with(formula, sheets) else { return formula.to_string() };
     let same = |s: &str| s.to_lowercase() == old.to_lowercase();
     let mut out = String::with_capacity(formula.len());
     let mut at = 0;
-    for t in &tokens {
+    for (i, t) in tokens.iter().enumerate() {
         if let Token::Sheet { first, last, book: None, .. } = &t.token
             && (same(first) || last.as_deref().is_some_and(same))
         {
             let first = if same(first) { new.to_string() } else { first.clone() };
             let last = last.as_ref().map(|l| if same(l) { new.to_string() } else { l.clone() });
             out.push_str(&formula[at..t.start]);
-            out.push_str(&sheet_prefix(&SheetRef { first, last, book: None, path: None }));
+            let sheet = SheetRef { first, last, book: None, path: None };
+            out.push_str(&if joined(&tokens, i) && formula[t.start..].starts_with('\'') { quoted_prefix(&sheet) } else { sheet_prefix(&sheet) });
             at = t.end;
         }
     }
@@ -1435,7 +1746,13 @@ pub fn rename_sheet(formula: &str, old: &str, new: &str) -> String {
 /// References to the sheet `name`, which is deleted, as `#REF!`.
 // limit-ok: sized by the array or the text already held (the cells of the file or of a range), not by a number in an argument
 pub fn remove_sheet(formula: &str, name: &str) -> String {
-    let Ok(tokens) = tokenize(formula) else { return formula.to_string() };
+    remove_sheet_in(formula, &[], name)
+}
+
+/// [`remove_sheet`] where the workbook's sheets are known ([`lexer::tokenize_with`]), as they are before the change.
+// limit-ok: sized by the array or the text already held (the cells of the file or of a range), not by a number in an argument
+pub fn remove_sheet_in(formula: &str, sheets: &[String], name: &str) -> String {
+    let Ok(tokens) = lexer::tokenize_with(formula, sheets) else { return formula.to_string() };
     let same = |s: &str| s.to_lowercase() == name.to_lowercase();
     let mut out = String::with_capacity(formula.len());
     let mut at = 0;
@@ -1445,16 +1762,40 @@ pub fn remove_sheet(formula: &str, name: &str) -> String {
         if let Token::Sheet { first, last, book: None, .. } = &t.token
             && (same(first) || last.as_deref().is_some_and(same))
         {
+            // An end of a 3-D reference moves to the next sheet inside (`Jan:Mar!A1` without Jan is `Feb:Mar!A1`), as in Excel.
+            let place = |name: &str| sheets.iter().position(|s| s.to_lowercase() == name.to_lowercase());
+            if let Some(last) = last
+                && let (Some(a), Some(b)) = (place(first), place(last))
+                && a != b
+            {
+                let inside = |from: usize, to: usize| if from < to { from + 1 } else { from - 1 };
+                let (a, b) = if same(first) { (inside(a, b), b) } else { (a, inside(b, a)) };
+                out.push_str(&formula[at..t.start]);
+                out.push_str(&sheet_prefix(&SheetRef { first: sheets[a].clone(), last: (a != b).then(|| sheets[b].clone()), book: None, path: None }));
+                at = t.end;
+                i += 1;
+                continue;
+            }
             // The sheet and the reference after it: A1, A1:B2, A:C, 1:3 or a name.
             let mut end = i + 1;
-            if matches!(tokens.get(end).map(|t| &t.token), Some(Token::Word(_) | Token::Number(_))) {
+            let word = |k: usize| match tokens.get(k).map(|t| &t.token) {
+                Some(Token::Word(_) | Token::Number(_)) if !matches!(tokens.get(k + 1).map(|t| &t.token), Some(Token::LParen | Token::Brackets(_))) => Some(&formula[tokens[k].start..tokens[k].end]),
+                _ => None,
+            };
+            let mut gone = "#REF!";
+            if let Some(first) = word(end) {
                 end += 1;
-                if tokens.get(end).map(|t| &t.token) == Some(&Token::Op(lexer::Op::Range)) && matches!(tokens.get(end + 1).map(|t| &t.token), Some(Token::Word(_) | Token::Number(_))) {
+                let area = |second: &str| matches!(parse(&format!("{first}:{second}")), Ok(Expr::Ref(_)));
+                if tokens.get(end).map(|t| &t.token) == Some(&Token::Op(lexer::Op::Range)) && word(end + 1).is_some_and(area) {
                     end += 2;
+                } else if parser::parse_cell(first).is_none() && !first.starts_with(|c: char| c.is_ascii_digit()) {
+                    // A name of the sheet goes with it; one of the workbook that was named through the sheet stays (`Data!Top` is `Top`). A name that would be read
+                    // as a column (`Data!A:Data!B`) is none.
+                    gone = if matches!(parse(&format!("{first}:{first}")), Ok(Expr::Ref(_))) { "#NAME?" } else { first };
                 }
             }
             out.push_str(&formula[at..t.start]);
-            out.push_str("#REF!");
+            out.push_str(gone);
             at = tokens[end - 1].end;
             i = end;
             continue;
@@ -1462,6 +1803,28 @@ pub fn remove_sheet(formula: &str, name: &str) -> String {
         i += 1;
     }
     out.push_str(&formula[at..]);
+    name_error_ranges(&out)
+}
+
+/// A range with an end that is `#NAME?` is that error, which is what it gives: Excel does not open a file with one (`SUM(#NAME?:#NAME?)`, measured, K0332).
+// limit-ok: each round takes tokens out of the text already held
+fn name_error_ranges(text: &str) -> String {
+    let mut out = text.to_string();
+    while out.contains("#NAME?") {
+        let Ok(tokens) = tokenize(&out) else { break };
+        let name = |k: usize| matches!(tokens.get(k).map(|t| &t.token), Some(Token::Error(crate::value::CellError::Name)));
+        let operand = |k: usize| matches!(tokens.get(k).map(|t| &t.token), Some(Token::Word(_) | Token::Error(_)));
+        let sheet = |k: usize| matches!(tokens.get(k).map(|t| &t.token), Some(Token::Sheet { .. }));
+        let Some((from, to)) = (1..tokens.len()).filter(|&k| tokens[k].token == Token::Op(Op::Range)).find_map(|k| {
+            let end = if sheet(k + 1) { k + 2 } else { k + 1 };
+            let start = if k >= 2 && sheet(k - 2) { k - 2 } else { k - 1 };
+            let called = matches!(tokens.get(end + 1).map(|t| &t.token), Some(Token::LParen | Token::Brackets(_)));
+            ((name(k - 1) || name(end)) && operand(k - 1) && operand(end) && !called).then(|| (tokens[start].start, tokens[end].end))
+        }) else {
+            break;
+        };
+        out.replace_range(from..to, "#NAME?");
+    }
     out
 }
 

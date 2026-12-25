@@ -11,6 +11,8 @@
 
 pub mod chart_view;
 pub mod map_view;
+#[cfg(target_os = "macos")]
+mod mac_face_weight;
 pub mod fallback_widths;
 pub mod font_metrics;
 pub(crate) mod glyph_outline;
@@ -36,6 +38,7 @@ pub fn forget_pictures_for_test() {
     ibis_office_base::picture_cache::set_limit(ibis_office_base::picture_cache::DEFAULT_LIMIT);
     ibis_office_base::picture_cache::set_downscale(ibis_office_base::picture_cache::Downscale::Cpu);
 }
+pub mod drawn_once;
 pub mod preload;
 #[cfg(target_family = "wasm")]
 pub(crate) mod browser_shrink;
@@ -52,6 +55,8 @@ pub mod rich_text;
 pub(crate) mod rotated_text;
 pub mod shape_view;
 pub(crate) mod typeface_lookup;
+pub(crate) mod typeface_memo;
+pub use typeface_lookup::{word_name_stand_in, word_name_stand_in_over_installed};
 pub mod subset_fonts;
 pub mod symbol_glyph;
 #[cfg(all(test, not(target_family = "wasm")))]

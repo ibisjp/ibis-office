@@ -8,7 +8,6 @@
 //! baselines (from the top margin) compared with Word's. Tolerance 0.3 pt: two or three baselines' rounding in 0.12 pt steps, as the result says.
 
 use super::flow_layout::{Item, Pagination};
-use crate::ext::*;
 use crate::shell::scenario::Scenario;
 
 pub(crate) fn all() -> Vec<(&'static str, fn())> {
@@ -120,8 +119,8 @@ fn make(name: &str, font: &str, half: u32, grid: u32, media: bool, body: &str) -
 }
 
 fn pages_of(file: &str) -> std::sync::Arc<Pagination> {
-    let mut s = Scenario::open(file);
-    s.with(|e, _| super::flow_layout::pages(e.flow().expect("a document"), &e.resources))
+    // (Windows Word's: `pages_as_windows_word`.)
+    super::issue191_tests::pages_as_windows_word(&mut Scenario::open(file))
 }
 
 /// The first page's text items: (baseline from the top margin, text).

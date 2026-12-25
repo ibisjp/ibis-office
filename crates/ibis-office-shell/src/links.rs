@@ -10,7 +10,7 @@ use gpui_kit::component::menu::PopupMenu;
 use gpui_kit::*;
 
 #[cfg(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)))]
-thread_local! { pub static CAPTURE_URLS:std::cell::RefCell<Option<Vec<String>>>=const {std::cell::RefCell::new(None)}; }
+ibis_tls::thread_local! { pub static CAPTURE_URLS:std::cell::RefCell<Option<Vec<String>>>=const {std::cell::RefCell::new(None)}; }
 
 /// Whether `url` uses a dangerous active scheme (`javascript:`, `vbscript:`, `data:`) that must never be launched externally (K0188 R5-1 / T03).
 pub fn is_dangerous_link_scheme(url: &str) -> bool {
@@ -79,7 +79,7 @@ impl BaseEditor {
             deferred(
                 anchored()
                     .position(p.position)
-                    .snap_to_window_with_margin(px(8.))
+                    .snap_to_window_with_margin(crate::menu_bar::popup_margins())
                     .child(p.menu.clone()),
             )
             .with_priority(3)

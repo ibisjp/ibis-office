@@ -401,6 +401,7 @@ fn the_parts_no_signature_lists_are_the_ones_every_signature_leaves_out() {
     let report = |uncovered: &[&str], unchecked: bool| SignatureReport {
         part: "_xmlsignatures/sig.xml".into(), status: Status::Consistent, malformed: None, signer: None, certificates: Vec::new(), signing_time: None, signature_value: None, references: Vec::new(),
         scope: Some(Scope { uncovered_parts: uncovered.iter().map(|s| s.to_string()).collect(), unchecked, ..Scope::default() }),
+        timestamps: Vec::new(),
     };
     assert_eq!(uncovered_by_every_signature(&[report(&["a", "b"], false), report(&["b", "c"], false)]), vec!["b".to_string()]);
     assert_eq!(uncovered_by_every_signature(&[report(&["a"], false), report(&[], false)]), Vec::<String>::new(), "a signature that lists everything leaves none");

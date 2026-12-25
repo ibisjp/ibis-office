@@ -11,6 +11,7 @@ name = "ibis-ooxml-diff"
 path = "src/bin/ooxml_diff.rs"
 
 [dependencies]
+ibis-tls.workspace = true
 # The header of a picture is read for its size only (`image_limit`); no codec is enabled here.
 image = { version = "0.25", default-features = false }
 miniz_oxide = "0.8"

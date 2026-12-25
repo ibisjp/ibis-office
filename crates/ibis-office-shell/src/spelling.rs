@@ -75,7 +75,7 @@ pub fn learn(word: &str) {
 }
 
 #[cfg(any(test, feature = "scenarios"))]
-thread_local! {
+ibis_tls::thread_local! {
     static LEARNED: std::cell::RefCell<Vec<String>> = const { std::cell::RefCell::new(Vec::new()) };
 }
 

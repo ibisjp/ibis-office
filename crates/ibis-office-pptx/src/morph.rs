@@ -265,15 +265,15 @@ impl BaseEditor {
     /// is not two plain horizontal texts (they are then faded as by object).
     pub(crate) fn text_moves(&self, old: &Shape, new: &Shape, unit: crate::morph_text::Unit, scale: f32) -> Option<std::rc::Rc<Vec<crate::morph_text::Move>>> {
         let (a, b) = (plain_body(old)?, plain_body(new)?);
-        let key = {
-            use std::hash::{Hash, Hasher};
-            let mut h = std::collections::hash_map::DefaultHasher::new();
-            (a.text(), b.text(), unit, scale.to_bits()).hash(&mut h);
-            let f = |r: EmuRect| (r.x, r.y, r.width, r.height);
-            (f(old.frame), f(new.frame)).hash(&mut h);
-            h.finish()
+        // (The texts themselves, not their characters: the same words in another typeface or size are elsewhere, and so they are when another typeface is drawn for theirs, K0435.)
+        let key = MovesKey {
+            texts: [a.clone(), b.clone()],
+            frames: [old.frame, new.frame],
+            unit,
+            scale: scale.to_bits(),
+            fonts: (crate::render::shape_view::fonts_generation(), self.resources.layout_generation),
         };
-        thread_local!(static CACHE: std::cell::RefCell<Option<(u64, std::rc::Rc<Vec<crate::morph_text::Move>>)>> = const { std::cell::RefCell::new(None) });
+        ibis_tls::thread_local!(static CACHE: std::cell::RefCell<Option<(MovesKey, std::rc::Rc<Vec<crate::morph_text::Move>>)>> = const { std::cell::RefCell::new(None) });
         if let Some(found) = CACHE.with(|c| c.borrow().as_ref().filter(|(k, _)| *k == key).map(|(_, v)| v.clone())) {
             return Some(found);
         }
@@ -282,6 +282,17 @@ impl BaseEditor {
         CACHE.with(|c| *c.borrow_mut() = Some((key, moves.clone())));
         Some(moves)
     }
+}
+
+/// What `BaseEditor::text_moves` places the words of a pair from. The place kept is one for the application, so all that decides it is here, whichever document it is of.
+#[derive(PartialEq)]
+struct MovesKey {
+    texts: [ibis_doc_model::TextBody; 2],
+    frames: [EmuRect; 2],
+    unit: crate::morph_text::Unit,
+    scale: u32,
+    /// `fonts_generation`, and the `Resources::layout_generation` of the document.
+    fonts: (u64, usize),
 }
 
 /// Where each character of `body` (the text of `shape`, plain: see `plain_body`) is drawn on the slide: its box in pixels at `scale` (pixels

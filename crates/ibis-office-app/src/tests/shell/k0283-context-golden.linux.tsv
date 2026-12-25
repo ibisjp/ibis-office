@@ -1,0 +1,1855 @@
+screen	planned	menu	path	n	kind	id	label	shortcut	disabled	checked	note
+docx	shown	ctx:TableDesign		0	item	docx.show-borders-and-shading	線種と網かけ…				
+docx	shown	ctx:TableDesign		1	sep
+docx	shown	ctx:TableDesign		2	sub	docx.table.style	表のスタイル
+docx	shown	ctx:TableDesign	表のスタイル	0	item	docx.table.style.none	表 (なし)		disabled		
+docx	shown	ctx:TableDesign	表のスタイル	1	item	docx.table.style.table-grid	表のグリッド		disabled		
+docx	shown	ctx:TableDesign	表のスタイル	2	item	docx.table.style.item	Normal Table		disabled		
+docx	shown	ctx:TableDesign		3	item	table.header-row	見出し行		disabled		
+docx	shown	ctx:TableDesign		4	item	table.total-row	集計行		disabled		
+docx	shown	ctx:TableDesign		5	item	table.first-column	最初の列		disabled		
+docx	shown	ctx:TableDesign		6	item	table.last-column	最後の列		disabled		
+docx	shown	ctx:TableDesign		7	item	table.banded-rows	縞模様（行）		disabled		
+docx	shown	ctx:TableDesign		8	item	table.banded-columns	縞模様（列）		disabled		
+docx	shown	ctx:TableDesign		9	sep
+docx	shown	ctx:TableDesign		10	sub	menu.group.borders	罫線
+docx	shown	ctx:TableDesign	罫線	0	item	docx.cell.border.none	罫線なし		disabled		
+docx	shown	ctx:TableLayout		0	sub	docx.table.select	選択
+docx	shown	ctx:TableLayout	選択	0	item	docx.table.select.cell	セルを選択		disabled		
+docx	shown	ctx:TableLayout	選択	1	item	docx.table.select.column	列を選択		disabled		
+docx	shown	ctx:TableLayout	選択	2	item	docx.table.select.row	行を選択		disabled		
+docx	shown	ctx:TableLayout	選択	3	item	docx.table.select.table	表を選択		disabled		
+docx	shown	ctx:TableLayout		1	sep
+docx	shown	ctx:TableLayout		2	sub	edit.delete	削除
+docx	shown	ctx:TableLayout	削除	0	sub	docx.table.delete-cell	セルの削除
+docx	shown	ctx:TableLayout	削除/セルの削除	0	item	docx.table.cell-delete.shift-left	セルを削除（左方向にシフト）		disabled		
+docx	shown	ctx:TableLayout	削除/セルの削除	1	item	docx.table.cell-delete.shift-up	セルを削除（上方向にシフト）		disabled		
+docx	shown	ctx:TableLayout		3	sep
+docx	shown	ctx:TableLayout		4	item	docx.table.split	表の分割	Ctrl+Shift+Enter	disabled		
+docx	shown	ctx:TableLayout		5	sep
+docx	shown	ctx:TableLayout		6	sub	docx.table.autofit	自動調整
+docx	shown	ctx:TableLayout	自動調整	0	item	docx.table.autofit-contents	文字列の幅に自動調整		disabled		
+docx	shown	ctx:TableLayout	自動調整	1	item	docx.table.autofit-window	ウィンドウサイズに自動調整		disabled		
+docx	shown	ctx:TableLayout	自動調整	2	item	docx.table.autofit-fixed	列の幅を固定		disabled		
+docx	shown	ctx:TableLayout		7	sub	docx.cell.direction	文字列の方向
+docx	shown	ctx:TableLayout	文字列の方向	0	item	docx.cell.direction.lrtb	横書き		disabled		
+docx	shown	ctx:TableLayout	文字列の方向	1	item	docx.cell.direction.tbrl	縦書き（右から左）		disabled		
+docx	shown	ctx:TableLayout	文字列の方向	2	item	docx.cell.direction.tblrv	縦書き（左から右）		disabled		
+docx	shown	ctx:TableLayout	文字列の方向	3	item	docx.cell.direction.btlr	下から上		disabled		
+docx	shown	ctx:TableLayout		8	sub	docx.cell.margins	セルの余白
+docx	shown	ctx:TableLayout	セルの余白	0	item	docx.cell.margins.normal	標準（左右 5.4 pt、上下 0 pt）		disabled		
+docx	shown	ctx:TableLayout	セルの余白	1	item	docx.cell.margins.none	なし（0 pt）		disabled		
+docx	shown	ctx:TableLayout	セルの余白	2	item	docx.cell.margins.narrow	狭い（上下 2 pt、左右 3 pt）		disabled		
+docx	shown	ctx:TableLayout	セルの余白	3	item	docx.cell.margins.wide	広い（上下 4 pt、左右 8 pt）		disabled		
+docx	shown	ctx:TableLayout		9	item	docx.table.size	列幅と行高…		disabled		
+docx	shown	ctx:TableLayout		10	item	docx.table.gridlines	表のグリッド線の表示		disabled	checked	
+docx	shown	ctx:TableLayout		11	sep
+docx	shown	ctx:TableLayout		12	sub	docx.table.sort	並べ替え
+docx	shown	ctx:TableLayout	並べ替え	0	item	docx.table.sort.asc	昇順で並べ替え（タイトル行を除く）		disabled		
+docx	shown	ctx:TableLayout	並べ替え	1	item	docx.table.sort.desc	降順で並べ替え（タイトル行を除く）		disabled		
+docx	shown	ctx:TableLayout	並べ替え	2	item	docx.table.sort.asc-all	昇順で並べ替え（タイトル行を含める）		disabled		
+docx	shown	ctx:TableLayout	並べ替え	3	item	docx.table.sort.desc-all	降順で並べ替え（タイトル行を含める）		disabled		
+docx	shown	ctx:TableLayout		13	item	docx.table.repeat-header	タイトル行の繰り返し		disabled		
+docx	shown	ctx:TableLayout		14	item	docx.table.formula	計算式…		disabled		
+docx	shown	ctx:ShapeFormat		0	sub	menu.group.change-shape	図形の変更
+docx	shown	ctx:ShapeFormat	図形の変更	0	item	shape.rect	四角形				
+docx	shown	ctx:ShapeFormat		1	sep
+docx	shown	ctx:ShapeFormat		2	item	docx.picture.alt-text	代替テキスト…		disabled		
+docx	shown	ctx:ShapeFormat		3	sep
+docx	shown	ctx:ShapeFormat		4	sub	menu.group.wrap-text	文字列の折り返し
+docx	shown	ctx:ShapeFormat	文字列の折り返し	0	item	docx.picture.wrap.inline	行内		disabled		
+docx	shown	ctx:ShapeFormat	文字列の折り返し	1	item	docx.picture.wrap.tight	外周		disabled		
+docx	shown	ctx:ShapeFormat	文字列の折り返し	2	item	docx.picture.wrap.behind-text	背面		disabled		
+docx	shown	ctx:ShapeFormat	文字列の折り返し	3	item	docx.picture.wrap.in-front-of-text	前面		disabled		
+docx	shown	ctx:ShapeFormat		5	sub	arrange.bring-forward	前面へ移動
+docx	shown	ctx:ShapeFormat	前面へ移動	0	item	arrange.bring-to-front	最前面へ移動		disabled		
+docx	shown	ctx:ShapeFormat		6	sub	arrange.send-backward	背面へ移動
+docx	shown	ctx:ShapeFormat	背面へ移動	0	item	arrange.send-to-back	最背面へ移動		disabled		
+docx	shown	ctx:ShapeFormat		7	sub	menu.group.align	配置
+docx	shown	ctx:ShapeFormat	配置	0	item	docx.picture.align.center	左右中央揃え		disabled		
+docx	shown	ctx:ShapeFormat	配置	1	item	docx.picture.align-v.top	上揃え		disabled		
+docx	shown	ctx:ShapeFormat	配置	2	item	docx.picture.align-v.center	上下中央揃え		disabled		
+docx	shown	ctx:ShapeFormat	配置	3	item	docx.picture.align-v.bottom	下揃え		disabled		
+docx	shown	ctx:ShapeFormat		8	item	insert.group	グループ化				
+docx	shown	ctx:ShapeFormat		9	item	pptx.format-shape	図形の書式設定…		disabled		
+docx	shown	ctx:PictureFormat		0	item	docx.picture.replace	画像の変更…		disabled		
+docx	shown	ctx:PictureFormat		1	item	docx.picture.reset	図のリセット		disabled		
+docx	shown	ctx:PictureFormat		2	sep
+docx	shown	ctx:PictureFormat		3	item	docx.picture.alt-text	代替テキスト…		disabled		
+docx	shown	ctx:PictureFormat		4	sep
+docx	shown	ctx:PictureFormat		5	sub	menu.group.wrap-text	文字列の折り返し
+docx	shown	ctx:PictureFormat	文字列の折り返し	0	item	docx.picture.wrap.inline	行内		disabled		
+docx	shown	ctx:PictureFormat	文字列の折り返し	1	item	docx.picture.wrap.tight	外周		disabled		
+docx	shown	ctx:PictureFormat	文字列の折り返し	2	item	docx.picture.wrap.behind-text	背面		disabled		
+docx	shown	ctx:PictureFormat	文字列の折り返し	3	item	docx.picture.wrap.in-front-of-text	前面		disabled		
+docx	shown	ctx:PictureFormat		6	sub	arrange.bring-forward	前面へ移動
+docx	shown	ctx:PictureFormat	前面へ移動	0	item	arrange.bring-to-front	最前面へ移動		disabled		
+docx	shown	ctx:PictureFormat		7	sub	arrange.send-backward	背面へ移動
+docx	shown	ctx:PictureFormat	背面へ移動	0	item	arrange.send-to-back	最背面へ移動		disabled		
+docx	shown	ctx:PictureFormat		8	sub	menu.group.align	配置
+docx	shown	ctx:PictureFormat	配置	0	item	docx.picture.align.center	左右中央揃え		disabled		
+docx	shown	ctx:PictureFormat	配置	1	item	docx.picture.align-v.top	上揃え		disabled		
+docx	shown	ctx:PictureFormat	配置	2	item	docx.picture.align-v.center	上下中央揃え		disabled		
+docx	shown	ctx:PictureFormat	配置	3	item	docx.picture.align-v.bottom	下揃え		disabled		
+docx	shown	ctx:PictureFormat		9	item	insert.group	グループ化				
+docx	shown	ctx:PictureFormat		10	sep
+docx	shown	ctx:PictureFormat		11	sub	menu.group.crop	トリミング
+docx	shown	ctx:PictureFormat	トリミング	0	item	docx.picture.ratio	画像の縦横比を固定		disabled		
+docx	shown	ctx:PictureFormat	トリミング	1	sub	docx.picture.crop-to-shape	図形に合わせてトリミング
+docx	shown	ctx:PictureFormat	トリミング/図形に合わせてトリミング	0	item	docx.picture.crop-to-shape.rect	四角形		disabled		
+docx	shown	ctx:PictureFormat	トリミング/図形に合わせてトリミング	1	item	docx.picture.crop-to-shape.round-rect	角丸四角形		disabled		
+docx	shown	ctx:PictureFormat	トリミング/図形に合わせてトリミング	2	item	docx.picture.crop-to-shape.ellipse	楕円		disabled		
+docx	shown	ctx:PictureFormat	トリミング/図形に合わせてトリミング	3	item	docx.picture.crop-to-shape.triangle	二等辺三角形		disabled		
+docx	shown	ctx:PictureFormat	トリミング/図形に合わせてトリミング	4	item	docx.picture.crop-to-shape.diamond	ひし形		disabled		
+docx	shown	ctx:PictureFormat	トリミング/図形に合わせてトリミング	5	item	docx.picture.crop-to-shape.parallelogram	平行四辺形		disabled		
+docx	shown	ctx:PictureFormat	トリミング/図形に合わせてトリミング	6	item	docx.picture.crop-to-shape.trapezoid	台形		disabled		
+docx	shown	ctx:PictureFormat	トリミング/図形に合わせてトリミング	7	item	docx.picture.crop-to-shape.hexagon	六角形		disabled		
+docx	shown	ctx:PictureFormat	トリミング/図形に合わせてトリミング	8	item	docx.picture.crop-to-shape.octagon	八角形		disabled		
+docx	shown	ctx:PictureFormat	トリミング/図形に合わせてトリミング	9	item	docx.picture.crop-to-shape.heart	ハート		disabled		
+docx	shown	ctx:PictureFormat	トリミング/図形に合わせてトリミング	10	item	docx.picture.crop-to-shape.star5	星 5 pt		disabled		
+docx	shown	ctx:PictureFormat	トリミング/図形に合わせてトリミング	11	item	docx.picture.crop-to-shape.cloud	雲		disabled		
+docx	shown	ctx:PictureFormat	トリミング/図形に合わせてトリミング	12	item	docx.picture.crop-to-shape.arrow	右矢印		disabled		
+docx	shown	ctx:PictureFormat	トリミング/図形に合わせてトリミング	13	item	docx.picture.crop-to-shape.teardrop	涙形		disabled		
+docx	shown	ctx:PictureFormat	トリミング/図形に合わせてトリミング	14	item	docx.picture.crop-to-shape.callout	角丸四角形吹き出し		disabled		
+docx	shown	ctx:PictureFormat		12	item	docx.picture.size	画像のサイズ…		disabled		
+docx	shown	ctx:PictureFormat		13	item	pptx.format-shape	図形の書式設定…		disabled		
+docx	shown	ctx:ChartDesign		0	item	pptx.chart.data	データの編集…		disabled		
+docx	shown	ctx:ChartFormat		0	item	docx.picture.alt-text	代替テキスト…		disabled		
+docx	shown	ctx:ChartFormat		1	sep
+docx	shown	ctx:ChartFormat		2	item	arrange.bring-forward	前面へ移動		disabled		
+docx	shown	ctx:ChartFormat		3	item	arrange.send-backward	背面へ移動		disabled		
+docx	shown	ctx:Equation		0	item	insert.equation	数式				
+docx	shown	ctx:Equation		1	sep
+docx	shown	ctx:Equation		2	item	docx.math.struct.fraction	分数				
+docx	shown	ctx:Equation		3	item	docx.math.struct.script	上付き・下付き文字				
+docx	shown	ctx:Equation		4	item	docx.math.struct.integral	積分				
+docx	shown	ctx:Equation		5	item	docx.math.struct.large-op	大型演算子				
+docx	shown	ctx:Equation		6	item	docx.math.struct.brackets	かっこ				
+docx	shown	ctx:Equation		7	item	docx.math.struct.function	関数				
+docx	shown	ctx:Equation		8	item	docx.math.struct.accent	アクセント				
+docx	shown	ctx:Equation		9	item	docx.math.struct.matrix	行列				
+docx	shown	ctx:HeaderFooter		0	item	docx.page-number	ページ番号				
+docx	shown	ctx:HeaderFooter		1	sep
+docx	shown	ctx:HeaderFooter		2	sub	docx.date	日付と時刻
+docx	shown	ctx:HeaderFooter	日付と時刻	0	item	docx.date.0	<today>				
+docx	shown	ctx:HeaderFooter	日付と時刻	1	item	docx.date.1	<today>				
+docx	shown	ctx:HeaderFooter	日付と時刻	2	item	docx.date.2	<today>				
+docx	shown	ctx:HeaderFooter	日付と時刻	3	item	docx.date.3	<today>				
+docx	shown	ctx:HeaderFooter	日付と時刻	4	item	docx.date.4	<today>				
+docx	shown	ctx:HeaderFooter	日付と時刻	5	item	docx.date.5	<today>				
+docx	shown	ctx:HeaderFooter	日付と時刻	6	item	docx.date.6	<today>				
+docx	shown	ctx:HeaderFooter	日付と時刻	7	item	docx.date.7	<today>				
+docx	shown	ctx:HeaderFooter	日付と時刻	8	sep
+docx	shown	ctx:HeaderFooter	日付と時刻	9	item	docx.date.update	<today>				
+docx	shown	ctx:HeaderFooter		3	sub	docx.quick-parts	クイック パーツ
+docx	shown	ctx:HeaderFooter	クイック パーツ	0	item	docx.quick-parts.save-selection	選択範囲をクイックパーツ ギャラリーに保存…				
+docx	shown	ctx:HeaderFooter	クイック パーツ	1	item	docx.quick-parts.panel	クイック パーツ パネル…				
+docx	shown	ctx:HeaderFooter	クイック パーツ	2	item	docx.quick-parts.autotext	定型句				
+docx	shown	ctx:HeaderFooter	クイック パーツ	3	sub	docx.quick-parts.prop	文書のプロパティ
+docx	shown	ctx:HeaderFooter	クイック パーツ/文書のプロパティ	0	item	docx.quick-parts.prop.title	タイトル				
+docx	shown	ctx:HeaderFooter	クイック パーツ/文書のプロパティ	1	item	docx.quick-parts.prop.author	作成者				
+docx	shown	ctx:HeaderFooter	クイック パーツ/文書のプロパティ	2	item	docx.quick-parts.prop.subject	件名				
+docx	shown	ctx:HeaderFooter	クイック パーツ/文書のプロパティ	3	item	docx.quick-parts.prop.company	会社				
+docx	shown	ctx:HeaderFooter	クイック パーツ/文書のプロパティ	4	item	docx.quick-parts.prop.comments	コメント				
+docx	shown	ctx:HeaderFooter	クイック パーツ/文書のプロパティ	5	item	docx.quick-parts.prop.createdate	作成日時				
+docx	shown	ctx:HeaderFooter	クイック パーツ/文書のプロパティ	6	item	docx.quick-parts.prop.savedate	保存日時				
+docx	shown	ctx:HeaderFooter	クイック パーツ/文書のプロパティ	7	item	docx.quick-parts.prop.page	ページ番号				
+docx	shown	ctx:HeaderFooter	クイック パーツ/文書のプロパティ	8	item	docx.quick-parts.prop.numpages	総ページ数				
+docx	shown	ctx:HeaderFooter	クイック パーツ/文書のプロパティ	9	item	docx.quick-parts.prop.filename	ファイル名				
+docx	shown	ctx:HeaderFooter	クイック パーツ	4	item	docx.quick-parts.field	フィールド…				
+docx	shown	ctx:HeaderFooter	クイック パーツ	5	item	docx.quick-parts.organizer	文書パーツ オーガナイザー…				
+docx	shown	ctx:HeaderFooter		4	sub	insert.image	画像
+docx	shown	ctx:HeaderFooter	画像	0	item	docx.picture.file	ファイルから…				
+docx	shown	ctx:HeaderFooter		5	sep
+docx	shown	ctx:HeaderFooter		6	item	docx.section.title-page	先頭ページのみ別指定				
+docx	shown	ctx:HeaderFooter		7	item	docx.section.even-odd	奇数／偶数ページ別指定				
+docx	shown	ctx:HeaderFooter		8	item	docx.section.show-document-text	文書内のテキストを表示			checked	
+docx	shown	ctx:Outline		0	item	menu.context.empty	このメニューの項目は準備中です		disabled		
+docx	hidden	ctx:TableDesign		0	item	docx.show-borders-and-shading	線種と網かけ…				
+docx	hidden	ctx:TableDesign		1	sep
+docx	hidden	ctx:TableDesign		2	sub	docx.table.style	表のスタイル
+docx	hidden	ctx:TableDesign	表のスタイル	0	item	docx.table.style.none	表 (なし)		disabled		
+docx	hidden	ctx:TableDesign	表のスタイル	1	item	docx.table.style.table-grid	表のグリッド		disabled		
+docx	hidden	ctx:TableDesign	表のスタイル	2	item	docx.table.style.item	Normal Table		disabled		
+docx	hidden	ctx:TableDesign		3	item	table.header-row	見出し行		disabled		
+docx	hidden	ctx:TableDesign		4	item	table.total-row	集計行		disabled		
+docx	hidden	ctx:TableDesign		5	item	table.first-column	最初の列		disabled		
+docx	hidden	ctx:TableDesign		6	item	table.last-column	最後の列		disabled		
+docx	hidden	ctx:TableDesign		7	item	table.banded-rows	縞模様（行）		disabled		
+docx	hidden	ctx:TableDesign		8	item	table.banded-columns	縞模様（列）		disabled		
+docx	hidden	ctx:TableDesign		9	sep
+docx	hidden	ctx:TableDesign		10	sub	menu.group.borders	罫線
+docx	hidden	ctx:TableDesign	罫線	0	item	docx.cell.border.none	罫線なし		disabled		
+docx	hidden	ctx:TableLayout		0	sub	docx.table.select	選択
+docx	hidden	ctx:TableLayout	選択	0	item	docx.table.select.cell	セルを選択		disabled		
+docx	hidden	ctx:TableLayout	選択	1	item	docx.table.select.column	列を選択		disabled		
+docx	hidden	ctx:TableLayout	選択	2	item	docx.table.select.row	行を選択		disabled		
+docx	hidden	ctx:TableLayout	選択	3	item	docx.table.select.table	表を選択		disabled		
+docx	hidden	ctx:TableLayout		1	sep
+docx	hidden	ctx:TableLayout		2	sub	edit.delete	削除
+docx	hidden	ctx:TableLayout	削除	0	sub	docx.table.delete-cell	セルの削除
+docx	hidden	ctx:TableLayout	削除/セルの削除	0	item	docx.table.cell-delete.shift-left	セルを削除（左方向にシフト）		disabled		
+docx	hidden	ctx:TableLayout	削除/セルの削除	1	item	docx.table.cell-delete.shift-up	セルを削除（上方向にシフト）		disabled		
+docx	hidden	ctx:TableLayout		3	sep
+docx	hidden	ctx:TableLayout		4	item	docx.table.split	表の分割	Ctrl+Shift+Enter	disabled		
+docx	hidden	ctx:TableLayout		5	sep
+docx	hidden	ctx:TableLayout		6	sub	docx.table.autofit	自動調整
+docx	hidden	ctx:TableLayout	自動調整	0	item	docx.table.autofit-contents	文字列の幅に自動調整		disabled		
+docx	hidden	ctx:TableLayout	自動調整	1	item	docx.table.autofit-window	ウィンドウサイズに自動調整		disabled		
+docx	hidden	ctx:TableLayout	自動調整	2	item	docx.table.autofit-fixed	列の幅を固定		disabled		
+docx	hidden	ctx:TableLayout		7	sub	docx.cell.direction	文字列の方向
+docx	hidden	ctx:TableLayout	文字列の方向	0	item	docx.cell.direction.lrtb	横書き		disabled		
+docx	hidden	ctx:TableLayout	文字列の方向	1	item	docx.cell.direction.tbrl	縦書き（右から左）		disabled		
+docx	hidden	ctx:TableLayout	文字列の方向	2	item	docx.cell.direction.tblrv	縦書き（左から右）		disabled		
+docx	hidden	ctx:TableLayout	文字列の方向	3	item	docx.cell.direction.btlr	下から上		disabled		
+docx	hidden	ctx:TableLayout		8	sub	docx.cell.margins	セルの余白
+docx	hidden	ctx:TableLayout	セルの余白	0	item	docx.cell.margins.normal	標準（左右 5.4 pt、上下 0 pt）		disabled		
+docx	hidden	ctx:TableLayout	セルの余白	1	item	docx.cell.margins.none	なし（0 pt）		disabled		
+docx	hidden	ctx:TableLayout	セルの余白	2	item	docx.cell.margins.narrow	狭い（上下 2 pt、左右 3 pt）		disabled		
+docx	hidden	ctx:TableLayout	セルの余白	3	item	docx.cell.margins.wide	広い（上下 4 pt、左右 8 pt）		disabled		
+docx	hidden	ctx:TableLayout		9	item	docx.table.size	列幅と行高…		disabled		
+docx	hidden	ctx:TableLayout		10	item	docx.table.gridlines	表のグリッド線の表示		disabled	checked	
+docx	hidden	ctx:TableLayout		11	sep
+docx	hidden	ctx:TableLayout		12	sub	docx.table.sort	並べ替え
+docx	hidden	ctx:TableLayout	並べ替え	0	item	docx.table.sort.asc	昇順で並べ替え（タイトル行を除く）		disabled		
+docx	hidden	ctx:TableLayout	並べ替え	1	item	docx.table.sort.desc	降順で並べ替え（タイトル行を除く）		disabled		
+docx	hidden	ctx:TableLayout	並べ替え	2	item	docx.table.sort.asc-all	昇順で並べ替え（タイトル行を含める）		disabled		
+docx	hidden	ctx:TableLayout	並べ替え	3	item	docx.table.sort.desc-all	降順で並べ替え（タイトル行を含める）		disabled		
+docx	hidden	ctx:TableLayout		13	item	docx.table.repeat-header	タイトル行の繰り返し		disabled		
+docx	hidden	ctx:TableLayout		14	item	docx.table.formula	計算式…		disabled		
+docx	hidden	ctx:ShapeFormat		0	sub	menu.group.change-shape	図形の変更
+docx	hidden	ctx:ShapeFormat	図形の変更	0	item	shape.rect	四角形				
+docx	hidden	ctx:ShapeFormat		1	sep
+docx	hidden	ctx:ShapeFormat		2	item	docx.picture.alt-text	代替テキスト…		disabled		
+docx	hidden	ctx:ShapeFormat		3	sep
+docx	hidden	ctx:ShapeFormat		4	sub	menu.group.wrap-text	文字列の折り返し
+docx	hidden	ctx:ShapeFormat	文字列の折り返し	0	item	docx.picture.wrap.inline	行内		disabled		
+docx	hidden	ctx:ShapeFormat	文字列の折り返し	1	item	docx.picture.wrap.tight	外周		disabled		
+docx	hidden	ctx:ShapeFormat	文字列の折り返し	2	item	docx.picture.wrap.behind-text	背面		disabled		
+docx	hidden	ctx:ShapeFormat	文字列の折り返し	3	item	docx.picture.wrap.in-front-of-text	前面		disabled		
+docx	hidden	ctx:ShapeFormat		5	sub	arrange.bring-forward	前面へ移動
+docx	hidden	ctx:ShapeFormat	前面へ移動	0	item	arrange.bring-to-front	最前面へ移動		disabled		
+docx	hidden	ctx:ShapeFormat		6	sub	arrange.send-backward	背面へ移動
+docx	hidden	ctx:ShapeFormat	背面へ移動	0	item	arrange.send-to-back	最背面へ移動		disabled		
+docx	hidden	ctx:ShapeFormat		7	sub	menu.group.align	配置
+docx	hidden	ctx:ShapeFormat	配置	0	item	docx.picture.align.center	左右中央揃え		disabled		
+docx	hidden	ctx:ShapeFormat	配置	1	item	docx.picture.align-v.top	上揃え		disabled		
+docx	hidden	ctx:ShapeFormat	配置	2	item	docx.picture.align-v.center	上下中央揃え		disabled		
+docx	hidden	ctx:ShapeFormat	配置	3	item	docx.picture.align-v.bottom	下揃え		disabled		
+docx	hidden	ctx:ShapeFormat		8	item	insert.group	グループ化				
+docx	hidden	ctx:ShapeFormat		9	item	pptx.format-shape	図形の書式設定…		disabled		
+docx	hidden	ctx:PictureFormat		0	item	docx.picture.replace	画像の変更…		disabled		
+docx	hidden	ctx:PictureFormat		1	item	docx.picture.reset	図のリセット		disabled		
+docx	hidden	ctx:PictureFormat		2	sep
+docx	hidden	ctx:PictureFormat		3	item	docx.picture.alt-text	代替テキスト…		disabled		
+docx	hidden	ctx:PictureFormat		4	sep
+docx	hidden	ctx:PictureFormat		5	sub	menu.group.wrap-text	文字列の折り返し
+docx	hidden	ctx:PictureFormat	文字列の折り返し	0	item	docx.picture.wrap.inline	行内		disabled		
+docx	hidden	ctx:PictureFormat	文字列の折り返し	1	item	docx.picture.wrap.tight	外周		disabled		
+docx	hidden	ctx:PictureFormat	文字列の折り返し	2	item	docx.picture.wrap.behind-text	背面		disabled		
+docx	hidden	ctx:PictureFormat	文字列の折り返し	3	item	docx.picture.wrap.in-front-of-text	前面		disabled		
+docx	hidden	ctx:PictureFormat		6	sub	arrange.bring-forward	前面へ移動
+docx	hidden	ctx:PictureFormat	前面へ移動	0	item	arrange.bring-to-front	最前面へ移動		disabled		
+docx	hidden	ctx:PictureFormat		7	sub	arrange.send-backward	背面へ移動
+docx	hidden	ctx:PictureFormat	背面へ移動	0	item	arrange.send-to-back	最背面へ移動		disabled		
+docx	hidden	ctx:PictureFormat		8	sub	menu.group.align	配置
+docx	hidden	ctx:PictureFormat	配置	0	item	docx.picture.align.center	左右中央揃え		disabled		
+docx	hidden	ctx:PictureFormat	配置	1	item	docx.picture.align-v.top	上揃え		disabled		
+docx	hidden	ctx:PictureFormat	配置	2	item	docx.picture.align-v.center	上下中央揃え		disabled		
+docx	hidden	ctx:PictureFormat	配置	3	item	docx.picture.align-v.bottom	下揃え		disabled		
+docx	hidden	ctx:PictureFormat		9	item	insert.group	グループ化				
+docx	hidden	ctx:PictureFormat		10	sep
+docx	hidden	ctx:PictureFormat		11	sub	menu.group.crop	トリミング
+docx	hidden	ctx:PictureFormat	トリミング	0	item	docx.picture.ratio	画像の縦横比を固定		disabled		
+docx	hidden	ctx:PictureFormat	トリミング	1	sub	docx.picture.crop-to-shape	図形に合わせてトリミング
+docx	hidden	ctx:PictureFormat	トリミング/図形に合わせてトリミング	0	item	docx.picture.crop-to-shape.rect	四角形		disabled		
+docx	hidden	ctx:PictureFormat	トリミング/図形に合わせてトリミング	1	item	docx.picture.crop-to-shape.round-rect	角丸四角形		disabled		
+docx	hidden	ctx:PictureFormat	トリミング/図形に合わせてトリミング	2	item	docx.picture.crop-to-shape.ellipse	楕円		disabled		
+docx	hidden	ctx:PictureFormat	トリミング/図形に合わせてトリミング	3	item	docx.picture.crop-to-shape.triangle	二等辺三角形		disabled		
+docx	hidden	ctx:PictureFormat	トリミング/図形に合わせてトリミング	4	item	docx.picture.crop-to-shape.diamond	ひし形		disabled		
+docx	hidden	ctx:PictureFormat	トリミング/図形に合わせてトリミング	5	item	docx.picture.crop-to-shape.parallelogram	平行四辺形		disabled		
+docx	hidden	ctx:PictureFormat	トリミング/図形に合わせてトリミング	6	item	docx.picture.crop-to-shape.trapezoid	台形		disabled		
+docx	hidden	ctx:PictureFormat	トリミング/図形に合わせてトリミング	7	item	docx.picture.crop-to-shape.hexagon	六角形		disabled		
+docx	hidden	ctx:PictureFormat	トリミング/図形に合わせてトリミング	8	item	docx.picture.crop-to-shape.octagon	八角形		disabled		
+docx	hidden	ctx:PictureFormat	トリミング/図形に合わせてトリミング	9	item	docx.picture.crop-to-shape.heart	ハート		disabled		
+docx	hidden	ctx:PictureFormat	トリミング/図形に合わせてトリミング	10	item	docx.picture.crop-to-shape.star5	星 5 pt		disabled		
+docx	hidden	ctx:PictureFormat	トリミング/図形に合わせてトリミング	11	item	docx.picture.crop-to-shape.cloud	雲		disabled		
+docx	hidden	ctx:PictureFormat	トリミング/図形に合わせてトリミング	12	item	docx.picture.crop-to-shape.arrow	右矢印		disabled		
+docx	hidden	ctx:PictureFormat	トリミング/図形に合わせてトリミング	13	item	docx.picture.crop-to-shape.teardrop	涙形		disabled		
+docx	hidden	ctx:PictureFormat	トリミング/図形に合わせてトリミング	14	item	docx.picture.crop-to-shape.callout	角丸四角形吹き出し		disabled		
+docx	hidden	ctx:PictureFormat		12	item	docx.picture.size	画像のサイズ…		disabled		
+docx	hidden	ctx:PictureFormat		13	item	pptx.format-shape	図形の書式設定…		disabled		
+docx	hidden	ctx:ChartDesign		0	item	pptx.chart.data	データの編集…		disabled		
+docx	hidden	ctx:ChartFormat		0	item	docx.picture.alt-text	代替テキスト…		disabled		
+docx	hidden	ctx:ChartFormat		1	sep
+docx	hidden	ctx:ChartFormat		2	item	arrange.bring-forward	前面へ移動		disabled		
+docx	hidden	ctx:ChartFormat		3	item	arrange.send-backward	背面へ移動		disabled		
+docx	hidden	ctx:Equation		0	item	insert.equation	数式				
+docx	hidden	ctx:Equation		1	sep
+docx	hidden	ctx:Equation		2	item	docx.math.struct.fraction	分数				
+docx	hidden	ctx:Equation		3	item	docx.math.struct.script	上付き・下付き文字				
+docx	hidden	ctx:Equation		4	item	docx.math.struct.integral	積分				
+docx	hidden	ctx:Equation		5	item	docx.math.struct.large-op	大型演算子				
+docx	hidden	ctx:Equation		6	item	docx.math.struct.brackets	かっこ				
+docx	hidden	ctx:Equation		7	item	docx.math.struct.function	関数				
+docx	hidden	ctx:Equation		8	item	docx.math.struct.accent	アクセント				
+docx	hidden	ctx:Equation		9	item	docx.math.struct.matrix	行列				
+docx	hidden	ctx:HeaderFooter		0	item	docx.page-number	ページ番号				
+docx	hidden	ctx:HeaderFooter		1	sep
+docx	hidden	ctx:HeaderFooter		2	sub	docx.date	日付と時刻
+docx	hidden	ctx:HeaderFooter	日付と時刻	0	item	docx.date.0	<today>				
+docx	hidden	ctx:HeaderFooter	日付と時刻	1	item	docx.date.1	<today>				
+docx	hidden	ctx:HeaderFooter	日付と時刻	2	item	docx.date.2	<today>				
+docx	hidden	ctx:HeaderFooter	日付と時刻	3	item	docx.date.3	<today>				
+docx	hidden	ctx:HeaderFooter	日付と時刻	4	item	docx.date.4	<today>				
+docx	hidden	ctx:HeaderFooter	日付と時刻	5	item	docx.date.5	<today>				
+docx	hidden	ctx:HeaderFooter	日付と時刻	6	item	docx.date.6	<today>				
+docx	hidden	ctx:HeaderFooter	日付と時刻	7	item	docx.date.7	<today>				
+docx	hidden	ctx:HeaderFooter	日付と時刻	8	sep
+docx	hidden	ctx:HeaderFooter	日付と時刻	9	item	docx.date.update	<today>				
+docx	hidden	ctx:HeaderFooter		3	sub	docx.quick-parts	クイック パーツ
+docx	hidden	ctx:HeaderFooter	クイック パーツ	0	item	docx.quick-parts.save-selection	選択範囲をクイックパーツ ギャラリーに保存…				
+docx	hidden	ctx:HeaderFooter	クイック パーツ	1	item	docx.quick-parts.panel	クイック パーツ パネル…				
+docx	hidden	ctx:HeaderFooter	クイック パーツ	2	item	docx.quick-parts.autotext	定型句				
+docx	hidden	ctx:HeaderFooter	クイック パーツ	3	sub	docx.quick-parts.prop	文書のプロパティ
+docx	hidden	ctx:HeaderFooter	クイック パーツ/文書のプロパティ	0	item	docx.quick-parts.prop.title	タイトル				
+docx	hidden	ctx:HeaderFooter	クイック パーツ/文書のプロパティ	1	item	docx.quick-parts.prop.author	作成者				
+docx	hidden	ctx:HeaderFooter	クイック パーツ/文書のプロパティ	2	item	docx.quick-parts.prop.subject	件名				
+docx	hidden	ctx:HeaderFooter	クイック パーツ/文書のプロパティ	3	item	docx.quick-parts.prop.company	会社				
+docx	hidden	ctx:HeaderFooter	クイック パーツ/文書のプロパティ	4	item	docx.quick-parts.prop.comments	コメント				
+docx	hidden	ctx:HeaderFooter	クイック パーツ/文書のプロパティ	5	item	docx.quick-parts.prop.createdate	作成日時				
+docx	hidden	ctx:HeaderFooter	クイック パーツ/文書のプロパティ	6	item	docx.quick-parts.prop.savedate	保存日時				
+docx	hidden	ctx:HeaderFooter	クイック パーツ/文書のプロパティ	7	item	docx.quick-parts.prop.page	ページ番号				
+docx	hidden	ctx:HeaderFooter	クイック パーツ/文書のプロパティ	8	item	docx.quick-parts.prop.numpages	総ページ数				
+docx	hidden	ctx:HeaderFooter	クイック パーツ/文書のプロパティ	9	item	docx.quick-parts.prop.filename	ファイル名				
+docx	hidden	ctx:HeaderFooter	クイック パーツ	4	item	docx.quick-parts.field	フィールド…				
+docx	hidden	ctx:HeaderFooter	クイック パーツ	5	item	docx.quick-parts.organizer	文書パーツ オーガナイザー…				
+docx	hidden	ctx:HeaderFooter		4	sub	insert.image	画像
+docx	hidden	ctx:HeaderFooter	画像	0	item	docx.picture.file	ファイルから…				
+docx	hidden	ctx:HeaderFooter		5	sep
+docx	hidden	ctx:HeaderFooter		6	item	docx.section.title-page	先頭ページのみ別指定				
+docx	hidden	ctx:HeaderFooter		7	item	docx.section.even-odd	奇数／偶数ページ別指定				
+docx	hidden	ctx:HeaderFooter		8	item	docx.section.show-document-text	文書内のテキストを表示			checked	
+docx	hidden	ctx:Outline		0	item	menu.context.empty	このメニューの項目は準備中です		disabled		
+xlsx	shown	ctx:TableDesign		0	item	table.header-row	見出し行				
+xlsx	shown	ctx:TableDesign		1	item	table.total-row	集計行				
+xlsx	shown	ctx:TableDesign		2	item	table.first-column	最初の列				
+xlsx	shown	ctx:TableDesign		3	item	table.last-column	最後の列				
+xlsx	shown	ctx:TableDesign		4	item	table.banded-rows	縞模様 (行)				
+xlsx	shown	ctx:TableDesign		5	item	table.banded-columns	縞模様 (列)				
+xlsx	shown	ctx:TableDesign		6	item	xlsx.table-filter-button	フィルター ボタン				
+xlsx	shown	ctx:TableDesign		7	item	xlsx.table-resize	テーブルのサイズ変更…				
+xlsx	shown	ctx:TableDesign		8	sep
+xlsx	shown	ctx:TableDesign		9	item	xlsx.remove-duplicates	重複の削除…				
+xlsx	shown	ctx:TableDesign		10	item	xlsx.table-to-range	範囲に変換				
+xlsx	shown	ctx:PivotAnalyze		0	sub	menu.group.group	グループ
+xlsx	shown	ctx:PivotAnalyze	グループ	0	item	xlsx.pivot-group	グループ化…				
+xlsx	shown	ctx:PivotAnalyze	グループ	1	item	xlsx.pivot-ungroup	ピボットテーブルのグループ解除				
+xlsx	shown	ctx:PivotAnalyze	グループ	2	item	xlsx.pivot-collapse-field	フィールドの折りたたみ				
+xlsx	shown	ctx:PivotAnalyze	グループ	3	item	xlsx.pivot-expand-field	フィールドの展開				
+xlsx	shown	ctx:PivotAnalyze	グループ	4	item	xlsx.group-shapes.ungroup	グループ解除		disabled		
+xlsx	shown	ctx:PivotAnalyze		1	item	xlsx.pivot-insert-timeline	タイムラインの挿入…				
+xlsx	shown	ctx:PivotAnalyze		2	sep
+xlsx	shown	ctx:PivotAnalyze		3	sub	menu.group.refresh	更新
+xlsx	shown	ctx:PivotAnalyze	更新	0	item	xlsx.pivot-refresh	ピボットテーブルの更新				
+xlsx	shown	ctx:PivotAnalyze	更新	1	item	xlsx.pivot-refresh-all	すべて更新				
+xlsx	shown	ctx:PivotAnalyze		4	item	xlsx.pivot-options	ピボットテーブル オプション…				
+xlsx	shown	ctx:PivotAnalyze		5	item	xlsx.pivot-value-settings	値フィールドの設定…				
+xlsx	shown	ctx:PivotAnalyze		6	item	xlsx.pivot-change-data-source	データ ソースの変更…				
+xlsx	shown	ctx:PivotAnalyze		7	sep
+xlsx	shown	ctx:PivotAnalyze		8	sub	xlsx.clear-menu	クリア
+xlsx	shown	ctx:PivotAnalyze	クリア	0	item	xlsx.clear-all	すべてクリア				
+xlsx	shown	ctx:PivotAnalyze	クリア	1	item	xlsx.clear-formats	書式のクリア				
+xlsx	shown	ctx:PivotAnalyze	クリア	2	item	xlsx.clear-contents	数式と値のクリア				
+xlsx	shown	ctx:PivotAnalyze	クリア	3	item	xlsx.clear-comments	コメントのクリア				
+xlsx	shown	ctx:PivotAnalyze	クリア	4	item	xlsx.clear-hyperlinks	ハイパーリンクのクリア				
+xlsx	shown	ctx:PivotAnalyze		9	sub	xlsx.pivot-select-menu	選択
+xlsx	shown	ctx:PivotAnalyze	選択	0	item	xlsx.pivot-select-entire-table	ピボットテーブル全体				
+xlsx	shown	ctx:PivotAnalyze	選択	1	item	xlsx.pivot-select-values	値				
+xlsx	shown	ctx:PivotAnalyze	選択	2	item	xlsx.pivot-select-labels	ラベル				
+xlsx	shown	ctx:PivotAnalyze		10	item	xlsx.pivot-move	ピボットテーブルの移動…				
+xlsx	shown	ctx:PivotAnalyze		11	sep
+xlsx	shown	ctx:PivotAnalyze		12	sub	menu.group.calculations	計算方法
+xlsx	shown	ctx:PivotAnalyze	計算方法	0	item	xlsx.pivot-calculated-item	集計アイテム…				
+xlsx	shown	ctx:PivotAnalyze	計算方法	1	item	xlsx.pivot-calculated-field	計算フィールド…				
+xlsx	shown	ctx:PivotAnalyze		13	item	xlsx.insert-pivot-chart	ピボットグラフ…				
+xlsx	shown	ctx:PivotAnalyze		14	item	xlsx.recommended-pivots	おすすめピボットテーブル				
+xlsx	shown	ctx:PivotAnalyze		15	sub	menu.group.show	表示
+xlsx	shown	ctx:PivotAnalyze	表示	0	item	xlsx.pivot-drill-buttons	+/- ボタン				
+xlsx	shown	ctx:PivotDesign		0	item	xlsx.pivot-banded-rows	縞模様 (行)				
+xlsx	shown	ctx:PivotDesign		1	item	xlsx.pivot-banded-columns	縞模様 (列)				
+xlsx	shown	ctx:PivotDesign		2	item	xlsx.subtotal	小計…				
+xlsx	shown	ctx:PivotDesign		3	sub	xlsx.pivot-blank-rows-menu	空白行
+xlsx	shown	ctx:PivotDesign	空白行	0	item	xlsx.pivot-insert-blank-line	各アイテムの後に空行を挿入				
+xlsx	shown	ctx:PivotDesign	空白行	1	item	xlsx.pivot-remove-blank-line	各アイテムの後の空行を削除				
+xlsx	shown	ctx:PivotDesign		4	sep
+xlsx	shown	ctx:PivotDesign		5	sub	xlsx.pivot-styles-menu	ピボットテーブル スタイル
+xlsx	shown	ctx:PivotDesign	ピボットテーブル スタイル	0	item	xlsx.pivot-style.none	なし				
+xlsx	shown	ctx:PivotDesign	ピボットテーブル スタイル	1	item	xlsx.pivot-style.light-1	淡色 1				
+xlsx	shown	ctx:PivotDesign	ピボットテーブル スタイル	2	item	xlsx.pivot-style.light-2	淡色 2				
+xlsx	shown	ctx:PivotDesign	ピボットテーブル スタイル	3	item	xlsx.pivot-style.light-8	淡色 8				
+xlsx	shown	ctx:PivotDesign	ピボットテーブル スタイル	4	item	xlsx.pivot-style.light-9	淡色 9				
+xlsx	shown	ctx:PivotDesign	ピボットテーブル スタイル	5	item	xlsx.pivot-style.light-16	淡色 16				
+xlsx	shown	ctx:PivotDesign	ピボットテーブル スタイル	6	item	xlsx.pivot-style.medium-1	中間 1				
+xlsx	shown	ctx:PivotDesign	ピボットテーブル スタイル	7	item	xlsx.pivot-style.medium-2	中間 2				
+xlsx	shown	ctx:PivotDesign	ピボットテーブル スタイル	8	item	xlsx.pivot-style.medium-7	中間 7				
+xlsx	shown	ctx:PivotDesign	ピボットテーブル スタイル	9	item	xlsx.pivot-style.medium-9	中間 9				
+xlsx	shown	ctx:PivotDesign	ピボットテーブル スタイル	10	item	xlsx.pivot-style.medium-14	中間 14				
+xlsx	shown	ctx:PivotDesign	ピボットテーブル スタイル	11	item	xlsx.pivot-style.dark-1	濃色 1				
+xlsx	shown	ctx:PivotDesign	ピボットテーブル スタイル	12	item	xlsx.pivot-style.dark-3	濃色 3				
+xlsx	shown	ctx:Sparkline		0	item	xlsx.sparkline-column	縦棒…				
+xlsx	shown	ctx:Sparkline		1	item	xlsx.sparkline-winloss	勝敗…				
+xlsx	shown	ctx:Sparkline		2	sep
+xlsx	shown	ctx:Sparkline		3	item	xlsx.sparkline-first-point	始点				
+xlsx	shown	ctx:Sparkline		4	item	xlsx.sparkline-last-point	終点				
+xlsx	shown	ctx:Sparkline		5	item	xlsx.sparkline-markers	マーカー				
+xlsx	shown	ctx:Sparkline		6	sep
+xlsx	shown	ctx:Sparkline		7	sub	xlsx.sparkline-marker-colors	マーカーの色
+xlsx	shown	ctx:Sparkline	マーカーの色	0	sub	xlsx.sparkline-marker-color-negative	xlsx.sparkline-negative-points
+xlsx	shown	ctx:Sparkline	マーカーの色/xlsx.sparkline-negative-points	0	palette
+xlsx	shown	ctx:Sparkline	マーカーの色	1	sub	xlsx.sparkline-marker-color-markers	xlsx.sparkline-markers
+xlsx	shown	ctx:Sparkline	マーカーの色/xlsx.sparkline-markers	0	palette
+xlsx	shown	ctx:Sparkline	マーカーの色	2	sub	xlsx.sparkline-marker-color-high	xlsx.sparkline-high-point
+xlsx	shown	ctx:Sparkline	マーカーの色/xlsx.sparkline-high-point	0	palette
+xlsx	shown	ctx:Sparkline	マーカーの色	3	sub	xlsx.sparkline-marker-color-low	xlsx.sparkline-low-point
+xlsx	shown	ctx:Sparkline	マーカーの色/xlsx.sparkline-low-point	0	palette
+xlsx	shown	ctx:Sparkline	マーカーの色	4	sub	xlsx.sparkline-marker-color-first	xlsx.sparkline-first-point
+xlsx	shown	ctx:Sparkline	マーカーの色/xlsx.sparkline-first-point	0	palette
+xlsx	shown	ctx:Sparkline	マーカーの色	5	sub	xlsx.sparkline-marker-color-last	xlsx.sparkline-last-point
+xlsx	shown	ctx:Sparkline	マーカーの色/xlsx.sparkline-last-point	0	palette
+xlsx	shown	ctx:Sparkline		8	sep
+xlsx	shown	ctx:Sparkline		9	sub	xlsx.group-shapes	グループ化
+xlsx	shown	ctx:Sparkline	グループ化	0	item	xlsx.group-shapes.group	グループ化		disabled		
+xlsx	shown	ctx:Sparkline		10	item	xlsx.group-shapes.ungroup	グループ解除		disabled		
+xlsx	shown	ctx:Sparkline		11	sub	xlsx.clear-menu	クリア
+xlsx	shown	ctx:Sparkline	クリア	0	item	xlsx.clear-all	すべてクリア				
+xlsx	shown	ctx:Sparkline	クリア	1	item	xlsx.clear-formats	書式のクリア				
+xlsx	shown	ctx:Sparkline	クリア	2	item	xlsx.clear-contents	数式と値のクリア				
+xlsx	shown	ctx:Sparkline	クリア	3	item	xlsx.clear-comments	コメントのクリア				
+xlsx	shown	ctx:Sparkline	クリア	4	item	xlsx.clear-hyperlinks	ハイパーリンクのクリア				
+xlsx	shown	ctx:Slicer		0	item	xlsx.slicer-settings	スライサーの設定…				
+xlsx	shown	ctx:Slicer		1	sep
+xlsx	shown	ctx:Slicer		2	item	arrange.bring-forward	前面へ移動		disabled		
+xlsx	shown	ctx:Slicer		3	item	arrange.send-backward	背面へ移動		disabled		
+xlsx	shown	ctx:Slicer		4	sub	xlsx.align	配置
+xlsx	shown	ctx:Slicer	配置	0	item	arrange.align-left	左揃え		disabled		
+xlsx	shown	ctx:Slicer	配置	1	item	arrange.align-center	左右中央揃え		disabled		
+xlsx	shown	ctx:Slicer	配置	2	item	arrange.align-right	右揃え		disabled		
+xlsx	shown	ctx:Slicer	配置	3	item	arrange.align-top	上揃え		disabled		
+xlsx	shown	ctx:Slicer	配置	4	item	arrange.align-middle	上下中央揃え		disabled		
+xlsx	shown	ctx:Slicer	配置	5	item	arrange.align-bottom	下揃え		disabled		
+xlsx	shown	ctx:Slicer	配置	6	sep
+xlsx	shown	ctx:Slicer	配置	7	item	xlsx.distribute.horizontal	左右に整列		disabled		
+xlsx	shown	ctx:Slicer	配置	8	item	xlsx.distribute.vertical	上下に整列		disabled		
+xlsx	shown	ctx:Slicer		5	sub	xlsx.group-shapes	グループ化
+xlsx	shown	ctx:Slicer	グループ化	0	item	xlsx.group-shapes.group	グループ化		disabled		
+xlsx	shown	ctx:Slicer	グループ化	1	item	xlsx.group-shapes.ungroup	グループ解除		disabled		
+xlsx	shown	ctx:Slicer		6	sep
+xlsx	shown	ctx:Slicer		7	sub	xlsx.paper-size	サイズ
+xlsx	shown	ctx:Slicer	サイズ	0	item	page.paper-a4	A4 (210 x 297 mm)			checked	
+xlsx	shown	ctx:Slicer	サイズ	1	item	page.paper-a3	A3 (297 x 420 mm)				
+xlsx	shown	ctx:Slicer	サイズ	2	item	page.paper-b5	B5 (182 x 257 mm)				
+xlsx	shown	ctx:Slicer	サイズ	3	item	page.paper-letter	レター (8.5 x 11 インチ)				
+xlsx	shown	ctx:ShapeFormat		0	sub	xlsx.change-shape	図形の変更
+xlsx	shown	ctx:ShapeFormat	図形の変更	0	item	xlsx.change-shape.rect	四角形		disabled		
+xlsx	shown	ctx:ShapeFormat	図形の変更	1	item	xlsx.change-shape.round-rect	角丸四角形		disabled		
+xlsx	shown	ctx:ShapeFormat	図形の変更	2	item	xlsx.change-shape.ellipse	楕円		disabled		
+xlsx	shown	ctx:ShapeFormat	図形の変更	3	item	xlsx.change-shape.triangle	二等辺三角形		disabled		
+xlsx	shown	ctx:ShapeFormat	図形の変更	4	item	xlsx.change-shape.rt-triangle	直角三角形		disabled		
+xlsx	shown	ctx:ShapeFormat	図形の変更	5	item	xlsx.change-shape.diamond	ひし形		disabled		
+xlsx	shown	ctx:ShapeFormat	図形の変更	6	item	xlsx.change-shape.pentagon	五角形		disabled		
+xlsx	shown	ctx:ShapeFormat	図形の変更	7	item	xlsx.change-shape.hexagon	六角形		disabled		
+xlsx	shown	ctx:ShapeFormat	図形の変更	8	item	xlsx.change-shape.right-arrow	右矢印		disabled		
+xlsx	shown	ctx:ShapeFormat	図形の変更	9	item	xlsx.change-shape.left-arrow	左矢印		disabled		
+xlsx	shown	ctx:ShapeFormat	図形の変更	10	item	xlsx.change-shape.up-arrow	上矢印		disabled		
+xlsx	shown	ctx:ShapeFormat	図形の変更	11	item	xlsx.change-shape.down-arrow	下矢印		disabled		
+xlsx	shown	ctx:ShapeFormat	図形の変更	12	item	xlsx.change-shape.star5	星		disabled		
+xlsx	shown	ctx:ShapeFormat	図形の変更	13	item	xlsx.change-shape.callout	吹き出し		disabled		
+xlsx	shown	ctx:ShapeFormat	図形の変更	14	item	xlsx.change-shape.cloud	雲		disabled		
+xlsx	shown	ctx:ShapeFormat	図形の変更	15	item	xlsx.change-shape.heart	ハート		disabled		
+xlsx	shown	ctx:ShapeFormat		1	sep
+xlsx	shown	ctx:ShapeFormat		2	sub	xlsx.shape-fill	図形の塗りつぶし
+xlsx	shown	ctx:ShapeFormat	図形の塗りつぶし	0	palette
+xlsx	shown	ctx:ShapeFormat		3	sub	xlsx.shape-stroke	図形の枠線
+xlsx	shown	ctx:ShapeFormat	図形の枠線	0	palette
+xlsx	shown	ctx:ShapeFormat	図形の枠線	1	sep
+xlsx	shown	ctx:ShapeFormat	図形の枠線	2	sub	xlsx.shape-stroke.width	太さ
+xlsx	shown	ctx:ShapeFormat	図形の枠線/太さ	0	item	xlsx.shape-stroke.width-0-5	0.5 pt		disabled		
+xlsx	shown	ctx:ShapeFormat	図形の枠線/太さ	1	item	xlsx.shape-stroke.width-0-75	0.75 pt		disabled		
+xlsx	shown	ctx:ShapeFormat	図形の枠線/太さ	2	item	xlsx.shape-stroke.width-1-5	1.5 pt		disabled		
+xlsx	shown	ctx:ShapeFormat	図形の枠線/太さ	3	item	xlsx.shape-stroke.width-2-25	2.25 pt		disabled		
+xlsx	shown	ctx:ShapeFormat	図形の枠線/太さ	4	item	xlsx.shape-stroke.width-3	3 pt		disabled		
+xlsx	shown	ctx:ShapeFormat	図形の枠線/太さ	5	item	xlsx.shape-stroke.width-4-5	4.5 pt		disabled		
+xlsx	shown	ctx:ShapeFormat	図形の枠線/太さ	6	item	xlsx.shape-stroke.width-6	6 pt		disabled		
+xlsx	shown	ctx:ShapeFormat	図形の枠線	3	sub	xlsx.shape-stroke.dash	実線/点線
+xlsx	shown	ctx:ShapeFormat	図形の枠線/実線/点線	0	item	xlsx.shape-stroke.dash-solid	実線		disabled		
+xlsx	shown	ctx:ShapeFormat	図形の枠線/実線/点線	1	item	xlsx.shape-stroke.dash-dash	破線		disabled		
+xlsx	shown	ctx:ShapeFormat	図形の枠線/実線/点線	2	item	xlsx.shape-stroke.dash-dot	点線		disabled		
+xlsx	shown	ctx:ShapeFormat	図形の枠線/実線/点線	3	item	xlsx.shape-stroke.dash-dash-dot	一点鎖線		disabled		
+xlsx	shown	ctx:ShapeFormat		4	sub	xlsx.shape-effect	図形の効果
+xlsx	shown	ctx:ShapeFormat	図形の効果	0	item	xlsx.shape-effect.shadow-none	影なし		disabled		
+xlsx	shown	ctx:ShapeFormat	図形の効果	1	item	xlsx.shape-effect.shadow-bottom-right	外側（右下）		disabled		
+xlsx	shown	ctx:ShapeFormat	図形の効果	2	item	xlsx.shape-effect.shadow-right	外側（右）		disabled		
+xlsx	shown	ctx:ShapeFormat	図形の効果	3	item	xlsx.shape-effect.shadow-soft	外側（ぼかし）		disabled		
+xlsx	shown	ctx:ShapeFormat		5	sep
+xlsx	shown	ctx:ShapeFormat		6	sub	xlsx.insert.wordart-styles	ワードアートのスタイル
+xlsx	shown	ctx:ShapeFormat	ワードアートのスタイル	0	item	xlsx.insert.wordart.style1	塗りつぶし: 黒、テキスト 1				
+xlsx	shown	ctx:ShapeFormat	ワードアートのスタイル	1	item	xlsx.insert.wordart.style2	塗りつぶし: 青、アクセント 1、影				
+xlsx	shown	ctx:ShapeFormat	ワードアートのスタイル	2	item	xlsx.insert.wordart.style3	塗りつぶし: オレンジ、アクセント 2、輪郭				
+xlsx	shown	ctx:ShapeFormat	ワードアートのスタイル	3	item	xlsx.insert.wordart.style4	塗りつぶし: 白、輪郭: 黒				
+xlsx	shown	ctx:ShapeFormat	ワードアートのスタイル	4	item	xlsx.insert.wordart.style5	塗りつぶし: ゴールド、影				
+xlsx	shown	ctx:ShapeFormat	ワードアートのスタイル	5	item	xlsx.insert.wordart.style6	塗りつぶし: 青、輪郭: 白、影				
+xlsx	shown	ctx:ShapeFormat		7	item	xlsx.alt-text	代替テキスト…		disabled		
+xlsx	shown	ctx:ShapeFormat		8	sep
+xlsx	shown	ctx:ShapeFormat		9	sub	arrange.bring-forward	前面へ移動
+xlsx	shown	ctx:ShapeFormat	前面へ移動	0	item	arrange.bring-to-front	最前面へ移動		disabled		
+xlsx	shown	ctx:ShapeFormat		10	sub	arrange.send-backward	背面へ移動
+xlsx	shown	ctx:ShapeFormat	背面へ移動	0	item	arrange.send-to-back	最背面へ移動		disabled		
+xlsx	shown	ctx:ShapeFormat		11	sub	xlsx.align	配置
+xlsx	shown	ctx:ShapeFormat	配置	0	item	arrange.align-left	左揃え		disabled		
+xlsx	shown	ctx:ShapeFormat	配置	1	item	arrange.align-center	左右中央揃え		disabled		
+xlsx	shown	ctx:ShapeFormat	配置	2	item	arrange.align-right	右揃え		disabled		
+xlsx	shown	ctx:ShapeFormat	配置	3	item	arrange.align-top	上揃え		disabled		
+xlsx	shown	ctx:ShapeFormat	配置	4	item	arrange.align-middle	上下中央揃え		disabled		
+xlsx	shown	ctx:ShapeFormat	配置	5	item	arrange.align-bottom	下揃え		disabled		
+xlsx	shown	ctx:ShapeFormat	配置	6	sep
+xlsx	shown	ctx:ShapeFormat	配置	7	item	xlsx.distribute.horizontal	左右に整列		disabled		
+xlsx	shown	ctx:ShapeFormat	配置	8	item	xlsx.distribute.vertical	上下に整列		disabled		
+xlsx	shown	ctx:ShapeFormat		12	sub	xlsx.group-shapes	グループ化
+xlsx	shown	ctx:ShapeFormat	グループ化	0	item	xlsx.group-shapes.group	グループ化		disabled		
+xlsx	shown	ctx:ShapeFormat	グループ化	1	item	xlsx.group-shapes.ungroup	グループ解除		disabled		
+xlsx	shown	ctx:ShapeFormat		13	sep
+xlsx	shown	ctx:ShapeFormat		14	sub	xlsx.paper-size	サイズ
+xlsx	shown	ctx:ShapeFormat	サイズ	0	item	page.paper-a4	A4 (210 x 297 mm)			checked	
+xlsx	shown	ctx:ShapeFormat	サイズ	1	item	page.paper-a3	A3 (297 x 420 mm)				
+xlsx	shown	ctx:ShapeFormat	サイズ	2	item	page.paper-b5	B5 (182 x 257 mm)				
+xlsx	shown	ctx:ShapeFormat	サイズ	3	item	page.paper-letter	レター (8.5 x 11 インチ)				
+xlsx	shown	ctx:PictureFormat		0	item	xlsx.picture.remove-background	背景の削除（透明色）		disabled		
+xlsx	shown	ctx:PictureFormat		1	sub	xlsx.picture.compress	図の圧縮
+xlsx	shown	ctx:PictureFormat	図の圧縮	0	item	xlsx.picture.compress.print	印刷用（220 ppi）		disabled		
+xlsx	shown	ctx:PictureFormat	図の圧縮	1	item	xlsx.picture.compress.web	Web 用（150 ppi）		disabled		
+xlsx	shown	ctx:PictureFormat	図の圧縮	2	item	xlsx.picture.compress.email	電子メール用（96 ppi）		disabled		
+xlsx	shown	ctx:PictureFormat	図の圧縮	3	sep
+xlsx	shown	ctx:PictureFormat	図の圧縮	4	item	xlsx.picture.compress.delete-crop	トリミング部分を削除して圧縮		disabled		
+xlsx	shown	ctx:PictureFormat		2	item	xlsx.picture.reset	画像の色と効果をリセット		disabled		
+xlsx	shown	ctx:PictureFormat		3	sep
+xlsx	shown	ctx:PictureFormat		4	item	xlsx.alt-text	代替テキスト…		disabled		
+xlsx	shown	ctx:PictureFormat		5	sep
+xlsx	shown	ctx:PictureFormat		6	sub	arrange.bring-forward	前面へ移動
+xlsx	shown	ctx:PictureFormat	前面へ移動	0	item	arrange.bring-to-front	最前面へ移動		disabled		
+xlsx	shown	ctx:PictureFormat		7	sub	arrange.send-backward	背面へ移動
+xlsx	shown	ctx:PictureFormat	背面へ移動	0	item	arrange.send-to-back	最背面へ移動		disabled		
+xlsx	shown	ctx:PictureFormat		8	sub	xlsx.align	配置
+xlsx	shown	ctx:PictureFormat	配置	0	item	arrange.align-left	左揃え		disabled		
+xlsx	shown	ctx:PictureFormat	配置	1	item	arrange.align-center	左右中央揃え		disabled		
+xlsx	shown	ctx:PictureFormat	配置	2	item	arrange.align-right	右揃え		disabled		
+xlsx	shown	ctx:PictureFormat	配置	3	item	arrange.align-top	上揃え		disabled		
+xlsx	shown	ctx:PictureFormat	配置	4	item	arrange.align-middle	上下中央揃え		disabled		
+xlsx	shown	ctx:PictureFormat	配置	5	item	arrange.align-bottom	下揃え		disabled		
+xlsx	shown	ctx:PictureFormat	配置	6	sep
+xlsx	shown	ctx:PictureFormat	配置	7	item	xlsx.distribute.horizontal	左右に整列		disabled		
+xlsx	shown	ctx:PictureFormat	配置	8	item	xlsx.distribute.vertical	上下に整列		disabled		
+xlsx	shown	ctx:PictureFormat		9	sub	xlsx.group-shapes	グループ化
+xlsx	shown	ctx:PictureFormat	グループ化	0	item	xlsx.group-shapes.group	グループ化		disabled		
+xlsx	shown	ctx:PictureFormat	グループ化	1	item	xlsx.group-shapes.ungroup	グループ解除		disabled		
+xlsx	shown	ctx:PictureFormat		10	sep
+xlsx	shown	ctx:PictureFormat		11	sub	xlsx.crop	トリミング
+xlsx	shown	ctx:PictureFormat	トリミング	0	item	xlsx.crop.mode	_shell.crop-mode		disabled		
+xlsx	shown	ctx:PictureFormat	トリミング	1	sep
+xlsx	shown	ctx:PictureFormat	トリミング	2	item	xlsx.crop.left	左を10%切り抜く		disabled		
+xlsx	shown	ctx:PictureFormat	トリミング	3	item	xlsx.crop.right	右を10%切り抜く		disabled		
+xlsx	shown	ctx:PictureFormat	トリミング	4	item	xlsx.crop.top	上を10%切り抜く		disabled		
+xlsx	shown	ctx:PictureFormat	トリミング	5	item	xlsx.crop.bottom	下を10%切り抜く		disabled		
+xlsx	shown	ctx:PictureFormat	トリミング	6	item	xlsx.crop.center	四辺を10%切り抜く		disabled		
+xlsx	shown	ctx:PictureFormat	トリミング	7	sep
+xlsx	shown	ctx:PictureFormat	トリミング	8	item	xlsx.crop.reset	トリミングを解除		disabled		
+xlsx	shown	ctx:PictureFormat		12	sub	xlsx.paper-size	サイズ
+xlsx	shown	ctx:PictureFormat	サイズ	0	item	page.paper-a4	A4 (210 x 297 mm)			checked	
+xlsx	shown	ctx:PictureFormat	サイズ	1	item	page.paper-a3	A3 (297 x 420 mm)				
+xlsx	shown	ctx:PictureFormat	サイズ	2	item	page.paper-b5	B5 (182 x 257 mm)				
+xlsx	shown	ctx:PictureFormat	サイズ	3	item	page.paper-letter	レター (8.5 x 11 インチ)				
+xlsx	shown	ctx:ChartDesign		0	sub	menu.group.add-chart-element	グラフ要素を追加
+xlsx	shown	ctx:ChartDesign	グラフ要素を追加	0	item	xlsx.chart-trendline	近似曲線		disabled		
+xlsx	shown	ctx:ChartDesign		1	sub	xlsx.chart-quick-layout	クイック レイアウト
+xlsx	shown	ctx:ChartDesign	クイック レイアウト	0	item	xlsx.chart-quick-layout-1	レイアウト 1		disabled		
+xlsx	shown	ctx:ChartDesign	クイック レイアウト	1	item	xlsx.chart-quick-layout-2	レイアウト 2		disabled		
+xlsx	shown	ctx:ChartDesign	クイック レイアウト	2	item	xlsx.chart-quick-layout-3	レイアウト 3		disabled		
+xlsx	shown	ctx:ChartDesign	クイック レイアウト	3	item	xlsx.chart-quick-layout-4	レイアウト 4		disabled		
+xlsx	shown	ctx:ChartDesign	クイック レイアウト	4	item	xlsx.chart-quick-layout-5	レイアウト 5		disabled		
+xlsx	shown	ctx:ChartDesign	クイック レイアウト	5	item	xlsx.chart-quick-layout-6	レイアウト 6		disabled		
+xlsx	shown	ctx:ChartDesign	クイック レイアウト	6	item	xlsx.chart-quick-layout-7	レイアウト 7		disabled		
+xlsx	shown	ctx:ChartDesign	クイック レイアウト	7	item	xlsx.chart-quick-layout-8	レイアウト 8		disabled		
+xlsx	shown	ctx:ChartDesign	クイック レイアウト	8	item	xlsx.chart-quick-layout-9	レイアウト 9		disabled		
+xlsx	shown	ctx:ChartDesign	クイック レイアウト	9	item	xlsx.chart-quick-layout-10	レイアウト 10		disabled		
+xlsx	shown	ctx:ChartDesign		2	sep
+xlsx	shown	ctx:ChartDesign		3	item	xlsx.chart.select-data	データの選択…				
+xlsx	shown	ctx:ChartDesign		4	item	xlsx.chart-switch-row-column	行/列の切り替え		disabled		
+xlsx	shown	ctx:ChartDesign		5	sep
+xlsx	shown	ctx:ChartDesign		6	item	xlsx.move-chart	グラフの移動…				
+xlsx	shown	ctx:ChartDesign		7	item	xlsx.chart.save-template	テンプレートとして保存…				
+xlsx	shown	ctx:ChartFormat		0	item	xlsx.chart.select-data	データの選択…				
+xlsx	shown	ctx:ChartFormat		1	item	xlsx.chart-format	グラフの書式				
+xlsx	shown	ctx:ChartFormat		2	sep
+xlsx	shown	ctx:ChartFormat		3	sub	xlsx.change-shape	図形の変更
+xlsx	shown	ctx:ChartFormat	図形の変更	0	item	xlsx.change-shape.rect	四角形		disabled		
+xlsx	shown	ctx:ChartFormat	図形の変更	1	item	xlsx.change-shape.round-rect	角丸四角形		disabled		
+xlsx	shown	ctx:ChartFormat	図形の変更	2	item	xlsx.change-shape.ellipse	楕円		disabled		
+xlsx	shown	ctx:ChartFormat	図形の変更	3	item	xlsx.change-shape.triangle	二等辺三角形		disabled		
+xlsx	shown	ctx:ChartFormat	図形の変更	4	item	xlsx.change-shape.rt-triangle	直角三角形		disabled		
+xlsx	shown	ctx:ChartFormat	図形の変更	5	item	xlsx.change-shape.diamond	ひし形		disabled		
+xlsx	shown	ctx:ChartFormat	図形の変更	6	item	xlsx.change-shape.pentagon	五角形		disabled		
+xlsx	shown	ctx:ChartFormat	図形の変更	7	item	xlsx.change-shape.hexagon	六角形		disabled		
+xlsx	shown	ctx:ChartFormat	図形の変更	8	item	xlsx.change-shape.right-arrow	右矢印		disabled		
+xlsx	shown	ctx:ChartFormat	図形の変更	9	item	xlsx.change-shape.left-arrow	左矢印		disabled		
+xlsx	shown	ctx:ChartFormat	図形の変更	10	item	xlsx.change-shape.up-arrow	上矢印		disabled		
+xlsx	shown	ctx:ChartFormat	図形の変更	11	item	xlsx.change-shape.down-arrow	下矢印		disabled		
+xlsx	shown	ctx:ChartFormat	図形の変更	12	item	xlsx.change-shape.star5	星		disabled		
+xlsx	shown	ctx:ChartFormat	図形の変更	13	item	xlsx.change-shape.callout	吹き出し		disabled		
+xlsx	shown	ctx:ChartFormat	図形の変更	14	item	xlsx.change-shape.cloud	雲		disabled		
+xlsx	shown	ctx:ChartFormat	図形の変更	15	item	xlsx.change-shape.heart	ハート		disabled		
+xlsx	shown	ctx:ChartFormat		4	sub	xlsx.shape-fill	図形の塗りつぶし
+xlsx	shown	ctx:ChartFormat	図形の塗りつぶし	0	palette
+xlsx	shown	ctx:ChartFormat		5	sub	xlsx.shape-stroke	図形の枠線
+xlsx	shown	ctx:ChartFormat	図形の枠線	0	palette
+xlsx	shown	ctx:ChartFormat	図形の枠線	1	sep
+xlsx	shown	ctx:ChartFormat	図形の枠線	2	sub	xlsx.shape-stroke.width	太さ
+xlsx	shown	ctx:ChartFormat	図形の枠線/太さ	0	item	xlsx.shape-stroke.width-0-5	0.5 pt		disabled		
+xlsx	shown	ctx:ChartFormat	図形の枠線/太さ	1	item	xlsx.shape-stroke.width-0-75	0.75 pt		disabled		
+xlsx	shown	ctx:ChartFormat	図形の枠線/太さ	2	item	xlsx.shape-stroke.width-1-5	1.5 pt		disabled		
+xlsx	shown	ctx:ChartFormat	図形の枠線/太さ	3	item	xlsx.shape-stroke.width-2-25	2.25 pt		disabled		
+xlsx	shown	ctx:ChartFormat	図形の枠線/太さ	4	item	xlsx.shape-stroke.width-3	3 pt		disabled		
+xlsx	shown	ctx:ChartFormat	図形の枠線/太さ	5	item	xlsx.shape-stroke.width-4-5	4.5 pt		disabled		
+xlsx	shown	ctx:ChartFormat	図形の枠線/太さ	6	item	xlsx.shape-stroke.width-6	6 pt		disabled		
+xlsx	shown	ctx:ChartFormat	図形の枠線	3	sub	xlsx.shape-stroke.dash	実線/点線
+xlsx	shown	ctx:ChartFormat	図形の枠線/実線/点線	0	item	xlsx.shape-stroke.dash-solid	実線		disabled		
+xlsx	shown	ctx:ChartFormat	図形の枠線/実線/点線	1	item	xlsx.shape-stroke.dash-dash	破線		disabled		
+xlsx	shown	ctx:ChartFormat	図形の枠線/実線/点線	2	item	xlsx.shape-stroke.dash-dot	点線		disabled		
+xlsx	shown	ctx:ChartFormat	図形の枠線/実線/点線	3	item	xlsx.shape-stroke.dash-dash-dot	一点鎖線		disabled		
+xlsx	shown	ctx:ChartFormat		6	sub	xlsx.shape-effect	図形の効果
+xlsx	shown	ctx:ChartFormat	図形の効果	0	item	xlsx.shape-effect.shadow-none	影なし		disabled		
+xlsx	shown	ctx:ChartFormat	図形の効果	1	item	xlsx.shape-effect.shadow-bottom-right	外側（右下）		disabled		
+xlsx	shown	ctx:ChartFormat	図形の効果	2	item	xlsx.shape-effect.shadow-right	外側（右）		disabled		
+xlsx	shown	ctx:ChartFormat	図形の効果	3	item	xlsx.shape-effect.shadow-soft	外側（ぼかし）		disabled		
+xlsx	shown	ctx:ChartFormat		7	sub	xlsx.insert.wordart-styles	ワードアートのスタイル
+xlsx	shown	ctx:ChartFormat	ワードアートのスタイル	0	item	xlsx.insert.wordart.style1	塗りつぶし: 黒、テキスト 1				
+xlsx	shown	ctx:ChartFormat	ワードアートのスタイル	1	item	xlsx.insert.wordart.style2	塗りつぶし: 青、アクセント 1、影				
+xlsx	shown	ctx:ChartFormat	ワードアートのスタイル	2	item	xlsx.insert.wordart.style3	塗りつぶし: オレンジ、アクセント 2、輪郭				
+xlsx	shown	ctx:ChartFormat	ワードアートのスタイル	3	item	xlsx.insert.wordart.style4	塗りつぶし: 白、輪郭: 黒				
+xlsx	shown	ctx:ChartFormat	ワードアートのスタイル	4	item	xlsx.insert.wordart.style5	塗りつぶし: ゴールド、影				
+xlsx	shown	ctx:ChartFormat	ワードアートのスタイル	5	item	xlsx.insert.wordart.style6	塗りつぶし: 青、輪郭: 白、影				
+xlsx	shown	ctx:ChartFormat		8	item	xlsx.alt-text	代替テキスト…		disabled		
+xlsx	shown	ctx:ChartFormat		9	sep
+xlsx	shown	ctx:ChartFormat		10	item	arrange.bring-forward	前面へ移動		disabled		
+xlsx	shown	ctx:ChartFormat		11	item	arrange.send-backward	背面へ移動		disabled		
+xlsx	shown	ctx:ChartFormat		12	sub	xlsx.align	配置
+xlsx	shown	ctx:ChartFormat	配置	0	item	arrange.align-left	左揃え		disabled		
+xlsx	shown	ctx:ChartFormat	配置	1	item	arrange.align-center	左右中央揃え		disabled		
+xlsx	shown	ctx:ChartFormat	配置	2	item	arrange.align-right	右揃え		disabled		
+xlsx	shown	ctx:ChartFormat	配置	3	item	arrange.align-top	上揃え		disabled		
+xlsx	shown	ctx:ChartFormat	配置	4	item	arrange.align-middle	上下中央揃え		disabled		
+xlsx	shown	ctx:ChartFormat	配置	5	item	arrange.align-bottom	下揃え		disabled		
+xlsx	shown	ctx:ChartFormat	配置	6	sep
+xlsx	shown	ctx:ChartFormat	配置	7	item	xlsx.distribute.horizontal	左右に整列		disabled		
+xlsx	shown	ctx:ChartFormat	配置	8	item	xlsx.distribute.vertical	上下に整列		disabled		
+xlsx	shown	ctx:ChartFormat		13	sep
+xlsx	shown	ctx:ChartFormat		14	sub	xlsx.paper-size	サイズ
+xlsx	shown	ctx:ChartFormat	サイズ	0	item	page.paper-a4	A4 (210 x 297 mm)			checked	
+xlsx	shown	ctx:ChartFormat	サイズ	1	item	page.paper-a3	A3 (297 x 420 mm)				
+xlsx	shown	ctx:ChartFormat	サイズ	2	item	page.paper-b5	B5 (182 x 257 mm)				
+xlsx	shown	ctx:ChartFormat	サイズ	3	item	page.paper-letter	レター (8.5 x 11 インチ)				
+xlsx	hidden	ctx:TableDesign		0	item	table.header-row	見出し行				
+xlsx	hidden	ctx:TableDesign		1	item	table.total-row	集計行				
+xlsx	hidden	ctx:TableDesign		2	item	table.first-column	最初の列				
+xlsx	hidden	ctx:TableDesign		3	item	table.last-column	最後の列				
+xlsx	hidden	ctx:TableDesign		4	item	table.banded-rows	縞模様 (行)				
+xlsx	hidden	ctx:TableDesign		5	item	table.banded-columns	縞模様 (列)				
+xlsx	hidden	ctx:TableDesign		6	item	xlsx.table-filter-button	フィルター ボタン				
+xlsx	hidden	ctx:TableDesign		7	item	xlsx.table-resize	テーブルのサイズ変更…				
+xlsx	hidden	ctx:TableDesign		8	sep
+xlsx	hidden	ctx:TableDesign		9	item	xlsx.remove-duplicates	重複の削除…				
+xlsx	hidden	ctx:TableDesign		10	item	xlsx.table-to-range	範囲に変換				
+xlsx	hidden	ctx:PivotAnalyze		0	sub	menu.group.group	グループ
+xlsx	hidden	ctx:PivotAnalyze	グループ	0	item	xlsx.pivot-group	グループ化…				
+xlsx	hidden	ctx:PivotAnalyze	グループ	1	item	xlsx.pivot-ungroup	ピボットテーブルのグループ解除				
+xlsx	hidden	ctx:PivotAnalyze	グループ	2	item	xlsx.pivot-collapse-field	フィールドの折りたたみ				
+xlsx	hidden	ctx:PivotAnalyze	グループ	3	item	xlsx.pivot-expand-field	フィールドの展開				
+xlsx	hidden	ctx:PivotAnalyze	グループ	4	item	xlsx.group-shapes.ungroup	グループ解除		disabled		
+xlsx	hidden	ctx:PivotAnalyze		1	item	xlsx.pivot-insert-timeline	タイムラインの挿入…				
+xlsx	hidden	ctx:PivotAnalyze		2	sep
+xlsx	hidden	ctx:PivotAnalyze		3	sub	menu.group.refresh	更新
+xlsx	hidden	ctx:PivotAnalyze	更新	0	item	xlsx.pivot-refresh	ピボットテーブルの更新				
+xlsx	hidden	ctx:PivotAnalyze	更新	1	item	xlsx.pivot-refresh-all	すべて更新				
+xlsx	hidden	ctx:PivotAnalyze		4	item	xlsx.pivot-options	ピボットテーブル オプション…				
+xlsx	hidden	ctx:PivotAnalyze		5	item	xlsx.pivot-value-settings	値フィールドの設定…				
+xlsx	hidden	ctx:PivotAnalyze		6	item	xlsx.pivot-change-data-source	データ ソースの変更…				
+xlsx	hidden	ctx:PivotAnalyze		7	sep
+xlsx	hidden	ctx:PivotAnalyze		8	sub	xlsx.clear-menu	クリア
+xlsx	hidden	ctx:PivotAnalyze	クリア	0	item	xlsx.clear-all	すべてクリア				
+xlsx	hidden	ctx:PivotAnalyze	クリア	1	item	xlsx.clear-formats	書式のクリア				
+xlsx	hidden	ctx:PivotAnalyze	クリア	2	item	xlsx.clear-contents	数式と値のクリア				
+xlsx	hidden	ctx:PivotAnalyze	クリア	3	item	xlsx.clear-comments	コメントのクリア				
+xlsx	hidden	ctx:PivotAnalyze	クリア	4	item	xlsx.clear-hyperlinks	ハイパーリンクのクリア				
+xlsx	hidden	ctx:PivotAnalyze		9	sub	xlsx.pivot-select-menu	選択
+xlsx	hidden	ctx:PivotAnalyze	選択	0	item	xlsx.pivot-select-entire-table	ピボットテーブル全体				
+xlsx	hidden	ctx:PivotAnalyze	選択	1	item	xlsx.pivot-select-values	値				
+xlsx	hidden	ctx:PivotAnalyze	選択	2	item	xlsx.pivot-select-labels	ラベル				
+xlsx	hidden	ctx:PivotAnalyze		10	item	xlsx.pivot-move	ピボットテーブルの移動…				
+xlsx	hidden	ctx:PivotAnalyze		11	sep
+xlsx	hidden	ctx:PivotAnalyze		12	sub	menu.group.calculations	計算方法
+xlsx	hidden	ctx:PivotAnalyze	計算方法	0	item	xlsx.pivot-calculated-item	集計アイテム…				
+xlsx	hidden	ctx:PivotAnalyze	計算方法	1	item	xlsx.pivot-calculated-field	計算フィールド…				
+xlsx	hidden	ctx:PivotAnalyze		13	item	xlsx.insert-pivot-chart	ピボットグラフ…				
+xlsx	hidden	ctx:PivotAnalyze		14	item	xlsx.recommended-pivots	おすすめピボットテーブル				
+xlsx	hidden	ctx:PivotAnalyze		15	sub	menu.group.show	表示
+xlsx	hidden	ctx:PivotAnalyze	表示	0	item	xlsx.pivot-drill-buttons	+/- ボタン				
+xlsx	hidden	ctx:PivotDesign		0	item	xlsx.pivot-banded-rows	縞模様 (行)				
+xlsx	hidden	ctx:PivotDesign		1	item	xlsx.pivot-banded-columns	縞模様 (列)				
+xlsx	hidden	ctx:PivotDesign		2	item	xlsx.subtotal	小計…				
+xlsx	hidden	ctx:PivotDesign		3	sub	xlsx.pivot-blank-rows-menu	空白行
+xlsx	hidden	ctx:PivotDesign	空白行	0	item	xlsx.pivot-insert-blank-line	各アイテムの後に空行を挿入				
+xlsx	hidden	ctx:PivotDesign	空白行	1	item	xlsx.pivot-remove-blank-line	各アイテムの後の空行を削除				
+xlsx	hidden	ctx:PivotDesign		4	sep
+xlsx	hidden	ctx:PivotDesign		5	sub	xlsx.pivot-styles-menu	ピボットテーブル スタイル
+xlsx	hidden	ctx:PivotDesign	ピボットテーブル スタイル	0	item	xlsx.pivot-style.none	なし				
+xlsx	hidden	ctx:PivotDesign	ピボットテーブル スタイル	1	item	xlsx.pivot-style.light-1	淡色 1				
+xlsx	hidden	ctx:PivotDesign	ピボットテーブル スタイル	2	item	xlsx.pivot-style.light-2	淡色 2				
+xlsx	hidden	ctx:PivotDesign	ピボットテーブル スタイル	3	item	xlsx.pivot-style.light-8	淡色 8				
+xlsx	hidden	ctx:PivotDesign	ピボットテーブル スタイル	4	item	xlsx.pivot-style.light-9	淡色 9				
+xlsx	hidden	ctx:PivotDesign	ピボットテーブル スタイル	5	item	xlsx.pivot-style.light-16	淡色 16				
+xlsx	hidden	ctx:PivotDesign	ピボットテーブル スタイル	6	item	xlsx.pivot-style.medium-1	中間 1				
+xlsx	hidden	ctx:PivotDesign	ピボットテーブル スタイル	7	item	xlsx.pivot-style.medium-2	中間 2				
+xlsx	hidden	ctx:PivotDesign	ピボットテーブル スタイル	8	item	xlsx.pivot-style.medium-7	中間 7				
+xlsx	hidden	ctx:PivotDesign	ピボットテーブル スタイル	9	item	xlsx.pivot-style.medium-9	中間 9				
+xlsx	hidden	ctx:PivotDesign	ピボットテーブル スタイル	10	item	xlsx.pivot-style.medium-14	中間 14				
+xlsx	hidden	ctx:PivotDesign	ピボットテーブル スタイル	11	item	xlsx.pivot-style.dark-1	濃色 1				
+xlsx	hidden	ctx:PivotDesign	ピボットテーブル スタイル	12	item	xlsx.pivot-style.dark-3	濃色 3				
+xlsx	hidden	ctx:Sparkline		0	item	xlsx.sparkline-column	縦棒…				
+xlsx	hidden	ctx:Sparkline		1	item	xlsx.sparkline-winloss	勝敗…				
+xlsx	hidden	ctx:Sparkline		2	sep
+xlsx	hidden	ctx:Sparkline		3	item	xlsx.sparkline-first-point	始点				
+xlsx	hidden	ctx:Sparkline		4	item	xlsx.sparkline-last-point	終点				
+xlsx	hidden	ctx:Sparkline		5	item	xlsx.sparkline-markers	マーカー				
+xlsx	hidden	ctx:Sparkline		6	sep
+xlsx	hidden	ctx:Sparkline		7	sub	xlsx.sparkline-marker-colors	マーカーの色
+xlsx	hidden	ctx:Sparkline	マーカーの色	0	sub	xlsx.sparkline-marker-color-negative	xlsx.sparkline-negative-points
+xlsx	hidden	ctx:Sparkline	マーカーの色/xlsx.sparkline-negative-points	0	palette
+xlsx	hidden	ctx:Sparkline	マーカーの色	1	sub	xlsx.sparkline-marker-color-markers	xlsx.sparkline-markers
+xlsx	hidden	ctx:Sparkline	マーカーの色/xlsx.sparkline-markers	0	palette
+xlsx	hidden	ctx:Sparkline	マーカーの色	2	sub	xlsx.sparkline-marker-color-high	xlsx.sparkline-high-point
+xlsx	hidden	ctx:Sparkline	マーカーの色/xlsx.sparkline-high-point	0	palette
+xlsx	hidden	ctx:Sparkline	マーカーの色	3	sub	xlsx.sparkline-marker-color-low	xlsx.sparkline-low-point
+xlsx	hidden	ctx:Sparkline	マーカーの色/xlsx.sparkline-low-point	0	palette
+xlsx	hidden	ctx:Sparkline	マーカーの色	4	sub	xlsx.sparkline-marker-color-first	xlsx.sparkline-first-point
+xlsx	hidden	ctx:Sparkline	マーカーの色/xlsx.sparkline-first-point	0	palette
+xlsx	hidden	ctx:Sparkline	マーカーの色	5	sub	xlsx.sparkline-marker-color-last	xlsx.sparkline-last-point
+xlsx	hidden	ctx:Sparkline	マーカーの色/xlsx.sparkline-last-point	0	palette
+xlsx	hidden	ctx:Sparkline		8	sep
+xlsx	hidden	ctx:Sparkline		9	sub	xlsx.group-shapes	グループ化
+xlsx	hidden	ctx:Sparkline	グループ化	0	item	xlsx.group-shapes.group	グループ化		disabled		
+xlsx	hidden	ctx:Sparkline		10	item	xlsx.group-shapes.ungroup	グループ解除		disabled		
+xlsx	hidden	ctx:Sparkline		11	sub	xlsx.clear-menu	クリア
+xlsx	hidden	ctx:Sparkline	クリア	0	item	xlsx.clear-all	すべてクリア				
+xlsx	hidden	ctx:Sparkline	クリア	1	item	xlsx.clear-formats	書式のクリア				
+xlsx	hidden	ctx:Sparkline	クリア	2	item	xlsx.clear-contents	数式と値のクリア				
+xlsx	hidden	ctx:Sparkline	クリア	3	item	xlsx.clear-comments	コメントのクリア				
+xlsx	hidden	ctx:Sparkline	クリア	4	item	xlsx.clear-hyperlinks	ハイパーリンクのクリア				
+xlsx	hidden	ctx:Slicer		0	item	xlsx.slicer-settings	スライサーの設定…				
+xlsx	hidden	ctx:Slicer		1	sep
+xlsx	hidden	ctx:Slicer		2	item	arrange.bring-forward	前面へ移動		disabled		
+xlsx	hidden	ctx:Slicer		3	item	arrange.send-backward	背面へ移動		disabled		
+xlsx	hidden	ctx:Slicer		4	sub	xlsx.align	配置
+xlsx	hidden	ctx:Slicer	配置	0	item	arrange.align-left	左揃え		disabled		
+xlsx	hidden	ctx:Slicer	配置	1	item	arrange.align-center	左右中央揃え		disabled		
+xlsx	hidden	ctx:Slicer	配置	2	item	arrange.align-right	右揃え		disabled		
+xlsx	hidden	ctx:Slicer	配置	3	item	arrange.align-top	上揃え		disabled		
+xlsx	hidden	ctx:Slicer	配置	4	item	arrange.align-middle	上下中央揃え		disabled		
+xlsx	hidden	ctx:Slicer	配置	5	item	arrange.align-bottom	下揃え		disabled		
+xlsx	hidden	ctx:Slicer	配置	6	sep
+xlsx	hidden	ctx:Slicer	配置	7	item	xlsx.distribute.horizontal	左右に整列		disabled		
+xlsx	hidden	ctx:Slicer	配置	8	item	xlsx.distribute.vertical	上下に整列		disabled		
+xlsx	hidden	ctx:Slicer		5	sub	xlsx.group-shapes	グループ化
+xlsx	hidden	ctx:Slicer	グループ化	0	item	xlsx.group-shapes.group	グループ化		disabled		
+xlsx	hidden	ctx:Slicer	グループ化	1	item	xlsx.group-shapes.ungroup	グループ解除		disabled		
+xlsx	hidden	ctx:Slicer		6	sep
+xlsx	hidden	ctx:Slicer		7	sub	xlsx.paper-size	サイズ
+xlsx	hidden	ctx:Slicer	サイズ	0	item	page.paper-a4	A4 (210 x 297 mm)			checked	
+xlsx	hidden	ctx:Slicer	サイズ	1	item	page.paper-a3	A3 (297 x 420 mm)				
+xlsx	hidden	ctx:Slicer	サイズ	2	item	page.paper-b5	B5 (182 x 257 mm)				
+xlsx	hidden	ctx:Slicer	サイズ	3	item	page.paper-letter	レター (8.5 x 11 インチ)				
+xlsx	hidden	ctx:ShapeFormat		0	sub	xlsx.change-shape	図形の変更
+xlsx	hidden	ctx:ShapeFormat	図形の変更	0	item	xlsx.change-shape.rect	四角形		disabled		
+xlsx	hidden	ctx:ShapeFormat	図形の変更	1	item	xlsx.change-shape.round-rect	角丸四角形		disabled		
+xlsx	hidden	ctx:ShapeFormat	図形の変更	2	item	xlsx.change-shape.ellipse	楕円		disabled		
+xlsx	hidden	ctx:ShapeFormat	図形の変更	3	item	xlsx.change-shape.triangle	二等辺三角形		disabled		
+xlsx	hidden	ctx:ShapeFormat	図形の変更	4	item	xlsx.change-shape.rt-triangle	直角三角形		disabled		
+xlsx	hidden	ctx:ShapeFormat	図形の変更	5	item	xlsx.change-shape.diamond	ひし形		disabled		
+xlsx	hidden	ctx:ShapeFormat	図形の変更	6	item	xlsx.change-shape.pentagon	五角形		disabled		
+xlsx	hidden	ctx:ShapeFormat	図形の変更	7	item	xlsx.change-shape.hexagon	六角形		disabled		
+xlsx	hidden	ctx:ShapeFormat	図形の変更	8	item	xlsx.change-shape.right-arrow	右矢印		disabled		
+xlsx	hidden	ctx:ShapeFormat	図形の変更	9	item	xlsx.change-shape.left-arrow	左矢印		disabled		
+xlsx	hidden	ctx:ShapeFormat	図形の変更	10	item	xlsx.change-shape.up-arrow	上矢印		disabled		
+xlsx	hidden	ctx:ShapeFormat	図形の変更	11	item	xlsx.change-shape.down-arrow	下矢印		disabled		
+xlsx	hidden	ctx:ShapeFormat	図形の変更	12	item	xlsx.change-shape.star5	星		disabled		
+xlsx	hidden	ctx:ShapeFormat	図形の変更	13	item	xlsx.change-shape.callout	吹き出し		disabled		
+xlsx	hidden	ctx:ShapeFormat	図形の変更	14	item	xlsx.change-shape.cloud	雲		disabled		
+xlsx	hidden	ctx:ShapeFormat	図形の変更	15	item	xlsx.change-shape.heart	ハート		disabled		
+xlsx	hidden	ctx:ShapeFormat		1	sep
+xlsx	hidden	ctx:ShapeFormat		2	sub	xlsx.shape-fill	図形の塗りつぶし
+xlsx	hidden	ctx:ShapeFormat	図形の塗りつぶし	0	palette
+xlsx	hidden	ctx:ShapeFormat		3	sub	xlsx.shape-stroke	図形の枠線
+xlsx	hidden	ctx:ShapeFormat	図形の枠線	0	palette
+xlsx	hidden	ctx:ShapeFormat	図形の枠線	1	sep
+xlsx	hidden	ctx:ShapeFormat	図形の枠線	2	sub	xlsx.shape-stroke.width	太さ
+xlsx	hidden	ctx:ShapeFormat	図形の枠線/太さ	0	item	xlsx.shape-stroke.width-0-5	0.5 pt		disabled		
+xlsx	hidden	ctx:ShapeFormat	図形の枠線/太さ	1	item	xlsx.shape-stroke.width-0-75	0.75 pt		disabled		
+xlsx	hidden	ctx:ShapeFormat	図形の枠線/太さ	2	item	xlsx.shape-stroke.width-1-5	1.5 pt		disabled		
+xlsx	hidden	ctx:ShapeFormat	図形の枠線/太さ	3	item	xlsx.shape-stroke.width-2-25	2.25 pt		disabled		
+xlsx	hidden	ctx:ShapeFormat	図形の枠線/太さ	4	item	xlsx.shape-stroke.width-3	3 pt		disabled		
+xlsx	hidden	ctx:ShapeFormat	図形の枠線/太さ	5	item	xlsx.shape-stroke.width-4-5	4.5 pt		disabled		
+xlsx	hidden	ctx:ShapeFormat	図形の枠線/太さ	6	item	xlsx.shape-stroke.width-6	6 pt		disabled		
+xlsx	hidden	ctx:ShapeFormat	図形の枠線	3	sub	xlsx.shape-stroke.dash	実線/点線
+xlsx	hidden	ctx:ShapeFormat	図形の枠線/実線/点線	0	item	xlsx.shape-stroke.dash-solid	実線		disabled		
+xlsx	hidden	ctx:ShapeFormat	図形の枠線/実線/点線	1	item	xlsx.shape-stroke.dash-dash	破線		disabled		
+xlsx	hidden	ctx:ShapeFormat	図形の枠線/実線/点線	2	item	xlsx.shape-stroke.dash-dot	点線		disabled		
+xlsx	hidden	ctx:ShapeFormat	図形の枠線/実線/点線	3	item	xlsx.shape-stroke.dash-dash-dot	一点鎖線		disabled		
+xlsx	hidden	ctx:ShapeFormat		4	sub	xlsx.shape-effect	図形の効果
+xlsx	hidden	ctx:ShapeFormat	図形の効果	0	item	xlsx.shape-effect.shadow-none	影なし		disabled		
+xlsx	hidden	ctx:ShapeFormat	図形の効果	1	item	xlsx.shape-effect.shadow-bottom-right	外側（右下）		disabled		
+xlsx	hidden	ctx:ShapeFormat	図形の効果	2	item	xlsx.shape-effect.shadow-right	外側（右）		disabled		
+xlsx	hidden	ctx:ShapeFormat	図形の効果	3	item	xlsx.shape-effect.shadow-soft	外側（ぼかし）		disabled		
+xlsx	hidden	ctx:ShapeFormat		5	sep
+xlsx	hidden	ctx:ShapeFormat		6	sub	xlsx.insert.wordart-styles	ワードアートのスタイル
+xlsx	hidden	ctx:ShapeFormat	ワードアートのスタイル	0	item	xlsx.insert.wordart.style1	塗りつぶし: 黒、テキスト 1				
+xlsx	hidden	ctx:ShapeFormat	ワードアートのスタイル	1	item	xlsx.insert.wordart.style2	塗りつぶし: 青、アクセント 1、影				
+xlsx	hidden	ctx:ShapeFormat	ワードアートのスタイル	2	item	xlsx.insert.wordart.style3	塗りつぶし: オレンジ、アクセント 2、輪郭				
+xlsx	hidden	ctx:ShapeFormat	ワードアートのスタイル	3	item	xlsx.insert.wordart.style4	塗りつぶし: 白、輪郭: 黒				
+xlsx	hidden	ctx:ShapeFormat	ワードアートのスタイル	4	item	xlsx.insert.wordart.style5	塗りつぶし: ゴールド、影				
+xlsx	hidden	ctx:ShapeFormat	ワードアートのスタイル	5	item	xlsx.insert.wordart.style6	塗りつぶし: 青、輪郭: 白、影				
+xlsx	hidden	ctx:ShapeFormat		7	item	xlsx.alt-text	代替テキスト…		disabled		
+xlsx	hidden	ctx:ShapeFormat		8	sep
+xlsx	hidden	ctx:ShapeFormat		9	sub	arrange.bring-forward	前面へ移動
+xlsx	hidden	ctx:ShapeFormat	前面へ移動	0	item	arrange.bring-to-front	最前面へ移動		disabled		
+xlsx	hidden	ctx:ShapeFormat		10	sub	arrange.send-backward	背面へ移動
+xlsx	hidden	ctx:ShapeFormat	背面へ移動	0	item	arrange.send-to-back	最背面へ移動		disabled		
+xlsx	hidden	ctx:ShapeFormat		11	sub	xlsx.align	配置
+xlsx	hidden	ctx:ShapeFormat	配置	0	item	arrange.align-left	左揃え		disabled		
+xlsx	hidden	ctx:ShapeFormat	配置	1	item	arrange.align-center	左右中央揃え		disabled		
+xlsx	hidden	ctx:ShapeFormat	配置	2	item	arrange.align-right	右揃え		disabled		
+xlsx	hidden	ctx:ShapeFormat	配置	3	item	arrange.align-top	上揃え		disabled		
+xlsx	hidden	ctx:ShapeFormat	配置	4	item	arrange.align-middle	上下中央揃え		disabled		
+xlsx	hidden	ctx:ShapeFormat	配置	5	item	arrange.align-bottom	下揃え		disabled		
+xlsx	hidden	ctx:ShapeFormat	配置	6	sep
+xlsx	hidden	ctx:ShapeFormat	配置	7	item	xlsx.distribute.horizontal	左右に整列		disabled		
+xlsx	hidden	ctx:ShapeFormat	配置	8	item	xlsx.distribute.vertical	上下に整列		disabled		
+xlsx	hidden	ctx:ShapeFormat		12	sub	xlsx.group-shapes	グループ化
+xlsx	hidden	ctx:ShapeFormat	グループ化	0	item	xlsx.group-shapes.group	グループ化		disabled		
+xlsx	hidden	ctx:ShapeFormat	グループ化	1	item	xlsx.group-shapes.ungroup	グループ解除		disabled		
+xlsx	hidden	ctx:ShapeFormat		13	sep
+xlsx	hidden	ctx:ShapeFormat		14	sub	xlsx.paper-size	サイズ
+xlsx	hidden	ctx:ShapeFormat	サイズ	0	item	page.paper-a4	A4 (210 x 297 mm)			checked	
+xlsx	hidden	ctx:ShapeFormat	サイズ	1	item	page.paper-a3	A3 (297 x 420 mm)				
+xlsx	hidden	ctx:ShapeFormat	サイズ	2	item	page.paper-b5	B5 (182 x 257 mm)				
+xlsx	hidden	ctx:ShapeFormat	サイズ	3	item	page.paper-letter	レター (8.5 x 11 インチ)				
+xlsx	hidden	ctx:PictureFormat		0	item	xlsx.picture.remove-background	背景の削除（透明色）		disabled		
+xlsx	hidden	ctx:PictureFormat		1	sub	xlsx.picture.compress	図の圧縮
+xlsx	hidden	ctx:PictureFormat	図の圧縮	0	item	xlsx.picture.compress.print	印刷用（220 ppi）		disabled		
+xlsx	hidden	ctx:PictureFormat	図の圧縮	1	item	xlsx.picture.compress.web	Web 用（150 ppi）		disabled		
+xlsx	hidden	ctx:PictureFormat	図の圧縮	2	item	xlsx.picture.compress.email	電子メール用（96 ppi）		disabled		
+xlsx	hidden	ctx:PictureFormat	図の圧縮	3	sep
+xlsx	hidden	ctx:PictureFormat	図の圧縮	4	item	xlsx.picture.compress.delete-crop	トリミング部分を削除して圧縮		disabled		
+xlsx	hidden	ctx:PictureFormat		2	item	xlsx.picture.reset	画像の色と効果をリセット		disabled		
+xlsx	hidden	ctx:PictureFormat		3	sep
+xlsx	hidden	ctx:PictureFormat		4	item	xlsx.alt-text	代替テキスト…		disabled		
+xlsx	hidden	ctx:PictureFormat		5	sep
+xlsx	hidden	ctx:PictureFormat		6	sub	arrange.bring-forward	前面へ移動
+xlsx	hidden	ctx:PictureFormat	前面へ移動	0	item	arrange.bring-to-front	最前面へ移動		disabled		
+xlsx	hidden	ctx:PictureFormat		7	sub	arrange.send-backward	背面へ移動
+xlsx	hidden	ctx:PictureFormat	背面へ移動	0	item	arrange.send-to-back	最背面へ移動		disabled		
+xlsx	hidden	ctx:PictureFormat		8	sub	xlsx.align	配置
+xlsx	hidden	ctx:PictureFormat	配置	0	item	arrange.align-left	左揃え		disabled		
+xlsx	hidden	ctx:PictureFormat	配置	1	item	arrange.align-center	左右中央揃え		disabled		
+xlsx	hidden	ctx:PictureFormat	配置	2	item	arrange.align-right	右揃え		disabled		
+xlsx	hidden	ctx:PictureFormat	配置	3	item	arrange.align-top	上揃え		disabled		
+xlsx	hidden	ctx:PictureFormat	配置	4	item	arrange.align-middle	上下中央揃え		disabled		
+xlsx	hidden	ctx:PictureFormat	配置	5	item	arrange.align-bottom	下揃え		disabled		
+xlsx	hidden	ctx:PictureFormat	配置	6	sep
+xlsx	hidden	ctx:PictureFormat	配置	7	item	xlsx.distribute.horizontal	左右に整列		disabled		
+xlsx	hidden	ctx:PictureFormat	配置	8	item	xlsx.distribute.vertical	上下に整列		disabled		
+xlsx	hidden	ctx:PictureFormat		9	sub	xlsx.group-shapes	グループ化
+xlsx	hidden	ctx:PictureFormat	グループ化	0	item	xlsx.group-shapes.group	グループ化		disabled		
+xlsx	hidden	ctx:PictureFormat	グループ化	1	item	xlsx.group-shapes.ungroup	グループ解除		disabled		
+xlsx	hidden	ctx:PictureFormat		10	sep
+xlsx	hidden	ctx:PictureFormat		11	sub	xlsx.crop	トリミング
+xlsx	hidden	ctx:PictureFormat	トリミング	0	item	xlsx.crop.mode	_shell.crop-mode		disabled		
+xlsx	hidden	ctx:PictureFormat	トリミング	1	sep
+xlsx	hidden	ctx:PictureFormat	トリミング	2	item	xlsx.crop.left	左を10%切り抜く		disabled		
+xlsx	hidden	ctx:PictureFormat	トリミング	3	item	xlsx.crop.right	右を10%切り抜く		disabled		
+xlsx	hidden	ctx:PictureFormat	トリミング	4	item	xlsx.crop.top	上を10%切り抜く		disabled		
+xlsx	hidden	ctx:PictureFormat	トリミング	5	item	xlsx.crop.bottom	下を10%切り抜く		disabled		
+xlsx	hidden	ctx:PictureFormat	トリミング	6	item	xlsx.crop.center	四辺を10%切り抜く		disabled		
+xlsx	hidden	ctx:PictureFormat	トリミング	7	sep
+xlsx	hidden	ctx:PictureFormat	トリミング	8	item	xlsx.crop.reset	トリミングを解除		disabled		
+xlsx	hidden	ctx:PictureFormat		12	sub	xlsx.paper-size	サイズ
+xlsx	hidden	ctx:PictureFormat	サイズ	0	item	page.paper-a4	A4 (210 x 297 mm)			checked	
+xlsx	hidden	ctx:PictureFormat	サイズ	1	item	page.paper-a3	A3 (297 x 420 mm)				
+xlsx	hidden	ctx:PictureFormat	サイズ	2	item	page.paper-b5	B5 (182 x 257 mm)				
+xlsx	hidden	ctx:PictureFormat	サイズ	3	item	page.paper-letter	レター (8.5 x 11 インチ)				
+xlsx	hidden	ctx:ChartDesign		0	sub	menu.group.add-chart-element	グラフ要素を追加
+xlsx	hidden	ctx:ChartDesign	グラフ要素を追加	0	item	xlsx.chart-trendline	近似曲線		disabled		
+xlsx	hidden	ctx:ChartDesign		1	sub	xlsx.chart-quick-layout	クイック レイアウト
+xlsx	hidden	ctx:ChartDesign	クイック レイアウト	0	item	xlsx.chart-quick-layout-1	レイアウト 1		disabled		
+xlsx	hidden	ctx:ChartDesign	クイック レイアウト	1	item	xlsx.chart-quick-layout-2	レイアウト 2		disabled		
+xlsx	hidden	ctx:ChartDesign	クイック レイアウト	2	item	xlsx.chart-quick-layout-3	レイアウト 3		disabled		
+xlsx	hidden	ctx:ChartDesign	クイック レイアウト	3	item	xlsx.chart-quick-layout-4	レイアウト 4		disabled		
+xlsx	hidden	ctx:ChartDesign	クイック レイアウト	4	item	xlsx.chart-quick-layout-5	レイアウト 5		disabled		
+xlsx	hidden	ctx:ChartDesign	クイック レイアウト	5	item	xlsx.chart-quick-layout-6	レイアウト 6		disabled		
+xlsx	hidden	ctx:ChartDesign	クイック レイアウト	6	item	xlsx.chart-quick-layout-7	レイアウト 7		disabled		
+xlsx	hidden	ctx:ChartDesign	クイック レイアウト	7	item	xlsx.chart-quick-layout-8	レイアウト 8		disabled		
+xlsx	hidden	ctx:ChartDesign	クイック レイアウト	8	item	xlsx.chart-quick-layout-9	レイアウト 9		disabled		
+xlsx	hidden	ctx:ChartDesign	クイック レイアウト	9	item	xlsx.chart-quick-layout-10	レイアウト 10		disabled		
+xlsx	hidden	ctx:ChartDesign		2	sep
+xlsx	hidden	ctx:ChartDesign		3	item	xlsx.chart.select-data	データの選択…				
+xlsx	hidden	ctx:ChartDesign		4	item	xlsx.chart-switch-row-column	行/列の切り替え		disabled		
+xlsx	hidden	ctx:ChartDesign		5	sep
+xlsx	hidden	ctx:ChartDesign		6	item	xlsx.move-chart	グラフの移動…				
+xlsx	hidden	ctx:ChartDesign		7	item	xlsx.chart.save-template	テンプレートとして保存…				
+xlsx	hidden	ctx:ChartFormat		0	item	xlsx.chart.select-data	データの選択…				
+xlsx	hidden	ctx:ChartFormat		1	item	xlsx.chart-format	グラフの書式				
+xlsx	hidden	ctx:ChartFormat		2	sep
+xlsx	hidden	ctx:ChartFormat		3	sub	xlsx.change-shape	図形の変更
+xlsx	hidden	ctx:ChartFormat	図形の変更	0	item	xlsx.change-shape.rect	四角形		disabled		
+xlsx	hidden	ctx:ChartFormat	図形の変更	1	item	xlsx.change-shape.round-rect	角丸四角形		disabled		
+xlsx	hidden	ctx:ChartFormat	図形の変更	2	item	xlsx.change-shape.ellipse	楕円		disabled		
+xlsx	hidden	ctx:ChartFormat	図形の変更	3	item	xlsx.change-shape.triangle	二等辺三角形		disabled		
+xlsx	hidden	ctx:ChartFormat	図形の変更	4	item	xlsx.change-shape.rt-triangle	直角三角形		disabled		
+xlsx	hidden	ctx:ChartFormat	図形の変更	5	item	xlsx.change-shape.diamond	ひし形		disabled		
+xlsx	hidden	ctx:ChartFormat	図形の変更	6	item	xlsx.change-shape.pentagon	五角形		disabled		
+xlsx	hidden	ctx:ChartFormat	図形の変更	7	item	xlsx.change-shape.hexagon	六角形		disabled		
+xlsx	hidden	ctx:ChartFormat	図形の変更	8	item	xlsx.change-shape.right-arrow	右矢印		disabled		
+xlsx	hidden	ctx:ChartFormat	図形の変更	9	item	xlsx.change-shape.left-arrow	左矢印		disabled		
+xlsx	hidden	ctx:ChartFormat	図形の変更	10	item	xlsx.change-shape.up-arrow	上矢印		disabled		
+xlsx	hidden	ctx:ChartFormat	図形の変更	11	item	xlsx.change-shape.down-arrow	下矢印		disabled		
+xlsx	hidden	ctx:ChartFormat	図形の変更	12	item	xlsx.change-shape.star5	星		disabled		
+xlsx	hidden	ctx:ChartFormat	図形の変更	13	item	xlsx.change-shape.callout	吹き出し		disabled		
+xlsx	hidden	ctx:ChartFormat	図形の変更	14	item	xlsx.change-shape.cloud	雲		disabled		
+xlsx	hidden	ctx:ChartFormat	図形の変更	15	item	xlsx.change-shape.heart	ハート		disabled		
+xlsx	hidden	ctx:ChartFormat		4	sub	xlsx.shape-fill	図形の塗りつぶし
+xlsx	hidden	ctx:ChartFormat	図形の塗りつぶし	0	palette
+xlsx	hidden	ctx:ChartFormat		5	sub	xlsx.shape-stroke	図形の枠線
+xlsx	hidden	ctx:ChartFormat	図形の枠線	0	palette
+xlsx	hidden	ctx:ChartFormat	図形の枠線	1	sep
+xlsx	hidden	ctx:ChartFormat	図形の枠線	2	sub	xlsx.shape-stroke.width	太さ
+xlsx	hidden	ctx:ChartFormat	図形の枠線/太さ	0	item	xlsx.shape-stroke.width-0-5	0.5 pt		disabled		
+xlsx	hidden	ctx:ChartFormat	図形の枠線/太さ	1	item	xlsx.shape-stroke.width-0-75	0.75 pt		disabled		
+xlsx	hidden	ctx:ChartFormat	図形の枠線/太さ	2	item	xlsx.shape-stroke.width-1-5	1.5 pt		disabled		
+xlsx	hidden	ctx:ChartFormat	図形の枠線/太さ	3	item	xlsx.shape-stroke.width-2-25	2.25 pt		disabled		
+xlsx	hidden	ctx:ChartFormat	図形の枠線/太さ	4	item	xlsx.shape-stroke.width-3	3 pt		disabled		
+xlsx	hidden	ctx:ChartFormat	図形の枠線/太さ	5	item	xlsx.shape-stroke.width-4-5	4.5 pt		disabled		
+xlsx	hidden	ctx:ChartFormat	図形の枠線/太さ	6	item	xlsx.shape-stroke.width-6	6 pt		disabled		
+xlsx	hidden	ctx:ChartFormat	図形の枠線	3	sub	xlsx.shape-stroke.dash	実線/点線
+xlsx	hidden	ctx:ChartFormat	図形の枠線/実線/点線	0	item	xlsx.shape-stroke.dash-solid	実線		disabled		
+xlsx	hidden	ctx:ChartFormat	図形の枠線/実線/点線	1	item	xlsx.shape-stroke.dash-dash	破線		disabled		
+xlsx	hidden	ctx:ChartFormat	図形の枠線/実線/点線	2	item	xlsx.shape-stroke.dash-dot	点線		disabled		
+xlsx	hidden	ctx:ChartFormat	図形の枠線/実線/点線	3	item	xlsx.shape-stroke.dash-dash-dot	一点鎖線		disabled		
+xlsx	hidden	ctx:ChartFormat		6	sub	xlsx.shape-effect	図形の効果
+xlsx	hidden	ctx:ChartFormat	図形の効果	0	item	xlsx.shape-effect.shadow-none	影なし		disabled		
+xlsx	hidden	ctx:ChartFormat	図形の効果	1	item	xlsx.shape-effect.shadow-bottom-right	外側（右下）		disabled		
+xlsx	hidden	ctx:ChartFormat	図形の効果	2	item	xlsx.shape-effect.shadow-right	外側（右）		disabled		
+xlsx	hidden	ctx:ChartFormat	図形の効果	3	item	xlsx.shape-effect.shadow-soft	外側（ぼかし）		disabled		
+xlsx	hidden	ctx:ChartFormat		7	sub	xlsx.insert.wordart-styles	ワードアートのスタイル
+xlsx	hidden	ctx:ChartFormat	ワードアートのスタイル	0	item	xlsx.insert.wordart.style1	塗りつぶし: 黒、テキスト 1				
+xlsx	hidden	ctx:ChartFormat	ワードアートのスタイル	1	item	xlsx.insert.wordart.style2	塗りつぶし: 青、アクセント 1、影				
+xlsx	hidden	ctx:ChartFormat	ワードアートのスタイル	2	item	xlsx.insert.wordart.style3	塗りつぶし: オレンジ、アクセント 2、輪郭				
+xlsx	hidden	ctx:ChartFormat	ワードアートのスタイル	3	item	xlsx.insert.wordart.style4	塗りつぶし: 白、輪郭: 黒				
+xlsx	hidden	ctx:ChartFormat	ワードアートのスタイル	4	item	xlsx.insert.wordart.style5	塗りつぶし: ゴールド、影				
+xlsx	hidden	ctx:ChartFormat	ワードアートのスタイル	5	item	xlsx.insert.wordart.style6	塗りつぶし: 青、輪郭: 白、影				
+xlsx	hidden	ctx:ChartFormat		8	item	xlsx.alt-text	代替テキスト…		disabled		
+xlsx	hidden	ctx:ChartFormat		9	sep
+xlsx	hidden	ctx:ChartFormat		10	item	arrange.bring-forward	前面へ移動		disabled		
+xlsx	hidden	ctx:ChartFormat		11	item	arrange.send-backward	背面へ移動		disabled		
+xlsx	hidden	ctx:ChartFormat		12	sub	xlsx.align	配置
+xlsx	hidden	ctx:ChartFormat	配置	0	item	arrange.align-left	左揃え		disabled		
+xlsx	hidden	ctx:ChartFormat	配置	1	item	arrange.align-center	左右中央揃え		disabled		
+xlsx	hidden	ctx:ChartFormat	配置	2	item	arrange.align-right	右揃え		disabled		
+xlsx	hidden	ctx:ChartFormat	配置	3	item	arrange.align-top	上揃え		disabled		
+xlsx	hidden	ctx:ChartFormat	配置	4	item	arrange.align-middle	上下中央揃え		disabled		
+xlsx	hidden	ctx:ChartFormat	配置	5	item	arrange.align-bottom	下揃え		disabled		
+xlsx	hidden	ctx:ChartFormat	配置	6	sep
+xlsx	hidden	ctx:ChartFormat	配置	7	item	xlsx.distribute.horizontal	左右に整列		disabled		
+xlsx	hidden	ctx:ChartFormat	配置	8	item	xlsx.distribute.vertical	上下に整列		disabled		
+xlsx	hidden	ctx:ChartFormat		13	sep
+xlsx	hidden	ctx:ChartFormat		14	sub	xlsx.paper-size	サイズ
+xlsx	hidden	ctx:ChartFormat	サイズ	0	item	page.paper-a4	A4 (210 x 297 mm)			checked	
+xlsx	hidden	ctx:ChartFormat	サイズ	1	item	page.paper-a3	A3 (297 x 420 mm)				
+xlsx	hidden	ctx:ChartFormat	サイズ	2	item	page.paper-b5	B5 (182 x 257 mm)				
+xlsx	hidden	ctx:ChartFormat	サイズ	3	item	page.paper-letter	レター (8.5 x 11 インチ)				
+pptx	shown	ctx:ShapeFormat		0	sub	pptx.merge	図形の結合
+pptx	shown	ctx:ShapeFormat	図形の結合	0	item	pptx.merge.union	接合		disabled		
+pptx	shown	ctx:ShapeFormat	図形の結合	1	item	pptx.merge.combine	合成		disabled		
+pptx	shown	ctx:ShapeFormat	図形の結合	2	item	pptx.merge.fragment	切り出し		disabled		
+pptx	shown	ctx:ShapeFormat	図形の結合	3	item	pptx.merge.intersect	重なり抽出		disabled		
+pptx	shown	ctx:ShapeFormat	図形の結合	4	item	pptx.merge.subtract	型抜き/合成		disabled		
+pptx	shown	ctx:ShapeFormat		1	sub	menu.group.change-shape	図形の変更
+pptx	shown	ctx:ShapeFormat	図形の変更	0	item	shape.rect	四角形				
+pptx	shown	ctx:ShapeFormat		2	item	pptx.edit-points	頂点の編集				
+pptx	shown	ctx:ShapeFormat		3	sep
+pptx	shown	ctx:ShapeFormat		4	item	pptx.fill.custom	線形グラデーションの設定…		disabled		
+pptx	shown	ctx:ShapeFormat		5	sub	pptx.shadow	図形の外側の影
+pptx	shown	ctx:ShapeFormat	図形の外側の影	0	item	pptx.shadow.none	外側の影なし		disabled		
+pptx	shown	ctx:ShapeFormat	図形の外側の影	1	item	pptx.shadow.right	右・4 pt		disabled		
+pptx	shown	ctx:ShapeFormat	図形の外側の影	2	item	pptx.shadow.diagonal	右下・4 pt		disabled		
+pptx	shown	ctx:ShapeFormat	図形の外側の影	3	item	pptx.shadow.soft	右下・ぼかし4 pt		disabled		
+pptx	shown	ctx:ShapeFormat		6	sep
+pptx	shown	ctx:ShapeFormat		7	sub	pptx.insert.wordart-styles	ワードアートのスタイル
+pptx	shown	ctx:ShapeFormat	ワードアートのスタイル	0	item	pptx.insert.wordart.style1	塗りつぶし: 黒、テキスト 1				
+pptx	shown	ctx:ShapeFormat	ワードアートのスタイル	1	item	pptx.insert.wordart.style2	塗りつぶし: 青、アクセント 1、影				
+pptx	shown	ctx:ShapeFormat	ワードアートのスタイル	2	item	pptx.insert.wordart.style3	塗りつぶし: オレンジ、アクセント 2、輪郭				
+pptx	shown	ctx:ShapeFormat	ワードアートのスタイル	3	item	pptx.insert.wordart.style4	塗りつぶし: 白、輪郭: 黒				
+pptx	shown	ctx:ShapeFormat	ワードアートのスタイル	4	item	pptx.insert.wordart.style5	塗りつぶし: ゴールド、影				
+pptx	shown	ctx:ShapeFormat	ワードアートのスタイル	5	item	pptx.insert.wordart.style6	塗りつぶし: 青、輪郭: 白、影				
+pptx	shown	ctx:ShapeFormat	ワードアートのスタイル	6	sub	pptx.text-outline	文字の輪郭
+pptx	shown	ctx:ShapeFormat	ワードアートのスタイル/文字の輪郭	0	palette
+pptx	shown	ctx:ShapeFormat	ワードアートのスタイル/文字の輪郭	1	sep
+pptx	shown	ctx:ShapeFormat	ワードアートのスタイル/文字の輪郭	2	sub	pptx.text-outline.weight	太さ
+pptx	shown	ctx:ShapeFormat	ワードアートのスタイル/文字の輪郭/太さ	0	item	pptx.text-outline.0-5pt	0.5 pt				
+pptx	shown	ctx:ShapeFormat	ワードアートのスタイル/文字の輪郭/太さ	1	item	pptx.text-outline.1pt	1 pt				
+pptx	shown	ctx:ShapeFormat	ワードアートのスタイル/文字の輪郭/太さ	2	item	pptx.text-outline.1-5pt	1.5 pt				
+pptx	shown	ctx:ShapeFormat	ワードアートのスタイル/文字の輪郭/太さ	3	item	pptx.text-outline.2-25pt	2.25 pt				
+pptx	shown	ctx:ShapeFormat	ワードアートのスタイル/文字の輪郭/太さ	4	item	pptx.text-outline.3pt	3 pt				
+pptx	shown	ctx:ShapeFormat	ワードアートのスタイル/文字の輪郭/太さ	5	item	pptx.text-outline.4-5pt	4.5 pt				
+pptx	shown	ctx:ShapeFormat	ワードアートのスタイル/文字の輪郭/太さ	6	item	pptx.text-outline.6pt	6 pt				
+pptx	shown	ctx:ShapeFormat	ワードアートのスタイル	7	sub	pptx.text.warp	文字の変形
+pptx	shown	ctx:ShapeFormat	ワードアートのスタイル/文字の変形	0	item	pptx.text.warp.none	変形なし		disabled	checked	
+pptx	shown	ctx:ShapeFormat	ワードアートのスタイル/文字の変形	1	sep
+pptx	shown	ctx:ShapeFormat	ワードアートのスタイル/文字の変形	2	item	pptx.text.warp.plain	四角		disabled		
+pptx	shown	ctx:ShapeFormat	ワードアートのスタイル/文字の変形	3	item	pptx.text.warp.arch-up	上アーチ		disabled		
+pptx	shown	ctx:ShapeFormat	ワードアートのスタイル/文字の変形	4	item	pptx.text.warp.arch-down	下アーチ		disabled		
+pptx	shown	ctx:ShapeFormat	ワードアートのスタイル/文字の変形	5	item	pptx.text.warp.circle	円		disabled		
+pptx	shown	ctx:ShapeFormat	ワードアートのスタイル/文字の変形	6	item	pptx.text.warp.button	ボタン		disabled		
+pptx	shown	ctx:ShapeFormat	ワードアートのスタイル/文字の変形	7	item	pptx.text.warp.curve-up	上カーブ		disabled		
+pptx	shown	ctx:ShapeFormat	ワードアートのスタイル/文字の変形	8	item	pptx.text.warp.curve-down	下カーブ		disabled		
+pptx	shown	ctx:ShapeFormat	ワードアートのスタイル/文字の変形	9	item	pptx.text.warp.wave1	波 1		disabled		
+pptx	shown	ctx:ShapeFormat	ワードアートのスタイル/文字の変形	10	item	pptx.text.warp.wave2	波 2		disabled		
+pptx	shown	ctx:ShapeFormat	ワードアートのスタイル/文字の変形	11	item	pptx.text.warp.double-wave1	二重波 1		disabled		
+pptx	shown	ctx:ShapeFormat	ワードアートのスタイル/文字の変形	12	item	pptx.text.warp.inflate	膨張		disabled		
+pptx	shown	ctx:ShapeFormat	ワードアートのスタイル/文字の変形	13	item	pptx.text.warp.deflate	収縮		disabled		
+pptx	shown	ctx:ShapeFormat	ワードアートのスタイル/文字の変形	14	item	pptx.text.warp.stop	停止標識		disabled		
+pptx	shown	ctx:ShapeFormat	ワードアートのスタイル/文字の変形	15	item	pptx.text.warp.triangle	三角形		disabled		
+pptx	shown	ctx:ShapeFormat	ワードアートのスタイル/文字の変形	16	item	pptx.text.warp.triangle-inverted	逆三角形		disabled		
+pptx	shown	ctx:ShapeFormat	ワードアートのスタイル/文字の変形	17	item	pptx.text.warp.chevron	山形		disabled		
+pptx	shown	ctx:ShapeFormat	ワードアートのスタイル/文字の変形	18	item	pptx.text.warp.chevron-inverted	逆山形		disabled		
+pptx	shown	ctx:ShapeFormat	ワードアートのスタイル/文字の変形	19	item	pptx.text.warp.fade-right	右フェード		disabled		
+pptx	shown	ctx:ShapeFormat	ワードアートのスタイル/文字の変形	20	item	pptx.text.warp.fade-left	左フェード		disabled		
+pptx	shown	ctx:ShapeFormat	ワードアートのスタイル/文字の変形	21	item	pptx.text.warp.fade-up	上フェード		disabled		
+pptx	shown	ctx:ShapeFormat	ワードアートのスタイル/文字の変形	22	item	pptx.text.warp.fade-down	下フェード		disabled		
+pptx	shown	ctx:ShapeFormat		8	item	pptx.text.insets-custom	内部余白と文字倍率…		disabled		
+pptx	shown	ctx:ShapeFormat		9	sub	pptx.text.columns	段組み
+pptx	shown	ctx:ShapeFormat	段組み	0	item	pptx.text.columns.1	1 段		disabled	checked	
+pptx	shown	ctx:ShapeFormat	段組み	1	item	pptx.text.columns.2	2 段		disabled		
+pptx	shown	ctx:ShapeFormat	段組み	2	item	pptx.text.columns.3	3 段		disabled		
+pptx	shown	ctx:ShapeFormat	段組み	3	item	pptx.text.columns.4	4 段		disabled		
+pptx	shown	ctx:ShapeFormat	段組み	4	sep
+pptx	shown	ctx:ShapeFormat	段組み	5	sub	pptx.text.columns.spacing	段の間隔
+pptx	shown	ctx:ShapeFormat	段組み/段の間隔	0	item	pptx.text.columns.spacing.0	0 cm		disabled	checked	
+pptx	shown	ctx:ShapeFormat	段組み/段の間隔	1	item	pptx.text.columns.spacing.0-5cm	0.5 cm		disabled		
+pptx	shown	ctx:ShapeFormat	段組み/段の間隔	2	item	pptx.text.columns.spacing.1cm	1 cm		disabled		
+pptx	shown	ctx:ShapeFormat	段組み/段の間隔	3	item	pptx.text.columns.spacing.2cm	2 cm		disabled		
+pptx	shown	ctx:ShapeFormat		10	item	paragraph.reading-order-left-to-right	左から右へ記述する		disabled		
+pptx	shown	ctx:ShapeFormat		11	item	paragraph.reading-order-right-to-left	右から左へ記述する		disabled		
+pptx	shown	ctx:ShapeFormat		12	item	pptx.alt-text	代替テキスト…		disabled		
+pptx	shown	ctx:ShapeFormat		13	item	pptx.default-shape	既定の図形（線）に設定		disabled		
+pptx	shown	ctx:ShapeFormat		14	sep
+pptx	shown	ctx:ShapeFormat		15	sub	arrange.bring-forward	前面へ移動
+pptx	shown	ctx:ShapeFormat	前面へ移動	0	item	arrange.bring-to-front	最前面へ移動	⌥⇧⌘↑			
+pptx	shown	ctx:ShapeFormat		16	sub	arrange.send-backward	背面へ移動
+pptx	shown	ctx:ShapeFormat	背面へ移動	0	item	arrange.send-to-back	最背面へ移動	⌥⇧⌘↓			
+pptx	shown	ctx:ShapeFormat		17	sub	pptx.align	配置
+pptx	shown	ctx:ShapeFormat	配置	0	item	arrange.align-left	左揃え		disabled		
+pptx	shown	ctx:ShapeFormat	配置	1	item	arrange.align-center	左右中央揃え		disabled		
+pptx	shown	ctx:ShapeFormat	配置	2	item	arrange.align-right	右揃え		disabled		
+pptx	shown	ctx:ShapeFormat	配置	3	sep
+pptx	shown	ctx:ShapeFormat	配置	4	item	arrange.align-top	上揃え		disabled		
+pptx	shown	ctx:ShapeFormat	配置	5	item	arrange.align-middle	上下中央揃え		disabled		
+pptx	shown	ctx:ShapeFormat	配置	6	item	arrange.align-bottom	下揃え		disabled		
+pptx	shown	ctx:ShapeFormat	配置	7	sep
+pptx	shown	ctx:ShapeFormat	配置	8	item	pptx.align.to-slide	スライドに合わせる				
+pptx	shown	ctx:ShapeFormat		18	sub	pptx.group	グループ化
+pptx	shown	ctx:ShapeFormat	グループ化	0	item	pptx.ungroup	グループ解除	⌥⇧⌘G			
+pptx	shown	ctx:ShapeFormat		19	sub	pptx.rotate	回転
+pptx	shown	ctx:ShapeFormat	回転	0	item	pptx.rotate.right	右に 90° 回転				
+pptx	shown	ctx:ShapeFormat	回転	1	item	pptx.rotate.left	左に 90° 回転				
+pptx	shown	ctx:ShapeFormat	回転	2	sep
+pptx	shown	ctx:ShapeFormat	回転	3	item	pptx.rotate.flip-h	左右に反転				
+pptx	shown	ctx:ShapeFormat	回転	4	item	pptx.rotate.flip-v	上下に反転				
+pptx	shown	ctx:ShapeFormat		20	sep
+pptx	shown	ctx:ShapeFormat		21	item	pptx.format-shape	図形の書式設定…		disabled		
+pptx	shown	ctx:ShapeFormat		22	item	pptx.frame.settings	サイズと位置…		disabled		
+pptx	shown	ctx:ShapeFormat		23	item	pptx.wrap.ignore	回り込みを無視する		disabled		
+pptx	shown	ctx:ShapeFormat		24	sub	pptx.chain.menu	テキスト ボックスの連結
+pptx	shown	ctx:ShapeFormat	テキスト ボックスの連結	0	item	pptx.chain.link	連結を作成		disabled		
+pptx	shown	ctx:ShapeFormat	テキスト ボックスの連結	1	item	pptx.chain.unlink	連結を解除		disabled		
+pptx	shown	ctx:ShapeFormat	テキスト ボックスの連結	2	item	pptx.chain.next	次のボックスへ		disabled		
+pptx	shown	ctx:ShapeFormat	テキスト ボックスの連結	3	item	pptx.chain.previous	前のボックスへ		disabled		
+pptx	shown	ctx:PictureFormat		0	sub	menu.group.adjust	調整
+pptx	shown	ctx:PictureFormat	調整	0	sub	pptx.picture.artistic-effect	アート効果
+pptx	shown	ctx:PictureFormat	調整/アート効果	0	item	pptx.picture.artistic.none	なし		disabled		
+pptx	shown	ctx:PictureFormat	調整/アート効果	1	item	pptx.picture.artistic.marker	マーカー		disabled		
+pptx	shown	ctx:PictureFormat	調整/アート効果	2	item	pptx.picture.artistic.chalk-sketch	チョークスケッチ		disabled		
+pptx	shown	ctx:PictureFormat	調整/アート効果	3	item	pptx.picture.artistic.crisscross-etching	網目		disabled		
+pptx	shown	ctx:PictureFormat	調整/アート効果	4	item	pptx.picture.artistic.pencil-grayscale	鉛筆（グレースケール）		disabled		
+pptx	shown	ctx:PictureFormat	調整/アート効果	5	item	pptx.picture.artistic.pencil-sketch	鉛筆スケッチ		disabled		
+pptx	shown	ctx:PictureFormat	調整/アート効果	6	item	pptx.picture.artistic.line-drawing	線画		disabled		
+pptx	shown	ctx:PictureFormat	調整/アート効果	7	item	pptx.picture.artistic.watercolor-sponge	水彩スポンジ		disabled		
+pptx	shown	ctx:PictureFormat	調整/アート効果	8	item	pptx.picture.artistic.paint-brush	ペイント ブラシ		disabled		
+pptx	shown	ctx:PictureFormat	調整/アート効果	9	item	pptx.picture.artistic.paint-strokes	ペイント ストローク		disabled		
+pptx	shown	ctx:PictureFormat	調整/アート効果	10	item	pptx.picture.artistic.blur	ぼかし		disabled		
+pptx	shown	ctx:PictureFormat	調整/アート効果	11	item	pptx.picture.artistic.glow-diffused	拡散光		disabled		
+pptx	shown	ctx:PictureFormat	調整/アート効果	12	item	pptx.picture.artistic.glow-edges	ネオン		disabled		
+pptx	shown	ctx:PictureFormat	調整/アート効果	13	item	pptx.picture.artistic.glass	ガラス		disabled		
+pptx	shown	ctx:PictureFormat	調整/アート効果	14	item	pptx.picture.artistic.pastels-smooth	パステル調		disabled		
+pptx	shown	ctx:PictureFormat	調整/アート効果	15	item	pptx.picture.artistic.plastic-wrap	ラップフィルム		disabled		
+pptx	shown	ctx:PictureFormat	調整/アート効果	16	item	pptx.picture.artistic.mosaic-bubbles	モザイク バブル		disabled		
+pptx	shown	ctx:PictureFormat	調整/アート効果	17	item	pptx.picture.artistic.texturizer	テクスチャライザー		disabled		
+pptx	shown	ctx:PictureFormat	調整/アート効果	18	item	pptx.picture.artistic.film-grain	粒状フィルム		disabled		
+pptx	shown	ctx:PictureFormat	調整/アート効果	19	item	pptx.picture.artistic.cutout	切り絵		disabled		
+pptx	shown	ctx:PictureFormat	調整/アート効果	20	item	pptx.picture.artistic.photocopy	コピー		disabled		
+pptx	shown	ctx:PictureFormat	調整/アート効果	21	item	pptx.picture.artistic.cement	セメント		disabled		
+pptx	shown	ctx:PictureFormat	調整/アート効果	22	item	pptx.picture.artistic.light-screen	明るい画面		disabled		
+pptx	shown	ctx:PictureFormat		1	item	pptx.3d-model.panel	3D モデルの設定…				
+pptx	shown	ctx:PictureFormat		2	sep
+pptx	shown	ctx:PictureFormat		3	item	pptx.alt-text	代替テキスト…		disabled		
+pptx	shown	ctx:PictureFormat		4	sep
+pptx	shown	ctx:PictureFormat		5	sub	arrange.bring-forward	前面へ移動
+pptx	shown	ctx:PictureFormat	前面へ移動	0	item	arrange.bring-to-front	最前面へ移動	⌥⇧⌘↑			
+pptx	shown	ctx:PictureFormat		6	sub	arrange.send-backward	背面へ移動
+pptx	shown	ctx:PictureFormat	背面へ移動	0	item	arrange.send-to-back	最背面へ移動	⌥⇧⌘↓			
+pptx	shown	ctx:PictureFormat		7	sub	pptx.align	配置
+pptx	shown	ctx:PictureFormat	配置	0	item	arrange.align-left	左揃え		disabled		
+pptx	shown	ctx:PictureFormat	配置	1	item	arrange.align-center	左右中央揃え		disabled		
+pptx	shown	ctx:PictureFormat	配置	2	item	arrange.align-right	右揃え		disabled		
+pptx	shown	ctx:PictureFormat	配置	3	sep
+pptx	shown	ctx:PictureFormat	配置	4	item	arrange.align-top	上揃え		disabled		
+pptx	shown	ctx:PictureFormat	配置	5	item	arrange.align-middle	上下中央揃え		disabled		
+pptx	shown	ctx:PictureFormat	配置	6	item	arrange.align-bottom	下揃え		disabled		
+pptx	shown	ctx:PictureFormat	配置	7	sep
+pptx	shown	ctx:PictureFormat	配置	8	item	pptx.align.to-slide	スライドに合わせる				
+pptx	shown	ctx:PictureFormat		8	sub	pptx.group	グループ化
+pptx	shown	ctx:PictureFormat	グループ化	0	item	pptx.ungroup	グループ解除	⌥⇧⌘G			
+pptx	shown	ctx:PictureFormat		9	sub	pptx.rotate	回転
+pptx	shown	ctx:PictureFormat	回転	0	item	pptx.rotate.right	右に 90° 回転				
+pptx	shown	ctx:PictureFormat	回転	1	item	pptx.rotate.left	左に 90° 回転				
+pptx	shown	ctx:PictureFormat	回転	2	sep
+pptx	shown	ctx:PictureFormat	回転	3	item	pptx.rotate.flip-h	左右に反転				
+pptx	shown	ctx:PictureFormat	回転	4	item	pptx.rotate.flip-v	上下に反転				
+pptx	shown	ctx:PictureFormat		10	sep
+pptx	shown	ctx:PictureFormat		11	sub	pptx.chrome.crop-picture	menu.group.crop
+pptx	shown	ctx:PictureFormat	menu.group.crop	0	item	pptx.crop.mode	_shell.crop-mode		disabled		
+pptx	shown	ctx:PictureFormat	menu.group.crop	1	sub	pptx.crop.aspect	縦横比
+pptx	shown	ctx:PictureFormat	menu.group.crop/縦横比	0	item	pptx.crop.aspect.1-1	1:1（正方形）		disabled		
+pptx	shown	ctx:PictureFormat	menu.group.crop/縦横比	1	sep
+pptx	shown	ctx:PictureFormat	menu.group.crop/縦横比	2	sub	pptx.crop.aspect.portrait	縦
+pptx	shown	ctx:PictureFormat	menu.group.crop/縦横比/縦	0	item	pptx.crop.aspect.2-3	2:3		disabled		
+pptx	shown	ctx:PictureFormat	menu.group.crop/縦横比/縦	1	item	pptx.crop.aspect.3-4	3:4		disabled		
+pptx	shown	ctx:PictureFormat	menu.group.crop/縦横比/縦	2	item	pptx.crop.aspect.3-5	3:5		disabled		
+pptx	shown	ctx:PictureFormat	menu.group.crop/縦横比/縦	3	item	pptx.crop.aspect.4-5	4:5		disabled		
+pptx	shown	ctx:PictureFormat	menu.group.crop/縦横比/縦	4	item	pptx.crop.aspect.9-16	9:16		disabled		
+pptx	shown	ctx:PictureFormat	menu.group.crop/縦横比	3	sub	pptx.crop.aspect.landscape	横
+pptx	shown	ctx:PictureFormat	menu.group.crop/縦横比/横	0	item	pptx.crop.aspect.3-2	3:2		disabled		
+pptx	shown	ctx:PictureFormat	menu.group.crop/縦横比/横	1	item	pptx.crop.aspect.4-3	4:3		disabled		
+pptx	shown	ctx:PictureFormat	menu.group.crop/縦横比/横	2	item	pptx.crop.aspect.5-3	5:3		disabled		
+pptx	shown	ctx:PictureFormat	menu.group.crop/縦横比/横	3	item	pptx.crop.aspect.5-4	5:4		disabled		
+pptx	shown	ctx:PictureFormat	menu.group.crop/縦横比/横	4	item	pptx.crop.aspect.16-9	16:9		disabled		
+pptx	shown	ctx:PictureFormat	menu.group.crop/縦横比/横	5	item	pptx.crop.aspect.16-10	16:10		disabled		
+pptx	shown	ctx:PictureFormat	menu.group.crop	2	sub	pptx.crop.shape	図形に合わせて切り抜き
+pptx	shown	ctx:PictureFormat	menu.group.crop/図形に合わせて切り抜き	0	item	pptx.crop.shape.rect	四角形（角丸なし）		disabled		
+pptx	shown	ctx:PictureFormat	menu.group.crop/図形に合わせて切り抜き	1	item	pptx.crop.shape.round-small	角丸四角形（小: 10%）		disabled		
+pptx	shown	ctx:PictureFormat	menu.group.crop/図形に合わせて切り抜き	2	item	pptx.crop.shape.round-medium	角丸四角形（中: 20%）		disabled		
+pptx	shown	ctx:PictureFormat	menu.group.crop/図形に合わせて切り抜き	3	item	pptx.crop.shape.round-large	角丸四角形（大: 33%）		disabled		
+pptx	shown	ctx:PictureFormat	menu.group.crop/図形に合わせて切り抜き	4	item	pptx.crop.shape.round-full	角丸四角形（最大: 50%）		disabled		
+pptx	shown	ctx:PictureFormat	menu.group.crop	3	sep
+pptx	shown	ctx:PictureFormat	menu.group.crop	4	item	pptx.crop.left	左を10%切り抜く		disabled		
+pptx	shown	ctx:PictureFormat	menu.group.crop	5	item	pptx.crop.right	右を10%切り抜く		disabled		
+pptx	shown	ctx:PictureFormat	menu.group.crop	6	item	pptx.crop.top	上を10%切り抜く		disabled		
+pptx	shown	ctx:PictureFormat	menu.group.crop	7	item	pptx.crop.bottom	下を10%切り抜く		disabled		
+pptx	shown	ctx:PictureFormat	menu.group.crop	8	item	pptx.crop.center	四辺を10%切り抜く		disabled		
+pptx	shown	ctx:PictureFormat	menu.group.crop	9	sep
+pptx	shown	ctx:PictureFormat	menu.group.crop	10	item	pptx.crop.custom	トリミングの設定…		disabled		
+pptx	shown	ctx:PictureFormat		12	sub	pptx.wrap.menu	テキストの回り込み
+pptx	shown	ctx:PictureFormat	テキストの回り込み	0	item	pptx.wrap.none	なし		disabled		
+pptx	shown	ctx:PictureFormat	テキストの回り込み	1	item	pptx.wrap.square	四角形		disabled		
+pptx	shown	ctx:PictureFormat	テキストの回り込み	2	item	pptx.wrap.top-bottom	上下		disabled		
+pptx	shown	ctx:PictureFormat	テキストの回り込み	3	sep
+pptx	shown	ctx:PictureFormat	テキストの回り込み	4	item	pptx.wrap.margin-0	余白 0 mm		disabled		
+pptx	shown	ctx:PictureFormat	テキストの回り込み	5	item	pptx.wrap.margin-2	余白 2 mm		disabled		
+pptx	shown	ctx:PictureFormat	テキストの回り込み	6	item	pptx.wrap.margin-5	余白 5 mm		disabled		
+pptx	shown	ctx:PictureFormat	テキストの回り込み	7	item	pptx.wrap.margin-10	余白 10 mm		disabled		
+pptx	shown	ctx:TableDesign		0	item	table.header-row	タイトル行		disabled		
+pptx	shown	ctx:TableDesign		1	item	table.total-row	集計行		disabled		
+pptx	shown	ctx:TableDesign		2	item	table.banded-rows	縞模様 (行)		disabled		
+pptx	shown	ctx:TableDesign		3	item	table.first-column	最初の列		disabled		
+pptx	shown	ctx:TableDesign		4	item	table.last-column	最後の列		disabled		
+pptx	shown	ctx:TableDesign		5	item	table.banded-columns	縞模様 (列)		disabled		
+pptx	shown	ctx:TableDesign		6	sep
+pptx	shown	ctx:TableDesign		7	sub	table.borders	罫線
+pptx	shown	ctx:TableDesign	罫線	0	item	table.borders.all	すべての罫線		disabled		
+pptx	shown	ctx:TableDesign	罫線	1	item	table.borders.none	枠なし		disabled		
+pptx	shown	ctx:TableDesign	罫線	2	sep
+pptx	shown	ctx:TableDesign	罫線	3	item	table.borders.outside	外枠		disabled		
+pptx	shown	ctx:TableDesign	罫線	4	item	table.borders.inside	内側		disabled		
+pptx	shown	ctx:TableDesign	罫線	5	sep
+pptx	shown	ctx:TableDesign	罫線	6	item	table.borders.top	上罫線		disabled		
+pptx	shown	ctx:TableDesign	罫線	7	item	table.borders.bottom	下罫線		disabled		
+pptx	shown	ctx:TableDesign	罫線	8	item	table.borders.left	左罫線		disabled		
+pptx	shown	ctx:TableDesign	罫線	9	item	table.borders.right	右罫線		disabled		
+pptx	shown	ctx:TableDesign	罫線	10	sep
+pptx	shown	ctx:TableDesign	罫線	11	item	table.borders.diagonal-down	斜め罫線（右下がり）		disabled		
+pptx	shown	ctx:TableDesign	罫線	12	item	table.borders.diagonal-up	斜め罫線（右上がり）		disabled		
+pptx	shown	ctx:TableDesign	罫線	13	sep
+pptx	shown	ctx:TableDesign	罫線	14	sub	table.borders.weight	太さ
+pptx	shown	ctx:TableDesign	罫線/太さ	0	item	table.borders.0-5pt	0.5 pt		disabled		
+pptx	shown	ctx:TableDesign	罫線/太さ	1	item	table.borders.1pt	1 pt		disabled		
+pptx	shown	ctx:TableDesign	罫線/太さ	2	item	table.borders.1-5pt	1.5 pt		disabled		
+pptx	shown	ctx:TableDesign	罫線/太さ	3	item	table.borders.2-25pt	2.25 pt		disabled		
+pptx	shown	ctx:TableDesign	罫線/太さ	4	item	table.borders.3pt	3 pt		disabled		
+pptx	shown	ctx:TableDesign	罫線/太さ	5	item	table.borders.4-5pt	4.5 pt		disabled		
+pptx	shown	ctx:TableDesign	罫線/太さ	6	item	table.borders.6pt	6 pt		disabled		
+pptx	shown	ctx:TableDesign	罫線	15	sub	table.borders.color	色
+pptx	shown	ctx:TableDesign	罫線/色	0	palette
+pptx	shown	ctx:TableDesign		8	sep
+pptx	shown	ctx:TableDesign		9	sub	pptx.insert.wordart-styles	ワードアートのスタイル
+pptx	shown	ctx:TableDesign	ワードアートのスタイル	0	item	pptx.insert.wordart.style1	塗りつぶし: 黒、テキスト 1				
+pptx	shown	ctx:TableDesign	ワードアートのスタイル	1	item	pptx.insert.wordart.style2	塗りつぶし: 青、アクセント 1、影				
+pptx	shown	ctx:TableDesign	ワードアートのスタイル	2	item	pptx.insert.wordart.style3	塗りつぶし: オレンジ、アクセント 2、輪郭				
+pptx	shown	ctx:TableDesign	ワードアートのスタイル	3	item	pptx.insert.wordart.style4	塗りつぶし: 白、輪郭: 黒				
+pptx	shown	ctx:TableDesign	ワードアートのスタイル	4	item	pptx.insert.wordart.style5	塗りつぶし: ゴールド、影				
+pptx	shown	ctx:TableDesign	ワードアートのスタイル	5	item	pptx.insert.wordart.style6	塗りつぶし: 青、輪郭: 白、影				
+pptx	shown	ctx:TableLayout		0	item	table.insert-above	上に行を挿入				
+pptx	shown	ctx:TableLayout		1	item	table.insert-below	下に行を挿入				
+pptx	shown	ctx:TableLayout		2	item	table.insert-left	左に列を挿入				
+pptx	shown	ctx:TableLayout		3	item	table.insert-right	右に列を挿入				
+pptx	shown	ctx:TableLayout		4	item	table.remove-row	行を削除				
+pptx	shown	ctx:TableLayout		5	item	table.remove-column	列を削除				
+pptx	shown	ctx:TableLayout		6	item	table.merge	セルの結合（Shift＋クリックで選んだセル）		disabled		
+pptx	shown	ctx:TableLayout		7	item	table.split	セルの分割		disabled		
+pptx	shown	ctx:TableLayout		8	item	table.cell-size	セルのサイズ…		disabled		
+pptx	shown	ctx:TableLayout		9	item	table.distribute-rows	高さを揃える				
+pptx	shown	ctx:TableLayout		10	item	table.distribute-columns	幅を揃える				
+pptx	shown	ctx:TableLayout		11	sep
+pptx	shown	ctx:TableLayout		12	item	edit.delete	削除	⌫	disabled		
+pptx	shown	ctx:TableLayout		13	sep
+pptx	shown	ctx:TableLayout		14	sub	pptx.align	配置
+pptx	shown	ctx:TableLayout	配置	0	item	arrange.align-left	左揃え		disabled		
+pptx	shown	ctx:TableLayout	配置	1	item	arrange.align-center	左右中央揃え		disabled		
+pptx	shown	ctx:TableLayout	配置	2	item	arrange.align-right	右揃え		disabled		
+pptx	shown	ctx:TableLayout	配置	3	sep
+pptx	shown	ctx:TableLayout	配置	4	item	arrange.align-top	上揃え		disabled		
+pptx	shown	ctx:TableLayout	配置	5	item	arrange.align-middle	上下中央揃え		disabled		
+pptx	shown	ctx:TableLayout	配置	6	item	arrange.align-bottom	下揃え		disabled		
+pptx	shown	ctx:TableLayout	配置	7	sep
+pptx	shown	ctx:TableLayout	配置	8	item	pptx.align.to-slide	スライドに合わせる				
+pptx	shown	ctx:TableLayout		15	sep
+pptx	shown	ctx:TableLayout		16	item	arrange.bring-forward	前面へ移動	⌥⌘↑			
+pptx	shown	ctx:TableLayout		17	item	arrange.send-backward	背面へ移動	⌥⌘↓			
+pptx	shown	ctx:ChartDesign		0	sub	pptx.smartart.color	色の変更
+pptx	shown	ctx:ChartDesign	色の変更	0	item	pptx.smartart.color.colorful	カラフル				
+pptx	shown	ctx:ChartDesign	色の変更	1	item	pptx.smartart.color.accent1	アクセント 1 (青)				
+pptx	shown	ctx:ChartDesign	色の変更	2	item	pptx.smartart.color.accent2	アクセント 2 (オレンジ)				
+pptx	shown	ctx:ChartDesign	色の変更	3	item	pptx.smartart.color.accent3	アクセント 3 (緑)				
+pptx	shown	ctx:ChartDesign	色の変更	4	item	pptx.smartart.color.outline	枠線のみ				
+pptx	shown	ctx:ChartDesign		1	sep
+pptx	shown	ctx:ChartDesign		2	item	pptx.chart.data	データの編集…		disabled		
+pptx	shown	ctx:ChartFormat		0	sub	pptx.insert.wordart-styles	ワードアートのスタイル
+pptx	shown	ctx:ChartFormat	ワードアートのスタイル	0	item	pptx.insert.wordart.style1	塗りつぶし: 黒、テキスト 1				
+pptx	shown	ctx:ChartFormat	ワードアートのスタイル	1	item	pptx.insert.wordart.style2	塗りつぶし: 青、アクセント 1、影				
+pptx	shown	ctx:ChartFormat	ワードアートのスタイル	2	item	pptx.insert.wordart.style3	塗りつぶし: オレンジ、アクセント 2、輪郭				
+pptx	shown	ctx:ChartFormat	ワードアートのスタイル	3	item	pptx.insert.wordart.style4	塗りつぶし: 白、輪郭: 黒				
+pptx	shown	ctx:ChartFormat	ワードアートのスタイル	4	item	pptx.insert.wordart.style5	塗りつぶし: ゴールド、影				
+pptx	shown	ctx:ChartFormat	ワードアートのスタイル	5	item	pptx.insert.wordart.style6	塗りつぶし: 青、輪郭: 白、影				
+pptx	shown	ctx:ChartFormat		1	item	pptx.alt-text	代替テキスト…		disabled		
+pptx	shown	ctx:ChartFormat		2	sep
+pptx	shown	ctx:ChartFormat		3	item	arrange.bring-forward	前面へ移動	⌥⌘↑			
+pptx	shown	ctx:ChartFormat		4	item	arrange.send-backward	背面へ移動	⌥⌘↓			
+pptx	shown	ctx:ChartFormat		5	sub	pptx.align	配置
+pptx	shown	ctx:ChartFormat	配置	0	item	arrange.align-left	左揃え		disabled		
+pptx	shown	ctx:ChartFormat	配置	1	item	arrange.align-center	左右中央揃え		disabled		
+pptx	shown	ctx:ChartFormat	配置	2	item	arrange.align-right	右揃え		disabled		
+pptx	shown	ctx:ChartFormat	配置	3	sep
+pptx	shown	ctx:ChartFormat	配置	4	item	arrange.align-top	上揃え		disabled		
+pptx	shown	ctx:ChartFormat	配置	5	item	arrange.align-middle	上下中央揃え		disabled		
+pptx	shown	ctx:ChartFormat	配置	6	item	arrange.align-bottom	下揃え		disabled		
+pptx	shown	ctx:ChartFormat	配置	7	sep
+pptx	shown	ctx:ChartFormat	配置	8	item	pptx.align.to-slide	スライドに合わせる				
+pptx	shown	ctx:SmartArtDesign		0	item	pptx.smartart.add-shape	SmartArt に項目を追加				
+pptx	shown	ctx:SmartArtDesign		1	item	pptx.smartart.promote	レベル上げ				
+pptx	shown	ctx:SmartArtDesign		2	item	pptx.smartart.demote	レベル下げ				
+pptx	shown	ctx:SmartArtDesign		3	item	pptx.smartart.move-up	上へ移動				
+pptx	shown	ctx:SmartArtDesign		4	item	pptx.smartart.move-down	下へ移動				
+pptx	shown	ctx:SmartArtDesign		5	sep
+pptx	shown	ctx:SmartArtDesign		6	sub	pptx.smartart.change-layout	レイアウトの変更
+pptx	shown	ctx:SmartArtDesign	レイアウトの変更	0	item	pptx.smartart.layout.list	基本ブロック リスト				
+pptx	shown	ctx:SmartArtDesign	レイアウトの変更	1	item	pptx.smartart.layout.vlist	縦方向リスト				
+pptx	shown	ctx:SmartArtDesign	レイアウトの変更	2	item	pptx.smartart.layout.process	基本手順				
+pptx	shown	ctx:SmartArtDesign	レイアウトの変更	3	item	pptx.smartart.layout.chevron	連続山形矢印				
+pptx	shown	ctx:SmartArtDesign	レイアウトの変更	4	item	pptx.smartart.layout.cycle	基本循環				
+pptx	shown	ctx:SmartArtDesign	レイアウトの変更	5	item	pptx.smartart.layout.hierarchy	組織図				
+pptx	shown	ctx:SmartArtDesign	レイアウトの変更	6	item	pptx.smartart.layout.relationship	基本集合関係				
+pptx	shown	ctx:SmartArtDesign	レイアウトの変更	7	item	pptx.smartart.layout.matrix	基本マトリックス				
+pptx	shown	ctx:SmartArtDesign	レイアウトの変更	8	item	pptx.smartart.layout.pyramid	基本ピラミッド				
+pptx	shown	ctx:SmartArtDesign	レイアウトの変更	9	item	pptx.smartart.layout.picture	画像付きリスト				
+pptx	shown	ctx:SmartArtDesign		7	sub	pptx.smartart.color	色の変更
+pptx	shown	ctx:SmartArtDesign	色の変更	0	item	pptx.smartart.color.colorful	カラフル				
+pptx	shown	ctx:SmartArtDesign	色の変更	1	item	pptx.smartart.color.accent1	アクセント 1 (青)				
+pptx	shown	ctx:SmartArtDesign	色の変更	2	item	pptx.smartart.color.accent2	アクセント 2 (オレンジ)				
+pptx	shown	ctx:SmartArtDesign	色の変更	3	item	pptx.smartart.color.accent3	アクセント 3 (緑)				
+pptx	shown	ctx:SmartArtDesign	色の変更	4	item	pptx.smartart.color.outline	枠線のみ				
+pptx	shown	ctx:SmartArtDesign		8	sep
+pptx	shown	ctx:SmartArtDesign		9	sub	menu.group.convert	変換
+pptx	shown	ctx:SmartArtDesign	変換	0	item	pptx.picture.convert-to-shape	図形に変換		disabled		
+pptx	shown	ctx:SmartArtFormat		0	sub	pptx.insert.wordart-styles	ワードアートのスタイル
+pptx	shown	ctx:SmartArtFormat	ワードアートのスタイル	0	item	pptx.insert.wordart.style1	塗りつぶし: 黒、テキスト 1				
+pptx	shown	ctx:SmartArtFormat	ワードアートのスタイル	1	item	pptx.insert.wordart.style2	塗りつぶし: 青、アクセント 1、影				
+pptx	shown	ctx:SmartArtFormat	ワードアートのスタイル	2	item	pptx.insert.wordart.style3	塗りつぶし: オレンジ、アクセント 2、輪郭				
+pptx	shown	ctx:SmartArtFormat	ワードアートのスタイル	3	item	pptx.insert.wordart.style4	塗りつぶし: 白、輪郭: 黒				
+pptx	shown	ctx:SmartArtFormat	ワードアートのスタイル	4	item	pptx.insert.wordart.style5	塗りつぶし: ゴールド、影				
+pptx	shown	ctx:SmartArtFormat	ワードアートのスタイル	5	item	pptx.insert.wordart.style6	塗りつぶし: 青、輪郭: 白、影				
+pptx	shown	ctx:SmartArtFormat		1	sep
+pptx	shown	ctx:SmartArtFormat		2	item	pptx.alt-text	代替テキスト…		disabled		
+pptx	shown	ctx:SmartArtFormat		3	item	arrange.bring-forward	前面へ移動	⌥⌘↑			
+pptx	shown	ctx:SmartArtFormat		4	item	arrange.send-backward	背面へ移動	⌥⌘↓			
+pptx	shown	ctx:SmartArtFormat		5	sub	pptx.align	配置
+pptx	shown	ctx:SmartArtFormat	配置	0	item	arrange.align-left	左揃え		disabled		
+pptx	shown	ctx:SmartArtFormat	配置	1	item	arrange.align-center	左右中央揃え		disabled		
+pptx	shown	ctx:SmartArtFormat	配置	2	item	arrange.align-right	右揃え		disabled		
+pptx	shown	ctx:SmartArtFormat	配置	3	sep
+pptx	shown	ctx:SmartArtFormat	配置	4	item	arrange.align-top	上揃え		disabled		
+pptx	shown	ctx:SmartArtFormat	配置	5	item	arrange.align-middle	上下中央揃え		disabled		
+pptx	shown	ctx:SmartArtFormat	配置	6	item	arrange.align-bottom	下揃え		disabled		
+pptx	shown	ctx:SmartArtFormat	配置	7	sep
+pptx	shown	ctx:SmartArtFormat	配置	8	item	pptx.align.to-slide	スライドに合わせる				
+pptx	shown	ctx:VideoFormat		0	item	pptx.video.reset-effects	ビデオのリセット		disabled		
+pptx	shown	ctx:VideoFormat		1	sep
+pptx	shown	ctx:VideoFormat		2	sub	pptx.video.styles	ビデオ スタイル
+pptx	shown	ctx:VideoFormat	ビデオ スタイル	0	item	pptx.video.style.none	スタイルなし		disabled		
+pptx	shown	ctx:VideoFormat	ビデオ スタイル	1	sep
+pptx	shown	ctx:VideoFormat	ビデオ スタイル	2	item	pptx.video.style.simple-white	シンプル枠 (白)		disabled		
+pptx	shown	ctx:VideoFormat	ビデオ スタイル	3	item	pptx.video.style.simple-black	シンプル枠 (黒)		disabled		
+pptx	shown	ctx:VideoFormat	ビデオ スタイル	4	item	pptx.video.style.rounded	角丸四角形		disabled		
+pptx	shown	ctx:VideoFormat	ビデオ スタイル	5	item	pptx.video.style.rounded-frame	角丸枠		disabled		
+pptx	shown	ctx:VideoFormat	ビデオ スタイル	6	item	pptx.video.style.shadow	ドロップ シャドウ		disabled		
+pptx	shown	ctx:VideoFormat	ビデオ スタイル	7	item	pptx.video.style.reflection	反射		disabled		
+pptx	shown	ctx:VideoFormat	ビデオ スタイル	8	item	pptx.video.style.rounded-reflection	角丸反射		disabled		
+pptx	shown	ctx:VideoFormat	ビデオ スタイル	9	item	pptx.video.style.rounded-shadow	角丸影		disabled		
+pptx	shown	ctx:VideoFormat	ビデオ スタイル	10	item	pptx.video.style.soft-edge	ソフト エッジ		disabled		
+pptx	shown	ctx:VideoFormat		3	sub	pptx.video.shape	ビデオの図形
+pptx	shown	ctx:VideoFormat	ビデオの図形	0	item	pptx.crop.shape.rect	四角形（角丸なし）		disabled		
+pptx	shown	ctx:VideoFormat	ビデオの図形	1	item	pptx.crop.shape.round-small	角丸四角形（小: 10%）		disabled		
+pptx	shown	ctx:VideoFormat	ビデオの図形	2	item	pptx.crop.shape.round-medium	角丸四角形（中: 20%）		disabled		
+pptx	shown	ctx:VideoFormat	ビデオの図形	3	item	pptx.crop.shape.round-large	角丸四角形（大: 33%）		disabled		
+pptx	shown	ctx:VideoFormat	ビデオの図形	4	item	pptx.crop.shape.round-full	角丸四角形（最大: 50%）		disabled		
+pptx	shown	ctx:VideoFormat		4	sep
+pptx	shown	ctx:VideoFormat		5	sub	pptx.media.compress	メディアの圧縮
+pptx	shown	ctx:VideoFormat	メディアの圧縮	0	item	pptx.media.compress-1080p	Full HD (1080p)				
+pptx	shown	ctx:VideoFormat	メディアの圧縮	1	item	pptx.media.compress-720p	HD (720p)				
+pptx	shown	ctx:VideoFormat	メディアの圧縮	2	item	pptx.media.compress-480p	標準 (480p)				
+pptx	shown	ctx:VideoFormat	メディアの圧縮	3	item	pptx.media.optimize-compatibility	互換性の最適化				
+pptx	shown	ctx:VideoFormat		6	item	pptx.alt-text	代替テキスト…		disabled		
+pptx	shown	ctx:VideoFormat		7	item	arrange.bring-forward	前面へ移動	⌥⌘↑			
+pptx	shown	ctx:VideoFormat		8	item	arrange.send-backward	背面へ移動	⌥⌘↓			
+pptx	shown	ctx:VideoFormat		9	sub	pptx.align	配置
+pptx	shown	ctx:VideoFormat	配置	0	item	arrange.align-left	左揃え		disabled		
+pptx	shown	ctx:VideoFormat	配置	1	item	arrange.align-center	左右中央揃え		disabled		
+pptx	shown	ctx:VideoFormat	配置	2	item	arrange.align-right	右揃え		disabled		
+pptx	shown	ctx:VideoFormat	配置	3	sep
+pptx	shown	ctx:VideoFormat	配置	4	item	arrange.align-top	上揃え		disabled		
+pptx	shown	ctx:VideoFormat	配置	5	item	arrange.align-middle	上下中央揃え		disabled		
+pptx	shown	ctx:VideoFormat	配置	6	item	arrange.align-bottom	下揃え		disabled		
+pptx	shown	ctx:VideoFormat	配置	7	sep
+pptx	shown	ctx:VideoFormat	配置	8	item	pptx.align.to-slide	スライドに合わせる				
+pptx	shown	ctx:VideoFormat		10	sub	pptx.clip.trim	トリミング
+pptx	shown	ctx:VideoFormat	トリミング	0	item	pptx.clip.trim.none	トリミングなし		disabled	checked	
+pptx	shown	ctx:VideoFormat	トリミング	1	item	pptx.clip.trim.start-1s	最初の 1 秒をカット		disabled		
+pptx	shown	ctx:VideoFormat	トリミング	2	item	pptx.clip.trim.start-2s	最初の 2 秒をカット		disabled		
+pptx	shown	ctx:VideoFormat	トリミング	3	item	pptx.clip.trim.start-5s	最初の 5 秒をカット		disabled		
+pptx	shown	ctx:VideoFormat	トリミング	4	item	pptx.clip.trim.first-5s	最初の 5 秒のみ		disabled		
+pptx	shown	ctx:VideoFormat	トリミング	5	item	pptx.clip.trim.first-10s	最初の 10 秒のみ		disabled		
+pptx	shown	ctx:VideoFormat		11	sub	pptx.wrap.menu	テキストの回り込み
+pptx	shown	ctx:VideoFormat	テキストの回り込み	0	item	pptx.wrap.none	なし		disabled		
+pptx	shown	ctx:VideoFormat	テキストの回り込み	1	item	pptx.wrap.square	四角形		disabled		
+pptx	shown	ctx:VideoFormat	テキストの回り込み	2	item	pptx.wrap.top-bottom	上下		disabled		
+pptx	shown	ctx:VideoFormat	テキストの回り込み	3	sep
+pptx	shown	ctx:VideoFormat	テキストの回り込み	4	item	pptx.wrap.margin-0	余白 0 mm		disabled		
+pptx	shown	ctx:VideoFormat	テキストの回り込み	5	item	pptx.wrap.margin-2	余白 2 mm		disabled		
+pptx	shown	ctx:VideoFormat	テキストの回り込み	6	item	pptx.wrap.margin-5	余白 5 mm		disabled		
+pptx	shown	ctx:VideoFormat	テキストの回り込み	7	item	pptx.wrap.margin-10	余白 10 mm		disabled		
+pptx	shown	ctx:VideoPlayback		0	item	pptx.clip.play	再生/一時停止		disabled		
+pptx	shown	ctx:VideoPlayback		1	sep
+pptx	shown	ctx:VideoPlayback		2	item	pptx.clip.bookmark.add	ブックマークの追加		disabled		
+pptx	shown	ctx:VideoPlayback		3	sep
+pptx	shown	ctx:VideoPlayback		4	sub	pptx.clip.volume	音量
+pptx	shown	ctx:VideoPlayback	音量	0	item	pptx.clip.volume.high	高		disabled	checked	
+pptx	shown	ctx:VideoPlayback	音量	1	item	pptx.clip.volume.medium	中		disabled		
+pptx	shown	ctx:VideoPlayback	音量	2	item	pptx.clip.volume.low	低		disabled		
+pptx	shown	ctx:VideoPlayback	音量	3	item	pptx.clip.volume.mute	ミュート		disabled		
+pptx	shown	ctx:VideoPlayback		5	sub	pptx.clip.start	開始
+pptx	shown	ctx:VideoPlayback	開始	0	item	pptx.clip.start.on-click	クリック時		disabled	checked	
+pptx	shown	ctx:VideoPlayback	開始	1	item	pptx.clip.start.auto	自動		disabled		
+pptx	shown	ctx:VideoPlayback		6	item	pptx.clip.fullscreen	全画面再生		disabled		
+pptx	shown	ctx:VideoPlayback		7	item	pptx.clip.loop	停止するまで繰り返す		disabled		
+pptx	shown	ctx:VideoPlayback		8	item	pptx.clip.rewind	再生が終了したら巻き戻す		disabled		
+pptx	shown	ctx:VideoPlayback		9	sep
+pptx	shown	ctx:VideoPlayback		10	item	pptx.clip.caption.add	字幕の挿入…		disabled		
+pptx	shown	ctx:SlideMaster		0	item	edit.delete	削除	⌫	disabled		
+pptx	shown	ctx:SlideMaster		1	item	pptx.layout.master.rename	マスター名の変更…				
+pptx	hidden	ctx:ShapeFormat		0	sub	pptx.merge	図形の結合
+pptx	hidden	ctx:ShapeFormat	図形の結合	0	item	pptx.merge.union	接合		disabled		
+pptx	hidden	ctx:ShapeFormat	図形の結合	1	item	pptx.merge.combine	合成		disabled		
+pptx	hidden	ctx:ShapeFormat	図形の結合	2	item	pptx.merge.fragment	切り出し		disabled		
+pptx	hidden	ctx:ShapeFormat	図形の結合	3	item	pptx.merge.intersect	重なり抽出		disabled		
+pptx	hidden	ctx:ShapeFormat	図形の結合	4	item	pptx.merge.subtract	型抜き/合成		disabled		
+pptx	hidden	ctx:ShapeFormat		1	sub	menu.group.change-shape	図形の変更
+pptx	hidden	ctx:ShapeFormat	図形の変更	0	item	shape.rect	四角形				
+pptx	hidden	ctx:ShapeFormat		2	item	pptx.edit-points	頂点の編集				
+pptx	hidden	ctx:ShapeFormat		3	sep
+pptx	hidden	ctx:ShapeFormat		4	item	pptx.fill.custom	線形グラデーションの設定…		disabled		
+pptx	hidden	ctx:ShapeFormat		5	sub	pptx.shadow	図形の外側の影
+pptx	hidden	ctx:ShapeFormat	図形の外側の影	0	item	pptx.shadow.none	外側の影なし		disabled		
+pptx	hidden	ctx:ShapeFormat	図形の外側の影	1	item	pptx.shadow.right	右・4 pt		disabled		
+pptx	hidden	ctx:ShapeFormat	図形の外側の影	2	item	pptx.shadow.diagonal	右下・4 pt		disabled		
+pptx	hidden	ctx:ShapeFormat	図形の外側の影	3	item	pptx.shadow.soft	右下・ぼかし4 pt		disabled		
+pptx	hidden	ctx:ShapeFormat		6	sep
+pptx	hidden	ctx:ShapeFormat		7	sub	pptx.insert.wordart-styles	ワードアートのスタイル
+pptx	hidden	ctx:ShapeFormat	ワードアートのスタイル	0	item	pptx.insert.wordart.style1	塗りつぶし: 黒、テキスト 1				
+pptx	hidden	ctx:ShapeFormat	ワードアートのスタイル	1	item	pptx.insert.wordart.style2	塗りつぶし: 青、アクセント 1、影				
+pptx	hidden	ctx:ShapeFormat	ワードアートのスタイル	2	item	pptx.insert.wordart.style3	塗りつぶし: オレンジ、アクセント 2、輪郭				
+pptx	hidden	ctx:ShapeFormat	ワードアートのスタイル	3	item	pptx.insert.wordart.style4	塗りつぶし: 白、輪郭: 黒				
+pptx	hidden	ctx:ShapeFormat	ワードアートのスタイル	4	item	pptx.insert.wordart.style5	塗りつぶし: ゴールド、影				
+pptx	hidden	ctx:ShapeFormat	ワードアートのスタイル	5	item	pptx.insert.wordart.style6	塗りつぶし: 青、輪郭: 白、影				
+pptx	hidden	ctx:ShapeFormat	ワードアートのスタイル	6	sub	pptx.text-outline	文字の輪郭
+pptx	hidden	ctx:ShapeFormat	ワードアートのスタイル/文字の輪郭	0	palette
+pptx	hidden	ctx:ShapeFormat	ワードアートのスタイル/文字の輪郭	1	sep
+pptx	hidden	ctx:ShapeFormat	ワードアートのスタイル/文字の輪郭	2	sub	pptx.text-outline.weight	太さ
+pptx	hidden	ctx:ShapeFormat	ワードアートのスタイル/文字の輪郭/太さ	0	item	pptx.text-outline.0-5pt	0.5 pt				
+pptx	hidden	ctx:ShapeFormat	ワードアートのスタイル/文字の輪郭/太さ	1	item	pptx.text-outline.1pt	1 pt				
+pptx	hidden	ctx:ShapeFormat	ワードアートのスタイル/文字の輪郭/太さ	2	item	pptx.text-outline.1-5pt	1.5 pt				
+pptx	hidden	ctx:ShapeFormat	ワードアートのスタイル/文字の輪郭/太さ	3	item	pptx.text-outline.2-25pt	2.25 pt				
+pptx	hidden	ctx:ShapeFormat	ワードアートのスタイル/文字の輪郭/太さ	4	item	pptx.text-outline.3pt	3 pt				
+pptx	hidden	ctx:ShapeFormat	ワードアートのスタイル/文字の輪郭/太さ	5	item	pptx.text-outline.4-5pt	4.5 pt				
+pptx	hidden	ctx:ShapeFormat	ワードアートのスタイル/文字の輪郭/太さ	6	item	pptx.text-outline.6pt	6 pt				
+pptx	hidden	ctx:ShapeFormat	ワードアートのスタイル	7	sub	pptx.text.warp	文字の変形
+pptx	hidden	ctx:ShapeFormat	ワードアートのスタイル/文字の変形	0	item	pptx.text.warp.none	変形なし		disabled	checked	
+pptx	hidden	ctx:ShapeFormat	ワードアートのスタイル/文字の変形	1	sep
+pptx	hidden	ctx:ShapeFormat	ワードアートのスタイル/文字の変形	2	item	pptx.text.warp.plain	四角		disabled		
+pptx	hidden	ctx:ShapeFormat	ワードアートのスタイル/文字の変形	3	item	pptx.text.warp.arch-up	上アーチ		disabled		
+pptx	hidden	ctx:ShapeFormat	ワードアートのスタイル/文字の変形	4	item	pptx.text.warp.arch-down	下アーチ		disabled		
+pptx	hidden	ctx:ShapeFormat	ワードアートのスタイル/文字の変形	5	item	pptx.text.warp.circle	円		disabled		
+pptx	hidden	ctx:ShapeFormat	ワードアートのスタイル/文字の変形	6	item	pptx.text.warp.button	ボタン		disabled		
+pptx	hidden	ctx:ShapeFormat	ワードアートのスタイル/文字の変形	7	item	pptx.text.warp.curve-up	上カーブ		disabled		
+pptx	hidden	ctx:ShapeFormat	ワードアートのスタイル/文字の変形	8	item	pptx.text.warp.curve-down	下カーブ		disabled		
+pptx	hidden	ctx:ShapeFormat	ワードアートのスタイル/文字の変形	9	item	pptx.text.warp.wave1	波 1		disabled		
+pptx	hidden	ctx:ShapeFormat	ワードアートのスタイル/文字の変形	10	item	pptx.text.warp.wave2	波 2		disabled		
+pptx	hidden	ctx:ShapeFormat	ワードアートのスタイル/文字の変形	11	item	pptx.text.warp.double-wave1	二重波 1		disabled		
+pptx	hidden	ctx:ShapeFormat	ワードアートのスタイル/文字の変形	12	item	pptx.text.warp.inflate	膨張		disabled		
+pptx	hidden	ctx:ShapeFormat	ワードアートのスタイル/文字の変形	13	item	pptx.text.warp.deflate	収縮		disabled		
+pptx	hidden	ctx:ShapeFormat	ワードアートのスタイル/文字の変形	14	item	pptx.text.warp.stop	停止標識		disabled		
+pptx	hidden	ctx:ShapeFormat	ワードアートのスタイル/文字の変形	15	item	pptx.text.warp.triangle	三角形		disabled		
+pptx	hidden	ctx:ShapeFormat	ワードアートのスタイル/文字の変形	16	item	pptx.text.warp.triangle-inverted	逆三角形		disabled		
+pptx	hidden	ctx:ShapeFormat	ワードアートのスタイル/文字の変形	17	item	pptx.text.warp.chevron	山形		disabled		
+pptx	hidden	ctx:ShapeFormat	ワードアートのスタイル/文字の変形	18	item	pptx.text.warp.chevron-inverted	逆山形		disabled		
+pptx	hidden	ctx:ShapeFormat	ワードアートのスタイル/文字の変形	19	item	pptx.text.warp.fade-right	右フェード		disabled		
+pptx	hidden	ctx:ShapeFormat	ワードアートのスタイル/文字の変形	20	item	pptx.text.warp.fade-left	左フェード		disabled		
+pptx	hidden	ctx:ShapeFormat	ワードアートのスタイル/文字の変形	21	item	pptx.text.warp.fade-up	上フェード		disabled		
+pptx	hidden	ctx:ShapeFormat	ワードアートのスタイル/文字の変形	22	item	pptx.text.warp.fade-down	下フェード		disabled		
+pptx	hidden	ctx:ShapeFormat		8	item	pptx.text.insets-custom	内部余白と文字倍率…		disabled		
+pptx	hidden	ctx:ShapeFormat		9	sub	pptx.text.columns	段組み
+pptx	hidden	ctx:ShapeFormat	段組み	0	item	pptx.text.columns.1	1 段		disabled	checked	
+pptx	hidden	ctx:ShapeFormat	段組み	1	item	pptx.text.columns.2	2 段		disabled		
+pptx	hidden	ctx:ShapeFormat	段組み	2	item	pptx.text.columns.3	3 段		disabled		
+pptx	hidden	ctx:ShapeFormat	段組み	3	item	pptx.text.columns.4	4 段		disabled		
+pptx	hidden	ctx:ShapeFormat	段組み	4	sep
+pptx	hidden	ctx:ShapeFormat	段組み	5	sub	pptx.text.columns.spacing	段の間隔
+pptx	hidden	ctx:ShapeFormat	段組み/段の間隔	0	item	pptx.text.columns.spacing.0	0 cm		disabled	checked	
+pptx	hidden	ctx:ShapeFormat	段組み/段の間隔	1	item	pptx.text.columns.spacing.0-5cm	0.5 cm		disabled		
+pptx	hidden	ctx:ShapeFormat	段組み/段の間隔	2	item	pptx.text.columns.spacing.1cm	1 cm		disabled		
+pptx	hidden	ctx:ShapeFormat	段組み/段の間隔	3	item	pptx.text.columns.spacing.2cm	2 cm		disabled		
+pptx	hidden	ctx:ShapeFormat		10	item	paragraph.reading-order-left-to-right	左から右へ記述する		disabled		
+pptx	hidden	ctx:ShapeFormat		11	item	paragraph.reading-order-right-to-left	右から左へ記述する		disabled		
+pptx	hidden	ctx:ShapeFormat		12	item	pptx.alt-text	代替テキスト…		disabled		
+pptx	hidden	ctx:ShapeFormat		13	item	pptx.default-shape	既定の図形（線）に設定		disabled		
+pptx	hidden	ctx:ShapeFormat		14	sep
+pptx	hidden	ctx:ShapeFormat		15	sub	arrange.bring-forward	前面へ移動
+pptx	hidden	ctx:ShapeFormat	前面へ移動	0	item	arrange.bring-to-front	最前面へ移動	⌥⇧⌘↑			
+pptx	hidden	ctx:ShapeFormat		16	sub	arrange.send-backward	背面へ移動
+pptx	hidden	ctx:ShapeFormat	背面へ移動	0	item	arrange.send-to-back	最背面へ移動	⌥⇧⌘↓			
+pptx	hidden	ctx:ShapeFormat		17	sub	pptx.align	配置
+pptx	hidden	ctx:ShapeFormat	配置	0	item	arrange.align-left	左揃え		disabled		
+pptx	hidden	ctx:ShapeFormat	配置	1	item	arrange.align-center	左右中央揃え		disabled		
+pptx	hidden	ctx:ShapeFormat	配置	2	item	arrange.align-right	右揃え		disabled		
+pptx	hidden	ctx:ShapeFormat	配置	3	sep
+pptx	hidden	ctx:ShapeFormat	配置	4	item	arrange.align-top	上揃え		disabled		
+pptx	hidden	ctx:ShapeFormat	配置	5	item	arrange.align-middle	上下中央揃え		disabled		
+pptx	hidden	ctx:ShapeFormat	配置	6	item	arrange.align-bottom	下揃え		disabled		
+pptx	hidden	ctx:ShapeFormat	配置	7	sep
+pptx	hidden	ctx:ShapeFormat	配置	8	item	pptx.align.to-slide	スライドに合わせる				
+pptx	hidden	ctx:ShapeFormat		18	sub	pptx.group	グループ化
+pptx	hidden	ctx:ShapeFormat	グループ化	0	item	pptx.ungroup	グループ解除	⌥⇧⌘G			
+pptx	hidden	ctx:ShapeFormat		19	sub	pptx.rotate	回転
+pptx	hidden	ctx:ShapeFormat	回転	0	item	pptx.rotate.right	右に 90° 回転				
+pptx	hidden	ctx:ShapeFormat	回転	1	item	pptx.rotate.left	左に 90° 回転				
+pptx	hidden	ctx:ShapeFormat	回転	2	sep
+pptx	hidden	ctx:ShapeFormat	回転	3	item	pptx.rotate.flip-h	左右に反転				
+pptx	hidden	ctx:ShapeFormat	回転	4	item	pptx.rotate.flip-v	上下に反転				
+pptx	hidden	ctx:ShapeFormat		20	sep
+pptx	hidden	ctx:ShapeFormat		21	item	pptx.format-shape	図形の書式設定…		disabled		
+pptx	hidden	ctx:ShapeFormat		22	item	pptx.frame.settings	サイズと位置…		disabled		
+pptx	hidden	ctx:ShapeFormat		23	item	pptx.wrap.ignore	回り込みを無視する		disabled		
+pptx	hidden	ctx:ShapeFormat		24	sub	pptx.chain.menu	テキスト ボックスの連結
+pptx	hidden	ctx:ShapeFormat	テキスト ボックスの連結	0	item	pptx.chain.link	連結を作成		disabled		
+pptx	hidden	ctx:ShapeFormat	テキスト ボックスの連結	1	item	pptx.chain.unlink	連結を解除		disabled		
+pptx	hidden	ctx:ShapeFormat	テキスト ボックスの連結	2	item	pptx.chain.next	次のボックスへ		disabled		
+pptx	hidden	ctx:ShapeFormat	テキスト ボックスの連結	3	item	pptx.chain.previous	前のボックスへ		disabled		
+pptx	hidden	ctx:PictureFormat		0	sub	menu.group.adjust	調整
+pptx	hidden	ctx:PictureFormat	調整	0	sub	pptx.picture.artistic-effect	アート効果
+pptx	hidden	ctx:PictureFormat	調整/アート効果	0	item	pptx.picture.artistic.none	なし		disabled		
+pptx	hidden	ctx:PictureFormat	調整/アート効果	1	item	pptx.picture.artistic.marker	マーカー		disabled		
+pptx	hidden	ctx:PictureFormat	調整/アート効果	2	item	pptx.picture.artistic.chalk-sketch	チョークスケッチ		disabled		
+pptx	hidden	ctx:PictureFormat	調整/アート効果	3	item	pptx.picture.artistic.crisscross-etching	網目		disabled		
+pptx	hidden	ctx:PictureFormat	調整/アート効果	4	item	pptx.picture.artistic.pencil-grayscale	鉛筆（グレースケール）		disabled		
+pptx	hidden	ctx:PictureFormat	調整/アート効果	5	item	pptx.picture.artistic.pencil-sketch	鉛筆スケッチ		disabled		
+pptx	hidden	ctx:PictureFormat	調整/アート効果	6	item	pptx.picture.artistic.line-drawing	線画		disabled		
+pptx	hidden	ctx:PictureFormat	調整/アート効果	7	item	pptx.picture.artistic.watercolor-sponge	水彩スポンジ		disabled		
+pptx	hidden	ctx:PictureFormat	調整/アート効果	8	item	pptx.picture.artistic.paint-brush	ペイント ブラシ		disabled		
+pptx	hidden	ctx:PictureFormat	調整/アート効果	9	item	pptx.picture.artistic.paint-strokes	ペイント ストローク		disabled		
+pptx	hidden	ctx:PictureFormat	調整/アート効果	10	item	pptx.picture.artistic.blur	ぼかし		disabled		
+pptx	hidden	ctx:PictureFormat	調整/アート効果	11	item	pptx.picture.artistic.glow-diffused	拡散光		disabled		
+pptx	hidden	ctx:PictureFormat	調整/アート効果	12	item	pptx.picture.artistic.glow-edges	ネオン		disabled		
+pptx	hidden	ctx:PictureFormat	調整/アート効果	13	item	pptx.picture.artistic.glass	ガラス		disabled		
+pptx	hidden	ctx:PictureFormat	調整/アート効果	14	item	pptx.picture.artistic.pastels-smooth	パステル調		disabled		
+pptx	hidden	ctx:PictureFormat	調整/アート効果	15	item	pptx.picture.artistic.plastic-wrap	ラップフィルム		disabled		
+pptx	hidden	ctx:PictureFormat	調整/アート効果	16	item	pptx.picture.artistic.mosaic-bubbles	モザイク バブル		disabled		
+pptx	hidden	ctx:PictureFormat	調整/アート効果	17	item	pptx.picture.artistic.texturizer	テクスチャライザー		disabled		
+pptx	hidden	ctx:PictureFormat	調整/アート効果	18	item	pptx.picture.artistic.film-grain	粒状フィルム		disabled		
+pptx	hidden	ctx:PictureFormat	調整/アート効果	19	item	pptx.picture.artistic.cutout	切り絵		disabled		
+pptx	hidden	ctx:PictureFormat	調整/アート効果	20	item	pptx.picture.artistic.photocopy	コピー		disabled		
+pptx	hidden	ctx:PictureFormat	調整/アート効果	21	item	pptx.picture.artistic.cement	セメント		disabled		
+pptx	hidden	ctx:PictureFormat	調整/アート効果	22	item	pptx.picture.artistic.light-screen	明るい画面		disabled		
+pptx	hidden	ctx:PictureFormat		1	item	pptx.3d-model.panel	3D モデルの設定…				
+pptx	hidden	ctx:PictureFormat		2	sep
+pptx	hidden	ctx:PictureFormat		3	item	pptx.alt-text	代替テキスト…		disabled		
+pptx	hidden	ctx:PictureFormat		4	sep
+pptx	hidden	ctx:PictureFormat		5	sub	arrange.bring-forward	前面へ移動
+pptx	hidden	ctx:PictureFormat	前面へ移動	0	item	arrange.bring-to-front	最前面へ移動	⌥⇧⌘↑			
+pptx	hidden	ctx:PictureFormat		6	sub	arrange.send-backward	背面へ移動
+pptx	hidden	ctx:PictureFormat	背面へ移動	0	item	arrange.send-to-back	最背面へ移動	⌥⇧⌘↓			
+pptx	hidden	ctx:PictureFormat		7	sub	pptx.align	配置
+pptx	hidden	ctx:PictureFormat	配置	0	item	arrange.align-left	左揃え		disabled		
+pptx	hidden	ctx:PictureFormat	配置	1	item	arrange.align-center	左右中央揃え		disabled		
+pptx	hidden	ctx:PictureFormat	配置	2	item	arrange.align-right	右揃え		disabled		
+pptx	hidden	ctx:PictureFormat	配置	3	sep
+pptx	hidden	ctx:PictureFormat	配置	4	item	arrange.align-top	上揃え		disabled		
+pptx	hidden	ctx:PictureFormat	配置	5	item	arrange.align-middle	上下中央揃え		disabled		
+pptx	hidden	ctx:PictureFormat	配置	6	item	arrange.align-bottom	下揃え		disabled		
+pptx	hidden	ctx:PictureFormat	配置	7	sep
+pptx	hidden	ctx:PictureFormat	配置	8	item	pptx.align.to-slide	スライドに合わせる				
+pptx	hidden	ctx:PictureFormat		8	sub	pptx.group	グループ化
+pptx	hidden	ctx:PictureFormat	グループ化	0	item	pptx.ungroup	グループ解除	⌥⇧⌘G			
+pptx	hidden	ctx:PictureFormat		9	sub	pptx.rotate	回転
+pptx	hidden	ctx:PictureFormat	回転	0	item	pptx.rotate.right	右に 90° 回転				
+pptx	hidden	ctx:PictureFormat	回転	1	item	pptx.rotate.left	左に 90° 回転				
+pptx	hidden	ctx:PictureFormat	回転	2	sep
+pptx	hidden	ctx:PictureFormat	回転	3	item	pptx.rotate.flip-h	左右に反転				
+pptx	hidden	ctx:PictureFormat	回転	4	item	pptx.rotate.flip-v	上下に反転				
+pptx	hidden	ctx:PictureFormat		10	sep
+pptx	hidden	ctx:PictureFormat		11	sub	pptx.chrome.crop-picture	menu.group.crop
+pptx	hidden	ctx:PictureFormat	menu.group.crop	0	item	pptx.crop.mode	_shell.crop-mode		disabled		
+pptx	hidden	ctx:PictureFormat	menu.group.crop	1	sub	pptx.crop.aspect	縦横比
+pptx	hidden	ctx:PictureFormat	menu.group.crop/縦横比	0	item	pptx.crop.aspect.1-1	1:1（正方形）		disabled		
+pptx	hidden	ctx:PictureFormat	menu.group.crop/縦横比	1	sep
+pptx	hidden	ctx:PictureFormat	menu.group.crop/縦横比	2	sub	pptx.crop.aspect.portrait	縦
+pptx	hidden	ctx:PictureFormat	menu.group.crop/縦横比/縦	0	item	pptx.crop.aspect.2-3	2:3		disabled		
+pptx	hidden	ctx:PictureFormat	menu.group.crop/縦横比/縦	1	item	pptx.crop.aspect.3-4	3:4		disabled		
+pptx	hidden	ctx:PictureFormat	menu.group.crop/縦横比/縦	2	item	pptx.crop.aspect.3-5	3:5		disabled		
+pptx	hidden	ctx:PictureFormat	menu.group.crop/縦横比/縦	3	item	pptx.crop.aspect.4-5	4:5		disabled		
+pptx	hidden	ctx:PictureFormat	menu.group.crop/縦横比/縦	4	item	pptx.crop.aspect.9-16	9:16		disabled		
+pptx	hidden	ctx:PictureFormat	menu.group.crop/縦横比	3	sub	pptx.crop.aspect.landscape	横
+pptx	hidden	ctx:PictureFormat	menu.group.crop/縦横比/横	0	item	pptx.crop.aspect.3-2	3:2		disabled		
+pptx	hidden	ctx:PictureFormat	menu.group.crop/縦横比/横	1	item	pptx.crop.aspect.4-3	4:3		disabled		
+pptx	hidden	ctx:PictureFormat	menu.group.crop/縦横比/横	2	item	pptx.crop.aspect.5-3	5:3		disabled		
+pptx	hidden	ctx:PictureFormat	menu.group.crop/縦横比/横	3	item	pptx.crop.aspect.5-4	5:4		disabled		
+pptx	hidden	ctx:PictureFormat	menu.group.crop/縦横比/横	4	item	pptx.crop.aspect.16-9	16:9		disabled		
+pptx	hidden	ctx:PictureFormat	menu.group.crop/縦横比/横	5	item	pptx.crop.aspect.16-10	16:10		disabled		
+pptx	hidden	ctx:PictureFormat	menu.group.crop	2	sub	pptx.crop.shape	図形に合わせて切り抜き
+pptx	hidden	ctx:PictureFormat	menu.group.crop/図形に合わせて切り抜き	0	item	pptx.crop.shape.rect	四角形（角丸なし）		disabled		
+pptx	hidden	ctx:PictureFormat	menu.group.crop/図形に合わせて切り抜き	1	item	pptx.crop.shape.round-small	角丸四角形（小: 10%）		disabled		
+pptx	hidden	ctx:PictureFormat	menu.group.crop/図形に合わせて切り抜き	2	item	pptx.crop.shape.round-medium	角丸四角形（中: 20%）		disabled		
+pptx	hidden	ctx:PictureFormat	menu.group.crop/図形に合わせて切り抜き	3	item	pptx.crop.shape.round-large	角丸四角形（大: 33%）		disabled		
+pptx	hidden	ctx:PictureFormat	menu.group.crop/図形に合わせて切り抜き	4	item	pptx.crop.shape.round-full	角丸四角形（最大: 50%）		disabled		
+pptx	hidden	ctx:PictureFormat	menu.group.crop	3	sep
+pptx	hidden	ctx:PictureFormat	menu.group.crop	4	item	pptx.crop.left	左を10%切り抜く		disabled		
+pptx	hidden	ctx:PictureFormat	menu.group.crop	5	item	pptx.crop.right	右を10%切り抜く		disabled		
+pptx	hidden	ctx:PictureFormat	menu.group.crop	6	item	pptx.crop.top	上を10%切り抜く		disabled		
+pptx	hidden	ctx:PictureFormat	menu.group.crop	7	item	pptx.crop.bottom	下を10%切り抜く		disabled		
+pptx	hidden	ctx:PictureFormat	menu.group.crop	8	item	pptx.crop.center	四辺を10%切り抜く		disabled		
+pptx	hidden	ctx:PictureFormat	menu.group.crop	9	sep
+pptx	hidden	ctx:PictureFormat	menu.group.crop	10	item	pptx.crop.custom	トリミングの設定…		disabled		
+pptx	hidden	ctx:PictureFormat		12	sub	pptx.wrap.menu	テキストの回り込み
+pptx	hidden	ctx:PictureFormat	テキストの回り込み	0	item	pptx.wrap.none	なし		disabled		
+pptx	hidden	ctx:PictureFormat	テキストの回り込み	1	item	pptx.wrap.square	四角形		disabled		
+pptx	hidden	ctx:PictureFormat	テキストの回り込み	2	item	pptx.wrap.top-bottom	上下		disabled		
+pptx	hidden	ctx:PictureFormat	テキストの回り込み	3	sep
+pptx	hidden	ctx:PictureFormat	テキストの回り込み	4	item	pptx.wrap.margin-0	余白 0 mm		disabled		
+pptx	hidden	ctx:PictureFormat	テキストの回り込み	5	item	pptx.wrap.margin-2	余白 2 mm		disabled		
+pptx	hidden	ctx:PictureFormat	テキストの回り込み	6	item	pptx.wrap.margin-5	余白 5 mm		disabled		
+pptx	hidden	ctx:PictureFormat	テキストの回り込み	7	item	pptx.wrap.margin-10	余白 10 mm		disabled		
+pptx	hidden	ctx:TableDesign		0	item	table.header-row	タイトル行		disabled		
+pptx	hidden	ctx:TableDesign		1	item	table.total-row	集計行		disabled		
+pptx	hidden	ctx:TableDesign		2	item	table.banded-rows	縞模様 (行)		disabled		
+pptx	hidden	ctx:TableDesign		3	item	table.first-column	最初の列		disabled		
+pptx	hidden	ctx:TableDesign		4	item	table.last-column	最後の列		disabled		
+pptx	hidden	ctx:TableDesign		5	item	table.banded-columns	縞模様 (列)		disabled		
+pptx	hidden	ctx:TableDesign		6	sep
+pptx	hidden	ctx:TableDesign		7	sub	table.borders	罫線
+pptx	hidden	ctx:TableDesign	罫線	0	item	table.borders.all	すべての罫線		disabled		
+pptx	hidden	ctx:TableDesign	罫線	1	item	table.borders.none	枠なし		disabled		
+pptx	hidden	ctx:TableDesign	罫線	2	sep
+pptx	hidden	ctx:TableDesign	罫線	3	item	table.borders.outside	外枠		disabled		
+pptx	hidden	ctx:TableDesign	罫線	4	item	table.borders.inside	内側		disabled		
+pptx	hidden	ctx:TableDesign	罫線	5	sep
+pptx	hidden	ctx:TableDesign	罫線	6	item	table.borders.top	上罫線		disabled		
+pptx	hidden	ctx:TableDesign	罫線	7	item	table.borders.bottom	下罫線		disabled		
+pptx	hidden	ctx:TableDesign	罫線	8	item	table.borders.left	左罫線		disabled		
+pptx	hidden	ctx:TableDesign	罫線	9	item	table.borders.right	右罫線		disabled		
+pptx	hidden	ctx:TableDesign	罫線	10	sep
+pptx	hidden	ctx:TableDesign	罫線	11	item	table.borders.diagonal-down	斜め罫線（右下がり）		disabled		
+pptx	hidden	ctx:TableDesign	罫線	12	item	table.borders.diagonal-up	斜め罫線（右上がり）		disabled		
+pptx	hidden	ctx:TableDesign	罫線	13	sep
+pptx	hidden	ctx:TableDesign	罫線	14	sub	table.borders.weight	太さ
+pptx	hidden	ctx:TableDesign	罫線/太さ	0	item	table.borders.0-5pt	0.5 pt		disabled		
+pptx	hidden	ctx:TableDesign	罫線/太さ	1	item	table.borders.1pt	1 pt		disabled		
+pptx	hidden	ctx:TableDesign	罫線/太さ	2	item	table.borders.1-5pt	1.5 pt		disabled		
+pptx	hidden	ctx:TableDesign	罫線/太さ	3	item	table.borders.2-25pt	2.25 pt		disabled		
+pptx	hidden	ctx:TableDesign	罫線/太さ	4	item	table.borders.3pt	3 pt		disabled		
+pptx	hidden	ctx:TableDesign	罫線/太さ	5	item	table.borders.4-5pt	4.5 pt		disabled		
+pptx	hidden	ctx:TableDesign	罫線/太さ	6	item	table.borders.6pt	6 pt		disabled		
+pptx	hidden	ctx:TableDesign	罫線	15	sub	table.borders.color	色
+pptx	hidden	ctx:TableDesign	罫線/色	0	palette
+pptx	hidden	ctx:TableDesign		8	sep
+pptx	hidden	ctx:TableDesign		9	sub	pptx.insert.wordart-styles	ワードアートのスタイル
+pptx	hidden	ctx:TableDesign	ワードアートのスタイル	0	item	pptx.insert.wordart.style1	塗りつぶし: 黒、テキスト 1				
+pptx	hidden	ctx:TableDesign	ワードアートのスタイル	1	item	pptx.insert.wordart.style2	塗りつぶし: 青、アクセント 1、影				
+pptx	hidden	ctx:TableDesign	ワードアートのスタイル	2	item	pptx.insert.wordart.style3	塗りつぶし: オレンジ、アクセント 2、輪郭				
+pptx	hidden	ctx:TableDesign	ワードアートのスタイル	3	item	pptx.insert.wordart.style4	塗りつぶし: 白、輪郭: 黒				
+pptx	hidden	ctx:TableDesign	ワードアートのスタイル	4	item	pptx.insert.wordart.style5	塗りつぶし: ゴールド、影				
+pptx	hidden	ctx:TableDesign	ワードアートのスタイル	5	item	pptx.insert.wordart.style6	塗りつぶし: 青、輪郭: 白、影				
+pptx	hidden	ctx:TableLayout		0	item	table.insert-above	上に行を挿入				
+pptx	hidden	ctx:TableLayout		1	item	table.insert-below	下に行を挿入				
+pptx	hidden	ctx:TableLayout		2	item	table.insert-left	左に列を挿入				
+pptx	hidden	ctx:TableLayout		3	item	table.insert-right	右に列を挿入				
+pptx	hidden	ctx:TableLayout		4	item	table.remove-row	行を削除				
+pptx	hidden	ctx:TableLayout		5	item	table.remove-column	列を削除				
+pptx	hidden	ctx:TableLayout		6	item	table.merge	セルの結合（Shift＋クリックで選んだセル）		disabled		
+pptx	hidden	ctx:TableLayout		7	item	table.split	セルの分割		disabled		
+pptx	hidden	ctx:TableLayout		8	item	table.cell-size	セルのサイズ…		disabled		
+pptx	hidden	ctx:TableLayout		9	item	table.distribute-rows	高さを揃える				
+pptx	hidden	ctx:TableLayout		10	item	table.distribute-columns	幅を揃える				
+pptx	hidden	ctx:TableLayout		11	sep
+pptx	hidden	ctx:TableLayout		12	item	edit.delete	削除	⌫	disabled		
+pptx	hidden	ctx:TableLayout		13	sep
+pptx	hidden	ctx:TableLayout		14	sub	pptx.align	配置
+pptx	hidden	ctx:TableLayout	配置	0	item	arrange.align-left	左揃え		disabled		
+pptx	hidden	ctx:TableLayout	配置	1	item	arrange.align-center	左右中央揃え		disabled		
+pptx	hidden	ctx:TableLayout	配置	2	item	arrange.align-right	右揃え		disabled		
+pptx	hidden	ctx:TableLayout	配置	3	sep
+pptx	hidden	ctx:TableLayout	配置	4	item	arrange.align-top	上揃え		disabled		
+pptx	hidden	ctx:TableLayout	配置	5	item	arrange.align-middle	上下中央揃え		disabled		
+pptx	hidden	ctx:TableLayout	配置	6	item	arrange.align-bottom	下揃え		disabled		
+pptx	hidden	ctx:TableLayout	配置	7	sep
+pptx	hidden	ctx:TableLayout	配置	8	item	pptx.align.to-slide	スライドに合わせる				
+pptx	hidden	ctx:TableLayout		15	sep
+pptx	hidden	ctx:TableLayout		16	item	arrange.bring-forward	前面へ移動	⌥⌘↑			
+pptx	hidden	ctx:TableLayout		17	item	arrange.send-backward	背面へ移動	⌥⌘↓			
+pptx	hidden	ctx:ChartDesign		0	sub	pptx.smartart.color	色の変更
+pptx	hidden	ctx:ChartDesign	色の変更	0	item	pptx.smartart.color.colorful	カラフル				
+pptx	hidden	ctx:ChartDesign	色の変更	1	item	pptx.smartart.color.accent1	アクセント 1 (青)				
+pptx	hidden	ctx:ChartDesign	色の変更	2	item	pptx.smartart.color.accent2	アクセント 2 (オレンジ)				
+pptx	hidden	ctx:ChartDesign	色の変更	3	item	pptx.smartart.color.accent3	アクセント 3 (緑)				
+pptx	hidden	ctx:ChartDesign	色の変更	4	item	pptx.smartart.color.outline	枠線のみ				
+pptx	hidden	ctx:ChartDesign		1	sep
+pptx	hidden	ctx:ChartDesign		2	item	pptx.chart.data	データの編集…		disabled		
+pptx	hidden	ctx:ChartFormat		0	sub	pptx.insert.wordart-styles	ワードアートのスタイル
+pptx	hidden	ctx:ChartFormat	ワードアートのスタイル	0	item	pptx.insert.wordart.style1	塗りつぶし: 黒、テキスト 1				
+pptx	hidden	ctx:ChartFormat	ワードアートのスタイル	1	item	pptx.insert.wordart.style2	塗りつぶし: 青、アクセント 1、影				
+pptx	hidden	ctx:ChartFormat	ワードアートのスタイル	2	item	pptx.insert.wordart.style3	塗りつぶし: オレンジ、アクセント 2、輪郭				
+pptx	hidden	ctx:ChartFormat	ワードアートのスタイル	3	item	pptx.insert.wordart.style4	塗りつぶし: 白、輪郭: 黒				
+pptx	hidden	ctx:ChartFormat	ワードアートのスタイル	4	item	pptx.insert.wordart.style5	塗りつぶし: ゴールド、影				
+pptx	hidden	ctx:ChartFormat	ワードアートのスタイル	5	item	pptx.insert.wordart.style6	塗りつぶし: 青、輪郭: 白、影				
+pptx	hidden	ctx:ChartFormat		1	item	pptx.alt-text	代替テキスト…		disabled		
+pptx	hidden	ctx:ChartFormat		2	sep
+pptx	hidden	ctx:ChartFormat		3	item	arrange.bring-forward	前面へ移動	⌥⌘↑			
+pptx	hidden	ctx:ChartFormat		4	item	arrange.send-backward	背面へ移動	⌥⌘↓			
+pptx	hidden	ctx:ChartFormat		5	sub	pptx.align	配置
+pptx	hidden	ctx:ChartFormat	配置	0	item	arrange.align-left	左揃え		disabled		
+pptx	hidden	ctx:ChartFormat	配置	1	item	arrange.align-center	左右中央揃え		disabled		
+pptx	hidden	ctx:ChartFormat	配置	2	item	arrange.align-right	右揃え		disabled		
+pptx	hidden	ctx:ChartFormat	配置	3	sep
+pptx	hidden	ctx:ChartFormat	配置	4	item	arrange.align-top	上揃え		disabled		
+pptx	hidden	ctx:ChartFormat	配置	5	item	arrange.align-middle	上下中央揃え		disabled		
+pptx	hidden	ctx:ChartFormat	配置	6	item	arrange.align-bottom	下揃え		disabled		
+pptx	hidden	ctx:ChartFormat	配置	7	sep
+pptx	hidden	ctx:ChartFormat	配置	8	item	pptx.align.to-slide	スライドに合わせる				
+pptx	hidden	ctx:SmartArtDesign		0	item	pptx.smartart.add-shape	SmartArt に項目を追加				
+pptx	hidden	ctx:SmartArtDesign		1	item	pptx.smartart.promote	レベル上げ				
+pptx	hidden	ctx:SmartArtDesign		2	item	pptx.smartart.demote	レベル下げ				
+pptx	hidden	ctx:SmartArtDesign		3	item	pptx.smartart.move-up	上へ移動				
+pptx	hidden	ctx:SmartArtDesign		4	item	pptx.smartart.move-down	下へ移動				
+pptx	hidden	ctx:SmartArtDesign		5	sep
+pptx	hidden	ctx:SmartArtDesign		6	sub	pptx.smartart.change-layout	レイアウトの変更
+pptx	hidden	ctx:SmartArtDesign	レイアウトの変更	0	item	pptx.smartart.layout.list	基本ブロック リスト				
+pptx	hidden	ctx:SmartArtDesign	レイアウトの変更	1	item	pptx.smartart.layout.vlist	縦方向リスト				
+pptx	hidden	ctx:SmartArtDesign	レイアウトの変更	2	item	pptx.smartart.layout.process	基本手順				
+pptx	hidden	ctx:SmartArtDesign	レイアウトの変更	3	item	pptx.smartart.layout.chevron	連続山形矢印				
+pptx	hidden	ctx:SmartArtDesign	レイアウトの変更	4	item	pptx.smartart.layout.cycle	基本循環				
+pptx	hidden	ctx:SmartArtDesign	レイアウトの変更	5	item	pptx.smartart.layout.hierarchy	組織図				
+pptx	hidden	ctx:SmartArtDesign	レイアウトの変更	6	item	pptx.smartart.layout.relationship	基本集合関係				
+pptx	hidden	ctx:SmartArtDesign	レイアウトの変更	7	item	pptx.smartart.layout.matrix	基本マトリックス				
+pptx	hidden	ctx:SmartArtDesign	レイアウトの変更	8	item	pptx.smartart.layout.pyramid	基本ピラミッド				
+pptx	hidden	ctx:SmartArtDesign	レイアウトの変更	9	item	pptx.smartart.layout.picture	画像付きリスト				
+pptx	hidden	ctx:SmartArtDesign		7	sub	pptx.smartart.color	色の変更
+pptx	hidden	ctx:SmartArtDesign	色の変更	0	item	pptx.smartart.color.colorful	カラフル				
+pptx	hidden	ctx:SmartArtDesign	色の変更	1	item	pptx.smartart.color.accent1	アクセント 1 (青)				
+pptx	hidden	ctx:SmartArtDesign	色の変更	2	item	pptx.smartart.color.accent2	アクセント 2 (オレンジ)				
+pptx	hidden	ctx:SmartArtDesign	色の変更	3	item	pptx.smartart.color.accent3	アクセント 3 (緑)				
+pptx	hidden	ctx:SmartArtDesign	色の変更	4	item	pptx.smartart.color.outline	枠線のみ				
+pptx	hidden	ctx:SmartArtDesign		8	sep
+pptx	hidden	ctx:SmartArtDesign		9	sub	menu.group.convert	変換
+pptx	hidden	ctx:SmartArtDesign	変換	0	item	pptx.picture.convert-to-shape	図形に変換		disabled		
+pptx	hidden	ctx:SmartArtFormat		0	sub	pptx.insert.wordart-styles	ワードアートのスタイル
+pptx	hidden	ctx:SmartArtFormat	ワードアートのスタイル	0	item	pptx.insert.wordart.style1	塗りつぶし: 黒、テキスト 1				
+pptx	hidden	ctx:SmartArtFormat	ワードアートのスタイル	1	item	pptx.insert.wordart.style2	塗りつぶし: 青、アクセント 1、影				
+pptx	hidden	ctx:SmartArtFormat	ワードアートのスタイル	2	item	pptx.insert.wordart.style3	塗りつぶし: オレンジ、アクセント 2、輪郭				
+pptx	hidden	ctx:SmartArtFormat	ワードアートのスタイル	3	item	pptx.insert.wordart.style4	塗りつぶし: 白、輪郭: 黒				
+pptx	hidden	ctx:SmartArtFormat	ワードアートのスタイル	4	item	pptx.insert.wordart.style5	塗りつぶし: ゴールド、影				
+pptx	hidden	ctx:SmartArtFormat	ワードアートのスタイル	5	item	pptx.insert.wordart.style6	塗りつぶし: 青、輪郭: 白、影				
+pptx	hidden	ctx:SmartArtFormat		1	sep
+pptx	hidden	ctx:SmartArtFormat		2	item	pptx.alt-text	代替テキスト…		disabled		
+pptx	hidden	ctx:SmartArtFormat		3	item	arrange.bring-forward	前面へ移動	⌥⌘↑			
+pptx	hidden	ctx:SmartArtFormat		4	item	arrange.send-backward	背面へ移動	⌥⌘↓			
+pptx	hidden	ctx:SmartArtFormat		5	sub	pptx.align	配置
+pptx	hidden	ctx:SmartArtFormat	配置	0	item	arrange.align-left	左揃え		disabled		
+pptx	hidden	ctx:SmartArtFormat	配置	1	item	arrange.align-center	左右中央揃え		disabled		
+pptx	hidden	ctx:SmartArtFormat	配置	2	item	arrange.align-right	右揃え		disabled		
+pptx	hidden	ctx:SmartArtFormat	配置	3	sep
+pptx	hidden	ctx:SmartArtFormat	配置	4	item	arrange.align-top	上揃え		disabled		
+pptx	hidden	ctx:SmartArtFormat	配置	5	item	arrange.align-middle	上下中央揃え		disabled		
+pptx	hidden	ctx:SmartArtFormat	配置	6	item	arrange.align-bottom	下揃え		disabled		
+pptx	hidden	ctx:SmartArtFormat	配置	7	sep
+pptx	hidden	ctx:SmartArtFormat	配置	8	item	pptx.align.to-slide	スライドに合わせる				
+pptx	hidden	ctx:VideoFormat		0	item	pptx.video.reset-effects	ビデオのリセット		disabled		
+pptx	hidden	ctx:VideoFormat		1	sep
+pptx	hidden	ctx:VideoFormat		2	sub	pptx.video.styles	ビデオ スタイル
+pptx	hidden	ctx:VideoFormat	ビデオ スタイル	0	item	pptx.video.style.none	スタイルなし		disabled		
+pptx	hidden	ctx:VideoFormat	ビデオ スタイル	1	sep
+pptx	hidden	ctx:VideoFormat	ビデオ スタイル	2	item	pptx.video.style.simple-white	シンプル枠 (白)		disabled		
+pptx	hidden	ctx:VideoFormat	ビデオ スタイル	3	item	pptx.video.style.simple-black	シンプル枠 (黒)		disabled		
+pptx	hidden	ctx:VideoFormat	ビデオ スタイル	4	item	pptx.video.style.rounded	角丸四角形		disabled		
+pptx	hidden	ctx:VideoFormat	ビデオ スタイル	5	item	pptx.video.style.rounded-frame	角丸枠		disabled		
+pptx	hidden	ctx:VideoFormat	ビデオ スタイル	6	item	pptx.video.style.shadow	ドロップ シャドウ		disabled		
+pptx	hidden	ctx:VideoFormat	ビデオ スタイル	7	item	pptx.video.style.reflection	反射		disabled		
+pptx	hidden	ctx:VideoFormat	ビデオ スタイル	8	item	pptx.video.style.rounded-reflection	角丸反射		disabled		
+pptx	hidden	ctx:VideoFormat	ビデオ スタイル	9	item	pptx.video.style.rounded-shadow	角丸影		disabled		
+pptx	hidden	ctx:VideoFormat	ビデオ スタイル	10	item	pptx.video.style.soft-edge	ソフト エッジ		disabled		
+pptx	hidden	ctx:VideoFormat		3	sub	pptx.video.shape	ビデオの図形
+pptx	hidden	ctx:VideoFormat	ビデオの図形	0	item	pptx.crop.shape.rect	四角形（角丸なし）		disabled		
+pptx	hidden	ctx:VideoFormat	ビデオの図形	1	item	pptx.crop.shape.round-small	角丸四角形（小: 10%）		disabled		
+pptx	hidden	ctx:VideoFormat	ビデオの図形	2	item	pptx.crop.shape.round-medium	角丸四角形（中: 20%）		disabled		
+pptx	hidden	ctx:VideoFormat	ビデオの図形	3	item	pptx.crop.shape.round-large	角丸四角形（大: 33%）		disabled		
+pptx	hidden	ctx:VideoFormat	ビデオの図形	4	item	pptx.crop.shape.round-full	角丸四角形（最大: 50%）		disabled		
+pptx	hidden	ctx:VideoFormat		4	sep
+pptx	hidden	ctx:VideoFormat		5	sub	pptx.media.compress	メディアの圧縮
+pptx	hidden	ctx:VideoFormat	メディアの圧縮	0	item	pptx.media.compress-1080p	Full HD (1080p)				
+pptx	hidden	ctx:VideoFormat	メディアの圧縮	1	item	pptx.media.compress-720p	HD (720p)				
+pptx	hidden	ctx:VideoFormat	メディアの圧縮	2	item	pptx.media.compress-480p	標準 (480p)				
+pptx	hidden	ctx:VideoFormat	メディアの圧縮	3	item	pptx.media.optimize-compatibility	互換性の最適化				
+pptx	hidden	ctx:VideoFormat		6	item	pptx.alt-text	代替テキスト…		disabled		
+pptx	hidden	ctx:VideoFormat		7	item	arrange.bring-forward	前面へ移動	⌥⌘↑			
+pptx	hidden	ctx:VideoFormat		8	item	arrange.send-backward	背面へ移動	⌥⌘↓			
+pptx	hidden	ctx:VideoFormat		9	sub	pptx.align	配置
+pptx	hidden	ctx:VideoFormat	配置	0	item	arrange.align-left	左揃え		disabled		
+pptx	hidden	ctx:VideoFormat	配置	1	item	arrange.align-center	左右中央揃え		disabled		
+pptx	hidden	ctx:VideoFormat	配置	2	item	arrange.align-right	右揃え		disabled		
+pptx	hidden	ctx:VideoFormat	配置	3	sep
+pptx	hidden	ctx:VideoFormat	配置	4	item	arrange.align-top	上揃え		disabled		
+pptx	hidden	ctx:VideoFormat	配置	5	item	arrange.align-middle	上下中央揃え		disabled		
+pptx	hidden	ctx:VideoFormat	配置	6	item	arrange.align-bottom	下揃え		disabled		
+pptx	hidden	ctx:VideoFormat	配置	7	sep
+pptx	hidden	ctx:VideoFormat	配置	8	item	pptx.align.to-slide	スライドに合わせる				
+pptx	hidden	ctx:VideoFormat		10	sub	pptx.clip.trim	トリミング
+pptx	hidden	ctx:VideoFormat	トリミング	0	item	pptx.clip.trim.none	トリミングなし		disabled	checked	
+pptx	hidden	ctx:VideoFormat	トリミング	1	item	pptx.clip.trim.start-1s	最初の 1 秒をカット		disabled		
+pptx	hidden	ctx:VideoFormat	トリミング	2	item	pptx.clip.trim.start-2s	最初の 2 秒をカット		disabled		
+pptx	hidden	ctx:VideoFormat	トリミング	3	item	pptx.clip.trim.start-5s	最初の 5 秒をカット		disabled		
+pptx	hidden	ctx:VideoFormat	トリミング	4	item	pptx.clip.trim.first-5s	最初の 5 秒のみ		disabled		
+pptx	hidden	ctx:VideoFormat	トリミング	5	item	pptx.clip.trim.first-10s	最初の 10 秒のみ		disabled		
+pptx	hidden	ctx:VideoFormat		11	sub	pptx.wrap.menu	テキストの回り込み
+pptx	hidden	ctx:VideoFormat	テキストの回り込み	0	item	pptx.wrap.none	なし		disabled		
+pptx	hidden	ctx:VideoFormat	テキストの回り込み	1	item	pptx.wrap.square	四角形		disabled		
+pptx	hidden	ctx:VideoFormat	テキストの回り込み	2	item	pptx.wrap.top-bottom	上下		disabled		
+pptx	hidden	ctx:VideoFormat	テキストの回り込み	3	sep
+pptx	hidden	ctx:VideoFormat	テキストの回り込み	4	item	pptx.wrap.margin-0	余白 0 mm		disabled		
+pptx	hidden	ctx:VideoFormat	テキストの回り込み	5	item	pptx.wrap.margin-2	余白 2 mm		disabled		
+pptx	hidden	ctx:VideoFormat	テキストの回り込み	6	item	pptx.wrap.margin-5	余白 5 mm		disabled		
+pptx	hidden	ctx:VideoFormat	テキストの回り込み	7	item	pptx.wrap.margin-10	余白 10 mm		disabled		
+pptx	hidden	ctx:VideoPlayback		0	item	pptx.clip.play	再生/一時停止		disabled		
+pptx	hidden	ctx:VideoPlayback		1	sep
+pptx	hidden	ctx:VideoPlayback		2	item	pptx.clip.bookmark.add	ブックマークの追加		disabled		
+pptx	hidden	ctx:VideoPlayback		3	sep
+pptx	hidden	ctx:VideoPlayback		4	sub	pptx.clip.volume	音量
+pptx	hidden	ctx:VideoPlayback	音量	0	item	pptx.clip.volume.high	高		disabled	checked	
+pptx	hidden	ctx:VideoPlayback	音量	1	item	pptx.clip.volume.medium	中		disabled		
+pptx	hidden	ctx:VideoPlayback	音量	2	item	pptx.clip.volume.low	低		disabled		
+pptx	hidden	ctx:VideoPlayback	音量	3	item	pptx.clip.volume.mute	ミュート		disabled		
+pptx	hidden	ctx:VideoPlayback		5	sub	pptx.clip.start	開始
+pptx	hidden	ctx:VideoPlayback	開始	0	item	pptx.clip.start.on-click	クリック時		disabled	checked	
+pptx	hidden	ctx:VideoPlayback	開始	1	item	pptx.clip.start.auto	自動		disabled		
+pptx	hidden	ctx:VideoPlayback		6	item	pptx.clip.fullscreen	全画面再生		disabled		
+pptx	hidden	ctx:VideoPlayback		7	item	pptx.clip.loop	停止するまで繰り返す		disabled		
+pptx	hidden	ctx:VideoPlayback		8	item	pptx.clip.rewind	再生が終了したら巻き戻す		disabled		
+pptx	hidden	ctx:VideoPlayback		9	sep
+pptx	hidden	ctx:VideoPlayback		10	item	pptx.clip.caption.add	字幕の挿入…		disabled		
+pptx	hidden	ctx:SlideMaster		0	item	edit.delete	削除	⌫	disabled		
+pptx	hidden	ctx:SlideMaster		1	item	pptx.layout.master.rename	マスター名の変更…				
+pdf	shown	ctx:TableDesign		0	item	menu.context.empty	このメニューの項目は準備中です		disabled		
+pdf	shown	ctx:TableLayout		0	item	edit.delete	削除	⌫	disabled		
+pdf	shown	ctx:ShapeFormat		0	item	insert.group	グループ化				
+pdf	shown	ctx:PictureFormat		0	item	insert.group	グループ化				
+pdf	shown	ctx:ChartDesign		0	item	menu.context.empty	このメニューの項目は準備中です		disabled		
+pdf	shown	ctx:ChartFormat		0	item	menu.context.empty	このメニューの項目は準備中です		disabled		
+pdf	shown	ctx:Equation		0	item	insert.equation	数式				
+pdf	shown	ctx:HeaderFooter		0	item	docx.page-number	ページ番号		disabled		
+pdf	shown	ctx:Outline		0	item	menu.context.empty	このメニューの項目は準備中です		disabled		
+pdf	hidden	ctx:TableDesign		0	item	menu.context.empty	このメニューの項目は準備中です		disabled		
+pdf	hidden	ctx:TableLayout		0	item	edit.delete	削除	⌫	disabled		
+pdf	hidden	ctx:ShapeFormat		0	item	insert.group	グループ化				
+pdf	hidden	ctx:PictureFormat		0	item	insert.group	グループ化				
+pdf	hidden	ctx:ChartDesign		0	item	menu.context.empty	このメニューの項目は準備中です		disabled		
+pdf	hidden	ctx:ChartFormat		0	item	menu.context.empty	このメニューの項目は準備中です		disabled		
+pdf	hidden	ctx:Equation		0	item	insert.equation	数式				
+pdf	hidden	ctx:HeaderFooter		0	item	docx.page-number	ページ番号		disabled		
+pdf	hidden	ctx:Outline		0	item	menu.context.empty	このメニューの項目は準備中です		disabled		
+visio	shown	ctx:TableDesign		0	item	menu.context.empty	このメニューの項目は準備中です		disabled		
+visio	shown	ctx:TableLayout		0	item	edit.delete	削除	⌫	disabled		
+visio	shown	ctx:ShapeFormat		0	item	insert.group	グループ化				
+visio	shown	ctx:PictureFormat		0	item	insert.group	グループ化				
+visio	shown	ctx:ChartDesign		0	item	menu.context.empty	このメニューの項目は準備中です		disabled		
+visio	shown	ctx:ChartFormat		0	item	menu.context.empty	このメニューの項目は準備中です		disabled		
+visio	shown	ctx:Equation		0	item	insert.equation	数式				
+visio	shown	ctx:HeaderFooter		0	item	docx.page-number	ページ番号		disabled		
+visio	shown	ctx:Outline		0	item	menu.context.empty	このメニューの項目は準備中です		disabled		
+visio	hidden	ctx:TableDesign		0	item	menu.context.empty	このメニューの項目は準備中です		disabled		
+visio	hidden	ctx:TableLayout		0	item	edit.delete	削除	⌫	disabled		
+visio	hidden	ctx:ShapeFormat		0	item	insert.group	グループ化				
+visio	hidden	ctx:PictureFormat		0	item	insert.group	グループ化				
+visio	hidden	ctx:ChartDesign		0	item	menu.context.empty	このメニューの項目は準備中です		disabled		
+visio	hidden	ctx:ChartFormat		0	item	menu.context.empty	このメニューの項目は準備中です		disabled		
+visio	hidden	ctx:Equation		0	item	insert.equation	数式				
+visio	hidden	ctx:HeaderFooter		0	item	docx.page-number	ページ番号		disabled		
+visio	hidden	ctx:Outline		0	item	menu.context.empty	このメニューの項目は準備中です		disabled		

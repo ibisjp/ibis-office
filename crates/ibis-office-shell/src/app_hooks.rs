@@ -23,6 +23,9 @@ pub struct AppHooks {
     /// bytes, the slides and arguments of a `PdfJob`, the file's name and the arguments of its format (`FormatEditor::export_args`).
     #[cfg(target_family = "wasm")]
     pub web_pdf: fn(crate::format::PdfJob, String, Vec<String>) -> crate::web_pdf::PdfFuture,
+    /// Android's PDF, made in the app on the thread that asks (K0305 A13): the arguments are `web_pdf`'s.
+    #[cfg(target_os = "android")]
+    pub in_app_pdf: fn(crate::format::PdfJob, String, Vec<String>) -> Result<Vec<u8>, String>,
 }
 
 static HOOKS: OnceLock<AppHooks> = OnceLock::new();
@@ -50,6 +53,12 @@ pub(crate) fn app_init(cx: &mut App) {
 #[cfg(target_family = "wasm")]
 pub(crate) fn web_pdf(job: crate::format::PdfJob, file_name: String, extra_args: Vec<String>) -> crate::web_pdf::PdfFuture {
     (hooks().web_pdf)(job, file_name, extra_args)
+}
+
+/// The PDF of `job` made in the app.
+#[cfg(target_os = "android")]
+pub(crate) fn in_app_pdf(job: crate::format::PdfJob, file_name: String, extra_args: Vec<String>) -> Result<Vec<u8>, String> {
+    (hooks().in_app_pdf)(job, file_name, extra_args)
 }
 
 pub(crate) fn drivers() -> &'static [(Kind, &'static dyn FormatDriver)] {

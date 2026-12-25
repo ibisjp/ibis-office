@@ -59,6 +59,8 @@ pub(crate) struct NameDialog {
     /// The scope (`None`: the workbook); an edited name starts with its own and may be given another.
     pub(crate) scope: Option<usize>,
     pub(crate) formula: Entity<InputState>,
+    /// An edited name's formula as the dialog showed it first (seen from the selected cell) and as it is kept: left as it is, it stays the same.
+    given: Option<(String, String)>,
     _subscriptions: Vec<Subscription>,
 }
 
@@ -102,7 +104,7 @@ impl BaseEditor {
     pub(crate) fn names_rows(&self) -> Vec<NameRow> {
         let mut rows = self.names_rows_bare();
         for r in &mut rows {
-            r.value = self.name_value_text(r.kind, r.error, &r.formula, r.sheet);
+            r.value = self.name_value_text(r.kind, r.error, &r.shown, r.sheet);
         }
         rows
     }
@@ -112,6 +114,7 @@ impl BaseEditor {
     pub(crate) fn names_rows_bare(&self) -> Vec<NameRow> {
         let Some(wb) = self.presentation().workbook.as_ref() else { return Vec::new() };
         let sheet_names: Vec<String> = wb.sheets.iter().map(|s| s.name.clone()).collect();
+        let at = self.selected_place();
         wb.names
             .iter()
             .enumerate()
@@ -119,12 +122,19 @@ impl BaseEditor {
             .map(|(index, n)| {
                 let formula = plain_formula(&n.formula);
                 let (kind, error) = classify(&formula, &sheet_names);
-                let summary = lambda_summary(&formula).unwrap_or_else(|| format!("={formula}"));
+                let shown = ibis_calc::formula::name_shown_at(&formula, at);
+                let summary = lambda_summary(&shown).unwrap_or_else(|| format!("={shown}"));
                 let value = String::new();
                 let scope = n.sheet.and_then(|i| sheet_names.get(i)).cloned().unwrap_or_default();
-                NameRow { index, name: n.name.clone(), sheet: n.sheet, formula, kind, error, summary, value, scope }
+                NameRow { index, name: n.name.clone(), sheet: n.sheet, formula, shown, kind, error, summary, value, scope }
             })
             .collect()
+    }
+
+    /// The selected cell (row, column), from which a name's references without a `$` are seen: A1 when none is.
+    pub(crate) fn selected_place(&self) -> (u32, u32) {
+        let (column, row) = self.current_cell().unwrap_or_default();
+        (row, column)
     }
 
     /// The result of a name as text: a constant as it is, a range's cells (as `{a;b;...}` when there are several),
@@ -163,7 +173,8 @@ impl BaseEditor {
                 let Some(wb) = self.presentation().workbook.as_ref() else { return String::new() };
                 let sheet = scope.or_else(|| wb.sheets.iter().position(|s| s.slide == Some(self.current_slide))).unwrap_or(0);
                 let view = ibis_doc_model::sheet_calc::BookView::new(self.presentation());
-                let (value, unsupported) = ibis_calc::recalc::evaluate(&view, (sheet, 0, 0), formula);
+                let (row, column) = self.selected_place();
+                let (value, unsupported) = ibis_calc::recalc::evaluate(&view, (sheet, row, column), formula);
                 if unsupported { String::new() } else { ibis_doc_model::query::value_text(&value) }
             }
         }
@@ -412,9 +423,10 @@ impl BaseEditor {
         }
         let name_value = row.as_ref().map(|r| r.name.clone()).unwrap_or_default();
         let formula_value = match &row {
-            Some(r) => format!("={}", r.formula),
+            Some(r) => format!("={}", r.shown),
             None => self.selection_formula().map(|f| format!("={f}")).unwrap_or_default(),
         };
+        let given = row.as_ref().map(|r| (formula_value.clone(), r.formula.clone()));
         let name = cx.new(|cx| {
             let mut s = InputState::new(window, cx);
             s.set_value(name_value, window, cx);
@@ -441,7 +453,7 @@ impl BaseEditor {
                 p.selected = Some(k.clone());
             }
             let focus_name = name.clone();
-            p.dialog = Some(NameDialog { editing: edit, name, scope, formula, _subscriptions: subs });
+            p.dialog = Some(NameDialog { editing: edit, name, scope, formula, given, _subscriptions: subs });
             focus_name.update(cx, |i, cx| i.focus(window, cx));
         }
         cx.notify();
@@ -494,7 +506,8 @@ impl BaseEditor {
         let formula = d.formula.read(cx).value().to_string();
         let editing = d.editing.clone();
         let sheet = d.scope;
-        let Some(target) = self.name_target_formula(&formula) else { return };
+        let kept = d.given.as_ref().filter(|(shown, _)| *shown == formula).map(|(_, kept)| kept.clone());
+        let Some(target) = kept.or_else(|| self.name_target_formula(&formula)) else { return };
         let mut commands = Vec::new();
         if let Some((old, old_sheet)) = &editing {
             let old_name = self.names_rows_bare().into_iter().find(|r| &r.name.to_lowercase() == old && r.sheet == *old_sheet).map(|r| r.name);
@@ -775,7 +788,7 @@ impl BaseEditor {
         } else {
             let window = table.window(ROW_HEIGHT, shown.len());
             for r in &mut shown[window] {
-                r.value = self.name_value_text(r.kind, r.error, &r.formula, r.sheet);
+                r.value = self.name_value_text(r.kind, r.error, &r.shown, r.sheet);
             }
         }
         let shown = Rc::new(shown);
@@ -792,7 +805,7 @@ impl BaseEditor {
                         let kind_icon = if r.error { icon("error", 18., rgb(ERROR_RED).into()) } else { icon(r.kind.icon(), 18., rgb(0x444746).into()) };
                         let kind_tip = if r.error { text("xlsx.names.kind.error") } else { text(r.kind.label_id()) };
                         let (edit_key, delete_key, click_key) = (key.clone(), key.clone(), key.clone());
-                        let full = SharedString::from(format!("={}", r.formula));
+                        let full = SharedString::from(format!("={}", r.shown));
                         let scope_tag = (!wide && !r.scope.is_empty()).then(|| div().flex_none().px_1().rounded_full().bg(rgb(0xeceff1)).text_xs().text_color(rgb(TEXT_SECONDARY)).child(SharedString::from(r.scope.clone())));
                         let name_cell = if let Some(tag) = scope_tag {
                             let tag_extra = (r.scope.chars().count() as f32 * 7. + 12.).min(80.);

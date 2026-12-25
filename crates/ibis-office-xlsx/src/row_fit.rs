@@ -327,6 +327,18 @@ const THICK_BOTTOM_PT: f32 = 0.75;
 /// The 2 pixels a stacked text's row has over its characters' lines (see `fitted_height_pt`).
 const STACKED_PAD_PT: f32 = 1.5;
 
+/// Whether a row's height was made for the turned text of a cell of `style` in it: neither the file nor the person fixed it, so it is `fitted_height_pt`'s (or the one Excel fitted
+/// and the file stored), which counts this text's whole length: not a merged cell's, nor that of one wrapped at an oblique angle, nor where the fitting stopped at the highest row
+/// there is; the rows of an .xls stay as saved (`Sheet::rows_as_saved`), fitted by no one here. Where the drawing finds such a text longer than its row, it is the two measures of one text that differ, not a text that does not fit.
+pub(crate) fn row_holds_turned_text(sheet: &ibis_doc_model::Sheet, row: u32, style: &ibis_doc_model::CellStyle, merged: bool) -> bool {
+    (1..=180).contains(&style.rotation)
+        && !merged
+        && (!style.wrap || style.rotation % 90 == 0)
+        && !sheet.custom_rows.contains(&row)
+        && !*sheet.rows_as_saved
+        && !sheet.row_at_limit(row)
+}
+
 /// Whether a cell of this style is measured by its text, not by its font alone: wrapped text (its lines) and turned or stacked text
 /// (its turned width, its characters stacked: K0145). The reader leaves such rows out of `measured_rows`, and opening measures them
 /// in the first screens.
@@ -873,7 +885,7 @@ mod tests {
     use crate::render::font_metrics::WinRowMetrics;
 
     fn metrics(win: (f64, f64), hhea: (f64, f64, f64), em: f64, vdmx: Option<Vec<(u16, i16, i16)>>) -> WinRowMetrics {
-        WinRowMetrics { win_ascent: win.0, win_descent: win.1, hhea_ascent: hhea.0, hhea_descent: hhea.1, hhea_line_gap: hhea.2, units_per_em: em, y_subscript_size: 0.0, y_superscript_size: 0.0, y_subscript_offset: 0.0, y_superscript_offset: 0.0, code_page_range_1: 0, vdmx, head_y_max: None, typo: None }
+        WinRowMetrics { win_ascent: win.0, win_descent: win.1, hhea_ascent: hhea.0, hhea_descent: hhea.1, hhea_line_gap: hhea.2, units_per_em: em, y_subscript_size: 0.0, y_superscript_size: 0.0, y_subscript_offset: 0.0, y_superscript_offset: 0.0, code_page_range_1: 0, vdmx, head_y_max: None, typo: None, x_avg_char_width: None }
     }
 
     /// Rows of Microsoft Excel 365 (font-rows: the Normal font set to the typeface, the standard row in points / 0.75): (pt × 100,

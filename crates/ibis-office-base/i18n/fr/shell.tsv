@@ -663,6 +663,17 @@ file.cannot-write	Impossible d'écrire dans {path} : {error}
 file.save-failed	Enregistrement impossible : {error}
 file.save-failed-dialog	Échec de l'enregistrement du fichier.
 file.save-failed-detail	Détails : {error}
+file.change-not-saved-yet	Ce document contient un élément qui ne peut pas encore être enregistré. ({error})
+file.change-not-saved-yet.undo	Cette modification ne peut pas encore être enregistrée. Annulez-la pour enregistrer le document. ({error})
+file.original.lost	L'emplacement du fichier d'origine n'est plus connu. Enregistrez sous un autre nom.
+file.original.missing	Le fichier d'origine est introuvable. Enregistrez sous un autre nom.
+file.original.denied	Vous n'avez pas l'autorisation d'écrire dans le fichier d'origine (elle peut aussi être perdue si le fichier a été déplacé ou supprimé). Enregistrez sous un autre nom.
+file.original.full	L'espace libre à l'emplacement d'enregistrement est insuffisant.
+file.original.incomplete	Le fichier n'a pas pu être écrit jusqu'au bout.
+file.original.restored	Le contenu précédent du fichier d'origine a été rétabli.
+file.original.damaged	Le fichier d'origine est peut-être vide ou incomplet. Enregistrez sous un autre nom.
+file.partly-written	{written} a été exporté, mais pas {path} : {error}
+file.only-one-file	Sur cet appareil, une exportation ne peut enregistrer qu'un seul fichier.
 file.export-failed	Exportation impossible : {error}
 file.new-failed	Impossible de créer un nouveau fichier : {error}
 file.copy-name	{name} copie.{ext}
@@ -779,6 +790,14 @@ shell.autorecover.deleted	Supprimé
 shell.autorecover.open-failed	Ouverture impossible
 shell.autorecover.opened	Fichier de récupération automatique ouvert. Enregistrez-le sous un nom
 shell.autorecover.recovered-name	[Récupéré] {file_name}
+shell.kept-file.not-saved	La modification n'est pas encore enregistrée. Une nouvelle tentative sera faite automatiquement.
+shell.kept-file.in-use	Une autre application utilise le fichier ou vous n'avez pas l'autorisation d'y écrire.
+shell.kept-file.read-only	Le fichier est en lecture seule.
+shell.kept-file.disk-full	Le disque est plein.
+shell.kept-file.broken	Une partie du fichier est endommagée et n'a pas pu être lue. Le reste est toujours utilisé.
+shell.kept-file.emptied	Le fichier était vide ; les valeurs par défaut sont utilisées.
+shell.kept-file.keys-lost	Le fichier qui protège les clés était endommagé et a été recréé. Saisissez à nouveau les clés API de vos autres connexions.
+shell.kept-file.lost-at-quit	La dernière modification n'a pas pu être enregistrée lors de la dernière fermeture.
 file.without-macros-done	Exporté sans macros : {path}
 settings.save	Enregistrement
 settings.trust	Centre de gestion de la confidentialité
@@ -798,6 +817,7 @@ settings.trust.links-warning	Afficher une barre d'avertissement à l'ouverture d
 settings.trust.links-note	Les valeurs des liens restent celles de la dernière sauvegarde. Mettez-les à jour avec la barre ou avec Données > Liens vers les classeurs.
 settings.trust.macros	Macros
 settings.trust.macros-note	Les macros VBA ne sont pas exécutées. Un fichier contenant des macros (.xlsm et similaires) est enregistré avec ses macros telles quelles.
+settings.trust.macros-note-desktop	L’ouverture d’un classeur n’exécute pas ses macros VBA. Seules s’exécutent les macros d’un classeur pour lequel vous avez cliqué sur « {enable} » dans la barre d’avertissement. Les macros des documents et des présentations ne sont pas exécutées. Chaque fichier est enregistré avec ses macros telles quelles.
 settings.qat.note	Choisissez les commandes à placer sur la ligne de titre au-dessus de la barre d'outils, à côté d'Annuler et Rétablir. Il en va de même pour les trois formats ; une commande que le document n'a pas n'est pas affichée dedans.
 settings.qat.order	Commandes sélectionnées (ordre)
 settings.qat.add	Ajouter
@@ -868,6 +888,8 @@ file.save-format.odp	Présentation OpenDocument (.odp)
 file.print-opened-pdf	PDF ouvert dans l'application par défaut
 menu.window	Fenêtre
 window.open-in-word	Ouvrir dans Word
+window.open-in-ichitaro	Ouvrir dans Ichitaro
+window.open-in-ichitaro.name	Ichitaro
 window.open-in-excel	Ouvrir dans Excel
 window.open-in-powerpoint	Ouvrir dans PowerPoint
 window.open-in-office.confirm-title	Confirmer
@@ -901,6 +923,7 @@ hyperlink.remove	Supprimer le lien
 autocorrect.tab.settings	Paramètres
 autocorrect.tab.dictionary	Dictionnaire de remplacement
 theme.custom-editor	Modifier les couleurs personnalisées
+theme.customize-fonts	Personnaliser les polices
 theme.palette-list	Jeux de couleurs
 math.editor.title	Équation
 math.editor.hint	Saisissez une équation en UnicodeMath ou LaTeX
@@ -961,6 +984,7 @@ shell.comments.save-hint-other	Ctrl+Entrée pour enregistrer
 shell.menu-search.history	Historique
 shell.menu-search.commands	Commandes
 file.modify-locked-no-overwrite	Ce fichier nécessite son mot de passe pour être modifié, il ne peut donc pas être remplacé. Utilisez Enregistrer sous
+file.reading-again-no-overwrite	Le fichier a été modifié dans une autre application et est en cours de rechargement. Enregistrez à nouveau une fois le chargement terminé
 start.update	Mettre à jour ibisOffice
 start.version	ver.{version}
 shell.open-failed.title	Impossible d'ouvrir le fichier
@@ -1287,6 +1311,8 @@ shell.host-file.error-rename	Impossible de renommer le fichier.
 shell.host-file.error-path-title	Impossible d'obtenir le chemin
 shell.host-file.error-path	Impossible d'obtenir le chemin.
 shell.infobar.host.readonly.title	Lecture seule
+shell.infobar.read-only-recommended.message	Ce fichier est configuré pour s’ouvrir en lecture seule.
+shell.infobar.read-only-recommended.edit	Modifier
 shell.infobar.host.readonly.message	Ce document est en lecture seule.
 shell.infobar.host.save-as	Enregistrer sous
 shell.infobar.host.notice.title	Avis
@@ -1300,6 +1326,8 @@ shell.web-pdf.print-opened	Le PDF a été ouvert dans un nouvel onglet. Imprimez
 shell.web-pdf.pictures-skipped	Dans la version pour navigateur, les réglages d'impression des couleurs, du cadre, des documents pour le public, des notes et du plan ne s'appliquent pas au PDF. Les pages ont été créées telles quelles
 shell.web-pdf.missing-glyphs#one	Les données de police n'ont pas pu être obtenues ; {count} caractère manque donc dans le PDF
 shell.web-pdf.missing-glyphs#other	Les données de police n'ont pas pu être obtenues ; {count} caractères manquent donc dans le PDF
+shell.web-pdf.missing-pictures#one	{count} image n'a pas pu être lue et manque dans le PDF
+shell.web-pdf.missing-pictures#other	{count} images n'ont pas pu être lues et manquent dans le PDF
 shell.host.export-not-allowed	L'exportation dans ce format est désactivée.
 shell.host.local-save-refused	Le fichier n'a pas été enregistré sur cet ordinateur.
 shell.infobar.signature.title	Signature numérique
@@ -1315,6 +1343,10 @@ shell.signature.report.head	Signature {n} ({part}) : {result}
 shell.signature.report.signer	  Signataire (nom indiqué dans le certificat) : {name}
 shell.signature.report.value	  Valeur de la signature : {state}
 shell.signature.report.trust	  Certificat : {state}
+shell.signature.report.timestamp	  Horodatage : {time} ({state})
+shell.signature.report.timestamp-no-time	  Horodatage : {state}
+shell.signature.report.timestamp-none	  Horodatage : aucun
+shell.signature.report.timestamp-tsa-trust	  Certificat de l'autorité d'horodatage : {state}
 shell.signature.trust.checking	vérification...
 shell.signature.trust.trusted	approuvé (vérifié avec le magasin de certificats du système ; aucun problème de chaîne, de révocation ni de période de validité)
 shell.signature.trust.revocation-unknown	la chaîne est approuvée, mais la révocation n'a pas pu être vérifiée
@@ -1333,12 +1365,13 @@ shell.signature.report.content-type-changed	  Parties dont le type de contenu n'
 shell.signature.report.unlisted-relationships	  Relations ajoutées après la signature : {count} (Microsoft Office considère un tel fichier comme non valide)
 shell.signature.report.duplicate-names	  Le fichier contient deux parties dont les noms ne diffèrent que par la casse (non valide dans un paquet) : on ne vérifie pas laquelle est signée
 shell.signature.report.uncovered-by-all	Parties qu'aucune signature du fichier ne répertorie : {count}
-shell.signature.report.notice	Ce qui a été vérifié : la valeur de la signature, les empreintes des parties couvertes par la signature et l'approbation du certificat du signataire (chaîne, révocation et période de validité, jugées par le magasin de certificats du système). Les horodatages et la couverture de tout le document n'ont pas été vérifiés : il ne s'agit donc pas d'un jugement de validité de la signature. Pour vérifier le document après modification, enregistrez-le puis rouvrez le fichier enregistré.
+shell.signature.report.notice	Ce qui a été vérifié : la valeur de la signature, les empreintes des parties couvertes par la signature, l'approbation du certificat du signataire (chaîne, révocation et période de validité, jugées par le magasin de certificats du système) ainsi que les horodatages éventuels. Il ne s'agit pas d'un jugement juridique de validité de la signature. Pour vérifier le document après modification, enregistrez-le puis rouvrez le fichier enregistré.
 shell.signature.result.consistent	la valeur de la signature et les empreintes concordent
 shell.signature.result.mismatch	un élément ne concorde pas (le fichier a peut-être été modifié après sa signature)
 shell.signature.result.unsupported	un algorithme ou une transformation n'est pas pris en charge, si bien que certaines parties n'ont pas pu être vérifiées
 shell.signature.result.uninspectable	certaines parties n'ont pas pu être vérifiées
 shell.signature.result.malformed	la signature est mal formée ({reason})
+shell.signature.timestamp.malformed	format incorrect
 shell.signature.check.match	concorde
 shell.signature.check.mismatch	ne concorde pas
 shell.signature.check.part-missing	la partie est absente
@@ -1349,6 +1382,7 @@ shell.signature.reason.no-key	la signature ne contient ni certificat ni clé
 shell.signature.reason.bad-key	le certificat ne peut pas être lu
 shell.signature.reason.target-missing	la cible n'existe pas
 shell.signature.reason.not-xml	ce n'est pas du XML
+shell.signature.reason.bad-token	le jeton d'horodatage ne peut pas être lu
 shell.signature.malformed.relationships	une partie de relations ne peut pas être lue
 shell.signature.malformed.origin-missing	des parties de signature existent, mais aucune relation vers l'origine de la signature
 shell.signature.malformed.origin-part-missing	la partie d'origine de la signature est absente
@@ -1595,6 +1629,10 @@ xdw.error.unsupported-drawing	La page contient un dessin qui n'est pas pris en c
 xdw.error.limit	Ce document DocuWorks dépasse les limites de lecture.
 settings.document.marks	Marques de mise en forme
 settings.document.marks-note	Choisissez les marques de mise en forme que la fenêtre d'un document affiche toujours. Le bouton ¶ les affiche toutes, y compris celles non choisies ici.
+settings.document.dark-page.off	Désactivé
+settings.document.dark-page.follow-appearance	Suivre l'apparence
+settings.document.dark-page.always	Toujours activé
+settings.document.dark-page-note	Comportement par défaut du « Mode sombre (page) » à l'ouverture des documents. L'impression et l'exportation PDF restent toujours sur papier blanc.
 settings.spreadsheet.sheet-list	Liste des feuilles
 settings.spreadsheet.sheet-list-search-min	Afficher la zone de recherche à partir de ce nombre de feuilles
 settings.spreadsheet.sheet-list-search-min-unit	feuilles
@@ -2115,6 +2153,9 @@ settings.multiple-files	Plusieurs fichiers
 settings.multiple-files.tab	Onglets
 settings.multiple-files.window	Fenêtres séparées
 settings.multiple-files.note	Choisissez d'ouvrir plusieurs fichiers dans des onglets de la même fenêtre ou dans des fenêtres séparées. S'applique aux prochains fichiers ouverts.
+settings.startup-window-size	Taille de la fenêtre au démarrage
+settings.startup-window-size.start-fixed	Fenêtre de démarrage fixe, mémoriser les fenêtres d’édition
+settings.startup-window-size.remember-all	Tout mémoriser
 tab.new	Nouvel onglet
 tab.new-menu	Nouvel onglet par type
 tab.close	Fermer l'onglet
@@ -2232,4 +2273,15 @@ a11y.target.slide	Diapositive {n}
 a11y.target.picture	Image
 a11y.target.shape	Forme
 a11y.target.chart	Graphique
-quicklook.table-preview-limit	L’aperçu affiche au maximum 1000 lignes.
+quicklook.table-preview-head#one	L’aperçu affiche la première {n} ligne.
+quicklook.table-preview-head#other	L’aperçu affiche les {n} premières lignes.
+dicom.profile.load	Charger un profil…
+dicom.profile.bad	Le fichier choisi n’a pas pu être lu comme profil d’anonymisation (un objet JSON). Les réglages n’ont pas été modifiés.
+dicom.profile.unreadable-tags	Ces balises du profil n’ont pas pu être lues et ne seront pas supprimées : {tags}
+dicom.profile.outside	{count} zones du profil sont hors de l’image et n’ont pas été ajoutées.
+dicom.profile.loaded	Profil chargé : {name}
+settings.trust.vba-trusted	Classeurs à macros approuvés
+settings.trust.vba-clear-all	Effacer toutes les macros approuvées
+settings.trust.vba-cleared	Toutes les autorisations de macros approuvées ont été effacées.
+view.show-markdown-source	Afficher la source Markdown
+shell.host.read-only	Impossible de modifier un document ouvert en lecture seule

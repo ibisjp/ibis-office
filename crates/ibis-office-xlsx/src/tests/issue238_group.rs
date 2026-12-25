@@ -272,8 +272,8 @@ fn menus_in_group() {
     for id in ["xlsx.remove-duplicates", "xlsx.insert-table", "xlsx.validation"] {
         assert_eq!(disabled(&mut s, id), Some(true), "{id} is grey in a group");
     }
-    // The Insert menu's chart submenu is greyed whole.
-    let chart_grey = s.with(|e, _| match e.menus().find_entry("insert.chart") {
+    // The Insert menu's chart submenu is greyed whole (as the menu bar shows it: its lines are put there by the layout, K0283).
+    let chart_grey = s.with(|e, _| match e.menu_bar_menus().find_entry("insert.chart") {
         Some(crate::shell::chrome::MenuEntry::Submenu(sub)) => sub.items.iter().all(|i| !matches!(i, crate::shell::chrome::MenuEntry::Item(i) if !i.disabled)),
         _ => false,
     });

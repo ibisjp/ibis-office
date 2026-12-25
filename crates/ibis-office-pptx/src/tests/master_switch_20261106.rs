@@ -12,6 +12,7 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
         ("pptx::master_switch_20261106_plan", || switch_times("test/editing/pptx-plan.pptx", "plan")),
         ("pptx::master_switch_20261106_private", private),
         ("pptx::master_switch_20261106_unedited_pages_keep_their_pictures", pictures_kept),
+        ("pptx::k0435_a_replaced_typeface_is_drawn_in_the_list_of_the_master_view", list_of_a_replaced_typeface),
     ]
 }
 
@@ -64,4 +65,52 @@ fn pictures_kept() {
             assert_eq!(a, b, "the picture of page {i} is the same one (not made again)");
         }
     }
+}
+
+/// The master view's list at the left of the page, drawn now.
+fn list_picture(s: &mut Scenario) -> Vec<u8> {
+    s.settle();
+    let scale = s.update(|_, w, _| w.scale_factor());
+    let at = s.with(|e, _| e.workspace_bounds).expect("the workspace is laid out");
+    let (width, pixels) = s.picture();
+    let width = width as usize;
+    let px = |v: gpui_kit::Pixels| (f32::from(v) * scale).round().max(0.0) as usize;
+    let (right, top, bottom) = (px(at.left()), px(at.top()), px(at.bottom()).min(pixels.len() / (width * 4)));
+    assert!(right > 0 && top < bottom, "the list is on the screen: {at:?}");
+    (top..bottom).flat_map(|y| pixels[y * width * 4..(y * width + right) * 4].iter().copied()).collect()
+}
+
+/// K0435: a typeface replaced in the master view is drawn in the pictures of the pages not shown, as when the view is opened on a file that has the replacement; undone and done again too.
+fn list_of_a_replaced_typeface() {
+    let open = |s: &mut Scenario| {
+        s.menu("pptx.master-view");
+        s.update(|e, w, cx| e.switch_master_page(0, w, cx));
+        assert!(s.with(|e, _| e.master_view_thumb_count()) > 0, "setup: the pages not shown have pictures");
+    };
+    let mut s = Scenario::open("test/editing/pptx-plan.pptx");
+    open(&mut s);
+    let fonts = s.with(|e, _| e.used_fonts());
+    assert!(!fonts.is_empty(), "setup: the master has text");
+    let before = list_picture(&mut s);
+    let made = s.with(|e, _| e.master_view_thumb_ids());
+    // (One step: `set_font_substitution` is one for each typeface.)
+    let replacements: std::collections::BTreeMap<String, String> = fonts.into_iter().map(|f| (f, "Courier New".to_string())).collect();
+    let replace = |s: &mut Scenario| s.update(|e, _, cx| e.run(vec![ibis_doc_model::Command::SetFontSubstitutions { substitutions: replacements.clone() }], cx));
+    replace(&mut s);
+    let replaced = list_picture(&mut s);
+    assert_eq!(s.with(|e, _| e.master_view_thumb_ids()), made, "drawn again, and not read from the file again");
+    s.key("cmd-z");
+    let undone = list_picture(&mut s);
+    s.key("cmd-shift-z");
+    let again = list_picture(&mut s);
+    drop(s);
+
+    let mut s = Scenario::open("test/editing/pptx-plan.pptx");
+    replace(&mut s);
+    open(&mut s);
+    let wanted = list_picture(&mut s);
+    assert!(wanted != before, "setup: the two typefaces look different in the list");
+    assert!(replaced == wanted, "replaced: the pictures of the pages, the one shown and the others");
+    assert!(undone == before, "undone: the pictures of the pages, the one shown and the others");
+    assert!(again == wanted, "done again: the pictures of the pages, the one shown and the others");
 }

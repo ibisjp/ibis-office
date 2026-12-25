@@ -176,6 +176,7 @@ impl RenderOnce for FontSizeControl {
                     e.font_size_menu_open = !(e.font_size_menu_open && e.font_size_menu_target.id == target.id);
                     e.font_size_menu_target = target;
                     e.toolbar_search_open = None;
+                    e.toolbar_search_submenu = None;
                     e.font_size_filtering = false;
                     e.font_size_selected = None;
                     e.font_size_scroll.set_offset(Point::default());
@@ -201,6 +202,7 @@ impl RenderOnce for FontSizeControl {
                             this.font_size_selected = None;
                             if open {
                                 this.toolbar_search_open = None;
+                                this.toolbar_search_submenu = None;
                                 this.font_size_scroll.set_offset(Point::default());
                                 let clean = init_val.trim_end_matches('+').to_string();
                                 this.font_size_input.update(cx, |input, cx| {

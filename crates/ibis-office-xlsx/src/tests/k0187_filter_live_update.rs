@@ -129,6 +129,14 @@ fn arrow(s: &mut Scenario, column: u32) {
     assert!(s.with(|e, _| e.wb().filter_panel.is_some()), "the ▼ of column {column} opens its panel");
 }
 
+/// The panel drawn again, so the buttons' places are what it shows now.
+fn redraw(s: &mut Scenario) {
+    buttons::clear();
+    s.update(|_, _, cx| cx.notify());
+    s.settle();
+    assert!(buttons::bounds("filter-live-update").is_some(), "the panel was drawn again");
+}
+
 fn click(s: &mut Scenario, id: &str) {
     s.settle();
     buttons::click(s, id);
@@ -167,7 +175,16 @@ enum Close {
 
 const CLOSES: [Close; 5] = [Close::Ok, Close::Cancel, Close::Outside, Close::Escape, Close::Enter];
 
+/// K0300: with リアルタイム更新 on the panel has no OK and no キャンセル; there Enter is what OK was and Esc what キャンセル was (K0187 D1), so a
+/// step written as OK or キャンセル while it is on closes by the key (tasks/doc/test-design/K0299-K0300.md 5; that the buttons are gone is
+/// T1's and filter_header_only L01〜L03's).
 fn close(s: &mut Scenario, how: Close) {
+    let on = s.with(|e, _| e.wb().filter_panel.as_ref().is_some_and(|p| p.live));
+    let how = match how {
+        Close::Ok if on => Close::Enter,
+        Close::Cancel if on => Close::Escape,
+        _ => how,
+    };
     match how {
         Close::Ok => click(s, "filter-ok"),
         Close::Cancel => click(s, "filter-cancel"),
@@ -205,7 +222,8 @@ fn each_way_in(make: &dyn Fn() -> Scenario, column: u32, op: &dyn Fn(&mut Scenar
     };
     assert!(want(&before, &after_ok), "what OK makes: {after_ok:?}");
     for on in [true, false] {
-        for how in CLOSES {
+        // K0300: on, the panel closes by Enter, Esc and a click outside only (no OK, no キャンセル).
+        for how in CLOSES.into_iter().filter(|how| !on || !matches!(how, Close::Ok | Close::Cancel)) {
             crate::shell::settings::set(LIVE_UPDATE_KEY, if on { "1" } else { "0" });
             let mut s = make();
             let _probe = buttons::Probe::new();
@@ -225,7 +243,8 @@ fn each_way_in(make: &dyn Fn() -> Scenario, column: u32, op: &dyn Fn(&mut Scenar
     crate::shell::settings::set(LIVE_UPDATE_KEY, "1");
 }
 
-/// T1: the box is under the list and over OK, on the ▼ of a text, a number and a date column, ticked the first time (no setting yet).
+/// T1: the box is under the list, on the ▼ of a text, a number and a date column, ticked the first time (no setting yet); on, there is no OK
+/// (K0300); off, the box is over OK.
 pub(crate) fn t1_the_box_is_under_the_list_above_ok_on_every_kind_of_arrow() {
     crate::shell::settings::remove(LIVE_UPDATE_KEY);
     let mut s = book();
@@ -233,10 +252,16 @@ pub(crate) fn t1_the_box_is_under_the_list_above_ok_on_every_kind_of_arrow() {
     for column in 0..3 {
         arrow(&mut s, column);
         s.settle();
-        let (list, live, ok) = (buttons::bounds("filter-values-box").unwrap(), buttons::bounds("filter-live-update").unwrap(), buttons::bounds("filter-ok").unwrap());
-        assert!(live.top() >= list.bottom() && live.bottom() <= ok.top(), "column {column}: the list {list:?}, the box {live:?}, OK {ok:?}");
+        let (list, live) = (buttons::bounds("filter-values-box").unwrap(), buttons::bounds("filter-live-update").unwrap());
+        assert!(live.top() >= list.bottom(), "column {column}: the list {list:?}, the box {live:?}");
         assert_eq!(buttons::toggle_of("filter-live-update").map(|t| t.0), Some(true), "on by default");
+        assert_eq!(buttons::bounds("filter-ok"), None, "column {column}: on, no OK");
+        set_live(&mut s, false);
+        redraw(&mut s);
+        let (live, ok) = (buttons::bounds("filter-live-update").unwrap(), buttons::bounds("filter-ok").unwrap());
+        assert!(live.bottom() <= ok.top(), "column {column}: off, the box {live:?} over OK {ok:?}");
         close(&mut s, Close::Cancel);
+        crate::shell::settings::remove(LIVE_UPDATE_KEY);
     }
     s.screenshot("k0187-t1");
 }
@@ -328,7 +353,7 @@ pub(crate) fn t29_number_conditions_through_the_dialogs() {
 pub(crate) fn t32_clear() {
     crate::shell::settings::set(LIVE_UPDATE_KEY, "1");
     for on in [true, false] {
-        for how in CLOSES {
+        for how in CLOSES.into_iter().filter(|how| !on || !matches!(how, Close::Ok | Close::Cancel)) {
             crate::shell::settings::set(LIVE_UPDATE_KEY, "0");
             let mut s = book();
             let _probe = buttons::Probe::new();
@@ -598,7 +623,7 @@ pub(crate) fn t55_three_thousand_rows_live() {
     timed(&mut s, "(select all)", &|s| click(s, "filter-value-0"));
     timed(&mut s, "a typed letter", &|s| s.type_text("鈴"));
     timed(&mut s, "descending", &|s| click(s, "filter-desc"));
-    timed(&mut s, "cancel", &|s| close(s, Close::Cancel));
+    timed(&mut s, "escape", &|s| close(s, Close::Escape)); // K0300: on, Esc is キャンセル
     assert!(s.with(|e, _| { let sh = sheet_of_slide(e.slide()).unwrap(); (1..=3000usize).all(|r| sh.rows[r] > 0) }));
 }
 
@@ -987,7 +1012,8 @@ fn steps(s: &mut Scenario) -> usize {
     s.with(|e, _| e.document.undo_steps())
 }
 
-const OK_WAYS: [(Close, bool); 5] = [(Close::Ok, true), (Close::Enter, true), (Close::Outside, true), (Close::Ok, false), (Close::Enter, false)];
+/// (K0300: on, there is no OK; Enter is it.)
+const OK_WAYS: [(Close, bool); 4] = [(Close::Enter, true), (Close::Outside, true), (Close::Ok, false), (Close::Enter, false)];
 
 /// O1: C4 (判断, shown) made 1, then the ▼ of 判断 opened and closed by OK, Enter, the search box's Enter, a click outside (on) or another ▼ (on),
 /// changing nothing: row 4 is hidden, the rest as they were, G1 less by row 4's 金額, the sheet as データ > 再適用 makes it.
@@ -1224,6 +1250,7 @@ pub(crate) fn o9_table_ok_without_changes_reapplies() {
 pub(crate) fn o10_only_the_arrows_own_filter_is_reapplied() {
     // B5S: a table L1:M8 (品, 数) made while every row shows, then B5's filter.
     let mut s = b5_with(&|s| {
+        s.size(1400., 900.);
         for (row, values) in [["品", "数"], ["a", "1"], ["b", "5"], ["c", "3"], ["d", "7"], ["e", "2"], ["f", "4"], ["g", "6"]].into_iter().enumerate() { // i18n-ok (test data)
             for (col, value) in values.into_iter().enumerate() {
                 put(s, &ibis_doc_model::cell_name(11 + col as u32, row as u32), value);

@@ -8,6 +8,10 @@
 //! Every test runs `ql_render` (what the extension does, in a process of its own) on a file written here and reads the PDF it makes with the app's PDF reader.
 //! The heading (the first line) is not counted (the user's answer to the design's Q1, (b)): the heading and 1000 lines under it are shown, 1001 lines of the file; the
 //! notice comes when the file has more lines than that. The thumbnail reads about 50 lines only (Q2, (b)); a file cut where Quick Look stops reading has the notice too (Q3, (a)).
+//!
+//! Changed by K-ql-md-width (the user's way 1, 2026-12-19; `tasks/doc/test-design/K-ql-md-width.md` 6): the cells are drawn at their own size, so the one page holds
+//! the lines that fit a PDF page's height (14,400 pt) at that size, fewer than the 1001 read where they are as high as a line of text; the notice says how many
+//! lines it shows. The tests that counted on 1001 lines on the page find that number (N) from the page instead: T03, T07, T19, T23, T24, T25, T26 and `check_table`.
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
@@ -16,7 +20,7 @@ use ibis_office_pdf::PdfViewerState;
 use ibis_office_pdf::ibis_pdf::{DisplayCmd, PdfRect};
 use ibis_quicklook::Status;
 
-/// The most lines of a CSV or TSV file the preview shows: the heading and 1000 lines (Q1 (b)).
+/// The most lines of a CSV or TSV file the preview reads: the heading and 1000 lines (Q1 (b)). It shows those of them that fit one page at their own size (K-ql-md-width).
 const SHOWN: usize = 1001;
 
 fn root() -> PathBuf {
@@ -241,43 +245,54 @@ impl Picture {
 }
 
 /// What the preview of a table file of `lines` lines (the heading too) shows, checked: one page; every column (the last column's heading is on the page, inside it); the
-/// first `min(lines, SHOWN)` lines and none after; under the last line shown a grey notice that says the limit (`1000` or `1,000`) when there are more lines, nothing when not.
-fn check_table(name: &str, text: &str, lines: usize, what: &str) {
+/// file's first N lines and none after, N no more than `SHOWN` and fewer only where one more line would not fit one PDF page (K-ql-md-width: the cells at their own
+/// size); under the last line shown a grey notice that says N when the file has more lines, nothing when not. N.
+fn check_table(name: &str, text: &str, lines: usize, what: &str) -> usize {
     let work = tmp(name);
     let file = write(&work, name, text);
     let (status, pdf) = preview(&file, &work);
     assert_eq!(status, Status::Ok as i32, "{what}: the preview is drawn");
     let mut pages = Pages::read(&pdf);
     assert_eq!(pages.count(), 1, "{what}: one page, no page break (down or across)");
-    let (width, _) = pages.size(0);
+    let (width, height) = pages.size(0);
     let chars = pages.chars(0);
     let last_column = find(&chars, "LASTCOLUMN").unwrap_or_else(|| panic!("{what}: the last column is on the page"));
     assert!(last_column.x0.max(last_column.x1) <= width + 0.5, "{what}: the last column is inside the page ({:?}, page width {width})", last_column);
-    let shown = lines.min(SHOWN);
     let page_text: String = chars.iter().map(|(c, _)| *c).collect();
+    let shown = (1..=lines.min(SHOWN)).rev().find(|n| page_text.contains(&line_name(*n))).unwrap_or_else(|| panic!("{what}: lines are shown"));
     for n in [1, 2, shown.saturating_sub(1).max(1), shown].into_iter().filter(|n| *n <= shown) {
         assert!(page_text.contains(&line_name(n)), "{what}: line {n} of the file is shown");
     }
-    if lines > SHOWN {
-        assert!(!page_text.contains(&line_name(SHOWN + 1)), "{what}: line {} of the file is not shown", SHOWN + 1);
+    if lines > shown {
+        assert!(!page_text.contains(&line_name(shown + 1)), "{what}: line {} of the file is not shown", shown + 1);
         assert!(!page_text.contains(&line_name(lines)), "{what}: the last line of the file is not shown");
     }
     let first = find(&chars, &line_name(1)).unwrap();
     let last = find(&chars, &line_name(shown)).unwrap();
     let notice = under_the_last_line(&chars, &first, &last);
-    if lines > SHOWN {
+    if lines > shown {
         assert!(!notice.is_empty(), "{what}: a notice is under the last line shown");
         let said: String = notice.iter().map(|(c, _)| *c).collect();
-        assert!(said.contains("1000") || said.contains("1,000") || said.contains("1.000"), "{what}: the notice says the limit: {said:?}");
+        assert!(said.contains(&shown.to_string()), "{what}: the notice says the {shown} lines shown: {said:?}");
         let colours = colours_in(&pages.display(0), &around(&notice));
         assert!(!colours.is_empty() && colours.iter().all(grey), "{what}: the notice is grey: {colours:?}");
         let body = colours_in(&pages.display(0), &last);
         assert!(!body.iter().all(grey), "{what}: the lines are not grey as the notice is: {body:?}");
+        if shown < SHOWN && shown > 1 {
+            let pitch = (mid_y(&find(&chars, &line_name(2)).unwrap()) - mid_y(&first)).abs();
+            assert!(height + pitch > 14_400.0 - 0.5, "{what}: {shown} lines, where one more ({pitch} pt) would still fit the page ({height} pt of 14,400)");
+        }
     } else {
         let said: String = notice.iter().map(|(c, _)| *c).collect();
         assert!(said.is_empty(), "{what}: nothing under the last line when every line is shown: {said:?}");
     }
     let _ = std::fs::remove_dir_all(&work);
+    shown
+}
+
+/// N, the lines of a table of 5 columns whose lines are as high as a line of text that the preview shows under its notice (K-ql-md-width): what a file of 1500 lines shows.
+fn lines_with_the_notice(sep: char, ext: &str) -> usize {
+    check_table(&format!("probe.{ext}"), &table(1500, 5, sep, true), 1500, &format!("{ext}, 1500 lines"))
 }
 
 /// T01, T02, T05 (R1, R2, R4, R5): a CSV and a TSV of 1500 lines and 40 columns (wider than a printed page, longer than one): one page as wide as the columns, the heading
@@ -289,14 +304,20 @@ fn k0276_t01_a_long_wide_table_is_one_page_of_1000_lines_and_a_grey_notice() {
     }
 }
 
-/// T03, T04 (R4, R5): the boundaries of the limit: the heading and 1000 lines (with and without the last line break) show every line and no notice; the heading and
-/// 1001 lines show the heading and 1000, and the notice.
+/// T03, T04 (R4, R5): the boundaries of the limit. K-ql-md-width (the user's way 1) moved it from the heading and 1000 lines to the lines that fit one page at their own
+/// size: N with the notice under them, N + 1 without it (the notice's row is a line's). A file of N + 1 lines (with and without the last line break) shows every line and
+/// no notice; one of N + 2 shows N, and the notice.
 #[test]
-fn k0276_t03_1000_lines_have_no_notice_and_1001_have_it() {
+fn k0276_t03_the_lines_that_fit_have_no_notice_and_one_more_has_it() {
     for (sep, ext) in [(',', "csv"), ('\t', "tsv")] {
-        check_table(&format!("l1000.{ext}"), &table(1001, 5, sep, true), 1001, &format!("{ext}, the heading and 1000 lines"));
-        check_table(&format!("l1000-no-final-newline.{ext}"), &table(1001, 5, sep, false), 1001, &format!("{ext}, the heading and 1000 lines, no last line break"));
-        check_table(&format!("l1001.{ext}"), &table(1002, 5, sep, true), 1002, &format!("{ext}, the heading and 1001 lines"));
+        let n = lines_with_the_notice(sep, ext);
+        assert!(n < 1000, "{ext}: lines as high as a line of text do not all fit at their own size: {n}");
+        let all = check_table(&format!("fit.{ext}"), &table(n + 1, 5, sep, true), n + 1, &format!("{ext}, {} lines", n + 1));
+        assert_eq!(all, n + 1, "{ext}: {} lines are all shown", n + 1);
+        let all = check_table(&format!("fit-no-final-newline.{ext}"), &table(n + 1, 5, sep, false), n + 1, &format!("{ext}, {} lines, no last line break", n + 1));
+        assert_eq!(all, n + 1, "{ext}: {} lines without the last line break are all shown", n + 1);
+        let cut = check_table(&format!("one-more.{ext}"), &table(n + 2, 5, sep, true), n + 2, &format!("{ext}, {} lines", n + 2));
+        assert_eq!(cut, n, "{ext}: {} lines show {n} and the notice", n + 2);
     }
 }
 
@@ -329,9 +350,9 @@ fn benchmark(name: &str) -> Option<PathBuf> {
 }
 
 /// T07 (R1, R4, R5): the user's file, kpi-1m-rows (1,000,001 lines, 20 columns, 116 MB; Quick Look reads the first 4 MiB on macOS): one page, the heading and the
-/// first 1000 lines under it.
+/// first lines under it, as many as fit the page at their own size (K-ql-md-width; before: 1000), not the 1001st under the heading.
 #[test]
-fn k0276_t07_the_million_line_files_show_1000_lines_on_one_page() {
+fn k0276_t07_the_million_line_files_show_their_first_lines_on_one_page() {
     for name in ["kpi-1m-rows.csv", "kpi-1m-rows.tsv"] {
         let Some(file) = benchmark(name) else { continue };
         let work = tmp(name);
@@ -340,8 +361,8 @@ fn k0276_t07_the_million_line_files_show_1000_lines_on_one_page() {
         let mut pages = Pages::read(&pdf);
         assert_eq!(pages.count(), 1, "{name}: one page");
         let text = pages.text(0);
-        // Line 2 is 2000/01/01, line 1001 the 1000th day (2002/09/26), line 1002 the 1001st (2002/09/27). (How a date cell is shown is the app's; the test reads the file's form.)
-        for (date, shown) in [("2000/01/01", true), ("2002/09/26", true), ("2002/09/27", false)] {
+        // Line 2 is 2000/01/01, line 1002 the 1001st day (2002/09/27). (How a date cell is shown is the app's; the test reads the file's form.)
+        for (date, shown) in [("2000/01/01", true), ("2002/09/27", false)] {
             assert_eq!(text.contains(date), shown, "{name}: {date} {}", if shown { "is shown" } else { "is not shown" });
         }
         assert!(text.contains("Support"), "{name}: the last column (Support) is on the page");
@@ -523,7 +544,7 @@ fn k0276_t22_a_file_cut_before_1000_lines_has_the_notice_too() {
 }
 
 /// T23 (R5, the notice whole): in the longest languages and in Arabic and Hebrew, under a narrow table of one column, a table whose page is as high as a PDF page may be
-/// (its scale under 100 %) and one whose page is as wide: every letter of the notice is on the page, inside it, under the last line, and the row's letters are whole (none
+/// (at 100 % since K-ql-md-width: the lines that fit it) and one whose page is as wide (its scale under 100 %): every letter of the notice is on the page, inside it, under the last line, and the row's letters are whole (none
 /// reaches the page's foot).
 #[test]
 fn k0276_t23_the_notice_is_whole_in_every_language_and_at_the_limit() {
@@ -550,11 +571,13 @@ fn k0276_t23_the_notice_is_whole_in_every_language_and_at_the_limit() {
             assert!(width <= 14_400.0 && height <= 14_400.0 && width.max(height) > 14_000.0, "{what}: the page is at a PDF page's limit: {width} x {height}");
             let chars = pages.chars(0);
             let first = find(&chars, &line_name(1)).unwrap();
-            let last = find(&chars, &line_name(SHOWN)).unwrap_or_else(|| panic!("{what}: line {SHOWN} is shown"));
+            let (shown, last) = (1..=SHOWN).rev().find_map(|n| find(&chars, &line_name(n)).map(|r| (n, r))).unwrap_or_else(|| panic!("{what}: lines are shown"));
             let notice = under_the_last_line(&chars, &first, &last);
-            let words = Language::from_code(language).and_then(|l| ibis_office_base::i18n::lookup_in(l, "quicklook.table-preview-limit")).expect("the notice's words");
+            let language_of = Language::from_code(language).expect("a language");
+            let form = format!("quicklook.table-preview-head#{}", ibis_office_base::i18n::plural_category(language_of, shown as u64));
+            let words = ibis_office_base::i18n::lookup_in(language_of, &form).expect("the notice's words").replace("{n}", &shown.to_string());
             let said: String = notice.iter().map(|(c, _)| *c).collect();
-            assert!(said.contains("1000"), "{what}: the notice says the limit: {said:?}");
+            assert!(said.contains(&shown.to_string()) || matches!(language, "ar" | "he"), "{what}: the notice says the {shown} lines shown: {said:?}");
             // Arabic and Hebrew: the joined forms CoreText draws are not read back one letter each from the PDF (the Mac, 2026-12-18), so the picture says they are whole.
             let right_to_left = matches!(language, "ar" | "he");
             if !right_to_left {
@@ -588,7 +611,9 @@ fn k0276_t23_the_notice_is_whole_in_every_language_and_at_the_limit() {
 fn k0276_t26_the_notice_is_seen_in_a_picture_of_the_page() {
     for language in ["ja", "en"] {
         for (sep, ext) in [(',', "csv"), ('\t', "tsv")] {
-            for lines in [1001, 1002] {
+            // N + 1 lines are all shown, N + 2 are cut to N and the notice (T03).
+            let n = lines_with_the_notice(sep, ext);
+            for lines in [n + 1, n + 2] {
                 let what = format!("{language}, {ext}, {lines} lines");
                 let work = tmp(&format!("seen-{language}-{ext}-{lines}"));
                 write(&work, "settings.txt", &format!("app.language={language}\n"));
@@ -598,14 +623,15 @@ fn k0276_t26_the_notice_is_seen_in_a_picture_of_the_page() {
                 let mut pages = Pages::read(&pdf);
                 let (_, height) = pages.size(0);
                 let chars = pages.chars(0);
-                let (first, last) = (find(&chars, &line_name(1)).unwrap(), find(&chars, &line_name(SHOWN)).unwrap());
+                let shown = if lines > n + 1 { n } else { lines };
+                let (first, last) = (find(&chars, &line_name(1)).unwrap(), find(&chars, &line_name(shown)).unwrap());
                 // The last line and what is under it, from the top.
                 let (top, foot) = if mid_y(&first) < mid_y(&last) { (last.y0.min(last.y1), last.y0.max(last.y1)) } else { (height - last.y0.max(last.y1), height - last.y0.min(last.y1)) };
                 let inked = picture.count(top / height..foot / height, |c| c[0] < 200);
                 assert!(inked > 50, "{what}: the last line is seen at {top}..{foot} of {height}: {inked} pixels");
                 let seen = picture.count(foot / height..1.0, |c| c[0] < 250);
                 let greys = picture.count(foot / height..1.0, grey);
-                if lines > SHOWN {
+                if lines > shown {
                     assert!(greys > 100, "{what}: the notice is seen under the last line: {greys} grey pixels, {seen} not white");
                 } else {
                     assert_eq!(seen, 0, "{what}: nothing under the last line");
@@ -630,10 +656,10 @@ fn k0276_t24_the_notice_stays_on_the_page_at_every_scale() {
         let mut pages = Pages::read(&pdf);
         assert_eq!(pages.count(), 1, "{letters} letters: one page");
         let chars = pages.chars(0);
-        let last = (1..=1001).rev().find_map(|n| find(&chars, &line_name(n))).expect("some lines are shown");
+        let (shown, last) = (1..=1001).rev().find_map(|n| find(&chars, &line_name(n)).map(|r| (n, r))).expect("some lines are shown");
         let notice = under_the_last_line(&chars, &find(&chars, &line_name(1)).unwrap(), &last);
         let said: String = notice.iter().map(|(c, _)| *c).filter(|c| *c != 'y').collect();
-        assert!(said.contains("1000"), "{letters} letters: the notice is under the last line: {said:?}");
+        assert!(said.contains(&shown.to_string()), "{letters} letters: the notice is under the last line and says the {shown} lines shown: {said:?}");
         let _ = std::fs::remove_dir_all(&work);
     }
 }
@@ -666,7 +692,7 @@ fn k0276_t25_the_paper_of_a_table_at_full_size() {
         assert!(width < 14_000.0 && height < 14_000.0, "at 100 %: {width} x {height}");
         let text = pages.text(0);
         let shown = (1..=1001).rev().find(|n| text.contains(&line_name(*n))).unwrap();
-        assert!(text.contains("1000"), "the notice is there");
+        assert!(text.contains(&format!("{shown}")), "the notice is there and says the {shown} lines shown");
         assert!((height - ((shown + 1) as f32 * row + 54.0)).abs() < 0.1, "{shown} lines and the notice's, {row} pt each, and 54 pt: {height}");
     }
     let _ = std::fs::remove_dir_all(&work);
@@ -729,7 +755,7 @@ fn k0276_t18_a_very_wide_table_stays_within_a_pdf_page() {
 }
 
 /// T19 (R4, the encodings): a CSV in Shift_JIS, one in UTF-8 with a BOM and a TSV in UTF-16 (little-endian, with its BOM) of 1002 lines with Japanese: one page, the
-/// Japanese read as it is, line 1001 shown and 1002 not.
+/// Japanese read as it is, the last line shown too (K-ql-md-width: the lines that fit the page at their own size; before: line 1001), and line 1002 not.
 #[test]
 fn k0276_t19_encodings() {
     let text = |sep: char| -> String {
@@ -752,7 +778,8 @@ fn k0276_t19_encodings() {
         let mut pages = Pages::read(&pdf);
         assert_eq!(pages.count(), 1, "{name}: one page");
         let t = pages.text(0);
-        assert!(t.contains("\u{65e5}\u{672c}\u{8a9e}1001"), "{name}: the Japanese of line 1001 (the 1000th under the heading) is read as it is");
+        let shown = (1..=1002).rev().find(|n| t.contains(&line_name(*n))).unwrap_or_else(|| panic!("{name}: lines are shown"));
+        assert!(t.contains(&format!("\u{65e5}\u{672c}\u{8a9e}{shown}")), "{name}: the Japanese of line {shown}, the last shown, is read as it is");
         assert!(!t.contains("\u{65e5}\u{672c}\u{8a9e}1002"), "{name}: line 1002 is not shown");
     }
     let _ = std::fs::remove_dir_all(&work);

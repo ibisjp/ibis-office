@@ -57,6 +57,11 @@ fn sidebar_items(s: &mut Scenario) -> Vec<crate::shell::chrome::MenuItem> {
 /// A key's press and its release (the scenarios' `key` sends the press only; GPUI turns the release of Space on a focused part into its click).
 fn tap(s: &mut Scenario, key: &str) {
     s.key(key);
+    key_up(s, key);
+}
+
+/// The release of `key` (the second half of `tap`).
+fn key_up(s: &mut Scenario, key: &str) {
     let keystroke = gpui_kit::Keystroke::parse(key).expect("a key");
     s.dispatch(vec![gpui_kit::PlatformInput::KeyUp(gpui_kit::KeyUpEvent { keystroke })]);
 }
@@ -239,9 +244,16 @@ fn m01_right_opens_submenu() {
     }
 }
 
+/// `tap` then `refresh` with one drawing less (K0291): the probe is cleared before the key goes up, so the frames drawn after the release are the ones read.
+fn tap_and_refresh(s: &mut Scenario, key: &str) {
+    s.key(key);
+    buttons::clear();
+    key_up(s, key);
+}
+
 fn refresh(s: &mut Scenario) {
     buttons::clear();
-    s.update(|_, _, cx| cx.notify());
+    s.update_without_settle(|_, _, cx| cx.notify());
     s.settle();
 }
 
@@ -267,6 +279,9 @@ impl ibis_doc_model::chart::ChartExSource for TestExSource {
     fn xml(&self) -> String {
         self.xml.clone()
     }
+    fn references(&self) -> Vec<String> {
+        Vec::new()
+    }
 }
 
 /// Verify a single checkbox on the currently open screen:
@@ -288,7 +303,6 @@ fn verify_checkbox_keys(s: &mut Scenario, id: &str, what: &str, three_state: boo
             .unwrap_or_else(|| panic!("{what}: checkbox `{id}` not rendered; drawn toggles: {:?}", buttons::toggles()))
     };
     buttons::click(s, &actual_id);
-    s.settle();
     refresh(s);
     let (was, disabled, radio) = buttons::toggle_of(&actual_id)
         .unwrap_or_else(|| panic!("{what}: checkbox `{actual_id}` disappeared after click"));
@@ -297,9 +311,7 @@ fn verify_checkbox_keys(s: &mut Scenario, id: &str, what: &str, three_state: boo
 
     let undo_base = s.with(|e, _| e.document.undo_len());
     // Space toggles!
-    tap(s, "space");
-    s.settle();
-    refresh(s);
+    tap_and_refresh(s, "space");
     let (after_space1, _, _) = buttons::toggle_of(&actual_id)
         .unwrap_or_else(|| panic!("{what}: `{actual_id}` missing after Space #1"));
     assert_ne!(after_space1, was, "{what}: `{actual_id}` did NOT toggle on Space (stayed {was})");
@@ -307,16 +319,12 @@ fn verify_checkbox_keys(s: &mut Scenario, id: &str, what: &str, three_state: boo
     assert!(undo_after_space1 <= undo_base + 1, "{what}: Space #1 on `{actual_id}` wrote extra undo steps ({undo_base} -> {undo_after_space1})");
 
     // Space again restores (or cycles for 3-state).
-    tap(s, "space");
-    s.settle();
-    refresh(s);
+    tap_and_refresh(s, "space");
     let (after_space2, _, _) = buttons::toggle_of(&actual_id)
         .unwrap_or_else(|| panic!("{what}: `{actual_id}` missing after Space #2"));
     if three_state {
         // 3-state (Mixed -> true -> false -> Mixed): another Space returns to original state.
-        tap(s, "space");
-        s.settle();
-        refresh(s);
+        tap_and_refresh(s, "space");
     } else {
         assert_eq!(after_space2, was, "{what}: `{actual_id}` did not restore on Space #2 ({after_space2} != {was})");
     }
@@ -327,9 +335,7 @@ fn verify_checkbox_keys(s: &mut Scenario, id: &str, what: &str, three_state: boo
         // or after Space checks are done.)
         let before_enter = buttons::toggle_of(&actual_id).expect("present before Enter").0;
         let undo_before_enter = s.with(|e, _| e.document.undo_len());
-        tap(s, "enter");
-        s.settle();
-        refresh(s);
+        tap_and_refresh(s, "enter");
         if let Some((after_enter, _, _)) = buttons::toggle_of(&actual_id) {
             assert_eq!(after_enter, before_enter, "{what}: `{actual_id}` toggled on Enter ({before_enter} -> {after_enter})");
             assert_eq!(s.with(|e, _| e.document.undo_len()), undo_before_enter, "{what}: Enter on `{actual_id}` modified document undo");
@@ -480,14 +486,11 @@ fn t24_t25_t27_checkbox_screens() {
                 refresh(s);
                 if buttons::bounds(&actual).is_some() {
                     buttons::click(s, &actual);
-                    s.settle();
                     refresh(s);
                     let before_enter = buttons::toggle_of(&actual).map(|t| t.0);
                     let undo_before_enter = s.with(|e, _| e.document.undo_len());
                     let has_submit = s.with(|e, _| e.open_dialog_primary().is_some_and(|(has, _)| has));
-                    tap(s, "enter");
-                    s.settle();
-                    refresh(s);
+                    tap_and_refresh(s, "enter");
                     if let (Some(was), Some((after_enter, _, _))) = (before_enter, buttons::toggle_of(&actual)) {
                         assert_eq!(after_enter, was, "{file}: `{actual}` toggled on Enter ({was} -> {after_enter})");
                         if !has_submit {

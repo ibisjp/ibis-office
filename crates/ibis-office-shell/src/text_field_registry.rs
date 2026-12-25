@@ -597,6 +597,11 @@ pub fn focused_caret(window: &Window, cx: &App) -> Option<Bounds<Pixels>> {
     None
 }
 
+/// Where the registered field that has the focus was painted last, `None` when no registered field has it.
+pub(crate) fn focused_input_bounds(window: &Window, cx: &App) -> Option<Bounds<Pixels>> {
+    live_entries(cx).into_iter().find(|(f, _, _)| f.is_focused(window, cx)).map(|(f, _, _)| f.input_bounds(cx))
+}
+
 /// The kind of the registered field that has the focus in `window`: what the soft keyboard is to be for now (`Text` when no registered field has it).
 pub fn focused_kind(window: &Window, cx: &App) -> crate::keyboard_kind::InputKind {
     for (field, kind, _) in live_entries(cx) {

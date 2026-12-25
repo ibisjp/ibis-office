@@ -369,6 +369,173 @@ fn move_resize_rotate_and_flip_shapes() {
     }
 }
 
+/// How the shapes in a group are measured: `x * k + t` on the slide.
+#[derive(Clone, Copy)]
+struct GroupMeasure {
+    k: (f64, f64),
+    t: (f64, f64),
+}
+
+impl GroupMeasure {
+    fn on_slide(&self, x: f64, y: f64, w: f64, h: f64) -> EmuRect {
+        let round = |v: f64| v.round() as i64;
+        EmuRect::new(round(x * self.k.0 + self.t.0), round(y * self.k.1 + self.t.1), round(w * self.k.0), round(h * self.k.1))
+    }
+
+    /// The frame of whole numbers in the group's measure nearest to `f`, as it is on the slide.
+    fn writable(&self, f: EmuRect) -> EmuRect {
+        let (x, y) = ((f.x as f64 - self.t.0) / self.k.0, (f.y as f64 - self.t.1) / self.k.1);
+        self.on_slide(x.round(), y.round(), (f.width as f64 / self.k.0).round(), (f.height as f64 / self.k.1).round())
+    }
+}
+
+/// Of each slide of the file, the frames of the shapes that are in groups (none of them turned or flipped) and their groups' measure.
+fn shapes_of_groups(data: &[u8]) -> Vec<Vec<(EmuRect, GroupMeasure)>> {
+    fn walk(tree: roxmltree::Node, m: GroupMeasure, grouped: bool, out: &mut Vec<(EmuRect, GroupMeasure)>) {
+        let child = |n: roxmltree::Node<'_, '_>, name: &str| n.children().find(|c| c.tag_name().name() == name).map(|c| c.id());
+        let doc = tree.document();
+        let find = |n: roxmltree::Node<'_, '_>, name: &str| child(n, name).and_then(|id| doc.get_node(id));
+        let pair = |n: roxmltree::Node<'_, '_>, name: &str, a: &str, b: &str| find(n, name).map(|p| (p.attribute(a).unwrap().parse::<f64>().unwrap(), p.attribute(b).unwrap().parse::<f64>().unwrap()));
+        for shape in tree.children().filter(|c| c.is_element()) {
+            let group = shape.tag_name().name() == "grpSp";
+            let Some(xfrm) = find(shape, if group { "grpSpPr" } else { "spPr" }).and_then(|p| find(p, "xfrm")) else { continue };
+            let (Some(off), Some(ext)) = (pair(xfrm, "off", "x", "y"), pair(xfrm, "ext", "cx", "cy")) else { continue };
+            if !group {
+                if grouped {
+                    out.push((m.on_slide(off.0, off.1, ext.0, ext.1), m));
+                }
+                continue;
+            }
+            if ["rot", "flipH", "flipV"].iter().any(|a| xfrm.attribute(*a).is_some_and(|v| v != "0")) {
+                continue;
+            }
+            let (ch_off, ch_ext) = (pair(xfrm, "chOff", "x", "y").unwrap(), pair(xfrm, "chExt", "cx", "cy").unwrap());
+            let k = (if ch_ext.0 == 0.0 { 1.0 } else { ext.0 / ch_ext.0 }, if ch_ext.1 == 0.0 { 1.0 } else { ext.1 / ch_ext.1 });
+            let t = ((off.0 - ch_off.0 * k.0) * m.k.0 + m.t.0, (off.1 - ch_off.1 * k.1) * m.k.1 + m.t.1);
+            walk(shape, GroupMeasure { k: (m.k.0 * k.0, m.k.1 * k.1), t }, true, out);
+        }
+    }
+    let package = ibis_ooxml::Package::open(data.to_vec()).unwrap();
+    let read = |part: &str| String::from_utf8(package.read(part).unwrap()).unwrap();
+    let (main, rels) = (read("ppt/presentation.xml"), read("ppt/_rels/presentation.xml.rels"));
+    let (main, rels) = (roxmltree::Document::parse(&main).unwrap(), roxmltree::Document::parse(&rels).unwrap());
+    main.descendants()
+        .filter(|n| n.tag_name().name() == "sldId" && n.parent_element().is_some_and(|p| p.tag_name().name() == "sldIdLst" && p.tag_name().namespace() == main.root_element().tag_name().namespace()))
+        .map(|n| {
+            let id = n.attributes().find(|a| a.name() == "id" && a.namespace().is_some()).unwrap().value();
+            let target = rels.descendants().find(|r| r.attribute("Id") == Some(id)).unwrap().attribute("Target").unwrap();
+            let slide = read(&format!("ppt/{target}"));
+            let slide = roxmltree::Document::parse(&slide).unwrap();
+            let tree = slide.descendants().find(|n| n.tag_name().name() == "spTree").unwrap();
+            let mut out = Vec::new();
+            walk(tree, GroupMeasure { k: (1.0, 1.0), t: (0.0, 0.0) }, false, &mut out);
+            out
+        })
+        .collect()
+}
+
+/// K0509: the masters and their layouts are listed in the file's order, whichever slides use them and in whatever order, and one no slide uses is listed too, as in PowerPoint
+/// (`scripts/corpus/powerpoint_masters_order_win.ps1`: a slide moved to the end and saved, and a file with an unused master).
+#[test]
+fn masters_are_listed_in_the_files_order_and_unused_ones_too() {
+    let names = |p: &Presentation| p.masters.iter().map(|m| (m.name.clone(), p.layouts.iter().filter(|l| l.master == Some(m.id)).map(|l| l.name.clone()).collect::<Vec<_>>())).collect::<Vec<_>>();
+    let mut s = Scenario::open("masters-order", "editing/pptx-plan.pptx");
+    let first = s.p().masters[0].id;
+    let (used, commands) = copy_master_commands(s.p(), first, "B used");
+    s.document.execute(commands).unwrap();
+    let (_, commands) = copy_master_commands(s.p(), first, "A unused");
+    s.document.execute(commands).unwrap();
+    // The first slide follows the second master; the last one stays with the first.
+    let slide = s.p().slides[0].id;
+    let layout = s.p().layouts.iter().find(|l| l.master == Some(used)).unwrap().id;
+    let followed = s.p().with_layout(slide, layout).unwrap();
+    s.document.execute(vec![Command::SetSlide { slide: followed }]).unwrap();
+    let expected = names(s.p());
+    assert_eq!(expected.iter().map(|(n, _)| n.as_str()).collect::<Vec<_>>()[1..], ["B used", "A unused"]);
+    let saved = s.opened.source.save(s.p(), SaveOptions::default()).unwrap();
+    let again = ibis_formats::open(saved).unwrap();
+    assert_eq!(names(&again.presentation), expected, "the first slide uses the second master");
+    let theme = again.presentation.theme_fonts.clone();
+    // The same after the slide is moved to the end, and after it is gone (its master is then unused).
+    for command in [Command::MoveSlide { slide: again.presentation.slides[0].id, index: again.presentation.slides.len() - 1 }, Command::DeleteSlide { slide: again.presentation.slides[0].id }] {
+        let mut document = Document::new(again.presentation.clone());
+        document.execute(vec![command]).unwrap();
+        let reread = ibis_formats::read(&again.source.save(document.presentation(), SaveOptions::default()).unwrap()).unwrap();
+        assert_eq!(names(&reread), expected);
+        assert_eq!(reread.theme_fonts, theme);
+    }
+    // A layout of the unused master can be given to a slide.
+    let unused = again.presentation.masters[2].id;
+    let layout = again.presentation.layouts.iter().find(|l| l.master == Some(unused)).unwrap().id;
+    let followed = again.presentation.with_layout(again.presentation.slides[0].id, layout).unwrap();
+    let mut document = Document::new(again.presentation.clone());
+    document.execute(vec![Command::SetSlide { slide: followed }]).unwrap();
+    let reread = ibis_formats::read(&again.source.save(document.presentation(), SaveOptions::default()).unwrap()).unwrap();
+    assert_eq!(reread.layout(reread.slides[0].layout.unwrap()).unwrap().master, Some(reread.masters[2].id));
+}
+
+/// K0509: a save keeps every master and layout part of the file, also those no slide uses, and a damaged layout or master that no slide uses neither keeps the file from opening nor is lost by a save.
+#[test]
+fn a_save_keeps_the_masters_no_slide_uses() {
+    /// The parts of the masters, layouts and themes, and how many masters the presentation lists.
+    fn parts(data: &[u8]) -> (Vec<(String, Vec<u8>)>, usize) {
+        let package = ibis_ooxml::Package::open(data.to_vec()).unwrap();
+        let mut names: Vec<String> = package.names().filter(|n| ["ppt/slideMasters/", "ppt/slideLayouts/", "ppt/theme/"].iter().any(|dir| n.starts_with(dir))).map(str::to_string).collect();
+        names.sort();
+        let listed = String::from_utf8(package.read("ppt/presentation.xml").unwrap()).unwrap().matches("<p:sldMasterId ").count();
+        (names.into_iter().map(|n| (n.clone(), package.read(&n).unwrap())).collect(), listed)
+    }
+    let mut s = Scenario::open("masters-kept", "editing/pptx-plan.pptx");
+    let (one, _) = parts(&s.data);
+    let first = s.p().masters[0].id;
+    let (_, commands) = copy_master_commands(s.p(), first, "Unused");
+    s.document.execute(commands).unwrap();
+    let good = s.opened.source.save(s.p(), SaveOptions::default()).unwrap();
+    let new = |dir: &str| parts(&good).0.into_iter().map(|(n, _)| n).find(|n| n.starts_with(dir) && n.ends_with(".xml") && !one.iter().any(|(old, _)| old == n)).unwrap();
+    let damaged = |part: &str| {
+        let mut package = ibis_ooxml::Package::open(good.clone()).unwrap();
+        package.set_bytes(part, b"<p:sldLayout".to_vec());
+        package.save(SaveOptions::default()).unwrap()
+    };
+    let (masters, layouts) = (s.p().masters.len(), s.p().layouts.len());
+    let own = layouts / masters;
+    for (what, data, expected) in [
+        ("whole", good.clone(), (masters, layouts)),
+        ("a damaged layout", damaged(&new("ppt/slideLayouts/")), (masters, layouts - 1)),
+        ("a damaged master", damaged(&new("ppt/slideMasters/")), (masters - 1, layouts - own)),
+    ] {
+        let opened = ibis_formats::open(data.clone()).unwrap_or_else(|e| panic!("{what}: {e}"));
+        assert_eq!((opened.presentation.masters.len(), opened.presentation.layouts.len()), expected, "{what}");
+        let before = parts(&data);
+        assert_eq!(before.1, masters, "{what}");
+        let (slide, shape) = opened.presentation.slides.iter().find_map(|s| s.shapes.first().map(|h| (s.id, h.clone()))).unwrap();
+        let last = opened.presentation.slides.last().unwrap().id;
+        for command in [Command::SetFrame { slide, frames: vec![(shape.id, shape.frame.translated(12_700, 0))], with_attached: true }, Command::DeleteSlide { slide: last }] {
+            let mut document = Document::new(opened.presentation.clone());
+            document.execute(vec![command]).unwrap();
+            let saved = opened.source.save(document.presentation(), SaveOptions::default()).unwrap();
+            assert!(parts(&saved) == before, "{what}: the masters, layouts and themes are the file's");
+        }
+    }
+}
+
+/// How long the file of `IBIS_READ_FILE` takes to read, the least of 20 (K0509: before and after every master is read).
+#[test]
+#[ignore = "a measurement: IBIS_READ_FILE=<file.pptx>"]
+fn time_to_read() {
+    let data = std::fs::read(std::env::var("IBIS_READ_FILE").expect("IBIS_READ_FILE")).unwrap();
+    let least = (0..20)
+        .map(|_| {
+            let data = data.clone();
+            let from = std::time::Instant::now();
+            let p = ibis_formats::read(&data).unwrap();
+            (from.elapsed(), p.masters.len(), p.layouts.len())
+        })
+        .min()
+        .unwrap();
+    eprintln!("{least:?}");
+}
+
 #[test]
 fn every_slide_shape_moves() {
     if !fixtures_present() { return; }
@@ -376,9 +543,14 @@ fn every_slide_shape_moves() {
     let mut s = Scenario::open("move-all", "benchmark/earnings-presentation.pptx");
     let targets: Vec<(SlideId, ShapeId, EmuRect)> =
         s.p().slides.iter().flat_map(|sl| sl.shapes.iter().filter(|sh| !sl.is_attached(sh.id)).map(move |sh| (sl.id, sh.id, sh.frame))).collect();
+    let grouped = shapes_of_groups(&s.data);
     // Charts move with the shapes drawn over them.
     for (slide, shape, frame) in targets {
-        s.document.execute(vec![Command::SetFrame { slide, frames: vec![(shape, frame.translated(12_700, 25_400))], with_attached: true }]).unwrap();
+        let at = s.p().slide_index(slide).unwrap();
+        // A shape of a group is put where the file can have it: its place is a whole number in the group's own measure, which may be stretched.
+        let moved = frame.translated(12_700, 25_400);
+        let moved = grouped[at].iter().find(|(own, _)| *own == frame).map_or(moved, |(_, group)| group.writable(moved));
+        s.document.execute(vec![Command::SetFrame { slide, frames: vec![(shape, moved)], with_attached: true }]).unwrap();
         if let Err(e) = s.opened.source.save(s.p(), SaveOptions::default()) {
             panic!("{e}");
         }
@@ -621,7 +793,8 @@ fn new_slides_with_placeholders() {
     if !fixtures_present() { return; }
     for file in ["editing/pptx-plan.pptx", "benchmark/earnings-presentation.pptx"] {
         let mut s = Scenario::open("slide-new-placeholders", file);
-        let layout = s.p().layouts[1.min(s.p().layouts.len() - 1)].id;
+        // The first layout that has something to fill in.
+        let layout = s.p().layouts.iter().find(|l| !l.placeholders.is_empty()).unwrap().id;
         let id = s.document.ids().new_slide_id();
         let current = s.p().clone();
         let slide = {
@@ -2557,8 +2730,11 @@ fn slide_size_round_trip() {
         let saved = s.run(vec![Command::SetSlideSize { size }]);
         let original_package = ibis_ooxml::Package::open(s.data.clone()).unwrap();
         let saved_package = ibis_ooxml::Package::open(saved).unwrap();
-        assert_eq!(original_package.names().collect::<Vec<_>>(), saved_package.names().collect::<Vec<_>>());
-        for name in original_package.names().filter(|&name| name != "ppt/presentation.xml") {
+        // (Without the picture of the file as it was, and its relationship: K0374.)
+        let kept = |name: &&str| !name.starts_with("docProps/thumbnail");
+        assert_eq!(original_package.names().filter(kept).collect::<Vec<_>>(), saved_package.names().filter(kept).collect::<Vec<_>>());
+        assert_eq!(saved_package.contains("docProps/thumbnail.jpeg"), size == original.slide_size, "the picture of the file as it was stays only in the file as it was");
+        for name in original_package.names().filter(kept).filter(|&name| name != "ppt/presentation.xml" && name != "_rels/.rels") {
             assert_eq!(original_package.read(name).unwrap(), saved_package.read(name).unwrap(), "canvas edit changes {name}");
         }
         assert_eq!(s.p().slide_size, size);
@@ -5329,8 +5505,11 @@ fn test_mark_as_final_and_read_only_round_trip() {
     assert!(custom_xml.contains("_MarkAsFinal"), "custom.xml should contain _MarkAsFinal");
     assert!(custom_xml.contains("<vt:bool>true</vt:bool>"), "custom.xml should contain vt:bool true");
 
+    // #460: where PowerPoint writes and reads it, presProps.xml's extension {1BD7E111-...}; presentation.xml (what ibisOffice 0.8.12 wrote) PowerPoint does not read.
+    let props_xml = String::from_utf8(pkg.read("ppt/presProps.xml").expect("read presProps.xml")).unwrap();
+    assert!(props_xml.contains("{1BD7E111-0CB8-44D6-8891-C1BB2F81B7CC}") && props_xml.contains("readonlyRecommended"), "presProps.xml should contain readonlyRecommended");
     let pres_xml = String::from_utf8(pkg.read("ppt/presentation.xml").expect("read presentation.xml")).unwrap();
-    assert!(pres_xml.contains("readonlyRecommended"), "presentation.xml should contain readonlyRecommended");
+    assert!(!pres_xml.contains("readonlyRecommended"), "presentation.xml should not contain readonlyRecommended");
 
     // 3. 再読込での値保持検証
     let reopened = ibis_formats::open(saved_bytes).expect("reopen saved presentation");
@@ -5358,6 +5537,8 @@ fn test_mark_as_final_and_read_only_round_trip() {
     }
     let pres_xml_cleared = String::from_utf8(cleared_pkg.read("ppt/presentation.xml").unwrap()).unwrap();
     assert!(!pres_xml_cleared.contains("readonlyRecommended"), "presentation.xml should not contain readonlyRecommended");
+    let props_xml_cleared = cleared_pkg.read("ppt/presProps.xml").map(|b| String::from_utf8(b).unwrap()).unwrap_or_default();
+    assert!(!props_xml_cleared.contains("readonlyRecommended"), "presProps.xml should not contain readonlyRecommended");
 }
 
 /// ドキュメント プロパティ（Core: title, creator, subject, keywords, description等、
@@ -8183,6 +8364,7 @@ fn test_freehand_shape_save_and_round_trip() {
         guides: Vec::new(),
         paths: vec![path],
         text_rect: None,
+        ..Default::default()
     };
     let geom = ibis_doc_model::FormulaGeometry {
         preset: None,
@@ -8343,6 +8525,7 @@ fn test_keep_slideshow_ink_shapes_round_trip() {
             guides: Vec::new(),
             paths: vec![path],
             text_rect: None,
+            ..Default::default()
         };
         let geom = ibis_doc_model::FormulaGeometry {
             preset: None,
@@ -8442,6 +8625,7 @@ fn test_pencil_ink_shape_round_trip() {
             guides: Vec::new(),
             paths: vec![path],
             text_rect: None,
+            ..Default::default()
         };
         let geom = ibis_doc_model::FormulaGeometry {
             preset: None,

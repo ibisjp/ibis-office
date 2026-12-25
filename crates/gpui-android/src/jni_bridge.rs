@@ -8,7 +8,7 @@ use jni::JavaVM;
 use jni::NativeMethod;
 use jni::objects::{GlobalRef, JClass, JObject, JString, JValue};
 use jni::sys::jlong;
-use parking_lot::Mutex;
+use parking_lot::{Mutex, RwLock};
 use std::collections::{HashMap, VecDeque};
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, AtomicI64, AtomicU32, Ordering};
@@ -22,6 +22,8 @@ pub enum ImeBridgeEvent {
     Composing(String),
     Backspace,
     Enter,
+    /// A shortcut taken before the keyboard app (`ime_key::chord_before_ime`).
+    Chord(&'static str),
     /// The keyboard finished the composing text (`finishComposingText`): it stays, as the text, and stops being composed (not emptied).
     FinishComposing,
 }
@@ -82,7 +84,7 @@ fn record_display_density(density: f32) -> bool {
 }
 
 pub fn keyboard() -> KeyboardInfo {
-    BRIDGE.get().map_or(KeyboardInfo::HIDDEN, |state| *state.keyboard.lock())
+    bridge().map_or(KeyboardInfo::HIDDEN, |state| *state.keyboard.lock())
 }
 
 pub fn has_hardware_keyboard() -> bool {
@@ -101,12 +103,15 @@ struct BridgeState {
     ime_queue: Mutex<VecDeque<ImeBridgeEvent>>,
 }
 
-static BRIDGE: OnceLock<Arc<BridgeState>> = OnceLock::new();
+/// The activity there is now. The system may destroy it and make another in the same process (one that was in the background, a file handed over by another app): the bridge is that one's, or its files
+/// would wait for ever and its dialogs would be asked of an activity that is gone (K0305 A4).
+static BRIDGE: RwLock<Option<Arc<BridgeState>>> = RwLock::new(None);
+
+fn bridge() -> Option<Arc<BridgeState>> {
+    BRIDGE.read().clone()
+}
 
 pub fn init(app: &AndroidApp) {
-    if BRIDGE.get().is_some() {
-        return;
-    }
     let vm = unsafe { JavaVM::from_raw(app.vm_as_ptr().cast()) }
         .expect("Failed to wrap Android JavaVM");
     let activity_ref = {
@@ -170,6 +175,11 @@ pub fn init(app: &AndroidApp) {
                     fn_ptr: native_on_ime_key as *mut std::ffi::c_void,
                 },
                 NativeMethod {
+                    name: "nativeOnKeyBeforeIme".into(),
+                    sig: "(IZZZZZ)Z".into(),
+                    fn_ptr: native_on_key_before_ime as *mut std::ffi::c_void,
+                },
+                NativeMethod {
                     name: "nativeOnImeEnter".into(),
                     sig: "()V".into(),
                     fn_ptr: native_on_ime_enter as *mut std::ffi::c_void,
@@ -206,10 +216,11 @@ pub fn init(app: &AndroidApp) {
         next_request_id: AtomicI64::new(1),
         open_waiters: Mutex::new(HashMap::new()),
         save_waiters: Mutex::new(HashMap::new()),
-        open_paths: Mutex::new(VecDeque::new()),
+        // (A file the activity before did not get to open.)
+        open_paths: Mutex::new(bridge().map(|before| std::mem::take(&mut *before.open_paths.lock())).unwrap_or_default()),
         ime_queue: Mutex::new(VecDeque::new()),
     });
-    let _ = BRIDGE.set(state);
+    *BRIDGE.write() = Some(state);
     // The methods are registered and the queues exist: the activity may now hand over the files it copied while this thread was starting (K0135: it used to call nativeOnOpenPath too early).
     with_env(|env, activity| {
         env.call_method(activity, "onNativeReady", "()V", &[])?;
@@ -221,7 +232,7 @@ fn with_env<F, R>(f: F) -> Option<R>
 where
     F: FnOnce(&mut JNIEnv<'_>, &JObject<'_>) -> jni::errors::Result<R>,
 {
-    let state = BRIDGE.get()?;
+    let state = bridge()?;
     let mut env = state.vm.attach_current_thread().ok()?;
     match f(&mut env, state.activity.as_obj()) {
         Ok(val) => Some(val),
@@ -261,6 +272,14 @@ pub fn move_task_to_back() {
 pub fn set_edge_colors(top: u32, bottom: u32) {
     with_env(|env, activity| {
         env.call_method(activity, "setEdgeColors", "(II)V", &[(top as i32).into(), (bottom as i32).into()])?;
+        Ok(())
+    });
+}
+
+/// Hides the system's bars (a slide show), or shows them again (K0305 A5).
+pub fn set_full_screen(on: bool) {
+    with_env(|env, activity| {
+        env.call_method(activity, "setFullScreen", "(Z)V", &[on.into()])?;
         Ok(())
     });
 }
@@ -367,7 +386,7 @@ pub fn set_clipboard_text(text: &str) {
 
 pub fn pick_file_for_open() -> oneshot::Receiver<anyhow::Result<Option<Vec<PathBuf>>>> {
     let (tx, rx) = oneshot::channel();
-    let Some(state) = BRIDGE.get() else {
+    let Some(state) = bridge() else {
         let _ = tx.send(Ok(None));
         return rx;
     };
@@ -383,7 +402,7 @@ pub fn pick_file_for_open() -> oneshot::Receiver<anyhow::Result<Option<Vec<PathB
 /// K0163: the system photo picker. The answer comes through `nativeOnFilePicked`, like the file pick.
 pub fn pick_photo_for_open() -> oneshot::Receiver<anyhow::Result<Option<Vec<PathBuf>>>> {
     let (tx, rx) = oneshot::channel();
-    let Some(state) = BRIDGE.get() else {
+    let Some(state) = bridge() else {
         let _ = tx.send(Ok(None));
         return rx;
     };
@@ -399,7 +418,7 @@ pub fn pick_photo_for_open() -> oneshot::Receiver<anyhow::Result<Option<Vec<Path
 /// K0163: the file picker limited to pictures (HEIC / HEIF come back as JPEG).
 pub fn pick_image_file_for_open() -> oneshot::Receiver<anyhow::Result<Option<Vec<PathBuf>>>> {
     let (tx, rx) = oneshot::channel();
-    let Some(state) = BRIDGE.get() else {
+    let Some(state) = bridge() else {
         let _ = tx.send(Ok(None));
         return rx;
     };
@@ -416,7 +435,7 @@ pub fn pick_path_for_save(
     suggested_name: Option<&str>,
 ) -> oneshot::Receiver<anyhow::Result<Option<PathBuf>>> {
     let (tx, rx) = oneshot::channel();
-    let Some(state) = BRIDGE.get() else {
+    let Some(state) = bridge() else {
         let _ = tx.send(Ok(None));
         return rx;
     };
@@ -436,23 +455,18 @@ pub fn pick_path_for_save(
     rx
 }
 
-pub fn sync_saved_file(path: &std::path::Path) -> bool {
-    let Some(path_str) = path.to_str() else {
-        return false;
-    };
+/// Give the file `from` to the original (the content URI) of the working copy at `path`. The answer is `IbisActivity.syncSavedFile`'s: `""` when it is written, else what happened; a call that did
+/// not come back is a failure whose original may be cut (K0305 A12).
+pub fn sync_saved_file(path: &std::path::Path, from: &std::path::Path) -> String {
+    const UNKNOWN: &str = "incomplete:damaged";
+    let (Some(path), Some(from)) = (path.to_str(), from.to_str()) else { return UNKNOWN.into() };
     with_env(|env, activity| {
-        let jpath = env.new_string(path_str)?;
-        let res = env
-            .call_method(
-                activity,
-                "syncSavedFile",
-                "(Ljava/lang/String;)Z",
-                &[JValue::Object(&jpath)],
-            )?
-            .z()?;
-        Ok(res)
+        let (jpath, jfrom) = (env.new_string(path)?, env.new_string(from)?);
+        let value = env.call_method(activity, "syncSavedFile", "(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;", &[JValue::Object(&jpath), JValue::Object(&jfrom)])?.l()?;
+        let text: String = env.get_string(&jni::objects::JString::from(value))?.into();
+        Ok(text)
     })
-    .unwrap_or(false)
+    .unwrap_or_else(|| UNKNOWN.into())
 }
 
 /// K0170: whether an original (a content URI) is known for the working copy at `path`.
@@ -463,6 +477,18 @@ pub fn has_original(path: &std::path::Path) -> bool {
         Ok(env.call_method(activity, "hasOriginal", "(Ljava/lang/String;)Z", &[JValue::Object(&jpath)])?.z()?)
     })
     .unwrap_or(false)
+}
+
+/// Where the original of the working copy at `path` is, in words (`IbisActivity.originalPlace`); empty when it is not known.
+pub fn original_place(path: &std::path::Path) -> String {
+    let Some(path) = path.to_str() else { return String::new() };
+    with_env(|env, activity| {
+        let jpath = env.new_string(path)?;
+        let value = env.call_method(activity, "originalPlace", "(Ljava/lang/String;)Ljava/lang/String;", &[JValue::Object(&jpath)])?.l()?;
+        let text: String = env.get_string(&jni::objects::JString::from(value))?.into();
+        Ok(text)
+    })
+    .unwrap_or_default()
 }
 
 /// K0170: make the working copy again from the original. `Ok(false)`: no original for this path; `Ok(true)`: made; `Err(())`: the original cannot be read (the old copy is gone).
@@ -492,7 +518,7 @@ pub fn release_working_copy(path: &std::path::Path) {
 }
 
 pub fn drain_ime_events() -> Vec<ImeBridgeEvent> {
-    let Some(state) = BRIDGE.get() else {
+    let Some(state) = bridge() else {
         return Vec::new();
     };
     let mut queue = state.ime_queue.lock();
@@ -500,7 +526,7 @@ pub fn drain_ime_events() -> Vec<ImeBridgeEvent> {
 }
 
 pub fn drain_open_paths() -> Vec<String> {
-    let Some(state) = BRIDGE.get() else {
+    let Some(state) = bridge() else {
         return Vec::new();
     };
     let mut queue = state.open_paths.lock();
@@ -521,7 +547,7 @@ extern "system" fn native_on_file_picked(
     path: JString<'_>,
 ) {
     let picked = jstring_to_option(&mut env, path).map(|p| vec![PathBuf::from(p)]);
-    if let Some(state) = BRIDGE.get() {
+    if let Some(state) = bridge() {
         if let Some(tx) = state.open_waiters.lock().remove(&request_id) {
             let _ = tx.send(Ok(picked));
         }
@@ -536,7 +562,7 @@ extern "system" fn native_on_save_path_picked(
     path: JString<'_>,
 ) {
     let picked = jstring_to_option(&mut env, path).map(PathBuf::from);
-    if let Some(state) = BRIDGE.get() {
+    if let Some(state) = bridge() {
         if let Some(tx) = state.save_waiters.lock().remove(&request_id) {
             let _ = tx.send(Ok(picked));
         }
@@ -550,7 +576,7 @@ extern "system" fn native_on_open_path(
     path: JString<'_>,
 ) {
     if let Some(p) = jstring_to_option(&mut env, path) {
-        if let Some(state) = BRIDGE.get() {
+        if let Some(state) = bridge() {
             state.open_paths.lock().push_back(format!("file://{p}"));
             state.waker.wake();
         }
@@ -563,7 +589,7 @@ extern "system" fn native_on_ime_commit(
     text: JString<'_>,
 ) {
     let text = jstring_to_option(&mut env, text).unwrap_or_default();
-    if let Some(state) = BRIDGE.get() {
+    if let Some(state) = bridge() {
         state.ime_queue.lock().push_back(ImeBridgeEvent::Commit(text));
         state.waker.wake();
     }
@@ -575,7 +601,7 @@ extern "system" fn native_on_ime_composing(
     text: JString<'_>,
 ) {
     let text = jstring_to_option(&mut env, text).unwrap_or_default();
-    if let Some(state) = BRIDGE.get() {
+    if let Some(state) = bridge() {
         state
             .ime_queue
             .lock()
@@ -590,22 +616,33 @@ extern "system" fn native_on_ime_key(_env: JNIEnv<'_>, _class: JClass<'_>, key_c
         return 0;
     };
     log::info!("ibis-android: ime key event {key_code} -> commit {text:?}");
-    if let Some(state) = BRIDGE.get() {
+    if let Some(state) = bridge() {
         state.ime_queue.lock().push_back(ImeBridgeEvent::Commit(text));
         state.waker.wake();
     }
     1
 }
 
+/// The press of a key before the keyboard app is given it. `true`: the app took it.
+#[allow(clippy::too_many_arguments)]
+extern "system" fn native_on_key_before_ime(_env: JNIEnv<'_>, _class: JClass<'_>, key_code: i32, ctrl: jni::sys::jboolean, shift: jni::sys::jboolean, alt: jni::sys::jboolean, meta: jni::sys::jboolean, composing: jni::sys::jboolean) -> jni::sys::jboolean {
+    let (Some(chord), Some(state)) = (crate::ime_key::chord_before_ime(key_code, ctrl != 0, shift != 0, alt != 0, meta != 0, composing != 0), bridge()) else {
+        return 0;
+    };
+    state.ime_queue.lock().push_back(ImeBridgeEvent::Chord(chord));
+    state.waker.wake();
+    1
+}
+
 extern "system" fn native_on_ime_backspace(_env: JNIEnv<'_>, _class: JClass<'_>) {
-    if let Some(state) = BRIDGE.get() {
+    if let Some(state) = bridge() {
         state.ime_queue.lock().push_back(ImeBridgeEvent::Backspace);
         state.waker.wake();
     }
 }
 
 extern "system" fn native_on_ime_finish_composing(_env: JNIEnv<'_>, _class: JClass<'_>) {
-    if let Some(state) = BRIDGE.get() {
+    if let Some(state) = bridge() {
         state.ime_queue.lock().push_back(ImeBridgeEvent::FinishComposing);
         state.waker.wake();
     }
@@ -630,7 +667,7 @@ extern "system" fn native_safe_area<'a>(env: JNIEnv<'a>, _class: JClass<'a>, raw
     let out = compute(&buffer, density);
     let density = if density > 0.0 { density } else { 1.0 };
     *SAFE_AREA_DP.lock() = [out[0] / density, out[1] / density, out[2] / density, out[3] / density];
-    if let Some(state) = BRIDGE.get() {
+    if let Some(state) = bridge() {
         state.waker.wake();
     }
     match env.new_float_array(5) {
@@ -645,21 +682,21 @@ extern "system" fn native_safe_area<'a>(env: JNIEnv<'a>, _class: JClass<'a>, raw
 }
 
 extern "system" fn native_on_back(_env: JNIEnv<'_>, _class: JClass<'_>) {
-    if let Some(state) = BRIDGE.get() {
+    if let Some(state) = bridge() {
         state.ime_queue.lock().push_back(ImeBridgeEvent::Back);
         state.waker.wake();
     }
 }
 
 extern "system" fn native_on_ime_enter(_env: JNIEnv<'_>, _class: JClass<'_>) {
-    if let Some(state) = BRIDGE.get() {
+    if let Some(state) = bridge() {
         state.ime_queue.lock().push_back(ImeBridgeEvent::Enter);
         state.waker.wake();
     }
 }
 
 extern "system" fn native_on_keyboard_changed(_env: JNIEnv<'_>, _class: JClass<'_>, height_dp: f32, kind: i32, duration: f32) {
-    if let Some(state) = BRIDGE.get() {
+    if let Some(state) = bridge() {
         let kind = match kind {
             1 => KeyboardKind::Floating,
             2 => KeyboardKind::Hardware,
@@ -674,7 +711,7 @@ extern "system" fn native_on_keyboard_changed(_env: JNIEnv<'_>, _class: JClass<'
 /// K0152: Android night-mode state (`Configuration.UI_MODE_NIGHT_YES`) reported from `IbisActivity.java`.
 extern "system" fn native_on_appearance_changed(_env: JNIEnv<'_>, _class: JClass<'_>, is_dark: jni::sys::jboolean) {
     if crate::appearance::set_dark(is_dark != 0)
-        && let Some(state) = BRIDGE.get()
+        && let Some(state) = bridge()
     {
         state.waker.wake();
     }
@@ -688,7 +725,7 @@ extern "system" fn native_on_multi_window_changed(
 ) {
     let next = in_multi_window != 0;
     if IN_MULTI_WINDOW.swap(next, Ordering::Relaxed) != next
-        && let Some(state) = BRIDGE.get()
+        && let Some(state) = bridge()
     {
         state.waker.wake();
     }
@@ -697,7 +734,7 @@ extern "system" fn native_on_multi_window_changed(
 /// GitHub #435 G5-1: latest logical display density reported by `IbisActivity.java` on config changes.
 extern "system" fn native_on_density_changed(_env: JNIEnv<'_>, _class: JClass<'_>, density: f32) {
     if record_display_density(density)
-        && let Some(state) = BRIDGE.get()
+        && let Some(state) = bridge()
     {
         state.waker.wake();
     }

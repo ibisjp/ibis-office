@@ -20,8 +20,9 @@ fn sep() -> ToolItem {
     ToolItem::Separator
 }
 
+/// (K0283: traced in the scenarios: `chrome::traced`.)
 fn handler(f: impl Fn(&mut BaseEditor, &mut Window, &mut Context<BaseEditor>) + 'static) -> Handler {
-    std::rc::Rc::new(f)
+    crate::shell::chrome::traced("", f)
 }
 
 fn fill_submenu(menus: &mut Menus, id: &str, items: Vec<MenuEntry>) {
@@ -52,31 +53,40 @@ fn fill_submenu(menus: &mut Menus, id: &str, items: Vec<MenuEntry>) {
 const THEME_NAMES: [&str; 10] = ["_xlsx.background-1", "_xlsx.text-1", "_xlsx.background-2", "_xlsx.text-2", "_xlsx.accent-1", "_xlsx.accent-2", "_xlsx.accent-3", "_xlsx.accent-4", "_xlsx.accent-5", "_xlsx.accent-6"];
 pub(super) const FILLS: &[(&str, u32)] = &[("_xlsx.light-yellow", 0xfff2cc), ("_shell.light-green", 0xe2efda), ("_shell.light-blue", 0xddebf7), ("_xlsx.light-orange", 0xfce4d6), ("_xlsx.light-gray", 0xededed), ("_shell.yellow", 0xffff00), ("_shell.green", 0x92d050), ("_shell.blue", 0x9bc2e6), ("_shell.gray", 0xbfbfbf), ("_xlsx.black", 0x000000)];
 pub(super) const COLORS: &[(&str, u32)] = &[("_xlsx.black", 0x000000), ("_shell.dark-red", 0xc00000), ("_shell.red", 0xff0000), ("_shell.orange", 0xffc000), ("_shell.yellow", 0xffff00), ("_shell.light-green", 0x92d050), ("_shell.green", 0x00b050), ("_shell.light-blue", 0x00b0f0), ("_shell.blue", 0x0070c0), ("_shell.dark-blue", 0x002060), ("_shell.purple", 0x7030a0), ("_shell.white", 0xffffff)];
-/// Number formats of 表示形式の詳細 (123 ▼).
-pub(crate) const NUMBER_FORMATS: &[(&str, &str)] = &[
-    ("_xlsx.general", "General"),
-    ("_xlsx.number", "#,##0"),
-    ("_xlsx.number-2-decimal-places-2", "#,##0.00"),
-    ("_xlsx.currency", "\"¥\"#,##0;\"¥\"\\-#,##0"),
-    ("_xlsx.accounting", "_ \"¥\"* #,##0_ ;_ \"¥\"* \\-#,##0_ ;_ \"¥\"* \"-\"_ ;_ @_ "),
-    ("docx.field.date", "yyyy/m/d"),
-    ("_xlsx.date-year-month-day", "yyyy\"年\"m\"月\"d\"日\""), // i18n-ok（表示形式の書式コード（ファイルに保存される値））
-    ("docx.field.time", "h:mm"),
-    ("_xlsx.percentage", "0%"),
-    ("_xlsx.fraction", "# ?/?"),
-    ("_xlsx.scientific", "0.00E+00"),
-    ("_xlsx.text", "@"),
-];
+/// Number formats of 表示形式の詳細 (123 ▼) and of the format pane's 表示形式: 通貨 and 会計 in the currency of the region in use
+/// (GitHub #477: `ibis_calc::numfmt::currency_format`, `accounting_format`; ja-JP keeps the yen).
+pub(crate) fn number_formats() -> Vec<(&'static str, String)> {
+    let region = ibis_calc::region::current();
+    vec![
+        ("_xlsx.general", "General".into()),
+        ("_xlsx.number", "#,##0".into()),
+        ("_xlsx.number-2-decimal-places-2", "#,##0.00".into()),
+        ("_xlsx.currency", ibis_calc::numfmt::currency_format(&region, 0, false)),
+        ("_xlsx.accounting", ibis_calc::numfmt::accounting_format(&region, 0)),
+        ("docx.field.date", "yyyy/m/d".into()),
+        ("_xlsx.date-year-month-day", "yyyy\"年\"m\"月\"d\"日\"".into()), // i18n-ok（表示形式の書式コード（ファイルに保存される値））
+        ("docx.field.time", "h:mm".into()),
+        ("_xlsx.percentage", "0%".into()),
+        ("_xlsx.fraction", "# ?/?".into()),
+        ("_xlsx.scientific", "0.00E+00".into()),
+        ("_xlsx.text", "@".into()),
+    ]
+}
 
-/// The Material icon of a number format of [`NUMBER_FORMATS`] (shown in the toolbar's 123 menu and in the format pane's 表示形式
+/// The Material icon of a number format of [`number_formats`] (shown in the toolbar's 123 menu and in the format pane's 表示形式
 /// drop-down); a code that is not in the list is the user-defined one.
 pub(crate) fn number_format_icon(code: &str) -> &'static str {
+    let region = ibis_calc::region::current();
+    if code == ibis_calc::numfmt::currency_format(&region, 0, false) {
+        return "payments";
+    }
+    if code == ibis_calc::numfmt::accounting_format(&region, 0) {
+        return "account_balance";
+    }
     match code {
         "General" => "123",
         "#,##0" => "numbers",
         "#,##0.00" => "decimal_increase",
-        "\"¥\"#,##0;\"¥\"\\-#,##0" => "payments",
-        "_ \"¥\"* #,##0_ ;_ \"¥\"* \\-#,##0_ ;_ \"¥\"* \"-\"_ ;_ @_ " => "account_balance",
         "yyyy/m/d" => "calendar_month",
         "yyyy\"年\"m\"月\"d\"日\"" => "event", // i18n-ok（表示形式の書式コード（ファイルに保存される値））
         "h:mm" => "schedule",
@@ -391,6 +401,7 @@ impl BaseEditor {
                 let b0 = super::cell_edit::byte_at(&edit.text, sel.start);
                 let b1 = super::cell_edit::byte_at(&edit.text, sel.end);
                 if b0 < b1 {
+                    edit.before_change(super::cell_edit_history::Change::Other);
                     let runs = edit.runs.take().unwrap_or_else(|| {
                         vec![ibis_doc_model::CellRun {
                             text: edit.text.clone(),
@@ -605,8 +616,17 @@ impl BaseEditor {
         }
         super::sheet_view::release_layouts();
         let started = crate::debug_timing::start();
+        let record_snapshot = self
+            .sheet_state()
+            .is_some_and(|s| s.vba_recording.is_some())
+            .then(|| commands.clone());
         let executed = self.document.execute(commands);
         crate::debug_timing::report("sheet edit: execute", started);
+        if executed.is_ok()
+            && let Some(recorded_cmds) = record_snapshot
+        {
+            self.record_vba_sheet_commands(&recorded_cmds);
+        }
         if let Err(err) = executed {
             log::warn!("edit rejected: {err}");
             self.status = Some(crate::shell::i18n::format("_xlsx.this-operation-can-t-be-done-err", &[("err", &err)]).into());
@@ -1044,7 +1064,7 @@ impl BaseEditor {
                     let r = this.write_csv(&path);
                     if let Err(e) = &r { this.tell_save_failure(e, cx); }
                     this.status = Some(match r {
-                        Ok(()) => crate::shell::i18n::format("_xlsx.exported-to-path", &[("path", &path.display())]).into(),
+                        Ok(()) => crate::shell::i18n::format("_xlsx.exported-to-path", &[("path", &crate::shell::save::shown_path(&path))]).into(),
                         Err(e) => crate::shell::i18n::format("_xlsx.couldn-t-export-error", &[("error", &e)]).into(),
                     });
                     cx.notify();
@@ -1063,14 +1083,17 @@ impl BaseEditor {
 
     /// The sheet shown, as CSV, to `path`.
     pub fn write_csv(&self, path: &std::path::Path) -> std::io::Result<()> {
-        self.write_named(&with_extension(path, ibis_formats::document_types::EXT_CSV)).map(|_| ())
+        self.write_named(path, ibis_formats::document_types::EXT_CSV).map(|_| ())
     }
 
-    /// This workbook written to `path` as its name says, as every save writes it (`BaseEditor::bytes_named`).
-    fn write_named(&self, path: &std::path::Path) -> std::io::Result<Option<ibis_formats::XlsReport>> {
-        let name = path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
+    /// This workbook written to `path` as an `extension` file, as every save writes it (`BaseEditor::bytes_named`). A path with none gets it, except on a phone: there the file the user
+    /// chose is there already and only it can be written, whatever its name is (K0305 A12).
+    fn write_named(&self, path: &std::path::Path, extension: &str) -> std::io::Result<Option<ibis_formats::XlsReport>> {
+        let named = with_extension(path, extension);
+        let name = named.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
         let saved = self.bytes_named(&name).map_err(std::io::Error::other)?;
-        std::fs::write(path, &saved.bytes)?;
+        let chosen = crate::shell::working_copy::is_copy_path(path, crate::shell::mobile_os::is_mobile_os());
+        crate::shell::save::write_replacing(if chosen { path } else { &named }, &saved.bytes)?;
         Ok(saved.xls_report)
     }
 
@@ -1089,7 +1112,7 @@ impl BaseEditor {
                     let r = this.write_csv_sjis(&path);
                     if let Err(e) = &r { this.tell_save_failure(e, cx); }
                     this.status = Some(match r {
-                        Ok(()) => crate::shell::i18n::format("_xlsx.exported-to-path", &[("path", &path.display())]).into(),
+                        Ok(()) => crate::shell::i18n::format("_xlsx.exported-to-path", &[("path", &crate::shell::save::shown_path(&path))]).into(),
                         Err(e) => crate::shell::i18n::format("_xlsx.couldn-t-export-error", &[("error", &e)]).into(),
                     });
                     cx.notify();
@@ -1130,12 +1153,12 @@ impl BaseEditor {
                 let job = this.update(cx, |this, _| this.write_html_with_pictures(path.clone(), Some(index + 1))).ok().and_then(Result::ok);
                 let result: Result<std::path::PathBuf, String> = match job {
                     Some(job) => cx.background_executor().spawn(async move { job() }).await,
-                    None => std::fs::write(&path, html).map(|()| path.clone()).map_err(|e| e.to_string()),
+                    None => crate::shell::save::write_replacing(&path, html.as_bytes()).map(|()| path.clone()).map_err(|e| crate::shell::save::cannot_write(&path, &e)),
                 };
                 this.update(cx, |this, cx| {
                     if let Err(e) = &result { this.tell_save_failure(e, cx); }
                     this.status = Some(match result {
-                        Ok(written) => crate::shell::i18n::format("_xlsx.exported-to-path", &[("path", &written.display())]).into(),
+                        Ok(written) => crate::shell::i18n::format("_xlsx.exported-to-path", &[("path", &crate::shell::save::shown_path(&written))]).into(),
                         Err(e) => crate::shell::i18n::format("_xlsx.couldn-t-export-error", &[("error", &e)]).into(),
                     });
                     cx.notify();
@@ -1179,7 +1202,7 @@ impl BaseEditor {
                     let r = this.write_tsv(&path);
                     if let Err(e) = &r { this.tell_save_failure(e, cx); }
                     this.status = Some(match r {
-                        Ok(()) => crate::shell::i18n::format("_xlsx.exported-to-path", &[("path", &path.display())]).into(),
+                        Ok(()) => crate::shell::i18n::format("_xlsx.exported-to-path", &[("path", &crate::shell::save::shown_path(&path))]).into(),
                         Err(e) => crate::shell::i18n::format("_xlsx.couldn-t-export-error", &[("error", &e)]).into(),
                     });
                     cx.notify();
@@ -1198,12 +1221,12 @@ impl BaseEditor {
 
     /// The whole workbook, as an OpenDocument spreadsheet, to `path`.
     pub(crate) fn write_ods(&self, path: &std::path::Path) -> std::io::Result<()> {
-        self.write_named(&with_extension(path, ibis_formats::document_types::EXT_ODS)).map(|_| ())
+        self.write_named(path, ibis_formats::document_types::EXT_ODS).map(|_| ())
     }
 
     /// The whole workbook, as an old Excel file, to `path`; what was left out.
     pub(crate) fn write_xls(&self, path: &std::path::Path) -> std::io::Result<Option<SharedString>> {
-        let report = self.write_named(&with_extension(path, ibis_formats::document_types::EXT_XLS))?;
+        let report = self.write_named(path, ibis_formats::document_types::EXT_XLS)?;
         Ok(report.as_ref().and_then(super::export_xls::note))
     }
 
@@ -1223,7 +1246,7 @@ impl BaseEditor {
                     if let Err(e) = &r { this.tell_save_failure(e, cx); }
                     this.status = Some(match r {
                         Ok(Some(note)) => note,
-                        Ok(None) => crate::shell::i18n::format("_xlsx.exported-to-path", &[("path", &path.display())]).into(),
+                        Ok(None) => crate::shell::i18n::format("_xlsx.exported-to-path", &[("path", &crate::shell::save::shown_path(&path))]).into(),
                         Err(e) => crate::shell::i18n::format("_xlsx.couldn-t-export-error", &[("error", &e)]).into(),
                     });
                     cx.notify();
@@ -1255,7 +1278,7 @@ impl BaseEditor {
                     let r = this.write_ods(&path);
                     if let Err(e) = &r { this.tell_save_failure(e, cx); }
                     this.status = Some(match r {
-                        Ok(()) => crate::shell::i18n::format("_xlsx.exported-to-path", &[("path", &path.display())]).into(),
+                        Ok(()) => crate::shell::i18n::format("_xlsx.exported-to-path", &[("path", &crate::shell::save::shown_path(&path))]).into(),
                         Err(e) => crate::shell::i18n::format("_xlsx.couldn-t-export-error", &[("error", &e)]).into(),
                     });
                     cx.notify();
@@ -1275,12 +1298,12 @@ impl BaseEditor {
     /// The sheet shown, as Shift_JIS CSV, to `path`.
     pub fn write_csv_sjis(&self, path: &std::path::Path) -> std::io::Result<()> {
         let index = self.presentation().slide_index(self.current_slide).unwrap_or(0);
-        std::fs::write(path, ibis_formats::csv::sheet_to_csv_sjis(self.presentation(), index))
+        crate::shell::save::write_replacing(path, &ibis_formats::csv::sheet_to_csv_sjis(self.presentation(), index))
     }
 
     /// The sheet shown, as TSV, to `path`.
     pub fn write_tsv(&self, path: &std::path::Path) -> std::io::Result<()> {
-        self.write_named(&with_extension(path, ibis_formats::document_types::EXT_TSV)).map(|_| ())
+        self.write_named(path, ibis_formats::document_types::EXT_TSV).map(|_| ())
     }
 
     /// The axis an outline acts on: columns when whole columns are selected, else rows.
@@ -1358,54 +1381,16 @@ impl BaseEditor {
         }
     }
 
-    /// 並べ替え: the table around the selected cell (or the selected range)
-    /// sorted by the selected cell's column; a heading row (text over a
-    /// column of numbers, or bold) stays on top, as Excel guesses.
+    /// The table around the selected cell (or the selected range), the selected cell's column, and whether there is a heading row (text over a
+    /// column of numbers, or bold): the first range of 小計, 重複の削除 and the advanced filter. (The sort commands: `sort_plan`.)
     pub(crate) fn sort_selection(&self) -> Option<(CellRange, u32, bool)> {
         let ((column, row), (_, sheet)) = (self.current_cell()?, self.current_sheet()?);
-        let filled = |r: u32, c: u32| sheet.cell(r, c).is_some_and(|x| !x.value.is_empty() || x.formula.is_some());
         let range = match self.selected_range() {
             Some(r) if r.first_row != r.last_row => r,
-            _ => {
-                // The current region: grow while the rows and columns next to it hold something.
-                let mut r = CellRange { first_row: row, first_column: column, last_row: row, last_column: column };
-                loop {
-                    let mut grown = r;
-                    if r.first_row > 0 && (r.first_column..=r.last_column).any(|c| filled(r.first_row - 1, c)) {
-                        grown.first_row -= 1;
-                    }
-                    if (r.first_column..=r.last_column).any(|c| filled(r.last_row + 1, c)) {
-                        grown.last_row += 1;
-                    }
-                    if r.first_column > 0 && (r.first_row..=r.last_row).any(|x| filled(x, r.first_column - 1)) {
-                        grown.first_column -= 1;
-                    }
-                    if (r.first_row..=r.last_row).any(|x| filled(x, r.last_column + 1)) {
-                        grown.last_column += 1;
-                    }
-                    if grown == r {
-                        break r;
-                    }
-                    r = grown;
-                }
-            }
+            _ => super::sort_range::current_region(sheet, CellRange { first_row: row, first_column: column, last_row: row, last_column: column }),
         };
-        let top = |c: u32| sheet.cell(range.first_row, c);
-        let below = |c: u32| sheet.cell(range.first_row + 1, c);
-        let header = (range.first_column..=range.last_column).any(|c| {
-            let t = top(c);
-            t.is_some_and(|x| sheet.styles[x.style as usize].bold) || (matches!(t.map(|x| &x.value), Some(ibis_doc_model::CellValue::Text(_))) && matches!(below(c).map(|x| &x.value), Some(ibis_doc_model::CellValue::Number(_))))
-        });
+        let header = super::sort_range::has_heading(sheet, range);
         Some((range, column, header))
-    }
-
-    pub(crate) fn sort_by_selected_column(&mut self, ascending: bool, cx: &mut Context<Self>) {
-        if self.protection_refuses(super::protection::Guarded::Sort, cx) {
-            return;
-        }
-        self.commit_cell_edit(cx);
-        let Some((range, column, header)) = self.sort_selection() else { return };
-        self.run_sheet(vec![Command::Sheet(SheetCommand::Sort { sheet: self.current_slide, range, keys: vec![(column, ascending)], header })], cx);
     }
 
     /// The current sheet's tab colour.
@@ -1852,7 +1837,7 @@ pub(crate) fn shape_highlight_color_menu(editor: &BaseEditor) -> Vec<MenuEntry> 
 pub fn toolbar_right(editor: &BaseEditor) -> Vec<ToolItem> {
     let style = editor.current_style();
     let format = |change: StyleChange| move |this: &mut BaseEditor, _: &mut Window, cx: &mut Context<BaseEditor>| this.format_cells(change.clone(), cx);
-    let mut number_menu: Vec<MenuEntry> = NUMBER_FORMATS.iter().map(|&(name, code)| MenuItem::new("xlsx.number-format", crate::shell::i18n::text(name)).icon(number_format_icon(code)).checked(style.number_format == code).on(format(StyleChange::NumberFormat(code.into()))).into()).collect();
+    let mut number_menu: Vec<MenuEntry> = number_formats().into_iter().map(|(name, code)| MenuItem::new("xlsx.number-format", crate::shell::i18n::text(name)).icon(number_format_icon(&code)).checked(style.number_format == code).on(format(StyleChange::NumberFormat(code))).into()).collect();
     number_menu.push(MenuEntry::Separator);
     number_menu.push(MenuItem::tr("xlsx.number-format-custom").icon(number_format_icon("")).on(|this, window, cx| this.open_custom_format(window, cx)).into());
     let default_font = style
@@ -1930,21 +1915,9 @@ pub fn toolbar_right(editor: &BaseEditor) -> Vec<ToolItem> {
         _ => false,
     };
     vec![
-        // A split button as Excel's: the left half is the accounting format of the currency last chosen (¥ at first),
-        // the ▼ has the currencies and その他の会計表示形式….
-        ToolButton::text("currency", "¥", "_shell.accounting-number-format")
-            .menu(vec![
-                currency_item("xlsx.currency.jpy", "¥", 0, &style.number_format),
-                currency_item("xlsx.currency.usd", "$", 2, &style.number_format),
-                currency_item("xlsx.currency.gbp", "£", 2, &style.number_format),
-                currency_item("xlsx.currency.eur", "€", 2, &style.number_format),
-                currency_item("xlsx.currency.cny", "¥", 2, &style.number_format),
-                currency_item("xlsx.currency.chf", "CHF", 2, &style.number_format),
-                MenuEntry::Separator,
-                MenuItem::tr("xlsx.currency.more").on(|this, window, cx| this.open_custom_format(window, cx)).into(),
-            ])
-            .last_used(editor, "currency", |i| i.id != "xlsx.currency.more", |i| i.id == "xlsx.currency.jpy", false)
-            .into(),
+        // A split button as Excel's: the left half is the accounting format of the currency last chosen (the region's at first, GitHub #477),
+        // the ▼ has the region's currency first, then the others, and その他の会計表示形式….
+        currency_button(&style.number_format).last_used(editor, "currency", |i| i.id != "xlsx.currency.more", |i| i.id == region_currency_id(), false).into(),
         ToolButton::new("percent", "percent", "_shell.percent-style").click(format(StyleChange::NumberFormat("0%".into()))).into(),
         ToolButton::new("comma", "ibis/comma-style", "_shell.comma-style").click(format(StyleChange::NumberFormat("#,##0".into()))).into(),
         ToolButton::new("decimal-less", "decimal_decrease", "_shell.decrease-decimal").click(|this, _, cx| this.step_decimals(false, cx)).into(),
@@ -2080,48 +2053,6 @@ pub fn toolbar_right(editor: &BaseEditor) -> Vec<ToolItem> {
     ]
 }
 
-/// Put `new` at the end of the submenu `id` (in whatever menu it is).
-// limit-ok: the menu tree is built by this program: a few levels deep
-fn push_into(entries: &mut Vec<MenuEntry>, id: &str, new: MenuEntry) -> Result<(), MenuEntry> {
-    let mut new = new;
-    for e in entries.iter_mut() {
-        if let MenuEntry::Submenu(sub) = e {
-            if sub.id == id {
-                sub.items.push(new);
-                return Ok(());
-            }
-            match push_into(&mut sub.items, id, new) {
-                Ok(()) => return Ok(()),
-                Err(back) => new = back,
-            }
-        }
-    }
-    Err(new)
-}
-
-/// Put `new` after the item `id` (in whatever menu or submenu it is).
-// limit-ok: the menu tree is built by this program: a few levels deep
-fn insert_after(entries: &mut Vec<MenuEntry>, id: &str, new: MenuEntry) -> Result<(), MenuEntry> {
-    if let Some(i) = entries.iter().position(|e| match e {
-        MenuEntry::Item(item) => item.id == id,
-        MenuEntry::Submenu(sub) => sub.id == id,
-        _ => false,
-    }) {
-        entries.insert(i + 1, new);
-        return Ok(());
-    }
-    let mut new = new;
-    for e in entries.iter_mut() {
-        if let MenuEntry::Submenu(sub) = e {
-            match insert_after(&mut sub.items, id, new) {
-                Ok(()) => return Ok(()),
-                Err(back) => new = back,
-            }
-        }
-    }
-    Err(new)
-}
-
 /// ワードアート・文字変形のプリセット (ECMA-376 a:prstTxWarp)
 pub(crate) const XLSX_TEXT_WARP_PRESETS: &[(&str, &str, &str)] = &[
     ("textArchUp", "xlsx.text.warp.arch-up", "上アーチ"), // i18n-ok（未使用の欄（_name。表示は MenuItem::tr(id) の表の文字を使）
@@ -2189,22 +2120,19 @@ pub(crate) fn menus(editor: &BaseEditor, menus: &mut Menus) {
     menus_of_sheet(editor, menus);
     // Sheets selected together: the lines Excel greys out (`sheet_group::GREYED_MENU_IDS`).
     if !editor.sheet_group().is_empty() {
+        let greyed = crate::sheet_group::greyed_ids(crate::shell::menu_layout::layout(editor.kind()));
         for (_, entries) in menus.menus.iter_mut() {
-            crate::sheet_group::grey_for_group(entries);
+            crate::sheet_group::grey_for_group(entries, &greyed);
         }
     }
 }
 
 fn menus_of_sheet(editor: &BaseEditor, menus: &mut Menus) {
     // ツール > スペル > スペルチェック… / 類義語辞典
-    fill_submenu(
-        menus,
-        "tools.spelling",
-        vec![
+    menus.register_all(vec![
             MenuItem::tr("xlsx.spelling.check").icon("spellcheck").on(|e, w, cx| e.open_sheet_spelling(w, cx)).into(),
             MenuItem::tr("xlsx.thesaurus").icon("menu_book").on(|e, w, cx| e.open_sheet_thesaurus(w, cx)).into(),
-        ],
-    );
+        ]);
     // 書式 > テキスト: 下線（下線・二重下線）
     let style = editor.current_style();
     let underline_items: Vec<MenuEntry> = vec![
@@ -2228,13 +2156,8 @@ fn menus_of_sheet(editor: &BaseEditor, menus: &mut Menus) {
         ],
     );
     // 編集 > 画像としてコピー (after コピー).
-    let mut copy_as_pic: MenuEntry = MenuItem::tr("xlsx.copy-as-picture").icon("image").shortcut("⌥⇧⌘C").on(|this, _, cx| this.copy_as_picture(cx)).into();
-    for (_, entries) in menus.menus.iter_mut() {
-        match insert_after(entries, "edit.copy", copy_as_pic) {
-            Ok(()) => break,
-            Err(back) => copy_as_pic = back,
-        }
-    }
+    let copy_as_pic: MenuEntry = MenuItem::tr("xlsx.copy-as-picture").icon("image").shortcut("⌥⇧⌘C").on(|this, _, cx| this.copy_as_picture(cx)).into();
+    menus.register(copy_as_pic);
     // シートを再表示: the hidden sheets, after シートを非表示.
     let hidden: Vec<(usize, String)> = editor
         .presentation()
@@ -2247,17 +2170,12 @@ fn menus_of_sheet(editor: &BaseEditor, menus: &mut Menus) {
         items.push(MenuEntry::Separator);
         items.push(MenuItem::tr("xlsx.unhide-all-sheets").on(|this, window, cx| this.unhide_all_sheets(window, cx)).into());
     }
-    let mut entry: MenuEntry = if items.is_empty() {
+    let entry: MenuEntry = if items.is_empty() {
         MenuItem::tr("xlsx.unhide-sheet").icon("visibility").disabled(true).into()
     } else {
         crate::shell::chrome::Submenu::tr("xlsx.unhide-sheets", "visibility", items).into()
     };
-    for (_, entries) in menus.menus.iter_mut() {
-        match insert_after(entries, "xlsx.hide-sheet", entry) {
-            Ok(()) => break,
-            Err(back) => entry = back,
-        }
-    }
+    menus.register(entry);
     menus.connect("xlsx.hide-sheet", |this, _, cx| this.hide_sheet(cx));
     menus.connect("xlsx.duplicate-sheet", |this, window, cx| this.copy_sheet(window, cx));
     // 見出しの色, after シートの名前を変更.
@@ -2267,28 +2185,13 @@ fn menus_of_sheet(editor: &BaseEditor, menus: &mut Menus) {
         let none = MenuItem::tr("xlsx.tab-color-none").icon("format_color_reset").on(|this, _, cx| this.set_tab_color(None, cx));
         crate::shell::color_palette::simple_palette(Some(none), Some(&theme), &list, None, std::rc::Rc::new(|this, c, _, cx| this.set_tab_color(c, cx)))
     };
-    let mut tab: MenuEntry = crate::shell::chrome::Submenu::tr("xlsx.tab-colors", "palette", colors).into();
-    for (_, entries) in menus.menus.iter_mut() {
-        match insert_after(entries, "xlsx.rename-sheet", tab) {
-            Ok(()) => break,
-            Err(back) => tab = back,
-        }
-    }
-    for (after, entry) in [
-        ("xlsx.duplicate-sheet", MenuItem::tr("xlsx.move-sheet-left").on(|this, _, cx| this.move_sheet(-1, cx))),
-        ("xlsx.move-sheet-left", MenuItem::tr("xlsx.move-sheet-right").on(|this, _, cx| this.move_sheet(1, cx))),
-        ("xlsx.move-sheet-right", MenuItem::tr("xlsx.move-sheet-first").on(|this, _, cx| this.move_sheet_to_edge(true, cx))),
-        ("xlsx.move-sheet-first", MenuItem::tr("xlsx.move-sheet-last").on(|this, _, cx| this.move_sheet_to_edge(false, cx))),
-        ("xlsx.move-sheet-last", MenuItem::tr("xlsx.move-copy-sheet").on(|this, _, cx| this.open_sheet_transfer(cx))),
-    ] {
-        let mut entry: MenuEntry = entry.into();
-        for (_, entries) in menus.menus.iter_mut() {
-            match insert_after(entries, after, entry) {
-                Ok(()) => break,
-                Err(back) => entry = back,
-            }
-        }
-    }
+    let tab: MenuEntry = crate::shell::chrome::Submenu::tr("xlsx.tab-colors", "palette", colors).into();
+    menus.register(tab);
+    menus.register(MenuItem::tr("xlsx.move-sheet-left").on(|this, _, cx| this.move_sheet(-1, cx)));
+    menus.register(MenuItem::tr("xlsx.move-sheet-right").on(|this, _, cx| this.move_sheet(1, cx)));
+    menus.register(MenuItem::tr("xlsx.move-sheet-first").on(|this, _, cx| this.move_sheet_to_edge(true, cx)));
+    menus.register(MenuItem::tr("xlsx.move-sheet-last").on(|this, _, cx| this.move_sheet_to_edge(false, cx)));
+    menus.register(MenuItem::tr("xlsx.move-copy-sheet").on(|this, _, cx| this.open_sheet_transfer(cx)));
     menus.connect("xlsx.freeze", |this, _, cx| this.toggle_freeze(cx));
     menus.connect("xlsx.freeze-panes", |this, _, cx| this.freeze_panes(cx));
     menus.connect("xlsx.freeze-at-selection", |this, _, cx| this.freeze_panes(cx));
@@ -2296,80 +2199,41 @@ fn menus_of_sheet(editor: &BaseEditor, menus: &mut Menus) {
     menus.connect("xlsx.freeze-top-row", |this, _, cx| this.freeze_top_row(cx));
     menus.connect("xlsx.freeze-first-column", |this, _, cx| this.freeze_first_column(cx));
     // 表示 > 分割 (after ウィンドウ枠の固定).
-    let mut split: MenuEntry = MenuItem::tr("xlsx.split").checked(editor.split_panes().is_some()).on(|this, _, cx| this.toggle_split(cx)).into();
-    for (_, entries) in menus.menus.iter_mut() {
-        match insert_after(entries, "xlsx.freeze", split) {
-            Ok(()) => break,
-            Err(back) => split = back,
-        }
-    }
+    let split: MenuEntry = MenuItem::tr("xlsx.split").checked(editor.split_panes().is_some()).on(|this, _, cx| this.toggle_split(cx)).into();
+    menus.register(split);
+    // 昇順で並べ替え (at once); 並べ替え… with its pane is `xlsx.sort-manage`.
     menus.connect("xlsx.sort", |this, _, cx| this.sort_by_selected_column(true, cx));
-    let mut sort_manage: MenuEntry = MenuItem::tr("xlsx.sort-manage").icon("sort").on(|this, window, cx| this.open_sort_panel(window, cx)).into();
-    for (_, entries) in menus.menus.iter_mut() {
-        match insert_after(entries, "xlsx.sort", sort_manage) {
-            Ok(()) => break,
-            Err(back) => sort_manage = back,
-        }
-    }
+    let sort_manage: MenuEntry = MenuItem::tr("xlsx.sort-manage").icon("sort").on(|this, window, cx| this.open_sort_panel(window, cx)).into();
+    menus.register(sort_manage);
     menus.connect("xlsx.filter", |this, _, cx| this.toggle_auto_filter(cx));
-    let mut adv_filter: MenuEntry = MenuItem::tr("xlsx.advanced-filter").icon("filter_alt").on(|this, window, cx| this.open_advanced_filter_panel(window, cx)).into();
-    for (_, entries) in menus.menus.iter_mut() {
-        match insert_after(entries, "xlsx.filter", adv_filter) {
-            Ok(()) => break,
-            Err(back) => adv_filter = back,
-        }
-    }
+    let adv_filter: MenuEntry = MenuItem::tr("xlsx.advanced-filter").icon("filter_alt").on(|this, window, cx| this.open_advanced_filter_panel(window, cx)).into();
+    menus.register(adv_filter);
     menus.connect("xlsx.advanced-filter", |this, window, cx| this.open_advanced_filter_panel(window, cx));
     // 並べ替えとフィルター > 再適用 (Excel's ホーム / データ > 並べ替えとフィルター > 再適用, ⌥⌘L)
     let has_filter = editor.current_sheet().is_some_and(|(_, s)| s.auto_filter.is_some() || s.tables.iter().any(|t| t.filter.is_some()));
-    let mut reapply: MenuEntry = MenuItem::tr("xlsx.reapply-filter").icon("refresh").shortcut("⌥⌘L").disabled(!has_filter).on(|this, _, cx| this.reapply_auto_filter(cx)).into();
-    for (_, entries) in menus.menus.iter_mut() {
-        match insert_after(entries, "xlsx.advanced-filter", reapply) {
-            Ok(()) => break,
-            Err(back) => reapply = back,
-        }
-    }
+    let reapply: MenuEntry = MenuItem::tr("xlsx.reapply-filter").icon("refresh").shortcut("⌥⌘L").disabled(!has_filter).on(|this, _, cx| this.reapply_auto_filter(cx)).into();
+    menus.register(reapply);
     menus.connect("xlsx.reapply-filter", |this, _, cx| this.reapply_auto_filter(cx));
     menus.connect("xlsx.filter.reapply", |this, _, cx| this.reapply_auto_filter(cx));
 
     // 並べ替えとフィルター > クリア (Excel's ホーム / データ > 並べ替えとフィルター > クリア)
-    let mut clear_flt: MenuEntry = MenuItem::tr("xlsx.clear-filter").icon("filter_alt_off").disabled(!has_filter).on(|this, _, cx| this.clear_auto_filter(cx)).into();
-    for (_, entries) in menus.menus.iter_mut() {
-        match insert_after(entries, "xlsx.reapply-filter", clear_flt) {
-            Ok(()) => break,
-            Err(back) => clear_flt = back,
-        }
-    }
+    let clear_flt: MenuEntry = MenuItem::tr("xlsx.clear-filter").icon("filter_alt_off").disabled(!has_filter).on(|this, _, cx| this.clear_auto_filter(cx)).into();
+    menus.register(clear_flt);
     menus.connect("xlsx.clear-filter", |this, _, cx| this.clear_auto_filter(cx));
     menus.connect("xlsx.filter.clear", |this, _, cx| this.clear_auto_filter(cx));
     menus.connect("xlsx.filter-clear", |this, _, cx| this.clear_auto_filter(cx));
     menus.connect("xlsx.sort-ascending", |this, _, cx| this.sort_by_selected_column(true, cx));
     // データ > 重複の削除 (after the sorting).
-    let mut dedupe: MenuEntry = MenuItem::tr("xlsx.remove-duplicates").icon("sort").on(|this, window, cx| this.open_dedupe_panel(window, cx)).into();
-    for (_, entries) in menus.menus.iter_mut() {
-        match insert_after(entries, "xlsx.sort-manage", dedupe) {
-            Ok(()) => break,
-            Err(back) => dedupe = back,
-        }
-    }
+    let dedupe: MenuEntry = MenuItem::tr("xlsx.remove-duplicates").icon("sort").on(|this, window, cx| this.open_dedupe_panel(window, cx)).into();
+    menus.register(dedupe);
     // 編集 > ジャンプ... (after 検索と置換).
-    let mut goto_menu: MenuEntry = MenuItem::tr("edit.go-to").shortcut("⌃G").icon("find_replace").on(|this, window, cx| this.open_goto(window, cx)).into();
-    for (_, entries) in menus.menus.iter_mut() {
-        match insert_after(entries, "edit.find-replace", goto_menu) {
-            Ok(()) => break,
-            Err(back) => goto_menu = back,
-        }
-    }
+    let goto_menu: MenuEntry = MenuItem::tr("edit.go-to").shortcut("⌃G").icon("find_replace").on(|this, window, cx| this.open_goto(window, cx)).into();
+    menus.register(goto_menu);
     menus.connect("edit.go-to", |this, window, cx| this.open_goto(window, cx));
 
     // 編集 > 条件を選択してジャンプ (after ジャンプ).
-    let mut goto_special: MenuEntry = MenuItem::tr("xlsx.goto-special").icon("find_replace").on(|this, _, cx| this.open_goto_special_panel(cx)).into();
-    for (_, entries) in menus.menus.iter_mut() {
-        match insert_after(entries, "edit.go-to", goto_special) {
-            Ok(()) => break,
-            Err(back) => goto_special = back,
-        }
-    }
+    let goto_special: MenuEntry = MenuItem::tr("xlsx.goto-special").icon("find_replace").on(|this, _, cx| this.open_goto_special_panel(cx)).into();
+    menus.register(goto_special);
     menus.connect("xlsx.goto-special", |this, _, cx| this.open_goto_special_panel(cx));
     // 編集 > 検索と選択 (Excel's ホーム > 編集 > 検索と選択: 1 クリック選択)
     use super::goto_special::Special as GS;
@@ -2384,39 +2248,23 @@ fn menus_of_sheet(editor: &BaseEditor, menus: &mut Menus) {
         MenuItem::tr("xlsx.select-current-region").on(|this, _, cx| this.select_special_kind(GS::CurrentRegion, cx)).into(),
         MenuItem::tr("xlsx.select-objects").on(|this, _, cx| this.select_special_kind(GS::Objects, cx)).into(),
     ];
-    let mut find_and_select_menu: MenuEntry = crate::shell::chrome::Submenu::tr("xlsx.find-and-select", "find_replace", find_select_items).into();
-    for (_, entries) in menus.menus.iter_mut() {
-        match insert_after(entries, "xlsx.goto-special", find_and_select_menu) {
-            Ok(()) => break,
-            Err(back) => find_and_select_menu = back,
-        }
-    }
+    let find_and_select_menu: MenuEntry = crate::shell::chrome::Submenu::tr("xlsx.find-and-select", "find_replace", find_select_items).into();
+    menus.register(find_and_select_menu);
     // 編集 > フォントの置換… (after 検索と選択; the same item as the document and presentation screens').
-    let mut replace_fonts_menu: MenuEntry = MenuItem::tr("edit.replace-fonts").icon("font_download").on(|this, window, cx| this.open_replace_fonts_panel(window, cx)).into();
-    for (_, entries) in menus.menus.iter_mut() {
-        match insert_after(entries, "xlsx.find-and-select", replace_fonts_menu) {
-            Ok(()) => break,
-            Err(back) => replace_fonts_menu = back,
-        }
-    }
+    let replace_fonts_menu: MenuEntry = MenuItem::tr("edit.replace-fonts").icon("font_download").on(|this, window, cx| this.open_replace_fonts_panel(window, cx)).into();
+    menus.register(replace_fonts_menu);
     menus.connect("edit.replace-fonts", |this, window, cx| this.open_replace_fonts_panel(window, cx));
     // 編集 > オブジェクトの選択と表示 (Excel's ホーム > 編集 / ページ レイアウト > 配置)
     let sel_pane_open = editor.sheet_state().is_some_and(|s| s.panels.selection_pane.is_some());
-    let mut sel_pane_edit: MenuEntry = MenuItem::tr("xlsx.selection-pane").icon("visibility").checked(sel_pane_open).on(|this, window, cx| { this.toggle_xlsx_selection_pane(window, cx); }).into();
-    for (_, entries) in menus.menus.iter_mut() {
-        match insert_after(entries, "xlsx.find-and-select", sel_pane_edit) {
-            Ok(()) => break,
-            Err(back) => sel_pane_edit = back,
-        }
-    }
-    menus.items_mut(crate::shell::chrome::MenuId::Arrange).push(
+    let sel_pane_edit: MenuEntry = MenuItem::tr("xlsx.selection-pane").icon("visibility").checked(sel_pane_open).on(|this, window, cx| { this.toggle_xlsx_selection_pane(window, cx); }).into();
+    menus.register(sel_pane_edit);
+    menus.register(
         MenuItem::tr("xlsx.selection-pane")
             .icon("visibility")
             .checked(sel_pane_open)
             .on(|this, window, cx| {
                 this.toggle_xlsx_selection_pane(window, cx);
             })
-            .into(),
     );
     // 挿入 > メモ/コメント (7 items grouped into a submenu, #139; コメントとメモのクリア stays in 編集 > クリア, #140).
     let has_note = editor.current_cell().zip(editor.current_sheet()).is_some_and(|((c, r), (_, sheet))| sheet.comment_at(r, c).is_some());
@@ -2439,11 +2287,10 @@ fn menus_of_sheet(editor: &BaseEditor, menus: &mut Menus) {
         MenuItem::tr("xlsx.show-all-notes").icon("visibility").checked(show_all_notes).on(|this, _, cx| this.toggle_show_all_notes(cx)).into(),
     ];
     let notes_comments_sub: MenuEntry = crate::shell::chrome::Submenu::tr("xlsx.notes-comments-menu", "comment", notes_comments_items).into();
-    let insert_entries = menus.items_mut(crate::shell::chrome::MenuId::Insert);
-    if let Some(pos) = insert_entries.iter().position(|e| matches!(e, MenuEntry::Item(i) if i.id == "insert.comment")) {
-        insert_entries[pos] = notes_comments_sub;
+    if menus.has("insert.comment") {
+        menus.replace("insert.comment", notes_comments_sub);
     } else {
-        insert_entries.push(notes_comments_sub);
+        menus.register(notes_comments_sub);
     }
 
     let is_landscape = editor.current_print().is_some_and(|p| p.landscape);
@@ -2479,28 +2326,13 @@ fn menus_of_sheet(editor: &BaseEditor, menus: &mut Menus) {
         MenuEntry::Separator,
         MenuItem::tr("xlsx.margins-custom").on(|this, _, cx| this.open_page_setup(cx)).into(),
     ]);
-    let mut margins_menu: MenuEntry = crate::shell::chrome::Submenu::tr("xlsx.margins", "crop_portrait", margin_items).into();
-    for (_, entries) in menus.menus.iter_mut() {
-        match insert_after(entries, "file.page-setup", margins_menu) {
-            Ok(()) => break,
-            Err(back) => margins_menu = back,
-        }
-    }
-    let mut hf_menu: MenuEntry = MenuItem::tr("xlsx.header-footer").icon("view_headline").on(|this, window, cx| this.open_header_footer_edit(super::header_footer_edit::HfTarget::Header, window, cx)).into();
-    for (_, entries) in menus.menus.iter_mut() {
-        match insert_after(entries, "xlsx.margins", hf_menu) {
-            Ok(()) => break,
-            Err(back) => hf_menu = back,
-        }
-    }
+    let margins_menu: MenuEntry = crate::shell::chrome::Submenu::tr("xlsx.margins", "crop_portrait", margin_items).into();
+    menus.register(margins_menu);
+    let hf_menu: MenuEntry = MenuItem::tr("xlsx.header-footer").icon("view_headline").on(|this, window, cx| this.open_header_footer_edit(super::header_footer_edit::HfTarget::Header, window, cx)).into();
+    menus.register(hf_menu);
 
-    let mut page_orient: MenuEntry = crate::shell::chrome::Submenu::tr("xlsx.page-orientation", "rotate_right", orientation_items).into();
-    for (_, entries) in menus.menus.iter_mut() {
-        match insert_after(entries, "xlsx.header-footer", page_orient) {
-            Ok(()) => break,
-            Err(back) => page_orient = back,
-        }
-    }
+    let page_orient: MenuEntry = crate::shell::chrome::Submenu::tr("xlsx.page-orientation", "rotate_right", orientation_items).into();
+    menus.register(page_orient);
 
     let current_paper = editor.current_print().map(|p| p.paper).unwrap_or(ibis_doc_model::SheetPrint::A4);
     let paper_items = vec![
@@ -2529,13 +2361,8 @@ fn menus_of_sheet(editor: &BaseEditor, menus: &mut Menus) {
             })
             .into(),
     ];
-    let mut paper_menu: MenuEntry = crate::shell::chrome::Submenu::tr("xlsx.paper-size", "description", paper_items).into();
-    for (_, entries) in menus.menus.iter_mut() {
-        match insert_after(entries, "xlsx.page-orientation", paper_menu) {
-            Ok(()) => break,
-            Err(back) => paper_menu = back,
-        }
-    }
+    let paper_menu: MenuEntry = crate::shell::chrome::Submenu::tr("xlsx.paper-size", "description", paper_items).into();
+    menus.register(paper_menu);
 
     let has_titles = editor.print_title_rows().is_some() || editor.print_title_columns().is_some();
     let print_title_items = vec![
@@ -2561,13 +2388,8 @@ fn menus_of_sheet(editor: &BaseEditor, menus: &mut Menus) {
             })
             .into(),
     ];
-    let mut titles_menu: MenuEntry = crate::shell::chrome::Submenu::tr("xlsx.print-titles", "view_stream", print_title_items).into();
-    for (_, entries) in menus.menus.iter_mut() {
-        match insert_after(entries, "xlsx.paper-size", titles_menu) {
-            Ok(()) => break,
-            Err(back) => titles_menu = back,
-        }
-    }
+    let titles_menu: MenuEntry = crate::shell::chrome::Submenu::tr("xlsx.print-titles", "view_stream", print_title_items).into();
+    menus.register(titles_menu);
     let cur_print = editor.current_print().unwrap_or_default();
     let fit_w = cur_print.fit_to.map(|(w, _)| w).unwrap_or(0);
     let fit_h = cur_print.fit_to.map(|(_, h)| h).unwrap_or(0);
@@ -2611,100 +2433,68 @@ fn menus_of_sheet(editor: &BaseEditor, menus: &mut Menus) {
             .on(|this, _, cx| this.set_print_scale_percent(50, cx))
             .into(),
     ];
-    let mut scale_menu: MenuEntry = crate::shell::chrome::Submenu::tr("xlsx.scale-to-fit", "fit_screen", scale_items).into();
-    for (_, entries) in menus.menus.iter_mut() {
-        match insert_after(entries, "xlsx.print-titles", scale_menu) {
-            Ok(()) => break,
-            Err(back) => scale_menu = back,
-        }
-    }
+    let scale_menu: MenuEntry = crate::shell::chrome::Submenu::tr("xlsx.scale-to-fit", "fit_screen", scale_items).into();
+    menus.register(scale_menu);
     // ツール > シートの保護… / シート保護の解除…, ブックの保護… / ブック保護の解除…, and 表示形式 > セルのロック・数式を表示しない.
     let protected = editor.sheet_protection().is_some();
-    menus.items_mut(crate::shell::chrome::MenuId::Tools).push(MenuItem::tr(if protected { "xlsx.unprotect-sheet" } else { "xlsx.protect-sheet" }).icon("lock").on(|this, window, cx| this.open_protect_panel(window, cx)).into());
+    menus.register(MenuItem::tr(if protected { "xlsx.unprotect-sheet" } else { "xlsx.protect-sheet" }).icon("lock").on(|this, window, cx| this.open_protect_panel(window, cx)));
     let wb_protected = editor.workbook_protection().is_some();
-    menus.items_mut(crate::shell::chrome::MenuId::Tools).push(MenuItem::tr(if wb_protected { "xlsx.unprotect-workbook" } else { "xlsx.protect-workbook" }).icon("lock").on(|this, window, cx| this.open_protect_workbook_panel(window, cx)).into());
-    menus.items_mut(crate::shell::chrome::MenuId::Tools).push(MenuItem::tr("xlsx.allow-edit-ranges").icon("lock").on(|this, window, cx| this.open_allow_edit_ranges_panel(window, cx)).into());
-    menus.items_mut(crate::shell::chrome::MenuId::Tools).push(crate::shell::pii_check::pii_check_item().into());
-    menus.items_mut(crate::shell::chrome::MenuId::Tools).push(crate::shell::dicom_dialog::insert_medical_image_item().into());
-    menus.items_mut(crate::shell::chrome::MenuId::Tools).push(MenuItem::tr("review.accessibility-check").icon("accessibility").on(|this, window, cx| this.open_xlsx_accessibility_panel(window, cx)).into());
-    menus.items_mut(crate::shell::chrome::MenuId::Tools).push(MenuItem::tr("xlsx.machine-readability-check").icon("rule").on(|this, window, cx| this.open_machine_readability_panel(window, cx)).into());
-    menus.items_mut(crate::shell::chrome::MenuId::Tools).push(MenuItem::tr("review.compatibility-check").icon("rule").on(|this, window, cx| this.open_xlsx_compatibility_panel(window, cx)).into());
-    menus.items_mut(crate::shell::chrome::MenuId::Tools).push(MenuItem::tr("xlsx.error-options").icon("rule").on(|this, window, cx| this.open_error_options_panel(window, cx)).into());
-    menus.items_mut(crate::shell::chrome::MenuId::Tools).push(MenuItem::tr("xlsx.autocorrect").icon("spellcheck").on(|this, window, cx| this.open_autocorrect_panel(window, cx)).into());
-    menus.items_mut(crate::shell::chrome::MenuId::Tools).push(MenuItem::tr("xlsx.autorecover-settings").icon("settings_backup_restore").on(|this, window, cx| { this.wb_mut().close_settings(); this.open_autorecover_settings(window, cx) }).into());
-    menus.items_mut(crate::shell::chrome::MenuId::Tools).push(MenuItem::tr("xlsx.recover-unsaved").icon("restore_page").on(|this, _window, cx| { this.wb_mut().close_settings(); this.open_recover_unsaved(cx) }).into());
-    menus.items_mut(crate::shell::chrome::MenuId::Tools).push(MenuItem::tr("xlsx.backup-save-settings").icon("save_as").on(|this, window, cx| this.open_xlsx_backup_save_settings_panel(window, cx)).into());
-    menus.items_mut(crate::shell::chrome::MenuId::Tools).push(MenuItem::tr("xlsx.open-and-repair").icon("cleaning_services").disabled(super::repair::damaged_workbook().is_none()).on(|this, window, cx| this.open_xlsx_repair_damaged(window, cx)).into());
+    menus.register(MenuItem::tr(if wb_protected { "xlsx.unprotect-workbook" } else { "xlsx.protect-workbook" }).icon("lock").on(|this, window, cx| this.open_protect_workbook_panel(window, cx)));
+    // ファイル ▸ ブックの保護 ▸ 読み取り専用を推奨 (#460, design D2: as the document's and the presentation's; the layout puts it there).
+    menus.register(MenuItem::tr("xlsx.read-only-recommended").icon("visibility").checked(editor.is_read_only_recommended_set()).on(|this, _, cx| this.toggle_read_only_recommended_setting(cx)));
+    menus.register(MenuItem::tr("xlsx.allow-edit-ranges").icon("lock").on(|this, window, cx| this.open_allow_edit_ranges_panel(window, cx)));
+    menus.register(crate::shell::pii_check::pii_check_item());
+    menus.register(crate::shell::dicom_dialog::insert_medical_image_item());
+    menus.register(MenuItem::tr("review.accessibility-check").icon("accessibility").on(|this, window, cx| this.open_xlsx_accessibility_panel(window, cx)));
+    menus.register(MenuItem::tr("xlsx.machine-readability-check").icon("rule").on(|this, window, cx| this.open_machine_readability_panel(window, cx)));
+    // GitHub issue #246: 校閲 > 医療データの品質チェック… and データ > データの取得 > レセプトのコードに名称を付ける（マスター）… (disabled on a workbook that is no opened receipt).
+    menus.register(MenuItem::tr("xlsx.medical-data-check").icon("fact_check").on(|this, _, cx| this.medical_data_check(cx)));
+    menus.register(MenuItem::tr("xlsx.apply-medical-master").icon("dataset").disabled(!editor.is_opened_receipt()).on(|this, window, cx| this.apply_medical_master(window, cx)));
+    menus.register(MenuItem::tr("review.compatibility-check").icon("rule").on(|this, window, cx| this.open_xlsx_compatibility_panel(window, cx)));
+    menus.register(MenuItem::tr("xlsx.error-options").icon("rule").on(|this, window, cx| this.open_error_options_panel(window, cx)));
+    menus.register(MenuItem::tr("xlsx.autocorrect").icon("spellcheck").on(|this, window, cx| this.open_autocorrect_panel(window, cx)));
+    menus.register(MenuItem::tr("xlsx.autorecover-settings").icon("settings_backup_restore").on(|this, window, cx| { this.wb_mut().close_settings(); this.open_autorecover_settings(window, cx) }));
+    menus.register(MenuItem::tr("xlsx.recover-unsaved").icon("restore_page").on(|this, _window, cx| { this.wb_mut().close_settings(); this.open_recover_unsaved(cx) }));
+    menus.register(MenuItem::tr("xlsx.backup-save-settings").icon("save_as").on(|this, window, cx| this.open_xlsx_backup_save_settings_panel(window, cx)));
+    menus.register(MenuItem::tr("xlsx.open-and-repair").icon("cleaning_services").disabled(super::repair::damaged_workbook().is_none()).on(|this, window, cx| this.open_xlsx_repair_damaged(window, cx)));
     let hide_ink = editor.current_sheet().is_some_and(|(_, s)| s.hide_ink);
-    menus.items_mut(crate::shell::chrome::MenuId::Tools).push(MenuItem::tr("xlsx.hide-ink").icon("visibility_off").checked(hide_ink).on(|this, _, cx| this.toggle_hide_ink(cx)).into());
+    menus.register(MenuItem::tr("xlsx.hide-ink").icon("visibility_off").checked(hide_ink).on(|this, _, cx| this.toggle_hide_ink(cx)));
     let style = editor.current_style();
-    menus.items_mut(crate::shell::chrome::MenuId::Format).push(MenuItem::tr("xlsx.lock-cells").checked(!style.unlocked).on(|this, _, cx| this.toggle_cell_protection(false, cx)).into());
-    menus.items_mut(crate::shell::chrome::MenuId::Format).push(MenuItem::tr("xlsx.hide-formulas").checked(style.formula_hidden).on(|this, _, cx| this.toggle_cell_protection(true, cx)).into());
-    menus.items_mut(crate::shell::chrome::MenuId::Format).push(MenuItem::tr("xlsx.comma-style").checked(style.number_format == "#,##0").on(|this, _, cx| this.format_cells(ibis_doc_model::StyleChange::NumberFormat("#,##0".into()), cx)).into());
+    menus.register(MenuItem::tr("xlsx.lock-cells").checked(!style.unlocked).on(|this, _, cx| this.toggle_cell_protection(false, cx)));
+    menus.register(MenuItem::tr("xlsx.hide-formulas").checked(style.formula_hidden).on(|this, _, cx| this.toggle_cell_protection(true, cx)));
+    menus.register(MenuItem::tr("xlsx.comma-style").checked(style.number_format == "#,##0").on(|this, _, cx| this.format_cells(ibis_doc_model::StyleChange::NumberFormat("#,##0".into()), cx)));
     let show_phonetic = editor
         .presentation()
         .slide(editor.current_slide)
         .and_then(ibis_doc_model::sheet_calc::sheet_of_slide)
         .map(|s| s.show_phonetic)
         .unwrap_or(false);
-    menus.items_mut(crate::shell::chrome::MenuId::Format).push(
+    menus.register(
         MenuItem::tr("xlsx.toggle-phonetic")
             .checked(show_phonetic)
             .on(|this, _, cx| this.toggle_show_phonetic(cx))
-            .into(),
     );
-    menus.items_mut(crate::shell::chrome::MenuId::Format).push(
+    menus.register(
         MenuItem::tr("xlsx.phonetic-edit")
             .shortcut("⌥⇧↑")
             .on(|this, window, cx| this.open_phonetic_panel(window, cx))
-            .into(),
     );
     // データ > フラッシュ フィル (⌃E), after 区切り位置.
-    let mut flash: MenuEntry = MenuItem::tr("xlsx.flash-fill").icon("sort").shortcut("⌃E").on(|this, _, cx| this.flash_fill_column(cx)).into();
-    for (_, entries) in menus.menus.iter_mut() {
-        match insert_after(entries, "xlsx.remove-duplicates", flash) {
-            Ok(()) => break,
-            Err(back) => flash = back,
-        }
-    }
-    let mut text_columns: MenuEntry = MenuItem::tr("xlsx.text-to-columns").icon("sort").on(|this, window, cx| this.open_text_columns_panel(window, cx)).into();
-    for (_, entries) in menus.menus.iter_mut() {
-        match insert_after(entries, "xlsx.remove-duplicates", text_columns) {
-            Ok(()) => break,
-            Err(back) => text_columns = back,
-        }
-    }
-    let mut get_data: MenuEntry = MenuItem::tr("xlsx.get-data").icon("cloud_download").on(|this, window, cx| this.open_import_text_panel(window, cx)).into();
-    for (_, entries) in menus.menus.iter_mut() {
-        match insert_after(entries, "xlsx.text-to-columns", get_data) {
-            Ok(()) => break,
-            Err(back) => get_data = back,
-        }
-    }
-    let mut import_text: MenuEntry = MenuItem::tr("xlsx.import-text").icon("sort").on(|this, window, cx| this.open_import_text_panel(window, cx)).into();
-    for (_, entries) in menus.menus.iter_mut() {
-        match insert_after(entries, "xlsx.text-to-columns", import_text) {
-            Ok(()) => break,
-            Err(back) => import_text = back,
-        }
-    }
-    let mut from_table: MenuEntry = MenuItem::tr("xlsx.query-from-table").icon("table_chart").on(|this, window, cx| this.open_query_from_selection(window, cx)).into();
-    for (_, entries) in menus.menus.iter_mut() {
-        match insert_after(entries, "xlsx.import-text", from_table) {
-            Ok(()) => break,
-            Err(back) => from_table = back,
-        }
-    }
+    let flash: MenuEntry = MenuItem::tr("xlsx.flash-fill").icon("sort").shortcut("⌃E").on(|this, _, cx| this.flash_fill_column(cx)).into();
+    menus.register(flash);
+    let text_columns: MenuEntry = MenuItem::tr("xlsx.text-to-columns").icon("sort").on(|this, window, cx| this.open_text_columns_panel(window, cx)).into();
+    menus.register(text_columns);
+    let get_data: MenuEntry = MenuItem::tr("xlsx.get-data").icon("cloud_download").on(|this, window, cx| this.open_import_text_panel(window, cx)).into();
+    menus.register(get_data);
+    let import_text: MenuEntry = MenuItem::tr("xlsx.import-text").icon("sort").on(|this, window, cx| this.open_import_text_panel(window, cx)).into();
+    menus.register(import_text);
+    let from_table: MenuEntry = MenuItem::tr("xlsx.query-from-table").icon("table_chart").on(|this, window, cx| this.open_query_from_selection(window, cx)).into();
+    menus.register(from_table);
     // The browser version: SQL over CSV files, run on a database in memory (GitHub issue #263).
     #[cfg(target_family = "wasm")]
     {
-        let mut sql: MenuEntry = MenuItem::tr("xlsx.query-from-sql").icon("table_chart").on(|this, window, cx| this.open_sql_query_panel(None, window, cx)).into();
-        for (_, entries) in menus.menus.iter_mut() {
-            match insert_after(entries, "xlsx.import-text", sql) {
-                Ok(()) => break,
-                Err(back) => sql = back,
-            }
-        }
+        let sql: MenuEntry = MenuItem::tr("xlsx.query-from-sql").icon("table_chart").on(|this, window, cx| this.open_sql_query_panel(None, window, cx)).into();
+        menus.register(sql);
     }
     #[cfg(any(target_os = "macos", target_os = "windows", target_os = "linux"))]
     {
@@ -2718,94 +2508,39 @@ fn menus_of_sheet(editor: &BaseEditor, menus: &mut Menus) {
         let json = MenuItem::tr("xlsx.query-from-json-array").icon("table_chart").on(|this, window, cx| this.pick_record_source(true, None, false, window, cx));
         let delimited = MenuItem::tr("xlsx.query-from-delimited").icon("table_chart").on(|this, window, cx| this.open_delimited_query(window, cx));
         let folder = MenuItem::tr("xlsx.query-from-parquet-folder").icon("table_chart").on(|this, window, cx| this.pick_parquet_query(true, None, false, window, cx));
-        for mut source in [sql_all.into(), sql.into(), folder.into(), delimited.into(), sqlite.into(), json.into(), avro.into(), arrow.into(), json_lines.into(), parquet.into()] {
-            for (_, entries) in menus.menus.iter_mut() {
-                match insert_after(entries, "xlsx.import-text", source) {
-                    Ok(()) => break,
-                    Err(back) => source = back,
-                }
-            }
+        for source in [sql_all, sql, folder, delimited, sqlite, json, avro, arrow, json_lines, parquet] {
+            menus.register(source);
         }
     }
-    let mut query_blank: MenuEntry = MenuItem::tr("xlsx.query-blank").icon("note_add").on(|this, window, cx| this.open_blank_query(window, cx)).into();
-    for (_, entries) in menus.menus.iter_mut() {
-        match insert_after(entries, "xlsx.query-from-table", query_blank) {
-            Ok(()) => break,
-            Err(back) => query_blank = back,
-        }
-    }
-    let mut queries: MenuEntry = MenuItem::tr("xlsx.queries").icon("link").on(|this, _window, cx| this.open_queries_panel(cx)).into();
-    for (_, entries) in menus.menus.iter_mut() {
-        match insert_after(entries, "xlsx.query-from-table", queries) {
-            Ok(()) => break,
-            Err(back) => queries = back,
-        }
-    }
-    let mut external_links: MenuEntry = MenuItem::tr("xlsx.external-links").icon("link").on(|this, window, cx| this.open_external_links_panel(window, cx)).into();
-    for (_, entries) in menus.menus.iter_mut() {
-        match insert_after(entries, "xlsx.queries", external_links) {
-            Ok(()) => break,
-            Err(back) => external_links = back,
-        }
-    }
-    let mut consolidate: MenuEntry = MenuItem::tr("xlsx.consolidate").icon("table_chart").on(|this, window, cx| this.open_consolidate_panel(window, cx)).into();
-    for (_, entries) in menus.menus.iter_mut() {
-        match insert_after(entries, "xlsx.text-to-columns", consolidate) {
-            Ok(()) => break,
-            Err(back) => consolidate = back,
-        }
-    }
+    let query_blank: MenuEntry = MenuItem::tr("xlsx.query-blank").icon("note_add").on(|this, window, cx| this.open_blank_query(window, cx)).into();
+    menus.register(query_blank);
+    let queries: MenuEntry = MenuItem::tr("xlsx.queries").icon("link").on(|this, _window, cx| this.open_queries_panel(cx)).into();
+    menus.register(queries);
+    let external_links: MenuEntry = MenuItem::tr("xlsx.external-links").icon("link").on(|this, window, cx| this.open_external_links_panel(window, cx)).into();
+    menus.register(external_links);
+    let consolidate: MenuEntry = MenuItem::tr("xlsx.consolidate").icon("table_chart").on(|this, window, cx| this.open_consolidate_panel(window, cx)).into();
+    menus.register(consolidate);
     menus.connect("xlsx.consolidate", |this, window, cx| this.open_consolidate_panel(window, cx));
-    let mut subtotal: MenuEntry = MenuItem::tr("xlsx.subtotal").icon("functions").on(|this, window, cx| this.open_subtotal_panel(window, cx)).into();
-    for (_, entries) in menus.menus.iter_mut() {
-        match insert_after(entries, "xlsx.consolidate", subtotal) {
-            Ok(()) => break,
-            Err(back) => subtotal = back,
-        }
-    }
+    let subtotal: MenuEntry = MenuItem::tr("xlsx.subtotal").icon("functions").on(|this, window, cx| this.open_subtotal_panel(window, cx)).into();
+    menus.register(subtotal);
     menus.connect("xlsx.subtotal", |this, window, cx| this.open_subtotal_panel(window, cx));
-    let mut analysis: MenuEntry = MenuItem::tr("xlsx.data-analysis").icon("functions").on(|this, window, cx| this.open_analysis_panel(window, cx)).into();
-    for (_, entries) in menus.menus.iter_mut() {
-        match insert_after(entries, "xlsx.subtotal", analysis) {
-            Ok(()) => break,
-            Err(back) => analysis = back,
-        }
-    }
+    let analysis: MenuEntry = MenuItem::tr("xlsx.data-analysis").icon("functions").on(|this, window, cx| this.open_analysis_panel(window, cx)).into();
+    menus.register(analysis);
     menus.connect("xlsx.data-analysis", |this, window, cx| this.open_analysis_panel(window, cx));
-    let mut solver: MenuEntry = MenuItem::tr("xlsx.solver").icon("functions").on(|this, window, cx| this.open_solver_panel(window, cx)).into();
-    for (_, entries) in menus.menus.iter_mut() {
-        match insert_after(entries, "xlsx.data-analysis", solver) {
-            Ok(()) => break,
-            Err(back) => solver = back,
-        }
-    }
+    let solver: MenuEntry = MenuItem::tr("xlsx.solver").icon("functions").on(|this, window, cx| this.open_solver_panel(window, cx)).into();
+    menus.register(solver);
     menus.connect("xlsx.solver", |this, window, cx| this.open_solver_panel(window, cx));
-    let mut forecast: MenuEntry = MenuItem::tr("xlsx.forecast-sheet").icon("show_chart").on(|this, window, cx| this.open_forecast_panel(window, cx)).into();
-    for (_, entries) in menus.menus.iter_mut() {
-        match insert_after(entries, "xlsx.data-analysis", forecast) {
-            Ok(()) => break,
-            Err(back) => forecast = back,
-        }
-    }
+    let forecast: MenuEntry = MenuItem::tr("xlsx.forecast-sheet").icon("show_chart").on(|this, window, cx| this.open_forecast_panel(window, cx)).into();
+    menus.register(forecast);
     menus.connect("xlsx.forecast-sheet", |this, window, cx| this.open_forecast_panel(window, cx));
     // K0072: verifiable credentials pane (desktop sealed keys + browser WebCrypto non-extractable keys).
-    let vc = MenuItem::tr("xlsx.show-verifiable-credentials")
-        .icon("badge")
-        .on(|this, window, cx| this.open_verifiable_credentials(window, cx));
-    let mut vc: MenuEntry = vc.into();
-    for (_, entries) in menus.menus.iter_mut() {
-        match insert_after(entries, "xlsx.data-analysis", vc) {
-            Ok(()) => break,
-            Err(back) => vc = back,
-        }
+    // Not in the first Android edition (K0301).
+    if crate::shell::mobile_os::has_online_features() {
+        let vc: MenuEntry = MenuItem::tr("xlsx.show-verifiable-credentials").icon("badge").on(|this, window, cx| this.open_verifiable_credentials(window, cx)).into();
+        menus.register(vc);
     }
-    let mut sort_down: MenuEntry = MenuItem::tr("xlsx.sort-descending").icon("sort").on(|this, _, cx| this.sort_by_selected_column(false, cx)).into();
-    for (_, entries) in menus.menus.iter_mut() {
-        match insert_after(entries, "xlsx.sort", sort_down) {
-            Ok(()) => break,
-            Err(back) => sort_down = back,
-        }
-    }
+    let sort_down: MenuEntry = MenuItem::tr("xlsx.sort-descending").icon("sort").on(|this, _, cx| this.sort_by_selected_column(false, cx)).into();
+    menus.register(sort_down);
     let grid = editor.current_sheet().is_some_and(|(_, s)| s.grid_lines);
     if let Some(item) = menus.find_mut("xlsx.gridlines") {
         item.checked = grid;
@@ -2850,13 +2585,8 @@ fn menus_of_sheet(editor: &BaseEditor, menus: &mut Menus) {
             .into()
     })
     .collect();
-    let mut status_summary_menu: MenuEntry = crate::shell::chrome::Submenu::tr("xlsx.status-bar-summary", "calculate", summary_items).into();
-    for (_, entries) in menus.menus.iter_mut() {
-        match insert_after(entries, "xlsx.formula-bar", status_summary_menu) {
-            Ok(()) => break,
-            Err(back) => status_summary_menu = back,
-        }
-    }
+    let status_summary_menu: MenuEntry = crate::shell::chrome::Submenu::tr("xlsx.status-bar-summary", "calculate", summary_items).into();
+    menus.register(status_summary_menu);
     let show_formulas = editor.current_sheet().is_some_and(|(_, s)| s.show_formulas);
     if let Some(item) = menus.find_mut("xlsx.show-formulas") {
         item.checked = show_formulas;
@@ -2941,6 +2671,24 @@ fn menus_of_sheet(editor: &BaseEditor, menus: &mut Menus) {
     menus.connect("xlsx.custom-views", |this, window, cx| {
         this.toggle_custom_views_panel(window, cx);
     });
+    // 表示 > Visual Basic エディター… / マクロ… / マクロの記録 (#252 D6: View menu only on XLSX).
+    let recording_macro = editor.sheet_state().is_some_and(|s| s.vba_recording.is_some());
+    let vba_editor_entry: MenuEntry = MenuItem::tr("xlsx.open-vba-editor")
+        .icon("code")
+        .on(|this, window, cx| this.open_vba_editor_panel(window, cx))
+        .into();
+    menus.register(vba_editor_entry);
+    let vba_macros_entry: MenuEntry = MenuItem::tr("xlsx.open-vba-macros")
+        .icon("play_arrow")
+        .on(|this, window, cx| this.open_vba_macros_panel(window, cx))
+        .into();
+    menus.register(vba_macros_entry);
+    let vba_record_entry: MenuEntry = MenuItem::tr("xlsx.record-macro")
+        .icon("radio_button_checked")
+        .checked(recording_macro)
+        .on(|this, window, cx| this.toggle_vba_macro_recording(window, cx))
+        .into();
+    menus.register(vba_record_entry);
     menus.connect("xlsx.new-window", |this, _window, cx| {
         this.new_window(cx);
     });
@@ -2990,168 +2738,92 @@ fn menus_of_sheet(editor: &BaseEditor, menus: &mut Menus) {
         this.toggle_unhide_window_panel(window, cx);
     });
     // ファイル > ダウンロード > CSV: the sheet shown, as CSV.
-    let mut csv: MenuEntry = MenuItem::tr("xlsx.export-csv").icon("description").on(|this, window, cx| this.export_csv(window, cx)).into();
-    for (_, entries) in menus.menus.iter_mut() {
-        match insert_after(entries, "file.export.svg", csv) {
-            Ok(()) => break,
-            Err(back) => csv = back,
-        }
-    }
+    let csv: MenuEntry = MenuItem::tr("xlsx.export-csv").icon("description").on(|this, window, cx| this.export_csv(window, cx)).into();
+    menus.register(csv);
     // ファイル > 書き出し > CSV (Shift_JIS)
-    let mut csv_sjis: MenuEntry = MenuItem::tr("xlsx.export-csv-sjis").icon("description").on(|this, window, cx| this.export_csv_sjis(window, cx)).into();
-    for (_, entries) in menus.menus.iter_mut() {
-        match insert_after(entries, "xlsx.export-csv", csv_sjis) {
-            Ok(()) => break,
-            Err(back) => csv_sjis = back,
-        }
-    }
+    let csv_sjis: MenuEntry = MenuItem::tr("xlsx.export-csv-sjis").icon("description").on(|this, window, cx| this.export_csv_sjis(window, cx)).into();
+    menus.register(csv_sjis);
     menus.connect("xlsx.export-csv-sjis", |this, window, cx| this.export_csv_sjis(window, cx));
 
     // ファイル > 書き出し > テキスト (タブ区切り)（.tsv）
-    let mut tsv: MenuEntry = MenuItem::tr("xlsx.export-tsv").icon("description").on(|this, window, cx| this.export_tsv(window, cx)).into();
-    for (_, entries) in menus.menus.iter_mut() {
-        match insert_after(entries, "xlsx.export-csv-sjis", tsv) {
-            Ok(()) => break,
-            Err(back) => tsv = back,
-        }
-    }
+    let tsv: MenuEntry = MenuItem::tr("xlsx.export-tsv").icon("description").on(|this, window, cx| this.export_tsv(window, cx)).into();
+    menus.register(tsv);
     menus.connect("xlsx.export-tsv", |this, window, cx| this.export_tsv(window, cx));
 
     // ファイル > 書き出し > OpenDocument スプレッドシート（.ods）
-    let mut ods: MenuEntry = MenuItem::tr("xlsx.export-ods").icon("description").on(|this, window, cx| this.export_ods(window, cx)).into();
-    for (_, entries) in menus.menus.iter_mut() {
-        match insert_after(entries, "xlsx.export-tsv", ods) {
-            Ok(()) => break,
-            Err(back) => ods = back,
-        }
-    }
+    let ods: MenuEntry = MenuItem::tr("xlsx.export-ods").icon("description").on(|this, window, cx| this.export_ods(window, cx)).into();
+    menus.register(ods);
     menus.connect("xlsx.export-ods", |this, window, cx| this.export_ods(window, cx));
 
     // ファイル > 書き出し > Web ページ（.html、現在のシート）
-    let mut html: MenuEntry = MenuItem::tr("xlsx.export-html").icon("description").on(|this, window, cx| this.export_html(window, cx)).into();
-    for (_, entries) in menus.menus.iter_mut() {
-        match insert_after(entries, "xlsx.export-tsv", html) {
-            Ok(()) => break,
-            Err(back) => html = back,
-        }
-    }
+    let html: MenuEntry = MenuItem::tr("xlsx.export-html").icon("description").on(|this, window, cx| this.export_html(window, cx)).into();
+    menus.register(html);
     menus.connect("xlsx.export-html", |this, window, cx| this.export_html(window, cx));
 
     // ファイル > 書き出し > Excel 97-2003 ブック（.xls）
-    let mut xls: MenuEntry = MenuItem::tr("xlsx.export-xls").icon("description").on(|this, window, cx| this.export_xls(window, cx)).into();
-    for (_, entries) in menus.menus.iter_mut() {
-        match insert_after(entries, "xlsx.export-ods", xls) {
-            Ok(()) => break,
-            Err(back) => xls = back,
-        }
-    }
+    let xls: MenuEntry = MenuItem::tr("xlsx.export-xls").icon("description").on(|this, window, cx| this.export_xls(window, cx)).into();
+    menus.register(xls);
     menus.connect("xlsx.export-xls", |this, window, cx| this.export_xls(window, cx));
 
     // ファイル > 書き出し > Excel テンプレート（.xltx）
-    let mut xltx: MenuEntry = MenuItem::tr("xlsx.export-xltx").icon("description").on(|this, window, cx| this.export_xltx(window, cx)).into();
-    for (_, entries) in menus.menus.iter_mut() {
-        match insert_after(entries, "xlsx.export-ods", xltx) {
-            Ok(()) => break,
-            Err(back) => xltx = back,
-        }
-    }
+    let xltx: MenuEntry = MenuItem::tr("xlsx.export-xltx").icon("description").on(|this, window, cx| this.export_xltx(window, cx)).into();
+    menus.register(xltx);
     menus.connect("xlsx.export-xltx", |this, window, cx| this.export_xltx(window, cx));
     // ファイル > 書き出し > マクロなしで書き出し…
-    let mut no_macros: MenuEntry = MenuItem::tr("xlsx.export-without-macros").icon("description").on(|this, window, cx| this.export_without_macros(window, cx)).into();
-    for (_, entries) in menus.menus.iter_mut() {
-        match insert_after(entries, "xlsx.export-xltx", no_macros) {
-            Ok(()) => break,
-            Err(back) => no_macros = back,
-        }
-    }
+    let no_macros: MenuEntry = MenuItem::tr("xlsx.export-without-macros").icon("description").on(|this, window, cx| this.export_without_macros(window, cx)).into();
+    menus.register(no_macros);
     menus.connect("xlsx.export-without-macros", |this, window, cx| this.export_without_macros(window, cx));
 
     // ファイル > 新規 > テンプレートから新規作成…
-    let mut tmpl_entry: MenuEntry = MenuItem::tr("xlsx.new-from-template")
+    let tmpl_entry: MenuEntry = MenuItem::tr("xlsx.new-from-template")
         .icon("dashboard_customize")
         .on(|this, window, cx| this.new_from_template(window, cx))
         .into();
-    for (_, entries) in menus.menus.iter_mut() {
-        match push_into(entries, "file.new", tmpl_entry) {
-            Ok(()) => break,
-            Err(back) => tmpl_entry = back,
-        }
-    }
+    menus.register(tmpl_entry);
     menus.connect("xlsx.new-from-template", |this, window, cx| this.new_from_template(window, cx));
 
     // ファイル > 未保存のブックの回復…
-    let mut recover_entry: MenuEntry = MenuItem::tr("xlsx.recover-unsaved")
+    let recover_entry: MenuEntry = MenuItem::tr("xlsx.recover-unsaved")
         .icon("restore_page")
         .on(|this, _window, cx| { this.wb_mut().close_settings(); this.open_recover_unsaved(cx) })
         .into();
-    for (_, entries) in menus.menus.iter_mut() {
-        match insert_after(entries, "file.open", recover_entry) {
-            Ok(()) => break,
-            Err(back) => recover_entry = back,
-        }
-    }
+    menus.register(recover_entry);
     #[cfg(not(target_family = "wasm"))]
     {
         if ibis_formats::sbom_review::can_refresh(editor.presentation()) {
-            for (anchor, item) in [
-                ("file.open", MenuItem::tr("xlsx.refresh-sbom-review").icon("refresh")
-                    .on(|this, window, cx| this.refresh_sbom_review(window, cx))),
-                ("xlsx.refresh-sbom-review", MenuItem::tr("xlsx.show-sbom-actions").icon("filter_list")
-                    .on(|this, window, cx| this.open_sbom_action_queue(window, cx))),
-            ] {
-                let mut entry = item.into();
-                for (_, entries) in menus.menus.iter_mut() {
-                    match insert_after(entries, anchor, entry) {
-                        Ok(()) => break,
-                        Err(back) => entry = back,
-                    }
-                }
-            }
+            menus.register(MenuItem::tr("xlsx.refresh-sbom-review").icon("refresh")
+                    .on(|this, window, cx| this.refresh_sbom_review(window, cx)));
+            menus.register(MenuItem::tr("xlsx.show-sbom-actions").icon("filter_list")
+                    .on(|this, window, cx| this.open_sbom_action_queue(window, cx)));
         }
     }
     // ファイル > 開いて修復… (XLSX-FILE-020)
-    let mut repair_file_entry: MenuEntry = MenuItem::tr("xlsx.open-and-repair")
+    let repair_file_entry: MenuEntry = MenuItem::tr("xlsx.open-and-repair")
         .icon("cleaning_services")
         .disabled(super::repair::damaged_workbook().is_none())
         .on(|this, window, cx| this.open_xlsx_repair_damaged(window, cx))
         .into();
-    for (_, entries) in menus.menus.iter_mut() {
-        match insert_after(entries, "xlsx.recover-unsaved", repair_file_entry) {
-            Ok(()) => break,
-            Err(back) => repair_file_entry = back,
-        }
-    }
+    menus.register(repair_file_entry);
     // セルの挿入・削除: down (up) from the menu item, and the other way after it.
     menus.connect("xlsx.insert-cells", |this, _, cx| this.shift_cells(true, true, cx));
     menus.connect("xlsx.delete-cells", |this, _, cx| this.shift_cells(true, false, cx));
-    for (after, entry) in [
-        ("xlsx.insert-cells", MenuItem::tr("xlsx.insert-cells-right").icon("add").on(|this, _, cx| this.shift_cells(false, true, cx))),
-        ("xlsx.delete-cells", MenuItem::tr("xlsx.delete-cells-left").icon("delete").on(|this, _, cx| this.shift_cells(false, false, cx))),
-    ] {
-        let mut entry: MenuEntry = entry.into();
-        for (_, entries) in menus.menus.iter_mut() {
-            match insert_after(entries, after, entry) {
-                Ok(()) => break,
-                Err(back) => entry = back,
-            }
-        }
-    }
+    menus.register(MenuItem::tr("xlsx.insert-cells-right").icon("add").on(|this, _, cx| this.shift_cells(false, true, cx)));
+    menus.register(MenuItem::tr("xlsx.delete-cells-left").icon("delete").on(|this, _, cx| this.shift_cells(false, false, cx)));
     menus.connect("edit.find-replace", |this, window, cx| this.open_sheet_find(window, cx));
     // データ > グループ化 and the rest of the outline.
-    let data = menus.items_mut(crate::shell::chrome::MenuId::Data);
-    data.push(MenuEntry::Separator);
+    menus.register(MenuEntry::Separator);
     // Excel greys these on a protected sheet: grouping and ungrouping always, showing and hiding the details unless the sheet allows formatting the
     // rows (columns) of the selection (measured on Windows, #291 W4).
     let outline_axis = editor.outline_axis();
     let (no_group, no_detail) = (editor.outline_refused_by_protection(outline_axis, true), editor.outline_refused_by_protection(outline_axis, false));
-    data.push(MenuItem::tr("xlsx.group").disabled(no_group).on(|this, _, cx| this.group_lines(true, cx)).into());
-    data.push(MenuItem::tr("xlsx.ungroup").disabled(no_group).on(|this, _, cx| this.group_lines(false, cx)).into());
-    data.push(MenuItem::tr("xlsx.collapse").disabled(no_detail).on(|this, _, cx| this.collapse_group(true, cx)).into());
-    data.push(MenuItem::tr("xlsx.expand").disabled(no_detail).on(|this, _, cx| this.collapse_group(false, cx)).into());
+    menus.register(MenuItem::tr("xlsx.group").disabled(no_group).on(|this, _, cx| this.group_lines(true, cx)));
+    menus.register(MenuItem::tr("xlsx.ungroup").disabled(no_group).on(|this, _, cx| this.group_lines(false, cx)));
+    menus.register(MenuItem::tr("xlsx.collapse").disabled(no_detail).on(|this, _, cx| this.collapse_group(true, cx)));
+    menus.register(MenuItem::tr("xlsx.expand").disabled(no_detail).on(|this, _, cx| this.collapse_group(false, cx)));
     // データ > アウトラインの設定: where the totals of the groups are (Excel's 設定 dialog's 詳細データの下／右; unchecked: the totals are above/left).
     let (summary_above, summary_left) = editor.current_sheet().map_or((false, false), |(_, s)| (s.outline_summary_above, s.outline_summary_left));
     for (id, shown, axis) in [("xlsx.outline-summary-below", !summary_above, Axis::Rows), ("xlsx.outline-summary-right", !summary_left, Axis::Columns)] {
-        data.push(MenuItem::tr(id).checked(shown).on(move |this, _, cx| {
+        menus.register(MenuItem::tr(id).checked(shown).on(move |this, _, cx| {
             let Some((_, s)) = this.current_sheet() else { return };
             let (above, left) = (s.outline_summary_above, s.outline_summary_left);
             let slide = this.current_slide;
@@ -3160,14 +2832,14 @@ fn menus_of_sheet(editor: &BaseEditor, menus: &mut Menus) {
                 Axis::Columns => SheetCommand::SetOutlineSummary { sheet: slide, above, left: !left },
             };
             this.run_sheet(vec![Command::Sheet(command)], cx);
-        }).into());
+        }));
     }
-    data.push(MenuEntry::Separator);
-    data.extend(super::pivot::menu_items());
-    data.push(MenuEntry::Separator);
-    data.push(MenuItem::tr("xlsx.goal-seek").on(|this, window, cx| this.open_goal_seek(window, cx)).into());
-    data.push(MenuItem::tr("xlsx.data-table").on(|this, window, cx| this.open_data_table(window, cx)).into());
-    data.push(MenuItem::tr("xlsx.scenario-manager").on(|this, window, cx| this.open_scenario_manager(window, cx)).into());
+    menus.register(MenuEntry::Separator);
+    menus.register_all(super::pivot::menu_items());
+    menus.register(MenuEntry::Separator);
+    menus.register(MenuItem::tr("xlsx.goal-seek").on(|this, window, cx| this.open_goal_seek(window, cx)));
+    menus.register(MenuItem::tr("xlsx.data-table").on(|this, window, cx| this.open_data_table(window, cx)));
+    menus.register(MenuItem::tr("xlsx.scenario-manager").on(|this, window, cx| this.open_scenario_manager(window, cx)));
     let selected_version = editor.presentation().workbook.as_deref().and_then(|w| w.compatibility_version).unwrap_or(1);
     let versions = ibis_doc_model::CalculationCompatibilityVersion::ALL.into_iter().map(|version| {
         let (id, label) = match version {
@@ -3178,7 +2850,7 @@ fn menus_of_sheet(editor: &BaseEditor, menus: &mut Menus) {
             this.run_sheet(vec![Command::Sheet(SheetCommand::SetCalculationCompatibilityVersion { version })], cx);
         }).into()
     }).collect();
-    data.push(crate::shell::chrome::Submenu::tr("xlsx.compatibility-version", "functions", versions).into());
+    menus.register(crate::shell::chrome::Submenu::tr("xlsx.compatibility-version", "functions", versions));
     let calc_mode = editor.presentation().workbook.as_deref().map(|w| w.calc_mode).unwrap_or_default();
     let modes = [
         (ibis_doc_model::CalcMode::Auto, "xlsx.calculate-auto"),
@@ -3189,10 +2861,10 @@ fn menus_of_sheet(editor: &BaseEditor, menus: &mut Menus) {
             this.run_sheet(vec![Command::Sheet(SheetCommand::SetCalculationMode { mode })], cx);
         }).into()
     }).collect();
-    data.push(crate::shell::chrome::Submenu::tr("xlsx.calculate-options", "tune", modes).into());
-    data.push(MenuItem::tr("xlsx.insert-function").icon("functions").shortcut("⇧F3").on(|this, window, cx| {
+    menus.register(crate::shell::chrome::Submenu::tr("xlsx.calculate-options", "tune", modes));
+    menus.register(MenuItem::tr("xlsx.insert-function").icon("functions").shortcut("⇧F3").on(|this, window, cx| {
         this.insert_function_action(window, cx);
-    }).into());
+    }));
 
     let fn_item = |id: &'static str, name: &'static str| -> MenuEntry {
         MenuItem::tr(id).on(move |this, window, cx| {
@@ -3306,78 +2978,78 @@ fn menus_of_sheet(editor: &BaseEditor, menus: &mut Menus) {
         }).into(),
     ];
 
-    data.push(crate::shell::chrome::Submenu::tr("xlsx.recent-functions", "schedule", recent_fn_items).into());
-    data.push(crate::shell::chrome::Submenu::tr("xlsx.financial-functions", "payments", financial_fn_items).into());
-    data.push(crate::shell::chrome::Submenu::tr("xlsx.logical-functions", "rule", logical_fn_items).into());
-    data.push(crate::shell::chrome::Submenu::tr("xlsx.text-functions", "title", text_fn_items).into());
-    data.push(crate::shell::chrome::Submenu::tr("xlsx.datetime-functions", "calendar_month", datetime_fn_items).into());
-    data.push(crate::shell::chrome::Submenu::tr("xlsx.lookup-functions", "search", lookup_fn_items).into());
-    data.push(crate::shell::chrome::Submenu::tr("xlsx.math-functions", "calculate", math_fn_items).into());
-    data.push(crate::shell::chrome::Submenu::tr("xlsx.other-functions", "functions", other_fn_items).into());
-    data.push(MenuItem::tr("xlsx.name-manager").icon("label").on(|this, window, cx| {
+    menus.register(crate::shell::chrome::Submenu::tr("xlsx.recent-functions", "schedule", recent_fn_items));
+    menus.register(crate::shell::chrome::Submenu::tr("xlsx.financial-functions", "payments", financial_fn_items));
+    menus.register(crate::shell::chrome::Submenu::tr("xlsx.logical-functions", "rule", logical_fn_items));
+    menus.register(crate::shell::chrome::Submenu::tr("xlsx.text-functions", "title", text_fn_items));
+    menus.register(crate::shell::chrome::Submenu::tr("xlsx.datetime-functions", "calendar_month", datetime_fn_items));
+    menus.register(crate::shell::chrome::Submenu::tr("xlsx.lookup-functions", "search", lookup_fn_items));
+    menus.register(crate::shell::chrome::Submenu::tr("xlsx.math-functions", "calculate", math_fn_items));
+    menus.register(crate::shell::chrome::Submenu::tr("xlsx.other-functions", "functions", other_fn_items));
+    menus.register(MenuItem::tr("xlsx.name-manager").icon("label").on(|this, window, cx| {
         if let Some(s) = this.sheet_state_mut() {
             s.validation = None;
             s.find = None;
         }
         this.open_names(window, cx);
-    }).into());
-    data.push(MenuItem::tr("xlsx.define-name").icon("new_label").on(|this, window, cx| {
+    }));
+    menus.register(MenuItem::tr("xlsx.define-name").icon("new_label").on(|this, window, cx| {
         if let Some(s) = this.sheet_state_mut() {
             s.validation = None;
             s.find = None;
         }
         this.open_names(window, cx);
         this.names_open_dialog(None, window, cx);
-    }).into());
-    data.push(crate::shell::chrome::Submenu::tr("xlsx.use-in-formula", "label", use_name_items).into());
-    data.push(crate::shell::chrome::Submenu::tr("xlsx.create-from-selection", "new_label", create_names_items).into());
-    data.push(MenuItem::tr("xlsx.calculate-now").shortcut("F9").on(|this, _, cx| {
+    }));
+    menus.register(crate::shell::chrome::Submenu::tr("xlsx.use-in-formula", "label", use_name_items));
+    menus.register(crate::shell::chrome::Submenu::tr("xlsx.create-from-selection", "new_label", create_names_items));
+    menus.register(MenuItem::tr("xlsx.calculate-now").shortcut("F9").on(|this, _, cx| {
         this.run_sheet(vec![Command::Sheet(SheetCommand::CalculateNow)], cx);
-    }).into());
-    data.push(MenuItem::tr("xlsx.calculate-sheet").shortcut("⇧F9").on(|this, _, cx| {
+    }));
+    menus.register(MenuItem::tr("xlsx.calculate-sheet").shortcut("⇧F9").on(|this, _, cx| {
         let slide = this.current_slide;
         this.run_sheet(vec![Command::Sheet(SheetCommand::CalculateSheet { sheet: slide })], cx);
-    }).into());
+    }));
     let full_precision = editor.presentation().workbook.as_deref().map(|w| w.full_precision).unwrap_or(true);
     let precision_as_displayed = !full_precision;
-    data.push(MenuItem::tr("xlsx.precision-as-displayed").checked(precision_as_displayed).on(move |this, _, cx| {
+    menus.register(MenuItem::tr("xlsx.precision-as-displayed").checked(precision_as_displayed).on(move |this, _, cx| {
         this.run_sheet(vec![Command::Sheet(SheetCommand::SetFullPrecision { full_precision: precision_as_displayed })], cx);
-    }).into());
+    }));
     let iterate = editor.presentation().workbook.as_deref().map(|w| w.iterate).unwrap_or(false);
-    data.push(MenuItem::tr("xlsx.iterative-calculation").checked(iterate).on(move |this, _, cx| {
+    menus.register(MenuItem::tr("xlsx.iterative-calculation").checked(iterate).on(move |this, _, cx| {
         this.run_sheet(vec![Command::Sheet(SheetCommand::SetIterativeCalculation {
             iterate: !iterate,
             max_iterations: 100,
             max_change: 0.001.into(),
         })], cx);
-    }).into());
-    data.push(MenuItem::tr("xlsx.trace-precedents").icon("arrow_forward").on(|this, _, cx| this.trace_precedents(cx)).into());
-    data.push(MenuItem::tr("xlsx.trace-dependents").icon("arrow_back").on(|this, _, cx| this.trace_dependents(cx)).into());
+    }));
+    menus.register(MenuItem::tr("xlsx.trace-precedents").icon("arrow_forward").on(|this, _, cx| this.trace_precedents(cx)));
+    menus.register(MenuItem::tr("xlsx.trace-dependents").icon("arrow_back").on(|this, _, cx| this.trace_dependents(cx)));
     let remove_arrow_items = vec![
         MenuItem::tr("xlsx.remove-all-arrows").on(|this, _, cx| this.remove_all_arrows(cx)).into(),
         MenuItem::tr("xlsx.remove-precedent-arrows").on(|this, _, cx| this.remove_precedent_arrows(cx)).into(),
         MenuItem::tr("xlsx.remove-dependent-arrows").on(|this, _, cx| this.remove_dependent_arrows(cx)).into(),
     ];
-    data.push(crate::shell::chrome::Submenu::tr("xlsx.remove-arrows", "close", remove_arrow_items).into());
-    data.push(MenuItem::tr("xlsx.evaluate-formula").icon("functions").on(|this, window, cx| this.open_evaluate_formula(window, cx)).into());
-    data.push(MenuItem::tr("xlsx.watch-window").icon("visibility").on(|this, window, cx| this.open_watch_window(window, cx)).into());
-    data.push(MenuItem::tr("xlsx.show-formulas").icon("functions").shortcut("⌘`").checked(show_formulas).on(|this, _, cx| this.toggle_show_formulas(cx)).into());
-    menus.items_mut(crate::shell::chrome::MenuId::Format).push(MenuItem::tr("xlsx.slicer-settings").icon("tune").on(|this, window, cx| this.open_slicer_settings_panel(window, cx)).into());
-    menus.items_mut(crate::shell::chrome::MenuId::Format).push(MenuItem::tr("xlsx.control-properties").icon("tune").on(|this, window, cx| this.open_control_properties_panel(window, cx)).into());
-    menus.items_mut(crate::shell::chrome::MenuId::Format).push(MenuItem::tr("xlsx.design-mode").icon("design_services").checked(editor.is_design_mode_active()).on(|this, _, cx| this.toggle_design_mode(cx)).into());
-    menus.items_mut(crate::shell::chrome::MenuId::Format).push(MenuItem::tr("xlsx.view-code").icon("code").on(|this, _, cx| this.view_code(cx)).into());
-    menus.items_mut(crate::shell::chrome::MenuId::Format).push(MenuItem::tr("xlsx.xml-source").icon("data_object").on(|this, window, cx| this.open_xml_source(window, cx)).into());
-    menus.items_mut(crate::shell::chrome::MenuId::Format).push(MenuItem::tr("xlsx.xml-map-properties").icon("tune").on(|this, window, cx| this.open_xml_map_properties(window, cx)).into());
-    menus.items_mut(crate::shell::chrome::MenuId::Insert).push(MenuItem::tr("xlsx.insert-slicer").icon("filter_alt").on(|this, window, cx| this.open_slicer_insert_panel(window, cx)).into());
-    menus.items_mut(crate::shell::chrome::MenuId::Insert).push(MenuItem::tr("xlsx.insert-timeline").icon("schedule").on(|this, window, cx| this.open_timeline_insert_panel(window, cx)).into());
-    menus.items_mut(crate::shell::chrome::MenuId::Insert).push(MenuItem::tr("xlsx.insert-cell-checkbox").icon("check_box").on(|this, _, cx| this.insert_cell_checkboxes(cx)).into());
-    menus.items_mut(crate::shell::chrome::MenuId::Insert).push(crate::shell::chrome::Submenu::new("xlsx.insert-control", "checklist", crate::shell::i18n::text("xlsx.insert-control"), super::control_insert::control_insert_items()).into());
-    menus.items_mut(crate::shell::chrome::MenuId::Insert).push(MenuItem::tr("xlsx.ink").icon("draw").on(|this, window, cx| this.open_ink_panel(window, cx)).into());
-    menus.items_mut(crate::shell::chrome::MenuId::Insert).push(MenuItem::tr("xlsx.pivot-insert").icon("table_chart").on(|this, window, cx| this.open_create_pivot(window, cx)).into());
-    menus.items_mut(crate::shell::chrome::MenuId::Insert).push(MenuItem::tr("xlsx.recommended-pivots").icon("insert_chart").on(|this, window, cx| this.open_recommended_pivots(window, cx)).into());
-    menus.items_mut(crate::shell::chrome::MenuId::Insert).push(MenuItem::tr("xlsx.insert-pivot-chart").icon("insert_chart").on(|this, window, cx| this.open_insert_pivot_chart(window, cx)).into());
-    menus.items_mut(crate::shell::chrome::MenuId::Insert).push(MenuItem::tr("xlsx.3d-model").icon("shapes").on(|this, window, cx| this.pick_sheet_3d_model(window, cx)).into());
-    menus.items_mut(crate::shell::chrome::MenuId::Insert).push(MenuItem::tr("insert.signature-line").icon("draw").on(|this, _, cx| { this.insert_sheet_signature_line("", "", cx); }).into());
+    menus.register(crate::shell::chrome::Submenu::tr("xlsx.remove-arrows", "close", remove_arrow_items));
+    menus.register(MenuItem::tr("xlsx.evaluate-formula").icon("functions").on(|this, window, cx| this.open_evaluate_formula(window, cx)));
+    menus.register(MenuItem::tr("xlsx.watch-window").icon("visibility").on(|this, window, cx| this.open_watch_window(window, cx)));
+    menus.register(MenuItem::tr("xlsx.show-formulas").icon("functions").shortcut("⌘`").checked(show_formulas).on(|this, _, cx| this.toggle_show_formulas(cx)));
+    menus.register(MenuItem::tr("xlsx.slicer-settings").icon("tune").on(|this, window, cx| this.open_slicer_settings_panel(window, cx)));
+    menus.register(MenuItem::tr("xlsx.control-properties").icon("tune").on(|this, window, cx| this.open_control_properties_panel(window, cx)));
+    menus.register(MenuItem::tr("xlsx.design-mode").icon("design_services").checked(editor.is_design_mode_active()).on(|this, _, cx| this.toggle_design_mode(cx)));
+    menus.register(MenuItem::tr("xlsx.view-code").icon("code").on(|this, _, cx| this.view_code(cx)));
+    menus.register(MenuItem::tr("xlsx.xml-source").icon("data_object").on(|this, window, cx| this.open_xml_source(window, cx)));
+    menus.register(MenuItem::tr("xlsx.xml-map-properties").icon("tune").on(|this, window, cx| this.open_xml_map_properties(window, cx)));
+    menus.register(MenuItem::tr("xlsx.insert-slicer").icon("filter_alt").on(|this, window, cx| this.open_slicer_insert_panel(window, cx)));
+    menus.register(MenuItem::tr("xlsx.insert-timeline").icon("schedule").on(|this, window, cx| this.open_timeline_insert_panel(window, cx)));
+    menus.register(MenuItem::tr("xlsx.insert-cell-checkbox").icon("check_box").on(|this, _, cx| this.insert_cell_checkboxes(cx)));
+    menus.register(crate::shell::chrome::Submenu::new("xlsx.insert-control", "checklist", crate::shell::i18n::text("xlsx.insert-control"), super::control_insert::control_insert_items()));
+    menus.register(MenuItem::tr("xlsx.ink").icon("draw").on(|this, window, cx| this.open_ink_panel(window, cx)));
+    menus.register(MenuItem::tr("xlsx.pivot-insert").icon("table_chart").on(|this, window, cx| this.open_create_pivot(window, cx)));
+    menus.register(MenuItem::tr("xlsx.recommended-pivots").icon("insert_chart").on(|this, window, cx| this.open_recommended_pivots(window, cx)));
+    menus.register(MenuItem::tr("xlsx.insert-pivot-chart").icon("insert_chart").on(|this, window, cx| this.open_insert_pivot_chart(window, cx)));
+    menus.register(MenuItem::tr("xlsx.3d-model").icon("shapes").on(|this, window, cx| this.pick_sheet_3d_model(window, cx)));
+    menus.register(MenuItem::tr("insert.signature-line").icon("draw").on(|this, _, cx| { this.insert_sheet_signature_line("", "", cx); }));
     let spark_style_items: Vec<MenuEntry> = [
         ("xlsx.sparkline-style-1", 0),
         ("xlsx.sparkline-style-2", 1),
@@ -3565,9 +3237,9 @@ fn menus_of_sheet(editor: &BaseEditor, menus: &mut Menus) {
         MenuItem::new("xlsx.sparkline-weight-225", crate::shell::chrome::number_text("2.25 pt")).on(|this, _, cx| this.set_selected_sparklines_line_weight(225, cx)).into(),
     ];
     let spark_empty_items: Vec<MenuEntry> = vec![
-        MenuItem::new("xlsx.sparkline-empty-gap", "_xlsx.gaps").on(|this, _, cx| this.set_selected_sparklines_empty(ibis_doc_model::SparklineEmpty::Gap, cx)).into(),
-        MenuItem::new("xlsx.sparkline-empty-zero", "_xlsx.zeros").on(|this, _, cx| this.set_selected_sparklines_empty(ibis_doc_model::SparklineEmpty::Zero, cx)).into(),
-        MenuItem::new("xlsx.sparkline-empty-span", "_xlsx.connect-data-points-with-line").on(|this, _, cx| this.set_selected_sparklines_empty(ibis_doc_model::SparklineEmpty::Span, cx)).into(),
+        MenuItem::new("xlsx.sparkline-empty-gap", crate::shell::i18n::text("_xlsx.gaps")).on(|this, _, cx| this.set_selected_sparklines_empty(ibis_doc_model::SparklineEmpty::Gap, cx)).into(),
+        MenuItem::new("xlsx.sparkline-empty-zero", crate::shell::i18n::text("_xlsx.zeros")).on(|this, _, cx| this.set_selected_sparklines_empty(ibis_doc_model::SparklineEmpty::Zero, cx)).into(),
+        MenuItem::new("xlsx.sparkline-empty-span", crate::shell::i18n::text("_xlsx.connect-data-points-with-line")).on(|this, _, cx| this.set_selected_sparklines_empty(ibis_doc_model::SparklineEmpty::Span, cx)).into(),
     ];
     let spark_items = vec![
         MenuItem::tr("xlsx.sparkline-line").on(|this, window, cx| this.open_sparkline_panel(Some(ibis_doc_model::SparklineKind::Line), window, cx)).into(),
@@ -3586,7 +3258,7 @@ fn menus_of_sheet(editor: &BaseEditor, menus: &mut Menus) {
         MenuItem::new("xlsx.sparkline-group", crate::shell::i18n::text("xlsx.group")).on(|this, _, cx| this.group_selected_sparklines(cx)).into(),
         MenuItem::new("xlsx.sparkline-ungroup", crate::shell::i18n::text("xlsx.ungroup")).on(|this, _, cx| this.ungroup_selected_sparklines(cx)).into(),
     ];
-    menus.items_mut(crate::shell::chrome::MenuId::Insert).push(crate::shell::chrome::Submenu::tr("xlsx.sparklines", "insert_chart", spark_items).into());
+    menus.register(crate::shell::chrome::Submenu::tr("xlsx.sparklines", "insert_chart", spark_items));
     // 挿入 > 図形: the shared grid of pictures (`shell::shape_items::shape_tile_items`, K0031), put at the selected cell.
     fn insert_shape_tile(this: &mut BaseEditor, tile: crate::shell::shape_items::ShapeTile, window: &mut Window, cx: &mut Context<BaseEditor>) {
         match tile {
@@ -3600,8 +3272,7 @@ fn menus_of_sheet(editor: &BaseEditor, menus: &mut Menus) {
     }
     let shape_entries: Vec<MenuEntry> = crate::shell::shape_items::shape_tile_items(true, insert_shape_tile);
 
-    let insert = menus.items_mut(crate::shell::chrome::MenuId::Insert);
-    insert.push(MenuItem::tr("xlsx.insert-function").icon("functions").shortcut("⇧F3").on(|this, window, cx| { this.insert_function_action(window, cx); }).into());
+    menus.register(MenuItem::tr("xlsx.insert-function").icon("functions").shortcut("⇧F3").on(|this, window, cx| { this.insert_function_action(window, cx); }));
     let picture_subitems = vec![
         MenuItem::tr("xlsx.insert-picture-in-cell").icon("table_rows").on(|this, window, cx| { this.pick_sheet_pictures_in_cells(window, cx); }).into(),
         MenuItem::tr("xlsx.insert-picture-over-cells").icon("image").on(|this, window, cx| { this.pick_sheet_picture(window, cx); }).into(),
@@ -3613,20 +3284,15 @@ fn menus_of_sheet(editor: &BaseEditor, menus: &mut Menus) {
         MenuItem::tr("xlsx.screenshot.clipboard").icon("content_paste").on(|this, _, cx| { this.insert_sheet_screenshot_from_clipboard(cx); }).into(),
     ];
     let screenshot_menu = crate::shell::chrome::Submenu::tr("xlsx.screenshot", "fit_screen", screenshot_subitems);
-    insert.push(MenuItem::tr("xlsx.insert.wordart").icon("text_fields").on(|this, _, cx| { this.insert_sheet_wordart(0, None, cx); }).into());
-    insert.push(crate::shell::chrome::Submenu::tr("xlsx.insert.wordart-styles", "text_fields", wordart_insert_items()).into());
+    menus.register(MenuItem::tr("xlsx.insert.wordart").icon("text_fields").on(|this, _, cx| { this.insert_sheet_wordart(0, None, cx); }));
+    menus.register(crate::shell::chrome::Submenu::tr("xlsx.insert.wordart-styles", "text_fields", wordart_insert_items()));
     let smartart_items = crate::shell::shape_items::smartart_insert_items();
 
     fill_submenu(menus, "insert.shape", shape_entries);
-    fill_submenu(menus, "insert.chart", super::chart_insert::chart_items());
-    fill_submenu(menus, "insert.image", picture_subitems);
-    let mut screenshot_entry: MenuEntry = screenshot_menu.into();
-    for (_, entries) in menus.menus.iter_mut() {
-        match insert_after(entries, "insert.image", screenshot_entry) {
-            Ok(()) => break,
-            Err(back) => screenshot_entry = back,
-        }
-    }
+    menus.register_all(super::chart_insert::chart_items());
+    menus.register_all(picture_subitems);
+    let screenshot_entry: MenuEntry = screenshot_menu.into();
+    menus.register(screenshot_entry);
     menus.connect("xlsx.screenshot", |this, _, cx| { this.insert_sheet_screenshot(cx); });
     menus.connect("xlsx.screenshot.available-windows", |this, _, cx| { this.insert_sheet_screenshot_window(cx); });
     menus.connect("xlsx.screenshot.clipping", |this, _, cx| { this.insert_sheet_screenshot_clipping(cx); });
@@ -3635,7 +3301,7 @@ fn menus_of_sheet(editor: &BaseEditor, menus: &mut Menus) {
     menus.connect("xlsx.insert.screenshot.available-windows", |this, _, cx| { this.insert_sheet_screenshot_window(cx); });
     menus.connect("xlsx.insert.screenshot.clipping", |this, _, cx| { this.insert_sheet_screenshot_clipping(cx); });
     menus.connect("xlsx.insert.screenshot.clipboard", |this, _, cx| { this.insert_sheet_screenshot_from_clipboard(cx); });
-    fill_submenu(menus, "insert.smartart", smartart_items);
+    menus.register_all(smartart_items);
     menus.connect("insert.smartart", |this, _, cx| this.insert_smartart(crate::shell::smartart::SmartArtKind::BasicProcess, cx));
     menus.connect("pptx.insert.smartart.list", |this, _, cx| this.insert_smartart(crate::shell::smartart::SmartArtKind::BasicBlockList, cx));
     menus.connect("pptx.insert.smartart.vlist", |this, _, cx| this.insert_smartart(crate::shell::smartart::SmartArtKind::VerticalList, cx));
@@ -3885,8 +3551,8 @@ fn menus_of_sheet(editor: &BaseEditor, menus: &mut Menus) {
     for (item_id, style_name) in FORMAT_AS_TABLE_PRESETS {
         menus.connect(item_id, move |this, _, cx| this.format_as_table_with_style(style_name, cx));
     }
-    menus.items_mut(crate::shell::chrome::MenuId::Format).push(
-        Submenu::tr("xlsx.format-as-table", "table_chart", format_as_table_items).into(),
+    menus.register(
+        Submenu::tr("xlsx.format-as-table", "table_chart", format_as_table_items)
     );
     let table_menu = vec![
         MenuItem::tr("xlsx.table-design").icon("table").on(|this, window, cx| this.open_table_design(window, cx)).into(),
@@ -3903,7 +3569,7 @@ fn menus_of_sheet(editor: &BaseEditor, menus: &mut Menus) {
         MenuItem::new("xlsx.table-style-clear", text("_xlsx.clear")).on(|this, _, cx| this.clear_table_style_at_selection(cx)).into(),
     ];
     menus.connect("xlsx.new-table-style", |this, window, cx| this.open_new_table_style(window, cx));
-    menus.items_mut(crate::shell::chrome::MenuId::Format).push(Submenu::new("xlsx.table-menu", "table", text("_xlsx.table-design"), table_menu).into());
+    menus.register(Submenu::new("xlsx.table-menu", "table", text("_xlsx.table-design"), table_menu));
 
     let row_menu = vec![
         MenuItem::new("xlsx.row-height", text("_xlsx.row-height")).on(|this, window, cx| this.open_row_height_panel(window, cx)).into(),
@@ -3912,7 +3578,7 @@ fn menus_of_sheet(editor: &BaseEditor, menus: &mut Menus) {
         MenuItem::new("xlsx.unhide-rows", crate::shell::i18n::format("_xlsx.unhide-unit", &[("unit", &text("_xlsx.row"))])).on(|this, _, cx| this.hide_lines(Axis::Rows, false, cx)).into(),
         MenuItem::new("xlsx.page-break", text("_xlsx.page-break")).on(|this, _, cx| this.toggle_row_break(cx)).into(),
     ];
-    menus.items_mut(crate::shell::chrome::MenuId::Format).push(Submenu::new("xlsx.rows-menu", "table_rows", text("_xlsx.row"), row_menu).into());
+    menus.register(Submenu::new("xlsx.rows-menu", "table_rows", text("_xlsx.row"), row_menu));
 
     let col_menu = vec![
         MenuItem::new("xlsx.column-width", text("_xlsx.column-width")).on(|this, window, cx| this.open_column_width_panel(window, cx)).into(),
@@ -3920,7 +3586,7 @@ fn menus_of_sheet(editor: &BaseEditor, menus: &mut Menus) {
         MenuItem::new("xlsx.hide-columns", crate::shell::i18n::format("_xlsx.hide-unit", &[("unit", &text("_xlsx.column"))])).on(|this, _, cx| this.hide_lines(Axis::Columns, true, cx)).into(),
         MenuItem::new("xlsx.unhide-columns", crate::shell::i18n::format("_xlsx.unhide-unit", &[("unit", &text("_xlsx.column"))])).on(|this, _, cx| this.hide_lines(Axis::Columns, false, cx)).into(),
     ];
-    menus.items_mut(crate::shell::chrome::MenuId::Format).push(Submenu::new("xlsx.columns-menu", "view_column", text("_xlsx.column"), col_menu).into());
+    menus.register(Submenu::new("xlsx.columns-menu", "view_column", text("_xlsx.column"), col_menu));
 
     let has_print_area = editor.current_sheet().is_some_and(|(_, s)| s.print_area.is_some());
     let print_area_menu = vec![
@@ -3928,13 +3594,13 @@ fn menus_of_sheet(editor: &BaseEditor, menus: &mut Menus) {
         MenuItem::tr("xlsx.print-area-add").on(|this, _, cx| this.add_to_print_area_from_selection(cx)).into(),
         MenuItem::tr("xlsx.clear-print-area").disabled(!has_print_area).on(|this, _, cx| this.clear_print_area(cx)).into(),
     ];
-    menus.items_mut(crate::shell::chrome::MenuId::Format).push(Submenu::tr("xlsx.print-area-menu", "print", print_area_menu).into());
+    menus.register(Submenu::tr("xlsx.print-area-menu", "print", print_area_menu));
 
-    menus.items_mut(crate::shell::chrome::MenuId::Format).push(super::conditional_quick::menu());
-    menus.items_mut(crate::shell::chrome::MenuId::Format).extend(super::format_more::menus());
+    menus.register(super::conditional_quick::menu());
+    menus.register_all(super::format_more::menus());
     // 表示形式 > セルのスタイル (Excel's ホーム > セルのスタイル).
     if let Some(styles) = editor.cell_style_menu() {
-        menus.items_mut(crate::shell::chrome::MenuId::Format).push(styles);
+        menus.register(styles);
     }
     // 表示形式 > テーマの配色 & テーマの色とフォント…
     let theme_palette_items: Vec<MenuEntry> = crate::shell::theme_panel::THEME_PALETTES
@@ -3948,22 +3614,24 @@ fn menus_of_sheet(editor: &BaseEditor, menus: &mut Menus) {
                 .on(move |this, _, cx| this.apply_xlsx_theme_palette(pid, cx))
                 .into()
         })
+        // The palettes, then the panel of the theme's own colours (Excel's 色 > 色のカスタマイズ; the document's and the slide's menus end so too).
+        .chain([
+            MenuEntry::Separator,
+            MenuItem::tr("xlsx.theme-colors")
+                .icon("tune")
+                .on(|this, window, cx| this.open_xlsx_theme_panel(window, cx))
+                .into(),
+        ])
         .collect();
-    menus.items_mut(crate::shell::chrome::MenuId::Format).push(
-        Submenu::tr("xlsx.theme-palette", "palette", theme_palette_items).into(),
-    );
-    menus.items_mut(crate::shell::chrome::MenuId::Format).push(
-        MenuItem::tr("xlsx.theme-colors")
-            .icon("tune")
-            .on(|this, window, cx| this.open_xlsx_theme_panel(window, cx))
-            .into(),
+    menus.register(
+        Submenu::tr("xlsx.theme-palette", "palette", theme_palette_items)
     );
     let theme_fonts_items: Vec<MenuEntry> = super::theme_panel::THEME_FONTS_PRESETS
         .iter()
         .map(|preset| {
             let pid = preset.id;
             let active = editor.is_xlsx_theme_fonts_active(pid);
-            MenuItem::new(preset.action_id, preset.label)
+            MenuItem::new(preset.xlsx_command, crate::shell::i18n::text(preset.label_key))
                 .checked(active)
                 .on(move |this, _, cx| this.apply_xlsx_theme_fonts(pid, cx))
                 .into()
@@ -3971,12 +3639,12 @@ fn menus_of_sheet(editor: &BaseEditor, menus: &mut Menus) {
         .chain(std::iter::once(
             MenuItem::tr("xlsx.theme-fonts.customize")
                 .icon("tune")
-                .on(|this, window, cx| this.open_xlsx_theme_panel(window, cx))
+                .on(|this, window, cx| this.open_theme_fonts_panel(window, cx))
                 .into(),
         ))
         .collect();
-    menus.items_mut(crate::shell::chrome::MenuId::Format).push(
-        Submenu::tr("xlsx.theme-fonts", "font_download", theme_fonts_items).into(),
+    menus.register(
+        Submenu::tr("xlsx.theme-fonts", "font_download", theme_fonts_items)
     );
     let theme_effects_items: Vec<MenuEntry> = ibis_formats::theme_effects::THEME_EFFECTS
         .iter()
@@ -3990,19 +3658,18 @@ fn menus_of_sheet(editor: &BaseEditor, menus: &mut Menus) {
                 .into()
         })
         .collect();
-    menus.items_mut(crate::shell::chrome::MenuId::Format).push(
-        Submenu::tr("xlsx.theme-effects", "auto_awesome", theme_effects_items).into(),
+    menus.register(
+        Submenu::tr("xlsx.theme-effects", "auto_awesome", theme_effects_items)
     );
     let has_chart = editor.sheet_chart().is_some();
-    menus.items_mut(crate::shell::chrome::MenuId::Format).push(
+    menus.register(
         MenuItem::new("xlsx.chart-switch-row-column", text("_xlsx.switch-row-column"))
             .icon("swap_horiz")
             .disabled(!has_chart)
             .on(|this, window, cx| this.switch_sheet_chart_row_column(window, cx))
-            .into(),
     );
     let has_data_table = editor.sheet_chart().is_some_and(|(_, c)| c.data_table.is_some());
-    menus.items_mut(crate::shell::chrome::MenuId::Format).push(
+    menus.register(
         MenuItem::tr("xlsx.chart-data-table")
             .icon("table_chart")
             .disabled(!has_chart)
@@ -4011,12 +3678,11 @@ fn menus_of_sheet(editor: &BaseEditor, menus: &mut Menus) {
                 let shown = this.sheet_chart().map(|(_, c)| c.data_table.is_some()).unwrap_or(false);
                 this.set_sheet_chart_data_table_shown(!shown, cx);
             })
-            .into(),
     );
     let has_trendline = editor.sheet_chart().is_some_and(|(_, c)| {
         c.groups.iter().flat_map(|g| &g.series).any(|s| s.trendline.is_some())
     });
-    menus.items_mut(crate::shell::chrome::MenuId::Format).push(
+    menus.register(
         MenuItem::tr("xlsx.chart-trendline")
             .icon("show_chart")
             .disabled(!has_chart)
@@ -4024,12 +3690,11 @@ fn menus_of_sheet(editor: &BaseEditor, menus: &mut Menus) {
             .on(|this, _, cx| {
                 this.toggle_sheet_chart_trendline(cx);
             })
-            .into(),
     );
     let has_error_bars = editor.sheet_chart().is_some_and(|(_, c)| {
         c.groups.iter().flat_map(|g| &g.series).any(|s| s.error_bars.is_some())
     });
-    menus.items_mut(crate::shell::chrome::MenuId::Format).push(
+    menus.register(
         MenuItem::tr("xlsx.chart-error-bars")
             .icon("stacked_bar_chart")
             .disabled(!has_chart)
@@ -4037,25 +3702,24 @@ fn menus_of_sheet(editor: &BaseEditor, menus: &mut Menus) {
             .on(|this, _, cx| {
                 this.toggle_sheet_chart_error_bars(cx);
             })
-            .into(),
     );
     let style_items:Vec<MenuEntry>=super::chart_edit::CHART_STYLES.iter().map(|(key,style)|{
         let style=*style;MenuItem::tr(key).disabled(!has_chart).on(move |e,_,cx|e.set_sheet_chart_visual_style(style,cx)).into()
     }).collect();
-    menus.items_mut(crate::shell::chrome::MenuId::Format).push(
-        crate::shell::chrome::Submenu::tr("xlsx.chart-styles", "palette", style_items).into(),
+    menus.register(
+        crate::shell::chrome::Submenu::tr("xlsx.chart-styles", "palette", style_items)
     );
     let palette_items:Vec<MenuEntry>=super::chart_edit::COLOR_PALETTES.iter().enumerate().map(|(i,(key,colors))| {
         let mut item=MenuItem::tr(key).disabled(!has_chart).on(move |e,_,cx|e.set_sheet_chart_color_palette(i,cx));
         item.dropdown_content=Some(crate::shell::chrome::dropdown::ItemContent::Palette(colors.to_vec()));item.into()
     }).collect();
-    menus.items_mut(crate::shell::chrome::MenuId::Format).push(
-        crate::shell::chrome::Submenu::tr("xlsx.chart-palettes", "palette", palette_items).into(),
+    menus.register(
+        crate::shell::chrome::Submenu::tr("xlsx.chart-palettes", "palette", palette_items)
     );
     let chart_obj = editor.sheet_chart().map(|(_, c)| c);
     let chart_type_items = crate::shell::chart_panel::chart_type_items_for(chart_obj, BaseEditor::set_sheet_chart_type);
-    menus.items_mut(crate::shell::chrome::MenuId::Format).push(
-        crate::shell::chrome::Submenu::tr("xlsx.chart-type", "insert_chart", chart_type_items).into(),
+    menus.register(
+        crate::shell::chrome::Submenu::tr("xlsx.chart-type", "insert_chart", chart_type_items)
     );
     const QUICK_LAYOUTS: [(&str, u32); 10] = [
         ("xlsx.chart-quick-layout-1", 1),
@@ -4078,8 +3742,8 @@ fn menus_of_sheet(editor: &BaseEditor, menus: &mut Menus) {
                 .into()
         })
         .collect();
-    menus.items_mut(crate::shell::chrome::MenuId::Format).push(
-        crate::shell::chrome::Submenu::tr("xlsx.chart-quick-layout", "dashboard_customize", quick_layout_items).into(),
+    menus.register(
+        crate::shell::chrome::Submenu::tr("xlsx.chart-quick-layout", "dashboard_customize", quick_layout_items)
     );
     for preset in crate::shell::theme_panel::THEME_PALETTES.iter() {
         let pid = preset.id;
@@ -4088,10 +3752,10 @@ fn menus_of_sheet(editor: &BaseEditor, menus: &mut Menus) {
     menus.connect("xlsx.theme-colors", |this, window, cx| this.open_xlsx_theme_panel(window, cx));
     menus.connect("xlsx.theme", |this, window, cx| this.open_xlsx_theme_panel(window, cx));
     menus.connect("xlsx.theme-fonts", |this, window, cx| this.open_xlsx_theme_panel(window, cx));
-    menus.connect("xlsx.theme-fonts.customize", |this, window, cx| this.open_xlsx_theme_panel(window, cx));
+    menus.connect("xlsx.theme-fonts.customize", |this, window, cx| this.open_theme_fonts_panel(window, cx));
     for preset in &super::theme_panel::THEME_FONTS_PRESETS {
         let pid = preset.id;
-        menus.connect(preset.action_id, move |this, _, cx| this.apply_xlsx_theme_fonts(pid, cx));
+        menus.connect(preset.xlsx_command, move |this, _, cx| this.apply_xlsx_theme_fonts(pid, cx));
     }
     menus.connect("xlsx.theme-font.office", |this, _, cx| this.apply_xlsx_theme_fonts("office", cx));
     menus.connect("xlsx.theme-font.aptos", |this, _, cx| this.apply_xlsx_theme_fonts("aptos", cx));
@@ -4137,12 +3801,11 @@ fn menus_of_sheet(editor: &BaseEditor, menus: &mut Menus) {
     menus.connect("xlsx.chart-quick-layout-9", |this, _, cx| this.set_sheet_chart_quick_layout(9, cx));
     menus.connect("xlsx.chart-quick-layout-10", |this, _, cx| this.set_sheet_chart_quick_layout(10, cx));
     menus.connect("xlsx.chart-quick-layout", |this, _, cx| this.set_sheet_chart_quick_layout(1, cx));
-    menus.items_mut(crate::shell::chrome::MenuId::Format).push(
+    menus.register(
         MenuItem::tr("xlsx.alt-text")
             .icon("accessibility")
             .disabled(editor.selected_sheet_shape().is_none())
             .on(|this, window, cx| this.open_sheet_alt_text_panel(window, cx))
-            .into(),
     );
     let has_shape = editor.selected_sheet_shape().is_some();
     let order_items: Vec<MenuEntry> = vec![
@@ -4175,8 +3838,8 @@ fn menus_of_sheet(editor: &BaseEditor, menus: &mut Menus) {
             })
             .into(),
     ];
-    menus.items_mut(crate::shell::chrome::MenuId::Format).push(
-        crate::shell::chrome::Submenu::tr("xlsx.order", "layers", order_items).into(),
+    menus.register(
+        crate::shell::chrome::Submenu::tr("xlsx.order", "layers", order_items)
     );
     let align_items: Vec<MenuEntry> = vec![
         MenuItem::tr("arrange.align-left")
@@ -4237,8 +3900,8 @@ fn menus_of_sheet(editor: &BaseEditor, menus: &mut Menus) {
             })
             .into(),
     ];
-    menus.items_mut(crate::shell::chrome::MenuId::Format).push(
-        crate::shell::chrome::Submenu::tr("xlsx.align", "format_align_left", align_items).into(),
+    menus.register(
+        crate::shell::chrome::Submenu::tr("xlsx.align", "format_align_left", align_items)
     );
 
     // 図形のグループ化 (xlsx.group-shapes)
@@ -4256,8 +3919,8 @@ fn menus_of_sheet(editor: &BaseEditor, menus: &mut Menus) {
             .on(|this, _, cx| this.ungroup_selected(cx))
             .into(),
     ];
-    menus.items_mut(crate::shell::chrome::MenuId::Format).push(
-        crate::shell::chrome::Submenu::tr("xlsx.group-shapes", "group_work", group_items).into(),
+    menus.register(
+        crate::shell::chrome::Submenu::tr("xlsx.group-shapes", "group_work", group_items)
     );
 
     // 画像のトリミング (xlsx.crop)
@@ -4296,8 +3959,8 @@ fn menus_of_sheet(editor: &BaseEditor, menus: &mut Menus) {
             .on(|this, _, cx| this.crop_selected_pictures(ibis_doc_model::Crop::default(), cx))
             .into(),
     ];
-    menus.items_mut(crate::shell::chrome::MenuId::Format).push(
-        crate::shell::chrome::Submenu::tr("xlsx.crop", "crop", crop_items).into(),
+    menus.register(
+        crate::shell::chrome::Submenu::tr("xlsx.crop", "crop", crop_items)
     );
 
     // 画像の色 (xlsx.picture.color)
@@ -4348,17 +4011,16 @@ fn menus_of_sheet(editor: &BaseEditor, menus: &mut Menus) {
             .on(|this, _, cx| this.set_selected_pictures_clear(None, cx))
             .into(),
     ];
-    menus.items_mut(crate::shell::chrome::MenuId::Format).push(
-        crate::shell::chrome::Submenu::tr("xlsx.picture.color", "palette", color_items).into(),
+    menus.register(
+        crate::shell::chrome::Submenu::tr("xlsx.picture.color", "palette", color_items)
     );
 
     // 背景の削除（透明色） (xlsx.picture.remove-background)
-    menus.items_mut(crate::shell::chrome::MenuId::Format).push(
+    menus.register(
         MenuItem::tr("xlsx.picture.remove-background")
             .icon("auto_fix_high")
             .disabled(!is_picture)
             .on(|this, _, cx| this.set_selected_pictures_clear(Some(ibis_doc_model::Rgb(0xffffff)), cx))
-            .into(),
     );
 
     // 画像の補正 (xlsx.picture.correction)
@@ -4411,8 +4073,8 @@ fn menus_of_sheet(editor: &BaseEditor, menus: &mut Menus) {
             .on(|this, _, cx| this.set_selected_pictures_luminance(Some((-20_000, -20_000)), cx))
             .into(),
     ];
-    menus.items_mut(crate::shell::chrome::MenuId::Format).push(
-        crate::shell::chrome::Submenu::tr("xlsx.picture.correction", "tune", correction_items).into(),
+    menus.register(
+        crate::shell::chrome::Submenu::tr("xlsx.picture.correction", "tune", correction_items)
     );
 
     // 画像の角丸スタイル (xlsx.picture.corner)
@@ -4438,17 +4100,16 @@ fn menus_of_sheet(editor: &BaseEditor, menus: &mut Menus) {
             .on(|this, _, cx| this.crop_selected_pictures_corner(50_000, cx))
             .into(),
     ];
-    menus.items_mut(crate::shell::chrome::MenuId::Format).push(
-        crate::shell::chrome::Submenu::tr("xlsx.picture.corner", "rounded_corner", corner_items).into(),
+    menus.register(
+        crate::shell::chrome::Submenu::tr("xlsx.picture.corner", "rounded_corner", corner_items)
     );
 
     // 画像の色と効果のリセット (xlsx.picture.reset)
-    menus.items_mut(crate::shell::chrome::MenuId::Format).push(
+    menus.register(
         MenuItem::tr("xlsx.picture.reset")
             .icon("restart_alt")
             .disabled(!is_picture)
             .on(|this, _, cx| this.reset_picture_effects(cx))
-            .into(),
     );
 
     // 図の圧縮 (xlsx.picture.compress)
@@ -4479,8 +4140,8 @@ fn menus_of_sheet(editor: &BaseEditor, menus: &mut Menus) {
             })
             .into(),
     ];
-    menus.items_mut(crate::shell::chrome::MenuId::Format).push(
-        crate::shell::chrome::Submenu::tr("xlsx.picture.compress", "photo_size_select_small", compress_items).into(),
+    menus.register(
+        crate::shell::chrome::Submenu::tr("xlsx.picture.compress", "photo_size_select_small", compress_items)
     );
 
     // 図形の変更 (xlsx.change-shape)
@@ -4495,8 +4156,8 @@ fn menus_of_sheet(editor: &BaseEditor, menus: &mut Menus) {
                 .into()
         })
         .collect();
-    menus.items_mut(crate::shell::chrome::MenuId::Format).push(
-        crate::shell::chrome::Submenu::tr("xlsx.change-shape", "shapes", change_shape_items).into(),
+    menus.register(
+        crate::shell::chrome::Submenu::tr("xlsx.change-shape", "shapes", change_shape_items)
     );
 
     // セルと連動 (xlsx.shape-textlink)
@@ -4513,8 +4174,8 @@ fn menus_of_sheet(editor: &BaseEditor, menus: &mut Menus) {
             .on(|this, _, cx| this.clear_selected_shape_formula(cx))
             .into(),
     ];
-    menus.items_mut(crate::shell::chrome::MenuId::Format).push(
-        crate::shell::chrome::Submenu::tr("xlsx.shape-textlink", "link", textlink_items).into(),
+    menus.register(
+        crate::shell::chrome::Submenu::tr("xlsx.shape-textlink", "link", textlink_items)
     );
 
     // 図形の塗りつぶし (xlsx.shape-fill)
@@ -4547,8 +4208,8 @@ fn menus_of_sheet(editor: &BaseEditor, menus: &mut Menus) {
             this.fill_sheet_shape(fill, cx);
         }),
     );
-    menus.items_mut(crate::shell::chrome::MenuId::Format).push(
-        crate::shell::chrome::Submenu::tr("xlsx.shape-fill", "format_color_fill", fill_color_items).into(),
+    menus.register(
+        crate::shell::chrome::Submenu::tr("xlsx.shape-fill", "format_color_fill", fill_color_items)
     );
 
     // 図形の枠線 (xlsx.shape-stroke)
@@ -4628,8 +4289,8 @@ fn menus_of_sheet(editor: &BaseEditor, menus: &mut Menus) {
     stroke_items.push(MenuEntry::Separator);
     stroke_items.push(crate::shell::chrome::Submenu::tr("xlsx.shape-stroke.width", "line_weight", width_items).into());
     stroke_items.push(crate::shell::chrome::Submenu::tr("xlsx.shape-stroke.dash", "border_style", dash_items).into());
-    menus.items_mut(crate::shell::chrome::MenuId::Format).push(
-        crate::shell::chrome::Submenu::tr("xlsx.shape-stroke", "border_color", stroke_items).into(),
+    menus.register(
+        crate::shell::chrome::Submenu::tr("xlsx.shape-stroke", "border_color", stroke_items)
     );
 
     // 図形の効果 (xlsx.shape-effect)
@@ -4675,8 +4336,8 @@ fn menus_of_sheet(editor: &BaseEditor, menus: &mut Menus) {
             })
             .into(),
     ];
-    menus.items_mut(crate::shell::chrome::MenuId::Format).push(
-        crate::shell::chrome::Submenu::tr("xlsx.shape-effect", "blur_on", effect_items).into(),
+    menus.register(
+        crate::shell::chrome::Submenu::tr("xlsx.shape-effect", "blur_on", effect_items)
     );
 
     // テキストボックス・図形内テキストの書式設定 (XLSX-OBJECT-012 & XLSX-OBJECT-013)
@@ -4734,8 +4395,8 @@ fn menus_of_sheet(editor: &BaseEditor, menus: &mut Menus) {
         crate::shell::chrome::Submenu::tr("xlsx.text.color", "format_color_text", text_color_items).into(),
         crate::shell::chrome::Submenu::tr("xlsx.text.size", "format_size", text_size_items).into(),
     ];
-    menus.items_mut(crate::shell::chrome::MenuId::Format).push(
-        crate::shell::chrome::Submenu::tr("xlsx.text-format", "text_format", text_format_items).into(),
+    menus.register(
+        crate::shell::chrome::Submenu::tr("xlsx.text-format", "text_format", text_format_items)
     );
 
     let text_align_items: Vec<MenuEntry> = vec![
@@ -4744,8 +4405,8 @@ fn menus_of_sheet(editor: &BaseEditor, menus: &mut Menus) {
         MenuItem::tr("align.right").icon("format_align_right").disabled(!has_text).on(|this, w, cx| this.format_sheet_text_align(ibis_doc_model::TextAlign::Right, w, cx)).into(),
         MenuItem::tr("align.justify").icon("format_align_justify").disabled(!has_text).on(|this, w, cx| this.format_sheet_text_align(ibis_doc_model::TextAlign::Justify, w, cx)).into(),
     ];
-    menus.items_mut(crate::shell::chrome::MenuId::Format).push(
-        crate::shell::chrome::Submenu::tr("xlsx.text-align", "format_align_left", text_align_items).into(),
+    menus.register(
+        crate::shell::chrome::Submenu::tr("xlsx.text-align", "format_align_left", text_align_items)
     );
 
     let vertical_items: Vec<MenuEntry> = vec![
@@ -4772,14 +4433,14 @@ fn menus_of_sheet(editor: &BaseEditor, menus: &mut Menus) {
         MenuEntry::Separator,
         MenuItem::tr("xlsx.text.wrap").disabled(!has_text).on(|this, _, cx| this.format_sheet_text_wrap(cx)).into(),
     ];
-    menus.items_mut(crate::shell::chrome::MenuId::Format).push(
-        crate::shell::chrome::Submenu::tr("xlsx.text-box", "text_fields", text_box_items).into(),
+    menus.register(
+        crate::shell::chrome::Submenu::tr("xlsx.text-box", "text_fields", text_box_items)
     );
-    menus.items_mut(crate::shell::chrome::MenuId::Format).push(
-        crate::shell::chrome::Submenu::tr("xlsx.text.wordart-styles", "title", wordart_style_items(editor)).into(),
+    menus.register(
+        crate::shell::chrome::Submenu::tr("xlsx.text.wordart-styles", "title", wordart_style_items(editor))
     );
-    menus.items_mut(crate::shell::chrome::MenuId::Format).push(
-        crate::shell::chrome::Submenu::tr("xlsx.text.warp", "transform", text_warp_items(editor)).into(),
+    menus.register(
+        crate::shell::chrome::Submenu::tr("xlsx.text.warp", "transform", text_warp_items(editor))
     );
 
     let shape_placement = editor.selected_sheet_shape().and_then(|id| editor.slide().shape_placements.get(&id).copied()).unwrap_or_default();
@@ -4808,37 +4469,34 @@ fn menus_of_sheet(editor: &BaseEditor, menus: &mut Menus) {
             .on(|this, _, cx| this.toggle_sheet_shape_print(cx))
             .into(),
     ];
-    menus.items_mut(crate::shell::chrome::MenuId::Format).push(
-        crate::shell::chrome::Submenu::tr("xlsx.object-properties", "settings", placement_items).into(),
+    menus.register(
+        crate::shell::chrome::Submenu::tr("xlsx.object-properties", "settings", placement_items)
     );
 
-    menus.items_mut(crate::shell::chrome::MenuId::Format).push(
+    menus.register(
         MenuItem::tr("xlsx.frame-settings")
             .icon("straighten")
             .disabled(!has_shape)
             .on(|this, window, cx| {
                 this.open_sheet_frame_panel(window, cx);
             })
-            .into(),
     );
     let sel_pane_open = editor.sheet_state().is_some_and(|s| s.panels.selection_pane.is_some());
-    menus.items_mut(crate::shell::chrome::MenuId::Format).push(
+    menus.register(
         MenuItem::tr("xlsx.selection-pane")
             .icon("visibility")
             .checked(sel_pane_open)
             .on(|this, window, cx| {
                 this.toggle_xlsx_selection_pane(window, cx);
             })
-            .into(),
     );
-    menus.items_mut(crate::shell::chrome::MenuId::View).push(
+    menus.register(
         MenuItem::tr("xlsx.selection-pane")
             .icon("visibility")
             .checked(sel_pane_open)
             .on(|this, window, cx| {
                 this.toggle_xlsx_selection_pane(window, cx);
             })
-            .into(),
     );
     // 編集 > 形式を選択して貼り付け, after 書式なしで貼り付け.
     use super::clipboard::PasteSpecial as P;
@@ -4887,14 +4545,8 @@ fn menus_of_sheet(editor: &BaseEditor, menus: &mut Menus) {
                 .into(),
     ]);
     let submenu: MenuEntry = crate::shell::chrome::Submenu::tr("xlsx.paste-special", "content_paste", paste_items).into();
-    for (_, entries) in menus.menus.iter_mut() {
-        if insert_after(entries, "edit.paste-plain", submenu.clone()).is_ok() {
-            break;
-        }
-    }
+    menus.register(submenu);
     // 編集 > クリア (Excel's ホーム > 編集 > クリア)
-    let edit = menus.items_mut(crate::shell::chrome::MenuId::Edit);
-    let at = edit.iter().position(|e| matches!(e, MenuEntry::Item(i) if i.id == "edit.delete")).map_or(edit.len(), |i| i + 1);
     let clear_submenu = vec![
         MenuItem::tr("xlsx.clear-all").icon("delete").on(|this, _, cx| this.clear_all_cells(cx)).into(),
         MenuItem::tr("xlsx.clear-formats").icon("format_clear").on(|this, _, cx| this.clear_cell_formats(cx)).into(),
@@ -4908,13 +4560,13 @@ fn menus_of_sheet(editor: &BaseEditor, menus: &mut Menus) {
             .into(),
         MenuItem::tr("xlsx.clear-hyperlinks").icon("link_off").on(|this, _, cx| this.remove_cell_link(cx)).into(),
     ];
-    edit.insert(at, crate::shell::chrome::Submenu::tr("xlsx.clear-menu", "delete", clear_submenu).into());
+    menus.register(crate::shell::chrome::Submenu::tr("xlsx.clear-menu", "delete", clear_submenu));
 
     let clear_sparklines_submenu = vec![
         MenuItem::tr("xlsx.sparkline-clear-selected").on(|this, _, cx| this.clear_sparklines_action(false, cx)).into(),
         MenuItem::tr("xlsx.sparkline-clear-group").on(|this, _, cx| this.clear_sparklines_action(true, cx)).into(),
     ];
-    edit.insert(at + 1, crate::shell::chrome::Submenu::tr("xlsx.clear-sparklines", "delete", clear_sparklines_submenu).into());
+    menus.register(crate::shell::chrome::Submenu::tr("xlsx.clear-sparklines", "delete", clear_sparklines_submenu));
 
     // 編集 > フィル (Excel's ホーム > 編集 > フィル)
     let fill_submenu = vec![
@@ -4925,7 +4577,11 @@ fn menus_of_sheet(editor: &BaseEditor, menus: &mut Menus) {
         MenuEntry::Separator,
         MenuItem::tr("xlsx.series").icon("format_list_numbered").on(|this, window, cx| this.open_series_panel(window, cx)).into(),
     ];
-    edit.insert(at + 2, crate::shell::chrome::Submenu::tr("xlsx.fill-menu", "format_color_fill", fill_submenu).into());
+    menus.register(crate::shell::chrome::Submenu::tr("xlsx.fill-menu", "format_color_fill", fill_submenu));
+    // K0283: ⌘D is Fill Down here, as in Excel. A shortcut key runs the first enabled line with that key in the order of the menus
+    // (`run_menu_shortcut`); the shell's Duplicate (also ⌘D) came after this submenu in the Edit menu, so it is put after it again.
+    let duplicate = menus.take_items(&["edit.duplicate"]);
+    menus.register_all(duplicate);
 
     // 編集 > オートSUM (Excel's ホーム > 編集 > オートSUM)
     let autosum_submenu = vec![
@@ -4935,7 +4591,7 @@ fn menus_of_sheet(editor: &BaseEditor, menus: &mut Menus) {
         MenuItem::new("xlsx.autosum.max", crate::shell::i18n::text("_xlsx.max")).on(|this, _, cx| this.auto_function("MAX", cx)).into(),
         MenuItem::new("xlsx.autosum.min", crate::shell::i18n::text("_xlsx.min-2")).on(|this, _, cx| this.auto_function("MIN", cx)).into(),
     ];
-    edit.insert(at + 3, crate::shell::chrome::Submenu::new("xlsx.autosum-menu", "functions", crate::shell::i18n::text("_shell.functions"), autosum_submenu).into());
+    menus.register(crate::shell::chrome::Submenu::new("xlsx.autosum-menu", "functions", crate::shell::i18n::text("_shell.functions"), autosum_submenu));
     menus.connect("xlsx.autosum", |this, _, cx| this.auto_function("SUM", cx));
     menus.connect("xlsx.autosum.average", |this, _, cx| this.auto_function("AVERAGE", cx));
     menus.connect("xlsx.autosum.count", |this, _, cx| this.auto_function("COUNT", cx));
@@ -5464,6 +5120,33 @@ pub(crate) fn currency_code(symbol: &str, decimals: usize) -> String {
     let places = if decimals == 0 { String::new() } else { format!(".{}", "0".repeat(decimals)) };
     let dash = if decimals == 0 { "\"-\"".to_string() } else { format!("\"-\"{}", "?".repeat(decimals)) };
     format!("_ \"{symbol}\"* #,##0{places}_ ;_ \"{symbol}\"* \\-#,##0{places}_ ;_ \"{symbol}\"* {dash}_ ;_ @_ ")
+}
+
+/// The id of the ▼ list's first item, the region's currency (ja-JP: the yen, as it has been).
+fn region_currency_id() -> &'static str {
+    if ibis_calc::numfmt::japanese_currency(&ibis_calc::region::current()) { "xlsx.currency.jpy" } else { "xlsx.currency.region" }
+}
+
+/// The currency button: its text is the region's sign, its ▼ the region's currency (its accounting format, as Excel's button gives),
+/// then the fixed currencies but the one of the same sign, then その他の会計表示形式….
+fn currency_button(current: &str) -> ToolButton {
+    let region = ibis_calc::region::current();
+    let sign = ibis_calc::numfmt::currency_sign(&region);
+    let japanese = ibis_calc::numfmt::japanese_currency(&region);
+    let mut menu = Vec::new();
+    if !japanese {
+        let code = ibis_calc::numfmt::accounting_format(&region, 2);
+        let label = format!("{sign} {}", region.name); // i18n-ok（記号と地域の名前（en-GB など）。設定の地域の一覧と同じ書き方）
+        menu.push(MenuItem::new("xlsx.currency.region", label).checked(current == code).on(move |this, _, cx| this.format_cells(StyleChange::NumberFormat(code.clone()), cx)).into());
+    }
+    for (id, symbol, decimals) in [("xlsx.currency.jpy", "¥", 0), ("xlsx.currency.usd", "$", 2), ("xlsx.currency.gbp", "£", 2), ("xlsx.currency.eur", "€", 2), ("xlsx.currency.cny", "¥", 2), ("xlsx.currency.chf", "CHF", 2)] {
+        if japanese || symbol != sign {
+            menu.push(currency_item(id, symbol, decimals, current));
+        }
+    }
+    menu.push(MenuEntry::Separator);
+    menu.push(MenuItem::tr("xlsx.currency.more").on(|this, window, cx| this.open_custom_format(window, cx)).into());
+    ToolButton::text("currency", sign, "_shell.accounting-number-format").menu(menu)
 }
 
 /// An item of the ¥ button's menu: the accounting number format of `symbol` with `decimals` decimal places, checked

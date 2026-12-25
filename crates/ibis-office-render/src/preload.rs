@@ -417,7 +417,7 @@ impl Preload {
     /// decoding, `Err(())` when it is left to GPUI (not decoded here).
     pub fn decoded(&self, media: MediaId) -> Result<Option<Arc<RenderImage>>, ()> {
         if !self.threaded {
-            return if self.cache_in_browser || self.is_cmyk(media) { self.decoded_here(media) } else { Err(()) };
+            return if self.cache_in_browser || self.is_only_here(media) { self.decoded_here(media) } else { Err(()) };
         }
         let mut state = self.lock();
         let State { pictures, done, queue, reloading, demanded, .. } = &mut *state;
@@ -498,8 +498,8 @@ impl Preload {
                 // What the frame before held and this one does not ask for goes (`trim_stale`).
                 state.done.trim_stale();
             }
-            let cmyk = matches!(state.prepared.get(&media), Some((image, _)) if crate::cmyk_jpeg::is_cmyk(&image.bytes));
-            if !cmyk && crate::picture_cache::total_bytes() > crate::picture_cache::limit() {
+            let only_here = matches!(state.prepared.get(&media), Some((image, _)) if only_here(&image.bytes));
+            if !only_here && crate::picture_cache::total_bytes() > crate::picture_cache::limit() {
                 // Still over the limit: what is held is this frame's (a sheet builds all of its pictures at once, in view or not: the elements are built once and only painted as it scrolls,
                 // so what is in view is not known here). This one is not decoded and not kept; it is left to GPUI (`Err`), which decodes it when it is painted, as the browser did
                 // before, so that the cache holds at most its limit and one picture. (A picture that waits as a grey box until room is made would stay grey: nothing builds the
@@ -656,6 +656,10 @@ impl Preload {
     /// Starts the browser's async `createImageBitmap` shrink decode for `media` when applicable. Returns `true` if started (status is now `Picture::Decoding`).
     #[cfg(target_family = "wasm")]
     fn start_browser_shrink(&self, media: MediaId, target: Option<(u32, u32)>, source: Option<&(Encoding, Arc<[u8]>)>) -> bool {
+        // What the browser makes comes after the page is drawn: a page drawn once has its pictures decoded here (K0304).
+        if crate::drawn_once::on() {
+            return false;
+        }
         let (Some(target), Some((encoding, bytes))) = (target, source) else {
             return false;
         };
@@ -923,9 +927,9 @@ impl Preload {
         self.spawn_worker();
     }
 
-    /// Whether `media` is a JPEG of four components: GPUI's own loading is not for it (it makes plain colours of the inks, #450).
-    fn is_cmyk(&self, media: MediaId) -> bool {
-        self.prepared_one(media).is_some_and(|(image, _)| crate::cmyk_jpeg::is_cmyk(&image.bytes))
+    /// Whether GPUI's own loading is not for `media` (`only_here`).
+    fn is_only_here(&self, media: MediaId) -> bool {
+        self.prepared_one(media).is_some_and(|(image, _)| only_here(&image.bytes))
     }
 
     /// A picture put in the document after it was opened (#450), decoded as those of the file are: on a worker, at the size it is shown at, when a draw asks for
@@ -987,7 +991,7 @@ impl Preload {
     /// Wait until the first pass is over: every picture is prepared and the ones that were being decoded or waiting are decoded. The pictures past the pixel budget (`Deferred`) are not
     /// waited for and not decoded: they are decoded when they are drawn (`decoded`), as the budget (#323 C05) is for. (For printing and the export, which draw every picture once, see
     /// `wait_every_picture`.)
-    #[cfg(any(headless_export, target_family = "wasm", target_os = "ios"))]
+    #[cfg(any(headless_export, target_family = "wasm", target_os = "ios", target_os = "android"))]
     pub fn wait_all(&self) {
         let mut state = self.lock();
         while self.threaded
@@ -1009,7 +1013,7 @@ impl Preload {
     /// Wait until every picture is decoded, as for printing and the export (they draw each picture once, and cannot draw it again when it is decoded): the pictures left `Deferred`
     /// are asked for here and decoded, whatever pixels are held (they let their pixels go when drawn). The workers of the first pass are gone when the queue was empty (as in
     /// `decoded`): one more takes them.
-    #[cfg(any(headless_export, target_family = "wasm", target_os = "ios"))]
+    #[cfg(any(headless_export, target_family = "wasm", target_os = "ios", target_os = "android"))]
     pub fn wait_every_picture(&self) {
         {
             let mut state = self.lock();
@@ -1202,6 +1206,9 @@ impl State {
             // A bitmap or a TIFF has no `Encoding` (`bitmap_kind`): its size is read from the header the `image` crate reads.
             None => bitmap_size(image.format, &image.bytes),
         });
+        // K0298: a picture over the limit is never held bigger than the limit (it is read shrunk to `fit_within`): that is the size it has here, or a draw bigger than it would ask
+        // for it again and again (`note_shown`).
+        let size = size.map(|(w, h)| ibis_formats::image_limit::fit_within(w, h));
         self.natural.insert(id, size);
         size
     }
@@ -1306,8 +1313,18 @@ pub(crate) fn svg_key(id: u64, shown: Option<(u32, u32)>) -> u64 {
     }
 }
 
+/// Whether GPUI's own loading is not for the picture in `bytes`: a JPEG of four components (it makes plain colours of the inks, #450), or one over the limit (it is only read shrunk, K0298, K0304).
+fn only_here(bytes: &[u8]) -> bool {
+    crate::cmyk_jpeg::is_cmyk(bytes) || !ibis_formats::image_limit::bytes_within(bytes)
+}
+
+/// Whether the first frame of the GIF in `bytes` can be read (a drawing that is done once says when a picture is not in it: `drawn_once`).
+pub(crate) fn gif_opens(bytes: &[u8]) -> bool {
+    use image::AnimationDecoder as _;
+    image::codecs::gif::GifDecoder::new(std::io::Cursor::new(bytes)).is_ok_and(|gif| gif.into_frames().next().is_some_and(|frame| frame.is_ok()))
+}
+
 /// `rasterize_svg` on the caller's thread: for an export, which draws each page once (`Resources::svg_picture_shown`).
-#[cfg(not(target_family = "wasm"))]
 pub(crate) fn rasterize_svg_now(image: &Arc<Image>, shown: Option<(u32, u32)>) -> Result<Arc<RenderImage>, String> {
     rasterize_svg(image, shown, gpui_kit::SvgRenderer::new(Arc::new(())))
 }
@@ -1315,6 +1332,7 @@ pub(crate) fn rasterize_svg_now(image: &Arc<Image>, shown: Option<(u32, u32)>) -
 /// An SVG rasterized: at the size it is shown at (`shown`, device pixels) in its own shape when that is known (its size is the SVG's own, `ParsedSvg::size`), else as GPUI does (at its own
 /// size, twice). The raster is a picture of the body made here, in the one place that makes them.
 fn rasterize_svg(image: &Arc<Image>, shown: Option<(u32, u32)>, renderer: gpui_kit::SvgRenderer) -> Result<Arc<RenderImage>, String> {
+    // K0298: stays: an SVG declares no size of pixels, so it passes, and its raster is the size shown.
     if !ibis_formats::image_limit::bytes_within(&image.bytes) {
         return Err("the picture is larger than 16384 pixels on a side".to_string());
     }
@@ -1337,10 +1355,20 @@ fn rasterize_svg(image: &Arc<Image>, shown: Option<(u32, u32)>, renderer: gpui_k
 
 /// `image` decoded: at `target` (smaller than it is) when that is asked for and the kind is one that is shrunk while it is decoded (`shrink_decode`), else as GPUI decodes it.
 fn decode_at(image: &Arc<Image>, source: Option<(Encoding, Arc<[u8]>)>, target: Option<(u32, u32)>, shown: Option<(u32, u32)>, renderer: gpui_kit::SvgRenderer) -> Result<Arc<RenderImage>, String> {
-    // The app's one limit, on the size the header declares, before anything is decoded (every way below, the shrinking ones and GPUI's whole decoding, comes after it).
-    if !ibis_formats::image_limit::bytes_within(&image.bytes) {
+    // The app's one gate, on the size the header declares, before anything is decoded (every way below, the shrinking ones and GPUI's whole decoding, comes after it). K0298: a PNG
+    // or a JPEG over the limit passes when its data can fill its size, and is read shrunk to fit the limit (never decoded whole: the end of this function).
+    if !ibis_formats::image_limit::bytes_readable(&image.bytes) {
         return Err("the picture is larger than 16384 pixels on a side".to_string());
     }
+    let over = ibis_formats::image_limit::declared_size(&image.bytes).filter(|&(w, h)| !ibis_formats::image_limit::within(w, h));
+    let target = match over {
+        Some(own) => {
+            // Asked for no size: the size it is shown at when that is known (`cover_target`, the one rule), else its own; never more than the limit.
+            let (w, h) = target.or_else(|| shown.and_then(|shown| cover_target(own, shown))).unwrap_or(own);
+            Some(ibis_formats::image_limit::fit_within(w, h))
+        }
+        None => target,
+    };
     // A vector picture has no size of its own to shrink from: it is made at the size it is shown at (`rasterize_svg`).
     if matches!(source, Some((Encoding::Svg, _))) && shown.is_some() && crate::picture_cache::downscale() == crate::picture_cache::Downscale::Cpu && crate::picture_cache::shown_size_decode() {
         return rasterize_svg(image, shown, renderer);
@@ -1353,12 +1381,10 @@ fn decode_at(image: &Arc<Image>, source: Option<(Encoding, Arc<[u8]>)>, target: 
             return Ok(Arc::new(RenderImage::new_releasable(frames, reload)));
         }
     }
-    // (In the browser's build the browser shrinks JPEG, PNG, WebP and single-frame GIF via `browser_shrink`: only animated GIF is shrunk here.)
+    // (In the browser's build the browser shrinks JPEG, PNG, WebP and single-frame GIF via `browser_shrink`: only animated GIF, and the JPEG and PNG of a page drawn once (K0304), are shrunk here.)
     if let (Some(target), Some((encoding, bytes))) = (target, source) {
         let kind = match encoding {
-            #[cfg(not(target_family = "wasm"))]
             Encoding::Jpeg => Some(crate::shrink_decode::Kind::Jpeg),
-            #[cfg(not(target_family = "wasm"))]
             Encoding::Png => Some(crate::shrink_decode::Kind::Png),
             #[cfg(not(target_family = "wasm"))]
             Encoding::Webp => Some(crate::shrink_decode::Kind::Webp),
@@ -1388,12 +1414,20 @@ fn decode_at(image: &Arc<Image>, source: Option<(Encoding, Arc<[u8]>)>, target: 
         }
     }
     let _ = target;
+    if over.is_some() {
+        // K0298: a picture over the limit is never decoded whole (GPUI's decoding): it was read shrunk above, or it is not read.
+        return Err("the picture is larger than 16384 pixels on a side and could not be read shrunk".to_string());
+    }
     image.to_releasable_image_data(renderer).map_err(|e| e.to_string())
 }
 
 /// MIME type for the browser's `createImageBitmap` shrink path (`preload` and `web_image` share this one table, #369).
 #[cfg(any(target_family = "wasm", test))]
 pub(crate) fn browser_shrink_mime(encoding: Encoding, bytes: &[u8]) -> Option<&'static str> {
+    // K0304: one over the limit is never decoded whole, by the browser neither (it is read shrunk here, `decode_at`).
+    if !ibis_formats::image_limit::bytes_within(bytes) {
+        return None;
+    }
     match encoding {
         // (The browser makes plain colours of the inks: a four-component JPEG is decoded here, #450.)
         Encoding::Jpeg if crate::cmyk_jpeg::is_cmyk(bytes) => None,
@@ -1614,7 +1648,9 @@ pub fn set_pixel_budget(bytes: usize) {
 fn cmyk_jpeg_frames(bytes: &[u8], target: Option<(u32, u32)>) -> Option<smallvec::SmallVec<[image::Frame; 1]>> {
     let converter = ibis_office_base::cmyk::converter();
     let mut rgba = match target {
-        Some(t) => crate::cmyk_jpeg::decode_shrunk(bytes, &*converter, t).or_else(|| crate::cmyk_jpeg::decode(bytes, &*converter))?,
+        // (Never whole when it is over the limit, K0298.)
+        Some(t) => crate::cmyk_jpeg::decode_shrunk(bytes, &*converter, t)
+            .or_else(|| if ibis_formats::image_limit::bytes_within(bytes) { crate::cmyk_jpeg::decode(bytes, &*converter) } else { None })?,
         None => crate::cmyk_jpeg::decode(bytes, &*converter)?,
     };
     for pixel in rgba.pixels_mut() {
@@ -1628,11 +1664,12 @@ fn prepare(media: &Media) -> Option<Prepared> {
     // Keep four-component CMYK JPEGs as raw JPEG here so `decode_at` can DCT-downscale them at `target` size (#369);
     // SVG-wrapped callers convert on demand via `ensure_svg_compatible_source`.
     let (format, bytes) = if media.format == MediaFormat::Jpeg {
-        (ImageFormat::Jpeg, media.data.clone())
+        (ImageFormat::Jpeg, ibis_formats::photo::as_stored(media.format, &media.data))
     } else {
         decode(media)?
     };
-    if !ibis_formats::image_limit::bytes_within(&bytes) {
+    // The one gate (K0298: a PNG or a JPEG over the limit is read shrunk, `decode_at`).
+    if !ibis_formats::image_limit::bytes_readable(&bytes) {
         return None;
     }
     let encoding = match format {
@@ -1647,6 +1684,20 @@ fn prepare(media: &Media) -> Option<Prepared> {
     let source = encoding.map(|encoding| (encoding, bytes.clone()));
     // picture-source-ok: the compressed bytes shared with the model (Media.data); the decoded picture is a releasable one made from them.
     Some((Arc::new(Image::from_shared(format, bytes)), source))
+}
+
+/// `source` as what wraps the picture in SVG (to turn, cut or recolour it) takes it. The SVG renderer decodes it whole, so a picture over the limit is given as a PNG of itself read
+/// shrunk to fit the limit (K0298); `None` for one the gate refuses.
+pub(crate) fn svg_source(source: (Encoding, Arc<[u8]>)) -> Option<(Encoding, Arc<[u8]>)> {
+    if ibis_formats::image_limit::bytes_within(&source.1) {
+        return Some(ensure_svg_compatible_source(source));
+    }
+    use image::ImageEncoder as _;
+    // The one reader (it asks the one gate: a bomb is refused), then a PNG of what it made.
+    let small = ibis_pixels::read_at(&source.1, None).ok()?;
+    let mut png = Vec::new();
+    image::codecs::png::PngEncoder::new(&mut png).write_image(small.as_raw(), small.width(), small.height(), image::ExtendedColorType::Rgba8).ok()?;
+    Some((Encoding::Png, png.into()))
 }
 
 /// Convert a four-component CMYK/YCCK JPEG source into an RGB PNG for SVG embedding (when wrapped in `<svg><image ...>`).
@@ -2552,6 +2603,25 @@ mod browser_picture_tests {
         assert_eq!(browser_shrink_mime(Encoding::Jpeg, &[]), Some("image/jpeg"));
         assert_eq!(browser_shrink_mime(Encoding::Png, &[]), Some("image/png"));
         assert_eq!(browser_shrink_mime(Encoding::Svg, b"<svg/>"), None);
+    }
+
+    /// K0298: a turned, cut or recoloured picture is wrapped in SVG, whose renderer decodes it whole: one over the limit is given as a PNG that fits the limit, with its pixels; a bomb is
+    /// given as nothing; one inside the limit is given as it is.
+    #[test]
+    fn k0298_the_svg_road_gets_a_picture_over_the_limit_shrunk() {
+        let sample = |name: &str| -> Arc<[u8]> { std::fs::read(format!("{}/../../test/fixtures/office-truth/k0298-big-pictures/{name}", env!("CARGO_MANIFEST_DIR"))).expect("the sample (make.py)").into() };
+        let (encoding, bytes) = svg_source((Encoding::Jpeg, sample("wide-17000x120.jpg"))).expect("read shrunk");
+        assert_eq!(encoding, Encoding::Png);
+        let small = image::load_from_memory(&bytes).unwrap().to_rgba8();
+        assert_eq!(small.dimensions(), (16384, 116));
+        let first = small.get_pixel(1024, 58).0;
+        assert!((0..3).all(|c| first[c].abs_diff([230u8, 30, 30][c]) <= 8), "the first band's red: {first:?}");
+        assert!(svg_source((Encoding::Png, sample("bomb-1000000-square.png"))).is_none());
+        use image::ImageEncoder as _;
+        let mut inside = Vec::new();
+        image::codecs::png::PngEncoder::new(&mut inside).write_image(&[1u8, 2, 3], 1, 1, image::ExtendedColorType::Rgb8).unwrap();
+        let inside: Arc<[u8]> = inside.into();
+        assert!(svg_source((Encoding::Png, inside.clone())).is_some_and(|(e, b)| e == Encoding::Png && Arc::ptr_eq(&b, &inside)));
     }
 
     /// #369 T218: a WebP declaring > 16384 on a side is refused by `decode_at` before decoding.

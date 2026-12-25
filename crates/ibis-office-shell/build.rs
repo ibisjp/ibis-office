@@ -8,12 +8,20 @@
 //! It also gives the version the app shows (`IBIS_VERSION`, from build-version.txt) and sets `cfg(headless_export)` where the
 //! export is built: with the `export` feature, on macOS, Windows and Linux, where GPUI draws without a window (the same
 //! rule as ibis-office-app's and ibis-office-render's build.rs).
+//!
+//! And it makes the menu layout's Rust tables (`menu_layout_data.rs` in `OUT_DIR`) from `menu-layout/*.tsv`, the one place
+//! that says where a menu line is (K0283): a mistake in a table (a kind it does not know, a path to a submenu that is not open) stops
+//! the build.
 
 use std::fmt::Write as _;
 use std::path::Path;
 
+#[path = "build_menu_layout.rs"]
+mod menu_layout_gen;
+
 fn main() {
     app_version();
+    menu_layout();
     let resources = Path::new(env!("CARGO_MANIFEST_DIR")).join("icons");
     let dir = resources.join("material");
     println!("cargo:rerun-if-changed={}", dir.display());
@@ -69,4 +77,35 @@ fn app_version() {
         .map(|(_, version)| version.trim().to_string())
         .unwrap_or_else(|| panic!("build-version.txt has no {platform} line"));
     println!("cargo:rustc-env=IBIS_VERSION={version}");
+}
+
+/// The files of the layout, in the order they are read (a `from` line names a file read before it).
+// ext-list-ok: names of screens (`menu-layout/<name>.tsv`), not extensions of documents
+const MENU_LAYOUT_FILES: [&str; 6] = ["doc", "sheet", "slide", "pdf", "vsdx", "contexts"];
+
+/// `menu-layout/*.tsv` -> `OUT_DIR/menu_layout_data.rs` (K0283; how a table is written: `build_menu_layout.rs`).
+fn menu_layout() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let dir = root.join("menu-layout");
+    println!("cargo:rerun-if-changed={}", dir.display());
+    let read = |path: &Path| {
+        println!("cargo:rerun-if-changed={}", path.display());
+        std::fs::read_to_string(path).unwrap_or_else(|e| panic!("{}: {e}", path.display()))
+    };
+    let menus = menu_layout_gen::enum_variants(&read(&root.join("src/chrome.rs")), "MenuId");
+    let contexts = menu_layout_gen::enum_variants(&read(&root.join("src/menu_context.rs")), "ContextMenu");
+    let menus: Vec<&str> = menus.iter().map(String::as_str).filter(|m| *m != "Commands").collect();
+    let contexts: Vec<&str> = contexts.iter().map(String::as_str).collect();
+    let texts: Vec<(String, String)> = MENU_LAYOUT_FILES
+        .iter()
+        .map(|f| {
+            let path = dir.join(format!("{f}.tsv"));
+            (format!("crates/ibis-office-shell/menu-layout/{f}.tsv"), read(&path))
+        })
+        .collect();
+    let files: Vec<(&str, &str, &str)> = MENU_LAYOUT_FILES.iter().zip(&texts).map(|(f, (p, t))| (*f, p.as_str(), t.as_str())).collect();
+    let names = menu_layout_gen::Names { menus: &menus, contexts: &contexts };
+    let out = menu_layout_gen::generate(&files, &names).unwrap_or_else(|e| panic!("the menu layout (K0283): {e}"));
+    let dest = Path::new(&std::env::var("OUT_DIR").unwrap()).join("menu_layout_data.rs");
+    std::fs::write(dest, out).unwrap();
 }

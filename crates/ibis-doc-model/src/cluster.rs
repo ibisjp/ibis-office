@@ -19,7 +19,7 @@ pub fn is_cluster_extender(c: char) -> bool {
     if matches!(c as u32, 0xFF9E | 0xFF9F) {
         return false;
     }
-    thread_local! {
+    ibis_tls::thread_local! {
         static EXTENDS: RefCell<std::collections::HashMap<char, bool>> = RefCell::new(std::collections::HashMap::new());
     }
     EXTENDS.with(|cache| *cache.borrow_mut().entry(c).or_insert_with(|| one_cluster('a', c)))

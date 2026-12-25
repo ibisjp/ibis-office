@@ -175,7 +175,7 @@ pub(crate) fn plan(old: Vec<Token>, new: Vec<Token>) -> Vec<Move> {
 /// MEASURED, NOT DERIVED (#M143: the frames of PowerPoint's by-word morph, `target/t88/morph/morph-word-1080p-q100.mp4`; a word that moves
 /// 188 px, 30 samples): a cubic Bezier through (0,0) and (1,1) with the control points (0.25, 0) and (0.3, 1) fits within about 1 px
 /// (sum of squared errors 0.007 in shares of the way). The mechanism PowerPoint uses is not known. Whether this fitted curve is allowed
-/// as an exception to the rule against fitted coefficients is for the user to decide (docs/rule/implimentationRule.md).
+/// as an exception to the rule against fitted coefficients is for the user to decide (docs/rule/measuredConstantsRule.md).
 pub(crate) fn move_curve(progress: f32) -> f32 {
     const P1: (f32, f32) = (0.25, 0.0);
     const P2: (f32, f32) = (0.3, 1.0);

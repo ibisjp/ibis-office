@@ -40,6 +40,8 @@ const ALLOWED: &[(&str, &[&str])] = &[
     ("ibis-office-vsdx", &["ibis-office-base", "ibis-office-shell"]),
     // The Windows Explorer thumbnail and preview handler (K0114): names no other ibis-office crate.
     ("ibis-office-shellext", &[]),
+    // Standalone Windows local COM Automation server (#252 D7): names no other ibis-office crate.
+    ("ibis-office-com", &[]),
 ];
 
 /// The names of the `ibis-office-*` crates a manifest lists as dependencies (any section whose name has "dependencies" in it).

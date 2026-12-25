@@ -367,7 +367,7 @@ docx.toolbar.subtitle	副標題
 docx.toolbar.heading-1	標題 1
 docx.toolbar.heading-2	標題 2
 docx.toolbar.heading-3	標題 3
-docx.toolbar.automatic-black	自動（黑色）
+docx.toolbar.automatic-color	自動
 docx.toolbar.bright-green	亮綠色
 docx.toolbar.pink	粉紅色
 docx.toolbar.gray-25-percent	灰色 25%
@@ -843,6 +843,7 @@ docx.design.theme-fonts.arial	Arial
 docx.design.theme-fonts.times	Times New Roman
 docx.design.theme-fonts.century-gothic	Century Gothic
 docx.design.theme-fonts.meiryo	Meiryo
+docx.design.theme-fonts.customize	自訂字型…
 docx.design.set-as-default	設為預設值
 docx.design.set-as-default.done	已將目前的樣式與佈景主題設為新文件的預設值。
 docx.toolbar.right-left-text-direction	由右至左的文字方向
@@ -919,9 +920,6 @@ docx.read-only-recommended	建議唯讀
 docx.infobar.final.title	已標示為完稿
 docx.infobar.final.message	作者已將此文件標示為完稿，以避免被編輯。
 docx.infobar.final.edit-anyway	仍然編輯
-docx.infobar.readonly.title	建議唯讀
-docx.infobar.readonly.message	除非需要進行變更，否則作者希望您以唯讀方式開啟此文件。
-docx.infobar.readonly.enable-editing	啟用編輯
 docx.infobar.readmode.title	閱讀模式
 docx.infobar.readmode.message	文件以唯讀模式顯示。
 docx.infobar.readmode.exit	返回整頁模式
@@ -2439,3 +2437,12 @@ docx.borders-shading.table	表格
 docx.borders-shading.paragraph	段落
 docx.ruby-panel.help-mouse	在預覽中選取基底文字後，按一下滑鼠右鍵即可合併。顯示紅色垂直線時，按一下滑鼠右鍵即可分割。
 docx.ruby-panel.help-touch	在預覽中選取基底文字後，長按即可合併。顯示紅色垂直線時，長按即可分割。
+docx.export-fhir-json	HL7 FHIR 文件(.json)…
+docx.fhir-exported	已匯出 HL7 FHIR 資源包：{path}
+docx.white-space.hide-tooltip	按兩下以隱藏空白
+docx.white-space.show-tooltip	按兩下以顯示空白
+docx.shape.cannot-group-chart	圖表無法與其他圖案組成群組
+docx.find.text-boxes-not-recorded	追蹤修訂時，無法取代文字方塊中的文字。請關閉追蹤修訂後再試一次。
+docx.table.sort-merged	無法排序這些列，因為其中有合併的儲存格。請分割上下合併的儲存格。
+docx.text-box.table-rows-stay	無法透過編輯文字變更文字方塊中表格的列和儲存格
+docx.controls-made-rich	已儲存。下列純文字控制項包含不允許的內容（例如連結），因此已轉換為 RTF 文字：{controls}

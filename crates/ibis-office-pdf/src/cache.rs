@@ -552,7 +552,7 @@ mod tests {
 
     /// L07: a side of 16385 is over the app's one limit: the picture is not read (an error, so the slot is a broken picture and no pixels are made); 16384 is read.
     #[test]
-    fn l07_a_side_of_16385_is_refused_and_not_read() {
+    fn l07_a_side_of_16385_is_shrunk_or_refused_and_not_read() {
         use image::ImageEncoder as _;
         let _turn = turn();
         let png_of = |width: u32| {
@@ -561,12 +561,18 @@ mod tests {
             out
         };
         let (over, at) = (png_of(16385), png_of(16384));
-        assert_eq!(ibis_pixels::read_at(&over, None), Err(ibis_pixels::Error::TooLarge));
+        // A kind read shrunk is made to fit the limit (K0298); one that is not (a GIF, here a page of that width with one dot) is refused before anything is made of it.
+        assert_eq!(ibis_pixels::read_at(&over, None).map(|image| image.dimensions()), Ok((16384, 1)));
         assert_eq!(ibis_pixels::read_at(&at, None).map(|image| image.dimensions()), Ok((16384, 1)));
+        let dot: &[u8] = &[0x2c, 0, 0, 0, 0, 1, 0, 1, 0, 0x80, 0, 0, 0, 255, 255, 255, 2, 2, 0x44, 0x01, 0, 0x3b];
+        let gif_of = |width: u16| [b"GIF89a".as_slice(), &width.to_le_bytes(), &1u16.to_le_bytes(), &[0, 0, 0], dot].concat();
+        assert_eq!(ibis_pixels::read_at(&gif_of(16384), None).map(|image| image.dimensions()), Ok((16384, 1)), "the GIF itself is sound");
+        let refused = gif_of(16385);
+        assert_eq!(ibis_pixels::read_at(&refused, None), Err(ibis_pixels::Error::TooLarge));
         let mut cache = small_cache(100_000_000);
         cache.begin_frame();
         let slot = cache.picture(0, 0, (16385, 1), None, |target, _| {
-            ibis_pixels::read_at(&over, target).ok()?;
+            ibis_pixels::read_at(&refused, target).ok()?;
             picture(8)
         });
         assert!(matches!(slot, ImageSlot::Broken), "a refused picture is not a grey box that is asked for again and again");

@@ -437,7 +437,8 @@ pub(crate) fn cust_geom_xml(x: &Prefixes, f: &FormulaGeometry) -> Result<String,
     let mut s = format!("<{a}custGeom>");
     // 1. avLst
     s.push_str(&format!("<{a}avLst>"));
-    for g in &f.adjust {
+    // As they are drawn (`FormulaGeometry::outline`); a formula stays one.
+    for g in f.adjust_values() {
         write!(s, "<{a}gd name=\"{}\" fmla=\"{}\"/>", escape(&g.name), escape(&g.formula)).unwrap();
     }
     s.push_str(&format!("</{a}avLst>"));
@@ -450,10 +451,27 @@ pub(crate) fn cust_geom_xml(x: &Prefixes, f: &FormulaGeometry) -> Result<String,
     s.push_str(&format!("</{a}gdLst>"));
 
     // 3. ahLst
-    s.push_str(&format!("<{a}ahLst/>"));
+    write!(s, "<{a}ahLst>").unwrap();
+    for h in &f.def.handles {
+        let name = if h.polar { "ahPolar" } else { "ahXY" };
+        write!(s, "<{a}{name}").unwrap();
+        for (names, value) in crate::geometry::handle_attributes(h.polar).into_iter().zip(&h.values) {
+            for (name, value) in names.into_iter().zip([&value.guide, &value.min, &value.max]) {
+                if let Some(value) = value {
+                    write!(s, " {name}=\"{}\"", escape(value)).unwrap();
+                }
+            }
+        }
+        write!(s, "><{a}pos x=\"{}\" y=\"{}\"/></{a}{name}>", escape(&h.at.0), escape(&h.at.1)).unwrap();
+    }
+    write!(s, "</{a}ahLst>").unwrap();
 
     // 4. cxnLst
-    s.push_str(&format!("<{a}cxnLst/>"));
+    write!(s, "<{a}cxnLst>").unwrap();
+    for c in &f.def.sites {
+        write!(s, "<{a}cxn ang=\"{}\"><{a}pos x=\"{}\" y=\"{}\"/></{a}cxn>", escape(&c.angle), escape(&c.at.0), escape(&c.at.1)).unwrap();
+    }
+    write!(s, "</{a}cxnLst>").unwrap();
 
     // 5. rect (text rectangle)
     if let Some([l, t, r, b]) = &f.def.text_rect {
@@ -1212,7 +1230,7 @@ fn table_xml(x: &Prefixes, shape: &Shape, table: &ibis_doc_model::Table, id: u32
     Ok(s)
 }
 
-thread_local! {
+ibis_tls::thread_local! {
     static ASPECT_LOCKED: std::cell::RefCell<std::collections::HashSet<ibis_doc_model::ShapeId>> = Default::default();
 }
 
@@ -1236,7 +1254,7 @@ fn aspect_attr(shape: ibis_doc_model::ShapeId) -> &'static str {
     if ASPECT_LOCKED.with(|c| c.borrow().contains(&shape)) { " noChangeAspect=\"1\"" } else { "" }
 }
 
-thread_local! {
+ibis_tls::thread_local! {
     static CLIP_RELS: std::cell::RefCell<std::collections::HashMap<ibis_doc_model::ShapeId, (String, String)>> = Default::default();
     static MEDIA_RELS: std::cell::RefCell<std::collections::HashMap<ibis_doc_model::MediaId, String>> = Default::default();
     static SVG_MEDIA: std::cell::RefCell<std::collections::HashSet<ibis_doc_model::MediaId>> = Default::default();
@@ -1298,11 +1316,7 @@ fn picture_xml(x: &Prefixes, picture: &Picture, xfrm: &str, id: u32, shape: ibis
         s.push_str("/>");
         s
     };
-    let geometry = if picture.corner > 0 {
-        format!("<{a}prstGeom prst=\"roundRect\"><{a}avLst><{a}gd name=\"adj\" fmla=\"val {}\"/></{a}avLst></{a}prstGeom>", picture.corner)
-    } else {
-        format!("<{a}prstGeom prst=\"rect\"><{a}avLst/></{a}prstGeom>")
-    };
+    let geometry = geometry_xml(x, &picture.cut_to().unwrap_or(Geometry::Rect))?;
     // A picture's line with no join element is round when read, so a round join is left out, as PowerPoint writes a zoom card's outline.
     let line = picture.stroke.as_ref().map(|s| line_xml(x, Some(s)).replace(&format!("<{a}round/>"), "")).unwrap_or_default();
     let sp_effects = picture_effects_xml(x, picture)?;
@@ -1493,3 +1507,27 @@ pub(crate) fn artistic_effect_xml(effect: &ibis_doc_model::ArtisticEffect) -> St
     }
 }
 
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// K0459: every preset of ECMA-376 (with handles of both kinds, and connection sites), written as a drawn shape, is read as the same definition.
+    #[test]
+    fn a_drawn_shape_is_read_as_it_was_written() {
+        let main = "http://schemas.openxmlformats.org/drawingml/2006/main";
+        let x = Prefixes { a: "a:".to_string(), p: String::new(), r: String::new(), missing: Vec::new(), p_ns: main };
+        let (mut polar, mut across, mut sites) = (0, 0, 0);
+        for name in crate::geometry::preset_names() {
+            let Some(ibis_doc_model::Geometry::Formula(preset)) = crate::geometry::preset(&name) else { continue };
+            let drawn = FormulaGeometry { preset: None, ..preset };
+            let xml = cust_geom_xml(&x, &drawn).unwrap().replacen("<a:custGeom>", &format!("<a:custGeom xmlns:a=\"{main}\">"), 1);
+            let doc = roxmltree::Document::parse(&xml).unwrap();
+            let ibis_doc_model::Geometry::Formula(read) = crate::geometry::geometry(Some(doc.root_element())) else { panic!("{name}: not a drawn shape") };
+            assert_eq!(read.def, drawn.def, "{name}");
+            polar += read.def.handles.iter().filter(|h| h.polar).count();
+            across += read.def.handles.iter().filter(|h| !h.polar).count();
+            sites += read.def.sites.len();
+        }
+        assert!(polar > 0 && across > 0 && sites > 0, "{polar} {across} {sites}");
+    }
+}

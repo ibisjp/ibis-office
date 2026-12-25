@@ -201,6 +201,9 @@ fn key_summary(role: KeyRole) -> (Option<String>, Option<String>) {
 impl BaseEditor {
     /// データ > 検証可能な資格情報…: open the pane (on 提示 when the sheet has claims, else on 発行).
     pub fn open_verifiable_credentials(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if !crate::shell::mobile_os::has_online_features() {
+            return;
+        }
         self.commit_cell_edit(cx);
         let field = |value: &str, window: &mut Window, cx: &mut Context<Self>| ShownText::name_input(value, window, cx);
         let area = |window: &mut Window, cx: &mut Context<Self>| cx.new(|cx| TextareaState::new(window, cx).auto_grow(3, 8));

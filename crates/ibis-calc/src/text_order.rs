@@ -30,7 +30,7 @@ fn fold(s: &str) -> String {
         .collect()
 }
 
-thread_local! {
+ibis_tls::thread_local! {
     static CACHE: RefCell<HashMap<String, String>> = RefCell::new(HashMap::new());
 }
 
@@ -140,7 +140,7 @@ mod windows_ime {
     use windows::Win32::UI::Input::Ime::IFELanguage;
     use windows::core::{BSTR, w};
 
-    thread_local! {
+    ibis_tls::thread_local! {
         /// The IME opened on this thread (`Some(None)` once it could not be: no Japanese IME on this system).
         static IME: RefCell<Option<Option<IFELanguage>>> = const { RefCell::new(None) };
     }

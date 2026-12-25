@@ -108,7 +108,7 @@ impl BaseEditor {
 
     /// The guide under `position` (a point of the window), if guides are shown.
     pub(crate) fn guide_at(&self, position: Point<Pixels>) -> Option<usize> {
-        if !self.is_pptx_guides_enabled() {
+        if self.is_view_only_window() || !self.is_pptx_guides_enabled() {
             return None;
         }
         let layout = self.slide_layout()?;
@@ -133,6 +133,9 @@ impl BaseEditor {
 
     /// Guide `index` put where the pointer is (`to`): moved, or removed when it is off the slide.
     pub(crate) fn drop_guide(&mut self, index: usize, to: Point<Pixels>, alt: bool, cx: &mut Context<Self>) {
+        if self.is_view_only_window() {
+            return;
+        }
         let Some(layout) = self.slide_layout() else { return };
         let mut guides = self.guide_list();
         let Some(guide) = guides.get(index).cloned() else { return };
@@ -152,7 +155,7 @@ impl BaseEditor {
 
     /// The positions (EMU) of the guides to snap to, by direction: the x of the vertical ones, the y of the horizontal ones.
     pub(crate) fn guide_snap_targets(&self) -> (Vec<i64>, Vec<i64>) {
-        if !self.is_pptx_guides_enabled() {
+        if self.is_view_only_window() || !self.is_pptx_guides_enabled() {
             return (Vec::new(), Vec::new());
         }
         // The page's own guides, and those it shows from its layout and master.
@@ -175,6 +178,9 @@ impl BaseEditor {
     /// (two decimals, no sign), and the arrow of the side it is on: left or above the middle `arrow_left`, `arrow_drop_up`
     /// (drawn before the number, above it), right or below `arrow_right`, `arrow_drop_down` (after it, below it), as PowerPoint's.
     pub(crate) fn guide_drag_label(&self) -> Option<(String, &'static str)> {
+        if self.is_view_only_window() {
+            return None;
+        }
         let Some(super::slide_view::Drag::Guide { index, .. }) = self.shape_edit.drag.as_ref() else { return None };
         let guide = self.guide_list().get(*index)?.clone();
         let coord = self.guide_drawn_at(*index, &guide)?;

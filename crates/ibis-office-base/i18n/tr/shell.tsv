@@ -663,6 +663,17 @@ file.cannot-write	{path} konumuna yazılamıyor: {error}
 file.save-failed	Kaydedilemedi: {error}
 file.save-failed-dialog	Dosya kaydedilemedi.
 file.save-failed-detail	Ayrıntılar: {error}
+file.change-not-saved-yet	Bu belgede henüz kaydedilemeyen bir öğe var. ({error})
+file.change-not-saved-yet.undo	Bu değişiklik henüz kaydedilemiyor. Belgeyi kaydetmek için değişikliği geri alın. ({error})
+file.original.lost	Özgün dosyanın konumu artık bilinmiyor. Başka bir adla kaydedin.
+file.original.missing	Özgün dosya bulunamıyor. Başka bir adla kaydedin.
+file.original.denied	Özgün dosyaya yazma izni yok (dosya taşındığında veya silindiğinde de izin kaybolabilir). Başka bir adla kaydedin.
+file.original.full	Kayıt konumunda yeterli boş alan yok.
+file.original.incomplete	Dosya sonuna kadar yazılamadı.
+file.original.restored	Özgün dosyanın önceki içeriği geri yüklendi.
+file.original.damaged	Özgün dosya boş veya eksik olabilir. Başka bir adla kaydedin.
+file.partly-written	{written} dışa aktarıldı, ancak {path} aktarılamadı: {error}
+file.only-one-file	Bu cihazda bir dışa aktarma yalnızca bir dosya kaydedebilir.
 file.export-failed	Dışa aktarılamadı: {error}
 file.new-failed	Yeni dosya oluşturulamadı: {error}
 file.copy-name	{name} kopyası.{ext}
@@ -779,6 +790,14 @@ shell.autorecover.deleted	Silindi
 shell.autorecover.open-failed	Açılamadı
 shell.autorecover.opened	Otomatik Kurtarma dosyası açıldı. Bir adla kaydedin
 shell.autorecover.recovered-name	[Kurtarıldı] {file_name}
+shell.kept-file.not-saved	Değişiklik henüz kaydedilmedi. Kaydetme otomatik olarak yeniden denenecek.
+shell.kept-file.in-use	Dosyayı başka bir uygulama kullanıyor veya yazma izniniz yok.
+shell.kept-file.read-only	Dosya salt okunur.
+shell.kept-file.disk-full	Disk dolu.
+shell.kept-file.broken	Dosyanın bir bölümü bozuk olduğu için okunamadı. Okunabilen bölüm kullanılmaya devam ediyor.
+shell.kept-file.emptied	Dosya boştu, bu nedenle varsayılanlar kullanılıyor.
+shell.kept-file.keys-lost	Anahtarları koruyan dosya bozuktu ve yeniden oluşturuldu. Diğer bağlantıların API anahtarlarını yeniden girin.
+shell.kept-file.lost-at-quit	Uygulama son kapatıldığında son değişiklik kaydedilemedi.
 file.without-macros-done	Makrolar olmadan dışa aktarıldı: {path}
 settings.save	Kaydet
 settings.trust	Güven Merkezi
@@ -798,6 +817,7 @@ settings.trust.links-warning	Başka çalışma kitaplarına bağlantı içeren b
 settings.trust.links-note	Bağlantıların değerleri son kayıttaki gibi kalır. Uyarı çubuğuyla veya Veri > Çalışma Kitabı Bağlantıları ile güncelleyin.
 settings.trust.macros	Makrolar
 settings.trust.macros-note	VBA makroları çalıştırılmaz. Makro içeren bir dosya (.xlsm ve benzeri) makroları olduğu gibi korunarak kaydedilir.
+settings.trust.macros-note-desktop	Bir çalışma kitabını açmak VBA makrolarını çalıştırmaz. Yalnızca uyarı çubuğunda “{enable}” düğmesine bastığınız çalışma kitabının makroları çalışır. Belgelerdeki ve sunulardaki makrolar çalıştırılmaz. Her dosya makroları olduğu gibi korunarak kaydedilir.
 settings.qat.note	Araç çubuğunun üstündeki başlık satırına, geri al ve yinele yanına koyulacak komutları seçin. Üç biçim için de aynıdır; bir belgede olmayan komut o belgede gösterilmez.
 settings.qat.order	Seçili Komutlar (Sıra)
 settings.qat.add	Ekle
@@ -868,6 +888,8 @@ file.save-format.odp	OpenDocument Sunumu (.odp)
 file.print-opened-pdf	PDF varsayılan uygulamada açıldı
 menu.window	Pencere
 window.open-in-word	Word'de Aç
+window.open-in-ichitaro	Ichitaro'da Aç
+window.open-in-ichitaro.name	Ichitaro
 window.open-in-excel	Excel'de Aç
 window.open-in-powerpoint	PowerPoint'te Aç
 window.open-in-office.confirm-title	Onayla
@@ -901,6 +923,7 @@ hyperlink.remove	Bağlantıyı Kaldır
 autocorrect.tab.settings	Ayarlar
 autocorrect.tab.dictionary	Değiştirme sözlüğü
 theme.custom-editor	Özel Renkleri Düzenle
+theme.customize-fonts	Yazı Tiplerini Özelleştir
 theme.palette-list	Renk Şemaları
 math.editor.title	Denklem
 math.editor.hint	UnicodeMath veya LaTeX ile bir denklem girin
@@ -961,6 +984,7 @@ shell.comments.save-hint-other	Kaydetmek için Ctrl+Enter
 shell.menu-search.history	Geçmiş
 shell.menu-search.commands	Komutlar
 file.modify-locked-no-overwrite	Bu dosyayı değiştirmek için parola gerekli; üzerine yazılamaz. Farklı Kaydet kullanın
+file.reading-again-no-overwrite	Dosya başka bir uygulamada değiştirildi ve yeniden yükleniyor. Yükleme bitince yeniden kaydedin
 start.update	ibisOffice'i güncelle
 start.version	sür. {version}
 shell.open-failed.title	Dosya açılamadı
@@ -1287,6 +1311,8 @@ shell.host-file.error-rename	Dosya yeniden adlandırılamadı.
 shell.host-file.error-path-title	Yol alınamıyor
 shell.host-file.error-path	Yol alınamadı.
 shell.infobar.host.readonly.title	Salt okunur
+shell.infobar.read-only-recommended.message	Bu dosya salt okunur olarak açılacak şekilde ayarlanmış.
+shell.infobar.read-only-recommended.edit	Düzenle
 shell.infobar.host.readonly.message	Bu belge salt okunur.
 shell.infobar.host.save-as	Farklı Kaydet
 shell.infobar.host.notice.title	Bildirim
@@ -1300,6 +1326,8 @@ shell.web-pdf.print-opened	PDF yeni bir sekmede açıldı. Tarayıcıdan yazdır
 shell.web-pdf.pictures-skipped	Tarayıcı sürümünde renk, çerçeve, dağıtım notları ve anahat için yazdırma ayarları PDF'ye uygulanmaz. Sayfalar olduğu gibi oluşturuldu.
 shell.web-pdf.missing-glyphs#one	Yazı tipi verisi alınamadı, bu nedenle PDF'de {count} karakter eksik
 shell.web-pdf.missing-glyphs#other	Yazı tipi verisi alınamadı, bu nedenle PDF'de {count} karakter eksik
+shell.web-pdf.missing-pictures#one	{count} resim okunamadı ve PDF'de eksik
+shell.web-pdf.missing-pictures#other	{count} resim okunamadı ve PDF'de eksik
 shell.host.export-not-allowed	Bu biçimde dışa aktarma kapalı.
 shell.host.local-save-refused	Dosya bu bilgisayara kaydedilmedi.
 shell.infobar.signature.title	Dijital İmza
@@ -1315,6 +1343,10 @@ shell.signature.report.head	İmza {n} ({part}): {result}
 shell.signature.report.signer	  İmzalayan (sertifikada yazan ad): {name}
 shell.signature.report.value	  İmza değeri: {state}
 shell.signature.report.trust	  Sertifika: {state}
+shell.signature.report.timestamp	  Zaman damgası: {time} ({state})
+shell.signature.report.timestamp-no-time	  Zaman damgası: {state}
+shell.signature.report.timestamp-none	  Zaman damgası: yok
+shell.signature.report.timestamp-tsa-trust	  Zaman damgası otoritesi sertifikası: {state}
 shell.signature.trust.checking	denetleniyor...
 shell.signature.trust.trusted	güvenilir (işletim sistemi güven deposuyla denetlendi; zincir, iptal veya geçerlilik süresinde sorun yok)
 shell.signature.trust.revocation-unknown	zincir güvenilir, ancak iptal denetlenemedi
@@ -1333,12 +1365,13 @@ shell.signature.report.content-type-changed	  İçerik türü imzalanan türden 
 shell.signature.report.unlisted-relationships	  İmzalandıktan sonra eklenen ilişkiler: {count} (Microsoft Office böyle bir dosyayı geçersiz sayar)
 shell.signature.report.duplicate-names	  Dosyada adları yalnızca büyük/küçük harf farkı olan iki bölüm var (paket içinde geçerli değil): bunlardan hangisinin imzalandığı denetlenmedi
 shell.signature.report.uncovered-by-all	Dosyadaki hiçbir imzanın listelemediği bölümler: {count}
-shell.signature.report.notice	Denetlenenler: imza değeri, imzanın kapsadığı bölümlerin özetleri ve imzalayan sertifikanın güveni (zincir, iptal ve geçerlilik süresi; işletim sistemi güven deposuna göre). Zaman damgaları ve imzanın belgenin tamamını kapsayıp kapsamadığı denetlenmedi; bu nedenle imzanın geçerli olduğuna dair bir karar değildir. Belgeyi düzenledikten sonra denetlemek için kaydedin ve kaydedilen dosyayı yeniden açın.
+shell.signature.report.notice	Denetlenenler: imza değeri, imzanın kapsadığı bölümlerin özetleri, imzalayan sertifikanın güveni (zincir, iptal ve geçerlilik süresi; işletim sistemi güven deposuna göre) ve varsa zaman damgaları. Bu, imzanın hukuken geçerli olduğuna dair bir karar değildir. Belgeyi düzenledikten sonra denetlemek için kaydedin ve kaydedilen dosyayı yeniden açın.
 shell.signature.result.consistent	imza değeri ve özetler eşleşiyor
 shell.signature.result.mismatch	bir şeyler eşleşmiyor (imzalandıktan sonra dosya değiştirilmiş olabilir)
 shell.signature.result.unsupported	bir algoritma veya dönüşüm desteklenmiyor, bu nedenle bazı bölümler denetlenemedi
 shell.signature.result.uninspectable	bazı bölümler denetlenemedi
 shell.signature.result.malformed	imza bozuk ({reason})
+shell.signature.timestamp.malformed	geçersiz biçim
 shell.signature.check.match	eşleşiyor
 shell.signature.check.mismatch	eşleşmiyor
 shell.signature.check.part-missing	bölüm eksik
@@ -1349,6 +1382,7 @@ shell.signature.reason.no-key	imzada sertifika veya anahtar yok
 shell.signature.reason.bad-key	sertifika okunamıyor
 shell.signature.reason.target-missing	hedef mevcut değil
 shell.signature.reason.not-xml	XML değil
+shell.signature.reason.bad-token	zaman damgası belirteci okunamıyor
 shell.signature.malformed.relationships	bir ilişki bölümü okunamıyor
 shell.signature.malformed.origin-missing	imza bölümleri var ama imza kökenine ilişki yok
 shell.signature.malformed.origin-part-missing	imza kökeni bölümü eksik
@@ -1595,6 +1629,10 @@ xdw.error.unsupported-drawing	Sayfada desteklenmeyen bir çizim var.
 xdw.error.limit	Bu DocuWorks belgesi okuma sınırlarını aşıyor.
 settings.document.marks	Biçimlendirme işaretleri
 settings.document.marks-note	Belge penceresinde her zaman gösterilecek biçimlendirme işaretlerini seçin. ¶ düğmesi hepsini gösterir; buradan seçilmeyenler de dahil.
+settings.document.dark-page.off	Kapalı
+settings.document.dark-page.follow-appearance	Görünümü izle
+settings.document.dark-page.always	Her zaman açık
+settings.document.dark-page-note	Belgeler açılırken "Koyu Mod (Sayfa)" için varsayılan davranış. Yazdırma ve PDF dışa aktarma her zaman beyaz kağıt üzerinde kalır.
 settings.spreadsheet.sheet-list	Sayfa listesi
 settings.spreadsheet.sheet-list-search-min	Bu kadar sayfadan itibaren arama kutusunu göster
 settings.spreadsheet.sheet-list-search-min-unit	sayfa
@@ -2115,6 +2153,9 @@ settings.multiple-files	Birden fazla dosya
 settings.multiple-files.tab	Sekmeler
 settings.multiple-files.window	Ayrı pencereler
 settings.multiple-files.note	Birden fazla dosyanın aynı pencerede sekme olarak mı yoksa ayrı pencerelerde mi açılacağını seçin. Değişiklik sonraki açılan dosyalarda geçerlidir.
+settings.startup-window-size	Başlangıçta pencere boyutu
+settings.startup-window-size.start-fixed	Başlangıç Penceresi sabit, düzenleme pencerelerini hatırla
+settings.startup-window-size.remember-all	Tümünü hatırla
 tab.new	Yeni Sekme
 tab.new-menu	Türe Göre Yeni Sekme
 tab.close	Sekmeyi Kapat
@@ -2232,4 +2273,15 @@ a11y.target.slide	Slayt {n}
 a11y.target.picture	Resim
 a11y.target.shape	Şekil
 a11y.target.chart	Grafik
-quicklook.table-preview-limit	Önizleme en fazla 1000 satır gösterir.
+quicklook.table-preview-head#one	Önizleme ilk {n} satırı gösterir.
+quicklook.table-preview-head#other	Önizleme ilk {n} satırı gösterir.
+dicom.profile.load	Profil Yükle…
+dicom.profile.bad	Seçilen dosya anonimleştirme profili (JSON nesnesi) olarak okunamadı. Ayarlar değiştirilmedi.
+dicom.profile.unreadable-tags	Profilin şu etiketleri okunamadı ve kaldırılmayacak: {tags}
+dicom.profile.outside	Resmin dışında kalan profil alanı (eklenmedi): {count}
+dicom.profile.loaded	Profil yüklendi: {name}
+settings.trust.vba-trusted	Güvenilen makro çalışma kitapları
+settings.trust.vba-clear-all	Tüm güvenilen makroları temizle
+settings.trust.vba-cleared	Tüm güvenilen makro kayıtları temizlendi.
+view.show-markdown-source	Markdown Kaynağını Göster
+shell.host.read-only	Salt okunur modda açılan belge değiştirilemez

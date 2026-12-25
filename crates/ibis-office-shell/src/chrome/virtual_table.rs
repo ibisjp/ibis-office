@@ -1130,13 +1130,14 @@ pub(crate) fn render(id: &'static str, height: f32, v: Virtual, editor: WeakEnti
                     let (label, did, scope, on_press) = (drag.label.clone(), drag.id, row.scope, row.on_press.clone());
                     grip = grip.child(
                         canvas(
-                            |_, _, _| (),
-                            move |bounds, _, window, _| {
+                            |bounds, window, _| window.insert_hitbox(bounds, HitboxBehavior::Normal),
+                            move |_, hitbox, window, _| {
                                 let (d, label, on_press) = (d.clone(), label.clone(), on_press.clone());
                                 window.on_mouse_event(move |ev: &TouchDragEvent, phase, window, cx| {
-                                    if !phase.bubble() || ev.phase != TouchPhase::Started || window.default_prevented() || !bounds.contains(&ev.start_position) {
+                                    if !phase.bubble() || ev.phase != TouchPhase::Started || window.default_prevented() || !hitbox.is_hovered_at(ev.start_position, window) {
                                         return;
                                     }
+                                    // (The hitbox and not the place alone: a menu or a dialog may lie over the grip, K0325.)
                                     window.prevent_default();
                                     d.grab(id, did, i, scope, label.clone(), ev.start_position);
                                     if let Some(f) = on_press.as_ref() {

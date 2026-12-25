@@ -108,7 +108,7 @@ pub(super) fn alpha_slider(field:&Entity<InputState>,window:&mut Window,cx:&mut 
 }
 /// An id that lives as long as the app, for the parts that take `&'static str` ids (one per prefix and index).
 fn static_id(prefix:&str,index:usize)->&'static str {
-    thread_local!{static IDS:std::cell::RefCell<std::collections::HashMap<(String,usize),&'static str>>=Default::default();}
+    ibis_tls::thread_local!{static IDS:std::cell::RefCell<std::collections::HashMap<(String,usize),&'static str>>=Default::default();}
     IDS.with(|ids|*ids.borrow_mut().entry((prefix.into(),index)).or_insert_with(||Box::leak(format!("{prefix}-{index}").into_boxed_str())))
 }
 /// A colour from a code field and a transparency field (the gradient panel's stops; they show one value each, no mixed state). The transparency is

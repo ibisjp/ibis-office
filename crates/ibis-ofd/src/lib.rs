@@ -328,7 +328,8 @@ impl OfdContainer {
             return;
         };
         // Only the header is read here (its size, inside the one limit); the picture is read when it is drawn, at the size it is drawn at (`DrawPicture`).
-        let Some((width, height)) = ibis_ooxml::image_limit::declared_size(&raw).filter(|&(w, h)| ibis_ooxml::image_limit::within(w, h)) else {
+        // The one gate (K0298: one over the limit that its data can fill is kept, and read shrunk when it is drawn).
+        let Some((width, height)) = ibis_ooxml::image_limit::readable_size(&raw) else {
             return;
         };
         let bounds = PdfRect {

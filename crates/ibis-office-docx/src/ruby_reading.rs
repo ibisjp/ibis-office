@@ -6,7 +6,7 @@
 
 use std::cell::Cell;
 
-thread_local! {
+ibis_tls::thread_local! {
     /// The readings a scenario gives in place of the system's (the tests do not depend on the IME of the machine they run on).
     static GIVEN: Cell<Option<fn(&str) -> Option<String>>> = const { Cell::new(None) };
 }

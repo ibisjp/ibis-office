@@ -19,6 +19,7 @@ use gpui_kit::*;
 use crate::chrome::SidebarPanel;
 use crate::editor::BaseEditor;
 use crate::i18n::text;
+use crate::kept_file;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct AutoCorrect {
@@ -310,9 +311,6 @@ fn adapt_case(from: &str, to: &str) -> String {
 static SETTINGS: Mutex<Option<AutoCorrect>> = Mutex::new(None);
 
 fn store_path() -> Option<PathBuf> {
-    if cfg!(feature = "scenarios") {
-        return None;
-    }
     let base = crate::app_data::base();
     Some(base?.join("ibisOffice").join("autocorrect.tsv"))
 }
@@ -339,8 +337,10 @@ fn parse(content: &str) -> AutoCorrect {
             (Some("spell_language"), Some(v), _) => s.spell_language = v.to_string(),
             (Some("entry"), Some(a), Some(b)) => {
                 listed = true;
-                s.table.push((a.to_string(), b.to_string()));
+                s.table.push((kept_file::whole(a), kept_file::whole(b)));
             }
+            // The user deleted every entry (without this line there is no table yet: the list the app comes with).
+            (Some("entries"), Some("none"), _) => listed = true,
             _ => {}
         }
     }
@@ -356,32 +356,55 @@ fn serialize(s: &AutoCorrect) -> String {
     text.push_str(&format!("smart_quotes\t{}\nauto_lists\t{}\nauto_borders\t{}\n", flag(s.smart_quotes), flag(s.auto_lists), flag(s.auto_borders)));
     text.push_str(&format!("spell_ignore_upper\t{}\nspell_ignore_numbers\t{}\nspell_ignore_internet\t{}\nspell_language\t{}\n", flag(s.spell_ignore_upper), flag(s.spell_ignore_numbers), flag(s.spell_ignore_internet), s.spell_language));
     for (a, b) in &s.table {
-        text.push_str(&format!("entry\t{a}\t{b}\n"));
+        text.push_str(&format!("entry\t{}\t{}\n", kept_file::part(a, &['\t', '\r']), kept_file::part(b, &['\t', '\r'])));
+    }
+    if s.table.is_empty() {
+        text.push_str("entries\tnone\n");
     }
     text
 }
 
-/// The settings now in force (read from the file the first time).
+/// Another process may write the table too: what it wrote is read again.
+static WATCH: kept_file::Watch = kept_file::Watch::new();
+
+/// What a line is about: the choice's name, or the text an entry replaces.
+fn key_of(line: &str) -> &str {
+    let tabs = if line.starts_with("entry\t") { 1 } else { 0 };
+    line.match_indices('\t').nth(tabs).map_or(line, |(at, _)| &line[..at])
+}
+
+/// The settings now in force (read from the file the first time, and when it has changed).
 pub fn settings() -> AutoCorrect {
     let mut guard = SETTINGS.lock().unwrap_or_else(|e| e.into_inner());
-    guard
-        .get_or_insert_with(|| store_path().and_then(|p| std::fs::read_to_string(p).ok()).map_or_else(AutoCorrect::default, |c| parse(&c)))
-        .clone()
+    if let Some(text) = store_path().and_then(|p| WATCH.changed(&p)) {
+        *guard = Some(if text.trim().is_empty() { AutoCorrect::default() } else { parse(&text) });
+    }
+    guard.get_or_insert_default().clone()
 }
 
 /// Back to the defaults (the scenarios start each from them, whatever the one before left).
 pub(crate) fn reset() {
+    #[cfg(feature = "scenarios")]
+    if let Some(path) = store_path() {
+        let _ = std::fs::remove_file(path);
+    }
+    WATCH.forget();
     *SETTINGS.lock().unwrap_or_else(|e| e.into_inner()) = None;
 }
 
 pub fn set_settings(s: AutoCorrect) {
-    if let Some(path) = store_path() {
-        if let Some(parent) = path.parent() {
-            let _ = std::fs::create_dir_all(parent);
-        }
-        let _ = std::fs::write(path, serialize(&s));
-    }
-    *SETTINGS.lock().unwrap_or_else(|e| e.into_inner()) = Some(s);
+    change_settings(&settings(), s);
+}
+
+/// The settings changed from `old`, as they were when the panel opened, to `new`: only what differs is written, so what another window changed meanwhile stays.
+pub fn change_settings(old: &AutoCorrect, new: AutoCorrect) {
+    let Some(path) = store_path() else {
+        *SETTINGS.lock().unwrap_or_else(|e| e.into_inner()) = Some(new);
+        return;
+    };
+    // (What cannot be written waits, and the information bar says so.)
+    let _ = kept_file::change_lines(&path, &serialize(old), &serialize(&new), key_of);
+    *SETTINGS.lock().unwrap_or_else(|e| e.into_inner()) = Some(kept_file::held(&path).map_or(new, |text| parse(&text)));
 }
 
 /// What typing `typed` into a cell leaves as text.
@@ -420,6 +443,8 @@ pub struct AutoCorrectPanel {
     /// The table of replacements (#456: the shared table).
     pub table: crate::chrome::virtual_table::TableState,
     pub working: AutoCorrect,
+    /// The settings when the panel opened.
+    opened: AutoCorrect,
     pub replace: Entity<InputState>,
     pub with: Entity<InputState>,
     pub(crate) selected: Option<usize>,
@@ -431,7 +456,14 @@ impl AutoCorrectPanel {
     /// The panel over the settings now in force.
     pub fn new(window: &mut Window, cx: &mut Context<BaseEditor>) -> Self {
         let make = |window: &mut Window, cx: &mut Context<BaseEditor>| cx.new(|cx| InputState::new(window, cx));
-        Self { dictionary_tab: false, entry_open: false, editing: None, table: Default::default(), working: settings(), replace: make(window, cx), with: make(window, cx), selected: None, message: String::new(), ui: Default::default() }
+        Self { dictionary_tab: false, entry_open: false, editing: None, table: Default::default(), working: settings(), opened: settings(), replace: make(window, cx), with: make(window, cx), selected: None, message: String::new(), ui: Default::default() }
+    }
+}
+
+impl AutoCorrectPanel {
+    /// OK: the changes made in the panel are kept.
+    pub fn keep(self) {
+        change_settings(&self.opened, self.working);
     }
 }
 
@@ -623,6 +655,19 @@ mod tests {
         assert_eq!(auto_border_marker("==="), Some(AutoBorder::Double));
         assert_eq!(auto_border_marker("--"), None);
         assert_eq!(auto_border_marker("-=-"), None);
+    }
+
+    /// Every choice comes back from the file's lines: an empty list stays empty (it is not the list the app comes with), and a text with a tab or a line break is one entry.
+    #[test]
+    fn the_settings_come_back_from_the_lines() {
+        use super::{key_of, parse, serialize};
+        let mut s = AutoCorrect { sentences: false, spell_language: "de".into(), ..AutoCorrect::default() };
+        assert_eq!(parse(&serialize(&s)), s);
+        s.table = vec![(" a\tb ".into(), "one\r\ntwo\\n".into()), ("=".into(), "\u{1}".into())];
+        assert_eq!(parse(&serialize(&s)), s);
+        s.table.clear();
+        assert_eq!(parse(&serialize(&s)), s);
+        assert_eq!((key_of("entry\tteh\tthe"), key_of("days\t1"), key_of("entries\tnone")), ("entry\tteh", "days", "entries"));
     }
 
     #[test]

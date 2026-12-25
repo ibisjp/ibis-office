@@ -1,5 +1,5 @@
 # ibisOffice UI text (Thai): xlsx worker. key<TAB>text (shell/i18n.rs).
-xlsx.sort	เรียงลำดับช่วง
+xlsx.sort	เรียงจากน้อยไปมาก
 xlsx.delete-row	ลบแถว
 xlsx.delete-column	ลบคอลัมน์
 xlsx.delete-cells	ลบเซลล์…
@@ -645,6 +645,7 @@ xlsx.sparkline-date-axis-menu	แกนวันที่
 xlsx.sparkline-date-axis-on	ใช้แกนวันที่
 xlsx.sparkline-date-axis-off	แกนทั่วไป (ระยะห่างเท่ากัน)
 xlsx.protect-workbook	ป้องกันสมุดงาน…
+xlsx.read-only-recommended	แนะนำให้อ่านอย่างเดียว
 xlsx.unprotect-workbook	ยกเลิกการป้องกันสมุดงาน…
 _xlsx.protect-structure-and-windows	ป้องกันโครงสร้างและหน้าต่าง
 _xlsx.protect	ป้องกัน
@@ -1142,6 +1143,7 @@ _xlsx.name-solid	{name} (ทึบ)
 _xlsx.name-reverse	{name} (กลับด้าน)
 _xlsx.could-not-create-the-folder-e	สร้างโฟลเดอร์ไม่ได้: {e}
 _xlsx.could-not-save-the-template-e	บันทึกเทมเพลตไม่ได้: {e}
+_xlsx.could-not-delete-the-template-e	ไม่สามารถลบเทมเพลตได้: {e}
 _xlsx.template-name-was-saved	บันทึกเทมเพลต “{name}” แล้ว
 _xlsx.could-not-load-the-template-e	โหลดเทมเพลตไม่ได้: {e}
 _xlsx.applied-template-name	ใช้เทมเพลต “{name}” แล้ว
@@ -2749,6 +2751,11 @@ xlsx.cf.edit-title	แก้ไขกฎการจัดรูปแบบต�
 
 
 xlsx.sort-level.edit	แก้ไขเงื่อนไขการเรียงลำดับ
+xlsx.sort-ask.title	เลือกช่วงที่จะเรียงลำดับ
+xlsx.sort-ask.message	มีข้อมูลอยู่ถัดจากเซลล์ที่เลือก คุณต้องการเรียงลำดับส่วนใด
+xlsx.sort-ask.expand	เรียงลำดับข้อมูลที่อยู่ติดกันด้วย
+xlsx.sort-ask.selection	เรียงลำดับเฉพาะเซลล์ที่เลือก
+xlsx.sort-merged	ไม่สามารถเรียงลำดับช่วงนี้ได้เนื่องจากเซลล์ที่ผสานมีขนาดไม่เท่ากัน โปรดยกเลิกการผสาน หรือผสานทุกเซลล์ในช่วงให้มีขนาดเท่ากัน
 
 xlsx.sort.has-header	ใช้แถวแรกเป็นหัวเรื่อง
 
@@ -3258,3 +3265,60 @@ xlsx.ods-unkept.pivot-tables	ตาราง PivotTable
 xlsx.xls-unkept.cells-out-of-range	เซลล์ที่เกิน 65,536 แถวหรือ 256 คอลัมน์
 xlsx.xls-unkept.sparklines	เส้นแบบประกายไฟ
 xlsx.xls-unkept.tables	ตาราง
+xlsx.apply-medical-master	ตั้งชื่อรหัสใบเรียกเก็บจากข้อมูลหลัก…
+xlsx.medical-master.not-receipt	สมุดงานนี้ไม่ใช่ใบเรียกเก็บที่เปิดไว้ (RECEIPTC.UKE) ชื่อจะใส่ในแผ่นงานรายละเอียดของสมุดงานที่เปิดจากใบเรียกเก็บ
+xlsx.medical-master.no-names	ไฟล์ที่เลือกไม่มีคู่ของรหัสและชื่อ (เลือก CSV หรือ TSV ที่มีรหัสในคอลัมน์แรกและชื่อในคอลัมน์ที่สอง) ไม่มีการเปลี่ยนแปลง
+xlsx.medical-master.no-match	ข้อมูลหลักไม่มีรหัสใดของใบเรียกเก็บนี้ (ยกเว้นที่มีชื่อเดียวกันอยู่แล้ว) ไม่มีการเปลี่ยนแปลง
+xlsx.medical-master.applied	แถวที่ตั้งชื่อจากข้อมูลหลัก: {count}
+xlsx.medical-master.read-failed	อ่านไฟล์ไม่ได้: {error}
+xlsx.medical-data-check	ตรวจสอบคุณภาพข้อมูลทางการแพทย์…
+xlsx.medical-check.clean	ไม่พบวันที่ที่เขียนด้วยศักราชญี่ปุ่นและชื่อที่เขียนด้วยอักษรรูปแปร
+xlsx.medical-check.found	เซลล์ที่ต้องตรวจสอบ: {count}
+xlsx.medical-check.era-heading	วันที่ที่เขียนด้วยศักราชญี่ปุ่น (หากเขียนเป็นปฏิทินสากล ระบบอื่นจะอ่านได้):
+xlsx.medical-check.variant-heading	ชื่อที่เขียนด้วยอักษรรูปแปร (อาจเป็นคนเดียวกัน):
+xlsx.medical-check.hidden	 (แผ่นงานที่ซ่อน)
+xlsx.medical-check.more	อีก {count} รายการ
+xlsx.vba.runtime-unavailable-title	ไม่สามารถใช้รันไทม์ VBA ได้
+xlsx.vba.runtime-unavailable	ไม่พบรันไทม์ VBA (ibis_vba) หรือเวอร์ชันไม่ตรงกัน โปรดติดตั้ง ibisOffice ใหม่อีกครั้ง
+xlsx.infobar.vba.title	คำเตือนด้านความปลอดภัย
+xlsx.infobar.vba.message	มาโครถูกปิดใช้งาน เปิดใช้งานเฉพาะเมื่อคุณเชื่อถือเวิร์กบุ๊กนี้เท่านั้น
+xlsx.infobar.vba.enable	เปิดใช้งานมาโคร
+xlsx.infobar.vba-adodb.title	คำเตือนการเชื่อมต่อข้อมูลภายนอก
+xlsx.infobar.vba-adodb.message	มาโครพยายามเชื่อมต่อกับฐานข้อมูลนอกโฟลเดอร์เวิร์กบุ๊ก
+xlsx.infobar.vba-adodb.allow	อนุญาตการเชื่อมต่อภายนอก
+xlsx.open-vba-editor	ตัวแก้ไข Visual Basic…
+xlsx.open-vba-macros	มาโคร…
+xlsx.record-macro	บันทึกมาโคร
+xlsx.stop-recording-macro	หยุดการบันทึก
+xlsx.vba.editor-title	ตัวแก้ไข Visual Basic
+xlsx.vba.macros-title	มาโคร
+xlsx.vba.module	โมดูล
+xlsx.vba.code	โค้ด
+xlsx.vba.procedure	โพรซีเยอร์
+xlsx.vba.run	เรียกใช้
+xlsx.vba.save-project	บันทึกโปรเจกต์
+xlsx.vba.add-module	เพิ่มโมดูล
+xlsx.vba.delete-module	ลบโมดูล
+xlsx.vba.complete	เติมโค้ดอัตโนมัติ
+xlsx.vba.module-actions	การทำงานของโมดูล
+xlsx.vba.immediate	ผลลัพธ์ทันที
+xlsx.vba.diagnostics	การวินิจฉัย
+xlsx.vba.no-errors	ไม่มีข้อผิดพลาดทางไวยากรณ์
+xlsx.vba.debug-start	เริ่มดีบัก
+xlsx.vba.debug-step-in	ก้าวเข้าไป
+xlsx.vba.debug-step-over	ก้าวข้าม
+xlsx.vba.debug-continue	ดำเนินการต่อ
+xlsx.vba.debug-stop	หยุด
+xlsx.vba.debug-breakpoint	บรรทัดจุดพัก
+xlsx.vba.debug-watch	ประเมินนิพจน์
+xlsx.vba.debug-eval	ประเมิน
+xlsx.vba.debug-locals	ตัวแปรท้องถิ่น
+xlsx.vba.sqlite-db	ฐานข้อมูล SQLite
+xlsx.vba.record-started	เริ่มบันทึกมาโครแล้ว
+xlsx.vba.record-stopped	หยุดบันทึกมาโครแล้ว
+xlsx.vba.save-as-xlsm-notice	บันทึกเป็นสมุดงานที่เปิดใช้งานมาโคร (.xlsm) เพื่อเก็บมาโคร VBA
+xlsx.vba.project-saved	บันทึกโปรเจกต์ VBA ลงในสมุดงานแล้ว
+xlsx.vba.read-only-blocked	ไม่สามารถแก้ไขหรือบันทึกมาโครในสมุดงานแบบอ่านอย่างเดียวได้
+xlsx.vba.no-macros	ไม่มีมาโครที่เรียกใช้ได้
+xlsx.vba.macros-disabled	ไม่สามารถรันมาโครได้เนื่องจากมาโครของเวิร์กบุ๊กนี้ถูกปิดใช้งาน หากคุณเชื่อถือเวิร์กบุ๊กนี้ ให้กด “{enable}” บนแถบคำเตือน แล้วรันอีกครั้ง
+xlsx.vba.userform-title	ฟอร์มผู้ใช้

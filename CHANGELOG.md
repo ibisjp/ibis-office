@@ -5,6 +5,225 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.8.14] - 2026-12-25
+
+The large changes of this version:
+
+- **Experimental: VBA macros of workbooks** can run on Windows, macOS and Linux, once you enable them, with a recorder, an editor and a step debugger. Many operations are not supported yet, and results can differ from Microsoft Excel's: try macros on a copy of an important workbook (#252).
+- **Workbooks are safer to change and save**: formulas, charts, tables and pivot tables follow rows, columns, cells and sheets that are inserted, deleted, moved or sorted, and many files that Microsoft Excel could not open afterwards are right now.
+- **What you change in text boxes and shapes is saved** in documents and sheets, and what you delete is no longer left inside the saved file.
+- **Documents are laid out closer to Microsoft Word** (#400, #164), and Ichitaro documents (.jtd) much closer to Ichitaro.
+- **Markdown source beside the preview**: both sides can be edited, and Obsidian callouts are read and saved (#286).
+- **100 % zoom is the size of Microsoft Office's** on Windows, Linux and the Web (#431), and zooming keeps your place (#470).
+- **Your region and language**: currency, decimal and thousands separators follow the region (#467, #477), and Chinese and Korean text has its own typefaces (#491).
+- **Marp decks** have more layouts, charts, motion and equations (#394).
+
+### Added
+
+#### All apps
+
+- Theme Fonts: in the Chinese and Korean user interface the presets give the typefaces that Microsoft Office's own theme fonts name for that language (#491).
+- Digital signatures: the time stamp (RFC 3161) of a signed file is checked and reported, and on Linux the system's certificates decide whether a signer is trusted (#232).
+- DICOM: the dialog loads a profile from a JSON file (#246).
+- Settings > General > "Window size at startup": the start window can also open at the size it was closed at (#424).
+- Help > About lists the licenses of the typefaces and dictionaries that were downloaded (#257), and has a link to the privacy policy.
+
+#### Documents (.docx)
+
+- Double-click between two pages in the print layout to hide or show the white space between them, as in Microsoft Word (#468).
+- Dark Mode (Page) has a setting: off, follow the appearance of the device, or always. The View menu changes it for one document (#471).
+- Markdown and Marp files: View > Show Markdown Source shows the Markdown source on the left and the preview on the right, and either can be edited.
+- Markdown: Obsidian callouts (`> [!note]`, foldable with `+` and `-`) are read and saved, and a document can define kinds of blocks of its own at its top (#286).
+- Markdown: SVG code blocks are drawn as pictures, and the diagram blocks of Marp decks are drawn in documents too (#394).
+- Export a document as HL7 FHIR (JSON), from File > Export (#246).
+- Ichitaro documents (.jtd) show their footnotes, vector drawings, columns in a paragraph, shading, underline styles and the colours of table rules.
+- Drawing canvases show and save every shape, picture and group in them. Before, only the first picture or group was shown.
+- Paragraph numbers of the form 001, 002, … are shown and saved.
+
+#### Spreadsheets (.xlsx)
+
+- Experimental: VBA macros of a workbook can run in ibisOffice on Windows, macOS and Linux. Many operations are not supported yet, and results can differ from Microsoft Excel's. A macro stops with error 1004 when it changes, hides or shows a hidden sheet, inserts or deletes part of a row or column, sorts, replaces or fills cells that contain formulas, sets an array formula, or changes tables, charts, shapes, AutoFilter, PivotTables, page setup or threaded comments; the changes of that run are not applied, unless the macro handles the error itself (`On Error`). The sheet shown on the screen does not change when a macro activates another one. Try macros on a copy of an important workbook. Opening a workbook runs none; they run after you press Enable Macros on the warning bar. The View menu has Macros…, Record Macro and a Visual Basic Editor with a step debugger, and macros are saved in .xlsm files. A macro cannot start other programs. It reads and writes files only in the folder of its workbook, but can read text files such as .csv from any folder with `Workbooks.Open`; it cannot open other workbooks yet. The Web version, phones and tablets, documents and presentations run no macros (#252; thanks to Yuusuke9228).
+- Experimental, Windows: VBScript and other programs that call COM by name (`IDispatch`) can make, open, change and save workbooks, as `ibisOffice.Application`. The usual way of writing it in PowerShell (`$app.Workbooks`) does not work yet. Run `bin\ibis-office-com.exe --register` once first (#252).
+- Find and Replace: Ctrl+J puts a line break in the search and replace fields, to find and replace breaks inside cells, as in Microsoft Excel (#458).
+- Data > Get Data gives the codes of a Japanese medical receipt (RECEIPTC.UKE) their names from a master in CSV or TSV, and Review > Check Medical Data Quality… finds dates written in Japanese eras and names written with variant characters (#246).
+
+#### Presentations (.pptx)
+
+- Paste Special > Picture puts cells copied from a spreadsheet on the slide as a sharp vector picture; the normal paste still makes a table (#480).
+- Marp decks (#394): matrix, layers, funnel and vertical layouts; Before/After, steps and SWOT found by their headings; a veil over a background picture so that the text can be read; bullets that appear one by one and morph; native charts from a data block or a table; column widths of tables by their text; and equations between `$` and `$$` that can be edited and are written back as TeX.
+
+#### Web version
+
+- A page that embeds ibisOffice can run its commands: list and run commands, make and open files, read and write ranges, insert charts, pictures and slides, and export.
+
+#### Android
+
+- PDF is made inside the app, and About shows the licenses of the bundled parts.
+
+### Changed
+
+#### All apps
+
+- File tabs shrink to their icons when many files are open, as in Chrome, and scroll only when even the icons have no room.
+- A narrow window on the desktop keeps the menu bar and the toolbar at the top; phones have them at the bottom as before. When there is no room, the status bar puts away the zoom slider first, then - and + (#459).
+- Drawing and copying shapes with the keys follows Microsoft Office on all three screens: Shift keeps a line level, upright or at 45 degrees and a new shape square, an end of a line can be dragged past the other end, and Ctrl (Option on a Mac) while dragging makes a copy and shows where it goes (#478).
+- The list of files to recover has the newest at the top, with the time in your time zone.
+- The ? button of the start window is gone until there is a help to open.
+- A file set to Always Open Read-Only opens with a bar that says so, and cannot be edited until you press Edit (the Web version too, #460).
+- Windows, Linux and the Web: 100 % zoom is 96 pixels to an inch, as in Microsoft Office (#431).
+- Zooming no longer moves the caret, and keeps the place you are working at in view (#470).
+- Windows, macOS and Linux: pictures on the internet in a mail or in Markdown are read without a proxy. On a network that is reached only through one, they are not shown.
+
+#### Documents (.docx)
+
+- The commands for styles in the toolbar's style list are together under Style Menu at its top.
+- With several ranges selected, typed text, Enter and Backspace act on the range selected last, as in Microsoft Word. Delete, Cut and Paste act on all of them.
+- An index is no longer built again each time a document opens: one corrected by hand stays as it was saved. Update it to build it again; an update also takes the entries in text boxes, footnotes and endnotes, and leaves a locked index alone.
+- PDF export from the command line (`--export pdf`) leaves out comments and the marks of tracked changes; `--print-markup` puts them in (#400).
+- Ctrl+Shift+= is superscript, as in Microsoft Word.
+- The button and the menu command that open the file in Microsoft Word open it in Ichitaro, and say so, while an Ichitaro document is open.
+
+#### Spreadsheets (.xlsx)
+
+- A new workbook in Japanese starts in 11 pt, with rows of 18.75 pt and columns of 72 pixels, as in Microsoft Excel. It was 12 pt. Files you open keep their look.
+- Data > Sort… opens the sort pane, and the commands that sort at once say so in their names. It sorted in ascending order without a question. The pane is also in View > Sidebar.
+- A sort takes the rows and the heading that Microsoft Excel takes, asks when only part of a table is selected, and says why when it cannot sort.
+- Currency formats follow your region, not always the yen: the toolbar, the format pane, pivot tables, `DOLLAR` and the built-in formats of a file (#477).
+- Numbers in cells, the status bar and chart labels have the decimal and thousands separators of your region, Indian grouping too. The saved file is the same everywhere (#467).
+- Regular expressions in `REGEXTEST`, `REGEXEXTRACT`, `REGEXREPLACE`, `XLOOKUP` and `XMATCH` are read as Microsoft Excel reads them, with recursion, conditions and backtracking verbs; the last two tell capital and small letters apart (#494).
+- The filter pane has no OK and Cancel while live update is on; Enter, Esc or a click outside closes it.
+- Undo and Redo while you type in a cell step through what was typed, as in Microsoft Excel. They undid the last change of the sheet.
+
+#### Android, iPhone and iPad
+
+- Android: the app targets Android 16 (SDK 36).
+- Android: the AI Assistant, the download of typefaces and verifiable credentials are not in the app for now.
+- Android: the clock and the battery stay in sight; only a slide show takes the whole screen.
+- The apps no longer look for a newer version themselves.
+
+### Fixed
+
+- All apps: a change of the settings, the recent files or another list the app keeps is no longer lost when another program holds the file for a moment.
+- All apps: files with a chart whose categories have several levels can be saved after an edit.
+- All apps: a picture cut to an ellipse, a rounded rectangle or a freeform shape keeps its shape when it is pasted or duplicated and saved. With a rounded video style, Microsoft PowerPoint and Microsoft Excel could not open the file.
+- All apps: the text of a password or key field is not given to an input method that asks for it.
+- All apps: the report of a digital signature names the certificate that made the signature, also when the file holds several (#232).
+- All apps: back in ibisOffice with Alt+Tab, the menu bar is no longer lit, and the keys go to the document (#466).
+- All apps: a button that lies over a hidden scrollbar can be pressed.
+- All apps: with the touch setting, the window's own buttons stay inside a narrow window.
+- All apps: an update that cannot write to the app's folder says that the permission is missing, and a check for updates that fails leaves its reason in `updater.log` (#501).
+- All apps: the check of where a picture in a mail or in Markdown is read from is stricter.
+- All apps: the menu search shows a command once, with its name first.
+- All apps: pictures, slides, sheets, charts, comments and footnotes you delete are taken out of the saved file. They stayed inside it, where other programs could read them.
+- All apps: saving while a file changed by another program is being read again no longer writes the old contents over the new ones.
+- All apps: Chinese and Korean files and user interfaces use the theme's typeface for their language, not Yu Gothic, and Customize Fonts opens the dialog for fonts (#491).
+- All apps: freeform shapes keep their form, yellow handles and connection points when they are pasted into another file.
+- All apps: a copied picture with transparency is put on the clipboard with its transparency, not on a white background (#493).
+- All apps: pictures wider or higher than 16384 pixels are shown, made smaller. Before, they were refused.
+- All apps: photos from phones go in turned the right way, however they are inserted.
+- All apps: files that use UTF-16 or less common ways of writing XML inside open with all their settings (#499).
+- All apps: when an exported file could not be handed to you, a message says so.
+- Web: pictures no longer go missing from an exported PDF or a print.
+- All apps: phones held sideways: what you are typing can be seen while the keyboard is up.
+- All apps: labels of a chart's category axis stay level, turn or are thinned out by their real width.
+- .docx: many places are laid out closer to Microsoft Word (#400): floating tables, tables with widths in percent or automatic widths, rows that cross the end of a page, footnotes, tabs, list numbers, headers and footers with shapes, documents without styles, and the line height of symbol and East Asian typefaces.
+- .docx: justified lines break where Microsoft Word breaks them more often: between Latin letters and Japanese, at punctuation, and with spaces at a line's end (#164).
+- .docx: tables made by scripts such as python-docx have the widths Microsoft Word gives them (#451).
+- .docx: text in the automatic colour is light on a dark page colour, as in Microsoft Word (#473).
+- .docx: Arabic and Hebrew: letters no longer overlap in a word with more than one format, and Arabic ligatures are drawn. The letters of equations are in Cambria Math (#461).
+- .docx: 40 more LaTeX commands are read in equations, an unknown one is kept as it was written, and the limits of large operators such as ∬ and ∮ no longer overlap the sign (#403).
+- .docx: indents measured in characters, and spacing measured in lines, are read as Microsoft Word reads them.
+- .docx: alignment, line spacing, spacing before and after, indents, bullets and numbers changed in a text box or a shape are saved. Before, they were gone when the file was opened again.
+- .docx: with the caret in a text box, changing the alignment changes the caret's paragraph, not every paragraph of the box.
+- .docx: right-to-left paragraphs in text boxes are shown at the right side, and stay right to left when saved.
+- .docx: pictures, links and tracked changes in a text box are kept when its text is changed, and pictures in it keep their size when its fill or line is changed.
+- .docx: shapes and text boxes that stand in a line of text can be copied and cut.
+- .docx: text typed in a shape that had none can be read on a light fill. Before, it was always white.
+- .docx: SmartArt keeps its typefaces when its text is changed, and stays in the line of text when its fill or text is changed.
+- .docx: shapes of old documents (VML): a changed fill is saved, text can be put in an empty shape, and a changed group is no longer written twice.
+- .docx: documents that Microsoft Word could not open after they were saved: with a shape or picture whose position is in percent; with a cropped picture; with a link, a comment or a picture put in a plain-text content control; and Strict Open XML files with text added to a shape.
+- .docx: documents that could not be saved: after formatting a paragraph with fields or line breaks among its tracked changes, after sorting the rows of a table, and after adding a watermark to a document without a header.
+- .docx: Undo brings back what was selected before the edit, and Redo puts the caret after what it brings back. Before, letters typed next could go into the middle of a word.
+- .docx: Replace All also replaces the text in text boxes and shapes, and Find and Replace passes over text deleted as a tracked change.
+- .docx: text beside fields and content controls stays on its side when it is replaced or pasted over, and a link can be put over them.
+- .docx: characters of symbol typefaces such as Wingdings stay symbols when their paragraph is formatted.
+- .docx: a title, author or company shown on a cover page and the same document property change together. Before, Microsoft Word showed the old text.
+- .docx: when a change cannot be saved, the message is in the language of the user interface (the reason in it is still in Japanese).
+- .odt: automatic text colour and the content status are kept, and what the format has no place for is said when you save.
+- .docx: large documents respond to touch while they open on phones and tablets.
+- .docx: shapes, pictures and groups deleted while changes are tracked are recorded as deletions and shown as such. Before, they were removed.
+- .docx: text another person inserted is marked as deleted when you delete it, not removed, and fields and content controls in a deleted range are marked too.
+- .docx: text that was inserted and then deleted no longer goes wrong when its paragraph is edited or all changes are rejected.
+- .docx: Accept All and Reject All also reach headers, footers, footnotes and endnotes.
+- .jtd: Ichitaro documents are laid out much closer to Ichitaro: lines, pages, character spacing and page styles. Their tables, rules, frames and text boxes stand where Ichitaro puts them.
+- .jtd: a damaged or crafted Ichitaro file whose grouped figures refer to the same part over and over no longer keeps ibisOffice reading without end.
+- .xlsx: files Microsoft Excel could not open: after the last sheet was deleted, after a heading of a table was typed over, after rows or sheets changed in a workbook whose lists, conditional formats or sparklines look at another sheet, and with ranges that name the sheet on both sides (`Data!A2:Data!A9`).
+- .xlsx: workbooks that could not be saved: after a sheet was added, another edited and then hidden, and after the transparency, colour or an effect of a picture was changed.
+- .xlsx: what you change in shapes, text boxes, pictures and groups of a sheet is saved, or you are told what cannot be. Some changes were lost without a word.
+- .xlsx: names of sheets with spaces are kept in defined names, print areas and print titles; the name became `#REF!` when the file was opened again.
+- .xlsx: text you replaced or deleted is taken out of the saved file. It stayed inside it, where other programs could read it.
+- .xlsx: an .xls file keeps its paper size, scale and orientation when saved (#464).
+- .xlsx: saving a large workbook after a row is inserted is much faster: a file of 30 MB takes 17 seconds; before, it had not finished after 85.
+- .xlsx: `=SUM($A$1:$A1)` keeps each `$` as typed. It became `=SUM($A$1)`, and running totals filled down from it were wrong; the same happened when rows or columns were inserted or deleted.
+- .xlsx: formulas that see cells through a table, a whole column, a name, `OFFSET` or `INDIRECT` are calculated again when rows, columns, cells or sheets are inserted, deleted, moved or sorted. Before, they could keep their old value, in the saved file too.
+- .xlsx: a sort and Remove Duplicates leave references to other sheets as they are, as in Microsoft Excel. Before, they moved with the row and read another cell.
+- .xlsx: formulas pasted transposed have the references Microsoft Excel gives them.
+- .xlsx: a defined name whose reference has no `$` is read from the cell that uses it, in formulas, conditional formats and data validation. Before, it was the same cell everywhere.
+- .xlsx: references to sheets with `'` or `!` in their names follow rows and columns that are inserted or deleted, and a range over several sheets (`Sheet1:Sheet3!A1`) shrinks when its first or last sheet is deleted, not `#REF!`.
+- .xlsx: formulas such as `=SUM(A1:A3*2)` are saved so that Microsoft Excel does not show an `@` in them.
+- .xlsx: formulas on hidden sheets are calculated when the cells they read change, and saved with their new values.
+- .xlsx: a heading of a table that is typed or pasted over renames its column, and the formulas that name the column follow.
+- .xlsx: a list of allowed values taken from a name or another sheet no longer marks right values as errors.
+- .xlsx: a sheet that is hidden and shown again keeps its drawings, charts and pictures. A sheet hidden in the file shows them too, and nothing is lost when you add to it.
+- .xlsx: a chart that was just added, copied or given another range is saved with the cells it reads now, after rows, columns, cells or sheet names changed. A chart's range that names the sheet on both sides is read.
+- .xlsx: a pivot table's source follows its sheet's name and the rows, columns and cells that are inserted, deleted or moved.
+- .xlsx: a filter saved over its heading row alone works on the rows below it, as in Microsoft Excel.
+- .xlsx: the advanced filter copies values to another place, not formulas.
+- .xlsx: a click on the line of an outline group closes that group (#469).
+- .xlsx: workbooks with many cells that share a list of allowed values are read faster.
+- .xlsx: gridlines are printed only when the workbook asks for it; some files got lines in the PDF that the sheet does not show (#464).
+- .xlsx: borders of hidden rows and columns are no longer printed over the cells beside them (#429).
+- .xlsx: turned text in a row too low for it stands closer to where Microsoft Excel puts it, its cell's borders and fill slant with it, and in most cases the print has as many pages as in Microsoft Excel (#498).
+- .xlsx: text in a typeface the PC does not have, East Asian and Arabic too, and box-drawing characters are drawn as Microsoft Excel draws them (#400, #461).
+- .xlsx: the lines of a cell stand where Microsoft Excel puts them with more typefaces on macOS, BIZ UDP Mincho and UD Digital Kyokasho among them (#305).
+- .xlsx: the two round handles of a selection stay at its corners at every zoom (#484).
+- .ods: defined names keep the `$` of their references; `$A$1` came back as `A1`. References joined by a comma are kept in names and formulas, and those Microsoft Excel saved are read.
+- .ods: names of whole columns and rows in an .ods saved by Microsoft Excel are read as whole. Before, a name ended at the last row in use.
+- .pptx: zooming a presentation with many large pictures no longer ends the app (#465).
+- .pptx: embedded videos play smoothly without the mouse being moved (#497).
+- .pptx: view-only windows show no guides, gridlines or prompts of empty placeholders, and a link under a guide can be clicked (#481).
+- .pptx: a substitute typeface set in Replace Fonts is drawn at once on the slide, in the slide list and in the slide show. Before, it showed only after the file was opened again.
+- .pptx: a presentation can be saved after the theme colors or the layout of a slide with a newly added chart is changed.
+- .pptx: every slide master in the file is listed with its layouts, in the file's order. Before, masters that no slide uses were missing from the list.
+- .pptx: text typed for the first time into a shape made without a text body can be saved.
+- .pptx: Arabic ligatures are drawn as in Microsoft PowerPoint, and the outline of a picture follows the shape it is cut to (#461).
+- .pptx: the Slide Show menu shows the keys of From Beginning, From Current Slide and Presenter View of each system.
+- .pptx: Linux: in a slide show, Ctrl+P is the pen and Ctrl+S shows all the slides. Before, they printed and saved.
+- .pptx: Marp: columns have the same margin on both sides (#404).
+- MCP: the tools for sheets refuse on a protected sheet what Microsoft Excel refuses there, change nothing, and name the permission that is missing (`sheet_protected`).
+- MCP: replacing text in a document gives the new text the look of what it replaces, and text in a link stays in the link.
+- MCP: turning a chart in a document is refused, as Microsoft Word cannot turn one, instead of being answered as done.
+- MCP: the description of `xlsx_sort_range` says what happens to formulas that point into the sorted range: they stay as written, as in Microsoft Excel.
+- MCP: a Marp slide replaced by its Markdown no longer counts as an edit that is lost when the deck is saved as .md (#404).
+- Windows: `--export` and `--check` end without waiting for the graphics driver.
+- Web: when a picture cannot be read for a PDF or a print, the result says how many are missing.
+- Phones and tablets: what you edited is kept when the system ends the app in the background, and offered at the next start; a cell that is still being typed in goes on as it was.
+- Phones and tablets: a save that the original file did not take is reported, and its content is kept.
+- Phones and tablets: tall dialogs stay below the clock and above the keyboard, so that their close button can be pressed.
+- Phones and tablets: a slide show is black to the edges, a tap in it does not open the keyboard, and Back ends only the slide show.
+- Phones and tablets: commands for several windows are not shown, and no second window is opened.
+- Phones and tablets: a sheet pulled sideways past its edge springs back as fast as up and down.
+- Phones and tablets: a finger on a submenu no longer presses the line of the menu behind it.
+- Android: a file opened from another app while ibisOffice runs is opened.
+- Android: the app no longer ends after many different commands are used in one run.
+- Android: Ctrl+Z and Ctrl+Y of a hardware keyboard work, and the first letter typed right after the start is not lost.
+- Linux: X11 with Fcitx5: the text being composed (Vietnamese, Japanese and others) is shown in the document, not in a window of its own (#349).
+- Linux: X11: the display scale of the desktop's settings is followed (#472).
+- Linux: Wayland: reconversion of selected text works, and no composed text is lost (#182). 0.8.9 announced this, but the published versions did not have it.
+- macOS: in full screen the title row and the compact toolbar start at the left edge while the window's buttons are hidden (#490).
+- macOS: macOS 26 no longer puts the app icon inside a grey square.
+- macOS: Quick Look opens its window at the size of the page, and the preview of a table says how many lines it shows.
+
 ## [0.8.13] - 2026-12-18
 
 The large changes of this version:
@@ -1233,7 +1452,15 @@ The first public release.
 - The user interface in English and Japanese.
 - Dual licensing: AGPL-3.0-only, or a commercial license from ibis inc.
 
-[Unreleased]: https://github.com/ibisjp/ibis-office/compare/v0.8.5...HEAD
+[Unreleased]: https://github.com/ibisjp/ibis-office/compare/v0.8.14...HEAD
+[0.8.14]: https://github.com/ibisjp/ibis-office/compare/v0.8.13...v0.8.14
+[0.8.13]: https://github.com/ibisjp/ibis-office/compare/v0.8.12...v0.8.13
+[0.8.12]: https://github.com/ibisjp/ibis-office/compare/v0.8.11...v0.8.12
+[0.8.11]: https://github.com/ibisjp/ibis-office/compare/v0.8.10...v0.8.11
+[0.8.10]: https://github.com/ibisjp/ibis-office/compare/v0.8.9...v0.8.10
+[0.8.9]: https://github.com/ibisjp/ibis-office/compare/v0.8.7...v0.8.9
+[0.8.7]: https://github.com/ibisjp/ibis-office/compare/v0.8.6...v0.8.7
+[0.8.6]: https://github.com/ibisjp/ibis-office/compare/v0.8.5...v0.8.6
 [0.8.5]: https://github.com/ibisjp/ibis-office/compare/v0.8.4...v0.8.5
 [0.8.4]: https://github.com/ibisjp/ibis-office/compare/v0.8.3...v0.8.4
 [0.8.3]: https://github.com/ibisjp/ibis-office/compare/v0.8.1...v0.8.3

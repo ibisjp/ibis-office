@@ -1,0 +1,210 @@
+screen	what	id or key	entries	first entry, or the lines in order
+docx	id	docx.autorecover-settings	2	item	自動回復の設定…	settings				handler
+docx	id	docx.file.repair	2	item	破損文書の修復…	cleaning_services		disabled		handler
+docx	id	docx.inspect-document	2	item	ドキュメントの検査…	find_in_page				handler
+docx	id	docx.picture.compress	2	item	画像の圧縮…	image				handler
+docx	id	docx.picture.fix-position-on-page	2	item	ページ上の位置を固定			disabled		handler
+docx	id	docx.picture.move-with-text	2	item	本文と一緒に移動			disabled		handler
+docx	id	docx.print-settings	2	item	印刷の設定…	tune				handler
+docx	id	docx.quick-parts	2	sub	クイック パーツ	6
+docx	id	docx.read-aloud	2	item	読み上げ…	record_voice_over				handler
+docx	id	docx.recover-unsaved	2	item	未保存のファイルの回復…	restore_page				handler
+docx	id	docx.reference.source-manager	2	item	資料文献の管理…	manage_accounts				handler
+docx	id	docx.selection-pane	2	item	オブジェクトの選択と表示…	layers				handler
+docx	id	docx.show-borders-and-shading	2	item	線種と網かけ…	border_outer				handler
+docx	id	docx.template.attach	2	item	テンプレートとアドイン…	extension				handler
+docx	id	review.compatibility-check	2	item	互換性チェック…	rule				handler
+docx	key	⇧⌘V	2	edit.paste-plain | docx.paste-special.text-only
+docx	key	⌘V	2	edit.paste | docx.paste-special.keep-source
+docx	key	⌥⇧⌘V	2	edit.paste-match | docx.paste-special.match-format
+docx	key	⌥⌘V	2	edit.paste-format | docx.paste-special.format-only
+xlsx	id	xlsx.cf-bar	6	item	青					handler
+xlsx	id	xlsx.cf-bar-solid	6	item	青（単色）					handler
+xlsx	id	xlsx.cf-icons	18	item	3 つの矢印（色分け）					handler
+xlsx	id	xlsx.cf-icons-reverse	18	item	3 つの矢印（色分け）（逆順）					handler
+xlsx	id	xlsx.cf-scale	8	item	緑、黄、赤					handler
+xlsx	id	xlsx.fn.if	2	item	IF (論理式)					handler
+xlsx	id	xlsx.fn.vlookup	2	item	VLOOKUP (垂直検索)					handler
+xlsx	id	xlsx.fn.xlookup	2	item	XLOOKUP (配列検索)					handler
+xlsx	id	xlsx.freeze	2	sub	固定	6
+xlsx	id	xlsx.insert-function	2	item	関数の挿入	functions	⇧F3			handler
+xlsx	id	xlsx.new-table-style	2	item	新しいテーブル スタイル…					handler
+xlsx	id	xlsx.open-and-repair	2	item	破損ブックの修復…	cleaning_services		disabled		handler
+xlsx	id	xlsx.pattern	18	item	なし					handler
+xlsx	id	xlsx.pattern-color	13	sub	パターンの色	12
+xlsx	id	xlsx.recover-unsaved	2	item	未保存のブックの回復…	restore_page				handler
+xlsx	id	xlsx.selection-pane	4	item	選択ウィンドウ…	visibility				handler
+xlsx	id	xlsx.show-formulas	2	item	数式の表示	functions	⌘`			handler
+xlsx	id	xlsx.text-direction	2	sub	文字の方向	6
+xlsx	key	⌘D	2	xlsx.fill-down | edit.duplicate
+xlsx	key	⌘⇧N	2	window.new-window | xlsx.new-window
+pptx	id	pptx.animation.copy	2	item	アニメーションのコピー		⌥⇧⌘C	disabled		handler
+pptx	id	pptx.animation.more-effects	4	sub	その他の効果	38
+pptx	id	pptx.animation.options-dialog	2	item	効果のオプション…					
+pptx	id	pptx.animation.paste	2	item	アニメーションの貼り付け		⌥⇧⌘V	disabled		handler
+pptx	id	pptx.animation.preset.blinds	2	item	ブラインド				checked	handler
+pptx	id	pptx.animation.preset.box	2	item	ボックス				checked	handler
+pptx	id	pptx.animation.preset.checkerboard	2	item	チェッカーボード				checked	handler
+pptx	id	pptx.animation.preset.circle	2	item	円				checked	handler
+pptx	id	pptx.animation.preset.diamond	2	item	ひし形				checked	handler
+pptx	id	pptx.animation.preset.plus	2	item	プラス				checked	handler
+pptx	id	pptx.animation.preset.randombar	2	item	ランダムストライプ				checked	handler
+pptx	id	pptx.animation.preset.split	2	item	スプリット				checked	handler
+pptx	id	pptx.animation.preset.strips	2	item	ストリップ				checked	handler
+pptx	id	pptx.animation.trigger.shape-item	6	item	Second Quart			disabled		handler
+pptx	id	pptx.clip.fade.05s	2	item	0.5 秒			disabled		handler
+pptx	id	pptx.clip.fade.1s	2	item	1.0 秒			disabled		handler
+pptx	id	pptx.clip.fade.2s	2	item	2.0 秒			disabled		handler
+pptx	id	pptx.clip.fade.none	2	item	なし			disabled	checked	handler
+pptx	id	pptx.crop.shape.rect	2	item	四角形（角丸なし）			disabled		handler
+pptx	id	pptx.crop.shape.round-full	2	item	角丸四角形（最大: 50%）			disabled		handler
+pptx	id	pptx.crop.shape.round-large	2	item	角丸四角形（大: 33%）			disabled		handler
+pptx	id	pptx.crop.shape.round-medium	2	item	角丸四角形（中: 20%）			disabled		handler
+pptx	id	pptx.crop.shape.round-small	2	item	角丸四角形（小: 10%）			disabled		handler
+pptx	id	pptx.icon-category.arrows	2	sub	矢印・方向	7
+pptx	id	pptx.icon-category.business	2	sub	ビジネス・オフィス	10
+pptx	id	pptx.icon-category.media	2	sub	メディア・通信	9
+pptx	id	pptx.icon-category.symbols	2	sub	記号・状態	10
+pptx	id	pptx.icon.add	2	item	追加・プラス	add				handler
+pptx	id	pptx.icon.arrow-down	2	item	下矢印	arrow_downward				handler
+pptx	id	pptx.icon.arrow-left	2	item	左矢印	arrow_left				handler
+pptx	id	pptx.icon.arrow-right	2	item	右矢印	arrow_forward				handler
+pptx	id	pptx.icon.arrow-right-alt	2	item	右矢印（細）	arrow_right_alt				handler
+pptx	id	pptx.icon.arrow-up	2	item	上矢印	arrow_upward				handler
+pptx	id	pptx.icon.badge	2	item	バッジ	new_releases				handler
+pptx	id	pptx.icon.bar-chart	2	item	棒グラフ	bar_chart				handler
+pptx	id	pptx.icon.camera	2	item	カメラ	photo_camera				handler
+pptx	id	pptx.icon.chart	2	item	折れ線グラフ	insert_chart				handler
+pptx	id	pptx.icon.chat	2	item	吹き出し	chat_bubble				handler
+pptx	id	pptx.icon.check	2	item	チェック	check				handler
+pptx	id	pptx.icon.close	2	item	閉じる・バツ	close				handler
+pptx	id	pptx.icon.document	2	item	文書	description				handler
+pptx	id	pptx.icon.edit	2	item	編集・鉛筆	edit				handler
+pptx	id	pptx.icon.folder	2	item	フォルダー	folder_open				handler
+pptx	id	pptx.icon.globe	2	item	地球儀・言語	language				handler
+pptx	id	pptx.icon.help	2	item	ヘルプ	help				handler
+pptx	id	pptx.icon.image	2	item	画像	image				handler
+pptx	id	pptx.icon.info	2	item	情報	info				handler
+pptx	id	pptx.icon.link	2	item	リンク	link				handler
+pptx	id	pptx.icon.lock	2	item	ロック	lock				handler
+pptx	id	pptx.icon.movie	2	item	動画	movie				handler
+pptx	id	pptx.icon.music	2	item	音楽	music_note				handler
+pptx	id	pptx.icon.palette	2	item	パレット	palette				handler
+pptx	id	pptx.icon.play	2	item	再生	play_circle				handler
+pptx	id	pptx.icon.presentation	2	item	プレゼンテーション	co_present				handler
+pptx	id	pptx.icon.print	2	item	印刷	print				handler
+pptx	id	pptx.icon.save	2	item	保存	save				handler
+pptx	id	pptx.icon.schedule	2	item	時計・予定	schedule				handler
+pptx	id	pptx.icon.search	2	item	検索	search				handler
+pptx	id	pptx.icon.settings	2	item	設定	settings				handler
+pptx	id	pptx.icon.sparkle	2	item	キラキラ	auto_awesome				handler
+pptx	id	pptx.icon.swap-horiz	2	item	左右入替	swap_horiz				handler
+pptx	id	pptx.icon.table	2	item	表	table_chart				handler
+pptx	id	pptx.icon.turn-right	2	item	右折矢印	turn_right				handler
+pptx	id	pptx.insert.icon	2	sub	アイコン…	4
+pptx	id	pptx.insert.screenshot	2	sub	スクリーンショット	3
+pptx	id	pptx.insert.screenshot.available-windows	2	item	使用できるウィンドウ	fit_screen				handler
+pptx	id	pptx.insert.screenshot.clipboard	2	item	クリップボードのスクリーンショット	content_paste				handler
+pptx	id	pptx.insert.screenshot.clipping	2	item	画面の領域…	crop				handler
+pptx	id	pptx.layout.apply	16	item	cover	view_quilt			checked	handler
+pptx	id	pptx.layout.master	2	sub	Office テーマ	3
+pptx	id	pptx.layout.master.duplicate	2	item	マスターを複製					handler
+pptx	id	pptx.layout.master.remove	2	item	マスターを削除			disabled		handler
+pptx	id	pptx.layout.master.rename	2	item	マスター名の変更…					handler
+pptx	id	pptx.new-slide.layout	16	item	cover	view_quilt				handler
+pptx	id	pptx.proofing-lang.de-DE	2	item	ドイツ語					handler
+pptx	id	pptx.proofing-lang.en-GB	2	item	英語 (英国)					handler
+pptx	id	pptx.proofing-lang.en-US	2	item	英語 (米国)					handler
+pptx	id	pptx.proofing-lang.es-ES	2	item	スペイン語					handler
+pptx	id	pptx.proofing-lang.fr-FR	2	item	フランス語					handler
+pptx	id	pptx.proofing-lang.it-IT	2	item	イタリア語					handler
+pptx	id	pptx.proofing-lang.ja-JP	2	item	日本語					handler
+pptx	id	pptx.proofing-lang.ko-KR	2	item	韓国語					handler
+pptx	id	pptx.proofing-lang.none	2	item	言語を指定しない				checked	handler
+pptx	id	pptx.proofing-lang.zh-CN	2	item	中国語 (簡体字)					handler
+pptx	id	pptx.proofing-lang.zh-TW	2	item	中国語 (繁体字)					handler
+pptx	id	pptx.proofing-language	2	sub	校正言語の設定…	12
+pptx	id	pptx.recover-unsaved	2	item	未保存のプレゼンテーションの回復…	history				handler
+pptx	id	pptx.text.shadow	2	item	文字の影					handler
+pptx	id	pptx.theme-colors	2	item	テーマの色とフォント…	tune				handler
+pptx	id	pptx.theme-fonts	2	sub	テーマのフォント	7
+pptx	id	pptx.theme-fonts.arial	2	item	Arial					handler
+pptx	id	pptx.theme-fonts.calibri	2	item	Office 2007-2022 (Calibri)					handler
+pptx	id	pptx.theme-fonts.century-gothic	2	item	Century Gothic					handler
+pptx	id	pptx.theme-fonts.customize	2	item	フォントのカスタマイズ…	tune				handler
+pptx	id	pptx.theme-fonts.meiryo	2	item	Meiryo					handler
+pptx	id	pptx.theme-fonts.office	2	item	Office (Aptos)					handler
+pptx	id	pptx.theme-fonts.times	2	item	Times New Roman					handler
+pptx	id	pptx.theme.effects	2	sub	テーマの効果	10
+pptx	id	pptx.theme.effects.apex	2	item	アペックス					handler
+pptx	id	pptx.theme.effects.aspect	2	item	アスペクト					handler
+pptx	id	pptx.theme.effects.bubbles	2	item	バブル					handler
+pptx	id	pptx.theme.effects.glossy	2	item	光沢					handler
+pptx	id	pptx.theme.effects.median	2	item	メディアン					handler
+pptx	id	pptx.theme.effects.metro	2	item	メトロ					handler
+pptx	id	pptx.theme.effects.office	2	item	Office（標準）				checked	handler
+pptx	id	pptx.theme.effects.office-2007-2010	2	item	Office 2007 - 2010					handler
+pptx	id	pptx.theme.effects.shadow	2	item	シャドウ					handler
+pptx	id	pptx.theme.effects.slate	2	item	スレート					handler
+pptx	id	pptx.theme.palette	2	sub	テーマの配色	24
+pptx	id	pptx.theme.palette-selected	2	sub	選択したスライドにテーマの配色を適用	24
+pptx	id	pptx.theme.palette-selected.aspect	2	item	Aspect					handler
+pptx	id	pptx.theme.palette-selected.blue	2	item	青					handler
+pptx	id	pptx.theme.palette-selected.blue_green	2	item	青緑					handler
+pptx	id	pptx.theme.palette-selected.blue_ii	2	item	青 II					handler
+pptx	id	pptx.theme.palette-selected.blue_warm	2	item	暖かみのある青					handler
+pptx	id	pptx.theme.palette-selected.grayscale	2	item	グレースケール					handler
+pptx	id	pptx.theme.palette-selected.green	2	item	緑					handler
+pptx	id	pptx.theme.palette-selected.green_yellow	2	item	黄緑					handler
+pptx	id	pptx.theme.palette-selected.marquee	2	item	Marquee					handler
+pptx	id	pptx.theme.palette-selected.median	2	item	Median					handler
+pptx	id	pptx.theme.palette-selected.office	2	item	Office					handler
+pptx	id	pptx.theme.palette-selected.office_2007_2010	2	item	Office 2007 - 2010					handler
+pptx	id	pptx.theme.palette-selected.office_2013_2022	2	item	Office 2013 - 2022					handler
+pptx	id	pptx.theme.palette-selected.orange	2	item	オレンジ					handler
+pptx	id	pptx.theme.palette-selected.orange_red	2	item	オレンジがかった赤					handler
+pptx	id	pptx.theme.palette-selected.paper	2	item	Paper					handler
+pptx	id	pptx.theme.palette-selected.red	2	item	赤					handler
+pptx	id	pptx.theme.palette-selected.red_orange	2	item	赤味がかったオレンジ					handler
+pptx	id	pptx.theme.palette-selected.red_violet	2	item	赤紫					handler
+pptx	id	pptx.theme.palette-selected.slipstream	2	item	Slipstream					handler
+pptx	id	pptx.theme.palette-selected.violet	2	item	紫					handler
+pptx	id	pptx.theme.palette-selected.violet_ii	2	item	紫 II					handler
+pptx	id	pptx.theme.palette-selected.yellow	2	item	黄					handler
+pptx	id	pptx.theme.palette-selected.yellow_orange	2	item	黄色がかったオレンジ					handler
+pptx	id	pptx.theme.palette.aspect	2	item	Aspect					handler
+pptx	id	pptx.theme.palette.blue	2	item	青					handler
+pptx	id	pptx.theme.palette.blue_green	2	item	青緑					handler
+pptx	id	pptx.theme.palette.blue_ii	2	item	青 II					handler
+pptx	id	pptx.theme.palette.blue_warm	2	item	暖かみのある青					handler
+pptx	id	pptx.theme.palette.grayscale	2	item	グレースケール					handler
+pptx	id	pptx.theme.palette.green	2	item	緑					handler
+pptx	id	pptx.theme.palette.green_yellow	2	item	黄緑					handler
+pptx	id	pptx.theme.palette.marquee	2	item	Marquee					handler
+pptx	id	pptx.theme.palette.median	2	item	Median					handler
+pptx	id	pptx.theme.palette.office	2	item	Office					handler
+pptx	id	pptx.theme.palette.office_2007_2010	2	item	Office 2007 - 2010					handler
+pptx	id	pptx.theme.palette.office_2013_2022	2	item	Office 2013 - 2022					handler
+pptx	id	pptx.theme.palette.orange	2	item	オレンジ					handler
+pptx	id	pptx.theme.palette.orange_red	2	item	オレンジがかった赤					handler
+pptx	id	pptx.theme.palette.paper	2	item	Paper					handler
+pptx	id	pptx.theme.palette.red	2	item	赤					handler
+pptx	id	pptx.theme.palette.red_orange	2	item	赤味がかったオレンジ					handler
+pptx	id	pptx.theme.palette.red_violet	2	item	赤紫					handler
+pptx	id	pptx.theme.palette.slipstream	2	item	Slipstream					handler
+pptx	id	pptx.theme.palette.violet	2	item	紫					handler
+pptx	id	pptx.theme.palette.violet_ii	2	item	紫 II					handler
+pptx	id	pptx.theme.palette.yellow	2	item	黄					handler
+pptx	id	pptx.theme.palette.yellow_orange	2	item	黄色がかったオレンジ					handler
+pptx	id	pptx.theme.save-theme	2	item	現在のテーマを保存…	save				handler
+pptx	id	review.accessibility-check	2	item	アクセシビリティ チェック…	accessibility				handler
+pptx	id	review.compatibility-check	2	item	互換性チェック…	rule				handler
+pptx	key	⌥⇧⌘V	2	edit.paste-match | pptx.animation.paste (disabled)
+pptx	key	⌥⌘C	2	edit.copy-format | pptx.format-copy (disabled)
+pptx	key	⌥⌘V	2	edit.paste-format | pptx.format-paste (disabled)
+pdf	id	view.zoom-100	2	item	100%	zoom_in	⌘0			
+pdf	key	⌘⇧N	2	window.new-window | docx.new-window (disabled)
+pdf	key	⌥⌘S	2	window.split | docx.split (disabled)
+visio	id	view.zoom-100	2	item	100%	zoom_in	⌘0			
+visio	key	⌘⇧N	2	window.new-window | docx.new-window (disabled)
+visio	key	⌥⌘S	2	window.split | docx.split (disabled)

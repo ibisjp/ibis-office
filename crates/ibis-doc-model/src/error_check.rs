@@ -182,7 +182,7 @@ fn inconsistent(sheet: &Sheet, cell: &SheetCell) -> bool {
 /// The errors of the cell at (row, column) that are not ignored.
 pub fn errors_at(sheet: &Sheet, row: u32, column: u32) -> Vec<ErrorKind> {
     let Some(cell) = sheet.cell(row, column) else { return Vec::new() };
-    errors_of(sheet, cell)
+    errors_of(sheet, cell, &mut Lists::default())
 }
 
 /// Whether a text constant is a date written with a 2-digit year (`1/2/26`).
@@ -245,45 +245,127 @@ fn parse_validation_area(text: &str) -> Option<(u32, u32, u32, u32)> {
     Some((r0.min(r1), c0.min(c1), r0.max(r1), c0.max(c1)))
 }
 
-fn validation_list_items(sheet: &Sheet, rule: &crate::sheet::Validation) -> Vec<String> {
-    let Some(f) = rule.formula1.as_deref() else { return Vec::new() };
-    let f = f.trim();
-    if let Some(inner) = f.strip_prefix('"').and_then(|x| x.strip_suffix('"')) {
-        return inner.split(',').map(|s| s.trim().to_string()).filter(|s| !s.is_empty()).collect();
+/// A formula of `rule` (no `=`) for the cell `at` (row, column): it is written for the first cell of the rule's ranges.
+fn validation_formula_at(rule: &crate::sheet::Validation, f: &str, at: (u32, u32)) -> String {
+    let f = f.trim().trim_start_matches('=').trim();
+    match rule.base() {
+        Some(base) if base != at => ibis_calc::formula::shift(f, i64::from(at.0) - i64::from(base.0), i64::from(at.1) - i64::from(base.1)),
+        _ => f.to_string(),
     }
-    let area = f.rsplit('!').next().unwrap_or(f).replace('$', "");
-    let Some(r) = parse_validation_area(&area) else { return Vec::new() };
-    let mut out = Vec::new();
-    for row in r.0..=r.2 {
-        for column in r.1..=r.3 {
-            if let Some(c) = sheet.cell(row, column) && !c.text.is_empty() {
-                out.push(c.text.clone());
-            }
-        }
-    }
-    out
 }
 
-fn validation_keeps(sheet: &Sheet, rule: &crate::sheet::Validation, value: &CellValue) -> bool {
+/// The lists of the cells checked together, each worked out once (a list of 5,000 items for 10,000 cells): what they hold in lower
+/// case, by their formula. A formula that may give another list in another cell is not kept.
+#[derive(Default)]
+struct Lists(std::collections::HashMap<String, Option<std::collections::HashSet<String>>>);
+
+impl Lists {
+    /// Whether the list of `rule` for the cell `at` holds one of `texts`; one that cannot be worked out here holds all.
+    fn hold(&mut self, sheet: &Sheet, rule: &crate::sheet::Validation, at: (u32, u32), texts: [&str; 2]) -> bool {
+        let Some(f) = rule.formula1.as_deref().map(str::trim) else { return true };
+        let formula = if f.starts_with('"') { f.to_string() } else { validation_formula_at(rule, f, at) };
+        if !self.0.contains_key(&formula) {
+            let items = validation_list_items(sheet, &formula, at);
+            if !same_in_every_cell(&sheet.book_context.defined_names, sheet.book_context.sheet_index, &formula) {
+                return items.is_none_or(|items| items.iter().any(|i| texts.iter().any(|t| i.eq_ignore_ascii_case(t))));
+            }
+            self.0.insert(formula.clone(), items.map(|items| items.iter().map(|i| i.to_ascii_lowercase()).collect()));
+        }
+        self.0[&formula].as_ref().is_none_or(|items| texts.iter().any(|t| items.contains(&t.to_ascii_lowercase())))
+    }
+}
+
+/// Whether `formula` (its own references as they are) gives the same in every cell of sheet `own`: it calls nothing that asks where it
+/// is, and the names it goes through hold no relative reference.
+fn same_in_every_cell(names: &[crate::sheet::DefinedName], own: usize, formula: &str) -> bool {
+    let mut seen: Vec<&str> = Vec::new();
+    let mut todo: Vec<&str> = vec![formula];
+    while let Some(text) = todo.pop() {
+        for word in text.split(|c: char| !(c.is_alphanumeric() || matches!(c, '_' | '.' | '\\' | '?'))).filter(|w| !w.is_empty()) {
+            if ["ROW", "COLUMN", "CELL", "INDIRECT", "SHEET", "RAND", "RANDBETWEEN", "RANDARRAY", "SINGLE"].iter().any(|f| word.rsplit('.').next().is_some_and(|w| w.eq_ignore_ascii_case(f))) {
+                return false;
+            }
+            for name in names.iter().filter(|n| n.sheet.is_none_or(|s| s == own) && n.name.to_lowercase() == word.to_lowercase()) {
+                if seen.contains(&name.formula.as_str()) {
+                    continue;
+                }
+                if ibis_calc::formula::shift(&name.formula, 1, 1) != name.formula {
+                    return false;
+                }
+                seen.push(&name.formula);
+                todo.push(&name.formula);
+            }
+        }
+        // `@A1:A5`, `[@Item]`: of the cell's own row or column.
+        if text.contains('@') {
+            return false;
+        }
+    }
+    true
+}
+
+/// What the list of a rule holds for the cell `at`: `formula` is the rule's, as it is for that cell. `None` when it cannot be worked
+/// out here.
+fn validation_list_items(sheet: &Sheet, formula: &str, at: (u32, u32)) -> Option<Vec<String>> {
+    if let Some(inner) = formula.strip_prefix('"').and_then(|x| x.strip_suffix('"')) {
+        return Some(inner.split(',').map(|s| s.trim().to_string()).filter(|s| !s.is_empty()).collect());
+    }
+    let context = &sheet.book_context;
+    let own = context.sheet_index;
+    let area = match parse_validation_area(&formula.replace('$', "")) {
+        Some(r) => Some((own, r)),
+        // A range of another sheet, a defined name, `OFFSET(..)`, ...
+        None => ibis_calc::recalc::evaluate_area(&crate::sheet_calc::OneSheet(sheet), (own, at.0, at.1), formula).map(|a| (a.sheet, (a.first_row, a.first_column, a.last_row, a.last_column))),
+    };
+    let Some((of, r)) = area else {
+        let values = ibis_calc::recalc::evaluate_list(&crate::sheet_calc::OneSheet(sheet), (own, at.0, at.1), formula)?;
+        return Some(values.iter().map(validation_text).filter(|t| !t.is_empty()).collect());
+    };
+    let cells: &[SheetCell] = if of == own { &sheet.cells } else { &context.sheets.get(of)?.1 };
+    // The cells are in the order of the rows, then the columns.
+    let first = cells.partition_point(|c| c.row < r.0);
+    Some(
+        cells[first..]
+            .iter()
+            .take_while(|c| c.row <= r.2)
+            .filter(|c| (r.1..=r.3).contains(&c.column))
+            .flat_map(|c| [c.text.clone(), validation_text(&c.value)])
+            .filter(|t| !t.is_empty())
+            .collect(),
+    )
+}
+
+/// A value as a list compares it.
+fn validation_text(value: &CellValue) -> String {
+    match value {
+        CellValue::Number(n) => ibis_calc::eval::number_to_text(*n),
+        CellValue::Text(t) => t.clone(),
+        CellValue::Bool(b) => if *b { "TRUE".into() } else { "FALSE".into() },
+        CellValue::Error(e) => e.as_str().to_string(),
+        CellValue::Empty => String::new(),
+    }
+}
+
+fn validation_keeps(sheet: &Sheet, rule: &crate::sheet::Validation, value: &CellValue, at: (u32, u32), lists: &mut Lists) -> bool {
     if value.is_empty() {
         return rule.allow_blank || rule.kind == "none";
     }
     let bound = |f: &Option<String>| -> Option<f64> {
         let f = f.as_deref()?;
         f.trim().parse::<f64>().ok().or_else(|| {
-            let area = f.rsplit('!').next().unwrap_or(f).replace('$', "");
-            let (r, c, _, _) = parse_validation_area(&area)?;
-            match sheet.cell(r, c).map(|x| &x.value) {
-                Some(CellValue::Number(n)) => Some(*n),
-                _ => None,
-            }
+            let formula = validation_formula_at(rule, f, at);
+            let value = match parse_validation_area(&formula.replace('$', "")) {
+                Some((r, c, _, _)) => sheet.cell(r, c).map(|x| x.value.clone())?,
+                None => ibis_calc::recalc::evaluate(&crate::sheet_calc::OneSheet(sheet), (sheet.book_context.sheet_index, at.0, at.1), &formula).0,
+            };
+            if let CellValue::Number(n) = value { Some(n) } else { None }
         })
     };
     let compare = |v: f64| -> bool {
         let (a, b) = (bound(&rule.formula1), bound(&rule.formula2));
         match (rule.operator.as_str(), a) {
-            ("between", Some(a)) => b.is_some_and(|b| v >= a.min(b) && v <= a.max(b)),
-            ("notBetween", Some(a)) => b.is_some_and(|b| v < a.min(b) || v > a.max(b)),
+            ("between", Some(a)) => b.is_none_or(|b| v >= a.min(b) && v <= a.max(b)),
+            ("notBetween", Some(a)) => b.is_none_or(|b| v < a.min(b) || v > a.max(b)),
             ("equal", Some(a)) => v == a,
             ("notEqual", Some(a)) => v != a,
             ("greaterThan", Some(a)) => v > a,
@@ -295,14 +377,9 @@ fn validation_keeps(sheet: &Sheet, rule: &crate::sheet::Validation, value: &Cell
     };
     match rule.kind.as_str() {
         "list" => {
-            let text = match value {
-                CellValue::Number(n) => ibis_calc::eval::number_to_text(*n),
-                CellValue::Text(t) => t.clone(),
-                CellValue::Bool(b) => if *b { "TRUE".into() } else { "FALSE".into() },
-                CellValue::Error(e) => e.as_str().to_string(),
-                CellValue::Empty => String::new(),
-            };
-            { let items = validation_list_items(sheet, rule); let half = ibis_calc::functions::to_half_width(&text); items.iter().any(|i| i.eq_ignore_ascii_case(&text) || i.eq_ignore_ascii_case(&half)) }
+            let text = validation_text(value);
+            let half = ibis_calc::functions::to_half_width(&text);
+            lists.hold(sheet, rule, at, [&text, &half])
         }
         "whole" => matches!(value, CellValue::Number(n) if n.fract() == 0.0 && compare(*n)),
         "decimal" | "date" | "time" => matches!(value, CellValue::Number(n) if compare(*n)),
@@ -318,12 +395,12 @@ fn validation_keeps(sheet: &Sheet, rule: &crate::sheet::Validation, value: &Cell
     }
 }
 
-fn violates_validation(sheet: &Sheet, cell: &SheetCell) -> bool {
+fn violates_validation(sheet: &Sheet, cell: &SheetCell, lists: &mut Lists) -> bool {
     let (row, column) = (cell.row, cell.column);
     let Some(rule) = sheet.validations.iter().find(|v| v.ranges.iter().any(|r| (r.first_row..=r.last_row).contains(&row) && (r.first_column..=r.last_column).contains(&column))) else {
         return false;
     };
-    !validation_keeps(sheet, rule, &cell.value)
+    !validation_keeps(sheet, rule, &cell.value, (row, column), lists)
 }
 
 /// Whether `cell` is inside a table and its formula (or lack of one) is
@@ -374,7 +451,7 @@ pub fn spilled_into(sheet: &Sheet, row: u32, column: u32) -> bool {
     sheet.spills.iter().any(|(&anchor, r)| anchor != (row, column) && r.first_row <= row && row <= r.last_row && r.first_column <= column && column <= r.last_column)
 }
 
-fn errors_of(sheet: &Sheet, cell: &SheetCell) -> Vec<ErrorKind> {
+fn errors_of(sheet: &Sheet, cell: &SheetCell, lists: &mut Lists) -> Vec<ErrorKind> {
     let mut out = Vec::new();
     let rules = rules();
     if !rules.background || spilled_into(sheet, cell.row, cell.column) {
@@ -394,19 +471,20 @@ fn errors_of(sheet: &Sheet, cell: &SheetCell) -> Vec<ErrorKind> {
     add(ErrorKind::UnlockedFormula, cell.formula.is_some() && sheet.styles.get(cell.style as usize).is_some_and(|s| s.unlocked));
     add(ErrorKind::EmptyCellReference, refers_to_empty(sheet, cell));
     add(ErrorKind::FormulaRange, omits_adjacent(sheet, cell));
-    add(ErrorKind::ListDataValidation, violates_validation(sheet, cell));
+    add(ErrorKind::ListDataValidation, violates_validation(sheet, cell, lists));
     out
 }
 
 /// The cells among `cells` (of `sheet`) with an error that is not ignored,
 /// with their first error, in order.
 pub fn flagged_among(sheet: &Sheet, cells: &[SheetCell]) -> Vec<(u32, u32, ErrorKind)> {
-    cells.iter().filter_map(|c| errors_of(sheet, c).first().map(|&k| (c.row, c.column, k))).collect()
+    let mut lists = Lists::default();
+    cells.iter().filter_map(|c| errors_of(sheet, c, &mut lists).first().map(|&k| (c.row, c.column, k))).collect()
 }
 
 /// Every cell with an error that is not ignored, with its first error, in order.
 pub fn flagged_cells(sheet: &Sheet) -> Vec<(u32, u32, ErrorKind)> {
-    sheet.cells.iter().filter_map(|c| errors_of(sheet, c).first().map(|&k| (c.row, c.column, k))).collect()
+    flagged_among(sheet, &sheet.cells)
 }
 
 /// The message Excel shows for an error (in Japanese; the app has its own).

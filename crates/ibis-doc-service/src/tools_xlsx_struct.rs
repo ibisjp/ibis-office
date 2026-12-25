@@ -62,7 +62,7 @@ pub(crate) fn edit_tools() -> Vec<Tool> {
         },
         Tool {
             name: "xlsx_add_name",
-            description: "Define a name for a range, a constant or a formula: refers_to such as =Sheet1!$A$1:$B$3 or =0.1; scope is a sheet's name (default: the workbook). xlsx_list_names reads them.",
+            description: "Define a name for a range, a constant or a formula: refers_to such as =Sheet1!$A$1:$B$3 or =0.1 (no cell is selected here, so a reference without $ gets it: the name is the same cells wherever it is used); scope is a sheet's name (default: the workbook). xlsx_list_names reads them.",
             access: Access::Edit,
             returns_content: false,
             schema: &|| object(&[document_id(), ("name", string("The name (letters, digits, _ and .; not like a cell address).")), ("refers_to", string("What it stands for.")), ("scope", string("A sheet's name; without it the workbook."))], &["document_id", "name", "refers_to"]),
@@ -451,7 +451,7 @@ fn add_name(service: &mut Service, args: &Value) -> Result<Value, ToolError> {
     let id = args.str_arg("document_id")?;
     let name = args.str_arg("name")?.to_string();
     valid_name(&name)?;
-    let formula = args.str_arg("refers_to")?.trim().trim_start_matches('=').trim().to_string();
+    let formula = ibis_calc::formula::with_fixed_references(args.str_arg("refers_to")?.trim().trim_start_matches('=').trim());
     if formula.is_empty() {
         return Err(ToolError::invalid("refers_to is empty"));
     }

@@ -72,6 +72,7 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
         ("docx::k0132_t33b_a_shape_pasted_in_another_file_keeps_the_theme_font_reference", t33b_other_file_theme_font),
         ("docx::k0132_t33c_a_shape_pasted_in_another_file_takes_its_theme_colours", t33c_other_file_theme_colours),
         ("docx::k0140_d8_a_shape_with_no_text_body_shows_what_is_composed_and_gives_the_candidates_its_line", d8_no_body_composing),
+        ("docx::k0408_v08_a_shape_or_a_picture_deleted_while_recording_is_recorded", k0408_no_group),
     ]
 }
 
@@ -175,6 +176,26 @@ fn centre_of(s: &mut Scenario, shape: u64) -> (f32, f32) {
         None
     });
     let (page, x, y) = found.unwrap_or_else(|| panic!("shape {shape} is not drawn"));
+    let (origin, k) = s.with(|e, _| e.page_origin(page)).expect("the page is placed");
+    (f32::from(origin.x) + x * k, f32::from(origin.y) + y * k)
+}
+
+/// A point of the shape `shape` that no shape drawn over it reaches, not even with its edge: its centre where that is bare, else a quarter of the way in.
+/// (The centre of the green square of group-nested-probe.docx is the corner of the red one over it: which of the two a click there takes is the rounding's.)
+fn bare_point_of(s: &mut Scenario, shape: u64) -> (f32, f32) {
+    let (page, x, y) = s.with(|e, _| {
+        let doc = e.flow().expect("a document");
+        let pages = crate::flow_layout::pages(doc, &e.resources);
+        for (pi, page) in pages.pages.iter().enumerate() {
+            let shapes: Vec<_> = page.items.iter().filter_map(|it| if let Item::Shape { shape: sh, x, y, w, h } = it { Some((sh.id.0, *x, *y, *w, *h)) } else { None }).collect();
+            let Some(at) = shapes.iter().position(|sh| sh.0 == shape) else { continue };
+            let (_, x, y, w, h) = shapes[at];
+            let bare = |px: f32, py: f32| !shapes[at + 1..].iter().any(|(_, ox, oy, ow, oh)| (ox - 1.0..=ox + ow + 1.0).contains(&px) && (oy - 1.0..=oy + oh + 1.0).contains(&py));
+            let (px, py) = [0.5, 0.25].into_iter().map(|f| (x + w * f, y + h * f)).find(|&(px, py)| bare(px, py)).unwrap_or((x + w / 2.0, y + h / 2.0));
+            return (pi, px, py);
+        }
+        panic!("shape {shape} is not drawn")
+    });
     let (origin, k) = s.with(|e, _| e.page_origin(page)).expect("the page is placed");
     (f32::from(origin.x) + x * k, f32::from(origin.y) + y * k)
 }
@@ -713,10 +734,10 @@ fn t13_arrow_keys_move_the_selected_shape() {
     assert!(s.with(|e, _| e.shape_is_selected()), "the shape is still selected");
 }
 
-/// The step of one press (EMU) that T13 measured for a document: what `shell::shape_nudge::step_emu` must give, written as the number.
-/// One screen pixel over the zoom (the measured step; a point is a pixel at 100% here, so 12 700 EMU); the document scenarios are at the zoom the window opens with.
+/// The step of one press (EMU) that T13 measured for a document: what `shell::shape_nudge::step_emu` must give, computed from `px_per_inch_at_100()`.
+/// One screen pixel over the zoom (9 525 EMU at 100% on Windows/Linux/Web, 12 700 EMU on macOS/iOS/Android; #431); the document scenarios are at the zoom the window opens with.
 fn arrow_step(s: &mut Scenario) -> i64 {
-    (12_700.0 / f64::from(s.with(|e, _| e.current_zoom()))).round() as i64
+    s.with(|e, _| (ibis_doc_model::EMU_PER_INCH as f64 / (f64::from(e.px_per_inch_at_100()) * f64::from(e.current_zoom()))).round() as i64)
 }
 
 /// T14 (R8, R9): an arrow key moves the selected floating shape by the step in the key's direction, and only that shape.
@@ -815,7 +836,8 @@ fn t14b_ctrl_shift() {
     let shape = ids(&mut s)[0];
     select(&mut s, shape);
     let start = shape_offsets(&mut s, shape);
-    s.key("ctrl-right");
+    // Ctrl and an arrow, the text's move by a word, is Option and an arrow on a Mac.
+    s.key(if cfg!(target_os = "macos") { "alt-right" } else { "ctrl-right" });
     let step = arrow_step(&mut s);
     assert_eq!(shape_offsets(&mut s, shape).0 - start.0, step, "Ctrl and Right moves the shape by a pixel");
     let before = s.with(|e, _| e.flow().map(|d| d.clone()));
@@ -917,7 +939,7 @@ fn k0141_delete_takes_the_visible_selection() {
 fn k0141_same_place_entered_by_insertion() {
     for kind in ["shape.rect", "insert.text-box"] {
         let mut s = Scenario::open(SAMPLE);
-        s.size(1200.0, 900.0);
+        s.size(1600.0, 1200.0); // (1200 x 900 at 72 px/in; a page is 4/3 larger since #431, and A must stay in sight.)
         add_shape(&mut s, kind);
         let (a, at_a) = shape_ats(&mut s)[0];
         let off = shape_offsets(&mut s, a);
@@ -1915,7 +1937,7 @@ fn k0141_t28() {
                 println!("T28 {file}: shape {id} is not drawn on a page of the body (inside another or in a header)");
                 continue;
             }
-            let c = centre_of(&mut s, id);
+            let c = bare_point_of(&mut s, id);
             s.click(c);
             if s.with(|e, _| e.doc_state().is_some_and(|d| d.box_edit.is_some())) {
                 s.key("escape");
@@ -1945,7 +1967,7 @@ fn k0141_t28() {
                         let pages = crate::flow_layout::pages(doc, &e.resources);
                         pages.pages[0].items.iter().filter_map(|it| match it { Item::Shape { shape, x, y, w, h } => Some(format!("{} {:?} at {x},{y} {w}x{h}", shape.id.0, std::mem::discriminant(&shape.kind))), _ => None }).collect::<Vec<_>>()
                     });
-                    panic!("T28 {file}: a click on the centre of shape {id} ({c:?}) selected {other:?}; shapes {kinds:#?}; picture {}", shot.display())
+                    panic!("T28 {file}: a click on shape {id} ({c:?}) selected {other:?}; shapes {kinds:#?}; picture {}", shot.display())
                 }
             }
         }
@@ -2237,4 +2259,55 @@ fn t33c_other_file_theme_colours() {
     });
     assert_eq!(pasted.0, ibis_doc_model::Rgb(0x4472c4), "the pasted shape is filled with the document's accent 1");
     assert_ne!(pasted.1, copied.1, "its line follows the document's theme too");
+}
+
+/// K0408 V08: a floating shape selected, and a picture in the line of text, deleted while the changes are recorded: each stays, marked deleted, in the file and read again; accepted it goes,
+/// rejected it is back. Deleted again it stays so. (Not recorded, it goes at once: `t1_delete_removes_the_selected_shape`.)
+fn k0408_no_group() {
+    // Of each shape and picture: is it marked deleted.
+    fn state(s: &mut Scenario) -> Vec<bool> {
+        let doc = s.document();
+        let runs = ibis_doc_model::flow_command::all_paragraphs(&doc).into_iter().flat_map(|p| &p.runs);
+        runs.filter(|r| matches!(r.kind, FlowRunKind::Shape(_) | FlowRunKind::Picture { .. })).map(|r| r.revision.as_ref().is_some_and(|v| v.kind.is_delete())).collect()
+    }
+    for picture in [false, true] {
+        for key in ["delete", "backspace", "cmd-x"] {
+            for accept in [true, false] {
+                let what = format!("picture {picture} {key} accept {accept}");
+                let mut s = Scenario::open(SAMPLE);
+                s.size(1200.0, 900.0);
+                let (id, _) = s.paragraph(0);
+                let before = state(&mut s);
+                assert!(before.is_empty(), "{what}: {before:?}");
+                let mut pick: Box<dyn FnMut(&mut Scenario)> = if picture {
+                    let png = std::fs::read(concat!(env!("CARGO_MANIFEST_DIR"), "/../../test/editing/picture-120x60.png")).unwrap();
+                    s.click_text(FlowPos::new(id, 2));
+                    s.update(|e, _, cx| e.doc_insert_picture(png, ibis_doc_model::MediaFormat::Png, cx));
+                    Box::new(move |s| {
+                        s.update(|e, _, cx| {
+                            e.set_caret(FlowPos::new(id, 2), false, cx);
+                            e.set_caret(FlowPos::new(id, 3), true, cx);
+                        })
+                    })
+                } else {
+                    add_shape(&mut s, "shape.rect");
+                    let shape = ids(&mut s)[0];
+                    Box::new(move |s| select(s, shape))
+                };
+                assert_eq!(state(&mut s), [false], "{what}");
+                s.menu("docx.track.record");
+                pick(&mut s);
+                s.key(key);
+                assert_eq!(state(&mut s), [true], "{what}: marked");
+                pick(&mut s);
+                s.key("delete");
+                assert_eq!(state(&mut s), [true], "{what}: deleted again");
+                s.save_as("k0408-alone.docx");
+                s.reload_saved();
+                assert_eq!(state(&mut s), [true], "{what}: read again");
+                s.menu(if accept { "docx.track.accept-all" } else { "docx.track.reject-all" });
+                assert_eq!(state(&mut s), if accept { vec![] } else { vec![false] }, "{what}");
+            }
+        }
+    }
 }

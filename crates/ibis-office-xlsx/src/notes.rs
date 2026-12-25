@@ -204,6 +204,7 @@ impl BaseEditor {
                 fitted_height: Default::default(),
                 line_nav: Default::default(),
                 note: Some(NoteEdit { rect, author, original, drag: None }),
+                history: Default::default(),
             });
         }
         self.focus_handle.focus(window, cx);

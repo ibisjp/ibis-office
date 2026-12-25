@@ -121,7 +121,7 @@ impl DocxConvertFormat {
         } else if bytes.starts_with(b"PK\x03\x04") {
             Some(Self::Odt)
         } else {
-            let s = String::from_utf8_lossy(&bytes[..bytes.len().min(512)]).to_ascii_lowercase();
+            let s = String::from_utf8_lossy(&bytes[..bytes.len().min(512)]).to_ascii_lowercase(); // #499: text, RTF, HTML or PDF, not an OOXML part.
             if s.contains("<!doctype html") || s.contains("<html") || s.contains("<body") {
                 Some(Self::Html)
             } else if crate::markdown::is_markdown(bytes) {
@@ -432,6 +432,7 @@ fn build_docx_from_blocks_with_locale(blocks: &[ConvBlock], title: Option<&str>,
 <Default Extension="xml" ContentType="application/xml"/>
 <Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>
 <Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>
+<Override PartName="/word/settings.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.settings+xml"/>
 <Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/>
 </Types>"#;
 
@@ -444,7 +445,8 @@ fn build_docx_from_blocks_with_locale(blocks: &[ConvBlock], title: Option<&str>,
     let mut doc_rels = String::from(
         r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
-<Relationship Id="rIdStyles" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>"#,
+<Relationship Id="rIdStyles" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>
+<Relationship Id="rIdSettings" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/settings" Target="settings.xml"/>"#,
     );
     for (rid, url) in &rels {
         doc_rels.push_str(&format!(
@@ -486,6 +488,14 @@ fn build_docx_from_blocks_with_locale(blocks: &[ConvBlock], title: Option<&str>,
 <w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style>
 {headings}</w:styles>"#);
 
+    // The mode of a document Word makes new, 15 (Word 365's `Documents.Add`; `ibis_doc_model::NEW_DOCUMENT_COMPAT_MODE`): without it the converted document would be read as a
+    // .docx that names none, which Word lays out as mode 12 (K0192 Phase H8 D3). Nothing else is set: the defaults of a settings part are those of none.
+    let settings_xml = format!(
+        r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:settings xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:compat><w:compatSetting w:name="compatibilityMode" w:uri="http://schemas.microsoft.com/office/word" w:val="{}"/></w:compat></w:settings>"#,
+        ibis_doc_model::NEW_DOCUMENT_COMPAT_MODE
+    );
+
     let title_str = xml_escape(title.unwrap_or(""));
     let core_xml = format!(
         r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
@@ -501,6 +511,7 @@ fn build_docx_from_blocks_with_locale(blocks: &[ConvBlock], title: Option<&str>,
         ("word/_rels/document.xml.rels", doc_rels.as_bytes()),
         ("word/document.xml", doc_xml.as_bytes()),
         ("word/styles.xml", styles_xml.as_bytes()),
+        ("word/settings.xml", settings_xml.as_bytes()),
         ("docProps/core.xml", core_xml.as_bytes()),
     ] {
         writer
@@ -576,7 +587,7 @@ fn decode_text_bytes(data: &[u8]) -> String {
         return String::from_utf16_lossy(&units);
     }
     let data = data.strip_prefix(&[0xEF, 0xBB, 0xBF]).unwrap_or(data);
-    if let Ok(s) = std::str::from_utf8(data) {
+    if let Ok(s) = std::str::from_utf8(data) { // #499: text, RTF, HTML or PDF, not an OOXML part.
         return s.to_string();
     }
     let (cow, _, _) = encoding_rs::SHIFT_JIS.decode(data);
@@ -782,7 +793,7 @@ impl Default for RtfState {
 
 /// Convert RTF (`.rtf`) bytes into `.docx` package bytes.
 pub fn import_rtf_to_docx_bytes(data: &[u8]) -> Result<Vec<u8>, Error> {
-    let s = String::from_utf8_lossy(data);
+    let s = String::from_utf8_lossy(data); // #499: text, RTF, HTML or PDF, not an OOXML part.
     let bytes = s.as_bytes();
     let mut i = 0;
 
@@ -1294,7 +1305,7 @@ pub fn import_doc_to_docx_bytes(data: &[u8]) -> Result<Vec<u8>, Error> {
     }
 
     // 3. If `.doc` is HTML with `.doc` extension:
-    let head_str = String::from_utf8_lossy(&data[..data.len().min(256)]).to_ascii_lowercase();
+    let head_str = String::from_utf8_lossy(&data[..data.len().min(256)]).to_ascii_lowercase(); // #499: text, RTF, HTML or PDF, not an OOXML part.
     if head_str.contains("<html") || head_str.contains("<!doctype html") {
         return import_html_to_docx_bytes(data);
     }
@@ -2056,7 +2067,7 @@ fn parse_pdf_literal_string(bytes: &[u8], start: usize) -> (String, usize) {
             .collect();
         String::from_utf16_lossy(&units)
     } else {
-        String::from_utf8_lossy(&raw).into_owned()
+        String::from_utf8_lossy(&raw).into_owned() // #499: text, RTF, HTML or PDF, not an OOXML part.
     };
     (decoded, i)
 }
@@ -2080,7 +2091,7 @@ fn parse_pdf_hex_string(bytes: &[u8], start: usize, cmap: &HashMap<u16, String>)
     let raw: Vec<u8> = hex_digits
         .chunks_exact(2)
         .filter_map(|c| {
-            let s = std::str::from_utf8(c).ok()?;
+            let s = std::str::from_utf8(c).ok()?; // #499: text, RTF, HTML or PDF, not an OOXML part.
             u8::from_str_radix(s, 16).ok()
         })
         .collect();
@@ -2108,7 +2119,7 @@ fn parse_pdf_hex_string(bytes: &[u8], start: usize, cmap: &HashMap<u16, String>)
             return (mapped, i);
         }
     }
-    (String::from_utf8_lossy(&raw).into_owned(), i)
+    (String::from_utf8_lossy(&raw).into_owned(), i) // #499: text, RTF, HTML or PDF, not an OOXML part.
 }
 
 fn parse_tounicode_cmap(stream_str: &str, cmap: &mut HashMap<u16, String>) {
@@ -2179,7 +2190,7 @@ pub fn import_pdf_to_docx_bytes(data: &[u8]) -> Result<Vec<u8>, Error> {
             stream_end -= 1;
         }
         let raw_stream = &data[stream_start..stream_end];
-        let header_str = String::from_utf8_lossy(header_slice);
+        let header_str = String::from_utf8_lossy(header_slice); // #499: text, RTF, HTML or PDF, not an OOXML part.
         if header_str.contains("/FlateDecode") {
             if let Ok(inflated) = miniz_oxide::inflate::decompress_to_vec_zlib(raw_stream) {
                 decoded_streams.push(inflated);
@@ -2201,7 +2212,7 @@ pub fn import_pdf_to_docx_bytes(data: &[u8]) -> Result<Vec<u8>, Error> {
     // First pass: collect ToUnicode CMap mappings if any.
     let mut cmap: HashMap<u16, String> = HashMap::new();
     for st in &decoded_streams {
-        let s = String::from_utf8_lossy(st);
+        let s = String::from_utf8_lossy(st); // #499: text, RTF, HTML or PDF, not an OOXML part.
         if s.contains("beginbfchar") {
             parse_tounicode_cmap(&s, &mut cmap);
         }
@@ -2210,7 +2221,7 @@ pub fn import_pdf_to_docx_bytes(data: &[u8]) -> Result<Vec<u8>, Error> {
     // Second pass: parse BT ... ET text blocks across content streams.
     let mut blocks: Vec<ConvBlock> = Vec::new();
     for st in &decoded_streams {
-        let s = String::from_utf8_lossy(st);
+        let s = String::from_utf8_lossy(st); // #499: text, RTF, HTML or PDF, not an OOXML part.
         if s.contains("beginbfchar") || !s.contains("BT") {
             continue;
         }
@@ -2301,7 +2312,7 @@ pub fn import_pdf_to_docx_bytes(data: &[u8]) -> Result<Vec<u8>, Error> {
                     while i < bytes.len() && (bytes[i].is_ascii_digit() || bytes[i] == b'.') {
                         i += 1;
                     }
-                    if let Ok(num_str) = std::str::from_utf8(&bytes[start..i]) {
+                    if let Ok(num_str) = std::str::from_utf8(&bytes[start..i]) { // #499: text, RTF, HTML or PDF, not an OOXML part.
                         if let Ok(v) = num_str.parse::<f32>() {
                             last_num = Some(v);
                         }

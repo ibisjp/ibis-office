@@ -607,11 +607,7 @@ impl BaseEditor {
         if doc.watermark.as_ref() == Some(&watermark) && doc.section_watermarks.is_empty() {
             return true;
         }
-        let mut commands = Vec::new();
-        if doc.header.is_empty() && ibis_doc_model::flow_command::resolved_part(doc, 0, ibis_doc_model::PartKind::Header).is_empty() {
-            commands.extend(self.add_header_commands(false));
-        }
-        commands.push(ibis_doc_model::FlowCommand::SetWatermark { watermark: Some(watermark), sections: Vec::new() });
+        let commands = ibis_formats::builtin_styles::watermark_commands(doc, Some(watermark));
         if self.run_flow(commands, cx) {
             if let Some(p) = self.doc_state_mut().and_then(|s| s.helper.watermark.as_mut()) {
                 p.applied = true;

@@ -210,7 +210,10 @@ impl BaseEditor {
         }
         let layout = {
             let p = self.presentation();
-            p.layouts.iter().find(|l| l.name == "タイトルとコンテンツ" || l.name.eq_ignore_ascii_case("Title and Content")).or_else(|| p.layouts.get(1)).or_else(|| p.layouts.first()).map(|l| l.id) // i18n-ok（試験・ファイルの中の日本語のデータ）
+            // Those of the first slide's master: the file may list another one before it (K0509).
+            let master = p.slides.first().and_then(|s| s.layout).and_then(|l| p.layout(l)).and_then(|l| l.master);
+            let layouts = || p.layouts.iter().filter(move |l| master.is_none() || l.master == master);
+            layouts().find(|l| l.name == "タイトルとコンテンツ" || l.name.eq_ignore_ascii_case("Title and Content")).or_else(|| layouts().nth(1)).or_else(|| p.layouts.first()).map(|l| l.id) // i18n-ok（試験・ファイルの中の日本語のデータ）
         };
         let slide_id = self.document.ids().new_slide_id();
         let mut slide = self.new_slide(0, slide_id, layout);
@@ -278,6 +281,11 @@ impl BaseEditor {
             }
         }
         for (on, shape, first) in relink {
+            // Android draws no picture of a slide yet (`chrome::NOT_ON_ANDROID`): the card keeps its own, not a blank one.
+            if crate::shell::mobile_os::is_android_os() {
+                commands.push(Command::SetShapeLink { slide: on, shape, link: Some(SlideLink::Slide(first)) });
+                continue;
+            }
             let Some(frame) = self.presentation().slide(on).and_then(|s| s.shape(shape)).map(|s| s.frame) else { continue };
             let size = self.presentation().size_of(self.presentation().slide(first).unwrap_or_else(|| self.slide()));
             let png = self.slide_thumbnail_png(first, thumbnail_width(frame), size.height as f64 / size.width.max(1) as f64);

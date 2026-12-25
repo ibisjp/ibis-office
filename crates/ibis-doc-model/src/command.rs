@@ -266,10 +266,14 @@ pub enum EditError {
     NotText(ShapeId),
     /// The shape has no such property (a fill on a picture, no outline on a line).
     NotApplicable(ShapeId),
+    /// The change would take away or cut the rows or cells of a table in a text box.
+    TextBoxTable,
     /// The shape is part of another one (drawn over a chart) and is edited with it.
     Attached(ShapeId),
     /// A cell of a data table, which is changed as a whole.
     DataTablePart,
+    /// The range to sort holds merged cells, and not every cell of it is merged to one size: moving rows would take cells apart.
+    SortMergedCells,
     /// The workbook structure is protected.
     WorkbookProtected,
     /// テーブルを含むブックではユーザー設定のビューを使用できない.
@@ -303,9 +307,11 @@ impl std::fmt::Display for EditError {
             Self::LastSlide => write!(f, "a presentation keeps at least one slide"),
             Self::NotText(id) => write!(f, "shape {} has no text", id.0),
             Self::NotApplicable(id) => write!(f, "shape {} cannot take this change", id.0),
+            Self::TextBoxTable => write!(f, "the text box has a table: its rows and cells cannot be joined, cut or taken away with the text"),
             Self::ControlLocked => write!(f, "the content control is locked"),
             Self::Attached(id) => write!(f, "shape {} is part of another shape", id.0),
             Self::DataTablePart => write!(f, "a cell of a data table cannot be changed on its own"),
+            Self::SortMergedCells => write!(f, "the merged cells of the range to sort are not all of one size"),
             Self::WorkbookProtected => write!(f, "workbook structure is protected"),
             Self::CustomViewsDisabledByTable => write!(f, "custom views cannot be used in workbooks that contain tables"),
             Self::NotFound => write!(f, "item not found"),
@@ -1253,7 +1259,7 @@ fn history_budget() -> usize {
 }
 
 #[cfg(test)]
-thread_local! {
+ibis_tls::thread_local! {
     pub(crate) static TEST_HISTORY_BUDGET: std::cell::Cell<Option<usize>> = const { std::cell::Cell::new(None) };
 }
 
@@ -1271,7 +1277,7 @@ pub fn step_bytes(commands: &[Command]) -> usize {
 /// array of the model is written through it (`tests/undo_limit_rule.rs`).
 pub struct DebugBytes<'a>(pub &'a [u8]);
 
-thread_local! {
+ibis_tls::thread_local! {
     /// The bytes of the byte arrays written while a step is counted (`None`: no step is being counted).
     static COUNTED_BYTES: std::cell::Cell<Option<usize>> = const { std::cell::Cell::new(None) };
 }
@@ -1343,7 +1349,7 @@ fn slide_bytes(slide: &Slide) -> usize {
         let _ = std::fmt::Write::write_fmt(&mut count, format_args!("{slide:#?}"));
         return count.0;
     }
-    thread_local! {
+    ibis_tls::thread_local! {
         static BLANK: std::sync::Arc<crate::sheet::Sheet> = std::sync::Arc::default();
     }
     let mut bare = slide.clone();
@@ -1372,7 +1378,7 @@ fn counted<T: std::fmt::Debug + ?Sized>(value: &T) -> usize {
 /// 12-07); its own name and place each time.
 fn context_bytes(context: &crate::sheet::SheetBookContext) -> usize {
     type Lists = (std::sync::Weak<[(String, crate::sheet::Cells)]>, std::sync::Weak<[crate::sheet::DefinedName]>, usize);
-    thread_local! {
+    ibis_tls::thread_local! {
         static COUNTED: std::cell::RefCell<std::collections::VecDeque<Lists>> = const { std::cell::RefCell::new(std::collections::VecDeque::new()) };
     }
     let same = |(sheets, names, _): &Lists| std::ptr::eq(sheets.as_ptr() as *const u8, std::sync::Arc::as_ptr(&context.sheets) as *const u8) && std::ptr::eq(names.as_ptr() as *const u8, std::sync::Arc::as_ptr(&context.defined_names) as *const u8) && sheets.strong_count() > 0 && names.strong_count() > 0;
@@ -1399,7 +1405,7 @@ fn sheet_bytes(slide: SlideId, sheet: &std::sync::Arc<crate::sheet::Sheet>) -> u
     // The last sheets counted: an edit counts the workbook's sheets as they were before it, which the edit before it left.
     const REMEMBERED: usize = 256;
     type Remembered = std::collections::VecDeque<(SlideId, std::sync::Weak<crate::sheet::Sheet>, usize)>;
-    thread_local! {
+    ibis_tls::thread_local! {
         static COUNTED: std::cell::RefCell<Remembered> = const { std::cell::RefCell::new(std::collections::VecDeque::new()) };
     }
     let context = context_bytes(&sheet.book_context);
@@ -1481,6 +1487,9 @@ pub struct Document {
     /// Counts every change of the document (a command applied, a mutable borrow of the presentation): a program that keeps a note of the document tells by it whether it is still
     /// what it was (the MCP link to the windows, #159).
     serial: u64,
+    /// Counts actual content edits (`execute` non-view-only, `amend_last`, `undo`, `redo`,
+    /// `retract_last`, `rollback_gesture`), excluding id allocation (`ids()`) and view-only commands.
+    edit_serial: u64,
 }
 
 /// What `Document` keeps while a gesture is open, to put the history back at `rollback_gesture`.
@@ -1537,12 +1546,18 @@ impl Document {
             gesture: None,
             gesture_serial: 0,
             serial: 0,
+            edit_serial: 0,
         }
     }
 
     /// A number that changes whenever the document does (not when it is only read).
     pub fn change_serial(&self) -> u64 {
         self.serial
+    }
+
+    /// A number that changes only on actual content edits (not layout id allocation or view-only commands).
+    pub fn edit_serial(&self) -> u64 {
+        self.edit_serial
     }
 
     /// Prevent document-changing commands for read-only import previews.
@@ -1704,6 +1719,7 @@ impl Document {
     /// Apply `commands` as one undo step. If any command fails, the ones
     /// before it are rolled back and the document is unchanged.
     pub fn execute(&mut self, commands: Vec<Command>) -> Result<(), EditError> {
+        crate::effect_trace::record(|| format!("execute {commands:?}"));
         // A change of the VIEW only (the view mode, a sheet's zoom, grid lines ...) is not an edit of the document (#331: Word, Excel and PowerPoint do not count it as a change, measured by
         // `scripts/corpus/k0331_office_view_recommend_win.ps1`): it is applied and is not an undo step, so the file is not unsaved because of it and the redo list stays. One rule for the three
         // screens: `Command::is_view_only`.
@@ -1723,8 +1739,9 @@ impl Document {
             Command::Sheet(edit @ (crate::SheetCommand::SetFormat{..}|crate::SheetCommand::Insert{..}|crate::SheetCommand::Delete{..}|crate::SheetCommand::ClearFormats{..}|crate::SheetCommand::InsertOrDeleteCells{..})) => Some(edit.clone()),
             _ => None,
         }).collect();
-        let inverses = self.apply_all(commands)?;
+        let inverses = self.apply_with_bound(commands)?;
         if !inverses.is_empty() {
+            self.edit_serial = self.edit_serial.wrapping_add(1);
             if self.clean_undo_len.is_some_and(|clean| clean > self.undo_len()) {
                 self.clean_undo_len = None;
             }
@@ -1747,13 +1764,15 @@ impl Document {
     /// example inserting a text box and typing its first text undo together.
     /// Starts a new step when there is none.
     pub fn amend_last(&mut self, commands: Vec<Command>) -> Result<(), EditError> {
+        crate::effect_trace::record(|| format!("amend {commands:?}"));
         if self.locked {
             return Err(EditError::ReadOnly);
         }
-        let mut inverses = self.apply_all(commands)?;
+        let mut inverses = self.apply_with_bound(commands)?;
         if inverses.is_empty() {
             return Ok(());
         }
+        self.edit_serial = self.edit_serial.wrapping_add(1);
         if self.clean_undo_len.is_some_and(|clean| clean >= self.undo_len()) {
             self.clean_undo_len = None;
         }
@@ -1806,6 +1825,7 @@ impl Document {
         }
         match self.apply_all(step.commands) {
             Ok(back) => {
+                self.edit_serial = self.edit_serial.wrapping_add(1);
                 // A step of before an open gesture goes: the gesture keeps what puts it back.
                 let at = self.undo_len();
                 if let Some(g) = self.gesture.as_mut().filter(|g| at < g.floor) {
@@ -1821,6 +1841,7 @@ impl Document {
     }
 
     pub fn undo(&mut self) -> bool {
+        crate::effect_trace::record(|| "undo".to_string());
         if self.locked {
             return false;
         }
@@ -1829,6 +1850,7 @@ impl Document {
         let Some(step) = self.pop_undo() else { return false };
         match self.apply_all(step.commands) {
             Ok(inverses) => {
+                self.edit_serial = self.edit_serial.wrapping_add(1);
                 self.push_redo(Step::new(inverses));
                 true
             }
@@ -1837,6 +1859,7 @@ impl Document {
     }
 
     pub fn redo(&mut self) -> bool {
+        crate::effect_trace::record(|| "redo".to_string());
         if self.locked {
             return false;
         }
@@ -1844,6 +1867,7 @@ impl Document {
         let Some(step) = self.pop_redo() else { return false };
         match self.apply_all(step.commands) {
             Ok(inverses) => {
+                self.edit_serial = self.edit_serial.wrapping_add(1);
                 self.push_undo(Step::new(inverses));
                 true
             }
@@ -1908,15 +1932,21 @@ impl Document {
         let Some(g) = self.gesture.take() else { return false };
         self.history_bytes -= g.bytes();
         let mut ok = true;
+        let mut rolled = false;
         while self.undo_len() > g.floor {
             let Some(step) = self.pop_undo() else { break };
+            rolled = true;
             ok &= self.apply_all(step.commands).is_ok();
         }
         for back in g.retracted.into_iter().rev() {
+            rolled = true;
             match self.apply_all(back.commands) {
                 Ok(inverses) => self.push_undo(Step::new(inverses)),
                 Err(_) => ok = false,
             }
+        }
+        if rolled {
+            self.edit_serial = self.edit_serial.wrapping_add(1);
         }
         if let Some(redo) = g.saved_redo {
             self.clear_redo();
@@ -1958,6 +1988,30 @@ impl Document {
             Some(clean) if clean > g.floor => None,
             other => other,
         };
+    }
+
+    /// `apply_all`, and what follows from it in a document with bound content controls (`bound_controls`): undone in the same step.
+    fn apply_with_bound(&mut self, commands: Vec<Command>) -> Result<Vec<Command>, EditError> {
+        let before = self.presentation.flow.as_deref().and_then(crate::bound_controls::state);
+        let mut inverses = self.apply_all(commands)?;
+        if let Some(before) = before
+            && let Some(doc) = self.presentation.flow.as_deref()
+        {
+            let more: Vec<Command> = crate::bound_controls::follow(&before, doc).into_iter().map(Command::Flow).collect();
+            if !more.is_empty() {
+                let mut undo = match self.apply_all(more) {
+                    Ok(undo) => undo,
+                    // Nothing half done: the edit is not made either.
+                    Err(err) => {
+                        self.apply_all(inverses)?;
+                        return Err(err);
+                    }
+                };
+                undo.append(&mut inverses);
+                return Ok(undo);
+            }
+        }
+        Ok(inverses)
     }
 
     /// Apply in order; return inverses in the order that undoes them.
@@ -2340,6 +2394,27 @@ mod tests {
         doc.undo();
         assert!(!doc.gesture_is_open(&mark));
         assert!(!doc.rollback_gesture(mark));
+    }
+
+    #[test]
+    fn edit_serial_tracks_content_edits_not_ids_or_presentation_mut() {
+        let (mut doc, slide, shape) = doc_with_box();
+        let s0 = doc.edit_serial();
+        let _ = doc.ids().new_shape_id();
+        let _ = doc.presentation_mut();
+        assert_eq!(doc.edit_serial(), s0, "ids() and presentation_mut() must not bump edit_serial");
+
+        move_by(&mut doc, slide, shape, 5);
+        let s1 = doc.edit_serial();
+        assert!(s1 > s0, "execute bumps edit_serial");
+
+        assert!(doc.undo());
+        let s2 = doc.edit_serial();
+        assert!(s2 > s1, "undo bumps edit_serial");
+
+        assert!(doc.redo());
+        let s3 = doc.edit_serial();
+        assert!(s3 > s2, "redo bumps edit_serial");
     }
 }
 

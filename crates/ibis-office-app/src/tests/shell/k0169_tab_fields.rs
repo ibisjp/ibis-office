@@ -525,8 +525,8 @@ fn t03_t06_t07_t09_representative() {
 pub(crate) fn audit(s: &mut Scenario, fmt: &str, name: &'static str) {
     let label = format!("{fmt}::{name}");
     s.settle();
-    let singles = s.update(|_, w, cx| crate::shell::text_field_registry::painted_fields(w, cx));
-    let multis = s.update(|_, w, cx| crate::shell::text_field_registry::painted_textareas(w, cx));
+    let singles = s.update_without_settle(|_, w, cx| crate::shell::text_field_registry::painted_fields(w, cx));
+    let multis = s.update_without_settle(|_, w, cx| crate::shell::text_field_registry::painted_textareas(w, cx));
     let is_code_editor = matches!(name, "sql_query_panel" | "query_editor");
 
     AUDIT_REPORT.with(|r| {
@@ -541,17 +541,16 @@ pub(crate) fn audit(s: &mut Scenario, fmt: &str, name: &'static str) {
     });
 
     for (idx, field) in singles.into_iter().enumerate() {
-        s.update(|_, w, cx| field.update(cx, |i, cx| i.focus(w, cx)));
+        s.update_without_settle(|_, w, cx| field.update(cx, |i, cx| i.focus(w, cx)));
         s.settle();
-        if !s.update(|_, w, cx| field.read(cx).focus_handle(cx).is_focused(w)) {
+        if !s.update_without_settle(|_, w, cx| field.read(cx).focus_handle(cx).is_focused(w)) {
             continue;
         }
-        let before_val = s.update(|_, _, cx| field.read(cx).value().to_string());
+        let before_val = s.update_without_settle(|_, _, cx| field.read(cx).value().to_string());
         let before_tabs = before_val.matches('\t').count();
         let before_h = focused_handle(s);
         s.key("tab");
-        s.settle();
-        let after_val = s.update(|_, _, cx| field.read(cx).value().to_string());
+        let after_val = s.update_without_settle(|_, _, cx| field.read(cx).value().to_string());
         let after_tabs = after_val.matches('\t').count();
         let moved = focused_handle(s) != before_h;
         let escaped = doc_has_focus(s);
@@ -572,17 +571,16 @@ pub(crate) fn audit(s: &mut Scenario, fmt: &str, name: &'static str) {
 
     if !is_code_editor {
         for (idx, area) in multis.into_iter().enumerate() {
-            s.update(|_, w, cx| area.update(cx, |i, cx| i.focus(w, cx)));
+            s.update_without_settle(|_, w, cx| area.update(cx, |i, cx| i.focus(w, cx)));
             s.settle();
-            if !s.update(|_, w, cx| area.read(cx).focus_handle(cx).is_focused(w)) {
+            if !s.update_without_settle(|_, w, cx| area.read(cx).focus_handle(cx).is_focused(w)) {
                 continue;
             }
-            let before_val = s.update(|_, _, cx| area.read(cx).value().to_string());
+            let before_val = s.update_without_settle(|_, _, cx| area.read(cx).value().to_string());
             let before_tabs = before_val.matches('\t').count();
             let before_h = focused_handle(s);
             s.key("tab");
-            s.settle();
-            let after_val = s.update(|_, _, cx| area.read(cx).value().to_string());
+            let after_val = s.update_without_settle(|_, _, cx| area.read(cx).value().to_string());
             let after_tabs = after_val.matches('\t').count();
             let moved = focused_handle(s) != before_h;
             let escaped = doc_has_focus(s);

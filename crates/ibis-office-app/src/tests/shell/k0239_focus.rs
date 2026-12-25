@@ -509,14 +509,14 @@ fn t16_reveal_rule() {
 pub(crate) fn audit(s: &mut Scenario, fmt: &str, name: &str) {
     let label = format!("{fmt}::{name}");
     s.size(1200., 420.);
-    s.update(|e, _, cx| {
+    s.update_without_settle(|e, _, cx| {
         e.dialog.bounds = None;
         cx.notify();
     });
     s.settle();
-    let fields = s.update(|_, w, cx| crate::shell::text_field_registry::painted_fields(w, cx));
+    let fields = s.update_without_settle(|_, w, cx| crate::shell::text_field_registry::painted_fields(w, cx));
     // Keep only fields actually painted inside the current window viewport / container.
-    let active_field = s.update(|_, w, cx| {
+    let active_field = s.update_without_settle(|_, w, cx| {
         let vp = w.viewport_size();
         fields.into_iter().find(|f| {
             let b = f.read(cx).input_bounds();
@@ -531,15 +531,15 @@ pub(crate) fn audit(s: &mut Scenario, fmt: &str, name: &str) {
     AUDIT_REPORT.with(|r| r.borrow_mut().with_fields += 1);
 
     // Focus the first registered field in this container.
-    s.update(|_, w, cx| field.update(cx, |i, cx| i.focus(w, cx)));
+    s.update_without_settle(|_, w, cx| field.update(cx, |i, cx| i.focus(w, cx)));
     s.settle();
-    if s.update(|_, w, cx| crate::shell::text_field_registry::focused_field(w, cx)).is_none() {
+    if s.update_without_settle(|_, w, cx| crate::shell::text_field_registry::focused_field(w, cx)).is_none() {
         s.size(1200., 720.);
         return;
     }
 
     // K0239 T7: if its scrolling container overflows, wheel down and confirm it stays over 15 frames.
-    if let Some(scroll) = s.update(|_, w, cx| crate::shell::text_field_registry::focused_scrolls(w, cx)).into_iter().next() {
+    if let Some(scroll) = s.update_without_settle(|_, w, cx| crate::shell::text_field_registry::focused_scrolls(w, cx)).into_iter().next() {
         let max = f32::from(scroll.max_offset().y);
         if max > 40.0 {
             AUDIT_REPORT.with(|r| r.borrow_mut().overflowed += 1);
@@ -578,7 +578,7 @@ pub(crate) fn audit(s: &mut Scenario, fmt: &str, name: &str) {
     }
 
     // K0241 T19: click on a neutral background spot outside the field -> focus must leave the field.
-    s.update(|_, w, cx| field.update(cx, |i, cx| i.focus(w, cx)));
+    s.update_without_settle(|_, w, cx| field.update(cx, |i, cx| i.focus(w, cx)));
     s.settle();
     let click_at = s.with(|e, _| {
         if e.dialog.active {
@@ -589,11 +589,11 @@ pub(crate) fn audit(s: &mut Scenario, fmt: &str, name: &str) {
         }
     });
     if let Some(pos) = click_at {
-        let on_field = s.update(|_, w, cx| crate::shell::text_field_registry::focused_field_has(point(px(pos.0), px(pos.1)), w, cx)) == Some(true);
+        let on_field = s.update_without_settle(|_, w, cx| crate::shell::text_field_registry::focused_field_has(point(px(pos.0), px(pos.1)), w, cx)) == Some(true);
         if !on_field {
             s.click(pos);
             s.settle();
-            let still_focused = s.update(|_, w, cx| crate::shell::text_field_registry::focused_field(w, cx)).is_some();
+            let still_focused = s.update_without_settle(|_, w, cx| crate::shell::text_field_registry::focused_field(w, cx)).is_some();
             AUDIT_REPORT.with(|r| {
                 let mut r = r.borrow_mut();
                 if still_focused {

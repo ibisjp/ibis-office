@@ -45,6 +45,7 @@ const ALLOWED_RAW_BLANK_OPEN: &[&str] = &[
     // True new blank documents (presentation == blank baseline)
     "crates/ibis-office-shell/src/file_actions.rs",
     "crates/ibis-doc-service/src/tools_app.rs",
+    "crates/ibis-office-com/src/automation.rs", // `Workbooks.Add` of COM: an empty book, nothing is read into it
     // Immediate save() into real OOXML bytes (the blank Source is never returned as an Opened document)
     "crates/ibis-formats/src/hwpx.rs",
     "crates/ibis-formats/src/sbom_review.rs",

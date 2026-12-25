@@ -54,6 +54,8 @@ fn tap_text_under_the_dialog(s: &mut Scenario) {
 /// T1, T7, T8: with the keyboard closed (the ⌄), a dialog opened, a finger on the text under it (the close button's place), and the dialog closed: the keyboard is still closed and the platform is told
 /// "no text input"; a tap on the text afterwards asks for it (K0091).
 fn closed_stays_closed() {
+    // A phone (#459: on Windows, macOS and Linux a narrow window keeps its bars on top, a touch screen or not; the bars at the bottom are iOS's and Android's).
+    let _os = ForcedMobileOs::new();
     let mut s = document();
     press_hide(&mut s);
     assert!(keyboard_closed(&mut s) && !accepts(&mut s));
@@ -70,6 +72,8 @@ fn closed_stays_closed() {
 
 /// T2: by Esc, by the × and by the dialog's own close.
 fn every_way_of_closing() {
+    // A phone (#459: on Windows, macOS and Linux a narrow window keeps its bars on top, a touch screen or not; the bars at the bottom are iOS's and Android's).
+    let _os = ForcedMobileOs::new();
     for how in ["escape", "close"] {
         let mut s = document();
         press_hide(&mut s);
@@ -124,6 +128,9 @@ fn mobile_screen(s: &mut Scenario) {
 fn mobile_pivot_workbook() -> Scenario {
     let mut s = Scenario::open("test/editing/xlsx-pivot-not-refreshed.xlsx");
     mobile_screen(&mut s);
+    // A phone's 100% is 72 pixels an inch (#431); this is a phone's screen on the test's own system, whose 100% may be 96.
+    s.update(|e, window, cx| e.set_zoom(Some(72.0 / crate::shell::editor::SHEET_PX_PER_INCH_AT_100), window, cx));
+    s.settle();
     s.click_cell("A4");
     s.update(|e, _, cx| {
         e.set_touch_seen(true);

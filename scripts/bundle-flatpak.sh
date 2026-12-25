@@ -29,7 +29,7 @@ case "$ARCH" in
 esac
 
 REMAP="--remap-path-prefix=$HOME/.cargo/registry/src=crates.io --remap-path-prefix=$HOME/.cargo/git/checkouts=git --remap-path-prefix=$HOME/.rustup=rustup --remap-path-prefix=$(pwd)=."
-RUSTFLAGS="$REMAP" CARGO_TARGET_DIR=target/dist cargo build ${FLAGS[@]+"${FLAGS[@]}"} --locked -p ibis-office-app
+RUSTFLAGS="$REMAP" CARGO_TARGET_DIR=target/dist cargo build ${FLAGS[@]+"${FLAGS[@]}"} --locked -p ibis-office-app -p ibis-vba-runtime
 
 VERSION=$(awk -F'\t' '$1 == "Linux" { sub(/\r$/, "", $2); print $2 }' crates/build-version.txt)
 [[ -n $VERSION ]] || { echo "build-version.txt has no Linux line" >&2; exit 1; }
@@ -39,6 +39,7 @@ STAGE="$WORK/staged"
 rm -rf "$WORK"
 mkdir -p \
   "$STAGE/bin" \
+  "$STAGE/lib" \
   "$STAGE/share/applications" \
   "$STAGE/share/metainfo" \
   "$STAGE/share/mime/packages" \
@@ -46,6 +47,7 @@ mkdir -p \
   "$STAGE/share/doc/ibisOffice"
 
 strip -o "$STAGE/bin/ibisOffice" "target/dist/$PROFILE/ibisOffice"
+strip -o "$STAGE/lib/libibis_vba.so" "target/dist/$PROFILE/libibis_vba.so"
 
 # Desktop entry with Icon matching the Flatpak application ID (jp.ne.ibis.ibisOffice).
 sed 's/^Icon=ibisoffice$/Icon=jp.ne.ibis.ibisOffice/' \
@@ -86,8 +88,8 @@ cp crates/ibis-office-app/linux/jp.ne.ibis.ibisOffice.yml "$WORK/jp.ne.ibis.ibis
   flatpak-builder --force-clean --repo=repo build-dir jp.ne.ibis.ibisOffice.yml
 )
 
-# Verify that no shared libraries (.so) were bundled into /app.
-so_files=$(find "$WORK/build-dir/files" -name '*.so' -o -name '*.so.*' || true)
+# Verify that no unexpected external shared libraries (.so) were bundled into /app (only ibisOffice's own libibis_vba.so is allowed).
+so_files=$(find "$WORK/build-dir/files" \( -name '*.so' -o -name '*.so.*' \) ! -path '*/lib/libibis_vba.so' || true)
 if [[ -n "$so_files" ]]; then
   echo "STOP: unexpected shared libraries found in Flatpak /app:" >&2
   echo "$so_files" >&2

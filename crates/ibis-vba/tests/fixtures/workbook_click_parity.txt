@@ -1,0 +1,9 @@
+Private Sub Workbook_SheetBeforeDoubleClick(ByVal Sh As Object, ByVal Target As Range, Cancel As Boolean)
+    If Target.Row = 3 Then Err.Raise 5
+    Sh.Range("D1") = Sh.Range("C1").Value2 & ":" & CStr(Cancel)
+    If Target.Row = 2 Then Cancel = False
+End Sub
+
+Private Sub Workbook_SheetBeforeRightClick(ByVal Sh As Object, ByVal Target As Range, Cancel As Boolean)
+    Sh.Range("F1") = Sh.Range("E1").Value2 & ":" & CStr(Cancel)
+End Sub

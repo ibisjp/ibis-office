@@ -65,6 +65,10 @@ impl BaseEditor {
 
     /// Open the panel, bring it back to the front if another panel is covering it, or close it when it is currently in front (the title row's button, the menu row and the key).
     pub fn toggle_ai_panel(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        // Not by any way in where the edition has no assistant (K0301); in the browser without a host the panel still says so.
+        if !crate::mobile_os::has_online_features() {
+            return;
+        }
         if self.ai_panel_is_open() {
             self.close_right_pane(window, cx);
             return;

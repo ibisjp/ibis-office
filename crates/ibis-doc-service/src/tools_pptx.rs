@@ -674,13 +674,13 @@ fn list_layouts(service: &mut Service, args: &Value) -> Result<Value, ToolError>
     Ok(json!({ "layouts": layouts }))
 }
 
-/// The layout a tool argument names: its number from 1 or its name (the first when `text` is none).
+/// The layout a tool argument names: its number from 1 or its name (the first of the first slide's master when `text` is none).
 pub(crate) fn find_layout<'a>(current: &'a Presentation, text: Option<&str>) -> Result<&'a ibis_doc_model::Layout, ToolError> {
     Ok(match text {
-        None => &current.layouts[0],
+        None => current.layouts_in_use_first().next().ok_or_else(|| ToolError::new("unsupported_operation", "the presentation has no layout to make a slide from"))?,
         Some(text) => match text.trim().parse::<usize>() {
             Ok(n) => n.checked_sub(1).and_then(|i| current.layouts.get(i)).ok_or_else(|| ToolError::new("out_of_range", format!("layout {n}; the presentation has {}", current.layouts.len())))?,
-            Err(_) => current.layouts.iter().find(|l| l.name == text).or_else(|| current.layouts.iter().find(|l| l.name.eq_ignore_ascii_case(text))).ok_or_else(|| ToolError::invalid(format!("no layout named {text}")))?,
+            Err(_) => current.layouts_in_use_first().find(|l| l.name == text).or_else(|| current.layouts_in_use_first().find(|l| l.name.eq_ignore_ascii_case(text))).ok_or_else(|| ToolError::invalid(format!("no layout named {text}")))?,
         },
     })
 }
@@ -980,7 +980,8 @@ fn insert_picture(service: &mut Service, args: &Value) -> Result<Value, ToolErro
     let shape_n = open.document.ids().new_shape_id();
     let mut shape_picture = ibis_doc_model::Picture::new(media);
     shape_picture.name = format!("Picture {}", shape_n.0);
-    let shape = Shape::new(shape_n, EmuRect::new(emu(x), emu(y), emu(w), emu(h)), ShapeKind::Picture(shape_picture));
+    let mut shape = Shape::new(shape_n, EmuRect::new(emu(x), emu(y), emu(w), emu(h)), ShapeKind::Picture(shape_picture));
+    picture.turn.turn(&mut shape);
     let index = slide_at(presentation_of(open)?, number)?.shapes.len();
     pptx_edit(service, id, vec![Command::InsertShape { slide, shapes: vec![(index, shape)] }, Command::SetAspectLocked { slide, shape: shape_n, locked: true }], json!({ "shape": shape_n.0, "x": x, "y": y, "width": w, "height": h }))
 }

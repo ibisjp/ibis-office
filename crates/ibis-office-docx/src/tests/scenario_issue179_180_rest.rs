@@ -6,7 +6,6 @@
 //! or a table (A4, 72 pt margins, compatibility mode 15, ＭＳ 明朝 10.5 pt unless a test says so) and compares positions with Word's.
 
 use super::flow_layout::{Item, Pagination};
-use crate::ext::*;
 use crate::shell::scenario::Scenario;
 
 pub(crate) fn all() -> Vec<(&'static str, fn())> {
@@ -61,8 +60,8 @@ pub(super) fn mincho() -> String {
 }
 
 pub(super) fn pages_of(file: &str) -> std::sync::Arc<Pagination> {
-    let mut s = Scenario::open(file);
-    s.with(|e, _| super::flow_layout::pages(e.flow().expect("a document"), &e.resources))
+    // (Windows Word's: `pages_as_windows_word`.)
+    super::issue191_tests::pages_as_windows_word(&mut Scenario::open(file))
 }
 
 pub(super) fn near(a: f32, b: f32, tol: f32, what: &str) {

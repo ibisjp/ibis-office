@@ -1,5 +1,5 @@
 # ibisOffice UI text (French) : xlsx. clé<TAB>texte (shell/i18n.rs).
-xlsx.sort	Trier la plage
+xlsx.sort	Trier par ordre croissant
 xlsx.delete-row	Supprimer la ligne
 xlsx.delete-column	Supprimer la colonne
 xlsx.delete-cells	Supprimer les cellules…
@@ -645,6 +645,7 @@ xlsx.sparkline-date-axis-menu	Axe des dates
 xlsx.sparkline-date-axis-on	Utiliser un axe de dates
 xlsx.sparkline-date-axis-off	Axe général (espacement égal)
 xlsx.protect-workbook	Protéger le classeur…
+xlsx.read-only-recommended	Lecture seule recommandée
 xlsx.unprotect-workbook	Ôter la protection du classeur…
 _xlsx.protect-structure-and-windows	Protéger la structure et les fenêtres
 _xlsx.protect	Protéger
@@ -1146,6 +1147,7 @@ _xlsx.name-solid	{name} (uni)
 _xlsx.name-reverse	{name} (inverse)
 _xlsx.could-not-create-the-folder-e	Impossible de créer le dossier : {e}
 _xlsx.could-not-save-the-template-e	Impossible d'enregistrer le modèle : {e}
+_xlsx.could-not-delete-the-template-e	Impossible de supprimer le modèle : {e}
 _xlsx.template-name-was-saved	Le modèle « {name} » a été enregistré.
 _xlsx.could-not-load-the-template-e	Impossible de charger le modèle : {e}
 _xlsx.applied-template-name	Modèle « {name} » appliqué.
@@ -2766,6 +2768,11 @@ xlsx.cf.edit-title	Modifier la règle de mise en forme conditionnelle
 
 
 xlsx.sort-level.edit	Modifier la condition de tri
+xlsx.sort-ask.title	Choisir la plage à trier
+xlsx.sort-ask.message	Des données se trouvent à côté des cellules sélectionnées. Que voulez-vous trier ?
+xlsx.sort-ask.expand	Trier aussi les données voisines
+xlsx.sort-ask.selection	Trier uniquement les cellules sélectionnées
+xlsx.sort-merged	Impossible de trier cette plage, car ses cellules fusionnées n'ont pas toutes la même taille. Annulez la fusion ou fusionnez toutes les cellules de la plage à la même taille.
 
 xlsx.sort.has-header	Utiliser la première ligne comme en-têtes
 
@@ -3287,3 +3294,60 @@ xlsx.ods-unkept.pivot-tables	tableaux croisés dynamiques
 xlsx.xls-unkept.cells-out-of-range	cellules au-delà de 65 536 lignes ou 256 colonnes
 xlsx.xls-unkept.sparklines	graphiques sparkline
 xlsx.xls-unkept.tables	tableaux
+xlsx.apply-medical-master	Nommer les codes de la facture depuis un référentiel…
+xlsx.medical-master.not-receipt	Ce classeur n’est pas une facture ouverte (RECEIPTC.UKE). Les noms sont donnés sur la feuille de détail d’un classeur ouvert depuis une facture.
+xlsx.medical-master.no-names	Le fichier choisi ne contient aucune paire code et nom (choisissez un CSV ou un TSV avec le code en première colonne et le nom en deuxième). Rien n’a été modifié.
+xlsx.medical-master.no-match	Le référentiel ne contient aucun code de cette facture (hors ceux qui ont déjà le même nom). Rien n’a été modifié.
+xlsx.medical-master.applied	{count} lignes nommées depuis le référentiel.
+xlsx.medical-master.read-failed	Impossible de lire le fichier : {error}
+xlsx.medical-data-check	Vérifier la qualité des données médicales…
+xlsx.medical-check.clean	Aucune date écrite dans une ère japonaise et aucun nom écrit avec des caractères variants n’ont été trouvés.
+xlsx.medical-check.found	Cellules à vérifier : {count}
+xlsx.medical-check.era-heading	Dates écrites dans une ère japonaise (dans le calendrier occidental, d’autres systèmes peuvent les lire) :
+xlsx.medical-check.variant-heading	Noms écrits avec des caractères variants (il peut s’agir de la même personne) :
+xlsx.medical-check.hidden	 (feuille masquée)
+xlsx.medical-check.more	{count} de plus
+xlsx.vba.runtime-unavailable-title	Environnement d’exécution VBA indisponible
+xlsx.vba.runtime-unavailable	L’environnement d’exécution VBA (ibis_vba) est introuvable ou sa version ne correspond pas. Veuillez réinstaller ibisOffice.
+xlsx.infobar.vba.title	Avertissement de sécurité
+xlsx.infobar.vba.message	Les macros ont été désactivées. Ne les activez que si vous faites confiance à ce classeur.
+xlsx.infobar.vba.enable	Activer les macros
+xlsx.infobar.vba-adodb.title	Avertissement de connexion de données externe
+xlsx.infobar.vba-adodb.message	Une macro a tenté de se connecter à une base de données hors du dossier du classeur.
+xlsx.infobar.vba-adodb.allow	Autoriser la connexion externe
+xlsx.open-vba-editor	Éditeur Visual Basic…
+xlsx.open-vba-macros	Macros VBA…
+xlsx.record-macro	Enregistrer une macro
+xlsx.stop-recording-macro	Arrêter l'enregistrement
+xlsx.vba.editor-title	Éditeur Visual Basic
+xlsx.vba.macros-title	Macros VBA
+xlsx.vba.module	Module VBA
+xlsx.vba.code	Code source
+xlsx.vba.procedure	Procédure
+xlsx.vba.run	Exécuter
+xlsx.vba.save-project	Enregistrer le projet
+xlsx.vba.add-module	Ajouter un module
+xlsx.vba.delete-module	Supprimer le module
+xlsx.vba.complete	Complétion du code
+xlsx.vba.module-actions	Actions du module
+xlsx.vba.immediate	Sortie immédiate
+xlsx.vba.diagnostics	Analyse syntaxique
+xlsx.vba.no-errors	Aucune erreur de syntaxe
+xlsx.vba.debug-start	Démarrer le débogage
+xlsx.vba.debug-step-in	Pas à pas détaillé
+xlsx.vba.debug-step-over	Pas à pas principal
+xlsx.vba.debug-continue	Continuer
+xlsx.vba.debug-stop	Arrêter
+xlsx.vba.debug-breakpoint	Ligne du point d'arrêt
+xlsx.vba.debug-watch	Évaluer l'expression
+xlsx.vba.debug-eval	Évaluer
+xlsx.vba.debug-locals	Variables locales
+xlsx.vba.sqlite-db	Base de données SQLite
+xlsx.vba.record-started	Enregistrement de la macro démarré
+xlsx.vba.record-stopped	Enregistrement de la macro arrêté
+xlsx.vba.save-as-xlsm-notice	Enregistrez en tant que classeur prenant en charge les macros (.xlsm) pour conserver les macros VBA.
+xlsx.vba.project-saved	Projet VBA enregistré dans le classeur
+xlsx.vba.read-only-blocked	Impossible de modifier ou d'enregistrer des macros dans un classeur en lecture seule.
+xlsx.vba.no-macros	Aucune macro exécutable disponible
+xlsx.vba.macros-disabled	La macro ne peut pas être exécutée, car les macros de ce classeur sont désactivées. Si vous faites confiance au classeur, cliquez sur « {enable} » dans la barre d’avertissement, puis relancez-la.
+xlsx.vba.userform-title	Formulaire utilisateur

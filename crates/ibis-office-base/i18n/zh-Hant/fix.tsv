@@ -182,6 +182,7 @@ fix.help-panels.sample	範例
 fix.help-panels.urgent	緊急
 fix.help-panels.silver	銀色
 docx.style.new	新增樣式…
+docx.style.menu	樣式功能表
 fix.style-new.new-style	新增樣式
 fix.style-new.paragraph	段落
 fix.style-new.style-based	樣式基礎
@@ -209,8 +210,11 @@ fix.symbols.circled-numbers-units	圈圈數字與單位
 fix.symbols.symbols-special-characters	符號與特殊字元
 about.version	版本 {version}
 about.license	以 AGPL-3.0-only 或商業授權提供。
+about.privacy	隱私權政策
 about.hwp-spec-credit	HWP 匯入是依據 Hancom 公開的規格製作。
 about.update-available	有新版本可用。
+about.downloaded-licenses	已下載項目的授權條款
+about.licenses	隨附元件的授權
 fix.picture-panel.rotate-flip	旋轉與翻轉
 fix.picture-panel.rotate-left-90	向左旋轉 90°
 fix.picture-panel.rotate-right-90	向右旋轉 90°
@@ -471,6 +475,7 @@ fix.update.no	否
 fix.update.failed	無法更新 ibisOffice。
 fix.update.failed.detail	請從下載頁面重新下載並安裝：{url}
 fix.update.translocated.detail	將 ibisOffice.app 移至「應用程式」資料夾後重新開啟，即可自動更新。
+fix.update.not-writable.detail	沒有寫入權限。請聯絡管理員。
 fix.update.setting	啟動時檢查更新
 fix.update.setting.note	若有較新的版本，ibisOffice 會下載並詢問是否更新。
 fix.update.log-path	更新記錄：{log}

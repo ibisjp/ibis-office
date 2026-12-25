@@ -285,6 +285,7 @@ pub fn new_freehand_shape(
         guides: Vec::new(),
         paths: vec![path],
         text_rect: None,
+        ..Default::default()
     };
     let geom = FormulaGeometry {
         preset: None,
@@ -838,55 +839,7 @@ fn rasterize_svg_to_png(svg_bytes: &[u8], (w, h): (u32, u32)) -> Option<(Vec<u8>
     Some((png, (rw, rh)))
 }
 
-/// Read EXIF Orientation tag (1..=8) from a JPEG APP1 segment if present.
-fn jpeg_exif_orientation(data: &[u8]) -> Option<u16> {
-    let mut i = 2usize;
-    while i + 4 <= data.len() {
-        if data[i] != 0xff {
-            i += 1;
-            continue;
-        }
-        let marker = data[i + 1];
-        if marker == 0xda || marker == 0xd9 {
-            break;
-        }
-        if marker == 0xd8 || marker == 0x01 || (0xd0..=0xd7).contains(&marker) {
-            i += 2;
-            continue;
-        }
-        let len = ((data[i + 2] as usize) << 8) | data[i + 3] as usize;
-        if len < 2 || i + 2 + len > data.len() {
-            break;
-        }
-        if marker == 0xe1 && len >= 16 && data.get(i + 4..i + 10) == Some(b"Exif\0\0") {
-            let tiff = &data[i + 10..i + 2 + len];
-            let le = match tiff.get(0..2) {
-                Some(b"II") => true,
-                Some(b"MM") => false,
-                _ => return None,
-            };
-            let u16_at = |o: usize| -> Option<u16> {
-                let b: [u8; 2] = tiff.get(o..o + 2)?.try_into().ok()?;
-                Some(if le { u16::from_le_bytes(b) } else { u16::from_be_bytes(b) })
-            };
-            let u32_at = |o: usize| -> Option<u32> {
-                let b: [u8; 4] = tiff.get(o..o + 4)?.try_into().ok()?;
-                Some(if le { u32::from_le_bytes(b) } else { u32::from_be_bytes(b) })
-            };
-            let ifd0 = u32_at(4)? as usize;
-            let count = u16_at(ifd0)? as usize;
-            for idx in 0..count {
-                let entry = ifd0 + 2 + idx * 12;
-                if u16_at(entry)? == 0x0112 {
-                    return u16_at(entry + 8);
-                }
-            }
-            return None;
-        }
-        i += 2 + len;
-    }
-    None
-}
+pub use ibis_formats::photo::jpeg_exif_orientation;
 
 /// Detect media format from filename extension or magic header bytes (K0230 RV10).
 fn detect_picture_format(name: &str, data: &[u8]) -> ibis_doc_model::MediaFormat {

@@ -75,7 +75,7 @@ mod tests {
         slide.shapes.push(Shape { id: shape, frame: EmuRect::new(0, 0, 1000, 2000), rotation: 0, flip_h: false, flip_v: false, kind: ShapeKind::Sheet(Arc::new(sheet)), floating: None });
         p.slides.push(slide);
         p.workbook = Some(Arc::new(Workbook {
-            sheets: vec![crate::sheet::WorkbookSheet { name: "Sheet1".into(), state: Default::default(), slide: Some(id), hidden: None, other: false }],
+            sheets: vec![crate::sheet::WorkbookSheet { name: "Sheet1".into(), state: Default::default(), slide: Some(id), hidden: None, other: false, hidden_shapes: Vec::new() }],
             ..Default::default()
         }));
         (Document::new(p), id)

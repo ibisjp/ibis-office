@@ -459,7 +459,7 @@ pub fn sample(behaviours: &[AnimBehavior], ms: f64, b: PptBox) -> PresetState {
     sample_eased(behaviours, ms, b, (0, 0))
 }
 
-thread_local! {
+ibis_tls::thread_local! {
     /// The time between two pictures the caller draws (ms; 0: not known), for what a behaviour sees when it begins (see [`PictureInterval`]).
     static PICTURE_MS: std::cell::Cell<f64> = const { std::cell::Cell::new(0.0) };
 }

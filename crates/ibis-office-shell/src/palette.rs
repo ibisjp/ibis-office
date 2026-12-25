@@ -57,8 +57,13 @@ const PRESSED_LAYER_ALPHA: f32 = 0.12;
 
 /// The single pressed-button / pressed-row colour written to `theme.tokens.button_active` in [`apply_theme`]:
 /// black at 12 % over light surfaces, white at 12 % over dark surfaces (no OS branch).
-fn button_active_color() -> Hsla {
+pub(crate) fn button_active_color() -> Hsla {
     hsla(0.0, 0.0, if is_dark() { 1.0 } else { 0.0 }, PRESSED_LAYER_ALPHA)
+}
+
+/// The red of a window's close button under the pointer, as Windows has it.
+pub(crate) fn close_button_hover() -> Hsla {
+    rgb(0xe81123).into()
 }
 
 /// `top` (with its alpha) laid over the opaque `base`: the colour that shows, as the alpha compositing of a translucent cover.

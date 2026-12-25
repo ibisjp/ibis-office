@@ -4,32 +4,35 @@
 //! K0192: the widths of the columns of a table of 100 % with percent columns, against Word's (`test/fixtures/k0192-percent-columns/word.txt`: Word 16.0.20625 asked for the
 //! cells' widths by `scripts/corpus/k0192_percent_columns.ps1`; the documents by `k0192_percent_columns.py`: an `n` of 6 pt, cell margins of 5.4 pt, the cells shaded in turn).
 
+#[cfg(windows)]
 use std::path::PathBuf;
 
+#[cfg(windows)]
 use crate::docx_k0192_phase_h6::export_pdf_pages;
 
-/// The tables that are not as Word lays them out yet (`tasks/todo-docx.md`): words wider together than the text in mode 12 (Word's table runs out over the margin), a word over two columns
-/// that has room, the rest of less than 100 % when a percent column's word is wider than its share. One that becomes right is to be taken out.
-const LATER: &[&str] = &[
-    "least-45-45-12", "least-80-12", "least-pct-40-40-20-12", "only-50-50-45-12", "span-mix-12", "span-mix-15", "span-pct-12", "span-pct-over-12", "under-pct-25-30-12", "under-pct-25-30-15",
-];
+/// The tables that are not as Word lays them out yet (`tasks/todo-docx.md`). None now: the words wider together than the text in mode 12 (Word's table runs out over the margin), a word
+/// over two columns, and the rest of less than 100 % when a percent column's word is wider than its share are as Word's. One that goes wrong again is to be put here with the reason.
+#[cfg(windows)]
+const LATER: &[&str] = &[];
 
 /// The same of `more.tsv`, by its numbers; most are tables whose own width is in points (`half`) or `auto`, which are not laid out by the percents here.
+#[cfg(windows)]
 const MORE_LATER: &[&str] = &[
-    "N04-12", "N05-12", "N06-12", "N07-12", "N09-12", "N10-12", "N10-15", "N11-12", "N12-12", "N14-12", "N14-15", "P12-12",
-    "P13-12", "P14-12", "P15-12", "P16-12", "P17-12", "P21-12", "P22-12", "P22-15", "P23-12", "P24-12", "P32-12", "P32-15",
-    "P33-12", "P33-15", "P34-12", "P34-15", "P35-12", "P35-15", "P36-12", "P37-12", "P38-12", "P40-12", "P41-12", "P45-12",
-    "P47-12", "P48-12", "P49-12", "P50-12", "P51-12", "P52-12", "P53-12", "P54-12", "P55-12", "P56-12", "P56-15", "P57-12",
-    "P57-15", "P58-12", "P58-15", "P59-12", "P59-15", "P60-12", "P61-12", "P62-12", "P64-12", "P65-12", "P66-12", "P67-12",
-    "P67-15", "P68-12", "P69-12", "P70-12", "P70-15", "P71-12", "P72-12", "X24-12", "X24-15", "X25-12", "X25-15", "X26-12",
-    "X26-15", "X27-12", "X27-15", "X28-12", "X28-15", "X41-12", "X41-15", "X44-12", "X44-15", "X45-12", "X45-15",
+    "N14-12", "N14-15", "P32-12", "P32-15", "P33-12", "P33-15", "P34-12", "P34-15", "P35-12", "P35-15", "P36-12", "P37-12",
+    "P38-12", "P40-12", "P41-12", "P45-12", "P47-12", "P48-12", "P49-12", "P50-12", "P51-12", "P52-12", "P53-12", "P54-12",
+    "P55-12", "P56-12", "P56-15", "P57-12", "P57-15", "P58-12", "P58-15", "P59-12", "P59-15", "P60-12", "P61-12", "P62-12",
+    "P64-12", "P65-12", "P66-12", "P67-12", "P67-15", "P68-12", "P69-12", "P70-12", "P70-15", "P71-12", "P72-12", "X24-12",
+    "X24-15", "X25-12", "X25-15", "X26-12", "X26-15", "X27-12", "X27-15", "X28-12", "X28-15", "X41-12", "X41-15", "X44-12",
+    "X44-15", "X45-12", "X45-15",
 ];
 
+#[cfg(windows)]
 fn fixture(name: &str) -> PathBuf {
     PathBuf::from(concat!(env!("CARGO_MANIFEST_DIR"), "/../../test/fixtures/k0192-percent-columns")).join(name)
 }
 
 /// Word's widths: the table's name, its rows.
+#[cfg(windows)]
 fn word(mode: u32) -> Vec<(String, Vec<Vec<f32>>)> {
     let text = std::fs::read_to_string(fixture("word.txt")).expect("word.txt");
     let rows = |cells: &str| cells.split('|').map(|r| r.split_whitespace().map(|w| w.parse().expect("a width")).collect()).collect();
@@ -40,6 +43,7 @@ fn word(mode: u32) -> Vec<(String, Vec<Vec<f32>>)> {
 }
 
 /// The widths of the shaded cells of the PDF, by rows, in the order of the document.
+#[cfg(windows)]
 fn ours(docx: &[u8], tag: &str) -> Vec<Vec<f32>> {
     let mut rows: Vec<Vec<f32>> = Vec::new();
     for page in export_pdf_pages(docx, tag) {
@@ -59,11 +63,13 @@ fn ours(docx: &[u8], tag: &str) -> Vec<Vec<f32>> {
 }
 
 /// How far each table's cells are from Word's: the name, the most of its cells' differences, ours.
+#[cfg(windows)]
 fn differences(mode: u32) -> Vec<Difference> {
     compared(mode, &format!("pct{mode}.docx"), word(mode))
 }
 
 /// The same of the second set of tables (`more.tsv`, the test design's: `full`, `half` and `auto` tables, more words, `dxa` columns, `noWrap`, thick borders).
+#[cfg(windows)]
 fn more_differences(mode: u32) -> Vec<Difference> {
     let text = std::fs::read_to_string(fixture("more.tsv")).expect("more.tsv");
     let want = text.lines().filter(|l| !l.starts_with('#')).map(|l| l.split('\t').collect::<Vec<_>>()).filter(|c| c[1] == mode.to_string());
@@ -71,8 +77,10 @@ fn more_differences(mode: u32) -> Vec<Difference> {
     compared(mode, &format!("more{mode}.docx"), want.map(|c| (format!("{} {} {}", c[0], c[2], c[3]), rows(c[5]))).collect())
 }
 
+#[cfg(windows)]
 type Difference = (String, f32, Vec<Vec<f32>>);
 
+#[cfg(windows)]
 fn compared(mode: u32, file: &str, word: Vec<(String, Vec<Vec<f32>>)>) -> Vec<Difference> {
     let docx = std::fs::read(fixture(file)).expect("the fixture");
     let mut rows = ours(&docx, &format!("k0192_percent_{file}")).into_iter();
@@ -101,6 +109,7 @@ fn no_share_of_the_table_caps_a_column() {
 }
 
 /// Word's numbers are to 0.1 pt and its columns to 1/20 pt; a line of columns adds these up.
+#[cfg(windows)]
 const TOLERANCE: f32 = 0.3;
 
 #[test]
@@ -115,7 +124,7 @@ fn the_columns_beside_percents_are_words() {
 /// The tables of `LATER` and `MORE_LATER` too (`tasks/todo-docx.md`).
 #[test]
 #[cfg(windows)]
-#[ignore = "the tables of LATER are not as Word lays them out yet"]
+#[ignore = "the tables of MORE_LATER are not as Word lays them out yet"]
 fn every_table_is_words() {
     let first = [12, 15].into_iter().flat_map(differences).filter(|(_, far, _)| *far > TOLERANCE);
     let far: Vec<_> = first.chain([12, 15].into_iter().flat_map(more_differences).filter(|(_, far, _)| *far > MORE_TOLERANCE)).collect();
@@ -123,6 +132,7 @@ fn every_table_is_words() {
 }
 
 /// The test design's tolerance for a column (its tables are measured apart, with other borders and contents).
+#[cfg(windows)]
 const MORE_TOLERANCE: f32 = 1.5;
 
 #[test]

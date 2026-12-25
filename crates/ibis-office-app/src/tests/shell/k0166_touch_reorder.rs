@@ -36,6 +36,7 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
         ("shell::k0166_t8_mouse_drag_from_name_and_grip", t8_mouse_drag),
         ("shell::k0166_t9_second_finger_and_cancel_restore_row", t9_second_finger_and_cancel),
         ("shell::k0166_t10_grip_hit_area_meets_touch_control_size", t10_grip_hit_size),
+        ("shell::k0325_t03_a_grip_under_a_dialog_is_not_taken", k0325_t03),
     ]
 }
 
@@ -44,6 +45,8 @@ thread_local! {
     static TEST_ITEMS: RefCell<Vec<usize>> = RefCell::new(Vec::new());
     static TEST_SELECTED: Cell<Option<usize>> = const { Cell::new(None) };
     static TEST_DROPS: RefCell<Vec<String>> = RefCell::new(Vec::new());
+    /// The grips dragged by [`touch_drag_table_row`] that were not whole in their table (cut at its edge, or past it).
+    static CUT_GRIPS: RefCell<Vec<String>> = const { RefCell::new(Vec::new()) };
 }
 
 fn test_state() -> (TableState, RowDnd) {
@@ -191,6 +194,11 @@ fn name_point(dnd: &RowDnd, table: &'static str, index: usize) -> Point<Pixels> 
 /// Touch-drag row `from_idx`'s grip in `table` to `to`.
 fn touch_drag_table_row(s: &mut Scenario, table: &str, from_idx: usize, to: Point<Pixels>, label: &str) {
     let from = probe_grip_point(table, from_idx);
+    let grip = buttons::bounds(&format!("{table}-grip-{from_idx}")).unwrap_or_else(|| panic!("{label}: no grip"));
+    let surface = buttons::bounds(&format!("{table}-surface")).unwrap_or_else(|| panic!("{label}: no surface"));
+    if grip.origin.x < surface.origin.x || grip.right() > surface.right() {
+        CUT_GRIPS.with(|c| c.borrow_mut().push(format!("{label}: the grip {grip:?} in {surface:?}")));
+    }
     s.dispatch(vec![Scenario::finger_event(1, TouchPhase::Started, from)]);
     for step in 1..=6 {
         let t = step as f32 / 6.0;
@@ -200,7 +208,6 @@ fn touch_drag_table_row(s: &mut Scenario, table: &str, from_idx: usize, to: Poin
     }
     s.dispatch(vec![Scenario::finger_event(1, TouchPhase::Ended, to)]);
     s.settle();
-    let _ = label;
 }
 
 fn chart_series_names(s: &mut Scenario) -> Vec<String> {
@@ -443,6 +450,7 @@ fn t4_t5_scroll_and_tap() {
 /// T6 (R5): Every one of the 12 reorderable tables in `K0166-touch-reorder-table-grip.md` §2
 /// reorders row 1 above row 0 when dragged by its touch grip.
 fn t6_all_12_tables() {
+    CUT_GRIPS.with(|c| c.borrow_mut().clear());
     let _touch = touch_mode::ForcedTouch::new();
     let _probe = buttons::Probe::new();
 
@@ -554,6 +562,8 @@ fn t6_all_12_tables() {
         s.size(1200., 900.);
         s.update(|e, w, cx| {
             e.set_touch_seen(true);
+            // Drawn wider, as a user can: at the first width the columns, buttons and grip of touch mode do not fit, and the grip is past the window's edge, where no finger can reach (K0338).
+            e.sidebar_width = 420.;
             e.open_sort_panel(w, cx);
             cx.notify();
         });
@@ -574,6 +584,8 @@ fn t6_all_12_tables() {
         });
         assert!(before.len() >= 2 && before[0] != before[1], "5. sort levels distinct: {before:?}");
         let to = probe_upper_target("sort-levels-table", 0);
+        let (grip, width) = (probe_grip_point("sort-levels-table", 1), s.with(|e, _| e.sidebar_width));
+        assert!(grip.x < px(1200.), "setup: the grip {grip:?} is in the window, with a sidebar of {width}");
         touch_drag_table_row(&mut s, "sort-levels-table", 1, to, "5. sort-levels-table");
         let after: Vec<String> = s.with(|e, cx| {
             e.wb().sort_edit.as_ref().unwrap().levels.iter().map(|(inp, _)| inp.read(cx).value().to_string()).collect()
@@ -752,6 +764,9 @@ fn t6_all_12_tables() {
         let after = s.with(|e, _| e.selected_smartart_data().unwrap().4);
         assert_eq!(after, vec!["Second", "First", "Third"], "12. pptx-smartart-text-table reordered");
     }
+
+    let cut = CUT_GRIPS.with(|c| c.take());
+    assert!(cut.is_empty(), "every grip is whole in its table: {cut:#?}");
 }
 
 /// T7 (R6, D3): Cross-table touch drag from source tables that have `row_dnd` without explicit
@@ -910,4 +925,29 @@ fn t10_grip_hit_size() {
             row.size.height
         );
     }
+}
+
+/// K0325: a finger on what covers a grip (a menu over the panel) does not lift the row under it.
+fn k0325_t03() {
+    use crate::shell::chrome::{MenuEntry, MenuItem};
+    use std::sync::atomic::{AtomicU32, Ordering};
+    static PRESSED: AtomicU32 = AtomicU32::new(0);
+    let _probe = buttons::Probe::new();
+    let (mut s, _reset, _touch) = open_test_table(4, true);
+    let dnd = test_state().1;
+    let at = probe_grip_point("k0166-test-table", 1);
+    // (The menu's left edge is 40 pixels left of the grip, its first line at the grip's height.)
+    s.update(|e, w, cx| {
+        let line = MenuItem::new("k0325", "A line long enough to go over the grip").on(|_, _, _| {
+            PRESSED.fetch_add(1, Ordering::Relaxed);
+        });
+        e.open_popup_entries(vec![MenuEntry::Item(line)], point(at.x - px(40.), at.y - px(18.)), w, cx);
+    });
+    s.settle();
+    s.dispatch(vec![Scenario::finger_event(1, TouchPhase::Started, at)]);
+    assert_eq!(dnd.dragging(), None, "the row under the menu is not lifted");
+    s.dispatch(vec![Scenario::finger_event(1, TouchPhase::Ended, at)]);
+    s.settle();
+    assert_eq!(PRESSED.load(Ordering::Relaxed), 1, "setup: the menu's line was over the grip");
+    assert_eq!(TEST_ITEMS.with(|v| v.borrow().clone()), vec![1, 2, 3, 4], "the order is as it was");
 }

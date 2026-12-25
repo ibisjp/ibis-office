@@ -49,8 +49,10 @@ fn cards_grow_and_shrink() {
 pub(crate) fn summary() -> Vec<(&'static str, fn())> {
     vec![
         ("pptx::zoom_20261105_summary_zoom_makes_a_section_and_a_slide_and_follows_the_sections", summary_follows_sections),
+        ("pptx::k0509_a_summary_zoom_follows_the_slides_master_not_the_first_listed", summary_follows_the_slides_master),
         ("pptx::zoom_20261105_new_cards_are_saved_in_powerpoints_form", new_cards_round_trip),
         ("pptx::zoom_20261105_summary_grid_is_the_files", grid_is_the_files),
+        ("pptx::k0305_w15_android_keeps_a_zoom_cards_picture_when_the_slides_move", android_keeps_the_picture),
     ]
 }
 
@@ -67,6 +69,26 @@ fn sectioned() -> (Scenario, Vec<ibis_doc_model::SlideId>, Vec<String>) {
     s.update(|e, _, cx| e.run(vec![ibis_doc_model::Command::SetSections { sections: sections.clone() }], cx));
     let ids = sections.iter().map(|x| x.id.clone()).collect();
     (s, slides, ids)
+}
+
+/// K0509: a master no slide uses may be the file's first; the summary's slide has the layout of the first slide's master.
+fn summary_follows_the_slides_master() {
+    use ibis_doc_model::{Command, Layout, LayoutId, Master, MasterId};
+    let (mut s, _, ids) = sectioned();
+    let used = s.with(|e, _| e.presentation().masters[0].id);
+    s.update(move |e, _, cx| {
+        let p = e.presentation();
+        let id = MasterId(1_000_000);
+        let mut commands = vec![Command::InsertMaster { index: 0, master: Master { id, name: "Unused".into(), copy_of: Some(used) } }];
+        for (i, l) in p.layouts.iter().filter(|l| l.master == Some(used)).enumerate() {
+            commands.push(Command::InsertLayout { index: i, layout: Layout { id: LayoutId(1_000_001 + i as u64), copy_of: Some(l.id), master: Some(id), ..l.clone() } });
+        }
+        e.run(commands, cx);
+    });
+    assert_ne!(s.with(|e, _| e.presentation().layouts[0].master), Some(used), "setup: the unused master is the first");
+    s.update(|e, w, cx| e.insert_summary_zoom_for_sections(&[ids[1].clone()], w, cx));
+    let master = s.with(|e, _| e.presentation().slides[0].layout.and_then(|l| e.presentation().layout(l)).and_then(|l| l.master));
+    assert_eq!(master, Some(used));
 }
 
 fn summary_follows_sections() {
@@ -154,5 +176,35 @@ fn grid_is_the_files() {
     for (card, (x, y)) in grid.iter().zip(expect) {
         assert!((card.x - frame.x - x).abs() <= 2 && (card.y - frame.y - y).abs() <= 2, "{card:?}");
         assert!((card.width - 3_481_070).abs() <= 2 && (card.height - 1_958_102).abs() <= 2, "{card:?}");
+    }
+}
+
+/// K0305 A13: Android draws no picture of a slide, so a summary's card that goes to another slide keeps the picture it has (not a blank one), in the saved file too. A computer draws it again.
+fn android_keeps_the_picture() {
+    use ibis_doc_model::{Command, MediaFormat, ShapeKind};
+    for android in [false, true] {
+        let (mut s, slides, ids) = sectioned();
+        let cards = s.update(|e, w, cx| e.insert_summary_zoom_for_sections(&[ids[1].clone(), ids[2].clone()], w, cx));
+        let mut red = std::io::Cursor::new(Vec::new());
+        image::RgbaImage::from_pixel(32, 18, image::Rgba([200, 30, 30, 255])).write_to(&mut red, image::ImageFormat::Png).unwrap();
+        let red = red.into_inner();
+        s.update(|e, _, cx| {
+            let on = e.presentation().slides[0].id;
+            let media = e.document.ids().add_media(MediaFormat::Png, red.clone());
+            let Some(ShapeKind::Picture(mut picture)) = e.presentation().slides[0].shape(cards[1]).map(|sh| sh.kind.clone()) else { panic!("the card is a picture") };
+            picture.media = media;
+            e.run(vec![Command::SetShapeKind { slide: on, shape: cards[1], kind: Box::new(ShapeKind::Picture(picture)) }], cx);
+        });
+        // The first slide of section C moves behind the next one: the card of C goes to the new first slide.
+        let at = s.with(|e, _| e.presentation().slides.iter().position(|sl| sl.id == slides[2])).unwrap();
+        {
+            let _os = android.then(crate::shell::mobile_os::ForcedAndroidOs::new);
+            s.update(|e, _, cx| e.run(vec![Command::MoveSlide { slide: slides[2], index: at + 1 }], cx));
+        }
+        let saved = ibis_formats::read(&s.with(|e, _| e.current_bytes()).expect("saved")).unwrap();
+        assert_eq!(saved.slides[at + 1].shapes.len(), s.with(|e, _| e.presentation().slide(slides[2]).unwrap().shapes.len()), "setup: the slide moved");
+        assert_eq!(s.with(|e, _| e.presentation().slides[0].shape_links.get(&cards[1]).cloned()), Some(SlideLink::Slide(s.with(|e, _| e.presentation().slides[at].id))), "android {android}: the card goes to the new first slide");
+        let kept = saved.slides[0].shapes.iter().any(|sh| matches!(&sh.kind, ShapeKind::Picture(p) if saved.media(p.media).is_some_and(|m| m.data[..] == red[..])));
+        assert_eq!(kept, android, "android {android}: the card's own picture in the saved file");
     }
 }

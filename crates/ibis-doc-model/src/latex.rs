@@ -7,7 +7,7 @@
 //! `\alpha`, `\beta`, `\begin{matrix} ... \end{matrix}`) into a [`Math`] tree,
 //! and converts [`Math`] trees back to standard LaTeX math syntax.
 
-use crate::math::{FracKind, Math, stacked_by_default};
+use crate::math::{FracKind, Math, MathAlphabet, map_math_alphabet_char, stacked_by_default};
 
 /// Parse a LaTeX math string into a [`Math`] tree.
 /// The mark of a bar over the base (`m:bar` at the top, `\overline`): U+0305 is the accent (`m:acc`, `\bar`).
@@ -147,7 +147,7 @@ impl LatexParser {
         let cmd: String = self.chars[start..self.at].iter().collect();
         match cmd.as_str() {
             // Fractions
-            "frac" | "dfrac" | "tfrac" => {
+            "frac" | "dfrac" | "tfrac" | "cfrac" => {
                 let num = self.parse_required_arg();
                 let den = self.parse_required_arg();
                 Math::Frac {
@@ -189,7 +189,7 @@ impl LatexParser {
                 Math::Delimited {
                     open: "(".into(),
                     close: ")".into(),
-                    sep: String::new(),
+                    sep: "|".into(),
                     items: vec![Math::Frac {
                         num: Box::new(num),
                         den: Box::new(den),
@@ -224,22 +224,25 @@ impl LatexParser {
             "iint" => self.parse_nary("∬"),
             "iiint" => self.parse_nary("∭"),
             "oint" => self.parse_nary("∮"),
+            "oiint" => self.parse_nary("∯"),
+            "oiiint" => self.parse_nary("∰"),
             "bigcup" => self.parse_nary("⋃"),
             "bigcap" => self.parse_nary("⋂"),
             "bigvee" => self.parse_nary("⋁"),
             "bigwedge" => self.parse_nary("⋀"),
+            "bigoplus" => self.parse_nary("⨁"),
+            "bigotimes" => self.parse_nary("⨂"),
 
-            // Delimiters: \left ... \right
+            // Delimiters: \left ... \right and sized delimiters (\bigl...\bigr, \Bigl...\Bigr, \biggl...\biggr, \Biggl...\Biggr)
             "left" => {
                 self.skip_ws();
                 let open = self.parse_delim_char();
-                let inner = self.parse_row_until_right();
+                let inner = self.parse_row_until_close_cmd("right");
                 let close = self.parse_delim_char();
-                let sep = if open == "{" || open == "(" || open == "[" { "|".to_string() } else { String::new() };
                 Math::Delimited {
                     open,
                     close,
-                    sep,
+                    sep: "|".into(),
                     items: vec![clean_row(inner)],
                 }
             }
@@ -247,6 +250,28 @@ impl LatexParser {
                 // Encountered without left
                 let close = self.parse_delim_char();
                 Math::Text(close)
+            }
+            "bigl" | "Bigl" | "biggl" | "Biggl" => {
+                let close_cmd = match cmd.as_str() {
+                    "bigl" => "bigr",
+                    "Bigl" => "Bigr",
+                    "biggl" => "biggr",
+                    _ => "Biggr",
+                };
+                self.skip_ws();
+                let open = self.parse_delim_char();
+                let inner = self.parse_row_until_close_cmd(close_cmd);
+                let close = self.parse_delim_char();
+                Math::Delimited {
+                    open,
+                    close,
+                    sep: "|".into(),
+                    items: vec![clean_row(inner)],
+                }
+            }
+            "bigr" | "Bigr" | "biggr" | "Biggr" | "big" | "Big" | "bigg" | "Bigg" | "bigm" | "Bigm" | "biggm" | "Biggm" => {
+                let delim = self.parse_delim_char();
+                Math::Text(delim)
             }
 
             // Environments: \begin{...} ... \end{...}
@@ -305,14 +330,45 @@ impl LatexParser {
                 }
                 Math::Delimited { open: "⟨".into(), close: if closed { "⟩" } else { "" }.into(), sep: "|".into(), items: vec![clean_row(items)] }
             }
-            // An arrow over the base, stretched to its width (Word's `m:groupChr` at the top).
+            // Custom named operators (`\operatorname{tr}`, `\operatorname*{argmin}_{x}`, `\operatorname{Res}_{z=z_0}`, #403).
+            "operatorname" => {
+                let limits_under = if self.peek_non_ws() == Some('*') {
+                    self.at += 1;
+                    true
+                } else {
+                    false
+                };
+                let mut fname = self.parse_required_arg();
+                while let Some(c) = self.peek_non_ws().filter(|c| matches!(c, '_' | '^')) {
+                    self.at += 1;
+                    let script = self.parse_required_arg();
+                    fname = if c == '_' && limits_under && matches!(fname, Math::Text(_)) {
+                        Math::Mark { base: Box::new(fname), mark: script.linear(), over: false }
+                    } else {
+                        add_script(fname, c == '^', script)
+                    };
+                }
+                let arg = self.function_argument();
+                Math::Function { name: Box::new(fname), arg: Box::new(arg) }
+            }
+            // Stacked subscript lines (`\substack{i<n \\ j<m}`, #403): an equation array of rows.
+            "substack" => self.parse_substack(),
+            // An arrow or brace stretched over/under the base (Word's `m:groupChr`, #399, #403).
             "overrightarrow" => Math::Mark { base: Box::new(self.parse_required_arg()), mark: "→".into(), over: true },
             "overleftarrow" => Math::Mark { base: Box::new(self.parse_required_arg()), mark: "←".into(), over: true },
             "overleftrightarrow" => Math::Mark { base: Box::new(self.parse_required_arg()), mark: "↔".into(), over: true },
+            "underrightarrow" => Math::Mark { base: Box::new(self.parse_required_arg()), mark: "→".into(), over: false },
+            "underleftarrow" => Math::Mark { base: Box::new(self.parse_required_arg()), mark: "←".into(), over: false },
+            "underleftrightarrow" => Math::Mark { base: Box::new(self.parse_required_arg()), mark: "↔".into(), over: false },
+            "overbrace" => Math::Mark { base: Box::new(self.parse_required_arg()), mark: "⏞".into(), over: true },
+            "underbrace" => Math::Mark { base: Box::new(self.parse_required_arg()), mark: "⏟".into(), over: false },
+            // Extensible arrows with labels above (and optional `[below]`, #403): Word's `m:limUpp` / `m:limLow` over `→` / `←`.
+            "xrightarrow" => self.parse_xarrow("→"),
+            "xleftarrow" => self.parse_xarrow("←"),
 
             // Accents
             // (The mark is the combining character Word's `m:acc` holds: one tree for the formula, whichever way it came in: #398.)
-            "hat" => Math::Mark { base: Box::new(self.parse_required_arg()), mark: "\u{302}".into(), over: true },
+            "hat" | "widehat" => Math::Mark { base: Box::new(self.parse_required_arg()), mark: "\u{302}".into(), over: true },
             "vec" => Math::Mark { base: Box::new(self.parse_required_arg()), mark: "\u{20D7}".into(), over: true },
             // `\bar` is Word's accent (`m:acc` of U+0305), `\overline` its bar over the base (`m:bar`): measured with Word's LaTeX input (#398).
             "bar" => Math::Mark { base: Box::new(self.parse_required_arg()), mark: "\u{305}".into(), over: true },
@@ -321,24 +377,38 @@ impl LatexParser {
             "ddot" => Math::Mark { base: Box::new(self.parse_required_arg()), mark: "\u{308}".into(), over: true },
             "dddot" => Math::Mark { base: Box::new(self.parse_required_arg()), mark: "\u{20DB}".into(), over: true },
             "ddddot" => Math::Mark { base: Box::new(self.parse_required_arg()), mark: "\u{20DC}".into(), over: true },
-            "tilde" => Math::Mark { base: Box::new(self.parse_required_arg()), mark: "\u{303}".into(), over: true },
+            "tilde" | "widetilde" => Math::Mark { base: Box::new(self.parse_required_arg()), mark: "\u{303}".into(), over: true },
+            "acute" => Math::Mark { base: Box::new(self.parse_required_arg()), mark: "\u{301}".into(), over: true },
+            "grave" => Math::Mark { base: Box::new(self.parse_required_arg()), mark: "\u{300}".into(), over: true },
+            "check" => Math::Mark { base: Box::new(self.parse_required_arg()), mark: "\u{30C}".into(), over: true },
+            "breve" => Math::Mark { base: Box::new(self.parse_required_arg()), mark: "\u{306}".into(), over: true },
             "underline" => Math::Mark { base: Box::new(self.parse_required_arg()), mark: "\u{332}".into(), over: false },
 
-            // Text modes
-            "text" | "mathrm" | "mathbf" | "mathit" | "mathsf" | "mathtt" => {
+            // Mathematical alphabets (Unicode Mathematical Alphanumeric Symbols, #403)
+            "mathbf" => map_math_alphabet(self.parse_required_arg(), MathAlphabet::Bold),
+            "mathbb" => map_math_alphabet(self.parse_required_arg(), MathAlphabet::DoubleStruck),
+            "mathcal" | "mathscr" => map_math_alphabet(self.parse_required_arg(), MathAlphabet::Script),
+            "mathfrak" => map_math_alphabet(self.parse_required_arg(), MathAlphabet::Fraktur),
+
+            // Text / upright modes
+            "text" => {
                 let text = self.parse_required_arg_text();
                 Math::Text(text)
             }
+            "mathrm" | "mathit" | "mathsf" | "mathtt" => self.parse_required_arg(),
+
+            // Style switches (draw nothing of themselves, #403)
+            "displaystyle" | "textstyle" | "scriptstyle" | "scriptscriptstyle" => Math::Text(String::new()),
 
             // Spacing
             "quad" | "qquad" => Math::Text(" ".into()),
 
-            // Greek letters and math symbols
+            // Greek letters and math symbols; unknown commands kept verbatim with their `[...]` / `{...}` arguments (Q1 A, #403)
             _ => {
                 if let Some(symbol) = lookup_latex_symbol(&cmd) {
                     Math::Text(symbol.into())
                 } else {
-                    Math::Text(format!(r"\{cmd}"))
+                    self.parse_unknown_command(&cmd)
                 }
             }
         }
@@ -347,6 +417,7 @@ impl LatexParser {
     fn parse_nary(&mut self, op: &str) -> Math {
         let mut sub = None;
         let mut sup = None;
+        let mut stacked = stacked_by_default(op);
         while let Some(c) = self.peek_non_ws() {
             if c == '_' {
                 self.at += 1;
@@ -354,6 +425,12 @@ impl LatexParser {
             } else if c == '^' {
                 self.at += 1;
                 sup = Some(Box::new(self.parse_required_arg()));
+            } else if c == '\\' && self.looking_at("\\limits") {
+                self.at += 7;
+                stacked = true;
+            } else if c == '\\' && self.looking_at("\\nolimits") {
+                self.at += 9;
+                stacked = false;
             } else {
                 break;
             }
@@ -363,7 +440,101 @@ impl LatexParser {
             sub,
             sup,
             body: Box::new(Math::Row(Vec::new())),
-            stacked: stacked_by_default(op),
+            stacked,
+        }
+    }
+
+    /// Parse `\xrightarrow[below]{above}` or `\xleftarrow[below]{above}` (#403).
+    fn parse_xarrow(&mut self, arrow: &str) -> Math {
+        self.skip_ws();
+        let below = if self.peek() == Some('[') {
+            self.at += 1;
+            let inner = self.parse_row(&[']']);
+            if self.peek() == Some(']') {
+                self.at += 1;
+            }
+            Some(clean_row(inner))
+        } else {
+            None
+        };
+        let above = self.parse_required_arg();
+        let upper = Math::Mark { base: Box::new(Math::Text(arrow.to_string())), mark: above.linear(), over: true };
+        match below {
+            Some(b) => Math::Mark { base: Box::new(upper), mark: b.linear(), over: false },
+            None => upper,
+        }
+    }
+
+    /// Parse `\substack{row1 \\ row2 ...}` into a `Math::EqArray` (#403).
+    fn parse_substack(&mut self) -> Math {
+        self.skip_ws();
+        if self.peek() != Some('{') {
+            return Math::EqArray(vec![self.parse_required_arg()]);
+        }
+        self.at += 1;
+        let mut rows: Vec<Math> = Vec::new();
+        let mut current: Vec<Math> = Vec::new();
+        while let Some(c) = self.peek_non_ws() {
+            if c == '}' {
+                self.at += 1;
+                break;
+            }
+            if c == '\\' && self.peek_at(self.at + 1) == Some('\\') {
+                self.at += 2;
+                rows.push(clean_row(std::mem::take(&mut current)));
+                continue;
+            }
+            if let Some(atom) = self.parse_atom() {
+                current.push(self.attach_scripts(atom));
+            }
+        }
+        if !current.is_empty() || rows.is_empty() {
+            rows.push(clean_row(current));
+        }
+        Math::EqArray(rows)
+    }
+
+    /// Keep an unknown command verbatim together with any immediately following `[...]` and `{...}` argument groups (Q1 A, #403).
+    fn parse_unknown_command(&mut self, cmd: &str) -> Math {
+        let mut raw = format!(r"\{cmd}");
+        if cmd.is_empty() {
+            return Math::Text(raw);
+        }
+        loop {
+            let save = self.at;
+            self.skip_ws();
+            match self.peek() {
+                Some('[') => self.consume_balanced_group('[', ']', &mut raw),
+                Some('{') => self.consume_balanced_group('{', '}', &mut raw),
+                _ => {
+                    self.at = save;
+                    break;
+                }
+            }
+        }
+        Math::Text(raw)
+    }
+
+    fn consume_balanced_group(&mut self, open: char, close: char, out: &mut String) {
+        let mut depth = 0usize;
+        while let Some(c) = self.peek() {
+            out.push(c);
+            self.at += 1;
+            if c == '\\' {
+                if let Some(next) = self.peek() {
+                    out.push(next);
+                    self.at += 1;
+                }
+                continue;
+            }
+            if c == open {
+                depth += 1;
+            } else if c == close {
+                depth = depth.saturating_sub(1);
+                if depth == 0 {
+                    break;
+                }
+            }
         }
     }
 
@@ -406,7 +577,8 @@ impl LatexParser {
         }
     }
 
-    fn parse_row_until_right(&mut self) -> Vec<Math> {
+    fn parse_row_until_close_cmd(&mut self, close_cmd: &str) -> Vec<Math> {
+        let Some(_depth) = crate::depth::Depth::enter() else { return Vec::new() };
         let mut items = Vec::new();
         while let Some(c) = self.peek_non_ws() {
             if c == '\\' {
@@ -421,7 +593,7 @@ impl LatexParser {
                     }
                 }
                 let cmd: String = self.chars[start..self.at].iter().collect();
-                if cmd == "right" {
+                if cmd == close_cmd {
                     // Stop before consuming the delimiter char
                     break;
                 }
@@ -500,6 +672,18 @@ impl LatexParser {
             "vmatrix" => Math::Delimited {
                 open: "|".into(),
                 close: "|".into(),
+                sep: "|".into(),
+                items: vec![Math::Matrix(rows)],
+            },
+            "Vmatrix" => Math::Delimited {
+                open: "‖".into(),
+                close: "‖".into(),
+                sep: "|".into(),
+                items: vec![Math::Matrix(rows)],
+            },
+            "cases" => Math::Delimited {
+                open: "{".into(),
+                close: String::new(),
                 sep: "|".into(),
                 items: vec![Math::Matrix(rows)],
             },
@@ -598,9 +782,15 @@ impl LatexParser {
         if c == '{' {
             self.at += 1;
             let start = self.at;
+            let mut depth = 1usize;
             while let Some(d) = self.peek() {
-                if d == '}' {
-                    break;
+                if d == '{' {
+                    depth += 1;
+                } else if d == '}' {
+                    depth -= 1;
+                    if depth == 0 {
+                        break;
+                    }
                 }
                 self.at += 1;
             }
@@ -631,12 +821,70 @@ fn row_of(mut items: Vec<Math>) -> Math {
 fn merge_text(items: Vec<Math>) -> Vec<Math> {
     let mut out: Vec<Math> = Vec::new();
     for item in items {
-        match (out.last_mut(), item) {
-            (Some(Math::Text(a)), Math::Text(b)) => a.push_str(&b),
-            (_, item) => out.push(item),
-        }
+        push_merged(&mut out, item);
     }
     out
+}
+
+fn push_merged(out: &mut Vec<Math>, item: Math) {
+    let Some(_depth) = crate::depth::Depth::enter() else { return };
+    match item {
+        Math::Row(inner) => {
+            for sub in inner {
+                push_merged(out, sub);
+            }
+        }
+        Math::Text(b) if b.is_empty() => {}
+        Math::Text(b) => match out.last_mut() {
+            Some(Math::Text(a)) => a.push_str(&b),
+            _ => out.push(Math::Text(b)),
+        },
+        other => out.push(other),
+    }
+}
+
+/// Apply a mathematical alphabet (`\mathbf`, `\mathbb`, `\mathcal`, `\mathscr`, `\mathfrak`) recursively to all letters inside `math`.
+fn map_math_alphabet(math: Math, style: MathAlphabet) -> Math {
+    let Some(_depth) = crate::depth::Depth::enter() else { return math };
+    match math {
+        Math::Text(t) => Math::Text(t.chars().map(|c| map_math_alphabet_char(c, style)).collect()),
+        Math::Row(items) => Math::Row(items.into_iter().map(|m| map_math_alphabet(m, style)).collect()),
+        Math::Frac { num, den, kind } => Math::Frac {
+            num: Box::new(map_math_alphabet(*num, style)),
+            den: Box::new(map_math_alphabet(*den, style)),
+            kind,
+        },
+        Math::Script { base, sub, sup } => Math::Script {
+            base: Box::new(map_math_alphabet(*base, style)),
+            sub: sub.map(|b| Box::new(map_math_alphabet(*b, style))),
+            sup: sup.map(|b| Box::new(map_math_alphabet(*b, style))),
+        },
+        Math::Radical { degree, body } => Math::Radical {
+            degree: degree.map(|b| Box::new(map_math_alphabet(*b, style))),
+            body: Box::new(map_math_alphabet(*body, style)),
+        },
+        Math::Nary { op, sub, sup, body, stacked } => Math::Nary {
+            op,
+            sub: sub.map(|b| Box::new(map_math_alphabet(*b, style))),
+            sup: sup.map(|b| Box::new(map_math_alphabet(*b, style))),
+            body: Box::new(map_math_alphabet(*body, style)),
+            stacked,
+        },
+        Math::Delimited { open, close, sep, items } => Math::Delimited {
+            open,
+            close,
+            sep,
+            items: items.into_iter().map(|m| map_math_alphabet(m, style)).collect(),
+        },
+        Math::Function { name, arg } => Math::Function {
+            name: Box::new(map_math_alphabet(*name, style)),
+            arg: Box::new(map_math_alphabet(*arg, style)),
+        },
+        Math::Mark { base, mark, over } => Math::Mark { base: Box::new(map_math_alphabet(*base, style)), mark, over },
+        Math::Matrix(rows) => Math::Matrix(rows.into_iter().map(|r| r.into_iter().map(|c| map_math_alphabet(c, style)).collect()).collect()),
+        Math::EqArray(rows) => Math::EqArray(rows.into_iter().map(|r| map_math_alphabet(r, style)).collect()),
+        Math::Colored { color, body } => Math::Colored { color, body: Box::new(map_math_alphabet(*body, style)) },
+    }
 }
 
 fn add_script(base: Math, sup: bool, arg: Math) -> Math {
@@ -781,6 +1029,17 @@ pub const LATEX_SYMBOLS: &[(&str, &str, bool)] = &[
     ("hbar", "ℏ", true),
     ("propto", "∝", true),
     ("otimes", "⊗", true),
+    // Symbols from #403 (#399 follow-up: 252 complex formulas).
+    ("mid", "∣", true),
+    ("iff", "⟺", false),
+    ("land", "∧", true),
+    ("lor", "∨", true),
+    ("cong", "≅", true),
+    ("simeq", "≃", true),
+    ("parallel", "∥", true),
+    ("aleph", "ℵ", true),
+    ("imath", "ı", true),
+    ("twoheadrightarrow", "↠", true),
     ("dots", "…", false),
     ("cdots", "…", false),
     ("ldots", "…", false),

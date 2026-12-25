@@ -1,5 +1,5 @@
 # ibisOffice UI text (Korean): xlsx 담당. 키<TAB>문자(shell/i18n.rs).
-xlsx.sort	범위 정렬
+xlsx.sort	오름차순 정렬
 xlsx.delete-row	행 삭제
 xlsx.delete-column	열 삭제
 xlsx.delete-cells	셀 삭제…
@@ -645,6 +645,7 @@ xlsx.sparkline-date-axis-menu	날짜 축
 xlsx.sparkline-date-axis-on	날짜 축 사용
 xlsx.sparkline-date-axis-off	일반 축(간격 같음)
 xlsx.protect-workbook	통합 문서 보호…
+xlsx.read-only-recommended	읽기 전용 권장
 xlsx.unprotect-workbook	통합 문서 보호 해제…
 _xlsx.protect-structure-and-windows	구조 및 창 보호
 _xlsx.protect	보호
@@ -1142,6 +1143,7 @@ _xlsx.name-solid	{name}(단색)
 _xlsx.name-reverse	{name}(역순)
 _xlsx.could-not-create-the-folder-e	폴더를 만들 수 없습니다: {e}
 _xlsx.could-not-save-the-template-e	서식 파일을 저장할 수 없습니다: {e}
+_xlsx.could-not-delete-the-template-e	서식 파일을 삭제할 수 없습니다: {e}
 _xlsx.template-name-was-saved	서식 파일 “{name}”을(를) 저장했습니다.
 _xlsx.could-not-load-the-template-e	서식 파일을 불러올 수 없습니다: {e}
 _xlsx.applied-template-name	서식 파일 “{name}”을(를) 적용했습니다.
@@ -2749,6 +2751,11 @@ xlsx.cf.edit-title	조건부 서식 규칙 편집
 
 
 xlsx.sort-level.edit	정렬 조건 편집
+xlsx.sort-ask.title	정렬할 범위 확인
+xlsx.sort-ask.message	선택한 셀 옆에 데이터가 있습니다. 무엇을 정렬하시겠습니까?
+xlsx.sort-ask.expand	옆에 있는 데이터도 함께 정렬
+xlsx.sort-ask.selection	선택한 셀만 정렬
+xlsx.sort-merged	병합된 셀의 크기가 서로 달라 정렬할 수 없습니다. 병합을 해제하거나 범위의 모든 셀을 같은 크기로 병합하세요.
 
 xlsx.sort.has-header	첫 행을 머리글로 사용
 
@@ -3258,3 +3265,60 @@ xlsx.ods-unkept.pivot-tables	피벗 테이블
 xlsx.xls-unkept.cells-out-of-range	65,536행 또는 256열을 초과하는 셀
 xlsx.xls-unkept.sparklines	스파크라인
 xlsx.xls-unkept.tables	표
+xlsx.apply-medical-master	마스터로 청구 코드에 명칭 붙이기…
+xlsx.medical-master.not-receipt	이 통합 문서는 열린 청구서(RECEIPTC.UKE)가 아닙니다. 명칭은 청구서에서 연 통합 문서의 명세 시트에 붙입니다.
+xlsx.medical-master.no-names	선택한 파일에 코드와 명칭의 쌍이 없습니다(첫째 열에 코드, 둘째 열에 명칭이 있는 CSV 또는 TSV를 선택하세요). 아무것도 바꾸지 않았습니다.
+xlsx.medical-master.no-match	마스터에 이 청구서의 코드가 없습니다(이미 같은 명칭이 붙은 것은 제외). 아무것도 바꾸지 않았습니다.
+xlsx.medical-master.applied	마스터의 명칭을 붙인 행: {count}
+xlsx.medical-master.read-failed	파일을 읽을 수 없습니다: {error}
+xlsx.medical-data-check	의료 데이터 품질 검사…
+xlsx.medical-check.clean	일본 연호로 쓴 날짜와 이체자로 구별해 쓴 이름이 없습니다.
+xlsx.medical-check.found	확인할 셀: {count}개
+xlsx.medical-check.era-heading	일본 연호로 쓴 날짜(서기로 쓰면 다른 시스템도 읽을 수 있습니다):
+xlsx.medical-check.variant-heading	이체자로 구별해 쓴 이름(같은 사람일 수 있습니다):
+xlsx.medical-check.hidden	 (숨긴 시트)
+xlsx.medical-check.more	외 {count}건
+xlsx.vba.runtime-unavailable-title	VBA 런타임을 사용할 수 없습니다
+xlsx.vba.runtime-unavailable	VBA 런타임(ibis_vba)을 찾을 수 없거나 버전이 일치하지 않습니다. ibisOffice를 다시 설치해 주세요.
+xlsx.infobar.vba.title	보안 경고
+xlsx.infobar.vba.message	매크로가 비활성화되었습니다. 신뢰할 수 있는 통합 문서인 경우에만 활성화하세요.
+xlsx.infobar.vba.enable	매크로 사용
+xlsx.infobar.vba-adodb.title	외부 데이터 연결 경고
+xlsx.infobar.vba-adodb.message	매크로가 통합 문서 폴더 외부의 데이터베이스에 연결하려고 했습니다.
+xlsx.infobar.vba-adodb.allow	외부 연결 허용
+xlsx.open-vba-editor	Visual Basic 편집기…
+xlsx.open-vba-macros	매크로…
+xlsx.record-macro	매크로 기록
+xlsx.stop-recording-macro	기록 중지
+xlsx.vba.editor-title	Visual Basic 편집기
+xlsx.vba.macros-title	매크로
+xlsx.vba.module	모듈
+xlsx.vba.code	코드
+xlsx.vba.procedure	프로시저
+xlsx.vba.run	실행
+xlsx.vba.save-project	프로젝트 저장
+xlsx.vba.add-module	모듈 추가
+xlsx.vba.delete-module	모듈 삭제
+xlsx.vba.complete	코드 자동 완성
+xlsx.vba.module-actions	모듈 작업
+xlsx.vba.immediate	직접 실행 출력
+xlsx.vba.diagnostics	구문 진단
+xlsx.vba.no-errors	구문 오류가 없습니다
+xlsx.vba.debug-start	디버깅 시작
+xlsx.vba.debug-step-in	한 단계씩 코드 실행
+xlsx.vba.debug-step-over	프로시저 단위 실행
+xlsx.vba.debug-continue	계속
+xlsx.vba.debug-stop	중지
+xlsx.vba.debug-breakpoint	중단점 줄
+xlsx.vba.debug-watch	식 평가
+xlsx.vba.debug-eval	평가
+xlsx.vba.debug-locals	지역 변수
+xlsx.vba.sqlite-db	SQLite 데이터베이스
+xlsx.vba.record-started	매크로 기록이 시작되었습니다
+xlsx.vba.record-stopped	매크로 기록이 중지되었습니다
+xlsx.vba.save-as-xlsm-notice	VBA 매크로를 유지하려면 매크로 사용 통합 문서(.xlsm)로 저장하십시오.
+xlsx.vba.project-saved	VBA 프로젝트가 통합 문서에 저장되었습니다
+xlsx.vba.read-only-blocked	읽기 전용 통합 문서에서는 매크로를 편집하거나 저장할 수 없습니다.
+xlsx.vba.no-macros	실행 가능한 매크로가 없습니다
+xlsx.vba.macros-disabled	이 통합 문서의 매크로가 비활성화되어 있어 매크로를 실행할 수 없습니다. 통합 문서를 신뢰하는 경우 경고 표시줄에서 “{enable}”을(를) 누른 후 다시 실행하세요.
+xlsx.vba.userform-title	사용자 정의 폼

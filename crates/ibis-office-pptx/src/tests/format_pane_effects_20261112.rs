@@ -93,7 +93,7 @@ fn effects_persist() {
 /// K0107: the decoration and text sections are all expanded when the pane first opens; which are expanded is recorded in the settings
 /// (`view.shape-format.expanded-sections`, the same for the three screens) and a pane opened later starts from it.
 fn sections_expanded_and_remembered() {
-    use crate::shell::effect_editor::{expanded_sections, save_expanded_sections, EXPANDED_SETTING};
+    use crate::shell::effect_editor::{expanded_sections, save_expanded_section, EXPANDED_SETTING};
     ibis_office_base::settings::remove(EXPANDED_SETTING);
     let (mut s, _id) = fixture();
     let open = |s: &mut Scenario| s.with(|e, _| e.pptx().unwrap().sidebar_settings.as_ref().unwrap().effects.as_ref().unwrap().editor.open);
@@ -102,7 +102,8 @@ fn sections_expanded_and_remembered() {
     let mut now = [true; 8];
     now[2] = false;
     now[5] = false;
-    save_expanded_sections(&now);
+    save_expanded_section(2, false);
+    save_expanded_section(5, false);
     assert_eq!(expanded_sections(), now, "the setting reads back");
     assert!(ibis_office_base::settings::get(EXPANDED_SETTING).is_some_and(|v| v == "gradient,shadow,soft-edge,reflection,text-shadow,text-glow"));
     // Another shape's pane (a new editor) starts from the record.

@@ -1126,7 +1126,7 @@ pub(crate) fn origami(motion: (f64, f64), t: f32, w: f32, h: f32) -> Vec<Card> {
     cards
 }
 
-/// The brightness of each face of `CRANE` once the crane is folded, as a share of the flat slide's (measured values, an exception of `implimentationRule.md`'s 3D transitions): the median of the
+/// The brightness of each face of `CRANE` once the crane is folded, as a share of the flat slide's (measured values, an exception of `measuredConstantsRule.md`: 3D transitions): the median of the
 /// red channel of the pixels inside each face's outline (a 3 px grid of the outline in the 640 x 360 picture, read from the 1280 x 720 frame) in the frame of the folded crane, t = 7.66 s (frame 232
 /// at 1000/33 a second) of `w3_origami.mp4` (PowerPoint for Windows 16.0.20625, a red slide over a blue one): 218, 215, 211, 216, 208, 205 of 255 for the six faces of the slide's own colours (452, 610, 41, 1711,
 /// 754 and 243 pixels; each face's own spread 142 to 231 at the most), and 219, 214, 211 for the three backs (540, 662 and 30 pixels). The share is the median over 255, so the fit's error is

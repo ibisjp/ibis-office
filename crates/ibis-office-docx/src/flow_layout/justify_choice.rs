@@ -57,9 +57,9 @@ impl Layouter<'_> {
         if !(start..b_end).all(|k| matches!(&units[k], Unit::Char { c, .. } if *c != '\u{ad}') || matches!(&units[k], Unit::Shape { shape, .. } if shape.floating.is_some())) {
             return JustifyChoice::Leave;
         }
-        // Line B without the spaces that end it (they hang; so do the full-width spaces that end the paragraph), and without the space between
+        // Line B without the spaces that end it (they hang, the full-width ones too in Word's documents), and without the space between
         // Japanese and Latin that the line's end does not need.
-        let hangs_at_end = |k: usize| unit_char(&units[k - 1]) == Some(' ') || (unit_char(&units[k - 1]) == Some('\u{3000}') && units[k..].iter().all(|u| unit_char(u) == Some('\u{3000}')));
+        let hangs_at_end = |k: usize| unit_char(&units[k - 1]).is_some_and(|c| self.line_end_spaces(p).unseen(c)) || (unit_char(&units[k - 1]) == Some('\u{3000}') && units[k..].iter().all(|u| unit_char(u) == Some('\u{3000}')));
         let mut eb = b_end;
         while eb > start + 1 && hangs_at_end(eb) {
             eb -= 1;
@@ -139,7 +139,7 @@ impl Layouter<'_> {
 
         // Line A: the room it has left, and the measure of what spreading would use.
         let mut ea = a_end;
-        while ea > start + 1 && unit_char(&units[ea - 1]) == Some(' ') {
+        while ea > start + 1 && unit_char(&units[ea - 1]).is_some_and(|c| self.line_end_spaces(p).unseen(c)) {
             ea -= 1;
         }
         let e = room - ((start..ea).map(|k| unit_width(&units[k])).sum::<f32>() - gap_of(ea - 1));

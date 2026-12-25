@@ -1,5 +1,5 @@
 # ibisOffice UI text (Dutch): xlsx. key<TAB>text (shell/i18n.rs).
-xlsx.sort	Bereik sorteren
+xlsx.sort	Oplopend sorteren
 xlsx.delete-row	Rij verwijderen
 xlsx.delete-column	Kolom verwijderen
 xlsx.delete-cells	Cellen verwijderen…
@@ -645,6 +645,7 @@ xlsx.sparkline-date-axis-menu	Datumas
 xlsx.sparkline-date-axis-on	Datumas gebruiken
 xlsx.sparkline-date-axis-off	Algemene as (gelijkmatig verdeeld)
 xlsx.protect-workbook	Werkmap beveiligen…
+xlsx.read-only-recommended	Alleen-lezen aanbevolen
 xlsx.unprotect-workbook	Werkmapbeveiliging opheffen…
 _xlsx.protect-structure-and-windows	Structuur en vensters beveiligen
 _xlsx.protect	Beveiligen
@@ -1146,6 +1147,7 @@ _xlsx.name-solid	{name} (vol)
 _xlsx.name-reverse	{name} (omgekeerd)
 _xlsx.could-not-create-the-folder-e	De map kon niet worden gemaakt: {e}
 _xlsx.could-not-save-the-template-e	De sjabloon kon niet worden opgeslagen: {e}
+_xlsx.could-not-delete-the-template-e	De sjabloon kan niet worden verwijderd: {e}
 _xlsx.template-name-was-saved	Sjabloon "{name}" is opgeslagen.
 _xlsx.could-not-load-the-template-e	De sjabloon kon niet worden geladen: {e}
 _xlsx.applied-template-name	Sjabloon "{name}" toegepast.
@@ -2766,6 +2768,11 @@ xlsx.cf.edit-title	Regel voor voorwaardelijke opmaak bewerken
 
 
 xlsx.sort-level.edit	Sorteervoorwaarde bewerken
+xlsx.sort-ask.title	Sorteerbereik kiezen
+xlsx.sort-ask.message	Naast de geselecteerde cellen staan gegevens. Wat wilt u sorteren?
+xlsx.sort-ask.expand	Ook de gegevens ernaast sorteren
+xlsx.sort-ask.selection	Alleen de geselecteerde cellen sorteren
+xlsx.sort-merged	Dit bereik kan niet worden gesorteerd omdat de samengevoegde cellen niet allemaal even groot zijn. Hef de samenvoeging op of voeg alle cellen van het bereik samen tot dezelfde grootte.
 
 xlsx.sort.has-header	Eerste rij als kopteksten gebruiken
 
@@ -3287,3 +3294,60 @@ xlsx.ods-unkept.pivot-tables	draaitabellen
 xlsx.xls-unkept.cells-out-of-range	cellen voorbij 65.536 rijen of 256 kolommen
 xlsx.xls-unkept.sparklines	minigrafieken
 xlsx.xls-unkept.tables	tabellen
+xlsx.apply-medical-master	Declaratiecodes benoemen uit een stambestand…
+xlsx.medical-master.not-receipt	Deze werkmap is geen geopende declaratie (RECEIPTC.UKE). Namen worden gegeven op het detailblad van een werkmap die uit een declaratie is geopend.
+xlsx.medical-master.no-names	Het gekozen bestand bevat geen paren van code en naam (kies een CSV of TSV met de code in de eerste kolom en de naam in de tweede). Er is niets gewijzigd.
+xlsx.medical-master.no-match	Het stambestand bevat geen enkele code van deze declaratie (behalve die al dezelfde naam hebben). Er is niets gewijzigd.
+xlsx.medical-master.applied	{count} rijen benoemd uit het stambestand.
+xlsx.medical-master.read-failed	Kan het bestand niet lezen: {error}
+xlsx.medical-data-check	Kwaliteit van medische gegevens controleren…
+xlsx.medical-check.clean	Er zijn geen datums in een Japanse jaartelling en geen namen met variante tekens gevonden.
+xlsx.medical-check.found	Te controleren cellen: {count}
+xlsx.medical-check.era-heading	Datums in een Japanse jaartelling (in de westerse kalender kunnen andere systemen ze lezen):
+xlsx.medical-check.variant-heading	Namen met variante tekens (mogelijk dezelfde persoon):
+xlsx.medical-check.hidden	 (verborgen blad)
+xlsx.medical-check.more	nog {count}
+xlsx.vba.runtime-unavailable-title	VBA-runtime niet beschikbaar
+xlsx.vba.runtime-unavailable	De VBA-runtime (ibis_vba) is niet gevonden of de versie komt niet overeen. Installeer ibisOffice opnieuw.
+xlsx.infobar.vba.title	Beveiligingswaarschuwing
+xlsx.infobar.vba.message	Macro's zijn uitgeschakeld. Schakel ze alleen in als u deze werkmap vertrouwt.
+xlsx.infobar.vba.enable	Macro's inschakelen
+xlsx.infobar.vba-adodb.title	Waarschuwing voor externe gegevensverbinding
+xlsx.infobar.vba-adodb.message	Een macro heeft geprobeerd verbinding te maken met een database buiten de werkmapmap.
+xlsx.infobar.vba-adodb.allow	Externe verbinding toestaan
+xlsx.open-vba-editor	Visual Basic-editor…
+xlsx.open-vba-macros	Macro's…
+xlsx.record-macro	Macro opnemen
+xlsx.stop-recording-macro	Opname stoppen
+xlsx.vba.editor-title	Visual Basic-editor
+xlsx.vba.macros-title	Macro's
+xlsx.vba.module	VBA-module
+xlsx.vba.code	Broncode
+xlsx.vba.procedure	VBA-procedure
+xlsx.vba.run	Uitvoeren
+xlsx.vba.save-project	Project opslaan
+xlsx.vba.add-module	Module toevoegen
+xlsx.vba.delete-module	Module verwijderen
+xlsx.vba.complete	Codeaanvulling
+xlsx.vba.module-actions	Moduleacties
+xlsx.vba.immediate	Directe uitvoer
+xlsx.vba.diagnostics	Diagnostiek
+xlsx.vba.no-errors	Geen syntaxisfouten
+xlsx.vba.debug-start	Foutopsporing starten
+xlsx.vba.debug-step-in	Instappen
+xlsx.vba.debug-step-over	Overstappen
+xlsx.vba.debug-continue	Doorgaan
+xlsx.vba.debug-stop	Stoppen
+xlsx.vba.debug-breakpoint	Onderbrekingspuntregel
+xlsx.vba.debug-watch	Expressie evalueren
+xlsx.vba.debug-eval	Evalueren
+xlsx.vba.debug-locals	Lokale variabelen
+xlsx.vba.sqlite-db	SQLite-database
+xlsx.vba.record-started	Macro-opname gestart
+xlsx.vba.record-stopped	Macro-opname gestopt
+xlsx.vba.save-as-xlsm-notice	Sla op als werkmap met macro's (.xlsm) om VBA-macro's te behouden.
+xlsx.vba.project-saved	VBA-project opgeslagen in werkmap
+xlsx.vba.read-only-blocked	Macro's kunnen niet worden bewerkt of opgeslagen in een alleen-lezen werkmap.
+xlsx.vba.no-macros	Geen uitvoerbare macro's beschikbaar
+xlsx.vba.macros-disabled	De macro kan niet worden uitgevoerd omdat de macro's van deze werkmap zijn uitgeschakeld. Als u de werkmap vertrouwt, klikt u op de waarschuwingsbalk op ‘{enable}’ en voert u de macro opnieuw uit.
+xlsx.vba.userform-title	Gebruikersformulier

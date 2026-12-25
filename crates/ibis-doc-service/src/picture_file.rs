@@ -15,7 +15,10 @@ const MAX_PICTURE_BYTES: u64 = 25 * 1024 * 1024;
 pub(crate) struct PictureFile {
     pub format: MediaFormat,
     pub data: Vec<u8>,
+    /// The pixels as they are seen, turned by `turn`.
     pub pixels: (u32, u32),
+    /// What the photo's EXIF tag asks for (K0303).
+    pub turn: ibis_formats::photo::PhotoTurn,
 }
 
 pub(crate) fn read(service: &Service, path: &str) -> Result<PictureFile, ToolError> {
@@ -26,7 +29,8 @@ pub(crate) fn read(service: &Service, path: &str) -> Result<PictureFile, ToolErr
     }
     let data = std::fs::read(&real).map_err(|e| ToolError::new("file_not_found", e.to_string()))?;
     let (format, pixels) = sniff(&data).ok_or_else(|| ToolError::new("unsupported_format", "the file is not a PNG or JPEG picture"))?;
-    Ok(PictureFile { format, data, pixels })
+    let turn = ibis_formats::photo::PhotoTurn::of(format, &data);
+    Ok(PictureFile { format, data, pixels: turn.sides(pixels), turn })
 }
 
 /// The format of the bytes (by what they start with, not by the extension) and the width and height in pixels.

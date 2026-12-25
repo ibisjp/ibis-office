@@ -75,6 +75,8 @@ fn t1() {
 
 /// T2: a machine with touch: 600 wide, the bars are at the bottom; the mouse in use (a hover, a right click) leaves them there.
 fn t2() {
+    // #459: a desktop (Windows, macOS, Linux) keeps its bars on top whatever its input; the bars at the bottom of a narrow window are a phone's or a tablet's (iOS, Android).
+    let _phone = crate::shell::mobile_os::ForcedMobileOs::new();
     let mut s = window(600.);
     assert!(at_bottom(&mut s), "a machine with touch: the bars are at the bottom at 600");
     s.dispatch(vec![mouse_move(point(px(100.), px(100.)))]);

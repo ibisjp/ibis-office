@@ -253,6 +253,10 @@ pub fn begin_save(cx: &mut App, id: &str, target_name: &str) -> Result<WindowSav
                         if is_active && editor.show_running() {
                             return Err(("app_busy", "a slide show is running in that window".to_string()));
                         }
+                        #[cfg(not(target_family = "wasm"))]
+                        if editor.is_reading_again() {
+                            return Err(("app_busy", "the window is reading its file again, which another program changed: save it after that".to_string()));
+                        }
                         let Some(source) = editor.source.as_deref().cloned() else {
                             return Err(("unsupported_operation", "this document was never saved: save it in its window first".to_string()));
                         };

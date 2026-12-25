@@ -24,8 +24,6 @@ impl BaseEditor {
             Some(InfoBarKind::ProtectFormatting)
         } else if self.is_mark_as_final() {
             Some(InfoBarKind::MarkAsFinal)
-        } else if self.is_read_only_recommended() && !self.is_read_only_dismissed() {
-            Some(InfoBarKind::ReadOnlyRecommended)
         } else if self.is_read_mode() {
             Some(InfoBarKind::ReadMode)
         } else if self.is_viewing_mode() && !self.is_read_only() {
@@ -46,7 +44,6 @@ impl BaseEditor {
         match kind {
             InfoBarKind::ProtectReadOnly | InfoBarKind::ProtectComments | InfoBarKind::ProtectForms | InfoBarKind::ProtectFormatting => self.stop_protection(cx),
             InfoBarKind::MarkAsFinal => self.edit_anyway(cx),
-            InfoBarKind::ReadOnlyRecommended => self.dismiss_read_only(cx),
             InfoBarKind::ReadMode => self.set_read_mode(false, window, cx),
             InfoBarKind::Viewing => self.set_interaction_mode(ibis_doc_model::DocumentInteractionMode::Editing, window, cx),
             InfoBarKind::Compatibility => self.convert_docx_to_current_format(cx),

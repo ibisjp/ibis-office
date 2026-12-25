@@ -79,7 +79,8 @@ impl<B: AsRef<[u8]>> Document<B> {
 /// (an A3 scan at 600 dpi seen as a page is a small picture). `rotation` is turned clockwise after it is read.
 pub(crate) fn decode_jpeg(bytes: &[u8], rotation: i64, bounds: PdfRect) -> Result<DisplayCmd> {
     let (width, height) = ImageReader::with_format(Cursor::new(bytes), ImageFormat::Jpeg).into_dimensions().map_err(|_| Error::Invalid)?;
-    if !ibis_ooxml::image_limit::within(width, height) {
+    // The one gate (K0298: a scan over the limit that its data can fill is kept, and read shrunk when it is drawn).
+    if ibis_ooxml::image_limit::readable_size(bytes) != Some((width, height)) {
         return Err(Error::Limit);
     }
     let rotation = match rotation.rem_euclid(360) {

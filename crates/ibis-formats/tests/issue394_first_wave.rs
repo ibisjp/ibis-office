@@ -3,7 +3,7 @@
 // Additional terms under AGPL-3.0 section 7(b): see NOTICE.
 //! GitHub #394, the first wave (what #404 did not do): the tests of `tasks/doc/test-design/issue-394.md`. A deck is written in
 //! Markdown here and opened as ibisOffice opens a `.md`; the tests look at the slides it makes and the `.pptx` it saves, not at how.
-//! Waiting for the implementation (`#[ignore]`), but the guards of what is there now (`*_stays`).
+//! Implemented on the branch mac-394 (2026-12-21): every test runs; those named `*_stays` and B02・L06 guard what #404 did.
 
 use ibis_doc_model::flow::{Block, FlowRunKind};
 use ibis_doc_model::{ChartType, EmuRect, Fill, MediaFormat, Presentation, Shape, ShapeKind, Slide, TextAlign};
@@ -82,7 +82,6 @@ fn near(a: f64, b: f64, of: f64, tol: f64) -> bool {
 
 /// L01 `_layout: matrix`: the four items in two rows of two, in reading order.
 #[test]
-#[ignore = "#394: 実装待ち"]
 fn l01_matrix_is_two_by_two() {
     let p = deck(&four_items(Some("matrix")));
     let s = &p.slides[0];
@@ -95,7 +94,6 @@ fn l01_matrix_is_two_by_two() {
 
 /// L02 `_layout: layers`: the items as bands one under another, as wide as each other.
 #[test]
-#[ignore = "#394: 実装待ち"]
 fn l02_layers_are_bands() {
     let p = deck(&four_items(Some("layers")));
     let s = &p.slides[0];
@@ -111,7 +109,6 @@ fn l02_layers_are_bands() {
 
 /// L03 `_layout: funnel`: one under another, each narrower than the one above, centred.
 #[test]
-#[ignore = "#394: 実装待ち"]
 fn l03_funnel_narrows() {
     let p = deck(&four_items(Some("funnel")));
     let s = &p.slides[0];
@@ -134,7 +131,6 @@ fn visual(layout: &str) -> (Presentation, EmuRect, EmuRect) {
 
 /// L04 `_layout: visual-left`: the picture on the left half, the text on the right, apart.
 #[test]
-#[ignore = "#394: 実装待ち"]
 fn l04_visual_left() {
     let (p, pic, text) = visual("visual-left");
     let size = p.size_of(&p.slides[0]);
@@ -144,7 +140,6 @@ fn l04_visual_left() {
 
 /// L05 `_layout: visual-top`: the picture above, wide, the text under it.
 #[test]
-#[ignore = "#394: 実装待ち"]
 fn l05_visual_top() {
     let (p, pic, text) = visual("visual-top");
     let size = p.size_of(&p.slides[0]);
@@ -166,7 +161,6 @@ fn l06_center() {
 
 /// L07 `_layout: vertical`: the text runs top to bottom (East Asian vertical writing), on the slide.
 #[test]
-#[ignore = "#394: 実装待ち"]
 fn l07_vertical() {
     let p = deck("<!-- _layout: vertical -->\n\n# 縦書き\n\n春はあけぼの。やうやう白くなりゆく山ぎは。\n");
     let s = &p.slides[0];
@@ -179,7 +173,6 @@ fn l07_vertical() {
 /// L08 the layouts found by the structure, with no directive: "Before"/"After" side by side with an arrow between; "Step 1..N" in order
 /// left to right; strengths, weaknesses, opportunities and threats in two by two.
 #[test]
-#[ignore = "#394: 実装待ち"]
 fn l08_found_by_structure() {
     let p = deck(
         "# 変える前と後\n\n### Before\n\n手で入力\n\n### After\n\n自動で入力\n\n---\n\n# 進め方\n\n### Step 1\n\n集める\n\n### Step 2\n\n分ける\n\n### Step 3\n\n直す\n\n---\n\n# SWOT\n\n### Strengths\n\nA\n\n### Weaknesses\n\nB\n\n### Opportunities\n\nC\n\n### Threats\n\nD\n",
@@ -217,7 +210,6 @@ fn l10_an_unknown_layout_stays() {
 
 /// B01 `![bg](…)`: the picture fills the slide behind the text, and the text over it is light (white) on a dark picture.
 #[test]
-#[ignore = "#394: 実装待ち"]
 fn b01_background_fills_the_slide() {
     let p = deck("![bg](issue404-blue.png)\n\n# 背景の上の見出し\n");
     let s = &p.slides[0];
@@ -252,7 +244,6 @@ fn b02_split_background() {
 
 /// M01 `_animate: bullets`: each point of the list comes in on its own, in order.
 #[test]
-#[ignore = "#394: 実装待ち"]
 fn m01_bullets_come_in_one_by_one() {
     let p = deck("<!-- _animate: bullets -->\n\n# 順に出る\n\n- 一\n- 二\n- 三\n");
     let s = &p.slides[0];
@@ -265,7 +256,6 @@ fn m01_bullets_come_in_one_by_one() {
 
 /// M02 `_animate: cards`: each card (the items of the cards layout) comes in on its own, in reading order.
 #[test]
-#[ignore = "#394: 実装待ち"]
 fn m02_cards_come_in_one_by_one() {
     let p = deck(&format!("<!-- _animate: cards -->\n{}", four_items(Some("cards"))));
     let s = &p.slides[0];
@@ -277,7 +267,6 @@ fn m02_cards_come_in_one_by_one() {
 /// M03 `_transition: morph 650ms`: the slide comes in by Morph taking 650 ms, and a shape with the same text on the slides before and
 /// after has the same `!!` name, so that Morph moves it.
 #[test]
-#[ignore = "#394: 実装待ち"]
 fn m03_morph_and_names() {
     let p = deck("# 動く見出し\n\n前\n\n---\n\n<!-- _transition: morph 650ms -->\n\n# 動く見出し\n\n後\n");
     let t = p.slides[1].transition.as_ref().expect("M03: a transition");
@@ -293,7 +282,6 @@ const SVG: &str = "```svg\n<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"200
 
 /// D01 a ```svg block on a slide is a picture that keeps the SVG (a vector, not a picture of the code).
 #[test]
-#[ignore = "#394: 実装待ち"]
 fn d01_svg_block_is_a_vector_picture() {
     let p = deck(&format!("# SVG\n\n{SVG}"));
     let s = &p.slides[0];
@@ -308,7 +296,6 @@ fn d01_svg_block_is_a_vector_picture() {
 
 /// D02 an SVG with a script or an outside link is not run nor fetched: the deck opens, and the picture has neither.
 #[test]
-#[ignore = "#394: 実装待ち"]
 fn d02_svg_script_and_links_are_dropped() {
     let p = deck("# SVG\n\n```svg\n<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" width=\"10\" height=\"10\"><script>alert(1)</script><image xlink:href=\"https://example.com/a.png\" width=\"10\" height=\"10\"/><rect width=\"10\" height=\"10\"/></svg>\n```\n");
     // (The block is a picture, so that the test does not pass where nothing is drawn: the run of 2026-12-16 on main passed for want of one.)
@@ -325,7 +312,6 @@ fn d02_svg_script_and_links_are_dropped() {
 
 /// D03 a document (Markdown that is not a deck) draws ```mermaid, ```svg and ```dot blocks as pictures, as a deck does, not as code.
 #[test]
-#[ignore = "#394: 実装待ち"]
 fn d03_a_document_draws_diagrams() {
     let md = format!("# 文書\n\n```mermaid\ngraph TD\n  A[開始] --> B[終了]\n```\n\n{SVG}\n```dot\ndigraph {{ a -> b }}\n```\n");
     let opened = open_markdown_file(md.into_bytes(), Some(&dir())).expect("the document opens");
@@ -359,7 +345,6 @@ fn d04_mermaid_on_a_slide_stays() {
 
 /// F01 `$$…$$` on a slide is an equation PowerPoint can edit (`a14:m` math), and `$…$` one in the line of the text.
 #[test]
-#[ignore = "#394: 実装待ち"]
 fn f01_math_is_an_equation() {
     let p = deck("# 数式\n\n$$\nE = mc^2\n$$\n\n面積は $\\pi r^2$ です。\n");
     let runs: Vec<_> = p.slides[0].shapes.iter().filter_map(|s| s.text_body()).flat_map(|b| b.paragraphs.iter().flat_map(|p| &p.runs)).collect();
@@ -372,7 +357,6 @@ fn f01_math_is_an_equation() {
 
 /// C01 a ```csv block with `_chart: column "売上"` is a chart PowerPoint can edit: columns, the title, one series per column of numbers.
 #[test]
-#[ignore = "#394: 実装待ち"]
 fn c01_csv_is_a_chart() {
     let p = deck("<!-- _chart: column \"売上\" -->\n\n# グラフ\n\n```csv\n月,東,西\n1月,10,20\n2月,15,25\n3月,12,30\n```\n");
     let chart = p.slides[0].shapes.iter().find_map(|s| if let ShapeKind::Chart(c) = &s.kind { Some(c) } else { None }).expect("C01: a chart");
@@ -385,7 +369,6 @@ fn c01_csv_is_a_chart() {
 
 /// C02 the same with a Markdown table and with ```tsv, and `bar`, `line`, `pie`.
 #[test]
-#[ignore = "#394: 実装待ち"]
 fn c02_table_tsv_and_kinds() {
     let p = deck("<!-- _chart: bar -->\n\n# 表から\n\n| 項目 | 値 |\n| --- | --- |\n| A | 1 |\n| B | 2 |\n\n---\n\n<!-- _chart: line -->\n\n# TSV\n\n```tsv\nx\ty\na\t1\nb\t2\n```\n\n---\n\n<!-- _chart: pie -->\n\n# 円\n\n```csv\nx,y\na,1\nb,2\n```\n");
     let kind = |i: usize| p.slides[i].shapes.iter().find_map(|s| if let ShapeKind::Chart(c) = &s.kind { Some(c.groups[0].kind.clone()) } else { None });
@@ -396,7 +379,6 @@ fn c02_table_tsv_and_kinds() {
 
 /// C03 a table: a column of numbers is right-aligned, a wider text gets a wider column, and 完了・進行中・リスク cells have fills of their own.
 #[test]
-#[ignore = "#394: 実装待ち"]
 fn c03_smart_table() {
     let p = deck("# 表\n\n| 名前 | 説明 | 数 | 状態 |\n| --- | --- | --- | --- |\n| A | とても長い説明の文がここに入ります | 1200 | 完了 |\n| B | 短い | 35 | 進行中 |\n| C | 中くらいの説明 | 7 | リスク |\n");
     let table = p.slides[0].shapes.iter().find_map(|s| if let ShapeKind::Table(t) = &s.kind { Some(t) } else { None }).expect("C03: a table");
@@ -412,7 +394,6 @@ fn c03_smart_table() {
 /// C04 ```diff: the added lines and the removed ones in colours of their own; `- [x]`/`- [ ]` are boxes, ticked and not; a quote's
 /// `— 出典` line right-aligned.
 #[test]
-#[ignore = "#394: 実装待ち"]
 fn c04_diff_checklist_and_quote() {
     let p = deck("# 差分\n\n```diff\n same\n-old\n+new\n```\n\n---\n\n# 確認\n\n- [x] 済んだ\n- [ ] まだ\n\n---\n\n# 引用\n\n> よい言葉\n> — 出典\n");
     let colour_of = |slide: &Slide, text: &str| -> Option<ibis_doc_model::Rgb> {
@@ -435,7 +416,6 @@ fn slide_text(slide: &Slide) -> String {
 /// S01 every new kind saved to a .pptx opens again with the same shapes (charts as charts, equations as equations, pictures as
 /// pictures), and the .md saved back keeps its lines.
 #[test]
-#[ignore = "#394: 実装待ち"]
 fn s01_saved_and_opened_again() {
     let md = format!(
         "<!-- _layout: matrix -->\n\n# M\n\n### Item 1\n\n1\n\n### Item 2\n\n2\n\n### Item 3\n\n3\n\n### Item 4\n\n4\n\n---\n\n<!-- _chart: column -->\n\n# C\n\n```csv\nx,y\na,1\n```\n\n---\n\n# F\n\n$$\nx^2\n$$\n\n---\n\n# S\n\n{SVG}"
@@ -452,4 +432,20 @@ fn s01_saved_and_opened_again() {
     assert_eq!(again.slides.len(), p.slides.len());
     let kinds = |q: &Presentation| q.slides.iter().map(|s| s.shapes.iter().map(|sh| std::mem::discriminant(&sh.kind)).collect::<Vec<_>>()).collect::<Vec<_>>();
     assert_eq!(kinds(&again), kinds(&p), "S01: the same kinds of shapes");
+}
+
+/// F02 (the implementer's, with F01) a slide with equations written anew as Markdown (its title changed) keeps them as `$$ … $$` and
+/// `$…$` (in the TeX the equation writes, `mc^{2}`), which read back as equations.
+#[test]
+fn f02_equations_are_written_back() {
+    let mut p = deck("# 数式\n\n$$\nE = mc^2\n$$\n\n面積は $\\pi r^2$ です。\n");
+    let slide = p.slides[0].id;
+    let title = shape_with(&p.slides[0], "数式").id;
+    p.apply(ibis_doc_model::Command::SetText { slide, shape: title, text: "新しい題".into() }).unwrap();
+    let saved = ibis_formats::marp::write::write(&p);
+    assert!(saved.contains("# 新しい題") && saved.contains("$$\nE=mc^{2}\n$$"), "F02: the display equation: {saved}");
+    assert!(saved.contains("$\\pi r^"), "F02: the equation in the line: {saved}");
+    let back = open_markdown_file(saved.into_bytes(), Some(&dir())).unwrap().presentation;
+    let runs: Vec<_> = back.slides[0].shapes.iter().filter_map(|s| s.text_body()).flat_map(|b| b.paragraphs.iter().flat_map(|p| &p.runs)).collect();
+    assert!(runs.iter().any(|r| r.style.math.is_some() && !r.style.math_inline) && runs.iter().any(|r| r.style.math.is_some() && r.style.math_inline), "F02: equations again");
 }

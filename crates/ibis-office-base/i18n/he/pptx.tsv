@@ -872,6 +872,7 @@ pptx.timing-panel.transition-timing-slide-index	תזמון המעבר של שק�
 pptx.copy-slide	העתק שקף
 pptx.cut-slide	גזור שקף
 pptx.paste-slide	הדבק שקף
+pptx.paste-picture	תמונה
 xlsx.new-note	הערה חדשה
 xlsx.note-edit	ערוך הערה
 xlsx.note-delete	מחק הערה
@@ -1037,6 +1038,16 @@ pptx.theme-panel.heading-font-latin	גופן כותרות (לטיני)
 pptx.theme-panel.heading-font-east-asian	גופן כותרות (מזרח אסייתי)
 pptx.theme-panel.body-font-latin	גופן גוף (לטיני)
 pptx.theme-panel.body-font-east-asian	גופן גוף (מזרח אסייתי)
+pptx.theme-panel.heading-font-complex	גופן כותרות (כתב מורכב)
+pptx.theme-panel.body-font-complex	גופן גוף (כתב מורכב)
+pptx.theme-fonts	גופני ערכת נושא
+pptx.theme-fonts.office	Office (Aptos)
+pptx.theme-fonts.calibri	Office 2007-2022 (Calibri)
+pptx.theme-fonts.arial	Arial
+pptx.theme-fonts.times	Times New Roman
+pptx.theme-fonts.century-gothic	Century Gothic
+pptx.theme-fonts.meiryo	Meiryo
+pptx.theme-fonts.customize	התאמה אישית של גופנים…
 pptx.theme-panel.theme-colors-fonts	צבעי ערכת נושא וגופנים
 chart.type.column	עמודות מקובצות
 chart.type.column-stacked	עמודות מוערמות
@@ -1261,9 +1272,6 @@ pptx.infobar.final.edit-anyway	ערוך בכל זאת
 pptx.infobar.legacy.title	[מצב תאימות] (PowerPoint 97-2003)
 pptx.infobar.legacy.message	המצגת נפתחה בפורמט הישן (מצב תאימות). המר לפורמט הנוכחי כדי להשתמש בכל התכונות החדשות.
 pptx.infobar.legacy.convert	המר לפורמט העדכני ביותר
-pptx.infobar.readonly.title	מומלץ לקריאה בלבד
-pptx.infobar.readonly.message	המחבר מבקש שתפתח מצגת זו לקריאה בלבד, אלא אם אתה צריך לבצע שינויים.
-pptx.infobar.readonly.enable-editing	אפשר עריכה
 pptx.properties-panel.presentation-properties	מאפייני מצגת
 pptx.properties-panel.slides	שקפים
 pptx.properties-panel.shapes	צורות

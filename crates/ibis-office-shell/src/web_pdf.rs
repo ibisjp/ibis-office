@@ -19,6 +19,8 @@ pub struct WebPdf {
     pub bytes: Vec<u8>,
     /// Characters left out for want of their font's data.
     pub missing_glyphs: usize,
+    /// Pictures left out: they could not be read, or did not come in time (K0304).
+    pub missing_pictures: usize,
     /// The print settings asked for pictures of the pages (colour, frame, handouts, notes, outline), which the browser cannot make: the
     /// pages came out as they are.
     pub pictures_skipped: bool,
@@ -61,6 +63,17 @@ impl BaseEditor {
     /// ファイル > 印刷 in the browser: the PDF in a tab, to print with the browser's viewer.
     pub(crate) fn web_print_pdf(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.web_pdf(Purpose::Print, window, cx);
+    }
+
+    /// Build a `PdfJob` for the host command bridge (`IbisOfficeHandle.exportBytes('pdf')`, K0295 R16/R24/R25).
+    /// Bypasses `features.export` (which only governs UI export actions) and leaves the open document untouched.
+    pub fn host_pdf_job(&mut self) -> Result<(crate::format::PdfJob, String, String, Vec<String>), String> {
+        let job = with_format!(self, pdf_job(self, false))?;
+        let extra = with_format!(self, export_args(self));
+        let (stem, ext) = self.name_parts();
+        let source_name = format!("{stem}.{ext}");
+        let out_name = format!("{stem}.pdf");
+        Ok((job, source_name, out_name, extra))
     }
 
     fn web_pdf(&mut self, purpose: Purpose, window: &mut Window, cx: &mut Context<Self>) {
@@ -144,6 +157,8 @@ impl BaseEditor {
     fn web_pdf_made(&mut self, purpose: Purpose, stem: String, made: WebPdf, tab: Option<Tab>, host_print: Option<std::rc::Rc<dyn crate::host::HostBridge>>, window: &mut Window, cx: &mut Context<Self>) {
         let note = if made.pictures_skipped {
             Some(text("shell.web-pdf.pictures-skipped").to_string())
+        } else if made.missing_pictures > 0 {
+            Some(crate::i18n::plural("shell.web-pdf.missing-pictures", Some(made.missing_pictures as u64), &[("count", &made.missing_pictures)]))
         } else if made.missing_glyphs > 0 {
             Some(crate::i18n::plural("shell.web-pdf.missing-glyphs", Some(made.missing_glyphs as u64), &[("count", &made.missing_glyphs)]))
         } else {

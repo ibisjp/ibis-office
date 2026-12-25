@@ -76,7 +76,7 @@ mod windows_part {
     }
 
     #[cfg(feature = "scenarios")]
-    thread_local! {
+    ibis_tls::thread_local! {
         static TEST_BRANCH: std::cell::RefCell<Option<String>> = const { std::cell::RefCell::new(None) };
     }
 
@@ -494,14 +494,12 @@ fn kinds_now() -> Vec<ibis_office_shellext::register::Kind> {
 /// An extension's check box was pressed: the other way round in the settings and in the registry.
 #[cfg(windows)]
 pub fn toggle(ext: &str) {
-    let mut list = effective();
-    if let Some(i) = list.iter().position(|c| c == ext) {
-        list.remove(i);
-    } else {
-        list.push(ext.to_string());
-    }
-    crate::settings::set(EXTENSIONS_KEY, &list.join(","));
-    let on = list.iter().any(|c| c == ext);
+    let before = effective();
+    let on = !before.iter().any(|c| c == ext);
+    let mut list = before.clone();
+    list.retain(|c| c != ext);
+    list.extend(on.then(|| ext.to_string()));
+    crate::settings::update_list(EXTENSIONS_KEY, ',', &before, &list);
     let _ = windows_part::apply(ext, on, &kinds_now());
     windows_part::notify();
 }

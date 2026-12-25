@@ -119,10 +119,10 @@ pub fn cache_draw_picture(
     })
 }
 
-/// Takes the pictures the cache dropped out of the window's sprite atlas.
-pub fn release_dropped(cache: &mut crate::cache::FixedLayoutCache, window: &mut Window) {
+/// Takes the pictures the cache dropped out of the windows' sprite atlases (`shape_view::release_dropped_pictures`).
+pub fn release_dropped(cache: &mut crate::cache::FixedLayoutCache, window: &mut Window, cx: &mut App) {
     for image in cache.take_dropped() {
-        let _ = window.drop_image(image);
+        cx.drop_image(image, Some(&mut *window));
     }
 }
 
@@ -237,7 +237,7 @@ pub fn paint_page_scene(
                 // The picture is the image's own size (made smaller only past the biggest texture), never made for the size it is shown at.
                 let slot = cache.image(page_index, cmd_idx, *width, *height, |reduction| rgba_to_render_image(*width, *height, rgba, reduction));
                 // What the cache dropped to make room goes out of the window's sprite atlas too (or its texture stays on the graphics card).
-                release_dropped(cache, window);
+                release_dropped(cache, window, cx);
                 match slot {
                     crate::cache::ImageSlot::Ready(img) => {
                         let _ = ibis_office_base::body_picture::paint(window, dest, dest, gpui_kit::Corners::default(), img, 0, false);
@@ -271,7 +271,7 @@ pub fn paint_page_scene(
                 // Read at the size shown (the device pixels of the frame, seen from the way the picture is turned): a scan seen small is a small picture, never its own size.
                 let (shown_w, shown_h) = ((f32::from(frame.size.width) * device).ceil().max(1.0) as u32, (f32::from(frame.size.height) * device).ceil().max(1.0) as u32);
                 let slot = cache_draw_picture(cache, page_index, cmd_idx, *bounds, (*width, *height), *matrix, bytes, (shown_w, shown_h), scale, device);
-                release_dropped(cache, window);
+                release_dropped(cache, window, cx);
                 match slot {
                     crate::cache::ImageSlot::Ready(img) if angle != 0.0 || mirrored => {
                         let _ = ibis_office_base::body_picture::paint_soft(window, frame, frame, gpui_kit::Corners::default(), false, None, None, img, 0, false, angle, false, false, Default::default());

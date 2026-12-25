@@ -48,6 +48,8 @@ pub struct HeaderGeometry {
     pub(crate) row_numbers: (f32, f32),
     pub(crate) cells_left: f32,
     pub(crate) outline_buttons: Vec<super::outline_gutter::OutlineButton>,
+    /// Clickable line hit bands of expanded outline groups (#469, kept separate from square `outline_buttons`).
+    pub(crate) outline_line_hits: Vec<super::outline_gutter::OutlineButton>,
     /// The outline's lines and dots painted (x, y, width, height in window pixels).
     pub(crate) outline_lines: Vec<(f32, f32, f32, f32)>,
 }

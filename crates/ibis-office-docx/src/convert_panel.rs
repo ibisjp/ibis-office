@@ -47,7 +47,7 @@ impl BaseEditor {
                         let result = cx.background_executor().spawn(async move { job() }).await;
                         let _ = editor.update_in(cx, |editor, _, cx| {
                             match result {
-                                Ok(written) => editor.set_status(format!("{}: {}", text("docx.convert.exported"), written.display()), cx),
+                                Ok(written) => editor.set_status(format!("{}: {}", text("docx.convert.exported"), crate::shell::save::shown_path(&written)), cx),
                                 Err(error) => editor.tell_save_failure(&error, cx),
                             }
                         });
@@ -109,9 +109,9 @@ impl BaseEditor {
         // save-bytes-ok: the conversion panel writes formats no save writes (txt, rtf, doc, html), chosen in the panel.
         let bytes = export_docx_format(&pres, format).map_err(|e| e.to_string())?;
         let len = bytes.len();
-        std::fs::write(path, &bytes).map_err(|e| format!("{}: {}", path.display(), e))?;
+        crate::shell::save::write_replacing(path, &bytes).map_err(|e| crate::shell::save::cannot_write(path, &e))?;
         self.set_status(
-            format!("{}: {}", text("docx.convert.exported"), path.display()),
+            format!("{}: {}", text("docx.convert.exported"), crate::shell::save::shown_path(path)),
             cx,
         );
         Ok(len)

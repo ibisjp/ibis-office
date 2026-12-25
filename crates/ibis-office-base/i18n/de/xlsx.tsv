@@ -1,5 +1,5 @@
 # ibisOffice UI text (German): xlsx. key<TAB>text (shell/i18n.rs).
-xlsx.sort	Bereich sortieren
+xlsx.sort	Aufsteigend sortieren
 xlsx.delete-row	Zeile löschen
 xlsx.delete-column	Spalte löschen
 xlsx.delete-cells	Zellen löschen…
@@ -645,6 +645,7 @@ xlsx.sparkline-date-axis-menu	Datumsachse
 xlsx.sparkline-date-axis-on	Datumsachse verwenden
 xlsx.sparkline-date-axis-off	Allgemeine Achse (gleichmäßig verteilt)
 xlsx.protect-workbook	Arbeitsmappe schützen…
+xlsx.read-only-recommended	Schreibgeschützt empfohlen
 xlsx.unprotect-workbook	Arbeitsmappenschutz aufheben…
 _xlsx.protect-structure-and-windows	Struktur und Fenster schützen
 _xlsx.protect	Schützen
@@ -1146,6 +1147,7 @@ _xlsx.name-solid	{name} (voll)
 _xlsx.name-reverse	{name} (umgekehrt)
 _xlsx.could-not-create-the-folder-e	Der Ordner konnte nicht erstellt werden: {e}
 _xlsx.could-not-save-the-template-e	Die Vorlage konnte nicht gespeichert werden: {e}
+_xlsx.could-not-delete-the-template-e	Die Vorlage konnte nicht gelöscht werden: {e}
 _xlsx.template-name-was-saved	Vorlage „{name}“ wurde gespeichert.
 _xlsx.could-not-load-the-template-e	Die Vorlage konnte nicht geladen werden: {e}
 _xlsx.applied-template-name	Vorlage „{name}“ angewendet.
@@ -2766,6 +2768,11 @@ xlsx.cf.edit-title	Regel für bedingte Formatierung bearbeiten
 
 
 xlsx.sort-level.edit	Sortierbedingung bearbeiten
+xlsx.sort-ask.title	Sortierbereich wählen
+xlsx.sort-ask.message	Neben den markierten Zellen befinden sich weitere Daten. Was möchten Sie sortieren?
+xlsx.sort-ask.expand	Daten daneben mitsortieren
+xlsx.sort-ask.selection	Nur die markierten Zellen sortieren
+xlsx.sort-merged	Dieser Bereich kann nicht sortiert werden, weil seine verbundenen Zellen nicht alle gleich groß sind. Heben Sie die Verbindung auf oder verbinden Sie alle Zellen des Bereichs in gleicher Größe.
 
 xlsx.sort.has-header	Erste Zeile als Überschriften verwenden
 
@@ -3287,3 +3294,60 @@ xlsx.ods-unkept.pivot-tables	Pivot-Tabellen
 xlsx.xls-unkept.cells-out-of-range	Zellen jenseits von 65.536 Zeilen oder 256 Spalten
 xlsx.xls-unkept.sparklines	Sparklines
 xlsx.xls-unkept.tables	Tabellen
+xlsx.apply-medical-master	Abrechnungscodes aus Stammdaten benennen…
+xlsx.medical-master.not-receipt	Diese Arbeitsmappe ist keine geöffnete Abrechnung (RECEIPTC.UKE). Namen werden auf dem Detailblatt einer aus einer Abrechnung geöffneten Arbeitsmappe vergeben.
+xlsx.medical-master.no-names	Die gewählte Datei enthält keine Paare aus Code und Name (wählen Sie eine CSV- oder TSV-Datei mit dem Code in der ersten und dem Namen in der zweiten Spalte). Nichts wurde geändert.
+xlsx.medical-master.no-match	Die Stammdaten enthalten keinen Code dieser Abrechnung (außer solchen, die schon denselben Namen haben). Nichts wurde geändert.
+xlsx.medical-master.applied	{count} Zeilen aus den Stammdaten benannt.
+xlsx.medical-master.read-failed	Die Datei konnte nicht gelesen werden: {error}
+xlsx.medical-data-check	Qualität medizinischer Daten prüfen…
+xlsx.medical-check.clean	Es wurden keine Daten in japanischer Ära und keine mit Schriftvarianten geschriebenen Namen gefunden.
+xlsx.medical-check.found	Zu prüfende Zellen: {count}
+xlsx.medical-check.era-heading	Daten in japanischer Ära (im westlichen Kalender können andere Systeme sie lesen):
+xlsx.medical-check.variant-heading	Mit Schriftvarianten geschriebene Namen (möglicherweise dieselbe Person):
+xlsx.medical-check.hidden	 (ausgeblendetes Blatt)
+xlsx.medical-check.more	{count} weitere
+xlsx.vba.runtime-unavailable-title	VBA-Laufzeit nicht verfügbar
+xlsx.vba.runtime-unavailable	Die VBA-Laufzeit (ibis_vba) wurde nicht gefunden oder ihre Version stimmt nicht überein. Bitte installieren Sie ibisOffice neu.
+xlsx.infobar.vba.title	Sicherheitswarnung
+xlsx.infobar.vba.message	Makros wurden deaktiviert. Aktivieren Sie sie nur, wenn Sie dieser Arbeitsmappe vertrauen.
+xlsx.infobar.vba.enable	Makros aktivieren
+xlsx.infobar.vba-adodb.title	Warnung vor externer Datenverbindung
+xlsx.infobar.vba-adodb.message	Ein Makro hat versucht, eine Verbindung zu einer Datenbank außerhalb des Arbeitsmappenordners herzustellen.
+xlsx.infobar.vba-adodb.allow	Externe Verbindung zulassen
+xlsx.open-vba-editor	Visual Basic-Editor…
+xlsx.open-vba-macros	Makros…
+xlsx.record-macro	Makro aufzeichnen
+xlsx.stop-recording-macro	Aufzeichnung beenden
+xlsx.vba.editor-title	Visual Basic-Editor
+xlsx.vba.macros-title	Makros
+xlsx.vba.module	Modul
+xlsx.vba.code	Quellcode
+xlsx.vba.procedure	Prozedur
+xlsx.vba.run	Ausführen
+xlsx.vba.save-project	Projekt speichern
+xlsx.vba.add-module	Modul hinzufügen
+xlsx.vba.delete-module	Modul löschen
+xlsx.vba.complete	Codevervollständigung
+xlsx.vba.module-actions	Modulaktionen
+xlsx.vba.immediate	Direktausgabe
+xlsx.vba.diagnostics	Diagnose
+xlsx.vba.no-errors	Keine Syntaxfehler
+xlsx.vba.debug-start	Debugging starten
+xlsx.vba.debug-step-in	Einzelschritt
+xlsx.vba.debug-step-over	Prozedurschritt
+xlsx.vba.debug-continue	Fortsetzen
+xlsx.vba.debug-stop	Stoppen
+xlsx.vba.debug-breakpoint	Haltepunktzeile
+xlsx.vba.debug-watch	Ausdruck auswerten
+xlsx.vba.debug-eval	Auswerten
+xlsx.vba.debug-locals	Lokale Variablen
+xlsx.vba.sqlite-db	SQLite-Datenbank
+xlsx.vba.record-started	Makroaufzeichnung gestartet
+xlsx.vba.record-stopped	Makroaufzeichnung beendet
+xlsx.vba.save-as-xlsm-notice	Speichern Sie als Arbeitsmappe mit Makros (.xlsm), um VBA-Makros zu behalten.
+xlsx.vba.project-saved	VBA-Projekt in Arbeitsmappe gespeichert
+xlsx.vba.read-only-blocked	Makros können in einer schreibgeschützten Arbeitsmappe nicht bearbeitet oder gespeichert werden.
+xlsx.vba.no-macros	Keine ausführbaren Makros verfügbar
+xlsx.vba.macros-disabled	Das Makro kann nicht ausgeführt werden, da die Makros dieser Arbeitsmappe deaktiviert sind. Wenn Sie der Arbeitsmappe vertrauen, klicken Sie in der Warnleiste auf „{enable}“ und führen Sie es erneut aus.
+xlsx.vba.userform-title	Benutzerformular

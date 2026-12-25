@@ -390,7 +390,7 @@ struct Compiled {
     plain: Option<Vec<u16>>,
 }
 
-thread_local! {
+ibis_tls::thread_local! {
     /// The pattern last used: a criterion is matched against every cell of a
     /// range, so it is read once.
     static LAST_PATTERN: std::cell::RefCell<Option<(String, Rc<Compiled>)>> = const { std::cell::RefCell::new(None) };

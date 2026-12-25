@@ -1,0 +1,26 @@
+# K0192 (#400): the lines of Office's PDF of test/fixtures/k0192-aptos/aptos-lines.pptx (extract_truth.py lines;
+# Microsoft 365 on Windows with Aptos). One row a line: the page (from 1), its baseline from the page's top (pt), its text without spaces.
+# page	baseline_pt	text
+1	49.82	S01regular11pt.Thequickbrownfoxjumpsoverthelazydog,
+1	63.02	while1,234.56kilogramsofquartz(and7%ofjade)sitonawide
+1	76.22	shelf.Wouldyoulike'fifty-five'or"sixty-six"waffles?Typography
+1	89.42	matters:kerning,tracking&leading-eachonechangeswherea
+1	102.62	lineends;WAVE,AVATAR,Toyota,LT,Yo,We,ff,fi,fl
+2	54.38	S02bold16pt.Thequickbrownfoxjumps
+2	73.58	overthelazydog,while1,234.56kilograms
+2	92.78	ofquartz(and7%ofjade)sitonawide
+2	111.98	shelf.Wouldyoulike'fifty-five'or"sixty-
+2	131.18	six"waffles?Typographymatters:kerning,
+2	150.38	tracking&leading-eachonechanges
+2	169.61	wherealineends;WAVE,AVATAR,Toyota,
+2	188.81	LT,Yo,We,ff,fi,fl
+3	47.04	S03italic8pt.Thequickbrownfoxjumpsoverthelazydog,while1,234.56kilogramsof
+3	56.66	quartz(and7%ofjade)sitonawideshelf.Wouldyoulike'fifty-five'or"sixty-six"waffles?
+3	66.26	Typographymatters:kerning,tracking&leading-eachonechangeswherealineends;
+3	75.86	WAVE,AVATAR,Toyota,LT,Yo,We,ff,fi,fl
+4	49.32	S04bolditalic10.5pt.Thequickbrownfoxjumpsoverthelazy
+4	61.94	dog,while1,234.56kilogramsofquartz(and7%ofjade)sitona
+4	74.54	wideshelf.Wouldyoulike'fifty-five'or"sixty-six"waffles?
+4	87.14	Typographymatters:kerning,tracking&leading-eachone
+4	99.74	changeswherealineends;WAVE,AVATAR,Toyota,LT,Yo,We,
+4	112.34	ff,fi,fl

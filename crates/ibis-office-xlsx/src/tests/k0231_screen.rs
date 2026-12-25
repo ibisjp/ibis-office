@@ -91,21 +91,22 @@ pub(crate) fn drawn_round_rect_aligns_with_image_markers() {
             img_top.expect("T05: background image top blue border found"),
         );
 
+        // 1 pt is SHEET_PX_PER_INCH_AT_100 / 72 logical px at 100% zoom (#431), scaled by zoom * HiDPI scale_factor.
+        let px_per_pt = zoom * scale_factor * crate::shell::editor::SHEET_PX_PER_INCH_AT_100 / 72.0;
+
         // Find the top-most red pixel of RedA (strictly below image top border iy).
         let red_a_min_y = (iy + 10..y_end)
-            .find(|&y| (ix..ix + (250.0 * scale_factor) as u32).any(|x| x < shot.width() && is_red(shot.get_pixel(x, y))))
+            .find(|&y| (ix..ix + (250.0 * px_per_pt) as u32).any(|x| x < shot.width() && is_red(shot.get_pixel(x, y))))
             .expect("T05: RedA red border pixels found");
         // Find Note21 top-most red pixel (below RedA, around dy = 409.5 pt).
-        let note21_search_y = iy + (250.0 * zoom * scale_factor) as u32;
+        let note21_search_y = iy + (250.0 * px_per_pt) as u32;
         let note21_min_y = (note21_search_y..y_end)
-            .find(|&y| (ix + (100.0 * zoom * scale_factor) as u32..x_end).any(|x| is_red(shot.get_pixel(x, y))))
+            .find(|&y| (ix + (100.0 * px_per_pt) as u32..x_end).any(|x| is_red(shot.get_pixel(x, y))))
             .expect("T05: Note21 red border pixels found");
 
-        // Sheet view renders 1 pt = 1 logical px at 100% zoom, scaled by zoom * HiDPI scale_factor.
         // K0259: At 95% zoom, Windows Excel 365 quantizes 26 px rows to 25 px (19.7368 pt/row),
         // moving twoCellAnchor shapes to 93.821 pt (RedA) and 414.474 pt (Note21); at 100% zoom
         // rows stay 26 px (19.5000 pt/row -> 92.874 pt and 409.500 pt).
-        let px_per_pt = zoom * scale_factor;
         let measured_red_a_pt = (red_a_min_y - iy) as f32 / px_per_pt;
         let measured_note21_pt = (note21_min_y - iy) as f32 / px_per_pt;
         let (want_red_a, want_note21) = if (zoom - 0.95).abs() < 0.01 {

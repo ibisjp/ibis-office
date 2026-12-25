@@ -284,5 +284,12 @@ fn t20_the_anchor_sizes_a_shape_in_one_place() {
 fn verifies_the_file_of_the_scenario() {
     let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../test/editing/xlsx-anchor-zero-ext.xlsx");
     let data = std::fs::read(&path).expect("test/editing/xlsx-anchor-zero-ext.xlsx exists");
-    assert_eq!(frame_of(&data), frame_of(&two("tb", "exact")));
+    // The box of the anchor (B3 to E9) in the file's own columns and rows (a workbook of 12 pt, not the size new ones are made in now).
+    let presentation = ibis_formats::read(&data).unwrap();
+    let ShapeKind::Sheet(sheet) = &presentation.slides[0].shapes.iter().find(|s| matches!(s.kind, ShapeKind::Sheet(_))).unwrap().kind else { unreachable!() };
+    let sum = |sizes: &[i64], from: u32, to: u32| sizes[from as usize..to as usize].iter().sum::<i64>();
+    let (columns, rows) = (&sheet.columns, &sheet.rows);
+    let want = EmuRect::new(sum(columns, 0, FROM.0), sum(rows, 0, FROM.1), sum(columns, FROM.0, TO.0), sum(rows, FROM.1, TO.1));
+    assert!(want.width > 0 && want.height > 0);
+    assert_eq!(frame_of(&data), want);
 }

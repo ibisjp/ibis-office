@@ -1517,6 +1517,9 @@ pub struct FlowRunStyle {
     pub caps: bool,
     pub small_caps: bool,
     pub color: Rgb,
+    /// The colour is Word's automatic one (`w:color="auto"`, or no colour set anywhere): black, or white on a dark background (GitHub #473). `color` is
+    /// black then; the layout picks what is drawn (`flow_layout::auto_text_colour`).
+    pub color_auto: bool,
     pub highlight: Option<Rgb>,
     /// The pattern of a run's shading (`w:shd` with a stripe or a grid) and its colour, over the highlight (its fill).
     pub shd_pattern: Option<(ShadingPattern, Rgb)>,
@@ -1573,6 +1576,9 @@ pub struct FlowRunStyle {
     pub enclosure_sizes: Option<(u32, u32)>,
     /// HTML `<nobr>` non-breaking span (K0188 R5-4): keeps characters together on one line unless the span exceeds a single line width.
     pub no_break: bool,
+    /// Whether the run's characters take the character grid's added pitch (`w:snapToGrid` of a run, ECMA-376 §17.3.2.34): `false` sets them at their
+    /// own widths on a page of `linesAndChars` (an Ichitaro document's characters of property 0x14 bit 8, K0290 R2). The lines keep the grid.
+    pub snap_to_grid: bool,
 }
 
 impl Default for FlowRunStyle {
@@ -1600,6 +1606,7 @@ impl Default for FlowRunStyle {
             caps: false,
             small_caps: false,
             color: Rgb::BLACK,
+            color_auto: false,
             highlight: None,
             shd_pattern: None,
             effects: None,
@@ -1627,6 +1634,7 @@ impl Default for FlowRunStyle {
             contextual_alternates: false,
             enclosure_sizes: None,
             no_break: false,
+            snap_to_grid: true,
         }
     }
 }
@@ -1699,7 +1707,42 @@ impl FlowRunStyle {
 
     /// `font_for` for a given `w:hint="eastAsia"` (a list's mark has none, whatever the paragraph mark it is drawn from has).
     pub fn font_for_with_hint(&self, c: char, east_asia_hint: bool) -> Option<&str> {
-        if is_complex_script(c) {
+        self.slot_font_with_hint(c, east_asia_hint).map(typeface_before_comma)
+    }
+
+    /// The typeface of a Complex Script character `c` in a run that does not `uses_cs` where its Latin font slot's typeface has the glyph: that typeface, as Word
+    /// draws it there; `None` for any other character or run (the run's `w:cs` typeface, `font_for`, draws it). Windows Word 16.0.20625's PDFs of 2026-12-19
+    /// (`test/fixtures/k0192-0814/cs-font-*.docx`; `ascii`/`hAnsi` Arial or Times New Roman and `cs` Courier New): Arabic and Hebrew in a plain run are in Arial or Times
+    /// New Roman, at `w:sz` and `w:b`; with `ascii` Georgia or Aptos, which have no Arabic, in Courier New. `has_glyph` tells whether a typeface has a character.
+    pub fn latin_typeface_for_complex_script(&self, c: char, has_glyph: impl Fn(&str, char) -> bool) -> Option<&str> {
+        if self.uses_cs() || !is_complex_script(c) || self.cs_font.is_none() {
+            return None;
+        }
+        let latin = self.font.as_deref();
+        let name = match font_slot(c, self.east_asia_hint) {
+            FontSlot::Ascii => latin,
+            FontSlot::HAnsi => self.h_ansi_font.as_deref().or(latin),
+            FontSlot::EastAsia => None,
+        }
+        .map(typeface_before_comma)?;
+        has_glyph(name, c).then_some(name)
+    }
+
+    /// Whether character `c` is set in the run's `w:cs` typeface (`slot_font_with_hint`): a Complex Script character, and in a run that `uses_cs` every character but the
+    /// East Asian ones (Latin letters and digits too), where the run names a `w:cs` typeface
+    /// (Windows Word 16.0.20625's PDFs of 2026-12-19, `test/fixtures/k0192-0814/cs-font-*.docx`: Latin letters and digits of an `rtl` or `cs` run in Courier New,
+    /// its kana and kanji in the `eastAsia` ＭＳ 明朝). In a plain run the Latin slot's typeface draws a Complex Script character it has: the layout asks
+    /// `latin_typeface_for_complex_script`.
+    pub fn in_complex_script_slot(&self, c: char) -> bool {
+        self.cs_font.is_some() && self.complex_script_slot_with_hint(c, self.east_asia_hint)
+    }
+
+    fn complex_script_slot_with_hint(&self, c: char, east_asia_hint: bool) -> bool {
+        is_complex_script(c) || (self.uses_cs() && font_slot(c, east_asia_hint) != FontSlot::EastAsia)
+    }
+
+    fn slot_font_with_hint(&self, c: char, east_asia_hint: bool) -> Option<&str> {
+        if self.complex_script_slot_with_hint(c, east_asia_hint) {
             if let Some(f) = self.cs_font.as_deref() {
                 return Some(f);
             }
@@ -1711,11 +1754,23 @@ impl FlowRunStyle {
             FontSlot::EastAsia => {
                 // [MS-OI29500] 2.1.88: with `eastAsia` Times New Roman and `ascii` equal to `hAnsi`, the `ascii` typeface is used.
                 if self.east_asian_font.as_deref() == Some("Times New Roman") && latin.is_some() && self.h_ansi_font.as_deref().is_none_or(|h| Some(h) == latin) {
-                    return latin.map(substitute_for_kana);
+                    return latin.map(|n| substitute_for_kana(typeface_before_comma(n)));
                 }
-                self.east_asian_font.as_deref().map(substitute_for_kana).or(latin).or(self.cs_font.as_deref())
+                self.east_asian_font.as_deref().map(|n| substitute_for_kana(typeface_before_comma(n))).or(latin).or(self.cs_font.as_deref())
             }
         }
+    }
+}
+
+/// The typeface Word sets a run in when its `w:rFonts` names a list, as a document made from HTML does (`Verdana, Geneva, sans-serif`): the name before
+/// the first comma, its spaces trimmed. A name in quotes keeps them and so names no typeface (`"Calibri", Arial` is drawn as a typeface the PC lacks),
+/// and the names after the comma are not tried (`Zzq Sans, Arial` is not Arial). Windows Word 16.0.20625, modes 14 and 15, and the Mac Word PDFs of
+/// #400's bench (838af02d11 Verdana, 8bf3c89c49 Roboto, e85eaac49d and 6955182af0 Cambria); `tasks/scratch/k0192-myriad` probes css and css2. Not the
+/// font table's `w:altName`, which Word reads whole (`ibis_formats`' reader).
+pub fn typeface_before_comma(name: &str) -> &str {
+    match name.split_once(',') {
+        Some((first, _)) if !first.trim().is_empty() => first.trim(),
+        _ => name,
     }
 }
 
@@ -1727,7 +1782,13 @@ fn substitute_for_kana(name: &str) -> &str {
         "Arial", "Arial Black", "Arial Narrow", "Times New Roman", "Calibri", "Calibri Light", "Century", "Century Gothic", "Century Schoolbook", "Cambria", "Cambria Math",
         "Verdana", "Segoe UI", "Consolas", "Courier New", "Tahoma", "Georgia", "Trebuchet MS", "Garamond", "Book Antiqua", "Palatino Linotype", "Comic Sans MS", "Impact", "Aptos",
     ];
-    if LATIN_ONLY.iter().any(|l| name.trim().eq_ignore_ascii_case(l)) { "\u{ff2d}\u{ff33} \u{660e}\u{671d}" } else { name }
+    // The names Windows' FontSubstitutes (HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\FontSubstitutes) gives one of those: Word looks the
+    // typeface up through it, so "Helvetica" is Arial and its kana and kanji are ＭＳ 明朝 too (#400: Word's PDF of M7-cjk-line.docx C66, C67 and of
+    // test/fixtures/issue400-ea-fallback/t/w-subst-*.docx).
+    const SUBSTITUTED: [(&str, &str); 5] = [("Helvetica", "Arial"), ("Times", "Times New Roman"), ("Arabic Transparent", "Arial"), ("\u{ff8d}\u{ff99}\u{ff8d}\u{ff9e}\u{ff81}\u{ff76}", "Arial"), ("\u{ff80}\u{ff72}\u{ff91}\u{ff7d}\u{ff9e}\u{ff9b}\u{ff8f}\u{ff9d}", "Times New Roman")];
+    let trimmed = name.trim();
+    let looked_up = SUBSTITUTED.iter().find(|(asked, _)| trimmed.eq_ignore_ascii_case(asked)).map_or(trimmed, |(_, to)| *to);
+    if LATIN_ONLY.iter().any(|l| looked_up.eq_ignore_ascii_case(l)) { "\u{ff2d}\u{ff33} \u{660e}\u{671d}" } else { name }
 }
 
 /// The typeface Word draws a character in when the typeface of its font slot has no glyph for it and the character stands apart from the others (no character
@@ -1736,7 +1797,7 @@ fn substitute_for_kana(name: &str) -> &str {
 /// range can be widened by a row), made by `scripts/gen-word-fallback-typefaces.py` from Word 365's PDFs on Windows of 2026-11-11
 /// (`tasks/doc/m98-fallback-isolated.tsv`: 1283 characters of nine blocks, 2000 - 206F, 2100 - 218F, 2190 - 22FF, 2460 - 24FF, 25A0 - 27BF, each set apart by
 /// spaces, in `hAnsi` Century and Calibri with `eastAsia` Yu Mincho and MS Mincho; the drawn typeface read from the PDF's BaseFont). Measured and not derived from a
-/// rule (user decision 2026-11-11, docs/rule/implimentationRule.md "測った係数を使ってよい例外"); only the characters measured are in it. Not measured: the table for
+/// rule (user decision 2026-11-11, docs/rule/measuredConstantsRule.md "測った係数を使ってよい例外"); only the characters measured are in it. Not measured: the table for
 /// `hAnsi` typefaces other than Century and Calibri (expected to be this one, as the two agree character for character), `w:hint="eastAsia"`, Complex Script, vertical text.
 const FALLBACK_TYPEFACES_TSV: &str = include_str!("fallback_typefaces.tsv");
 
@@ -1761,24 +1822,36 @@ fn hansi_family(typeface: &str) -> Option<&'static str> {
 
 /// `fallback_typeface` for a character of the `hAnsi` typeface `h_ansi`: the typeface its family draws it in where that differs (`fallback_typefaces_by_hansi.tsv`).
 pub fn fallback_typeface_in(h_ansi: &str, c: char) -> Option<&'static str> {
-    if let Some(family) = hansi_family(h_ansi) {
-        static TABLE: std::sync::OnceLock<Vec<(&'static str, u32, u32, &'static str)>> = std::sync::OnceLock::new();
-        let table = TABLE.get_or_init(|| {
-            FALLBACK_BY_HANSI_TSV
-                .lines()
-                .filter(|l| !l.starts_with('#') && !l.trim().is_empty())
-                .filter_map(|l| {
-                    let mut f = l.split('\t');
-                    Some((f.next()?, u32::from_str_radix(f.next()?, 16).ok()?, u32::from_str_radix(f.next()?, 16).ok()?, f.next()?))
-                })
-                .collect()
-        });
-        let u = c as u32;
-        if let Some((.., name)) = table.iter().find(|(fam, first, last, _)| *fam == family && *first <= u && u <= *last) {
-            return Some(name);
-        }
+    hansi_family(h_ansi).and_then(|family| family_fallback_typeface(family, c)).or_else(|| fallback_typeface(c))
+}
+
+/// The row of `fallback_typefaces_by_hansi.tsv` for `c` in the family `family` (`hansi_family`'s names), if it has one.
+fn family_fallback_typeface(family: &str, c: char) -> Option<&'static str> {
+    static TABLE: std::sync::OnceLock<Vec<(&'static str, u32, u32, &'static str)>> = std::sync::OnceLock::new();
+    let table = TABLE.get_or_init(|| {
+        FALLBACK_BY_HANSI_TSV
+            .lines()
+            .filter(|l| !l.starts_with('#') && !l.trim().is_empty())
+            .filter_map(|l| {
+                let mut f = l.split('\t');
+                Some((f.next()?, u32::from_str_radix(f.next()?, 16).ok()?, u32::from_str_radix(f.next()?, 16).ok()?, f.next()?))
+            })
+            .collect()
+    });
+    let u = c as u32;
+    table.iter().find(|(fam, first, last, _)| *fam == family && *first <= u && u <= *last).map(|(.., name)| *name)
+}
+
+/// The typeface Excel for Windows draws `c` in when the cell's typeface has no glyph for it, where that is measured: the box drawing characters and the block
+/// elements (2500-259F), whatever the cell's typeface, in the typefaces Word takes for them in Segoe UI (─ ═ █ in Arial, ┌ ━ in ＭＳ ゴシック, ╭ in Segoe UI
+/// Symbol, ▁ in Cambria Math). Excel 365's PDFs (K0279, 2026-12-18): every character of the two blocks, set apart, in cells of Calibri, Segoe UI and Candara,
+/// all three alike. `None` for the other characters (not measured: Excel takes Arial where Word takes Courier New for ■ and → in Candara, so Word's table is
+/// not Excel's).
+pub fn excel_fallback_typeface(c: char) -> Option<&'static str> {
+    if !(0x2500..=0x259f).contains(&(c as u32)) {
+        return None;
     }
-    fallback_typeface(c)
+    family_fallback_typeface("segoeui", c).or_else(|| fallback_typeface(c))
 }
 
 /// A character the carrying over of Word's fallback typeface looks at: see `FallbackCarry::next`.
@@ -1869,6 +1942,34 @@ pub fn fallback_typeface(c: char) -> Option<&'static str> {
             .collect()
     });
     let u = c as u32;
+    let at = table.partition_point(|(_, last, _)| *last < u);
+    table.get(at).filter(|(first, _, _)| *first <= u).map(|(_, _, name)| *name)
+}
+
+/// The typeface Word draws a CJK ideograph in when the run's `eastAsia` typeface has no glyph for it (`fallback_typefaces_cjk.tsv`, made by
+/// `scripts/gen-word-fallback-cjk.py` from Windows Word 16.0.20625's PDFs of 2026-12-20, `tasks/doc/k0192-cjk-fallback-isolated.tsv`: the 15245 ideographs of
+/// U+3400..4DBF, U+4E00..9FFF and U+F900..FAFF that ＭＳ 明朝 lacks, each set apart, in SimSun, PMingLiU, Yu Gothic or Batang, the same in runs of `eastAsia`
+/// ＭＳ 明朝 in English and Japanese, Calibri and 游明朝; #400 60c8b69ce1). Measured, not derived from a rule: the fallback typefaces are an exception the user allowed
+/// (docs/rule/measuredConstantsRule.md, "測った係数を使ってよい例外"). `None` for a character not in it.
+pub fn fallback_typeface_east_asian(c: char) -> Option<&'static str> {
+    static TABLE: std::sync::OnceLock<Vec<(u32, u32, &'static str)>> = std::sync::OnceLock::new();
+    let table = TABLE.get_or_init(|| {
+        include_str!("fallback_typefaces_cjk.tsv")
+            .lines()
+            .filter(|l| !l.starts_with('#') && !l.trim().is_empty())
+            .filter_map(|l| {
+                let mut f = l.split('\t');
+                Some((u32::from_str_radix(f.next()?, 16).ok()?, u32::from_str_radix(f.next()?, 16).ok()?, f.next()?))
+            })
+            .collect()
+    });
+    let u = c as u32;
+    // The Mathematical Alphanumeric Symbols (U+1D400..1D7FF, outside the BMP, so of the `eastAsia` slot) are drawn in Cambria Math, at its own widths, whatever the run's `ascii`,
+    // `hAnsi` and `eastAsia` typefaces (Word 365's PDF of `test/fixtures/issue461/w08_math_letters.docx`: 𝑥 𝑦 𝑧 𝐀 𝐁 𝟙 𝟚 in five runs of Calibri, Cambria Math and ＭＳ 明朝 all
+    // in CambriaMath, 7.47 / 7.86 / 6.78 pt at 14 pt; 𠀋 of the same runs stays in ＭＳ 明朝; #461 T08).
+    if (0x1D400..=0x1D7FF).contains(&u) {
+        return Some("Cambria Math");
+    }
     let at = table.partition_point(|(_, last, _)| *last < u);
     table.get(at).filter(|(first, _, _)| *first <= u).map(|(_, _, name)| *name)
 }
@@ -2268,6 +2369,8 @@ pub struct ControlInfo {
     pub tag: String,
     pub lock: ControlLock,
     pub multi_line: bool,
+    /// What it is bound to (`w:dataBinding`, K0434).
+    pub binding: Option<crate::bound_controls::BoundTo>,
 }
 
 /// `w:lock`: whether the control can be deleted and whether its content can
@@ -2317,7 +2420,77 @@ pub struct Revision {
     pub author: String,
     /// `w:date`, as written.
     pub date: String,
+    /// The other change of the same text (K0345): the insertion a deletion is in (`w:del` inside `w:ins`: one added it, another deleted it), or the
+    /// formatting change of text that is inserted or deleted too (`w:rPrChange`).
+    pub also: Option<Box<Revision>>,
 }
+
+impl Revision {
+    pub fn new(kind: RevisionKind, author: impl Into<String>, date: impl Into<String>) -> Self {
+        Self { kind, author: author.into(), date: date.into(), also: None }
+    }
+
+    /// The changes of the text: this one, and the others it has.
+    pub fn all(&self) -> impl Iterator<Item = &Revision> {
+        std::iter::successors(Some(self), |r| r.also.as_deref())
+    }
+
+    /// The insertion among them, if the text was added as a tracked change.
+    pub fn insertion(&self) -> Option<&Revision> {
+        self.all().find(|r| r.kind.is_insert())
+    }
+
+    /// The deletion among them.
+    pub fn deletion(&self) -> Option<&Revision> {
+        self.all().find(|r| r.kind.is_delete())
+    }
+
+    /// The formatting change among them.
+    pub fn formatting(&self) -> Option<&Revision> {
+        self.all().find(|r| matches!(r.kind, RevisionKind::Format(_)))
+    }
+
+    /// The same change (what it is, by whom, when), whatever others the text has.
+    pub fn is_same(&self, other: &Revision) -> bool {
+        self.kind == other.kind && self.author == other.author && self.date == other.date
+    }
+
+    /// Whether the text goes when `author` deletes it with the changes recorded: what one added oneself is not marked, it is taken away.
+    pub fn goes_when_deleted_by(&self, author: &str) -> bool {
+        self.insertion().is_some_and(|i| i.author == author)
+    }
+
+    /// `change` made to text that has `had` already.
+    pub fn over(had: Option<Revision>, mut change: Revision) -> Revision {
+        change.also = had.map(Box::new);
+        change
+    }
+
+    /// The text after the changes `resolves` takes are accepted or rejected (its formatting put back where that is what one says): the changes that
+    /// are left, or an error when the text goes.
+    pub fn settle(self, accept: bool, resolves: &dyn Fn(&Revision) -> bool, format: &mut RunFormat) -> Result<Option<Revision>, Gone> {
+        let mut left: Vec<Revision> = Vec::new();
+        let mut next = Some(self);
+        while let Some(mut r) = next {
+            next = r.also.take().map(|b| *b);
+            if !resolves(&r) {
+                left.push(r);
+                continue;
+            }
+            match r.kind {
+                RevisionKind::Insert | RevisionKind::MoveTo if !accept => return Err(Gone),
+                RevisionKind::Delete | RevisionKind::MoveFrom if accept => return Err(Gone),
+                RevisionKind::Format(old) if !accept => *format = old,
+                _ => {}
+            }
+        }
+        Ok(left.into_iter().rev().fold(None, |had, r| Some(Revision::over(had, r))))
+    }
+}
+
+/// The text goes with the change that is settled.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Gone;
 
 /// A paragraph's formatting changed as a tracked change (`w:pPrChange`): the style and the direct formatting it had before, who changed
 /// it and when (#396 S3). Rejecting it puts them back.
@@ -3258,6 +3431,9 @@ pub struct FlowParagraph {
     pub direct: ParaFormat,
     /// Direct formatting of the paragraph mark (`w:pPr/w:rPr`).
     pub mark_format: RunFormat,
+    /// The character style of the paragraph mark (`w:pPr/w:rPr/w:rStyle`), under its direct formatting: a style that hides it hides the mark as a direct `w:vanish`
+    /// does (Windows Word's PDFs, K0192 Phase H8 H8-5). Kept for the layout; the save keeps the element as the file has it.
+    pub mark_char_style: Option<String>,
     /// The paragraph mark is a tracked change (`w:pPr/w:rPr/w:del`, `w:ins`, `w:moveFrom`, `w:moveTo`): a deleted one joins the
     /// paragraph to the next when it is accepted, an inserted one when it is rejected (#123, #396 S2).
     pub mark_revision: Option<Revision>,
@@ -3286,6 +3462,11 @@ pub struct FlowParagraph {
     pub line: LineHeight,
     /// Lines snap to the page's line grid.
     pub snap_to_grid: bool,
+    /// A line of exact spacing (`line`) is taller by as much as its largest text is larger than the paragraph mark, and its baseline goes down with it
+    /// (`FlowDocument::exact_line_baseline_em`). `false` (every Word paragraph): the line is its spacing whatever its text. Set by a reader of another
+    /// word processor's files whose lines are spaced so: Ichitaro's (`ibis-jtd`), for the paragraphs on the page's line grid, not those with a line feed of
+    /// their own (K0290).
+    pub exact_line_grows: bool,
     /// A quarter em of space between Japanese and Latin letters
     /// (`w:autoSpaceDE`), and between Japanese and digits (`w:autoSpaceDN`).
     pub auto_space_letters: bool,
@@ -3326,6 +3507,11 @@ pub struct FlowParagraph {
     pub shading_color: Option<Rgb>,
     /// Borders: top, right, bottom, left.
     pub borders: [Option<FlowBorder>; 4],
+    /// The space (`w:space`, EMU) of an edge of `w:pBdr` set to `none` (top, right, bottom, left; 0 for any other edge, `nil` included): Word draws no line
+    /// there but keeps the space as room above (top) and below (bottom) the group of paragraphs with the same borders (#400 547e7; Word for Mac's and
+    /// Windows Word 365's PDFs of `test/fixtures/issue400-h/h.docx`: 10 pt more under the group with `<w:bottom w:val="none" w:sz="0" w:space="10"/>`, none
+    /// with `nil`).
+    pub none_border_space: [Emu; 4],
     /// The border between this paragraph and the next when the two are one group (`w:pBdr/w:between`, ECMA-376 Part 1 §17.3.1.4; GitHub issue #400).
     pub border_between: Option<FlowBorder>,
     /// The style of the paragraph mark, which sets an empty paragraph's
@@ -3354,6 +3540,8 @@ pub struct FlowParagraph {
     pub field_end: bool,
     /// The field starting here is marked `w:dirty`: its result is out of date, and Word makes it again as it opens the file.
     pub field_dirty: bool,
+    /// The field starting here is locked (`w:fldLock`): its result stays as it is, on opening and on an update.
+    pub field_locked: bool,
     /// The style of the list item's number or bullet.
     pub list_style: FlowRunStyle,
     /// Subdocument reference (`<w:subDoc r:id="..."/>`, ECMA-376 Part 1 §17.17.1.1, DOCX-TOC-016).
@@ -3424,6 +3612,10 @@ pub struct FlowCell {
     pub no_wrap: bool,
     /// Ignore the trailing empty paragraph's glyph height when computing row height (ECMA-376 §17.4.22 `w:hideMark`, K0192 Phase H2-1).
     pub hide_mark: bool,
+    /// The cell inserted or deleted as a tracked change (`w:tcPr/w:cellIns`, `w:tcPr/w:cellDel`, ECMA-376 Part 1 §17.13.5.4 and §17.13.5.5): only
+    /// [`RevisionKind::Insert`] or [`RevisionKind::Delete`]. Printed with its markup, a deleted cell is a change of the markup pane (#400, Word for Mac's
+    /// 「削除されたセル」 balloons); the cell itself is laid out as it is.
+    pub revision: Option<Revision>,
 }
 
 /// A cell's text direction (`w:textDirection`, `ST_TextDirection`).
@@ -3533,6 +3725,29 @@ impl FlowRowLine {
         let x = |n: u16| width * f32::from(n.min(10_000)) / 10_000.0;
         let y = |n: u16| height * f32::from(n.min(10_000)) / 10_000.0;
         ((x(self.x1), y(self.y1)), (x(self.x2), y(self.y2)))
+    }
+}
+
+#[cfg(test)]
+mod typeface_before_comma_tests {
+    use super::typeface_before_comma;
+
+    #[test]
+    fn a_list_of_typefaces_is_its_first_name() {
+        // Windows Word 16.0.20625's PDFs of `test/fixtures/k0192-0814/font-list-*.docx`.
+        for (asked, set) in [
+            ("Verdana, Geneva, sans-serif", "Verdana"),
+            ("Verdana ,Arial", "Verdana"),
+            ("  Verdana,Arial", "Verdana"),
+            ("Verdana,", "Verdana"),
+            ("Zzq Sans, Arial, sans-serif", "Zzq Sans"),
+            ("\"Calibri\", Arial", "\"Calibri\""),
+            ("Verdana;Arial", "Verdana;Arial"),
+            ("Arial", "Arial"),
+            (", Arial", ", Arial"),
+        ] {
+            assert_eq!(typeface_before_comma(asked), set, "{asked}");
+        }
     }
 }
 
@@ -3906,6 +4121,21 @@ pub struct ThemeFontLang {
     pub bidi: Option<String>,
 }
 
+/// How an Ichitaro document (`FlowDocument::exact_line_baseline_em.is_some()`) sizes exact lines
+/// when text is larger than the paragraph mark or grid (`DocumentViewStyles` `0x1012` / `0x1013`, K0290).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+pub enum ExactLineGrowMode {
+    /// Continuous growth: `growth = (size - mark).max(0.0)` (`0x1012` absent/off or `0x1013` absent/off/0xffff).
+    #[default]
+    Continuous,
+    /// Grid-multiple line taking (`0x1012 = [mask, 0, 1 | 2]` with active `0x1013`):
+    /// `n = ceil(1.3 * size / feed).max(1)`, `growth = (n - 1) * feed`, baseline `top + em * (mark + growth)`.
+    GridMultiple,
+    /// Size-proportional 1.3x line feed (`0x1012 = [mask, 0, 0]` with active `0x1013`):
+    /// non-fixed lines use `1.3 * size * ratio`, baseline `top + em * (1.3 * size)`.
+    Proportional130,
+}
+
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct FlowDocument {
     /// The file's name, for `FILENAME` fields; `None` shows the text saved
@@ -3967,6 +4197,9 @@ pub struct FlowDocument {
     /// ページの色 (`w:background`, shown with `displayBackgroundShape`):
     /// drawn on the screen only, not in a PDF or on paper (as Word for Mac).
     pub page_color: Option<Rgb>,
+    /// Whether `document.xml` has a `w:background` that `page_color` leaves out (no `displayBackgroundShape` in the settings): Word for Mac lays a
+    /// page with a page colour out as one with it shown (`flow_layout`'s `mac_page_colour_parts`); `page_color` is what is shown. `SetPageColor` clears it.
+    pub page_background_hidden: bool,
     /// ドキュメント全体の段落の間隔のプリセット（Word's デザイン > 段落の間隔: NoSpace, Compact, Tight, Open, Relaxed, Double）.
     pub paragraph_spacing_preset: Option<ParagraphSpacingPreset>,
     /// ドキュメント全体のスタイル セットのプリセット（Word's デザイン > ドキュメントの書式設定 > スタイル セット）.
@@ -3977,6 +4210,8 @@ pub struct FlowDocument {
     pub form_design_mode: bool,
     /// 文書のプロパティ（`docProps/core.xml`, `docProps/app.xml`: タイトル、作成者、作成日時等）。
     pub properties: DocProperties,
+    /// The content controls bound to the properties or to custom XML (K0434).
+    pub bound: crate::bound_controls::BoundControls,
     /// 最終版としてマーク（Word の「最終版にする」: `docProps/custom.xml` の `_MarkAsFinal`）。
     pub mark_as_final: bool,
     /// 禁則文字の設定（`word/settings.xml` の `w:noLineBreaksBefore`・`w:noLineBreaksAfter`、日本語）: 行頭に置かない文字・行末に置かない文字。
@@ -3992,6 +4227,12 @@ pub struct FlowDocument {
     /// Also the kana (`w:characterSpacingControl` compressPunctuationAndJapaneseKana, which squeezes punctuation too, `compress_punctuation` is on with it): a line that is a
     /// little too long fits by giving up a sixteenth of an em after each kana.
     pub compress_kana: bool,
+    /// Where the baseline of a line of exact spacing is: this many thousandths of the line's largest text size below the line's top. `None` (every Word
+    /// document): Word's 0.8 of the line. Set by a reader of another word processor's files whose lines are placed so (Ichitaro's, `ibis-jtd`).
+    pub exact_line_baseline_em: Option<u32>,
+    /// How an Ichitaro document (`exact_line_baseline_em.is_some()`) sizes exact lines (`0x1012`/`0x1013`, K0290).
+    /// Ignored for Word documents (`exact_line_baseline_em == None`).
+    pub exact_line_grow_mode: ExactLineGrowMode,
     /// The file's font table (`word/fontTable.xml`, ECMA-376 Part 1 §17.8.3) by typeface name: Word draws a typeface that is not
     /// installed with its `w:altName`s if one is, else with Cambria if the table says `w:family` `roman` or does not list it, and with
     /// Calibri if it lists it otherwise.
@@ -3999,6 +4240,10 @@ pub struct FlowDocument {
     /// 半角と全角の幅を調整する (`w:balanceSingleByteDoubleByteWidth` compat): a half-width space is half an em, whatever the
     /// font.
     pub balance_single_double_byte_width: bool,
+    /// WordPerfect 6.x の両端揃えをエミュレートする (`w:wpJustification` compat, ECMA-376 Part 4 §2.15.3.65, [MS-OE376]):
+    /// in compatibility mode < 15, justified lines pull an overflowing word using the effective width `col_width * 281 / 7200`
+    /// and compress all character advances uniformly instead of compressing only inter-word spaces.
+    pub wp_justification: bool,
     /// 下線付きの行末の空白を数える (`w:ulTrailSpace` compat): the spaces of a line's end that are underlined are not left to hang past the margin, they take
     /// room as the other characters do (a line of underlined blanks that does not fit goes on the next line, as Word draws it).
     pub ul_trail_space: bool,
@@ -4015,10 +4260,14 @@ pub struct FlowDocument {
     pub no_tab_hang_ind: bool,
     /// 小数点揃えタブ (`TabAlign::Decimal`) の基準記号 (`w:decimalSymbol/@w:val`, ECMA-376 Part 1 §17.15.1.23; 省略時は `'.'`, K0192 Phase H3).
     pub decimal_symbol: Option<char>,
-    /// Word's compatibility mode (`w:compatSetting` compatibilityMode: 11 for Word 2003-era files, 15 for 2013 and later).
+    /// Word's compatibility mode (`w:compatSetting` compatibilityMode: 11 for Word 2003-era files, 15 for 2013 and later). A .docx that names none is read as
+    /// [`UNNAMED_COMPAT_MODE`]; `None` is a document of another format. Layout reads it only through [`FlowDocument::compat_mode`] (K0192 H8 D3, the rule
+    /// test `compat_mode_is_read_in_one_place`); the save keeps the file's own value.
     pub compat_mode: Option<u32>,
     /// フォーム フィールドの網かけを画面に出さない (`w:doNotShadeFormData`, ECMA-376 Part 1 §17.15.1.38). Read only to draw; the save keeps the element.
     pub do_not_shade_form_data: bool,
+    /// 印刷レイアウトでページ間の上下余白・ヘッダー・フッターを隠した状態で開く (`w:doNotDisplayPageBoundaries`, ECMA-376 Part 1 §17.15.1.39, #468). Read only to initialize the view; the save keeps the file's own element unchanged.
+    pub do_not_display_page_boundaries: bool,
     /// 文書の既定テーマフォント言語・既定言語（Word の「校正言語の設定 > 既定に設定」: `word/settings.xml` の `w:themeFontLang`, ECMA-376 Part 1 §17.15.1.88, DOCX-JA-019）。
     pub theme_font_lang: Option<ThemeFontLang>,
     /// The theme's typefaces (`word/theme/theme1.xml`, resolved as the reader resolves `w:asciiTheme` and the like), for the style's font lists (K0086).
@@ -4084,6 +4333,13 @@ pub struct FlowDocument {
     pub shape_groups: Vec<crate::ShapeGroup>,
     /// `<wp:inline><wpg:wgp>` インライングループ図形の全体サイズ (`wp:extent` cx, cy)、先頭リーフ図形 ID で参照 (K0192 Phase H5, H5-1)。
     pub inline_group_extents: std::collections::BTreeMap<crate::ShapeId, crate::EmuSize>,
+    /// The box a floating group (`<wp:anchor><wpg:wgp>`) takes for the text that goes round it, by each of its shapes: the anchor's extent (`wp:extent`), from the shape's own
+    /// offset (moved with the group). Word wraps text round the group's extent, not its shapes (K0192: a group of 80.95 pt whose picture ends 19 pt above its foot sends the
+    /// header's line under the foot in Windows Word's PDF of #400's `3936a8fe56`).
+    pub floating_group_wrap: std::collections::BTreeMap<crate::ShapeId, crate::EmuRect>,
+    /// The colour of the text typed into a shape the file has with no text (K0409): the one its style gives its text (`wps:style/a:fontRef`); `None`, Word's automatic colour (black or white by
+    /// what is under it), where it has no such style (an old VML shape). A shape made here is not in it: its text is white ([`crate::TextBody::in_a_shape`]).
+    pub empty_shape_text: std::collections::BTreeMap<crate::ShapeId, Option<crate::Rgb>>,
 }
 
 impl FlowDocument {
@@ -4127,6 +4383,7 @@ pub struct DocProperties {
     pub last_modified_by: Option<String>,
     pub revision: Option<String>,
     pub category: Option<String>,
+    pub content_status: Option<String>,
     pub created: Option<String>,
     pub modified: Option<String>,
     pub last_printed: Option<String>,
@@ -4487,6 +4744,10 @@ pub struct RunFormat {
     pub caps: Option<bool>,
     pub small_caps: Option<bool>,
     pub color: Option<Rgb>,
+    /// `color` is Word's automatic colour (`w:color w:val="auto"`); it goes with `color` (set and cleared with it), and means nothing without it.
+    /// A bool, not an `Option`: an explicit colour is `false` whoever set it (the reader, a command, a style made here), so a format read back from a file is
+    /// the one that was saved (GitHub #473: `None` and `Some(false)` meant the same and compared unequal).
+    pub color_auto: bool,
     /// Theme colour reference (`w:color/@w:themeColor`, `@w:themeTint`, `@w:themeShade`).
     pub theme_color: Option<FlowThemeColor>,
     /// `Some(None)` sets no highlight.
@@ -4548,6 +4809,32 @@ pub struct RunFormat {
 }
 
 impl RunFormat {
+    /// The typefaces that refer to the theme's (`w:asciiTheme` and the like) as `fonts` has them; one the theme does not name stays as it is.
+    pub fn resolve_theme_fonts(&mut self, fonts: &crate::text::ThemeFonts) {
+        let named = |reference: &Option<String>| -> Option<String> {
+            let t = reference.as_deref()?;
+            let set = if t.starts_with("major") { &fonts.major } else { &fonts.minor };
+            let face = if t.ends_with("EastAsia") {
+                &set.east_asian
+            } else if t.ends_with("Bidi") || t.ends_with("Cs") {
+                &set.complex
+            } else {
+                &set.latin
+            };
+            face.clone().filter(|f| !f.is_empty())
+        };
+        for (font, reference) in [
+            (&mut self.font, &self.font_theme),
+            (&mut self.east_asian_font, &self.east_asian_font_theme),
+            (&mut self.h_ansi_font, &self.h_ansi_font_theme),
+            (&mut self.cs_font, &self.cs_font_theme),
+        ] {
+            if let Some(face) = named(reference) {
+                *font = Some(face);
+            }
+        }
+    }
+
     /// Set what `other` sets, over what this sets.
     pub fn overlay(&mut self, other: &RunFormat) {
         fn set<T: Clone>(a: &mut Option<T>, b: &Option<T>) {
@@ -4583,7 +4870,10 @@ impl RunFormat {
         set(&mut self.double_strike, &other.double_strike);
         set(&mut self.caps, &other.caps);
         set(&mut self.small_caps, &other.small_caps);
-        set(&mut self.color, &other.color);
+        if other.color.is_some() {
+            self.color = other.color;
+            self.color_auto = other.color_auto;
+        }
         set(&mut self.theme_color, &other.theme_color);
         set(&mut self.highlight, &other.highlight);
         set(&mut self.shd_pattern, &other.shd_pattern);
@@ -4654,7 +4944,10 @@ impl RunFormat {
         clear(&mut f.double_strike, &other.double_strike);
         clear(&mut f.caps, &other.caps);
         clear(&mut f.small_caps, &other.small_caps);
-        clear(&mut f.color, &other.color);
+        if other.color.is_some() && f.color == other.color && f.color_auto == other.color_auto {
+            f.color = None;
+            f.color_auto = false;
+        }
         clear(&mut f.theme_color, &other.theme_color);
         clear(&mut f.highlight, &other.highlight);
         clear(&mut f.shd_pattern, &other.shd_pattern);
@@ -4715,6 +5008,7 @@ impl RunFormat {
             caps: self.caps.unwrap_or(false),
             small_caps: self.small_caps.unwrap_or(false),
             color: self.color.unwrap_or(Rgb::BLACK),
+            color_auto: self.color.is_none() || self.color_auto,
             highlight: self.highlight.flatten(),
             shd_pattern: self.shd_pattern.flatten(),
             effects: self.effects.clone().flatten(),
@@ -4742,6 +5036,7 @@ impl RunFormat {
             contextual_alternates: self.contextual_alternates.unwrap_or(false),
             enclosure_sizes: self.enclosure_sizes,
             no_break: self.no_break.unwrap_or(false),
+            snap_to_grid: d.snap_to_grid,
         }
     }
 }
@@ -4761,12 +5056,13 @@ pub struct ParaFormat {
     pub left: Option<Emu>,
     pub right: Option<Emu>,
     pub first_line: Option<Emu>,
+    /// Indents in characters (see `FlowParagraph::left_chars`). 0 beside a length: the length is the indent, and not the characters a style or a list says (Word goes by those over a length alone).
     pub left_chars: Option<i32>,
     pub right_chars: Option<i32>,
     pub first_line_chars: Option<i32>,
     pub before: Option<Emu>,
     pub after: Option<Emu>,
-    /// `w:beforeLines`, `w:afterLines` (1/100 of a line): see `FlowParagraph::space_before_lines`.
+    /// `w:beforeLines`, `w:afterLines` (1/100 of a line): see `FlowParagraph::space_before_lines`. 0 beside a length: the length, as `left_chars`.
     pub before_lines: Option<i32>,
     pub after_lines: Option<i32>,
     pub line: Option<LineHeight>,
@@ -4793,6 +5089,8 @@ pub struct ParaFormat {
     pub shading_pattern: Option<Option<ShadingPattern>>,
     pub shading_color: Option<Option<Rgb>>,
     pub borders: [Option<Option<FlowBorder>>; 4],
+    /// The space of an edge of `w:pBdr` set to `none` (see `FlowParagraph::none_border_space`); 0 where the edge is set to anything else.
+    pub none_border_space: [Option<Emu>; 4],
     /// `w:pBdr/w:between` (see `FlowParagraph::border_between`).
     pub border_between: Option<Option<FlowBorder>>,
     /// The list the paragraph is in (`w:numPr/w:numId`; 0 is none).
@@ -4814,18 +5112,31 @@ impl ParaFormat {
         }
         set(&mut self.align, &other.align);
         set(&mut self.text_alignment, &other.text_alignment);
-        set(&mut self.left, &other.left);
+        // Characters say where the first line starts, and the text's left is that and the hanging (Word, `box_left`): a hanging given as a length over an indent in characters moves the text with it
+        // (K0473: 16 pt hung by 12 more is 28). One given in characters does too, whatever length of the left indent is beside it: 16 pt hung by 2 characters of 8 is 32.
+        let hung = other.first_line_chars.is_some_and(|n| n < 0);
+        let moved = match other.first_line {
+            Some(first)
+                if other.left_chars.is_none()
+                    && self.left_chars.is_some_and(|n| n != 0)
+                    && (hung || (other.left.is_none() && other.first_line_chars.or(self.first_line_chars).is_none_or(|n| n == 0))) =>
+            {
+                Some(self.left.unwrap_or(0) + self.first_line.unwrap_or(0).min(0) - first.min(0))
+            }
+            _ => None,
+        };
+        set(&mut self.left, &moved.or(other.left));
         set(&mut self.right, &other.right);
         set(&mut self.first_line, &other.first_line);
         set(&mut self.left_chars, &other.left_chars);
         set(&mut self.right_chars, &other.right_chars);
         set(&mut self.first_line_chars, &other.first_line_chars);
-        // A length set on a later layer replaces the lines of an earlier one, and the other way round.
+        // A length set on a later layer replaces the lines of an earlier one, and the other way round. (0 lines beside a length are that length.)
         if other.before.is_some() || other.before_lines.is_some() {
-            self.before_lines = other.before_lines;
+            self.before_lines = other.before_lines.filter(|n| *n != 0 || other.before.is_none());
         }
         if other.after.is_some() || other.after_lines.is_some() {
-            self.after_lines = other.after_lines;
+            self.after_lines = other.after_lines.filter(|n| *n != 0 || other.after.is_none());
         }
         set(&mut self.before, &other.before);
         set(&mut self.after, &other.after);
@@ -4853,6 +5164,9 @@ impl ParaFormat {
         set(&mut self.shading_pattern, &other.shading_pattern);
         set(&mut self.shading_color, &other.shading_color);
         for (a, b) in self.borders.iter_mut().zip(&other.borders) {
+            set(a, b);
+        }
+        for (a, b) in self.none_border_space.iter_mut().zip(&other.none_border_space) {
             set(a, b);
         }
         set(&mut self.border_between, &other.border_between);
@@ -4896,17 +5210,53 @@ impl ParaFormat {
         out
     }
 
+    /// The text's left indent. A hanging in characters with none of the left indent's: Word leaves the length `w:left`, the first line starts at 0 and the text at the hanging, `w:leftChars="0"` or not
+    /// (K0473: 20 mm hung by 2 characters of 8 pt is 16 pt).
+    pub fn text_left(&self) -> Option<Emu> {
+        match (self.left_chars, self.first_line_chars) {
+            (None | Some(0), Some(hanging)) if hanging < 0 => Some(-self.first_line.unwrap_or(0)),
+            _ => self.left,
+        }
+    }
+
+    /// The left indent and the first line's to write as lengths where `left` or `first` of them is changed to one, this being what the paragraph has before: the other one too where Word would reckon it, or the
+    /// changed one, from the characters of the two together (K0473: 36 pt over a hanging of 2 characters is 16 pt unless the hanging is a length too; a hanging of 12 pt moves an indent in characters).
+    pub fn indents_as_lengths(&self, left: Option<Emu>, first: Option<Emu>) -> (Option<Emu>, Option<Emu>) {
+        let hung = self.first_line_chars.is_some_and(|n| n < 0);
+        let started = self.left_chars.is_some_and(|n| n != 0);
+        let hangs = self.first_line.unwrap_or(0) < 0 || first.is_some_and(|f| f < 0);
+        (
+            left.or_else(|| (first.is_some() && hangs && (hung || started)).then(|| self.text_left().unwrap_or(0))),
+            first.or_else(|| (left.is_some() && hung).then(|| self.first_line.unwrap_or(0))),
+        )
+    }
+
+    /// What a paragraph over this one (its style's and its list's) says beside a length of its own, for the length to count: 0 characters or lines where this one counts in them (K0473: Word goes by the
+    /// style's `w:firstLineChars` and leaves the paragraph's `w:firstLine`, unless the paragraph says `w:firstLineChars="0"`).
+    pub fn counts_off(&self) -> ParaFormat {
+        let off = |count: Option<i32>| count.filter(|n| *n != 0).map(|_| 0);
+        ParaFormat {
+            left_chars: off(self.left_chars),
+            right_chars: off(self.right_chars),
+            first_line_chars: off(self.first_line_chars),
+            before_lines: off(self.before_lines),
+            after_lines: off(self.after_lines),
+            ..ParaFormat::default()
+        }
+    }
+
     /// Set a paragraph's drawn properties from this (the defaults for what
     /// nothing sets).
     pub fn apply_to(&self, p: &mut FlowParagraph) {
         p.align = self.align.unwrap_or_default();
         p.text_alignment = self.text_alignment.unwrap_or_default();
-        p.left = self.left.unwrap_or(0);
+        p.left = self.text_left().unwrap_or(0);
         p.right = self.right.unwrap_or(0);
         p.first_line = self.first_line.unwrap_or(0);
-        p.left_chars = self.left_chars;
-        p.right_chars = self.right_chars;
-        p.first_line_chars = self.first_line_chars;
+        let chars = |count: Option<i32>| count.filter(|n| *n != 0);
+        p.left_chars = chars(self.left_chars);
+        p.right_chars = chars(self.right_chars);
+        p.first_line_chars = chars(self.first_line_chars);
         p.space_before = self.before.unwrap_or(0);
         p.space_after = self.after.unwrap_or(0);
         p.space_before_lines = self.before_lines;
@@ -4936,6 +5286,7 @@ impl ParaFormat {
         p.shading_pattern = self.shading_pattern.flatten();
         p.shading_color = self.shading_color.flatten();
         p.borders = self.borders.map(Option::flatten);
+        p.none_border_space = self.none_border_space.map(|space| space.unwrap_or(0));
         p.border_between = self.border_between.flatten();
         if let Some(dc) = self.drop_cap {
             p.drop_cap = dc;
@@ -5229,6 +5580,10 @@ pub struct FlowStyles {
     pub styles: std::collections::BTreeMap<String, FlowStyle>,
     pub default_paragraph: Option<String>,
     pub default_table: Option<String>,
+    /// Whether the stylesheet's default for `w:widowControl` is off: a document with a `styles.xml` part that defines no default paragraph style (Normal) has the
+    /// Normal of the Word that opens it, whatever `w:docDefaults` says; the Japanese Word's leaves widow/orphan control off unless set on a style or paragraph directly
+    /// (Windows Word 16.0.20625's PDFs of `test/fixtures/k0192-0814/widow-*.docx`, 2026-12-19, #400; the reader decides it, `ibis_formats`' `normal_template`).
+    pub widow_control_default_off: bool,
     /// The list definitions (`numbering.xml`).
     pub numbering: Numbering,
 }
@@ -5260,6 +5615,11 @@ impl FlowStyles {
     /// table (the table style's conditional formatting, over its own).
     pub fn paragraph_base_in(&self, style: Option<&str>, table_style: Option<&str>, regions: &[TableRegion]) -> (ParaFormat, RunFormat) {
         let mut para = self.defaults_para.clone();
+        if self.widow_control_default_off {
+            // Word ignores `w:pPrDefault`'s `w:widowControl` and defaults widow control to off when `styles.xml` has no default paragraph style (Normal)
+            // (`test/fixtures/k0192-0814/widow-*.docx`, #400). A style or direct `<w:pPr>` overlaid below still sets it.
+            para.widow_control = Some(false);
+        }
         let mut run = self.defaults_run.clone();
         // Without a size in `w:docDefaults` the text is 10 pt (a style that is not based on Normal does not get Normal's
         // size; Word's PDF of a document whose style `a3` has no `w:basedOn` shows its 10.5 pt Normal text at 10 pt in it).
@@ -5340,6 +5700,12 @@ pub fn style_key(name: &str) -> String {
 }
 
 impl FlowParagraph {
+    /// The instruction of the field of the kind `name` (`TOC`, `INDEX`) that starts here, if Word makes it again as it opens the file: the field is marked
+    /// `w:dirty` or the document asks for all (`all`: `w:updateFields`), and it is not locked (measured for INDEX, K0453).
+    pub fn field_made_on_open(&self, name: &str, all: bool) -> Option<&str> {
+        self.field_start.as_deref().filter(|f| (all || self.field_dirty) && !self.field_locked && f.trim_start().to_ascii_uppercase().starts_with(name))
+    }
+
     /// The blocks of the Word text boxes anchored in the paragraph's runs, as they are laid out (`TextBody::flow_blocks`): what walks the document's
     /// paragraphs (their list numbers, their spacing) walks these too, where the box is anchored (#402).
     pub fn text_box_blocks(&self) -> impl Iterator<Item = &[Block]> {
@@ -5351,9 +5717,8 @@ impl FlowParagraph {
 }
 
 impl FlowParagraph {
-    /// Fold the styles and the direct formatting into the paragraph's drawn
-    /// properties and its runs' styles, after its formatting changed.
-    pub fn resolve(&mut self, styles: &FlowStyles) {
+    /// What this paragraph has from its style, its table's and its list, under its own (`direct`); and its runs' base and the level of its list.
+    pub fn inherited<'a>(&self, styles: &'a FlowStyles) -> (ParaFormat, RunFormat, Option<(ListRef, &'a ListLevel)>) {
         let (mut para, base) = styles.paragraph_base_in(self.style.as_deref(), self.table_style.as_deref(), &self.table_regions);
         // ECMA-376 Part 1 §17.7.2 (K0192 Phase H5 H5-8, Word 365 `h5_p10`/`h5_p15`):
         // - When the paragraph itself sets `<w:numPr>` directly (`self.direct.num_id.is_some()`),
@@ -5362,9 +5727,8 @@ impl FlowParagraph {
         // - When `<w:numPr>` is inherited from the paragraph style chain (`self.direct.num_id.is_none()`),
         //   the style's explicit `<w:ind>` / `<w:pPr>` fields win over the numbering level's `<w:lvl><w:pPr>`,
         //   while unspecified fields inherit from the numbering level.
-        self.list = None;
-        let mut list_run = None;
-        if let Some((list, lvl)) = styles.numbering.level_of(&self.direct, &para) {
+        let level = styles.numbering.level_of(&self.direct, &para);
+        if let Some((_, lvl)) = level {
             if self.direct.num_id.is_some() {
                 para.overlay(&lvl.para);
             } else {
@@ -5372,9 +5736,44 @@ impl FlowParagraph {
                 merged.overlay(&para);
                 para = merged;
             }
-            self.list = Some(list);
-            list_run = Some(lvl.run.clone());
         }
+        (para, base, level)
+    }
+
+    /// Its left indent and its first line's, those given, set as lengths and not in characters, and the other with it where Word reckons the two together (`ParaFormat::indents_as_lengths`).
+    pub fn set_indent_lengths(&mut self, left: Option<Emu>, first: Option<Emu>, styles: &FlowStyles) {
+        let mut now = self.inherited(styles).0;
+        let off = now.counts_off();
+        now.overlay(&self.direct);
+        let (left, first) = now.indents_as_lengths(left, first);
+        if left.is_some() {
+            (self.direct.left, self.direct.left_chars) = (left, off.left_chars);
+        }
+        if first.is_some() {
+            (self.direct.first_line, self.direct.first_line_chars) = (first, off.first_line_chars);
+        }
+    }
+
+    /// Its first line's indent set to `length`, `chars` hundredths of a character. A hanging where the left indent is a length is written as a length: Word has no such left indent with a hanging in
+    /// characters (`ParaFormat::text_left`).
+    pub fn set_first_line_chars(&mut self, length: Emu, chars: i32, styles: &FlowStyles) {
+        let mut now = self.inherited(styles).0;
+        now.overlay(&self.direct);
+        let counted = |count: Option<i32>| count.is_some_and(|n| n != 0);
+        let left = now.left.filter(|left| *left != 0 && !counted(now.left_chars) && now.first_line_chars.is_none_or(|n| n >= 0));
+        if chars < 0 && left.is_some() {
+            self.set_indent_lengths(left, Some(length), styles);
+        } else {
+            (self.direct.first_line, self.direct.first_line_chars) = (Some(length), Some(chars));
+        }
+    }
+
+    /// Fold the styles and the direct formatting into the paragraph's drawn
+    /// properties and its runs' styles, after its formatting changed.
+    pub fn resolve(&mut self, styles: &FlowStyles) {
+        let (mut para, base, level) = self.inherited(styles);
+        self.list = level.map(|(list, _)| list);
+        let list_run = level.map(|(_, l)| l.run.clone());
         para.overlay(&self.direct);
         para.apply_to(self);
         for run in &mut self.runs {
@@ -5388,8 +5787,7 @@ impl FlowParagraph {
             }
             run.style = style;
         }
-        let mut mark = base;
-        mark.overlay(&self.mark_format);
+        let mark = styles.run_format(&base, self.mark_char_style.as_deref(), &self.mark_format);
         self.mark = mark.style();
         self.list_style = match list_run {
             Some(run) => {
@@ -5413,12 +5811,26 @@ impl FlowParagraph {
 }
 
 impl FlowDocument {
+    /// The first chart among the shapes `ids`, wherever it is (the body, a table, a header or a footer).
+    pub fn chart_among(&self, ids: &std::collections::HashSet<crate::model::ShapeId>) -> Option<crate::model::ShapeId> {
+        crate::flow_command::all_paragraphs_everywhere(self).into_iter().flat_map(|p| &p.runs).find_map(|r| match &r.kind {
+            FlowRunKind::Shape(s) if matches!(s.kind, crate::model::ShapeKind::Chart(_)) && ids.contains(&s.id) => Some(s.id),
+            _ => None,
+        })
+    }
+
     /// The width of a new table in the body (Word's Tables.Add, 挿入 > 表): the page's text width, between the margins, less in mode 15 the
     /// halves of its end borders of 0.5 pt that lie inside it (Word 365's Tables.Add of 3 columns in 10772 twips of text: 3587, 3587 and
     /// 3588 twips, 10762; in a document of mode 14 the text's 8498 whole, 2832, 2833 and 2833).
     pub fn new_table_width(&self) -> Emu {
         let text = self.page.size.width - self.page.left - self.page.right;
-        if self.compat_mode.is_some_and(|m| m >= 15) { text - 12_700 / 2 } else { text }
+        if self.compat_mode() >= 15 { text - 12_700 / 2 } else { text }
+    }
+    /// The compatibility mode the document is laid out in, the one place that decides it (K0192 Phase H8 D3): the file's `compatibilityMode`; a .docx
+    /// that names none is read as [`UNNAMED_COMPAT_MODE`] (12) by the reader; a document of another format that ibisOffice makes into this model
+    /// (Markdown, mail, HWP, WordPerfect and the like) is laid out as Word lays out a document it makes new, [`NEW_DOCUMENT_COMPAT_MODE`] (15).
+    pub fn compat_mode(&self) -> u32 {
+        self.compat_mode.unwrap_or(NEW_DOCUMENT_COMPAT_MODE)
     }
     /// An id for a new shape (a chart): above the ids of the shapes in the document, and as `new_id`.
     pub fn new_shape_id(&self) -> u64 {
@@ -5653,7 +6065,7 @@ pub enum ListSuffix {
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct ListLevel {
     pub start: u32,
-    /// `w:numFmt` (`decimal`, `bullet`, `lowerLetter`, …).
+    /// `w:numFmt` (`decimal`, `bullet`, `lowerLetter`, …), or [`CUSTOM_NUMBER_FORMAT`] and a pattern.
     pub format: String,
     /// `w:lvlText`: `%1.` and the like, or the bullet (symbol fonts' private
     /// use characters mapped to Unicode).
@@ -5767,6 +6179,18 @@ impl Numbering {
         levels.get(level as usize).or_else(|| levels.last())
     }
 
+    /// The number the list of `at` begins with at its level, and the text shown of it there.
+    pub fn first_number(&self, at: ListRef) -> Option<(u32, String)> {
+        let levels = LevelsOf::new(self, self.nums.get(&at.num_id)?);
+        let level = (at.level as usize).min(8);
+        let lvl = levels.level_or_last(level)?;
+        let mut counters = [0; 9];
+        counters[level] = levels.start(level);
+        let mut text = String::new();
+        levels.text(lvl, &counters, &mut |piece, _| text.push_str(piece));
+        Some((counters[level], text))
+    }
+
     /// These definitions with a new list of bullets or numbers (Word's
     /// defaults for Japanese: 9 levels, 22 pt apart), and its id.
     pub fn with_new_list(&self, bullet: bool) -> (Numbering, u32) {
@@ -5845,7 +6269,17 @@ impl Numbering {
     }
 }
 
-/// The text of a number in a list format (`ST_NumberFormat`).
+/// A list's format written by a pattern (`w:numFmt w:val="custom"`) is kept in [`ListLevel::format`] as this and the pattern (`w:format`): "custom:001, 002, 003, ...".
+pub const CUSTOM_NUMBER_FORMAT: &str = "custom:";
+
+/// The digits a number of a custom format is filled up to with zeros: the pattern's first number is zeros and a 1 (Word's 001, 0001 and 00001). `None`: another pattern, or no custom format.
+fn custom_number_digits(format: &str) -> Option<usize> {
+    let first = format.strip_prefix(CUSTOM_NUMBER_FORMAT)?.split(',').next()?.trim();
+    // limit-ok: Word's patterns have at most five digits; a longer one is not a width to fill
+    (first.len() <= 16 && first.strip_suffix('1')?.chars().all(|c| c == '0')).then_some(first.len())
+}
+
+/// The text of a number in a list format (`ST_NumberFormat`, or [`CUSTOM_NUMBER_FORMAT`]).
 pub fn format_list_number(n: u32, format: &str) -> String {
     fn roman(mut n: u32) -> String {
         let table = [(1000, "m"), (900, "cm"), (500, "d"), (400, "cd"), (100, "c"), (90, "xc"), (50, "l"), (40, "xl"), (10, "x"), (9, "ix"), (5, "v"), (4, "iv"), (1, "i")];
@@ -5888,6 +6322,9 @@ pub fn format_list_number(n: u32, format: &str) -> String {
     }
     fn full_width(s: &str) -> String {
         s.chars().map(|c| if c.is_ascii_digit() { char::from_u32(c as u32 - '0' as u32 + 0xff10).unwrap_or(c) } else { c }).collect()
+    }
+    if let Some(digits) = custom_number_digits(format) {
+        return format!("{n:0digits$}");
     }
     match format {
         "upperRoman" => roman(n).to_uppercase(),
@@ -6041,6 +6478,14 @@ pub const HTML_AUTO_SPACING_EMU: Emu = 280 * 635;
 /// Whether `p` is an entirely hidden paragraph (empty or all runs hidden, with a hidden or `w:specVanish` paragraph mark)
 /// that takes no room, no borders/shading, and no list counter when `show_hidden` is false (K0188, #400 G6).
 /// `w:webHidden` is intentionally excluded (it applies only to Web layout, never print/PDF).
+/// The compatibility mode Word lays out a .docx that names none in (no `compatibilityMode`, no `w:compat`, no settings part): Word 2007's, 12 (Windows Word's PDFs,
+/// K0192 Phase H8 H8-4; Word 365's `Document.CompatibilityMode` of such files is 12 for all four, Windows Word 16.0.20625, 2026-12-19).
+pub const UNNAMED_COMPAT_MODE: u32 = 12;
+
+/// The compatibility mode of a document Word makes new: Word 365's `Documents.Add` gives `CompatibilityMode` 15 (Windows Word 16.0.20625, 2026-12-19),
+/// as ibisOffice's own new document (`blank.rs`) names it (K0192 Phase H8 D3).
+pub const NEW_DOCUMENT_COMPAT_MODE: u32 = 15;
+
 #[inline]
 pub fn is_hidden_paragraph(p: &FlowParagraph, show_hidden: bool) -> bool {
     if !p.mark.spec_vanish && (!p.mark.hidden || show_hidden) {
@@ -6077,6 +6522,44 @@ pub fn list_labels_with_hidden(doc: &FlowDocument, show_hidden: bool) -> std::co
 /// any hidden paragraphs or text boxes exist.
 pub fn list_labels_with_hidden_fast(doc: &FlowDocument, show_hidden: bool, has_hidden: bool, has_text_boxes: bool) -> std::collections::HashMap<u32, String> {
     labels_and_chapter_numbers_for(doc, show_hidden, has_hidden, has_text_boxes, false).0
+}
+
+/// Which revision track [`list_labels_for_track`] counts (#400 Wave 5 W5-E2).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ListCountTrack {
+    /// Count every visible paragraph unconditionally.
+    All,
+    /// Final document numbering: skip paragraphs whose mark is deleted (`Delete` / `MoveFrom`).
+    Final,
+    /// Original document numbering: skip paragraphs whose mark is inserted (`Insert` / `MoveTo`).
+    Original,
+}
+
+/// The list label of each list paragraph for a specific revision `track` (#400 Wave 5 W5-E2).
+pub fn list_labels_for_track(
+    doc: &FlowDocument,
+    show_hidden: bool,
+    has_hidden: bool,
+    has_text_boxes: bool,
+    track: ListCountTrack,
+) -> std::collections::HashMap<u32, String> {
+    match track {
+        ListCountTrack::All => count_lists(doc, show_hidden, has_hidden, has_text_boxes, false, None, None).0,
+        ListCountTrack::Final => count_lists(doc, show_hidden, has_hidden, has_text_boxes, false, Some(&|p| p.mark_revision.as_ref().is_some_and(|r| r.kind.is_delete())), None).0,
+        ListCountTrack::Original => count_lists(doc, show_hidden, has_hidden, has_text_boxes, false, Some(&|p| p.mark_revision.as_ref().is_some_and(|r| r.kind.is_insert())), None).0,
+    }
+}
+
+/// The list label of each list paragraph, skipping paragraphs for which `skip_para` returns true
+/// (#400 Wave 5 W5-E2: Original/Final dual numbering with reviewer visibility).
+pub fn list_labels_for_predicate(
+    doc: &FlowDocument,
+    show_hidden: bool,
+    has_hidden: bool,
+    has_text_boxes: bool,
+    skip_para: &dyn Fn(&FlowParagraph) -> bool,
+) -> std::collections::HashMap<u32, String> {
+    count_lists(doc, show_hidden, has_hidden, has_text_boxes, false, Some(skip_para), None).0
 }
 
 /// The chapter number of each numbered paragraph, as Word puts it before the page number (`w:pgNumType/@w:chapStyle`): the counters of the
@@ -6171,7 +6654,7 @@ impl<'a> LevelsOf<'a> {
 /// Every paragraph in the order the lists are counted, with its place in its list if it is in one (what a cross-reference to a number is made from).
 pub fn list_numbers(doc: &FlowDocument) -> Vec<(u32, Option<ListNumber>)> {
     let mut places = Vec::new();
-    count_lists(doc, false, true, true, false, Some(&mut places));
+    count_lists(doc, false, true, true, false, None, Some(&mut places));
     places
 }
 
@@ -6182,7 +6665,7 @@ fn labels_and_chapter_numbers_for(
     has_text_boxes: bool,
     want_chapters: bool,
 ) -> (std::collections::HashMap<u32, String>, std::collections::HashMap<u32, String>) {
-    count_lists(doc, show_hidden, has_hidden, has_text_boxes, want_chapters, None)
+    count_lists(doc, show_hidden, has_hidden, has_text_boxes, want_chapters, None, None)
 }
 
 /// Counts the lists through the document: the labels and the chapter numbers, and in `places` each paragraph's place in its list.
@@ -6192,6 +6675,7 @@ fn count_lists(
     has_hidden: bool,
     has_text_boxes: bool,
     want_chapters: bool,
+    skip_para: Option<&dyn Fn(&FlowParagraph) -> bool>,
     mut places: Option<&mut Vec<(u32, Option<ListNumber>)>>,
 ) -> (std::collections::HashMap<u32, String>, std::collections::HashMap<u32, String>) {
     use std::collections::HashMap;
@@ -6211,6 +6695,7 @@ fn count_lists(
         has_hidden: bool,
         has_text_boxes: bool,
         want_chapters: bool,
+        skip_para: Option<&dyn Fn(&FlowParagraph) -> bool>,
         numbering: &Numbering,
         counters: &mut HashMap<(u32, bool), [u32; 9]>,
         out: &mut HashMap<u32, String>,
@@ -6226,6 +6711,9 @@ fn count_lists(
                     'own: {
                         let Some(list) = p.list else { break 'own };
                         if has_hidden && is_hidden_paragraph(p, show_hidden) {
+                            break 'own;
+                        }
+                        if skip_para.is_some_and(|f| f(p)) {
                             break 'own;
                         }
                         let Some(num) = numbering.nums.get(&list.num_id) else { break 'own };
@@ -6258,7 +6746,7 @@ fn count_lists(
                     // The paragraphs of its text boxes are counted after it (they are in the document where the box's anchor is: #402).
                     if has_text_boxes {
                         for inside in p.text_box_blocks() {
-                            walk(inside, show_hidden, has_hidden, has_text_boxes, want_chapters, numbering, counters, out, chapters, places);
+                            walk(inside, show_hidden, has_hidden, has_text_boxes, want_chapters, skip_para, numbering, counters, out, chapters, places);
                         }
                     }
                 }
@@ -6269,16 +6757,16 @@ fn count_lists(
                             if cell.merge == VerticalMerge::Continue {
                                 continue;
                             }
-                            walk(&cell.blocks, show_hidden, has_hidden, has_text_boxes, want_chapters, numbering, counters, out, chapters, places);
+                            walk(&cell.blocks, show_hidden, has_hidden, has_text_boxes, want_chapters, skip_para, numbering, counters, out, chapters, places);
                         }
                     }
                 }
             }
         }
     }
-    walk(&doc.body, show_hidden, has_hidden, has_text_boxes, want_chapters, numbering, &mut counters, &mut out, &mut chapters, &mut places);
-    walk(&doc.header, show_hidden, has_hidden, has_text_boxes, want_chapters, numbering, &mut counters, &mut out, &mut chapters, &mut places);
-    walk(&doc.footer, show_hidden, has_hidden, has_text_boxes, want_chapters, numbering, &mut counters, &mut out, &mut chapters, &mut places);
+    walk(&doc.body, show_hidden, has_hidden, has_text_boxes, want_chapters, skip_para, numbering, &mut counters, &mut out, &mut chapters, &mut places);
+    walk(&doc.header, show_hidden, has_hidden, has_text_boxes, want_chapters, skip_para, numbering, &mut counters, &mut out, &mut chapters, &mut places);
+    walk(&doc.footer, show_hidden, has_hidden, has_text_boxes, want_chapters, skip_para, numbering, &mut counters, &mut out, &mut chapters, &mut places);
     (out, chapters)
 }
 
@@ -6625,8 +7113,29 @@ impl FlowDocument {
     }
 
     /// [`FlowDocument::styleref_text`] for a field in paragraph `anchor` of the body: the nearest paragraph of the style
-    /// before it (itself included), else after it (Word's STYLEREF in the body text).
+    /// before it (itself included), else after it (Word's STYLEREF in the body text). The field is taken to be at the paragraph's end: see
+    /// [`FlowDocument::styleref_text_at_run`].
     pub fn styleref_text_at(&self, instruction: &str, anchor: Option<u32>) -> Option<String> {
+        self.styleref_text_in(instruction, anchor.map(|a| (a, usize::MAX)), None)
+    }
+
+    /// [`FlowDocument::styleref_text_at`] for a field that is run `run` of paragraph `anchor`. In the body Word looks from the field back to the start, then on
+    /// from it to the end, `\l` or not, and a character style's text is the nearest group of its runs: the last before the field (in the field's paragraph, then
+    /// in each before it), else the first after it (Windows Word 16.0.20625's PDFs of `test/fixtures/k0192-0814/bsref-*.docx`, 2026-12-19, the fields with a
+    /// saved result and without: two groups in a paragraph before the field show the second, a group before the field in its paragraph shows it, `\l` the same).
+    pub fn styleref_text_at_run(&self, instruction: &str, anchor: u32, run: usize) -> Option<String> {
+        self.styleref_text_in(instruction, Some((anchor, run)), None)
+    }
+
+    /// [`FlowDocument::styleref_text`] for a field in a page's header or footer, `page` the body's paragraphs on the page in their order: the first paragraph
+    /// (with `\l` the last) of the style on the page, else the nearest before the page, else the nearest after it. A character style's text is its first (`\l`:
+    /// last) run of the style in the paragraph, with the runs of the style next to it (Windows Word 16.0.20625's PDFs of
+    /// `test/fixtures/k0192-0814/styleref-hdr-*`, 2026-12-19: a paragraph style and a character style, on a page with none, one or two of them).
+    pub fn styleref_text_on_page(&self, instruction: &str, page: &[u32]) -> Option<String> {
+        self.styleref_text_in(instruction, None, Some(page))
+    }
+
+    fn styleref_text_in(&self, instruction: &str, anchor: Option<(u32, usize)>, page: Option<&[u32]>) -> Option<String> {
         let mut words = Vec::new();
         let mut chars = instruction.chars().peekable();
         while let Some(&c) = chars.peek() {
@@ -6759,24 +7268,82 @@ impl FlowDocument {
             }
         }
 
+        // Which of a paragraph's groups of runs of a character style is taken: the first, the last, the last of those before run `n`, the first of those after it.
+        #[derive(Clone, Copy)]
+        enum Pick {
+            First,
+            Last,
+            Before(usize),
+            After(usize),
+        }
         let mut ps: Vec<&FlowParagraph> = Vec::new();
-        collect_blocks(&self.body, has_l, &mut ps);
-        if let Some(anchor) = anchor.filter(|_| !has_l) && let Some(at) = ps.iter().position(|p| p.id == anchor) {
-            // From the field's paragraph back to the start, then on to the end.
-            let mut order: Vec<&FlowParagraph> = ps[..=at].iter().rev().copied().collect();
-            order.extend(ps[at + 1..].iter().copied());
-            ps = order;
+        // (In document order for a page and in the body, `\l` or not.)
+        collect_blocks(&self.body, page.is_none() && anchor.is_none() && has_l, &mut ps);
+        let pick = if has_l { Pick::Last } else { Pick::First };
+        let mut order: Vec<(&FlowParagraph, Pick)> = ps.iter().map(|p| (*p, pick)).collect();
+        if let Some(page) = page.filter(|page| !page.is_empty()) {
+            // The page's paragraphs (the last first with `\l`), then back from the page's first to the start, then on from its last to the end.
+            let on: std::collections::HashSet<u32> = page.iter().copied().collect();
+            let first = ps.iter().position(|p| p.id == page[0]);
+            let last = ps.iter().rposition(|p| page.last().is_some_and(|l| *l == p.id));
+            if let (Some(first), Some(last)) = (first, last) {
+                let mut on_page: Vec<&FlowParagraph> = ps.iter().filter(|p| on.contains(&p.id)).copied().collect();
+                if has_l {
+                    on_page.reverse();
+                }
+                order = on_page.into_iter().map(|p| (p, pick)).collect();
+                order.extend(ps[..first].iter().rev().map(|p| (*p, pick)));
+                order.extend(ps[last + 1..].iter().map(|p| (*p, pick)));
+            }
+        } else if let Some((anchor, run)) = anchor && let Some(at) = ps.iter().position(|p| p.id == anchor) {
+            // From the field back to the start (the nearest group of each paragraph, the last), then on from it to the end (the first).
+            order = vec![(ps[at], Pick::Before(run))];
+            order.extend(ps[..at].iter().rev().map(|p| (*p, Pick::Last)));
+            order.push((ps[at], Pick::After(run)));
+            order.extend(ps[at + 1..].iter().map(|p| (*p, Pick::First)));
         }
 
-        for p in ps {
-            let matched = p.style.as_deref().is_some_and(matches_style);
+        for (p, pick) in order {
+            // (The field's own paragraph once, as it is looked at back from the field.)
+            let matched = !matches!(pick, Pick::After(_)) && p.style.as_deref().is_some_and(matches_style);
             if matched {
                 if let Some(extent) = switches.number {
-                    let number = crate::paragraph_number::ParagraphNumbers::of(self).text(p.id, anchor, extent, switches.plain)?;
+                    let number = crate::paragraph_number::ParagraphNumbers::of(self).text(p.id, anchor.map(|a| a.0), extent, switches.plain)?;
                     return Some(if switches.position { format!("{number} 上") } else { number });
                 }
                 let text = p.text();
                 return Some(text);
+            }
+            // A character style: a group of the runs of it next to each other in the paragraph.
+            if switches.number.is_none() {
+                // (Each group's text and its first and last runs.)
+                let mut groups: Vec<(String, usize, usize)> = Vec::new();
+                let mut open = false;
+                for (i, run) in p.runs.iter().enumerate() {
+                    let of_style = run.char_style.as_deref().is_some_and(matches_style);
+                    if of_style {
+                        if !open {
+                            groups.push((String::new(), i, i));
+                            open = true;
+                        }
+                        let group = groups.last_mut().expect("a group");
+                        group.2 = i;
+                        if let FlowRunKind::Text(t) = &run.kind {
+                            group.0.push_str(t);
+                        }
+                    } else {
+                        open = false;
+                    }
+                }
+                let group = match pick {
+                    Pick::First => groups.into_iter().next(),
+                    Pick::Last => groups.pop(),
+                    Pick::Before(n) => groups.into_iter().filter(|g| g.2 < n).last(),
+                    Pick::After(n) => groups.into_iter().find(|g| g.1 > n && n != usize::MAX),
+                };
+                if let Some((text, ..)) = group {
+                    return Some(text);
+                }
             }
         }
 
@@ -6841,7 +7408,8 @@ pub const DEFAULT_GROUP_PROMPT: &str = "ここをクリックまたはタップ�
 /// A typeface of a document's font table (`w:font` of `word/fontTable.xml`, ECMA-376 Part 1 §17.8.3.9).
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct FontTableEntry {
-    /// `w:altName`: the names of other typefaces to use when this one is not installed, in order (the value is a comma-separated list).
+    /// `w:altName`: the name of the typeface to use when this one is not installed. The value is one name, commas and all, as Word reads it (a value of two names
+    /// that commas part names no typeface: `ibis_formats`' reader, K0192); one at the most from a .docx, more from a format that lists them.
     pub alt_names: Vec<String>,
     /// `w:charset` (a hexadecimal byte, §17.8.3.1; 0x80 is Shift-JIS).
     pub charset: Option<u8>,

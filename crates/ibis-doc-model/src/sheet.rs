@@ -700,6 +700,8 @@ pub struct WorkbookSheet {
     pub slide: Option<SlideId>,
     /// The cells of a hidden worksheet (for formulas that refer to it).
     pub hidden: Option<Arc<Sheet>>,
+    /// The other shapes of a hidden worksheet's page (drawings, charts, pictures, controls…), kept while it is hidden and put back when it is shown (K0320).
+    pub hidden_shapes: Vec<crate::model::Shape>,
     /// Not a worksheet (a chart sheet, a dialog or macro sheet).
     pub other: bool,
 }
@@ -813,7 +815,7 @@ impl Cells {
     pub(crate) fn history_bytes(&self) -> usize {
         // The last counts: an edit counts the workbook's sheets as they were before it (each sheet's context holds every sheet's cells again), which the edit before it left.
         const REMEMBERED: usize = 256;
-        thread_local! {
+        ibis_tls::thread_local! {
             static COUNTED: std::cell::RefCell<std::collections::VecDeque<(usize, usize)>> = const { std::cell::RefCell::new(std::collections::VecDeque::new()) };
         }
         if let Some(bytes) = COUNTED.with(|c| c.borrow().iter().find(|(id, _)| *id == self.1).map(|(_, bytes)| *bytes)) {
@@ -1093,6 +1095,9 @@ pub struct Sheet {
     /// The font sizes the styles had (hundredths of a point) before the printed layout rounded them to the printer's pixels (`printed`): Excel rounds a font at the scale it prints at,
     /// so a text printed at another scale than 100 % is sized from these (K0145, #325: a stacked text's em and pitch). Parallel to `styles`; empty where the sheet is not printed.
     pub printed_font_sizes: Unsaved<Vec<u32>>,
+    /// The rows that were as high as a row can be (`sheet_limits::MAX_ROW_HEIGHT_PT`) before the printed layout made `rows` the printer's (`printed`): a text fitted to one of them may be
+    /// longer than it (`row_at_limit`). Not saved.
+    pub printed_rows_at_limit: Unsaved<std::collections::BTreeSet<u32>>,
     /// Printed (`printed`) on Excel for Windows, the workbook's Normal font's `S` (`print_scale_s`, GitHub issue #364): how many printer pixels a screen pixel under the last baseline of a
     /// cell aligned to the bottom is. `None` for a Normal font not measured (the `ceil(600 / 96)` of before). Not saved.
     pub printed_scale_s: Unsaved<Option<f64>>,
@@ -1254,6 +1259,7 @@ impl Default for Sheet {
             printed_text_extra: Unsaved::default(),
             printed_kerned: Default::default(),
             printed_font_sizes: Unsaved::default(),
+            printed_rows_at_limit: Unsaved::default(),
             printed_scale_s: Unsaved::default(),
             row_ids: Unsaved::default(),
             column_ids: Unsaved::default(),
@@ -2275,7 +2281,7 @@ impl SheetPrint {
     }
 }
 
-/// GitHub issue #364, an exception the user allowed (docs/rule/implimentationRule.md, 12-07; the mechanism is Excel's option MapPaperSize, but no formula was
+/// GitHub issue #364, an exception the user allowed (docs/rule/measuredConstantsRule.md, 12-07; the mechanism is Excel's option MapPaperSize, but no formula was
 /// found): the whole percent Excel for Windows draws a sheet laid out for Letter (a `<pageSetup>` with no size, or `paperSize="1"`) at on the A4 paper of an A4
 /// region, by the sum of the left and right margins. Each row is (from, to, percent), the sums in hundredths of an inch, both ends measured: Excel for Windows 365
 /// 16.0.20625.20174 on a development PC, 2026-12-07, A4 region, MapPaperSize on (the default), workbooks of scripts/corpus/gen_map_paper_364.py (150 x 20 bordered cells,
@@ -2305,7 +2311,7 @@ pub fn letter_on_a4_percent(left_right: Emu) -> Option<u32> {
     LETTER_ON_A4_PERCENT.iter().find(|(from, to, _)| hundredths >= f64::from(*from) - 1e-6 && hundredths <= f64::from(*to) + 1e-6).map(|(_, _, p)| *p)
 }
 
-/// GitHub issue #364, the other exception the user allowed (docs/rule/implimentationRule.md, 12-07; no formula was found): Excel for Windows prints the last baseline of a cell
+/// GitHub issue #364, the other exception the user allowed (docs/rule/measuredConstantsRule.md, 12-07; no formula was found): Excel for Windows prints the last baseline of a cell
 /// aligned to the bottom `round(S * d)` printer pixels (1/600 in) over the cell's bottom, where `d` is the screen pixels the cell font's line has under its baseline (96 dpi) and `S`
 /// depends on the workbook's Normal font and size, not on the cell's font or the row's height (5.67 to 7.5; ＭＳ Ｐゴシック 11 is 7, the `ceil(600 / 96)` this was before).
 /// Each row is (Normal font, size in points, S), with the interval of S every measured gap allows in its comment. Measured: Excel for Windows 365 16.0.20625.20174 on a development PC,
@@ -2626,6 +2632,12 @@ impl Sheet {
         offset_at(&self.columns, index)
     }
 
+    /// Whether the row is as high as a row can be, where fitting a row to its text stops (in the printed layout too: `printed_rows_at_limit`).
+    pub fn row_at_limit(&self, row: u32) -> bool {
+        let limit = (crate::sheet_limits::MAX_ROW_HEIGHT_PT * crate::EMU_PER_POINT as f64) as Emu;
+        self.printed_rows_at_limit.contains(&row) || self.rows.get(row as usize).is_some_and(|&height| height >= limit)
+    }
+
     /// Offsets of the rows' top edges, with the total height at the end.
     pub fn row_offsets(&self) -> std::sync::Arc<[Emu]> {
         offsets_cached(&self.rows)
@@ -2786,7 +2798,7 @@ fn offsets_cached(sizes: &[Emu]) -> std::sync::Arc<[Emu]> {
     use std::sync::Arc;
     const KEPT: usize = 8;
     const MIN_LEN: usize = 512;
-    thread_local! {
+    ibis_tls::thread_local! {
         static CACHE: RefCell<Vec<(Vec<Emu>, Arc<[Emu]>)>> = const { RefCell::new(Vec::new()) };
     }
     if sizes.len() < MIN_LEN {
@@ -2867,7 +2879,7 @@ fn zoomed_offsets_cached(sizes: &[Emu], zoom: f64) -> std::sync::Arc<[Emu]> {
     const KEPT: usize = 8;
     const MIN_LEN: usize = 64;
     let zoom_key = (zoom * 10_000.0).round() as u32;
-    thread_local! {
+    ibis_tls::thread_local! {
         static ZOOM_CACHE: RefCell<Vec<(u32, Vec<Emu>, Arc<[Emu]>)>> = const { RefCell::new(Vec::new()) };
     }
     if sizes.len() < MIN_LEN {

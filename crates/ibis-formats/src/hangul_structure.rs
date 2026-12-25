@@ -675,7 +675,7 @@ mod tests {
     /// Counts what the heap of the thread holds (the tests of the file run on threads of their own at the same time, so the count is of the thread that runs the picture), to see the most
     /// a turned picture takes at once (`warp_group_picture`).
     struct Counting;
-    thread_local! {
+    ibis_tls::thread_local! {
         static HELD: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
         static PEAK: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
     }

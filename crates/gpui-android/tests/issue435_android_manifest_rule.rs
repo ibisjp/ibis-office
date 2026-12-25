@@ -6,6 +6,11 @@
 
 use std::path::PathBuf;
 
+// The app projects (`apps/`) are not in the public tree: the shared helper skips there (this crate does not depend on ibis-doc-model).
+#[allow(dead_code)]
+#[path = "../../ibis-doc-model/src/test_fixture.rs"]
+mod test_fixture;
+
 fn repo_root() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
         .parent()
@@ -19,9 +24,9 @@ fn repo_root() -> PathBuf {
 /// `resizeableActivity="true"`, optional touchscreen feature, and only `INTERNET` permission.
 #[test]
 fn t01_android_manifest_tablet_and_chromebook_declarations() {
-    let manifest_path = repo_root().join("apps/android/AndroidManifest.xml");
-    let xml = std::fs::read_to_string(&manifest_path)
-        .unwrap_or_else(|e| panic!("failed to read {}: {e}", manifest_path.display()));
+    let Some(xml) = test_fixture::app_text("apps/android/AndroidManifest.xml") else {
+        return;
+    };
 
     // R01: `configChanges` must include `smallestScreenSize` (as a distinct pipe-delimited token).
     let cfg_attr = xml
@@ -111,10 +116,11 @@ fn t01_android_manifest_tablet_and_chromebook_declarations() {
 #[test]
 fn t01_jni_bridge_and_ibis_activity_stage1a_parity() {
     let root = repo_root();
-    let java = std::fs::read_to_string(
-        root.join("apps/android/src/jp/ne/ibis/ibisOffice/IbisActivity.java"),
-    )
-    .expect("read IbisActivity.java");
+    let Some(java) =
+        test_fixture::app_text("apps/android/src/jp/ne/ibis/ibisOffice/IbisActivity.java")
+    else {
+        return;
+    };
     let rust = std::fs::read_to_string(root.join("crates/gpui-android/src/jni_bridge.rs"))
         .expect("read jni_bridge.rs");
 
@@ -139,4 +145,32 @@ fn t01_jni_bridge_and_ibis_activity_stage1a_parity() {
         !java.contains("\"application/vnd.fujixerox.docuworks\".equals(intent.getType())"),
         "IbisActivity.java must not restrict ACTION_SEND to DocuWorks only (D5)"
     );
+}
+
+/// The file that opens the sealed API keys stays on the device: both kinds of backup rules (Android 12 and later, and before) leave it out, under the
+/// folder the activity gives as the settings' (`files/config`) and the name `key_seal.rs` writes. The rest of the settings is backed up as the system does.
+#[test]
+fn android_backup_leaves_out_the_file_of_the_key_seal() {
+    let Some(manifest) = test_fixture::app_text("apps/android/AndroidManifest.xml") else {
+        return;
+    };
+    assert!(manifest.contains("android:fullBackupContent=\"@xml/backup_rules\""), "Android 11 and before");
+    assert!(manifest.contains("android:dataExtractionRules=\"@xml/data_extraction_rules\""), "Android 12 and later");
+    assert!(!manifest.contains("android:allowBackup=\"false\""), "the settings are still backed up");
+
+    let seal = std::fs::read_to_string(repo_root().join("crates/ibis-office-shell/src/ai/key_seal.rs")).expect("key_seal.rs");
+    let name = seal.split("const FILE: &str = \"").nth(1).and_then(|r| r.split('"').next()).expect("the seal file's name");
+    let java = test_fixture::app_text("apps/android/src/jp/ne/ibis/ibisOffice/IbisActivity.java").expect("IbisActivity.java");
+    let folder = java.split("File configDir = new File(filesDir, \"").nth(1).and_then(|r| r.split('"').next()).expect("the settings' folder");
+    let exclude = format!("<exclude domain=\"file\" path=\"{folder}/{name}\" />");
+
+    for (file, sections) in [("backup_rules", vec!["full-backup-content"]), ("data_extraction_rules", vec!["cloud-backup", "device-transfer"])] {
+        let xml = test_fixture::app_text(&format!("apps/android/res/xml/{file}.xml")).unwrap_or_else(|| panic!("{file}.xml"));
+        for section in &sections {
+            let body = xml.split(&format!("<{section}>")).nth(1).and_then(|r| r.split(&format!("</{section}>")).next()).unwrap_or_else(|| panic!("{file}: <{section}>"));
+            assert!(body.contains(&exclude), "{file} <{section}>: {exclude}");
+        }
+        assert_eq!(xml.matches("<exclude ").count(), sections.len(), "{file}: nothing else is left out");
+        assert!(!xml.contains("<include "), "{file}: an include would leave out all the rest");
+    }
 }

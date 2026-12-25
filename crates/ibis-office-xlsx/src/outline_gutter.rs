@@ -20,6 +20,17 @@ const LINE: u32 = 0xABABAB;
 const BOX_BORDER: u32 = 0x828790;
 const BOX_BACKGROUND: u32 = 0xE4E4E4;
 const BUTTON_TEXT: u32 = 0x404040;
+// Excel 365 (96 DPI, 100%, tasks/doc/test-design/issue-469.md §6 E1/E2): a 2 px outline line takes clicks on
+// `[line - 1, line + 4)` (dx/dy = -1..=+3, 5 px wide: 1 px before the 2 px line through 2 px toward the hook side).
+const LINE_HIT_BEFORE: f32 = 1.0;
+const LINE_HIT_WIDTH: f32 = 5.0;
+
+/// What `paint` recorded for hit-testing and inspection.
+pub(crate) struct PaintedOutline {
+    pub(crate) buttons: Vec<OutlineButton>,
+    pub(crate) line_hits: Vec<OutlineButton>,
+    pub(crate) lines: Vec<(f32, f32, f32, f32)>,
+}
 
 /// What a press in the outline's area does.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -92,8 +103,9 @@ pub(crate) fn paint(
     label: &dyn Fn(&mut Window, &mut App, String, Rgba, Pixels, Pixels, Pixels, Pixels),
     // The window's width when the sheet runs right to left: the row strip is at the right edge (outside the row numbers), its lines, buttons and hooks turned over in it.
     window_width: Option<f32>,
-) -> (Vec<OutlineButton>, Vec<(f32, f32, f32, f32)>) {
+) -> PaintedOutline {
     let mut buttons = Vec::new();
+    let mut line_hits = Vec::new();
     let b = crate::shell::sheet_metrics::outline_button_size(sheet);
     let (line, border, background, text) = (rgb(LINE), rgb(BOX_BORDER), rgb(BOX_BACKGROUND), rgb(BUTTON_TEXT));
     let (dr, dc) = (depth(&sheet.outline_rows), depth(&sheet.outline_columns));
@@ -176,6 +188,9 @@ pub(crate) fn paint(
                     let bottom = span(last).map_or(strip_bottom, |s| s.1 + 1.0);
                     if bottom > top {
                         bar(window, flip(line_x, 2.0), top, 2.0, bottom - top);
+                        if let Some(rect) = clip((flip(line_x - LINE_HIT_BEFORE, LINE_HIT_WIDTH), top, LINE_HIT_WIDTH, bottom - top), row_clip) {
+                            line_hits.push(OutlineButton { rect, action: OutlineAction::Toggle { axis: Axis::Rows, first, last, hide: true } });
+                        }
                         if let Some(s) = span(last) {
                             bar(window, flip(line_x, hook), s.1 - 1.0, hook, 2.0);
                         }
@@ -187,6 +202,9 @@ pub(crate) fn paint(
                     let bottom = summary.map_or(strip_bottom, |s| s.0);
                     if bottom > top {
                         bar(window, flip(line_x, 2.0), top, 2.0, bottom - top);
+                        if let Some(rect) = clip((flip(line_x - LINE_HIT_BEFORE, LINE_HIT_WIDTH), top, LINE_HIT_WIDTH, bottom - top), row_clip) {
+                            line_hits.push(OutlineButton { rect, action: OutlineAction::Toggle { axis: Axis::Rows, first, last, hide: true } });
+                        }
                         if span(first).is_some() {
                             bar(window, flip(line_x, hook), top, hook, 2.0);
                         }
@@ -236,6 +254,9 @@ pub(crate) fn paint(
                     let right = span(last).map_or(strip_right, |s| s.1 + 1.0);
                     if right > left {
                         bar(window, left, line_y, right - left, 2.0);
+                        if let Some(rect) = clip((left, line_y - LINE_HIT_BEFORE, right - left, LINE_HIT_WIDTH), column_clip) {
+                            line_hits.push(OutlineButton { rect, action: OutlineAction::Toggle { axis: Axis::Columns, first, last, hide: true } });
+                        }
                         if let Some(s) = span(last) {
                             bar(window, s.1 - 1.0, line_y, 2.0, hook);
                         }
@@ -246,6 +267,9 @@ pub(crate) fn paint(
                     let right = summary.map_or(strip_right, column_button_x);
                     if right > left {
                         bar(window, left, line_y, right - left, 2.0);
+                        if let Some(rect) = clip((left, line_y - LINE_HIT_BEFORE, right - left, LINE_HIT_WIDTH), column_clip) {
+                            line_hits.push(OutlineButton { rect, action: OutlineAction::Toggle { axis: Axis::Columns, first, last, hide: true } });
+                        }
                         if span(first).is_some() {
                             bar(window, left, line_y, 2.0, hook);
                         }
@@ -290,13 +314,18 @@ pub(crate) fn paint(
             bar(window, (left + right) / 2. - 1.0, oy + line_y, 2.0, 2.0);
         }
     }
-    (buttons, lines.into_inner())
+    PaintedOutline { buttons, line_hits, lines: lines.into_inner() }
+}
+
+/// Exact point-in-rectangle hit test against `items`.
+fn exact_hit(items: &[OutlineButton], x: f32, y: f32) -> Option<&OutlineButton> {
+    items.iter().find(|b| x >= b.rect.0 && x < b.rect.0 + b.rect.2 && y >= b.rect.1 && y < b.rect.1 + b.rect.3)
 }
 
 /// The button a press at `(x, y)` is for: the one drawn there; with fingers (`touch`) a press near a button that is smaller than a finger's size (K0113 D, "当たりだけ")
 /// is for the nearest of the buttons whose box grown to `min_target` around its middle holds the press (the drawn button is not changed).
 pub(crate) fn button_at(buttons: &[OutlineButton], x: f32, y: f32, touch: bool) -> Option<&OutlineButton> {
-    if let Some(b) = buttons.iter().find(|b| x >= b.rect.0 && x < b.rect.0 + b.rect.2 && y >= b.rect.1 && y < b.rect.1 + b.rect.3) {
+    if let Some(b) = exact_hit(buttons, x, y) {
         return Some(b);
     }
     if !touch {
@@ -316,13 +345,29 @@ pub(crate) fn button_at(buttons: &[OutlineButton], x: f32, y: f32, touch: bool) 
         .min_by(|a, b| distance(a).2.total_cmp(&distance(b).2))
 }
 
+/// The outline control a press at `(x, y)` activates (#291, #469):
+/// 1. an exact hit on a button (`+`/`-` or level number),
+/// 2. an exact hit on an expanded group's line band (`[line - 1, line + 4)`),
+/// 3. in touch mode, finger-expanded reach to the nearest button (K0113).
+pub(crate) fn hit_at<'a>(buttons: &'a [OutlineButton], line_hits: &'a [OutlineButton], x: f32, y: f32, touch: bool) -> Option<&'a OutlineButton> {
+    exact_hit(buttons, x, y)
+        .or_else(|| exact_hit(line_hits, x, y))
+        .or_else(|| if touch { button_at(buttons, x, y, true) } else { None })
+}
+
 #[ibis_office_macros::editor_ext(OutlineGutter)]
 impl BaseEditor {
-    /// A press in the outline's area: the button under the pointer does what it says (one undo step).
+    /// A press in the outline's area: the button or group line under the pointer does what it says (one undo step).
     pub(crate) fn on_outline_down(&mut self, event: &MouseDownEvent, cx: &mut Context<Self>) {
-        let buttons = self.sheet_state().map(|s| s.header_geometry.borrow().outline_buttons.clone()).unwrap_or_default();
+        let (buttons, line_hits) = self
+            .sheet_state()
+            .map(|s| {
+                let g = s.header_geometry.borrow();
+                (g.outline_buttons.clone(), g.outline_line_hits.clone())
+            })
+            .unwrap_or_default();
         let (x, y) = (f32::from(event.position.x), f32::from(event.position.y));
-        let Some(button) = button_at(&buttons, x, y, ibis_office_base::touch_mode::now()) else { return };
+        let Some(button) = hit_at(&buttons, &line_hits, x, y, ibis_office_base::touch_mode::now()) else { return };
         let axis = match button.action {
             OutlineAction::Toggle { axis, .. } | OutlineAction::Level { axis, .. } => axis,
         };
@@ -423,5 +468,34 @@ mod tests {
             both.outline_columns.extend([(2, 1), (3, 2)]);
             assert_eq!(outline_height(&both), outline_button_size(&both) * 3.0 + 3.0, "{zoom} %");
         }
+    }
+
+    #[core::prelude::v1::test]
+    fn issue469_hit_at_precedence_and_5px_line_band() {
+        let btn = OutlineButton { rect: (2.0, 100.0, 23.0, 23.0), action: OutlineAction::Toggle { axis: Axis::Rows, first: 2, last: 5, hide: true } };
+        let level_btn = OutlineButton { rect: (2.0, 0.0, 23.0, 23.0), action: OutlineAction::Level { axis: Axis::Rows, level: 1 } };
+        // Level-1 line at x = 10..12 -> hit band [9, 14) along y = 25..100.
+        let line1 = OutlineButton { rect: (10.0 - LINE_HIT_BEFORE, 25.0, LINE_HIT_WIDTH, 75.0), action: OutlineAction::Toggle { axis: Axis::Rows, first: 2, last: 5, hide: true } };
+        // Level-2 line at x = 33..35 -> hit band [32, 37) along y = 50..80.
+        let line2 = OutlineButton { rect: (33.0 - LINE_HIT_BEFORE, 50.0, LINE_HIT_WIDTH, 30.0), action: OutlineAction::Toggle { axis: Axis::Rows, first: 3, last: 4, hide: true } };
+        let buttons = [level_btn, btn];
+        let lines = [line1, line2];
+
+        // Exact button hit wins over line/touch.
+        assert_eq!(hit_at(&buttons, &lines, 11.0, 105.0, false), Some(&btn));
+        // 5 px band on line 1: dx = -1..=+3 (x = 9, 10, 11, 12, 13) hits; dx = -2 (x = 8) and dx = +4 (x = 14) miss.
+        for x in [9.0, 10.0, 11.0, 12.0, 13.0] {
+            assert_eq!(hit_at(&buttons, &lines, x, 60.0, false), Some(&line1), "x={x} should hit line1");
+        }
+        for x in [8.0, 14.0, 20.0, 31.0, 37.0] {
+            assert_eq!(hit_at(&buttons, &lines, x, 60.0, false), None, "x={x} should miss both lines");
+        }
+        // Nested level-2 line hits only on [32, 37).
+        for x in [32.0, 33.0, 34.0, 35.0, 36.0] {
+            assert_eq!(hit_at(&buttons, &lines, x, 60.0, false), Some(&line2), "x={x} should hit line2");
+        }
+        // Touch directly on a line near a level button activates the line, while touch in empty space near the button expands to the button (K0113).
+        assert_eq!(hit_at(&buttons, &lines, 11.0, 30.0, true), Some(&line1));
+        assert_eq!(hit_at(&buttons, &lines, 20.0, 26.0, true), Some(&level_btn));
     }
 }

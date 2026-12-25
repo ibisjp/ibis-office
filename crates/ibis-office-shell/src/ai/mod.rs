@@ -9,9 +9,9 @@ pub mod connection;
 pub mod key_seal;
 pub mod models;
 /// Whether this build has the AIアシスタント: not the browser's (it has neither `curl` nor an operating system's vault, and the keys of the browser's host are another
-/// work: `tasks/doc/design/229-ai-assistant.md` 0). The entries (the sidebar row, the title row's button, the key) and the settings page's contents follow.
+/// work: `tasks/doc/design/229-ai-assistant.md` 0), and not the first Android edition's (`mobile_os::has_online_features`, K0301). The entries (the sidebar row, the title row's button, the key) and the settings page's contents follow.
 pub fn available() -> bool {
-    cfg!(not(target_family = "wasm")) || host_ai::available()
+    crate::mobile_os::has_online_features() && (cfg!(not(target_family = "wasm")) || host_ai::available())
 }
 
 pub mod aws;

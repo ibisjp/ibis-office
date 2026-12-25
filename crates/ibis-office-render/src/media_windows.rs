@@ -4,7 +4,7 @@
 //! Windows' native MediaPlayer. Audio uses its playback clock; video is
 //! copied from the frame-server surface into the application's image layer.
 use std::{
-    cell::RefCell,
+    cell::{Cell, RefCell},
     path::Path,
     sync::{
         Arc,
@@ -55,6 +55,8 @@ pub struct Player {
     frame_token: Option<i64>,
     video: bool,
     output: RefCell<Option<Output>>,
+    /// The playback position (100 ns) of the last frame copied (`frame`).
+    copied_at: Cell<Option<i64>>,
     _apartment: Apartment,
 }
 struct Apartment;
@@ -163,6 +165,24 @@ impl Output {
         }
     }
 }
+/// A MediaPlayer made in the multithreaded apartment, whose events (a frame came, the end, a failure) come on the system's own threads. Made on the window's thread, an
+/// apartment of one thread, they came through its message queue, which takes them only while there is input to the window: the picture stood still and the clip did not
+/// end unless the mouse was pressed or moved (GitHub issue #497). The apartment is kept for the process (`CoIncrementMTAUsage`), so the player outlives the thread it is made on.
+fn multithreaded_player() -> Result<MediaPlayer> {
+    static KEPT: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    KEPT.get_or_init(|| unsafe { windows::Win32::System::Com::CoIncrementMTAUsage().is_ok() });
+    std::thread::spawn(|| unsafe {
+        let initialized = RoInitialize(RO_INIT_MULTITHREADED).is_ok();
+        let player = MediaPlayer::new();
+        if initialized {
+            RoUninitialize();
+        }
+        player
+    })
+    .join()
+    .unwrap_or_else(|_| Err(windows::core::Error::from_win32()))
+}
+
 fn file_uri(path: &Path) -> Option<String> {
     let canonical = path.canonicalize().ok()?;
     let raw = canonical.to_string_lossy().replace('\\', "/");
@@ -193,7 +213,7 @@ impl Player {
     }
     fn open_native(path: &Path, video: bool) -> Result<Self> {
         let apartment = Apartment::new()?;
-        let player = MediaPlayer::new()?;
+        let player = multithreaded_player()?;
         player.SetAutoPlay(false)?;
         let ended = Arc::new(AtomicBool::new(false));
         let event_ended = ended.clone();
@@ -235,6 +255,7 @@ impl Player {
             frame_token,
             video,
             output: RefCell::new(None),
+            copied_at: Cell::new(None),
             _apartment: apartment,
         })
     }
@@ -283,16 +304,40 @@ impl Player {
     pub fn is_playing(&self) -> bool {
         self.wanted.load(Ordering::Acquire) && !self.finished() && !self.failed.load(Ordering::Acquire)
     }
+    /// Ended by the player's event, or by the position at the end where it was playing: the events of a player made on the window's thread (a single-threaded
+    /// apartment) come through its message queue, which takes them only while there is input to the window, so the end (and each frame, `frame`) is not left to them
+    /// (GitHub issue #497: the picture stood still and the clip never ended unless the mouse moved).
     pub fn finished(&self) -> bool {
-        self.ended.load(Ordering::Acquire)
+        if self.ended.load(Ordering::Acquire) {
+            return true;
+        }
+        if !self.wanted.load(Ordering::Acquire) {
+            return false;
+        }
+        let (at, length) = (self.position_100ns(), self.player.PlaybackSession().and_then(|s| s.NaturalDuration()).map_or(0, |t| t.Duration));
+        let at_end = length > 0 && at.is_some_and(|at| at >= length);
+        if at_end {
+            self.ended.store(true, Ordering::Release);
+        }
+        at_end
+    }
+    fn position_100ns(&self) -> Option<i64> {
+        self.player.PlaybackSession().and_then(|s| s.Position()).ok().map(|t| t.Duration)
     }
     pub fn finished_with_trim(&self, end: u32) -> bool {
         self.finished() || (end > 0 && self.current_time_ms() >= end)
     }
     pub fn frame(&self) -> Option<Frame> {
-        if !self.video || !self.available.swap(false, Ordering::AcqRel) {
+        if !self.video {
             return None;
         }
+        // A new frame: the player said so, or the position moved since the frame copied last (`finished` says why the event is not waited for).
+        let at = self.position_100ns();
+        let announced = self.available.swap(false, Ordering::AcqRel);
+        if !announced && (at.is_none() || at == self.copied_at.get()) {
+            return None;
+        }
+        self.copied_at.set(at);
         let session = self.player.PlaybackSession().ok()?;
         let (w, h) = (
             session.NaturalVideoWidth().ok()?,

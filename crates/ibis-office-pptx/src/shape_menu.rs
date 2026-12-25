@@ -762,7 +762,7 @@ impl BaseEditor {
         }
         if has_pic {
             entries.push(MenuItem::tr("pptx.crop-actions").icon("crop").on(|e, w, cx| e.open_crop_panel(w, cx)).into());
-            entries.push(Submenu::tr("pptx.chrome.crop-picture", "crop", crate::chrome::crop_items()).into());
+            entries.push(Submenu::tr("pptx.chrome.crop-picture", "crop", crate::chrome::crop_items(true)).into());
             entries.push(MenuItem::tr("pptx.chrome.reset-crop").icon("reset_image").on(|e, _, cx| e.crop_selected_pictures(ibis_doc_model::Crop::default(), cx)).into());
             entries.push(Submenu::tr("pptx.video.shape", "image", crate::chrome::video_shape_items(self, true)).into());
             entries.push(crate::ibis_text::wrap_menu(self, true));

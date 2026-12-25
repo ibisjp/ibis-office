@@ -266,6 +266,39 @@ pub struct PivotSource {
     pub name: Option<String>,
 }
 
+impl PivotSource {
+    /// The source where `f` takes a reference to its cells (rows put in above them, their sheet renamed, the cells moved: K0382), as
+    /// Excel has it; `None` where it stays: also when the cells or their sheet are gone (Excel keeps what the file says, measured).
+    pub fn followed(&self, f: &dyn Fn(&str) -> String) -> Option<PivotSource> {
+        let (sheet, range) = (self.sheet.as_deref()?, self.range?);
+        let corner = |column, row| crate::sheet::cell_name(column, row);
+        let old = format!("{}!{}:{}", ibis_calc::formula::quote_sheet(sheet), corner(range.first_column, range.first_row), corner(range.last_column, range.last_row));
+        let new = f(&old);
+        if new == old {
+            return None;
+        }
+        let (sheet, cells) = new.rsplit_once('!')?;
+        let (first, last) = cells.split_once(':').unwrap_or((cells, cells));
+        let (a, b) = (ibis_calc::formula::parser::parse_cell(first)?, ibis_calc::formula::parser::parse_cell(last)?);
+        let range = CellRange { first_row: a.row, first_column: a.column, last_row: b.row, last_column: b.column };
+        Some(PivotSource { sheet: Some(ibis_calc::formula::unquote_sheet(sheet)), range: Some(range), name: self.name.clone() })
+    }
+}
+
+/// A PivotChart's `pivot_source` (`Sheet1!PivotTable1`, `[Book.xlsx]Sheet1!PivotTable1`) after sheet `old` is renamed `new`; `None`
+/// where it is of another sheet.
+pub fn renamed_pivot_source(pivot_source: &str, old: &str, new: &str) -> Option<String> {
+    let (prefix, table) = pivot_source.rsplit_once('!')?;
+    let quoted = prefix.trim().starts_with('\'');
+    let name = ibis_calc::formula::unquote_sheet(prefix);
+    let (book, sheet) = name.rfind(']').map_or(("", name.as_str()), |i| name.split_at(i + 1));
+    if sheet.to_lowercase() != old.to_lowercase() {
+        return None;
+    }
+    let to = format!("{book}{new}");
+    Some(if quoted { format!("'{}'!{table}", to.replace('\'', "''")) } else { format!("{to}!{table}") })
+}
+
 /// Where a field is placed (`pivotField/@axis`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum PivotAxis {
@@ -3093,12 +3126,12 @@ pub fn pivot_source_matches(pivot_source: Option<&str>, sheet_name: Option<&str>
         return false;
     };
     if let Some((prefix, name)) = ps.rsplit_once('!') {
-        let name = name.trim().trim_matches('\'');
+        let name = ibis_calc::formula::unquote_sheet(name);
         if !name.eq_ignore_ascii_case(pivot_name) && name != pivot_name {
             return false;
         }
         if let Some(sn) = sheet_name.filter(|s| !s.is_empty()) {
-            let unquoted = prefix.trim().trim_matches('\'').replace("''", "'");
+            let unquoted = ibis_calc::formula::unquote_sheet(prefix);
             let sheet_part = unquoted.rsplit_once(']').map_or(unquoted.as_str(), |(_, s)| s).trim();
             if !sheet_part.is_empty() && !sheet_part.eq_ignore_ascii_case(sn) && sheet_part != sn {
                 return false;
@@ -3441,6 +3474,18 @@ mod tests {
         built.cells.iter().find(|c| (c.row, c.column) == (row, column)).map(|c| c.value.clone())
     }
 
+    /// The regions of `data()` in the order of their labels: by their readings, 関西 (かんさい), 関東 (かんとう), 九州 (きゅうしゅう), where the system has
+    /// readings (macOS, Windows); elsewhere (Linux, the browser) the texts as they are, as the sort there compares them (`ibis_calc::text_order`, #380 R24).
+    #[cfg(any(target_os = "macos", windows))]
+    const REGIONS_BY_LABEL: [&str; 3] = ["関西", "関東", "九州"];
+    #[cfg(not(any(target_os = "macos", windows)))]
+    const REGIONS_BY_LABEL: [&str; 3] = ["九州", "関東", "関西"];
+
+    /// The row of the item `label` in column 0 of a built table.
+    fn row_of(built: &super::PivotBuilt, label: &str) -> u32 {
+        built.cells.iter().find(|c| c.column == 0 && c.value == CellValue::Text(label.into())).map(|c| c.row).unwrap_or_else(|| panic!("no row of {label}"))
+    }
+
     #[test]
     fn made_and_placed() {
         let mut p = PivotTable::new("ピボットテーブル1", PivotSource::default(), &data(), 2, 0);
@@ -3498,20 +3543,22 @@ mod tests {
         p.set_number_format(0, None);
         p.set_show_as(0, Some("percentOfTotal".into()));
         let b = p.build(&data());
+        let labels: Vec<Option<CellValue>> = (3..6).map(|r| text(&b, r, 0)).collect();
+        assert_eq!(labels, REGIONS_BY_LABEL.map(|l| Some(CellValue::Text(l.into()))).to_vec(), "the rows in the order of their labels");
         // 関西: 200 / 360 = 5 / 9
-        if let Some(CellValue::Number(n)) = text(&b, 3, 1) {
+        if let Some(CellValue::Number(n)) = text(&b, row_of(&b, "関西"), 1) {
             assert!((n - 200.0 / 360.0).abs() < 1e-6);
         } else {
             panic!("expected number for 関西");
         }
         // 関東: 150 / 360 = 5 / 12
-        if let Some(CellValue::Number(n)) = text(&b, 4, 1) {
+        if let Some(CellValue::Number(n)) = text(&b, row_of(&b, "関東"), 1) {
             assert!((n - 150.0 / 360.0).abs() < 1e-6);
         } else {
             panic!("expected number for 関東");
         }
         // 九州: 10 / 360 = 1 / 36
-        if let Some(CellValue::Number(n)) = text(&b, 5, 1) {
+        if let Some(CellValue::Number(n)) = text(&b, row_of(&b, "九州"), 1) {
             assert!((n - 10.0 / 360.0).abs() < 1e-6);
         } else {
             panic!("expected number for 九州");
@@ -3736,24 +3783,25 @@ mod tests {
         assert_eq!(text(&b, 3, 2), Some(t("合計 / 粗利")));
         assert_eq!(text(&b, 3, 3), Some(t("合計 / 税額")));
 
-        // Rows sorted by reading: 関西(かんさい), 関東(かんとう), 九州(きゅうしゅう)
-        // 関西 (row 4): 売上=200, 粗利=60, 税額=20
-        assert_eq!(text(&b, 4, 0), Some(t("関西")));
-        assert_eq!(text(&b, 4, 1), Some(n(200.0)));
-        assert_eq!(text(&b, 4, 2), Some(n(60.0)));
-        assert_eq!(text(&b, 4, 3), Some(n(20.0)));
+        // The rows in the order of their labels (by reading where the system has readings: `REGIONS_BY_LABEL`).
+        assert_eq!((4..7).map(|r| text(&b, r, 0)).collect::<Vec<_>>(), REGIONS_BY_LABEL.map(|l| Some(t(l))).to_vec());
+        // 関西: 売上=200, 粗利=60, 税額=20
+        let r = row_of(&b, "関西");
+        assert_eq!(text(&b, r, 1), Some(n(200.0)));
+        assert_eq!(text(&b, r, 2), Some(n(60.0)));
+        assert_eq!(text(&b, r, 3), Some(n(20.0)));
 
-        // 関東 (row 5): 売上=150, 粗利=60, 税額=15
-        assert_eq!(text(&b, 5, 0), Some(t("関東")));
-        assert_eq!(text(&b, 5, 1), Some(n(150.0)));
-        assert_eq!(text(&b, 5, 2), Some(n(60.0)));
-        assert_eq!(text(&b, 5, 3), Some(n(15.0)));
+        // 関東: 売上=150, 粗利=60, 税額=15
+        let r = row_of(&b, "関東");
+        assert_eq!(text(&b, r, 1), Some(n(150.0)));
+        assert_eq!(text(&b, r, 2), Some(n(60.0)));
+        assert_eq!(text(&b, r, 3), Some(n(15.0)));
 
-        // 九州 (row 6): 売上=10, 粗利=2, 税額=1
-        assert_eq!(text(&b, 6, 0), Some(t("九州")));
-        assert_eq!(text(&b, 6, 1), Some(n(10.0)));
-        assert_eq!(text(&b, 6, 2), Some(n(2.0)));
-        assert_eq!(text(&b, 6, 3), Some(n(1.0)));
+        // 九州: 売上=10, 粗利=2, 税額=1
+        let r = row_of(&b, "九州");
+        assert_eq!(text(&b, r, 1), Some(n(10.0)));
+        assert_eq!(text(&b, r, 2), Some(n(2.0)));
+        assert_eq!(text(&b, r, 3), Some(n(1.0)));
 
         // 総計 (row 7): 売上=360, 粗利=122, 税額=36
         assert_eq!(text(&b, 7, 0), Some(t("総計")));
@@ -3761,15 +3809,15 @@ mod tests {
         assert_eq!(text(&b, 7, 2), Some(n(122.0)));
         assert_eq!(text(&b, 7, 3), Some(n(36.0)));
 
-        // 3. Details for cell (Drill Down on 粗利 cell at row 6, column 2 -> 九州)
-        let details = p.details_for_cell(&test_data, 6, 2).expect("details for 九州 粗利");
+        // 3. Details for cell (Drill Down on the 粗利 cell of 九州, column 2)
+        let details = p.details_for_cell(&test_data, row_of(&b, "九州"), 2).expect("details for 九州 粗利");
         assert_eq!(details.records.len(), 1);
         assert_eq!(details.records[0][0], t("九州"));
 
         // 4. Modify calculated field
         p.modify_calculated_field("税額", "= 売上 * 0.08").expect("modify 税額");
         let b2 = p.build(&test_data);
-        assert_eq!(text(&b2, 6, 3), Some(n(0.8))); // 10 * 0.08
+        assert_eq!(text(&b2, row_of(&b2, "九州"), 3), Some(n(0.8))); // 10 * 0.08
         assert_eq!(text(&b2, 7, 3), Some(n(28.8))); // 360 * 0.08
 
         // 5. Delete calculated field "税額"
@@ -3779,7 +3827,7 @@ mod tests {
         // Only 売上 and 粗利 remaining
         assert_eq!(text(&b3, 3, 1), Some(t("合計 / 売上")));
         assert_eq!(text(&b3, 3, 2), Some(t("合計 / 粗利")));
-        assert_eq!(text(&b3, 6, 2), Some(n(2.0)));
+        assert_eq!(text(&b3, row_of(&b3, "九州"), 2), Some(n(2.0)));
         assert_eq!(text(&b3, 7, 2), Some(n(122.0)));
     }
 
@@ -3898,11 +3946,11 @@ mod tests {
         let rows_asc: Vec<CellValue> = (3..6).map(|r| text(&b_asc, r, 0).unwrap()).collect();
         assert_eq!(rows_asc, vec![CellValue::Text("九州".into()), CellValue::Text("関東".into()), CellValue::Text("関西".into())]);
 
-        // 3. Revert to label ascending: 関西(かんさい), 関東(かんとう), 九州(きゅうしゅう)
+        // 3. Revert to label ascending (by reading where the system has readings: `REGIONS_BY_LABEL`)
         p.sort_field_by_label(0, true);
         let b_label = p.build(&data());
         let rows_label: Vec<CellValue> = (3..6).map(|r| text(&b_label, r, 0).unwrap()).collect();
-        assert_eq!(rows_label, vec![CellValue::Text("関西".into()), CellValue::Text("関東".into()), CellValue::Text("九州".into())]);
+        assert_eq!(rows_label, REGIONS_BY_LABEL.map(|l| CellValue::Text(l.into())).to_vec());
     }
 
     #[test]

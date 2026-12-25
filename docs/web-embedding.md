@@ -16,13 +16,13 @@ This page, in order:
 
 The quickest way is `npm install @ibisjp/ibis-office` (see [Install from npm](#install-from-npm)). The same files are also attached to every release as an archive.
 
-Every release carries the browser version as an archive. The browser version of [v0.8.13](https://github.com/ibisjp/ibis-office/releases/tag/v0.8.13) is these three files:
+Every release carries the browser version as an archive. The browser version of [v0.8.14](https://github.com/ibisjp/ibis-office/releases/tag/v0.8.14) is these three files:
 
 | File | What it is |
 |---|---|
-| [`ibisOffice-0.8.13-Web.zip`](https://github.com/ibisjp/ibis-office/releases/download/v0.8.13/ibisOffice-0.8.13-Web.zip) | The browser version |
-| [`ibisOffice-0.8.13-Web.zip.sha256`](https://github.com/ibisjp/ibis-office/releases/download/v0.8.13/ibisOffice-0.8.13-Web.zip.sha256) | SHA-256 of the archive |
-| [`ibisOffice-0.8.13-Web.files.sha256`](https://github.com/ibisjp/ibis-office/releases/download/v0.8.13/ibisOffice-0.8.13-Web.files.sha256) | SHA-256 of each file inside the archive, by path |
+| [`ibisOffice-0.8.14-Web.zip`](https://github.com/ibisjp/ibis-office/releases/download/v0.8.14/ibisOffice-0.8.14-Web.zip) | The browser version |
+| [`ibisOffice-0.8.14-Web.zip.sha256`](https://github.com/ibisjp/ibis-office/releases/download/v0.8.14/ibisOffice-0.8.14-Web.zip.sha256) | SHA-256 of the archive |
+| [`ibisOffice-0.8.14-Web.files.sha256`](https://github.com/ibisjp/ibis-office/releases/download/v0.8.14/ibisOffice-0.8.14-Web.files.sha256) | SHA-256 of each file inside the archive, by path |
 
 The files of a version are at `https://github.com/ibisjp/ibis-office/releases/download/v<version>/<file>`. A release's files do not change once it is published.
 
@@ -46,10 +46,10 @@ The archive must contain `ibisoffice-host.js`, the file your page imports in the
 
 ## Install from npm
 
-The same files are on npm as [`@ibisjp/ibis-office`](https://www.npmjs.com/package/@ibisjp/ibis-office). The version of the package is the version of the release (`0.8.13` carries the browser version of v0.8.13). It holds the host loader (what your page imports) and the editor's files (`editor/`).
+The same files are on npm as [`@ibisjp/ibis-office`](https://www.npmjs.com/package/@ibisjp/ibis-office). The version of the package is the version of the release (`0.8.14` carries the browser version of v0.8.14). It holds the host loader (what your page imports) and the editor's files (`editor/`).
 
 ```sh
-npm install @ibisjp/ibis-office          # or one line in package.json: "@ibisjp/ibis-office": "^0.8.13"
+npm install @ibisjp/ibis-office          # or one line in package.json: "@ibisjp/ibis-office": "^0.8.14"
 npx ibis-office-copy public/ibisoffice   # copies the editor into public/ibisoffice/<version>/
 ```
 
@@ -75,10 +75,10 @@ The archive is the folder to serve, starting at its top:
 Put the unzipped folder anywhere your web server serves static files, and **serve it as it is** (do not rename or move files inside it). A folder per version is the simplest layout:
 
 ```text
-/ibisoffice/0.8.13/index.html
-/ibisoffice/0.8.13/main.js
-/ibisoffice/0.8.13/ibisoffice-host.js
-/ibisoffice/0.8.13/pkg/ibis_office_app_bg.wasm
+/ibisoffice/0.8.14/index.html
+/ibisoffice/0.8.14/main.js
+/ibisoffice/0.8.14/ibisoffice-host.js
+/ibisoffice/0.8.14/pkg/ibis_office_app_bg.wasm
 ...
 ```
 
@@ -149,15 +149,15 @@ A relative address is resolved against the loader's page, and each row's `url` /
 
 ### The smallest page that opens a document
 
-Your page puts the editor in an `iframe`, connects with `attachIframe` and gives the document to `load`. Here the page's server keeps files under `/api/files/42` (an example; any storage works) and the editor is served under `/ibisoffice/0.8.13/`:
+Your page puts the editor in an `iframe`, connects with `attachIframe` and gives the document to `load`. Here the page's server keeps files under `/api/files/42` (an example; any storage works) and the editor is served under `/ibisoffice/0.8.14/`:
 
 ```html
 <!doctype html>
 <meta charset="utf-8">
-<iframe id="office" src="/ibisoffice/0.8.13/index.html?host=1"
+<iframe id="office" src="/ibisoffice/0.8.14/index.html?host=1"
         style="width:100%; height:100vh; border:0"></iframe>
 <script type="module">
-  import { attachIframe } from '/ibisoffice/0.8.13/ibisoffice-host.js';
+  import { attachIframe } from '/ibisoffice/0.8.14/ibisoffice-host.js';
 
   const handle = await attachIframe(document.getElementById('office'), {
     options: { locale: 'en', user: { name: 'Taro Yamada' }, ui: { closeButton: true, startWindow: false } },
@@ -242,6 +242,18 @@ What `attachIframe` returns (`IbisOfficeHandle`):
 | `notify(notice \| null)` | Show a notice to the user in the information bar: `{ level: 'info' \| 'warn' \| 'error', message, id? }`. It replaces the previous one of the same level; `null` clears. |
 | `snapshot()` | The current contents, `{ name, bytes }` (the same bytes as a save). For checking before you close. |
 | `destroy()` | Clean up; call it before you remove the `iframe`. |
+| `listCommandCategories()` | Return the catalog tool categories available in the browser version (`HostToolCategory[]`: `id`, `title`, `description`, `count`). |
+| `listCommands(category?)` | Return the browser-available catalog tools (`HostTool[]`: `name`, `description`, `inputSchema`, `readOnly`, `returnsContent`; local file-path tools are excluded). Pass a category `id` to filter. |
+| `runCommand(name, args?, options?)` | Run one catalog tool by name (`options`: `{ signal?: AbortSignal, timeoutMs?: number }`; default `timeoutMs` is 60 seconds, i.e. `60000` ms). Returns `{ ok: true, value }` or `{ ok: false, error: { code, message, line?, partialChanges? } }`. Mutating calls return `{ ok: false, error: { code: 'readOnly', message } }` while read-only. |
+| `newDocument(kind, name?)` | Create a new blank `'docx'`, `'xlsx'` or `'pptx'` document in the editor. |
+| `openBytes(name, bytes)` | Open a `.csv`, `.tsv`, `.xlsx`, `.xlsm`, `.docx`, `.pptx` or `.pdf` file from an `ArrayBuffer` (UTF-8 / CP932 auto-detected for CSV/TSV; invalid files reject without replacing the open document). |
+| `setRange(sheet, ref, values)` | Write a 2D array of values or formulas (`=...`) to an A1 range on `sheet` and recalculate. Returns `HostToolResult`. |
+| `getRangeTsv(sheet, ref, options?)` | Read computed cell values (`options.format: 'value'`, default; dates as ISO strings, tabs/newlines replaced with spaces, no CSV quotes) or formatted display text (`'display'`) as TSV. |
+| `getRange(sheet, ref, options?)` | Read computed cell values (`options.format: 'value'`, default) or formatted display text (`'display'`) as a 2D JSON array (`HostCellValue[][]`). |
+| `insertChart(args)` | Insert a chart in the active `xlsx`, `pptx` or `docx` document. Returns `HostToolResult`. |
+| `addSlide(args?)` | Append a slide to the active presentation (`{ layout?, title?, body? }`) and select it. Returns `HostToolResult`. |
+| `insertPicture(bytes, args?)` | Insert a PNG or JPEG `ArrayBuffer` with EXIF orientation applied (`args`: `{ fit?: 'slide' \| 'page' \| 'none', slideIndex?: number }`; `slideIndex` is 1-based and defaults to the current slide). Returns `HostToolResult`. |
+| `exportBytes(kind)` | Export the active document as `'docx'`, `'xlsx'`, `'pptx'` (macros stripped) or `'pdf'`, returning `{ name, bytes }` (`ArrayBuffer`). |
 
 ### Functions you give (`host`)
 

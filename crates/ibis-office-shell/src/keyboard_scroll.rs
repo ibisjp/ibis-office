@@ -77,7 +77,7 @@ impl BaseEditor {
             cx.notify();
             return;
         }
-        let (dx, dy) = shift_into(target, view);
+        let (dx, dy) = shift_into(target, with_format!(self, typing_view(self, view)));
         if dx == 0.0 && dy == 0.0 {
             return;
         }
@@ -135,12 +135,14 @@ fn fits(inner: Bounds<Pixels>, view: Bounds<Pixels>) -> bool {
     f32::from(inner.size.width) <= f32::from(view.size.width) - 2.0 * MARGIN && f32::from(inner.size.height) <= f32::from(view.size.height) - 2.0 * MARGIN
 }
 
-/// How far the content must move (points; positive: right, down) to bring `inner` inside `view` with the margin: the least. What is larger than the view shows its
+/// How far the content must move (points; positive: right, down) to bring `inner` inside `view` with the margin: the least. A view too low for the margin on both sides
+/// (a phone on its side) has what it can spare on each. What is larger than the view shows its
 /// left (top) edge.
 fn shift_into(inner: Bounds<Pixels>, view: Bounds<Pixels>) -> (f32, f32) {
     let axis = |lo: f32, hi: f32, view_lo: f32, view_hi: f32| -> f32 {
-        let (min, max) = (view_lo + MARGIN, view_hi - MARGIN);
-        if hi - lo > max - min {
+        let margin = MARGIN.min(((view_hi - view_lo - (hi - lo)) / 2.0).max(0.0));
+        let (min, max) = (view_lo + margin, view_hi - margin);
+        if hi - lo > view_hi - view_lo {
             // Wider than the room: its start is what is kept.
             return min - lo;
         }
@@ -170,8 +172,11 @@ pub struct DialogReveal {
     scrolls_len: usize,
     /// Last seen viewport heights (whole px) of each scrolling container, to detect the container shrinking (soft keyboard opening, window shrinking).
     view_heights: Vec<i32>,
-    /// A trigger fired before the field's caret was painted for the first time: reveal once `caret` becomes available.
+    /// A trigger fired before the field's caret was painted for the first time (or painted again after the last scroll): reveal once `caret` becomes available.
     pending: bool,
+    /// Where the caret was when the last scroll was made, and how many more frames it may still be told there: the place is the last painted one, so the frame after a scroll still tells the one before it
+    /// (scrolled by it again, the caret went out at the other side of a low view).
+    moved_from: Option<(f32, u8)>,
 }
 
 impl BaseEditor {
@@ -216,9 +221,19 @@ impl BaseEditor {
         self.dialog_reveal.edit_key = Some(snap.edit_key);
         self.dialog_reveal.scrolls_len = snap.scrolls.len();
         self.dialog_reveal.view_heights = view_heights;
+        if let Some((from, looks)) = self.dialog_reveal.moved_from
+            && looks > 0
+            && (f32::from(caret.top()) - from).abs() < 0.5
+        {
+            self.dialog_reveal.moved_from = Some((from, looks - 1));
+            self.dialog_reveal.pending = true;
+            cx.notify();
+            return;
+        }
+        self.dialog_reveal.moved_from = None;
         self.dialog_reveal.pending = false;
 
-        // Move each scrolling container (innermost first) by the minimum amount that brings the caret within [view_top + MARGIN, view_bottom - MARGIN].
+        // Move each scrolling container (innermost first) by the minimum amount that brings the caret within [view_top + MARGIN, view_bottom - MARGIN] (less margin in a view too low for both).
         let mut y = (f32::from(caret.top()), f32::from(caret.bottom()));
         let mut moved = false;
         for scroll in snap.scrolls.iter() {
@@ -226,7 +241,8 @@ impl BaseEditor {
             if f32::from(view.size.height) <= 1.0 {
                 continue;
             }
-            let (top, bottom) = (y.0 - MARGIN, y.1 + MARGIN);
+            let margin = ((f32::from(view.size.height) - (y.1 - y.0)) / 2.0).clamp(0.0, MARGIN);
+            let (top, bottom) = (y.0 - margin, y.1 + margin);
             let (view_top, view_bottom) = (f32::from(view.top()), f32::from(view.bottom()));
             let delta = if top < view_top {
                 view_top - top
@@ -249,6 +265,7 @@ impl BaseEditor {
             }
         }
         if moved {
+            self.dialog_reveal.moved_from = Some((f32::from(caret.top()), LOOKS));
             cx.notify();
         }
     }

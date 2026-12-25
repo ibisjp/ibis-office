@@ -158,7 +158,7 @@ pub(crate) fn link_chart_refs(package: &mut Package, workbook_part: &str, part: 
         if sheet.starts_with('[') || sheet.starts_with("'[") {
             continue;
         }
-        let name = sheet.strip_prefix('\'').and_then(|s| s.strip_suffix('\'')).map_or_else(|| sheet.to_string(), |s| s.replace("''", "'"));
+        let name = ibis_calc::formula::unquote_sheet(sheet);
         if !linked(&name) {
             continue;
         }
@@ -218,7 +218,7 @@ pub(crate) fn chart_refs_to_values(package: &mut Package, part: &str, has_sheet:
         if sheet.starts_with('[') {
             continue;
         }
-        let sheet = sheet.strip_prefix('\'').and_then(|s| s.strip_suffix('\'')).map_or_else(|| sheet.to_string(), |s| s.replace("''", "'"));
+        let sheet = ibis_calc::formula::unquote_sheet(sheet);
         if has_sheet(&sheet) {
             continue;
         }

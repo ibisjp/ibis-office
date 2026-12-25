@@ -143,7 +143,7 @@ pub fn set_today(days: i64) {
 /// today's date in UTC is used and the time of day is not known.
 static CLOCK: std::sync::OnceLock<fn() -> (i64, i64)> = std::sync::OnceLock::new();
 
-thread_local! {
+ibis_tls::thread_local! {
     /// A clock for one thread, ahead of the app's: tests give a time they control.
     static THREAD_CLOCK: std::cell::Cell<Option<fn() -> (i64, i64)>> = const { std::cell::Cell::new(None) };
 }
@@ -185,7 +185,7 @@ pub fn set_workbook_file(path: Option<String>) {
     }
 }
 
-thread_local! {
+ibis_tls::thread_local! {
     /// The file being opened on this thread (see [`with_opening_file`]).
     static OPENING_FILE: std::cell::RefCell<Option<String>> = const { std::cell::RefCell::new(None) };
 }

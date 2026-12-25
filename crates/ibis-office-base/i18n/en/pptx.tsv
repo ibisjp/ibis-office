@@ -871,6 +871,7 @@ pptx.timing-panel.transition-timing-slide-index	Transition Timing of Slide {inde
 pptx.copy-slide	Copy Slide
 pptx.cut-slide	Cut Slide
 pptx.paste-slide	Paste Slide
+pptx.paste-picture	Picture
 xlsx.new-note	New Note
 xlsx.note-edit	Edit Note
 xlsx.note-delete	Delete Note
@@ -1036,6 +1037,16 @@ pptx.theme-panel.heading-font-latin	Heading Font (Latin)
 pptx.theme-panel.heading-font-east-asian	Heading Font (East Asian)
 pptx.theme-panel.body-font-latin	Body Font (Latin)
 pptx.theme-panel.body-font-east-asian	Body Font (East Asian)
+pptx.theme-panel.heading-font-complex	Heading Font (Complex Script)
+pptx.theme-panel.body-font-complex	Body Font (Complex Script)
+pptx.theme-fonts	Theme Fonts
+pptx.theme-fonts.office	Office (Aptos)
+pptx.theme-fonts.calibri	Office 2007-2022 (Calibri)
+pptx.theme-fonts.arial	Arial
+pptx.theme-fonts.times	Times New Roman
+pptx.theme-fonts.century-gothic	Century Gothic
+pptx.theme-fonts.meiryo	Meiryo
+pptx.theme-fonts.customize	Customize Fonts…
 pptx.theme-panel.theme-colors-fonts	Theme Colors and Fonts
 chart.type.column	Clustered Column
 chart.type.column-stacked	Stacked Column
@@ -1258,9 +1269,6 @@ pptx.infobar.final.edit-anyway	Edit Anyway
 pptx.infobar.legacy.title	[Compatibility Mode] (PowerPoint 97-2003)
 pptx.infobar.legacy.message	This presentation was opened in the old format (Compatibility Mode). Convert to the current format to use all new features.
 pptx.infobar.legacy.convert	Convert to Latest Format
-pptx.infobar.readonly.title	Read-Only Recommended
-pptx.infobar.readonly.message	The author would like you to open this presentation as read-only unless you need to make changes.
-pptx.infobar.readonly.enable-editing	Enable Editing
 pptx.properties-panel.presentation-properties	Presentation Properties
 pptx.properties-panel.slides	Slides
 pptx.properties-panel.shapes	Shapes

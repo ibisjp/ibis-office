@@ -13,18 +13,12 @@ use crate::xlsx::scenarios::SheetSteps;
 
 pub(crate) fn all() -> Vec<(&'static str, fn())> {
     vec![
-        ("shell::issue431_t05_the_zoom_of_a_file_is_not_written_anew", file_zoom as fn()),
-        ("shell::issue431_t06_fitted_to_the_window_is_as_big_as_before", fitted),
-    ]
-}
-
-/// Until #431 is done.
-pub(crate) fn ignored() -> Vec<(&'static str, fn())> {
-    vec![
         ("shell::issue431_t01_the_size_painted_at_each_zoom", painted_size as fn()),
         ("shell::issue431_t02_one_number_in_every_place", one_number),
         ("shell::issue431_t03_an_arrow_key_is_one_pixel", arrow_step),
         ("shell::issue431_t04_the_percent_of_a_fitted_page", fitted_percent),
+        ("shell::issue431_t05_the_zoom_of_a_file_is_not_written_anew", file_zoom),
+        ("shell::issue431_t06_fitted_to_the_window_is_as_big_as_before", fitted),
     ]
 }
 

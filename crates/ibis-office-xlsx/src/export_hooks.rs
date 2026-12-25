@@ -57,7 +57,7 @@ fn sheet_fingerprint(sheet: &ibis_doc_model::Sheet) -> u64 {
 }
 
 #[cfg(all(any(target_os = "macos", target_os = "linux", target_os = "windows"), feature = "export"))]
-thread_local! {
+ibis_tls::thread_local! {
     /// The last pages worked out (a few: a workbook's sheets).
     static PAGES: std::cell::RefCell<Vec<(PagesKey, Pages)>> = const { std::cell::RefCell::new(Vec::new()) };
 }

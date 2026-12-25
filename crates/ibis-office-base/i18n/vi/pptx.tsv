@@ -870,6 +870,7 @@ pptx.timing-panel.transition-timing-slide-index	Thời gian Chuyển tiếp củ
 pptx.copy-slide	Sao chép Slide
 pptx.cut-slide	Cắt Slide
 pptx.paste-slide	Dán Slide
+pptx.paste-picture	Hình ảnh
 xlsx.new-note	Ghi chú Mới
 xlsx.note-edit	Chỉnh sửa Ghi chú
 xlsx.note-delete	Xóa Ghi chú
@@ -1035,6 +1036,16 @@ pptx.theme-panel.heading-font-latin	Phông chữ Tiêu đề (Latin)
 pptx.theme-panel.heading-font-east-asian	Phông chữ Tiêu đề (Đông Á)
 pptx.theme-panel.body-font-latin	Phông chữ Nội dung (Latin)
 pptx.theme-panel.body-font-east-asian	Phông chữ Nội dung (Đông Á)
+pptx.theme-panel.heading-font-complex	Phông chữ Tiêu đề (Văn bản Phức tạp)
+pptx.theme-panel.body-font-complex	Phông chữ Nội dung (Văn bản Phức tạp)
+pptx.theme-fonts	Phông chữ Chủ đề
+pptx.theme-fonts.office	Office (Aptos)
+pptx.theme-fonts.calibri	Office 2007-2022 (Calibri)
+pptx.theme-fonts.arial	Arial
+pptx.theme-fonts.times	Times New Roman
+pptx.theme-fonts.century-gothic	Century Gothic
+pptx.theme-fonts.meiryo	Meiryo
+pptx.theme-fonts.customize	Tùy chỉnh Phông chữ…
 pptx.theme-panel.theme-colors-fonts	Màu và Phông chữ Chủ đề
 chart.type.column	Cột Nhóm
 chart.type.column-stacked	Cột Xếp chồng
@@ -1255,9 +1266,6 @@ pptx.infobar.final.edit-anyway	Vẫn chỉnh sửa
 pptx.infobar.legacy.title	[Chế độ Tương thích] (PowerPoint 97-2003)
 pptx.infobar.legacy.message	Bản trình bày này được mở ở định dạng cũ (Chế độ Tương thích). Hãy chuyển sang định dạng hiện tại để dùng mọi tính năng mới.
 pptx.infobar.legacy.convert	Chuyển sang Định dạng Mới nhất
-pptx.infobar.readonly.title	Nên Mở Chỉ đọc
-pptx.infobar.readonly.message	Tác giả đề nghị bạn mở bản trình bày này ở chế độ chỉ đọc, trừ khi bạn cần chỉnh sửa.
-pptx.infobar.readonly.enable-editing	Bật Chỉnh sửa
 pptx.properties-panel.presentation-properties	Thuộc tính Bản trình bày
 pptx.properties-panel.slides	Slide
 pptx.properties-panel.shapes	Hình

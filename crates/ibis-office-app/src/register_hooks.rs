@@ -70,6 +70,9 @@ pub fn register_hooks() {
         #[cfg(not(any(target_os = "android", target_os = "ios")))]
         crate::ai_backend::register();
         crate::shell::document_release::register(crate::docx::flow_layout::forget_document);
+        // The licences of the bundled parts, in the program itself: Android's package has no file the user could open (K0305 A22; the scenarios look at it too).
+        #[cfg(any(target_os = "android", feature = "scenarios"))]
+        crate::shell::about::register_licenses(include_str!("../android/license.md"));
         // The values of the typefaces Office ships, for what the formats measure where this PC has not the typeface or GDI is not there: the rows, and the digit the columns count in (GitHub issue #364).
         ibis_office_render::font_metrics::install_missing_face_metrics();
         // How a CSV or TSV is read as a table (K0149): the setting `xlsx.csv.excel-compat`, off until the user turns it on (the libraries below ask here).
@@ -94,6 +97,8 @@ pub fn register_hooks() {
         ibis_office_shell::app_hooks::register(ibis_office_shell::app_hooks::AppHooks { app_init: crate::init, drivers: crate::format_drivers::DRIVERS,
             #[cfg(target_family = "wasm")]
             web_pdf: crate::web_pdf::make,
+            #[cfg(in_app_export)]
+            in_app_pdf: crate::web_pdf::make_in_app,
         });
         #[cfg(all(any(target_os = "macos", target_os = "linux", target_os = "windows"), feature = "export"))]
         ibis_office_xlsx::export_hooks::register(preview_pages);

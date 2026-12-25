@@ -201,9 +201,9 @@ fn first_page_header_pushes_only_the_first_page_body() {
         pages.pages[page].items.iter().filter_map(|item| if let Item::Text { y, text, .. } = item && text.starts_with("line") { Some(*y) } else { None }).fold(f32::MAX, f32::min)
     };
     let (first, second) = (first_y(0), first_y(1));
-    assert!(first > second + 10.0, "first page body at {first}, later page at {second}");
-    // The later page's first line is in a 12 pt line at the margin: its baseline is within the line (42.55 + 12).
-    assert!(second < 42.55 + 12.0 + 0.5, "later page body starts at {second}");
+    // Windows Word 16.0.20625's PDF (2026-12-24): the first page's body under the three lines of its header, the later page's under the one line of the default header, whose 游明朝
+    // 10.5 pt (the file has no styles part: Word's own defaults) ends lower than the page's margin.
+    assert!((first - 90.62).abs() < 0.15 && (second - 55.56).abs() < 0.15, "first page body at {first}, Word 90.62; later page at {second}, Word 55.56");
 }
 
 /// The mean distance of the baselines of the lines of `size` pt text on the first page (the texts of one line each).

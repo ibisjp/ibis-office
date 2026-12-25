@@ -297,7 +297,7 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
         ("docx::header006_picture_in_header", header006_picture_in_header),
         ("docx::ref012_caption_with_chapter_number", ref012_caption_with_chapter_number),
         ("docx::ref012_update_fields_renumbers_chapters", ref012_update_fields_renumbers_chapters),
-        ("docx::index_regenerated_on_open", index_regenerated_on_open),
+        ("docx::index_shown_as_the_file_has_it", index_shown_as_the_file_has_it),
         ("docx::toc009_mark_entry_insert_and_update_index", toc009_mark_entry_insert_and_update_index),
         ("docx::fcode066_tc_entries_and_toc_f", fcode066_tc_entries_and_toc_f),
         ("docx::fcode020_eq_field_typeset", fcode020_eq_field_typeset),
@@ -471,7 +471,7 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
     all.extend(k0120_dedicated::all());
     #[cfg(target_os = "macos")]
     all.extend(super::corpus_report::all());
-    all.into_iter().chain(super::typeset68::all()).chain(super::fallback_carry::all()).chain(super::crop_mode::all()).chain(super::issue402_ole::all()).chain(super::issue403_mathtype::all()).chain(super::tate_chu_yoko_layout_tests::all()).chain(super::vertical_underline_tests::all()).chain(super::shy_hang_tests::all()).chain(super::kinsoku_across_space_tests::all()).chain(super::math_color_tests::all()).chain(super::autospace_letters_tests::all()).chain(super::autospace_wide_tests::all()).chain(super::ms_fixed_advance_tests::all()).chain(super::deleted_marks_tests::all()).chain(super::issue393_tests::all()).chain(super::k0285_style_names_tests::all()).chain(super::issue396_tests::all()).chain(super::issue396_word_tests::all()).chain(super::issue402_word_tests::all()).chain(super::issue402_text_box_tests::all()).chain(super::ivs_tests::all()).chain(super::k0121_layout_tests::all()).chain(super::issue178_tests::all()).chain(super::issue179_tests::all()).chain(super::issue223_tests::all()).chain(super::issue309_tests::all()).chain(super::issue381_tests::all()).chain(super::issue380_tests::all()).chain(super::k0279_ruby_pieces_tests::all()).chain(super::k0211_tests::all()).chain(super::k0218_tests::all()).chain(super::k0224_tests::all()).chain(super::k0223_tests::all()).chain(super::k0228_tests::all()).chain(super::issue381_page_box_tests::all()).chain(super::issue180_tests::all()).chain(super::issue188_tests::all()).chain(super::issue191_tests::all()).chain(super::issue192_tests::all()).chain(super::issue193_tests::all()).chain(super::issue196_tests::all()).chain(super::squeeze_share_tests::all()).chain(super::issue54_punct_tests::all()).chain(super::issue200_tests::all()).chain(super::issue290r_tests::all()).chain(super::issue389_tests::all()).chain(super::issue330_tests::all()).chain(super::issue228_tests::all()).chain(super::issue234_tests::all()).chain(super::issue262_tests::all()).chain(super::issue438_tests::all()).chain(super::issue331_tests::all()).chain(super::issue270_tests::all()).chain(super::issue454_tests::all()).chain(super::issue271_tests::all()).chain(super::k0063_tests::all()).chain(super::k0215_tests::all()).chain(super::issue329_tests::all()).chain(super::issue328_tests::all()).chain(super::issue327_tests::all()).chain(super::issue366_tests::all()).chain(super::issue383_tests::all()).chain(super::issue387_tests::all()).chain(super::issue434_tests::all()).chain(super::issue385_tests::all()).chain(super::issue388_tests::all()).chain(super::issue326_tests::all()).chain(super::k0086_tests::all()).chain(super::k0099_highlight_tests::all()).chain(super::k0075_dark_shading_tests::all()).chain(super::issue287_tests::all()).chain(super::issue299_tests::all()).chain(super::grid_multiple_tests::all()).chain(super::issue296_tests::all()).chain(super::issue188_rest_tests::all()).chain(super::issue204_tests::all()).chain(super::issue54_pitch_tests::all()).chain(super::issue192_script_tests::all()).chain(super::issue54_mark_room_tests::all()).chain(super::issue54_meiryo_tests::all()).chain(super::issue297_hangul_em_tests::all()).chain(super::issue450_tests::all()).chain(super::issue179_180_rest_tests::all()).chain(super::issue157_fonts_tests::all()).chain(super::issue179_multiple_tests::all()).chain(super::justify_squeeze_tests::all()).chain(super::k0116_tests::all()).chain(super::issue355_tests::all()).chain(super::k0151_tests::all()).chain(super::k0148_panels_tests::all()).chain(super::k0192_phase_c_tests::all()).chain(super::k0192_header_anchored_and_tables::all()).chain(super::k0192_phase_e_tests::all()).chain(super::k0192_phase_g_tests::all()).chain(super::k0261_tests::all()).chain(super::k0278_tests::all()).chain(super::eml_header_tests::all()).chain(super::k0275_line_height_tests::all()).collect()
+    all.into_iter().chain(super::typeset68::all()).chain(super::fallback_carry::all()).chain(super::crop_mode::all()).chain(super::issue402_ole::all()).chain(super::issue403_mathtype::all()).chain(super::tate_chu_yoko_layout_tests::all()).chain(super::vertical_underline_tests::all()).chain(super::shy_hang_tests::all()).chain(super::kinsoku_across_space_tests::all()).chain(super::math_color_tests::all()).chain(super::autospace_letters_tests::all()).chain(super::autospace_wide_tests::all()).chain(super::ms_fixed_advance_tests::all()).chain(super::deleted_marks_tests::all()).chain(super::issue393_tests::all()).chain(super::k0285_style_names_tests::all()).chain(super::issue396_tests::all()).chain(super::issue396_word_tests::all()).chain(super::issue402_word_tests::all()).chain(super::issue402_text_box_tests::all()).chain(super::ivs_tests::all()).chain(super::history_caret_tests::all()).chain(super::k0121_layout_tests::all()).chain(super::issue178_tests::all()).chain(super::issue179_tests::all()).chain(super::issue223_tests::all()).chain(super::issue309_tests::all()).chain(super::issue381_tests::all()).chain(super::issue380_tests::all()).chain(super::k0279_ruby_pieces_tests::all()).chain(super::k0211_tests::all()).chain(super::k0218_tests::all()).chain(super::k0224_tests::all()).chain(super::k0223_tests::all()).chain(super::k0228_tests::all()).chain(super::issue381_page_box_tests::all()).chain(super::issue180_tests::all()).chain(super::issue188_tests::all()).chain(super::issue191_tests::all()).chain(super::issue192_tests::all()).chain(super::issue193_tests::all()).chain(super::issue196_tests::all()).chain(super::squeeze_share_tests::all()).chain(super::issue54_punct_tests::all()).chain(super::issue200_tests::all()).chain(super::issue290r_tests::all()).chain(super::issue389_tests::all()).chain(super::issue330_tests::all()).chain(super::issue228_tests::all()).chain(super::issue234_tests::all()).chain(super::issue262_tests::all()).chain(super::issue438_tests::all()).chain(super::issue331_tests::all()).chain(super::issue270_tests::all()).chain(super::issue454_tests::all()).chain(super::issue271_tests::all()).chain(super::k0063_tests::all()).chain(super::k0215_tests::all()).chain(super::issue329_tests::all()).chain(super::issue328_tests::all()).chain(super::issue327_tests::all()).chain(super::issue366_tests::all()).chain(super::issue383_tests::all()).chain(super::issue387_tests::all()).chain(super::issue434_tests::all()).chain(super::issue385_tests::all()).chain(super::issue388_tests::all()).chain(super::issue326_tests::all()).chain(super::k0086_tests::all()).chain(super::k0099_highlight_tests::all()).chain(super::k0075_dark_shading_tests::all()).chain(super::issue287_tests::all()).chain(super::issue299_tests::all()).chain(super::grid_multiple_tests::all()).chain(super::issue296_tests::all()).chain(super::issue188_rest_tests::all()).chain(super::issue204_tests::all()).chain(super::issue54_pitch_tests::all()).chain(super::issue192_script_tests::all()).chain(super::issue54_mark_room_tests::all()).chain(super::issue54_meiryo_tests::all()).chain(super::issue297_hangul_em_tests::all()).chain(super::issue450_tests::all()).chain(super::issue179_180_rest_tests::all()).chain(super::issue157_fonts_tests::all()).chain(super::issue179_multiple_tests::all()).chain(super::justify_squeeze_tests::all()).chain(super::issue164_random_lines_tests::all()).chain(super::k0116_tests::all()).chain(super::issue355_tests::all()).chain(super::k0151_tests::all()).chain(super::k0408_tests::all()).chain(super::k0148_panels_tests::all()).chain(super::k0192_phase_c_tests::all()).chain(super::k0192_header_anchored_and_tables::all()).chain(super::k0192_phase_e_tests::all()).chain(super::k0192_phase_g_tests::all()).chain(super::k0261_tests::all()).chain(super::k0278_tests::all()).chain(super::eml_header_tests::all()).chain(super::k0275_line_height_tests::all()).chain(super::k0290_tall_line_tests::all()).chain(super::k0290_table_look_tests::all()).chain(super::k0290_row_pitch_tests::all()).chain(super::k0290_grid_page_end_tests::all()).chain(super::k0290_line_wrap_tests::all()).chain(super::k0279_fallback_width_tests::all()).chain(super::k0333_tests::all()).chain(super::k0503_tests::all()).chain(super::k0434_tests::all()).chain(super::k0453_tests::all()).chain(super::k0426_notes_tests::all()).collect()
 }
 
 /// The paragraphs directly in the body.
@@ -517,6 +517,8 @@ pub trait DocSteps {
     fn selection(&mut self) -> Option<(FlowPos, FlowPos)>;
     /// The document now.
     fn document(&mut self) -> FlowDocument;
+    /// Where the letters `c` drawn on page `page` are in the window: from an em above their baseline to a fifth of it below (the letters of every face are in it), and as wide as nothing.
+    fn drawn_letters(&mut self, page: usize, c: char) -> Vec<gpui_kit::Bounds<gpui_kit::Pixels>>;
 }
 
 impl DocSteps for Scenario {
@@ -567,6 +569,22 @@ impl DocSteps for Scenario {
 
     fn document(&mut self) -> FlowDocument {
         self.with(|e, _| flow(e.presentation()).clone())
+    }
+
+    fn drawn_letters(&mut self, page: usize, c: char) -> Vec<gpui_kit::Bounds<gpui_kit::Pixels>> {
+        use gpui_kit::{Bounds, point, px, size};
+        self.with(|e, _| {
+            let (origin, k) = e.page_origin(page).expect("the page is placed");
+            let pages = super::flow_layout::pages(e.flow().expect("a document"), &e.resources);
+            let mut out = Vec::new();
+            for item in &pages.pages[page].items {
+                let super::flow_layout::Item::Text { x, y, text, offsets, size: em, .. } = item else { continue };
+                for (_, dx) in text.chars().zip(offsets.iter()).filter(|(t, _)| *t == c) {
+                    out.push(Bounds::new(point(origin.x + px((x + dx) * k), origin.y + px((y - em) * k)), size(px(0.), px(em * 1.2 * k))));
+                }
+            }
+            out
+        })
     }
 }
 
@@ -4817,6 +4835,36 @@ fn h9_inserted_typed_replacement() {
     s.menu("docx.track.reject-all");let rejected=s.document();assert_eq!(para(&rejected,id).text(),"abcd");assert!(para(&rejected,id).runs.iter().all(|r|r.revision.is_none()));s.key("cmd-z");assert_eq!(s.document(),mixed);s.key("cmd-shift-z");assert_eq!(s.document(),rejected);s.save_as("h9-typed-rejected.docx");let saved=s.reopen();assert!(body(flow(&saved)).iter().any(|p|p.text()=="abcd"&&p.runs.iter().all(|r|r.revision.is_none())));s.menu("docx.track.show");
 }
 
+/// The runs deleted in `p`: what each says, and who deleted it. (Text deleted over another's deletion becomes the deletion of the one who deletes it, with the
+/// marks shown or hidden: Word 16.0.20625, `a{del bX Yc}d` of one author, K0337.)
+fn deleted_runs(p: &FlowParagraph) -> Vec<(String, String)> {
+    p.runs.iter().filter_map(|r| match (&r.kind, r.revision.as_ref().and_then(|v| v.deletion())) {
+        (FlowRunKind::Text(t), Some(v)) => Some((t.clone(), v.author.clone())),
+        _ => None,
+    }).collect()
+}
+
+/// The whole of `bX Yc` is one author's deletion, and not that of the one who had deleted `X Y`.
+fn assert_deleted_by_the_one_who_types(p: &FlowParagraph) {
+    assert_all_deleted_by_one(p, "bX Yc");
+}
+
+/// `text` is all that is deleted in the paragraph, by one author, not by the one who had deleted the `X Y` in it (Windows Word 16.0.20625, 2026-12-24: `abX Ycd` of which another had
+/// deleted `X Y`, selected in the view without the markup and typed over with the changes recorded, is one deletion of the one who types).
+fn assert_all_deleted_by_one(p: &FlowParagraph, text: &str) {
+    let deleted = deleted_runs(p);
+    assert_eq!(deleted.iter().map(|(t, _)| t.as_str()).collect::<String>(), text);
+    assert!(deleted.iter().all(|(_, who)| *who == deleted[0].1 && who != "Test"), "{deleted:?}");
+}
+
+/// The document.xml of a saved file whose tracked changes have IDs of their own.
+fn xml_with_unique_revisions(bytes: &[u8]) -> String {
+    let xml = ibis_formats::test_files::part_text(bytes, "word/document.xml").unwrap();
+    let ids = ibis_formats::test_files::word_revision_ids(&xml);
+    assert_eq!(ids.iter().collect::<std::collections::HashSet<_>>().len(), ids.len(), "unique change IDs: {ids:?}");
+    xml
+}
+
 fn h9_original_history_typed_replacement() {
     let root = crate::shell::scenario::repo_root();
     let data = ibis_formats::test_files::docx_with_original_deletion_history(&std::fs::read(crate::shell::scenario::fixture(REPORT)).unwrap());
@@ -4836,7 +4884,11 @@ fn h9_original_history_typed_replacement() {
         s.key("cmd-z");assert_eq!(s.document(), before);s.key("cmd-shift-z");assert_eq!(s.document(), after);
         let saved = s.save_as(&format!("h9-original-history-typed-{tracked}.docx"));
         let xml = ibis_formats::test_files::part_text(&std::fs::read(saved).unwrap(), "word/document.xml").unwrap();
-        assert!(xml.contains(ibis_formats::test_files::ORIGINAL_DELETION_XML), "old ZIP deletion XML must remain separate and exact");
+        if tracked {
+            assert_deleted_by_the_one_who_types(para(&after, id));
+        } else {
+            assert!(xml.contains(ibis_formats::test_files::ORIGINAL_DELETION_XML), "old ZIP deletion XML must remain separate and exact");
+        }
         let reread = s.reopen();let p = body(flow(&reread)).into_iter().find(|p| final_text(p) == "aQd").unwrap();assert_eq!(p.runs, para(&after, id).runs);
         if tracked {
             s.menu("docx.track.reject-all");let rejected = s.document();assert_eq!(para(&rejected, id).text(), "abX Ycd");assert!(para(&rejected, id).runs.iter().all(|r|r.revision.is_none()));
@@ -4866,7 +4918,11 @@ fn b7_hidden_history_edges() {
         find_query(&mut s,"bc");assert_eq!(s.with(|e,_|e.doc_state().unwrap().find.as_ref().unwrap().matches.clone()),vec![(FlowPos::new(multiple,1),FlowPos::new(multiple,6)),(FlowPos::new(multiple,9),FlowPos::new(multiple,14))]);assert_eq!(s.update(|e,_,cx|e.replace_all("bc","Q",cx)),2);let after=s.document();assert_eq!(final_text(para(&after,multiple)),"aQd aQd");
         assert_eq!(after.header,before.header);assert_eq!(after.footer,before.footer);assert_eq!(after.styles,before.styles);
         s.update(|e,w,cx|e.focus_handle.focus(w,cx));s.key("cmd-z");assert_eq!(s.document(),before,"both replacements are one undo");s.key("cmd-shift-z");assert_eq!(s.document(),after);
-        let file=s.save_as(&format!("b7-history-multiple-{tracked}.docx"));let xml=ibis_formats::test_files::part_text(&std::fs::read(file).unwrap(),"word/document.xml").unwrap();for id in ["841","842","843","844","845"] {assert!(xml.contains(&ibis_formats::test_files::ORIGINAL_DELETION_XML.replace("841",id)),"old deletion {id} changed");}let reread=s.reopen();assert!(body(flow(&reread)).iter().any(|p|p.runs==para(&after,multiple).runs));
+        let file=s.save_as(&format!("b7-history-multiple-{tracked}.docx"));let xml=ibis_formats::test_files::part_text(&std::fs::read(file).unwrap(),"word/document.xml").unwrap();for id in ["841","842","843","844","845"] {
+            // (Those between the letters replaced, 841 and 842, are of the new deletion when it is recorded; the others are as they were.)
+            assert_eq!(xml.contains(&ibis_formats::test_files::ORIGINAL_DELETION_XML.replace("841",id)),!(tracked&&matches!(id,"841"|"842")),"old deletion {id}, tracked {tracked}");
+        }
+        if tracked {assert_all_deleted_by_one(para(&after,multiple),"bX YcbX Yc");}let reread=s.reopen();assert!(body(flow(&reread)).iter().any(|p|p.runs==para(&after,multiple).runs));
         if tracked {
             let commands=ibis_doc_model::flow_command::resolve_revisions(&before,None,false);let mut base=s.with(|e,_|e.presentation().clone());base.flow=Some(std::sync::Arc::new(before.clone()));let mut expected=ibis_doc_model::Document::new(base);expected.execute(commands.into_iter().map(ibis_doc_model::Command::Flow).collect()).unwrap();
             s.menu("docx.track.reject-all");let rejected=s.document();assert_eq!(rejected.body,flow(expected.presentation()).body);s.update(|e,w,cx|e.focus_handle.focus(w,cx));s.key("cmd-z");assert_eq!(s.document(),after);s.key("cmd-shift-z");assert_eq!(s.document(),rejected);s.save_as("b7-history-multiple-rejected.docx");let reread=s.reopen();assert!(body(flow(&reread)).iter().any(|p|p.text()=="abX Ycd abX Ycd"&&p.runs.iter().all(|r|r.revision.is_none())));
@@ -4971,7 +5027,7 @@ fn b7_whole_words() {
 fn b7_whole_words_history() {
     let data=ibis_formats::test_files::docx_with_original_deletion_history(&std::fs::read(crate::shell::scenario::fixture(REPORT)).unwrap());let input=crate::shell::scenario::fixture("target/scenario-input/docx-whole-word-history.docx");std::fs::create_dir_all(input.parent().unwrap()).unwrap();crate::shell::scenario::write_input(input,&data).unwrap();
     for tracked in [false,true] {
-        let mut s=Scenario::open("target/scenario-input/docx-whole-word-history.docx");if s.with(|e, _| e.showing_markup()){s.menu("docx.track.show");}if s.document().track_changes!=tracked{s.menu("docx.track.record");}let before=s.document();let id=body(&before).into_iter().find(|p|p.text()=="abX Ycd").unwrap().id;s.menu("edit.find-replace");s.type_text("bc");assert_eq!(s.with(|e,_|e.doc_state().unwrap().find.as_ref().unwrap().matches.len()),1);toggle_find_whole_words(&mut s);assert!(s.with(|e,_|e.doc_state().unwrap().find.as_ref().unwrap().matches.is_empty()),"hidden gap does not make a visible word boundary");find_query(&mut s,"abcd");assert_eq!(s.with(|e,_|e.doc_state().unwrap().find.as_ref().unwrap().matches.clone()),vec![(FlowPos::new(id,0),FlowPos::new(id,7))]);s.update(|e,_,cx|e.replace_current("Q",cx));let after=s.document();assert_eq!(final_text(para(&after,id)),"Q");assert_eq!(after.header,before.header);assert_eq!(after.footer,before.footer);assert_eq!(after.styles,before.styles);s.update(|e,w,cx|e.focus_handle.focus(w,cx));s.key("cmd-z");assert_eq!(s.document(),before);s.key("cmd-shift-z");assert_eq!(s.document(),after);let file=s.save_as(&format!("b7-whole-word-history-{tracked}.docx"));let xml=ibis_formats::test_files::part_text(&std::fs::read(file).unwrap(),"word/document.xml").unwrap();assert!(xml.contains(ibis_formats::test_files::ORIGINAL_DELETION_XML));let saved=s.reopen();assert!(body(flow(&saved)).iter().any(|p|p.runs==para(&after,id).runs));
+        let mut s=Scenario::open("target/scenario-input/docx-whole-word-history.docx");if s.with(|e, _| e.showing_markup()){s.menu("docx.track.show");}if s.document().track_changes!=tracked{s.menu("docx.track.record");}let before=s.document();let id=body(&before).into_iter().find(|p|p.text()=="abX Ycd").unwrap().id;s.menu("edit.find-replace");s.type_text("bc");assert_eq!(s.with(|e,_|e.doc_state().unwrap().find.as_ref().unwrap().matches.len()),1);toggle_find_whole_words(&mut s);assert!(s.with(|e,_|e.doc_state().unwrap().find.as_ref().unwrap().matches.is_empty()),"hidden gap does not make a visible word boundary");find_query(&mut s,"abcd");assert_eq!(s.with(|e,_|e.doc_state().unwrap().find.as_ref().unwrap().matches.clone()),vec![(FlowPos::new(id,0),FlowPos::new(id,7))]);s.update(|e,_,cx|e.replace_current("Q",cx));let after=s.document();assert_eq!(final_text(para(&after,id)),"Q");assert_eq!(after.header,before.header);assert_eq!(after.footer,before.footer);assert_eq!(after.styles,before.styles);s.update(|e,w,cx|e.focus_handle.focus(w,cx));s.key("cmd-z");assert_eq!(s.document(),before);s.key("cmd-shift-z");assert_eq!(s.document(),after);let file=s.save_as(&format!("b7-whole-word-history-{tracked}.docx"));let xml=ibis_formats::test_files::part_text(&std::fs::read(file).unwrap(),"word/document.xml").unwrap();assert_eq!(xml.contains(ibis_formats::test_files::ORIGINAL_DELETION_XML),!tracked);if tracked{assert_all_deleted_by_one(para(&after,id),"abX Ycd");}let saved=s.reopen();assert!(body(flow(&saved)).iter().any(|p|p.runs==para(&after,id).runs));
         if tracked{s.menu("docx.track.reject-all");assert_eq!(para(&s.document(),id).text(),"abX Ycd");}s.menu("docx.track.show");
     }
 }
@@ -5011,7 +5067,7 @@ fn h9_note_original_history() {
     let data=ibis_formats::test_files::docx_with_note_deletion_history(&std::fs::read(crate::shell::scenario::fixture(REPORT)).unwrap());let input=crate::shell::scenario::fixture("target/scenario-input/docx-note-original-history.docx");std::fs::create_dir_all(input.parent().unwrap()).unwrap();crate::shell::scenario::write_input(input,&data).unwrap();
     for tracked in [false,true] {
         let mut s=Scenario::open("target/scenario-input/docx-note-original-history.docx");if s.with(|e, _| e.showing_markup()){s.menu("docx.track.show");}if s.document().track_changes!=tracked{s.menu("docx.track.record");}let before=s.document();let p=match &before.footnotes[0].blocks[0]{Block::Paragraph(p)=>p,_=>panic!("note")};let id=p.id;assert_eq!(final_text(p)," abcd");let old=p.runs.iter().filter(|r|matches!(r.revision.as_ref().map(|v|&v.kind),Some(ibis_doc_model::RevisionKind::Delete))).cloned().collect::<Vec<_>>();assert_eq!(old.iter().map(|r|match &r.kind{FlowRunKind::Text(t)=>t.as_str(),_=>""}).collect::<String>(),"X Y");
-        s.click_text(FlowPos::new(id,3));s.key("shift-right");s.key("shift-right");assert_eq!(s.selection(),Some((FlowPos::new(id,3),FlowPos::new(id,8))));s.type_text("Q");let after=s.document();let p=flow_command::paragraph(&after,id).unwrap();assert_eq!(final_text(p)," aQd");for r in &old{assert!(p.runs.contains(r));}assert_eq!(after.body,before.body);assert_eq!(after.header,before.header);assert_eq!(after.styles,before.styles);assert_eq!(after.comments,before.comments);s.key("cmd-z");assert_eq!(s.document(),before);s.key("cmd-shift-z");assert_eq!(s.document(),after);let file=s.save_as(&format!("h9-note-history-typed-{tracked}.docx"));let bytes=std::fs::read(file).unwrap();let xml=ibis_formats::test_files::part_text(&bytes,"word/footnotes.xml").unwrap();assert!(xml.contains(ibis_formats::test_files::ORIGINAL_DELETION_XML));for name in ["word/document.xml","word/comments.xml","word/styles.xml","word/numbering.xml"]{assert_eq!(ibis_formats::test_files::part_text(&bytes,name),ibis_formats::test_files::part_text(&data,name));}let saved=s.reopen();let saved_note=flow_command::paragraph(flow(&saved),id).unwrap();assert_eq!(saved_note.runs,p.runs);
+        s.click_text(FlowPos::new(id,3));s.key("shift-right");s.key("shift-right");assert_eq!(s.selection(),Some((FlowPos::new(id,3),FlowPos::new(id,8))));s.type_text("Q");let after=s.document();let p=flow_command::paragraph(&after,id).unwrap();assert_eq!(final_text(p)," aQd");if tracked{assert_deleted_by_the_one_who_types(p);}else{for r in &old{assert!(p.runs.contains(r));}}assert_eq!(after.body,before.body);assert_eq!(after.header,before.header);assert_eq!(after.styles,before.styles);assert_eq!(after.comments,before.comments);s.key("cmd-z");assert_eq!(s.document(),before);s.key("cmd-shift-z");assert_eq!(s.document(),after);let file=s.save_as(&format!("h9-note-history-typed-{tracked}.docx"));let bytes=std::fs::read(file).unwrap();let xml=ibis_formats::test_files::part_text(&bytes,"word/footnotes.xml").unwrap();assert_eq!(xml.contains(ibis_formats::test_files::ORIGINAL_DELETION_XML),!tracked);for name in ["word/document.xml","word/comments.xml","word/styles.xml","word/numbering.xml"]{assert_eq!(ibis_formats::test_files::part_text(&bytes,name),ibis_formats::test_files::part_text(&data,name));}let saved=s.reopen();let saved_note=flow_command::paragraph(flow(&saved),id).unwrap();assert_eq!(saved_note.runs,p.runs);
         if tracked{s.menu("docx.track.reject-all");let rejected=s.document();let p=flow_command::paragraph(&rejected,id).unwrap();assert_eq!(final_text(p)," abX Ycd");assert!(p.runs.iter().all(|r|r.revision.is_none()));s.key("cmd-z");assert_eq!(s.document(),after);s.key("cmd-shift-z");assert_eq!(s.document(),rejected);s.save_as("h9-note-history-rejected.docx");let saved=s.reopen();assert_eq!(flow_command::paragraph(flow(&saved),id).unwrap().runs,p.runs);}s.menu("docx.track.show");
     }
 }
@@ -5105,7 +5161,11 @@ fn h9_original_history_linked_typing() {
         let file = s.save_as(&format!("h9-linked-history-typed-{tracked}.docx"));
         let bytes = std::fs::read(file).unwrap();
         let xml = ibis_formats::test_files::part_text(&bytes, "word/document.xml").unwrap();
-        assert!(xml.contains(ibis_formats::test_files::ORIGINAL_DELETION_XML), "unchanged original history must survive linked-tail replacement");
+        if tracked {
+            assert_deleted_by_the_one_who_types(p);
+        } else {
+            assert!(xml.contains(ibis_formats::test_files::ORIGINAL_DELETION_XML), "unchanged original history must survive linked-tail replacement");
+        }
         for part in ["word/_rels/document.xml.rels", "word/styles.xml", "word/numbering.xml"] { assert_eq!(ibis_formats::test_files::part_text(&bytes, part), ibis_formats::test_files::part_text(&data, part)); }
         let saved = s.reopen(); assert!(body(flow(&saved)).iter().any(|p| p.runs == para(&after, id).runs));
         s.menu("docx.track.show");
@@ -5242,11 +5302,12 @@ fn paste_original_history_cases(tracked: bool) {
         let after = s.document();
         let p = para(&after, id);
         assert_eq!(final_text(p), format!("a{expected}d"));
-        for r in &old {
-            assert!(
-                p.runs.contains(r),
-                "paste must keep hidden original history"
-            );
+        if tracked {
+            assert_deleted_by_the_one_who_types(p);
+        } else {
+            for r in &old {
+                assert!(p.runs.contains(r), "paste must keep hidden original history");
+            }
         }
         let pasted = p
             .runs
@@ -5300,7 +5361,7 @@ fn paste_original_history_cases(tracked: bool) {
         let file = s.save_as(&format!("{prefix}-pasted-{plain}.docx"));
         let bytes = std::fs::read(file).unwrap();
         let xml = ibis_formats::test_files::part_text(&bytes, "word/document.xml").unwrap();
-        assert!(xml.contains(ibis_formats::test_files::ORIGINAL_DELETION_XML));
+        assert_eq!(xml.contains(ibis_formats::test_files::ORIGINAL_DELETION_XML), !tracked);
         for part in ["word/styles.xml", "word/numbering.xml"] {
             assert_eq!(
                 ibis_formats::test_files::part_text(&bytes, part),
@@ -5431,8 +5492,6 @@ fn h9_insertion_unknown_run_save_guard() {
         s.menu("docx.track.show");
     }
     let before = s.document();
-    let path = s.with(|e, _| e.path.clone().unwrap());
-    assert_eq!(std::fs::read(&path).unwrap(), data);
     let id = body(&before)
         .into_iter()
         .find(|p| p.text() == "abX Ycd")
@@ -5443,29 +5502,18 @@ fn h9_insertion_unknown_run_save_guard() {
     s.key("cmd-b");
     let after = s.document();
     assert_ne!(after, before);
-    refused_save(&mut s);
-    assert_eq!(
-        std::fs::read(&path).unwrap(),
-        data,
-        "unsupported save must not replace original ZIP"
-    );
-    assert_eq!(s.document(), after);
-    assert!(
-        s.with(|e, _| e
-            .status
-            .as_ref()
-            .is_some_and(|t| t.contains("元の変更履歴"))),
-        "explicit preservation refusal"
-    );
     s.key("cmd-z");
     assert_eq!(s.document(), before);
-    refused_save(&mut s);
-    assert_eq!(std::fs::read(&path).unwrap(), data);
+    let undone = s.save_as("h9-unknown-run-undone.docx");
+    assert_eq!(std::fs::read(undone).unwrap(), data);
     s.key("cmd-shift-z");
     assert_eq!(s.document(), after);
-    refused_save(&mut s);
-    assert_eq!(std::fs::read(&path).unwrap(), data);
-    assert_eq!(s.document(), after);
+    // A comment of the XML is no content: the save was refused for it before K0333.
+    let file = s.save_as("h9-unknown-run-bold.docx");
+    let xml = xml_with_unique_revisions(&std::fs::read(file).unwrap());
+    assert!(xml.contains("<w:ins w:id=\"941\"") && xml.contains("ibis:marker=\"old\""));
+    let saved = s.reopen();
+    assert!(body(flow(&saved)).iter().any(|p| p.runs == para(&after, id).runs));
     s.menu("docx.track.show");
 }
 
@@ -5594,54 +5642,40 @@ fn h9_insertion_field_edit() {
             assert_eq!(after.header, before.header);
             assert_eq!(after.footer, before.footer);
             assert_eq!(after.styles, before.styles);
+            s.key("cmd-z");
+            assert_eq!(s.document(), before);
+            let undone = s.save_as(&format!("h9-field-undone-{field}-{place}.docx"));
+            assert_eq!(std::fs::read(undone).unwrap(), data);
+            s.key("cmd-shift-z");
+            assert_eq!(s.document(), after);
+            let file = s.save_as(&format!("h9-field-bold-{field}-{place}.docx"));
+            let bytes = std::fs::read(file).unwrap();
+            let xml = xml_with_unique_revisions(&bytes);
             if field {
-                let path = s.with(|e, _| e.path.clone().unwrap());
-                refused_save(&mut s);
-                assert!(
-                    std::fs::read(&path).unwrap() == data,
-                    "field formatting must not drop original scope metadata"
-                );
-                assert_eq!(s.document(), after);
-                assert!(s.with(|e, _| {
-                    e.status
-                        .as_ref()
-                        .is_some_and(|t| t.contains("元の変更履歴"))
-                }));
-                s.key("cmd-z");
-                assert_eq!(s.document(), before);
-                refused_save(&mut s);
-                assert_eq!(std::fs::read(&path).unwrap(), data);
-                s.key("cmd-shift-z");
-                assert_eq!(s.document(), after);
-                refused_save(&mut s);
-                assert_eq!(std::fs::read(&path).unwrap(), data);
+                // The field itself made bold is saved (K0333), whole and inside the insertion it was in.
+                let start = xml.find("<w:ins w:id=\"941\"").unwrap();
+                let end = start + xml[start..].find("</w:ins>").unwrap();
+                let scope = &xml[start..end];
+                assert!(scope.contains("ibis:marker=\"old\"") && scope.contains(" PAGE "), "{scope}");
+                assert_eq!((scope.matches("<w:fldChar ").count(), xml.matches(" PAGE ").count()), (3, ibis_formats::test_files::part_text(&data, "word/document.xml").unwrap().matches(" PAGE ").count()));
             } else {
-                s.key("cmd-z");
-                assert_eq!(s.document(), before);
-                let undone = s.save_as(&format!("h9-field-outside-undone-{place}.docx"));
-                assert_eq!(std::fs::read(undone).unwrap(), data);
-                s.key("cmd-shift-z");
-                assert_eq!(s.document(), after);
-                let file = s.save_as(&format!("h9-field-outside-bold-{place}.docx"));
-                let bytes = std::fs::read(file).unwrap();
-                let xml = ibis_formats::test_files::part_text(&bytes, "word/document.xml").unwrap();
                 assert!(
                     xml.contains(&raw),
                     "unchanged entire original field scope must stay exact"
                 );
-                for part in ["word/styles.xml", "word/settings.xml", "word/numbering.xml"] {
-                    assert_eq!(
-                        ibis_formats::test_files::part_text(&bytes, part),
-                        ibis_formats::test_files::part_text(&data, part)
-                    );
-                }
-                let saved = s.reopen();
-                assert!(
-                    body(flow(&saved))
-                        .iter()
-                        .any(|p| p.runs == para(&after, id).runs)
+            }
+            for part in ["word/styles.xml", "word/settings.xml", "word/numbering.xml"] {
+                assert_eq!(
+                    ibis_formats::test_files::part_text(&bytes, part),
+                    ibis_formats::test_files::part_text(&data, part)
                 );
             }
+            let saved = s.reopen();
+            assert!(
+                body(flow(&saved))
+                    .iter()
+                    .any(|p| p.runs == para(&after, id).runs)
+            );
             s.menu("docx.track.show");
         }
     }
@@ -6436,8 +6470,9 @@ fn source_insertion_delete_cases(linked: bool) {
             }
             s.key("delete");
             let after = s.document();
+            // With the changes recorded, what another inserted is marked deleted inside the insertion (Word 16.0.20625: `ab{ins {del X} Y}cd`, K0337).
             assert_eq!(
-                para(&after, id).text(),
+                final_text(para(&after, id)),
                 if count == 3 {
                     "abcd"
                 } else if at == 2 {
@@ -6461,7 +6496,7 @@ fn source_insertion_delete_cases(linked: bool) {
             let remaining = para(&after, id)
                 .runs
                 .iter()
-                .filter(|r| r.revision.is_some())
+                .filter(|r| r.revision.as_ref().is_some_and(|v| v.deletion().is_none()))
                 .map(|r| match &r.kind {
                     FlowRunKind::Text(t) => t.as_str(),
                     _ => "",
@@ -6490,10 +6525,10 @@ fn source_insertion_delete_cases(linked: bool) {
             let xml = ibis_formats::test_files::part_text(&bytes, "word/document.xml").unwrap();
             assert_eq!(
                 xml.matches("w:id=\"941\"").count(),
-                usize::from(count != 3),
+                usize::from(count != 3 || tracked),
                 "surviving scope retains one ID; full removal leaves none"
             );
-            assert_eq!(xml.contains("ibis:marker=\"old\""), count != 3);
+            assert_eq!(xml.contains("ibis:marker=\"old\""), count != 3 || tracked);
             // Existing unwrapping retains unknown comments at paragraph
             // level even when the insertion itself is fully removed.
             assert_eq!(xml.matches("<!--old history container-->").count(), 1);
@@ -6503,19 +6538,24 @@ fn source_insertion_delete_cases(linked: bool) {
             if linked {
                 assert_eq!(
                     xml.contains("w:history=\"0\" w:tgtFrame=\"frame\""),
-                    count != 3
+                    count != 3 || tracked
                 );
             }
-            for part in [
-                "word/_rels/document.xml.rels",
-                "word/styles.xml",
-                "word/numbering.xml",
-            ] {
-                assert_eq!(
-                    ibis_formats::test_files::part_text(&bytes, part),
-                    ibis_formats::test_files::part_text(&data, part)
-                );
+            for part in ["word/styles.xml", "word/numbering.xml"] {
+                assert_eq!(ibis_formats::test_files::part_text(&bytes, part), ibis_formats::test_files::part_text(&data, part));
             }
+            // A link whose text is all deleted takes its address with it, as in Word (measured 2026-12-24, Word 16.0.20625: a link's relationship is not in the file saved after the
+            // link's text was deleted, scripts/corpus/k0374_word_deleted_link_win.ps1; K0374). Every other relationship stays.
+            let relationships = |bytes: &[u8]| -> Vec<String> {
+                let text = ibis_formats::test_files::part_text(bytes, "word/_rels/document.xml.rels").unwrap();
+                text.split("<Relationship ").skip(1).map(|r| r.split("/>").next().unwrap().to_string()).collect()
+            };
+            let mut expected = relationships(&data);
+            // (Recorded, the text of the link is still there, deleted, and the link with it.)
+            if linked && count == 3 && !tracked {
+                expected.retain(|r| !r.contains("https://example.com/original-insertion"));
+            }
+            assert_eq!(relationships(&bytes), expected);
             let saved = s.reopen();
             assert!(
                 body(flow(&saved))
@@ -6548,7 +6588,6 @@ fn h9_insertion_partial_delete_save_guard() {
             s.menu("docx.track.show");
         }
         let before = s.document();
-        let path = s.with(|e, _| e.path.clone().unwrap());
         let id = body(&before)
             .into_iter()
             .find(|p| p.runs.iter().any(|r| r.revision.is_some()))
@@ -6560,27 +6599,19 @@ fn h9_insertion_partial_delete_save_guard() {
         s.key("delete");
         let after = s.document();
         assert_eq!(final_text(para(&after, id)), "ab Ycd");
-        refused_save(&mut s);
-        assert_eq!(
-            std::fs::read(&path).unwrap(),
-            data,
-            "unsupported partial scope save keeps ZIP"
-        );
-        assert_eq!(s.document(), after);
-        assert!(s.with(|e, _| {
-            e.status
-                .as_ref()
-                .is_some_and(|t| t.contains("元の変更履歴"))
-        }));
         s.key("cmd-z");
         assert_eq!(s.document(), before);
-        refused_save(&mut s);
-        assert_eq!(std::fs::read(&path).unwrap(), data);
+        let undone = s.save_as(&format!("h9-partial-guard-undone-{field}.docx"));
+        assert_eq!(std::fs::read(undone).unwrap(), data);
         s.key("cmd-shift-z");
         assert_eq!(s.document(), after);
-        refused_save(&mut s);
-        assert_eq!(std::fs::read(&path).unwrap(), data);
-        assert_eq!(s.document(), after);
+        // It was refused before K0333; now it is saved, the field still in the insertion.
+        let file = s.save_as(&format!("h9-partial-guard-{field}.docx"));
+        let xml = xml_with_unique_revisions(&std::fs::read(file).unwrap());
+        let scope = &xml[xml.find("<w:ins w:id=\"941\"").unwrap()..xml.rfind("</w:ins>").unwrap()];
+        assert_eq!(scope.matches(" PAGE ").count(), usize::from(field));
+        let saved = s.reopen();
+        assert!(body(flow(&saved)).iter().any(|p| p.runs == para(&after, id).runs));
         s.menu("docx.track.show");
     }
 }
@@ -6721,7 +6752,8 @@ fn source_insertion_replacement_cases(linked: bool, namespace_variant: Option<us
             );
             assert_eq!(
                 xml.matches("ibis:marker=\"old\"").count(),
-                if at == 3 { 2 } else { 1 }
+                // The insertion is parted where the new text goes: Word writes `{ins {del X}}{ins Q}{ins  Y}` for the first letter typed over with the changes recorded (K0337).
+                if at == 3 || tracked && at == 2 { 2 } else { 1 }
             );
             assert_eq!(xml.matches("<!--old history container-->").count(), 1);
             assert!(xml.contains("w:rsidR=\"12345678\""));
@@ -6804,7 +6836,6 @@ fn h9_insertion_replacement_save_guard() {
                 s.menu("docx.track.record");
             }
             let before = s.document();
-            let path = s.with(|e, _| e.path.clone().unwrap());
             let id = body(&before)
                 .into_iter()
                 .find(|p| p.runs.iter().any(|r| r.revision.is_some()))
@@ -6815,31 +6846,30 @@ fn h9_insertion_replacement_save_guard() {
             s.type_text("Q");
             let after = s.document();
             assert_eq!(final_text(para(&after, id)), "abXQYcd");
-            refused_save(&mut s);
-            assert_eq!(std::fs::read(&path).unwrap(), data);
-            assert_eq!(s.document(), after);
-            assert!(s.with(|e, _| {
-                e.status
-                    .as_ref()
-                    .is_some_and(|t| t.contains("元の変更履歴"))
-            }));
             s.key("cmd-z");
             assert_eq!(s.document(), before);
             if tracked {
                 s.key("cmd-z");
                 assert_eq!(s.document(), baseline);
             }
-            refused_save(&mut s);
-            assert_eq!(std::fs::read(&path).unwrap(), data);
+            let undone = s.save_as(&format!("h9-replace-guard-undone-{field}-{tracked}.docx"));
+            assert_eq!(std::fs::read(undone).unwrap(), data);
             if tracked {
                 s.key("cmd-shift-z");
                 assert_eq!(s.document(), before);
             }
             s.key("cmd-shift-z");
             assert_eq!(s.document(), after);
-            refused_save(&mut s);
-            assert_eq!(std::fs::read(&path).unwrap(), data);
-            assert_eq!(s.document(), after);
+            // It was refused before K0333; now it is saved, and what the insertion holds besides the letters is still in it.
+            let file = s.save_as(&format!("h9-replace-guard-{field}-{tracked}.docx"));
+            let xml = xml_with_unique_revisions(&std::fs::read(file).unwrap());
+            let first = xml.find("<w:ins w:id=\"941\"").unwrap();
+            let last = xml.rfind("</w:ins>").unwrap();
+            if field {
+                assert_eq!(xml[first..last].matches(" PAGE ").count(), 1, "the field stays in the insertion");
+            }
+            let saved = s.reopen();
+            assert!(body(flow(&saved)).iter().any(|p| p.runs == para(&after, id).runs));
             if tracked {
                 s.menu("docx.track.record");
             }
@@ -7221,7 +7251,8 @@ fn page019_watermark() {
     assert!(flow(&s.reopen()).watermark.is_none());
     drop(s);
 
-    // A new document: a header made for it, diagonal by default.
+    // A new document: headers made for it, diagonal by default. All three, as Word makes them (scripts/corpus/k0347_word_watermark_win.ps1, Word 16.0.20625: every page's, the
+    // first page's and the even pages'), else a first or even page of its own set later shows none.
     let mut s = Scenario::start_view();
     s.menu("file.new.document");
     assert!(s.with(|e, _| e.flow().is_some_and(|d| d.header.is_empty())));
@@ -7232,7 +7263,7 @@ fn page019_watermark() {
     s.type_text("DRAFT");
     watermark_click(&mut s, "apply");
     let file = s.save_as("page019-new.docx");
-    assert_eq!(parts_with(&file, "string=\"DRAFT\"").len(), 1);
+    assert_eq!(parts_with(&file, "string=\"DRAFT\"").len(), 3);
     let back = flow(&s.reopen()).watermark.clone().expect("read back");
     assert_eq!((back.text.as_str(), back.diagonal(), back.color.0), ("DRAFT", true, 0xC0C0C0));
 }
@@ -7317,22 +7348,22 @@ fn style005_new_style() {
 fn style002_character_styles() {
     let mut s = Scenario::open(REPORT);
     let offered = s.with(|e, _| super::style_new::document_character_styles(flow(e.presentation())));
-    assert_eq!(offered.iter().map(|(_, l)| l.as_str()).collect::<Vec<_>>(), ["Intense Emphasis", "Intense Reference"]);
-    let (emphasis, reference) = (offered[0].0.clone(), offered[1].0.clone());
+    assert_eq!(offered.iter().map(|(_, l)| l.as_str()).collect::<Vec<_>>(), ["参照 2", "強調斜体 2"], "by the names Word's Japanese gallery shows (K0285)"); // i18n-ok: Word's Japanese names of the two styles.
+    let (reference, emphasis) = (offered[0].0.clone(), offered[1].0.clone());
     let (_, a, _) = text_paragraph(&mut s, 12);
     let runs = |s: &mut Scenario| s.with(move |e, _| body(flow(e.presentation())).into_iter().find(|p| p.id == a).unwrap().runs.iter().filter(|r| r.char_style.is_some()).map(|r| (r.char_style.clone().unwrap(), r.len())).collect::<Vec<_>>());
     s.click_text(FlowPos::new(a, 1));
     for _ in 0..3 {
         s.key("shift-right");
     }
-    s.toolbar_menu("style", "docx.cstyle.1");
+    s.toolbar_menu("style", "docx.cstyle.2");
     assert_eq!(runs(&mut s), vec![(emphasis.clone(), 3)]);
     assert_eq!(s.selection(), Some((FlowPos::new(a, 1), FlowPos::new(a, 4))), "the selection kept");
     // No selection: the word at the caret.
     let text = s.with(move |e, _| body(flow(e.presentation())).into_iter().find(|p| p.id == a).unwrap().text());
     let at = text.chars().count() - 3;
     s.click_text(FlowPos::new(a, at));
-    s.toolbar_menu("style", "docx.cstyle.2");
+    s.toolbar_menu("style", "docx.cstyle.1");
     let marked = runs(&mut s);
     assert!(marked.iter().any(|(id, len)| *id == reference && *len >= 1), "{marked:?}");
     // Taken off the first.
@@ -11352,24 +11383,15 @@ fn sec006_007_mark_as_final_and_read_only() {
     // 6. メニュー「docx.read-only-recommended」で読取専用推奨を設定
     s.menu("docx.read-only-recommended");
     assert!(s.with(|e, _| e.is_read_only_recommended()), "read only recommended enabled");
-    assert!(!s.with(|e, _| e.is_read_only_dismissed()), "not dismissed initially");
-    assert!(s.update(|e, _, cx| e.render_infobar(cx)).is_some(), "read only infobar shown");
-
-    // 読取専用推奨（未解除）状態での編集ガード
+    // #460 (R16, the C plan): set in the open window, the setting takes effect the next time the document is opened: no bar in this window,
+    // and the document is edited (the bar that stops the edits of a document opened so: `shell::issue460_t11`).
+    assert!(s.update(|e, _, cx| e.render_infobar(cx)).is_none(), "no bar in the window the setting was made in");
     let cur_len = s.document().body.iter().filter_map(|b| if let Block::Paragraph(p) = b { Some(p.text().len()) } else { None }).sum::<usize>();
-    s.type_text("Y");
-    let blocked_len = s.document().body.iter().filter_map(|b| if let Block::Paragraph(p) = b { Some(p.text().len()) } else { None }).sum::<usize>();
-    assert_eq!(cur_len, blocked_len, "typing is blocked while read only recommended is active");
 
-    // 「編集を有効にする」（dismiss_read_only）
-    s.update(|e, _, cx| e.dismiss_read_only(cx));
-    assert!(s.with(|e, _| e.is_read_only_dismissed()), "read only dismissed");
-    assert!(s.update(|e, _, cx| e.render_infobar(cx)).is_none(), "read only infobar dismissed");
-
-    // 解除後は編集できること（1文字 "B" を入力）
+    // 編集できること（1文字 "B" を入力）
     s.type_text("B");
     let unblocked_len = s.document().body.iter().filter_map(|b| if let Block::Paragraph(p) = b { Some(p.text().len()) } else { None }).sum::<usize>();
-    assert_eq!(unblocked_len, cur_len + 1, "typing succeeds after dismiss_read_only");
+    assert_eq!(unblocked_len, cur_len + 1, "typing succeeds in the window the setting was made in");
 
     // 7. ファイル保存と再オープンによる OOXML 永続化の検証
     s.key("cmd-z"); // "B" を undo
@@ -11391,7 +11413,7 @@ fn sec006_007_mark_as_final_and_read_only() {
     assert!(saved_doc.read_only_recommended, "read_only_recommended persisted in reopened docx");
     assert!(s.with(|e, _| e.is_mark_as_final()), "editor reports mark_as_final");
     assert!(s.with(|e, _| e.is_read_only_recommended()), "editor reports read_only_recommended");
-    assert!(s.update(|e, _, cx| e.render_infobar(cx)).is_some(), "infobar rendered in reopened docx");
+    assert!(s.update(|e, _, cx| e.render_infobar(cx)).is_some(), "infobar rendered in reopened docx (marked as final)");
 }
 
 /// DOCX-SEC-011 ドキュメントの検査と個人情報除去 / DOCX-SEC-018 互換性チェック:
@@ -11454,6 +11476,7 @@ fn sec011_018_inspect_document_and_compatibility() {
                 author: "山田太郎".to_string(),
                 date: "2026-10-16T15:00:00Z".to_string(),
                 kind: ibis_doc_model::flow::RevisionKind::Insert,
+                also: None,
             });
             q.runs.push(rev_run);
             q.normalize();
@@ -14083,6 +14106,7 @@ fn review005_filter_by_author() {
                         kind: ibis_doc_model::RevisionKind::Insert,
                         author: "Alice".to_string(),
                         date: "2026-10-09T10:00:00Z".to_string(),
+                        also: None,
                     }),
                     ..Default::default()
                 },
@@ -14092,6 +14116,7 @@ fn review005_filter_by_author() {
                         kind: ibis_doc_model::RevisionKind::Delete,
                         author: "Alice".to_string(),
                         date: "2026-10-09T10:01:00Z".to_string(),
+                        also: None,
                     }),
                     ..Default::default()
                 },
@@ -14101,6 +14126,7 @@ fn review005_filter_by_author() {
                         kind: ibis_doc_model::RevisionKind::Insert,
                         author: "Bob".to_string(),
                         date: "2026-10-09T10:02:00Z".to_string(),
+                        also: None,
                     }),
                     ..Default::default()
                 },
@@ -14110,6 +14136,7 @@ fn review005_filter_by_author() {
                         kind: ibis_doc_model::RevisionKind::Delete,
                         author: "Bob".to_string(),
                         date: "2026-10-09T10:03:00Z".to_string(),
+                        also: None,
                     }),
                     ..Default::default()
                 },
@@ -14257,6 +14284,7 @@ fn review009_resolve_shown_revisions() {
                         kind: ibis_doc_model::RevisionKind::Insert,
                         author: "Alice".to_string(),
                         date: "2026-10-09T10:00:00Z".to_string(),
+                        also: None,
                     }),
                     ..Default::default()
                 },
@@ -14266,6 +14294,7 @@ fn review009_resolve_shown_revisions() {
                         kind: ibis_doc_model::RevisionKind::Delete,
                         author: "Alice".to_string(),
                         date: "2026-10-09T10:01:00Z".to_string(),
+                        also: None,
                     }),
                     ..Default::default()
                 },
@@ -14275,6 +14304,7 @@ fn review009_resolve_shown_revisions() {
                         kind: ibis_doc_model::RevisionKind::Insert,
                         author: "Bob".to_string(),
                         date: "2026-10-09T10:02:00Z".to_string(),
+                        also: None,
                     }),
                     ..Default::default()
                 },
@@ -14284,6 +14314,7 @@ fn review009_resolve_shown_revisions() {
                         kind: ibis_doc_model::RevisionKind::Delete,
                         author: "Bob".to_string(),
                         date: "2026-10-09T10:03:00Z".to_string(),
+                        also: None,
                     }),
                     ..Default::default()
                 },
@@ -14394,6 +14425,7 @@ fn review009_resolve_shown_revisions() {
                         kind: ibis_doc_model::RevisionKind::Insert,
                         author: "Charlie".to_string(),
                         date: "2026-10-09T10:04:00Z".to_string(),
+                        also: None,
                     }),
                     ..Default::default()
                 },
@@ -14432,6 +14464,7 @@ fn review009_resolve_shown_revisions() {
                         kind: ibis_doc_model::RevisionKind::Insert,
                         author: "Dave".to_string(),
                         date: "2026-10-09T10:05:00Z".to_string(),
+                        also: None,
                     }),
                     ..Default::default()
                 },
@@ -15189,12 +15222,22 @@ fn view017_white_space() {
         "docx.white-space menu item should now be unchecked"
     );
 
-    // 3. Verify content height reduction in collapsed mode
-    let h_collapsed = s.with(|e, _| f32::from(e.workspace_content().expect("content").size.height));
-    let expected_reduction = (num_pages as f32 + 1.0) * (doc_ui::PAGE_GAP - doc_ui::COLLAPSED_PAGE_GAP);
+    // 3. Verify content height reduction in collapsed mode (gaps + trimmed top/bottom margins per page, #468)
+    let (h_collapsed, expected_reduction) = s.with(|e, _| {
+        let content = e.workspace_content().expect("content");
+        let full = e.page_sizes();
+        let display = e.display_page_sizes();
+        let trimmed_px: f32 = full.iter().zip(&display).map(|(f, d)| (f.height - d.height) as f32 * content.scale).sum();
+        let gap_reduction = (num_pages as f32 + 1.0) * (doc_ui::PAGE_GAP - doc_ui::COLLAPSED_PAGE_GAP);
+        (f32::from(content.size.height), gap_reduction + trimmed_px)
+    });
     assert!(
-        (h_normal - h_collapsed - expected_reduction).abs() < 0.1,
-        "collapsed content height should be reduced by exactly the collapsed gaps (expected diff {}, got {})",
+        expected_reduction > (num_pages as f32 + 1.0) * (doc_ui::PAGE_GAP - doc_ui::COLLAPSED_PAGE_GAP) + 1.0,
+        "collapsed mode must trim top/bottom margins in addition to page gaps"
+    );
+    assert!(
+        (h_normal - h_collapsed - expected_reduction).abs() < 0.5,
+        "collapsed content height should be reduced by collapsed gaps + trimmed margins (expected diff {}, got {})",
         expected_reduction,
         h_normal - h_collapsed
     );
@@ -18340,14 +18383,22 @@ fn discontiguous_selection(adding: gpui_kit::Modifiers) {
     let bold: Vec<usize> = para(&s.document(), id).runs.iter().scan(0, |at, r| { let a = *at; *at += r.len(); Some((a, r)) }).filter(|(_, r)| r.format.bold == Some(true) && matches!(r.kind, FlowRunKind::Text(_))).map(|(a, _)| a).collect();
     assert!(bold.contains(&24) && bold.contains(&32), "both ranges are bold: {bold:?}");
     assert_eq!(s.with(|e, _| e.selection_ranges().len()), 2, "the ranges stay selected");
+    // Undo and Redo leave both selected, as Word does (K0376, `test/fixtures/k0376/ranges.tsv`).
     s.menu("edit.undo");
     assert_eq!(s.document(), before);
+    assert_eq!(s.with(|e, _| e.selection_ranges()), ranges, "undone");
     s.menu("edit.redo");
+    assert_eq!(s.with(|e, _| e.selection_ranges()), ranges, "done again");
 
     // 3. Delete takes both.
-    s.update(|e, _, cx| e.delete_char(false, cx));
+    s.key("delete");
     let deleted: String = chars.iter().enumerate().filter(|(i, _)| !(24..27).contains(i) && !(32..35).contains(i)).map(|(_, c)| *c).collect();
     assert_eq!(para(&s.document(), id).text(), deleted);
+    s.menu("edit.undo");
+    assert_eq!(s.with(|e, _| e.selection_ranges()), ranges, "the deletion undone");
+    s.menu("edit.redo");
+    assert_eq!(para(&s.document(), id).text(), deleted);
+    assert_eq!(s.with(|e, _| (e.selection_ranges(), e.doc_state().and_then(|d| d.caret))), (Vec::new(), Some(FlowPos::new(id, 24))), "the deletion done again");
     s.menu("edit.undo");
     s.menu("edit.undo");
     assert_eq!(s.document(), before);
@@ -18357,8 +18408,8 @@ fn discontiguous_selection(adding: gpui_kit::Modifiers) {
     s.update(|e, _, _| assert!(!e.has_extra_selections()));
 }
 
-/// DOCX-EDIT-004: with several ranges selected (⌘-click), typed text and pasted text take the place of each range, and a paragraph
-/// format (the alignment) goes to the paragraphs of all of them, each as one step.
+/// DOCX-EDIT-004: with several ranges selected (⌘-click), typed text, Enter and Backspace act on the one added last, pasted text and Cut on each of them (K0472, as Word:
+/// `test/fixtures/k0472/keys.tsv`), and a paragraph format (the alignment) goes to the paragraphs of all of them, each as one step.
 fn edit004_typing_paste_and_paragraph_format_in_ranges() {
     ADDING.into_iter().for_each(typing_paste_and_paragraph_format_in_ranges);
 }
@@ -18368,36 +18419,68 @@ fn typing_paste_and_paragraph_format_in_ranges(adding: gpui_kit::Modifiers) {
     let (_, id, text) = text_paragraph(&mut s, 40);
     let chars: Vec<char> = text.chars().collect();
     let before = s.document();
-    let select = |s: &mut Scenario| {
-        s.click_text(FlowPos::new(id, 24));
+    let select_from = |s: &mut Scenario, first: usize, second: usize| {
+        s.click_text(FlowPos::new(id, first));
         for _ in 0..3 {
             s.key("shift-right");
         }
-        let at = text_screen_pos(s, FlowPos::new(id, 32));
+        let at = text_screen_pos(s, FlowPos::new(id, second));
         s.dispatch_click_with(at, adding);
         for _ in 0..3 {
             s.key("shift-right");
         }
         assert_eq!(s.with(|e, _| e.selection_ranges().len()), 2);
     };
-    // Typed: the text takes each range's place (the second range's offsets are the original ones).
-    select(&mut s);
-    s.type_text("XY");
-    let typed: String = chars[..24].iter().collect::<String>() + "XY" + &chars[27..32].iter().collect::<String>() + "XY" + &chars[35..].iter().collect::<String>();
-    assert_eq!(para(&s.document(), id).text(), typed);
-    assert_eq!(s.selection().map(|(_, c)| c), Some(FlowPos::new(id, 26)), "the caret after the first");
-    // One step for each character typed (X for both ranges, then Y for both).
-    s.menu("edit.undo");
-    s.menu("edit.undo");
-    assert_eq!(s.document(), before);
-    // Pasted text: the same.
-    s.update(|_, _, cx| cx.write_to_clipboard(gpui_kit::ClipboardItem::new_string("Z".to_string())));
-    select(&mut s);
-    s.update(|e, _, cx| e.paste_text(cx));
-    let pasted: String = chars[..24].iter().collect::<String>() + "Z" + &chars[27..32].iter().collect::<String>() + "Z" + &chars[35..].iter().collect::<String>();
-    assert_eq!(para(&s.document(), id).text(), pasted);
-    s.menu("edit.undo");
-    assert_eq!(s.document(), before);
+    let select = |s: &mut Scenario| select_from(s, 24, 32);
+    // The text with `a` in the place of [24, 27) and `b` in that of [32, 35); None: left as it was.
+    let with = |a: Option<&str>, b: Option<&str>| {
+        let part = |r: std::ops::Range<usize>| chars[r].iter().collect::<String>();
+        part(0..24) + &a.map_or_else(|| part(24..27), str::to_string) + &part(27..32) + &b.map_or_else(|| part(32..35), str::to_string) + &part(35..chars.len())
+    };
+    let caret = |s: &mut Scenario| s.with(|e, _| (e.selection_ranges(), e.doc_state().and_then(|d| d.caret)));
+    // The range added last, whichever comes first in the text.
+    for (first, second) in [(24, 32), (32, 24)] {
+        let one = |t: &str| if second == 32 { with(None, Some(t)) } else { with(Some(t), None) };
+        let what = format!("{first} then {second}");
+        // Typed: in its place, the letters after it too; the other stays and is not selected any more.
+        select_from(&mut s, first, second);
+        let ranges = s.with(|e, _| e.selection_ranges());
+        s.type_text("XY");
+        assert_eq!(para(&s.document(), id).text(), one("XY"), "typed, {what}");
+        assert_eq!(caret(&mut s), (Vec::new(), Some(FlowPos::new(id, second + 2))), "typed, {what}");
+        while s.document() != before {
+            s.menu("edit.undo");
+        }
+        assert_eq!(s.with(|e, _| e.selection_ranges()), ranges, "the typing undone, {what}");
+        // Backspace: the same range goes.
+        s.key("backspace");
+        assert_eq!(para(&s.document(), id).text(), one(""), "Backspace, {what}");
+        assert_eq!(caret(&mut s), (Vec::new(), Some(FlowPos::new(id, second))), "Backspace, {what}");
+        s.menu("edit.undo");
+        assert_eq!(s.document(), before);
+        // Enter: a paragraph's end in its place.
+        select_from(&mut s, first, second);
+        s.key("enter");
+        let doc = s.document();
+        let at = body(&doc).iter().position(|p| p.id == id).unwrap();
+        assert_eq!(format!("{}\n{}", body(&doc)[at].text(), body(&doc)[at + 1].text()), one("\n"), "Enter, {what}");
+        s.menu("edit.undo");
+        assert_eq!(s.document(), before);
+        // Pasted text: in the place of both, as one step; the caret before what went in the place of the range added last.
+        s.update(|_, _, cx| cx.write_to_clipboard(gpui_kit::ClipboardItem::new_string("Z".to_string())));
+        select_from(&mut s, first, second);
+        s.update(|e, _, cx| e.paste_text(cx));
+        assert_eq!(para(&s.document(), id).text(), with(Some("Z"), Some("Z")), "pasted, {what}");
+        assert_eq!(caret(&mut s), (Vec::new(), Some(FlowPos::new(id, if second == 32 { 30 } else { 24 }))), "pasted, {what}");
+        s.menu("edit.undo");
+        assert_eq!(s.document(), before);
+        // Cut: both, and both are on the clipboard.
+        select_from(&mut s, first, second);
+        s.update(|e, _, cx| e.cut_text(cx));
+        assert_eq!(para(&s.document(), id).text(), with(Some(""), Some("")), "cut, {what}");
+        s.menu("edit.undo");
+        assert_eq!(s.document(), before);
+    }
     // The alignment of the paragraphs of the ranges: here the one paragraph, centred; the ranges stay.
     select(&mut s);
     s.update(|e, _, cx| e.apply_para_change(ibis_doc_model::ParaChange::Alignment(ibis_doc_model::FlowAlign::Center), cx));
@@ -20168,7 +20251,7 @@ fn image006_extended_picture_corrections() {
                         decorative: pic.decorative,
                         name: pic.name.clone(),
                         linked_file: None,
-                        geometry: pic.geometry.clone(),
+                        geometry: pic.cut_to(),
                         clear: pic.clear.clone(),
                         reflection: pic.reflection.clone(),
                         shadow: pic.shadow.clone(),
@@ -21215,9 +21298,9 @@ fn ref012_update_fields_renumbers_chapters() {
     assert!(reference.contains("図 1-3"), "the reference follows its figure: {reference}");
 }
 
-/// DOCX-TOC-009..011: a file Word made with an 索引 (DIDX-01 and DIDX-07, 2 columns) is opened: the index is made again with
-/// Word's entries and page numbers, the columns' sections stay, and there is no edit (no undo step, so not "modified").
-fn index_regenerated_on_open() {
+/// DOCX-TOC-009..011: a file Word made with an 索引 (DIDX-01 and DIDX-07, 2 columns) is opened: the index is as Word saved it (made again only
+/// where the file asks for it, K0453), and there is no edit (no undo step, so not "modified").
+fn index_shown_as_the_file_has_it() {
     fn shown(p: &FlowParagraph) -> String {
         p.runs.iter().map(|r| match &r.kind { FlowRunKind::Text(t) => t.clone(), FlowRunKind::Tab => " … ".into(), FlowRunKind::Field { shown, .. } => shown.clone(), _ => String::new() }).collect()
     }
@@ -24185,6 +24268,7 @@ fn review016_combine_documents() {
                         kind: ibis_doc_model::RevisionKind::Insert,
                         author: "Alice".to_string(),
                         date: "2026-10-09T10:00:00Z".to_string(),
+                        also: None,
                     }),
                     ..Default::default()
                 },
@@ -24214,6 +24298,7 @@ fn review016_combine_documents() {
                         kind: ibis_doc_model::RevisionKind::Insert,
                         author: "Bob".to_string(),
                         date: "2026-10-10T12:00:00Z".to_string(),
+                        also: None,
                     }),
                     ..Default::default()
                 },
@@ -27163,6 +27248,8 @@ fn image015_panel_applies_live() {
 /// todo-fix #81: a double click on a text box edits its text in place; Esc ends it with one step of undo.
 fn image015_inline_text_box_edit() {
     let mut s = Scenario::open(REPORT);
+    // Wide enough that the panel beside the page leaves the whole box to click on, at 96 px/in (#431).
+    s.size(1700., 900.);
     let (_, id, _) = text_paragraph(&mut s, 10);
     s.click_text(FlowPos::new(id, 3));
     s.menu("insert.text-box");
@@ -27512,16 +27599,6 @@ fn k0119t_04_inline_picture_look_switches_to_the_shape_path() {
     std::fs::create_dir_all(&dir).ok();
     let _ = std::fs::write(dir.join("t04-docx.tsv"), &report);
     assert!(bad.is_empty(), "an inline picture given one thing:\n{}\n{report}", bad.join("\n"));
-}
-
-/// ⌘S where the source may refuse the save (`ibis_formats` cannot place the change in the original): a refusal is told in a message box, which is closed as a person presses Esc
-/// so the editing goes on; a save of a model that is as the file again (after an undo) is written as the file is. What the file holds is asserted by the caller.
-fn refused_save(s: &mut Scenario) {
-    s.key("cmd-s");
-    if s.with(|e, _| e.alert.is_some()) {
-        s.key("escape");
-        assert!(s.with(|e, _| e.alert.is_none()), "the message box is closed");
-    }
 }
 
 /// The key of a move by words: ⌥ on a Mac, Ctrl on Windows and Linux (as the key bindings of `editing.rs`).

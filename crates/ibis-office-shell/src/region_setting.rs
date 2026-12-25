@@ -103,7 +103,8 @@ pub fn order_of_c_date_format(format: &str) -> Option<(DateOrder, char)> {
     Some((order, separator.unwrap_or('/')))
 }
 
-/// A `Region` from the answer of `locale -k decimal_point thousands_sep grouping d_fmt currency_symbol` (glibc and the BSD libc print `key="value"` lines; `grouping` is `3;3`).
+/// A `Region` from the answer of `locale -k decimal_point thousands_sep grouping d_fmt currency_symbol` and the order of a currency amount
+/// ([`CURRENCY_ORDER_KEYWORDS`]) (glibc and the BSD libc print `key="value"` lines; `grouping` is `3;3`).
 /// The list separator is the one a language with a decimal comma uses (`;`), else the comma: the C library has none.
 pub fn region_from_locale_keywords(name: &str, output: &str) -> Option<Region> {
     let value = |key: &str| -> Option<String> {
@@ -122,7 +123,58 @@ pub fn region_from_locale_keywords(name: &str, output: &str) -> Option<Region> {
     let (order, separator) = order_of_c_date_format(&value("d_fmt")?)?;
     let currency = value("currency_symbol").filter(|c| !c.is_empty() && !c.starts_with(['-', '+', '.'])).unwrap_or_else(|| "$".into());
     let list = if decimal == ',' { ';' } else { ',' };
-    Some(Region::from_settings(name, decimal, thousands, &grouping, list, order, separator, &currency))
+    let region = Region::from_settings(name, decimal, thousands, &grouping, list, order, separator, &currency);
+    let number = |key: &str| value(key).and_then(|v| v.parse::<i32>().ok());
+    let order = currency_order_of_c(
+        number("p_cs_precedes"),
+        number("p_sep_by_space"),
+        number("n_cs_precedes"),
+        number("n_sep_by_space"),
+        number("n_sign_posn"),
+    );
+    Some(match order {
+        Some((positive, negative)) => region.with_currency_order(positive, negative),
+        None => region,
+    })
+}
+
+/// The keywords of `locale -k` that say the order of a currency amount (the C library's `localeconv`).
+pub const CURRENCY_ORDER_KEYWORDS: [&str; 5] = ["p_cs_precedes", "p_sep_by_space", "n_cs_precedes", "n_sep_by_space", "n_sign_posn"];
+
+/// The C library's order of a currency amount (POSIX `localeconv`: whether the sign precedes the number, whether a space is between, where the
+/// minus goes) as Windows' LOCALE_ICURRENCY and LOCALE_INEGCURR (#477). None where the library does not say (CHAR_MAX, 127).
+pub fn currency_order_of_c(p_precedes: Option<i32>, p_space: Option<i32>, n_precedes: Option<i32>, n_space: Option<i32>, n_sign: Option<i32>) -> Option<(u8, u8)> {
+    let (p_precedes, p_space, n_precedes, n_space, n_sign) = (p_precedes?, p_space?, n_precedes?, n_space?, n_sign?);
+    if ![p_precedes, n_precedes].iter().all(|v| (0..=1).contains(v)) || ![p_space, n_space].iter().all(|v| (0..=2).contains(v)) || !(0..=4).contains(&n_sign) {
+        return None;
+    }
+    let positive = match (p_precedes == 1, p_space > 0) {
+        (true, false) => 0,
+        (false, false) => 1,
+        (true, true) => 2,
+        (false, true) => 3,
+    };
+    // Windows' patterns: 0 ($n) 1 -$n 2 $-n 3 $n- 4 (n$) 5 -n$ 6 n-$ 7 n$- 8 -n $ 9 -$ n 10 n $- 11 $ n- 12 $ -n 13 n- $ 14 ($ n) 15 (n $).
+    let negative = match (n_sign, n_precedes == 1, n_space > 0) {
+        (0, true, false) => 0,
+        (0, true, true) => 14,
+        (0, false, false) => 4,
+        (0, false, true) => 15,
+        (1 | 3, true, false) => 1,
+        (1 | 3, true, true) => 9,
+        (1, false, false) => 5,
+        (1, false, true) => 8,
+        (2, true, false) => 3,
+        (2, true, true) => 11,
+        (2 | 4, false, false) => 7,
+        (2 | 4, false, true) => 10,
+        (3, false, false) => 6,
+        (3, false, true) => 13,
+        (4, true, false) => 2,
+        (4, true, true) => 12,
+        _ => return None,
+    };
+    Some((positive, negative))
 }
 
 #[cfg(windows)]
@@ -141,6 +193,8 @@ mod os {
     const LOCALE_STHOUSAND: u32 = 0x0F;
     const LOCALE_SGROUPING: u32 = 0x10;
     const LOCALE_SCURRENCY: u32 = 0x14;
+    const LOCALE_ICURRENCY: u32 = 0x1B;
+    const LOCALE_INEGCURR: u32 = 0x1C;
     const LOCALE_SSHORTDATE: u32 = 0x1F;
     const LOCALE_IDATE: u32 = 0x21;
 
@@ -168,7 +222,13 @@ mod os {
         };
         let short = info(locale, LOCALE_SSHORTDATE)?;
         let separator = short.chars().find(|c| !c.is_ascii_alphabetic() && *c != '\'').unwrap_or('/');
-        Some(Region::from_settings(&text, ch(LOCALE_SDECIMAL)?, ch(LOCALE_STHOUSAND).unwrap_or(','), &info(locale, LOCALE_SGROUPING).unwrap_or_else(|| "3;0".into()), ch(LOCALE_SLIST).unwrap_or(','), order, separator, &info(locale, LOCALE_SCURRENCY).unwrap_or_else(|| "$".into())))
+        let region = Region::from_settings(&text, ch(LOCALE_SDECIMAL)?, ch(LOCALE_STHOUSAND).unwrap_or(','), &info(locale, LOCALE_SGROUPING).unwrap_or_else(|| "3;0".into()), ch(LOCALE_SLIST).unwrap_or(','), order, separator, &info(locale, LOCALE_SCURRENCY).unwrap_or_else(|| "$".into()));
+        // The order of a currency amount (#477: the currency formats are built from it, as Excel builds its own).
+        let number = |kind: u32| info(locale, kind).and_then(|v| v.trim().parse::<u8>().ok());
+        Some(match (number(LOCALE_ICURRENCY), number(LOCALE_INEGCURR)) {
+            (Some(positive), Some(negative)) => region.with_currency_order(positive, negative),
+            _ => region,
+        })
     }
 }
 
@@ -236,7 +296,7 @@ mod os {
         let (locale, from_system_setting) = locale_in_effect(|k| std::env::var(k).ok(), apple_locale)?;
         let name = locale.split(['.', '@']).next().unwrap_or("").replace('_', "-");
         let mut command = std::process::Command::new("locale");
-        command.args(["-k", "decimal_point", "thousands_sep", "grouping", "d_fmt", "currency_symbol"]);
+        command.args(["-k", "decimal_point", "thousands_sep", "grouping", "d_fmt", "currency_symbol"]).args(CURRENCY_ORDER_KEYWORDS);
         if from_system_setting {
             command.env("LC_ALL", &locale);
         }
@@ -340,5 +400,24 @@ mod tests {
         assert!(locale_answer_is_the_locales_own(true, ""));
         assert!(!locale_answer_is_the_locales_own(true, "locale: Cannot set LC_CTYPE to default locale: No such file or directory\n"));
         assert!(!locale_answer_is_the_locales_own(false, ""));
+    }
+
+    /// #477: the C library's order of a currency amount is Windows' (glibc's en_GB, de_DE, de_CH, pt_BR and en_US against the table's, which
+    /// is Windows'), and a library that does not say (CHAR_MAX) gives none.
+    #[test]
+    fn issue477_currency_order_of_the_c_library() {
+        // p_cs_precedes, p_sep_by_space, n_cs_precedes, n_sep_by_space, n_sign_posn.
+        assert_eq!(currency_order_of_c(Some(1), Some(0), Some(1), Some(0), Some(1)), Some((0, 1)), "en_GB: £1, -£1");
+        assert_eq!(currency_order_of_c(Some(0), Some(1), Some(0), Some(1), Some(1)), Some((3, 8)), "de_DE: 1 €, -1 €");
+        assert_eq!(currency_order_of_c(Some(1), Some(1), Some(1), Some(1), Some(1)), Some((2, 9)), "pt_BR: R$ 1, -R$ 1");
+        assert_eq!(currency_order_of_c(Some(1), Some(0), Some(1), Some(0), Some(0)), Some((0, 0)), "en_US of Windows: ($1)");
+        assert_eq!(currency_order_of_c(Some(1), Some(0), Some(1), Some(0), Some(4)), Some((0, 2)), "zh_CN: ¥-1");
+        assert_eq!(currency_order_of_c(Some(127), Some(127), Some(127), Some(127), Some(127)), None, "the C locale");
+        let gb = region_from_locale_keywords(
+            "en-GB",
+            "decimal_point=\".\"\nthousands_sep=\",\"\ngrouping=3;3\nd_fmt=\"%d/%m/%y\"\ncurrency_symbol=\"£\"\np_cs_precedes=1\np_sep_by_space=0\nn_cs_precedes=1\nn_sep_by_space=0\nn_sign_posn=1\n",
+        )
+        .unwrap();
+        assert_eq!((gb.currency_positive, gb.currency_negative), (0, 1));
     }
 }

@@ -1,5 +1,5 @@
 # ibisOffice UI text (English): xlsx 担当。キー<TAB>文字（shell/i18n.rs）。
-xlsx.sort	Sort Range
+xlsx.sort	Sort Ascending
 xlsx.delete-row	Delete Row
 xlsx.delete-column	Delete Column
 xlsx.delete-cells	Delete Cells…
@@ -101,7 +101,7 @@ xlsx.tab-color-none	No Color
 xlsx.move-sheet-left	Move Sheet Left
 xlsx.move-sheet-right	Move Sheet Right
 xlsx.split	Split
-xlsx.sort-manage	Sort Options…
+xlsx.sort-manage	Sort…
 xlsx.remove-duplicates	Remove Duplicates…
 xlsx.goto-destination	Go to
 xlsx.goto-no-destinations	(No defined names or history)
@@ -645,6 +645,7 @@ xlsx.sparkline-date-axis-menu	Date Axis
 xlsx.sparkline-date-axis-on	Use Date Axis
 xlsx.sparkline-date-axis-off	General Axis (Equally Spaced)
 xlsx.protect-workbook	Protect Workbook…
+xlsx.read-only-recommended	Read-only Recommended
 xlsx.unprotect-workbook	Unprotect Workbook…
 _xlsx.protect-structure-and-windows	Protect structure and windows
 _xlsx.protect	Protect
@@ -1146,6 +1147,7 @@ _xlsx.name-solid	{name} (Solid)
 _xlsx.name-reverse	{name} (Reverse)
 _xlsx.could-not-create-the-folder-e	Could not create the folder: {e}
 _xlsx.could-not-save-the-template-e	Could not save the template: {e}
+_xlsx.could-not-delete-the-template-e	Could not delete the template: {e}
 _xlsx.template-name-was-saved	Template “{name}” was saved.
 _xlsx.could-not-load-the-template-e	Could not load the template: {e}
 _xlsx.applied-template-name	Applied template “{name}”.
@@ -2766,6 +2768,11 @@ xlsx.cf.edit-title	Edit conditional formatting rule
 
 
 xlsx.sort-level.edit	Edit sort condition
+xlsx.sort-ask.title	Choose What to Sort
+xlsx.sort-ask.message	There is data next to the selected cells. What do you want to sort?
+xlsx.sort-ask.expand	Sort the data next to them too
+xlsx.sort-ask.selection	Sort only the selected cells
+xlsx.sort-merged	This range can't be sorted because its merged cells aren't all the same size. Unmerge them, or merge every cell of the range to the same size.
 
 xlsx.sort.has-header	Use the first row as headers
 
@@ -3287,3 +3294,60 @@ xlsx.ods-unkept.pivot-tables	PivotTables
 xlsx.xls-unkept.cells-out-of-range	cells past 65,536 rows or 256 columns
 xlsx.xls-unkept.sparklines	sparklines
 xlsx.xls-unkept.tables	tables
+xlsx.apply-medical-master	Name Receipt Codes from a Master…
+xlsx.medical-master.not-receipt	This workbook is not an opened receipt (RECEIPTC.UKE). Names are given on the detail sheet of a workbook opened from a receipt.
+xlsx.medical-master.no-names	The chosen file has no pairs of a code and a name (choose a CSV or TSV with the code in the first column and the name in the second). Nothing was changed.
+xlsx.medical-master.no-match	The master has none of this receipt's codes (apart from those that already have the same name). Nothing was changed.
+xlsx.medical-master.applied	Named {count} rows from the master.
+xlsx.medical-master.read-failed	Could not read the file: {error}
+xlsx.medical-data-check	Check Medical Data Quality…
+xlsx.medical-check.clean	No dates written in a Japanese era and no names written with variant characters were found.
+xlsx.medical-check.found	Cells to check: {count}
+xlsx.medical-check.era-heading	Dates written in a Japanese era (written in the Western calendar, other systems can read them):
+xlsx.medical-check.variant-heading	Names written with variant characters (they may be the same person):
+xlsx.medical-check.hidden	 (hidden sheet)
+xlsx.medical-check.more	{count} more
+xlsx.vba.runtime-unavailable-title	VBA Runtime Unavailable
+xlsx.vba.runtime-unavailable	The VBA runtime (ibis_vba) could not be found or its version does not match. Please reinstall ibisOffice.
+xlsx.infobar.vba.title	Security Warning
+xlsx.infobar.vba.message	Macros have been disabled. Enable only if you trust this workbook.
+xlsx.infobar.vba.enable	Enable Macros
+xlsx.infobar.vba-adodb.title	External Data Connection Warning
+xlsx.infobar.vba-adodb.message	A macro tried to connect to a database outside the workbook folder.
+xlsx.infobar.vba-adodb.allow	Allow External Connection
+xlsx.open-vba-editor	Visual Basic Editor…
+xlsx.open-vba-macros	Macros…
+xlsx.record-macro	Record Macro
+xlsx.stop-recording-macro	Stop Recording
+xlsx.vba.editor-title	Visual Basic Editor
+xlsx.vba.macros-title	Macros
+xlsx.vba.module	Module
+xlsx.vba.code	Code
+xlsx.vba.procedure	Procedure
+xlsx.vba.run	Run
+xlsx.vba.save-project	Save Project
+xlsx.vba.add-module	Add Module
+xlsx.vba.delete-module	Delete Module
+xlsx.vba.complete	Code Completion
+xlsx.vba.module-actions	Module Actions
+xlsx.vba.immediate	Immediate Output
+xlsx.vba.diagnostics	Diagnostics
+xlsx.vba.no-errors	No syntax errors
+xlsx.vba.debug-start	Start Debugging
+xlsx.vba.debug-step-in	Step Into
+xlsx.vba.debug-step-over	Step Over
+xlsx.vba.debug-continue	Continue
+xlsx.vba.debug-stop	Stop
+xlsx.vba.debug-breakpoint	Breakpoint Line
+xlsx.vba.debug-watch	Evaluate Expression
+xlsx.vba.debug-eval	Evaluate
+xlsx.vba.debug-locals	Locals
+xlsx.vba.sqlite-db	SQLite Database
+xlsx.vba.record-started	Macro recording started
+xlsx.vba.record-stopped	Macro recording stopped
+xlsx.vba.save-as-xlsm-notice	Save as a macro-enabled workbook (.xlsm) to keep VBA macros.
+xlsx.vba.project-saved	VBA project saved to workbook
+xlsx.vba.read-only-blocked	Cannot edit or save macros in a read-only workbook.
+xlsx.vba.no-macros	No runnable macros available
+xlsx.vba.macros-disabled	The macro cannot be run because the macros of this workbook are disabled. If you trust the workbook, press “{enable}” on the warning bar and run it again.
+xlsx.vba.userform-title	UserForm

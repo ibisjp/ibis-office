@@ -87,7 +87,7 @@ fn mx() -> &'static crate::math_font::MathMetrics {
     crate::math_font::metrics()
 }
 
-thread_local! {
+ibis_tls::thread_local! {
     /// Whether the formula being laid out is in script size (a superscript, a subscript, a limit): operators have no space
     /// round them there.
     static SCRIPTED: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
@@ -172,6 +172,7 @@ fn math_italic(c: char) -> char {
     let at = |base: u32, from: char| char::from_u32(base + (c as u32 - from as u32)).unwrap_or(c);
     match c {
         'h' => '\u{210E}',
+        'ı' => '\u{1D6A4}',
         'a'..='z' => at(0x1D44E, 'a'),
         'A'..='Z' => at(0x1D434, 'A'),
         'α'..='ω' => at(0x1D6FC, 'α'),
@@ -334,70 +335,97 @@ fn lay(math: &Math, size: f32, upright: bool, m: Measure) -> MathBox {
         }
         Math::Nary { op, sub, sup, body, stacked } => {
             let integral = !ibis_doc_model::math::stacked_by_default(op);
-            // The operator drawn large (the sizes of Cambria Math's display variants, as PowerPoint draws them), its ink
-            // (taken from the glyph's) centred at a height above the baseline: a sum on the axis, an integral a little lower.
-            // The sign drawn large, as the font grows it in display style (its glyph scaled to the variant); `centre` is where
-            // its ink is centred above the baseline. Without the font's variants: twice the size, on the axis.
             let first = op.chars().next();
-            let (scale, ink_below, ink_above, ink_right, centre_em) = match first.and_then(|c| mx().big_operator(c)) {
-                Some(b) => (b.scale, b.below, b.above, b.right, b.centre),
-                None => (2.0, 0.21, 0.7, 0.65, if integral { 0.19 } else { mx().axis }),
-            };
-            let big = size * scale;
-            let centre = size * centre_em;
-            // A double or triple integral is its integral signs side by side (the fonts seldom have the one glyph).
-            let (glyph, copies) = match op.as_str() {
-                "∬" => ("∫", 2),
-                "∭" => ("∫", 3),
-                "∯" => ("∮", 2),
-                "∰" => ("∮", 3),
-                other => (other, 1),
-            };
-            let o = if copies > 1 {
-                let one = text_box(glyph, big, false, m);
-                let step = one.width * 0.62;
-                let mut combined = MathBox { width: step * (copies - 1) as f32 + one.width, ascent: one.ascent, descent: one.descent, pieces: Vec::new() };
-                for k in 0..copies {
-                    combined.pieces.extend(one.clone().shifted(step * k as f32, 0.0));
+            // Use the maths font's OpenType MATH display variant directly when available (Cambria Math / STIX Two Math):
+            // its advance width, ink box, and italic correction govern limit placement without ad-hoc factors (#403 R9).
+            let (o, glyph_below, ink_top, ink_bottom, ic) = match (first.and_then(|c| mx().big_operator(c)), mx().family(), mx().glyph_count()) {
+                (Some(b), Some(family), Some(count)) => {
+                    let ow = size * b.variant_advance;
+                    let above = size * b.variant_above;
+                    let below = size * b.variant_below;
+                    let pieces = vec![Piece::Glyph {
+                        x: 0.0,
+                        y: 0.0,
+                        glyph: b.variant_glyph,
+                        size,
+                        family: family.to_string(),
+                        count,
+                        fallback: op.clone(),
+                        color: None,
+                    }];
+                    (MathBox { width: ow, ascent: above, descent: below, pieces }, 0.0, above, below, size * b.variant_italic_correction)
                 }
-                combined
-            } else {
-                text_box_as(op, "", big, false, m)
+                _ => {
+                    // Fallback when no OpenType MATH display variant exists: scale the base glyph (and compose double/triple integrals).
+                    let (scale, ink_below, ink_above, centre_em) = (2.0, 0.21, 0.7, if integral { 0.19 } else { mx().axis });
+                    let big = size * scale;
+                    let centre = size * centre_em;
+                    let (glyph, copies) = match op.as_str() {
+                        "∬" => ("∫", 2),
+                        "∭" => ("∫", 3),
+                        "∯" => ("∮", 2),
+                        "∰" => ("∮", 3),
+                        other => (other, 1),
+                    };
+                    let o = if copies > 1 {
+                        let one = text_box(glyph, big, false, m);
+                        let step = one.width * 0.62;
+                        let mut combined = MathBox { width: step * (copies - 1) as f32 + one.width, ascent: one.ascent, descent: one.descent, pieces: Vec::new() };
+                        for k in 0..copies {
+                            combined.pieces.extend(one.clone().shifted(step * k as f32, 0.0));
+                        }
+                        combined
+                    } else {
+                        text_box_as(op, "", big, false, m)
+                    };
+                    let glyph_below = (ink_above - ink_below) / 2.0 * big - centre;
+                    let ink_top = centre + (ink_above + ink_below) / 2.0 * big;
+                    let ink_bottom = (ink_above + ink_below) / 2.0 * big - centre;
+                    let ic = first.map_or(0.0, |c| big * mx().italic_correction(c));
+                    (o, glyph_below, ink_top, ink_bottom, ic)
+                }
             };
             let small = size * mx().script;
             let (s, u) = (sub.as_ref().map(|s| scripted(|| cramped(|| lay(s, small, upright, m)))), sup.as_ref().map(|s| scripted(|| lay(s, small, upright, m))));
             let mut out = MathBox::default();
-            // The glyph's baseline below the formula's, and the ink's reach above and below the formula's baseline.
-            let glyph_below = (ink_above - ink_below) / 2.0 * big - centre;
-            let ink_top = centre + (ink_above + ink_below) / 2.0 * big;
-            let ink_bottom = (ink_above + ink_below) / 2.0 * big - centre;
             let ow = o.width;
             if *stacked {
                 // Limits centred over and under the sign, at the least distances the font names.
-                let w = ow.max(s.as_ref().map_or(0.0, |b| b.width)).max(u.as_ref().map_or(0.0, |b| b.width));
-                out.put(o, (w - ow) / 2.0, glyph_below);
+                // Per OpenType MATH (MathItalicsCorrectionInfo), slanted large operators shift upper limits by +ic/2 and lower limits by -ic/2.
+                let half_ic = ic / 2.0;
+                let center_base = ow / 2.0;
+                let left_u = u.as_ref().map_or(0.0, |b| center_base + half_ic - b.width / 2.0);
+                let left_s = s.as_ref().map_or(0.0, |b| center_base - half_ic - b.width / 2.0);
+                let shift_x = (-left_u.min(left_s).min(0.0)).max(0.0);
+                out.put(o, shift_x, glyph_below);
+                let mut w = shift_x + ow;
                 if let Some(u) = u {
+                    let x = shift_x + left_u;
                     let uw = u.width;
                     let dy = -(ink_top + (size * mx().upper_rise).max(size * mx().upper_gap + u.descent));
-                    out.put(u, (w - uw) / 2.0, dy);
+                    out.put(u, x, dy);
+                    w = w.max(x + uw);
                 }
                 if let Some(s) = s {
+                    let x = shift_x + left_s;
                     let sw = s.width;
                     let dy = ink_bottom + (size * mx().lower_drop).max(size * mx().lower_gap + s.ascent);
-                    out.put(s, (w - sw) / 2.0, dy);
+                    out.put(s, x, dy);
+                    w = w.max(x + sw);
                 }
                 out.width = w;
             } else {
-                // An integral: the limits at its right, the upper one at its top and the lower one at its foot.
+                // Subscript/superscript limits beside the operator (OpenType MATH MathItalicsCorrectionInfo, #403 R9):
+                // superscript starts at the operator's advance width (`ow`); subscript is tucked left by the variant's italic correction (`ow - ic`).
                 out.put(o, 0.0, glyph_below);
                 let mut w = ow;
                 if let Some(u) = u {
-                    let x = big * ink_right * 0.96;
+                    let x = ow;
                     w = w.max(x + u.width);
-                    out.put(u, x, -(ink_top - size * 0.19));
+                    out.put(u, x, -(ink_top - size * mx().sup_drop));
                 }
                 if let Some(s) = s {
-                    let x = big * ink_right * 0.6;
+                    let x = (ow - ic).max(0.0);
                     w = w.max(x + s.width);
                     out.put(s, x, ink_bottom);
                 }
@@ -536,6 +564,7 @@ fn lay(math: &Math, size: f32, upright: bool, m: Measure) -> MathBox {
                     '\u{302}' => '\u{2C6}',
                     '\u{303}' => '\u{2DC}',
                     '\u{304}' => '\u{AF}',
+                    '\u{306}' => '\u{2D8}',
                     '\u{307}' => '\u{2D9}',
                     '\u{308}' => '\u{A8}',
                     '\u{30C}' => '\u{2C7}',
@@ -560,7 +589,11 @@ fn lay(math: &Math, size: f32, upright: bool, m: Measure) -> MathBox {
             } else {
                 // A limit (`lim` over x→0): at script size, centred under or over the base, at the distances the font names.
                 // Never propagate an upright function name's `upright = true` into its limit variables (#399 T3d1-d4).
-                let limit = scripted(|| lay_text(mark, size * mx().script, false, m, false));
+                let limit = if mark.starts_with("█(") && mark.ends_with(')') {
+                    scripted(|| lay(&ibis_doc_model::math::parse_linear(mark), size * mx().script, false, m))
+                } else {
+                    scripted(|| lay_text(mark, size * mx().script, false, m, false))
+                };
                 let lw = limit.width;
                 let at = (w - lw) / 2.0;
                 if at < 0.0 {
@@ -1156,5 +1189,92 @@ mod tests {
             });
             assert!(has_italic_limit, "{latex}: limit variable '{expected_var}' must be math-italic (U+{:X}): {:?}", italic_ch as u32, b.pieces);
         }
+    }
+
+    /// #403 / #399b W2 (R9): all 162 combinations of large operator limits
+    /// (9 operators × 3 limit modes [default, `\limits`, `\nolimits`] × 3 subscript lengths × 2 sub/subsup).
+    /// Verifies OpenType MATH italic-correction placement and zero ink overlap between the operator and its limits.
+    #[test]
+    fn issue399b_w2_nary_162_limits_no_overlap_and_italic_correction() {
+        let ops = [
+            (r"\int", '∫'),
+            (r"\iint", '∬'),
+            (r"\iiint", '∭'),
+            (r"\oint", '∮'),
+            (r"\oiint", '∯'),
+            (r"\sum", '∑'),
+            (r"\prod", '∏'),
+            (r"\bigcup", '⋃'),
+            (r"\bigoplus", '⨁'),
+        ];
+        let modes = ["", r"\limits", r"\nolimits"];
+        let subs = ["C", "x=0", r"\partial V"];
+        let sups: [Option<&str>; 2] = [None, Some("n")];
+        let mut font_measure = |text: &str, size: f32, _italic: bool| -> (f32, f32, f32) {
+            let w: f32 = text.chars().map(|c| mx().advance(c).unwrap_or(0.5)).sum();
+            let (below, above) = text.chars().filter_map(|c| mx().ink(c)).fold((0.0f32, 0.0f32), |(b, a), (cb, ca)| (b.max(cb), a.max(ca)));
+            (w * size, above * size, below * size)
+        };
+        let size = 40.0f32;
+        let sub_size = size * mx().script;
+        let mut checked = 0usize;
+        for (op_cmd, op_ch) in ops {
+            let big = mx().big_operator(op_ch);
+            for mode in modes {
+                for sub in subs {
+                    for sup in sups {
+                        let latex = match sup {
+                            Some(u) => format!("{op_cmd}{mode}_{{{sub}}}^{{{u}}} x"),
+                            None => format!("{op_cmd}{mode}_{{{sub}}} x"),
+                        };
+                        let math = ibis_doc_model::latex::parse_latex(&latex);
+                        let b = typeset(&math, size, &mut font_measure);
+                        // Extract operator glyph piece and limit text pieces.
+                        let op_glyph = b.pieces.iter().find_map(|p| match p {
+                            Piece::Glyph { x, y, glyph, .. } => Some((*x, *y, *glyph)),
+                            _ => None,
+                        });
+                        let sub_pieces: Vec<(f32, f32, f32, f32)> = b
+                            .pieces
+                            .iter()
+                            .filter_map(|p| match p {
+                                Piece::Text { x, y, text, size: s, .. } if (*s - sub_size).abs() < 0.01 && *y > 0.0 => {
+                                    let (below, above) = text.chars().filter_map(|c| mx().ink(c)).fold((0.0f32, 0.0f32), |(cb, ca), (b0, a0)| (cb.max(b0), ca.max(a0)));
+                                    Some((*x, *y - above * sub_size, *y + below * sub_size, *y))
+                                }
+                                _ => None,
+                            })
+                            .collect();
+                        assert!(!sub_pieces.is_empty(), "{latex}: subscript must be typeset");
+                        let sub_x_min = sub_pieces.iter().map(|p| p.0).fold(f32::MAX, f32::min);
+                        let sub_y_top = sub_pieces.iter().map(|p| p.1).fold(f32::MAX, f32::min);
+                        let is_stacked = match mode {
+                            r"\limits" => true,
+                            r"\nolimits" => false,
+                            _ => ibis_doc_model::math::stacked_by_default(&op_ch.to_string()),
+                        };
+                        if let (Some(bo), Some((ox, oy, _))) = (big, op_glyph) {
+                            let op_bottom = oy + bo.variant_below * size;
+                            let op_adv = bo.variant_advance * size;
+                            let op_ic = bo.variant_italic_correction * size;
+                            if is_stacked {
+                                // Lower limit must sit strictly below the operator's ink bottom.
+                                assert!(sub_y_top >= op_bottom + size * mx().lower_gap - 0.01, "{latex}: stacked sub_y_top={sub_y_top:.2} overlaps op_bottom={op_bottom:.2}");
+                            } else {
+                                // Side subscript must sit at `ox + (adv - ic)` per OpenType MATH MathItalicsCorrectionInfo.
+                                let want_x = ox + (op_adv - op_ic).max(0.0);
+                                assert!((sub_x_min - want_x).abs() < 0.5, "{latex}: sub_x={sub_x_min:.2} != adv-ic={want_x:.2} (adv={op_adv:.2}, ic={op_ic:.2})");
+                                // For non-slanted operators (∑, ∏, ⋃, ⨁, ic=0), subscript must sit completely right of operator advance.
+                                if op_ic == 0.0 {
+                                    assert!(sub_x_min >= ox + op_adv - 0.01, "{latex}: non-slanted sub overlaps operator");
+                                }
+                            }
+                        }
+                        checked += 1;
+                    }
+                }
+            }
+        }
+        assert_eq!(checked, 162, "all 9 x 3 x 3 x 2 = 162 W2 combinations verified");
     }
 }

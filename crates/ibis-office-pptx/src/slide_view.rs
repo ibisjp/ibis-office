@@ -39,6 +39,8 @@ struct EditedSlideKey {
     origin_bits: (u32, u32),
     scroll_offset_bits: (u32, u32),
     preload_gen: u64,
+    /// The videos' frames (`Resources::live_generation`).
+    live_gen: u64,
     allowed_pictures_len: Option<usize>,
     fonts_gen: u64,
     editing_shape: Option<ShapeId>,
@@ -57,6 +59,7 @@ struct EditedSlideKey {
     grid_spacing: (i64, i64),
     guides_enabled: bool,
     guides_hash: u64,
+    view_only: bool,
     language: ibis_office_base::i18n::Language,
 }
 
@@ -84,6 +87,7 @@ impl Render for EditedSlideBody {
         let scale = self.scale;
         let (body, held) = editor_entity.update(cx, |editor, cx| {
             let holding = editor.is_holding_previous_slide();
+            let view_only = editor.is_view_only_window();
             let slide = editor.displayed_slide();
             let size = editor.presentation().size_of(slide);
             let positions = editor.pptx().map(|_| &editor.shape_edit.positions);
@@ -95,10 +99,11 @@ impl Render for EditedSlideBody {
                     let shapes: Vec<AnyElement> = slide
                         .shown_shapes()
                         .map(|shape| {
-                            let (frame, rotation) = if holding { (shape.frame, shape.rotation) } else { editor.preview(shape) };
+                            let (frame, rotation) = if holding || editor.copying_shapes_now() { (shape.frame, shape.rotation) } else { editor.preview(shape) };
                             let editing = !holding && editor.editing_display_shape() == Some(shape.id);
-                            let empty_text_box = matches!(shape.kind, ibis_doc_model::ShapeKind::TextBox(_)) && shape.text_body().is_some_and(TextBody::is_empty) && !editing;
-                            let mut drawn = if rotation != shape.rotation { Shape { rotation, ..shape.clone() } } else { shape.clone() };
+                            let empty_text_box = !view_only && matches!(shape.kind, ibis_doc_model::ShapeKind::TextBox(_)) && shape.text_body().is_some_and(TextBody::is_empty) && !editing;
+                            let (flip_h, flip_v) = if holding { (shape.flip_h, shape.flip_v) } else { editor.preview_flips(shape) };
+                            let mut drawn = if rotation != shape.rotation || (flip_h, flip_v) != (shape.flip_h, shape.flip_v) { Shape { rotation, flip_h, flip_v, ..shape.clone() } } else { shape.clone() };
                             // What is being composed shows in the shape.
                             if !holding
                                 && let Some(body) = editor.composing_body(shape.id)
@@ -118,12 +123,16 @@ impl Render for EditedSlideBody {
                                 b.format_runs(0, len, &ibis_doc_model::CharacterFormat { highlight: Some(Some(ibis_doc_model::Rgb::from_rgb(on_white(rgba.r), on_white(rgba.g), on_white(rgba.b)))), ..Default::default() });
                             }
                             // An empty placeholder (プレースホルダー) shows its prompt
-                            // (案内文字) in its own text style, here only: not in the
-                            // slide show, the thumbnails, printing or exports, and not
-                            // while it is typed into.
-                            let placeholder = slide.placeholders.get(&shape.id).filter(|_| {
-                                !editing && drawn.text_body().is_none_or(TextBody::is_empty) && !matches!(shape.kind, ibis_doc_model::ShapeKind::Picture(_) | ibis_doc_model::ShapeKind::Table(_) | ibis_doc_model::ShapeKind::Chart(_))
-                            });
+                            // (案内文字) in its own text style, here only: not in viewing
+                            // mode (#481), the slide show, the thumbnails, printing or
+                            // exports, and not while it is typed into.
+                            let placeholder = (!view_only)
+                                .then(|| {
+                                    slide.placeholders.get(&shape.id).filter(|_| {
+                                        !editing && drawn.text_body().is_none_or(TextBody::is_empty) && !matches!(shape.kind, ibis_doc_model::ShapeKind::Picture(_) | ibis_doc_model::ShapeKind::Table(_) | ibis_doc_model::ShapeKind::Chart(_))
+                                    })
+                                })
+                                .flatten();
                             if let Some(prompt) = placeholder.and_then(|p| layout?.prompt_for(&p.placeholder))
                                 && let Some(b) = drawn.text_body_mut()
                             {
@@ -185,10 +194,10 @@ impl Render for EditedSlideBody {
                 })
             });
             let mut body_div = div().relative().size_full().child(backdrop);
-            if editor.is_pptx_gridlines_enabled() {
+            if !view_only && editor.is_pptx_gridlines_enabled() {
                 body_div = body_div.child(editor.render_gridlines(size, scale));
             }
-            if editor.is_pptx_guides_enabled() {
+            if !view_only && editor.is_pptx_guides_enabled() {
                 body_div = body_div.child(editor.render_guides(size, scale));
             }
             (body_div.children(shapes), held)
@@ -273,6 +282,12 @@ impl BaseEditor {
 
     fn shift_held(&self) -> bool {
         self.shape_edit.shift
+    }
+
+    /// A shape's flips as drawn now (a line's end dragged past the other end turns it over, #478).
+    pub(crate) fn preview_flips(&self, shape: &Shape) -> (bool, bool) {
+        let (Some(Drag::Shape(drag)), Some(layout)) = (self.pptx_drag(), self.slide_layout()) else { return (shape.flip_h, shape.flip_v) };
+        self.gesture_preview_flips(drag, shape, &|d| layout.to_emu_len(d), self.shift_held()).2
     }
 
     /// A shape as drawn now: its frame and rotation with a drag in progress.
@@ -362,8 +377,8 @@ impl BaseEditor {
                 this.ungroup_selected(cx);
             }))
             .on_action(cx.listener(|this, _: &ToggleSuperscript, window, cx| {
-                // While text is edited: 上付き; else ⌘+ is the zoom's.
-                if this.text_editing().is_some() {
+                // While text is edited: 上付き; else ⌘+ is the zoom's. The numeric keypad's + is always the zoom's (#470: Windows names it "ctrl-+" too).
+                if this.text_editing().is_some() && !crate::shell::text_keys::numpad_plus_down() {
                     cx.stop_propagation();
                     this.toggle_baseline(30_000, window, cx);
                 } else {
@@ -500,29 +515,21 @@ impl BaseEditor {
             }))
             // The slide stretches past an end of the scroll and springs back, as `UIScrollView` does (K0065, `gpui-base`'s `ScrollBounce`, one for each axis).
             .child(
-                gpui_kit::base::ScrollBounce::new(
-                    "workspace-bounce-y",
+                crate::shell::editor::BaseEditor::body_bounce(
+                    "workspace-bounce",
                     &bounce_scroll,
-                    gpui_kit::base::ScrollBounce::new(
-                        "workspace-bounce-x",
-                        &bounce_scroll,
-                        div()
-                            .id("workspace-scroll")
-                            .size_full()
-                            .overflow_scroll()
-                            .no_bounce()
-                            .track_scroll(&bounce_scroll)
-                            .when_some(layout.zip(content), |d, (layout, content)| {
-                                let slide = self.render_edited_slide(layout.scale, content.slide_origin, window, cx);
-                                d.child(div().relative().flex_none().w(content.size.width).h(content.size.height).child(slide))
-                            }),
-                    )
-                    .axis(Axis::Horizontal)
-                    .enabled(true).touch_only()
-                    .report_displacement(&overscroll_x),
-                )
-                .enabled(true).touch_only()
-                .report_displacement(&overscroll_y),
+                    (&overscroll_x, &overscroll_y),
+                    div()
+                        .id("workspace-scroll")
+                        .size_full()
+                        .overflow_scroll()
+                        .no_bounce()
+                        .track_scroll(&bounce_scroll)
+                        .when_some(layout.zip(content), |d, (layout, content)| {
+                            let slide = self.render_edited_slide(layout.scale, content.slide_origin, window, cx);
+                            d.child(div().relative().flex_none().w(content.size.width).h(content.size.height).child(slide))
+                        }),
+                ),
             )
             .children(self.render_loading(cx))
             .child(crate::shell::editor::wheel_zoom_listener(cx))
@@ -596,7 +603,8 @@ impl BaseEditor {
         let theme = cx.theme();
         let hsla_bits = |c: Hsla| [c.h.to_bits(), c.s.to_bits(), c.l.to_bits(), c.a.to_bits()];
         let spacing = self.grid_spacing();
-        let guides_enabled = self.is_pptx_guides_enabled();
+        let view_only = self.is_view_only_window();
+        let guides_enabled = !view_only && self.is_pptx_guides_enabled();
         let guides_hash = if guides_enabled {
             let mut h = std::collections::hash_map::DefaultHasher::new();
             let vp = window.viewport_size();
@@ -632,6 +640,7 @@ impl BaseEditor {
             origin_bits: (f32::from(origin.x).to_bits(), f32::from(origin.y).to_bits()),
             scroll_offset_bits: (f32::from(scroll.x).to_bits(), f32::from(scroll.y).to_bits()),
             preload_gen: self.resources.preload.generation(),
+            live_gen: self.resources.live_generation(),
             allowed_pictures_len: self.allowed_slide_pictures().map(|s| s.len()),
             fonts_gen: ibis_office_render::shape_view::fonts_generation(),
             editing_shape: (!holding).then(|| self.editing_display_shape()).flatten(),
@@ -646,10 +655,11 @@ impl BaseEditor {
             theme_mode: theme.mode,
             theme_primary: hsla_bits(theme.primary),
             theme_border: hsla_bits(theme.border),
-            gridlines: self.is_pptx_gridlines_enabled(),
+            gridlines: !view_only && self.is_pptx_gridlines_enabled(),
             grid_spacing: (spacing.width, spacing.height),
             guides_enabled,
             guides_hash,
+            view_only,
             language: crate::shell::i18n::language(),
         }
     }
@@ -1536,7 +1546,7 @@ impl BaseEditor {
             let Some(s) = self.slide().shape(shape) else { return };
             let keep_aspect_on_corners = matches!(s.kind, ibis_doc_model::ShapeKind::Picture(_)) || self.slide().aspect_locked.contains(&shape);
             let drag = match handle {
-                Some(handle) => Drag::Shape(ShapeDrag::resize(shape, handle, s.frame, s.rotation, keep_aspect_on_corners, position).at_scroll(self.workspace_scroll.offset())),
+                Some(handle) => Drag::Shape(ShapeDrag::resize(shape, handle, s.frame, s.rotation, keep_aspect_on_corners, position).of_shape(s).at_scroll(self.workspace_scroll.offset())),
                 None => {
                     let c = P::new(s.frame.x as f64 + s.frame.width as f64 / 2.0, s.frame.y as f64 + s.frame.height as f64 / 2.0);
                     let center = layout.origin + point(px(c.x as f32 * layout.scale), px(c.y as f32 * layout.scale));
@@ -1640,7 +1650,12 @@ impl BaseEditor {
                     }
                 }
                 let mut selection = self.selected_ids();
-                if shift {
+                // The copy key may begin a copy's drag (#478): a selected shape stays selected, and is taken off when the mouse goes up without moving.
+                let copy_key = crate::shell::shape_gesture::is_copy_key(&event.modifiers);
+                self.shape_edit.unselect_on_click = None;
+                if shift && copy_key && target_ids.iter().all(|x| selection.contains(x)) {
+                    self.shape_edit.unselect_on_click = Some(id);
+                } else if shift {
                     let all_in = target_ids.iter().all(|x| selection.contains(x));
                     if all_in {
                         selection.retain(|x| !target_ids.contains(x));
@@ -1651,18 +1666,18 @@ impl BaseEditor {
                             }
                         }
                     }
-                    self.set_selection(selection);
-                    return cx.notify();
+                    self.set_selection(selection.clone());
+                    if !copy_key {
+                        return cx.notify();
+                    }
                 }
                 let already_selected = target_ids.iter().all(|x| selection.contains(x));
                 if !already_selected {
                     self.set_selection(target_ids.clone());
                     selection = target_ids;
                 }
-                // Option held: the copies are what is dragged (as PowerPoint's Ctrl+drag).
-                if event.modifiers.alt && self.duplicate_selected_in_place(cx) {
-                    selection = self.selected_ids();
-                }
+                // The copy key is read again when the mouse goes up (PowerPoint and Excel, #478): the copies are made then.
+                self.shape_edit.copy_at_press = copy_key;
                 let origins = self.slide().shapes.iter().filter(|s| selection.contains(&s.id)).map(|s| (s.id, s.frame)).collect();
                 self.set_drag(Some(Drag::Shape(ShapeDrag::carry(origins, position).at_scroll(self.workspace_scroll.offset()))));
             }
@@ -1677,7 +1692,7 @@ impl BaseEditor {
         cx.notify();
     }
 
-    pub(crate) fn on_drag_move(&mut self, position: Point<Pixels>, shift: bool, alt: bool, cx: &mut Context<Self>) {
+    pub(crate) fn on_drag_move(&mut self, position: Point<Pixels>, shift: bool, alt: bool, copy_key: bool, cx: &mut Context<Self>) {
         if self.clip_seek_move(position, cx) {
             return;
         }
@@ -1689,6 +1704,8 @@ impl BaseEditor {
             return;
         }
         self.shape_edit.shift = shift;
+        // The copy key as the move has it (a key pressed or let go with no change of keys reported, #478).
+        self.shape_edit.copy_key = copy_key;
         let text = matches!(self.shape_edit.drag, Some(Drag::Text { .. }));
         if let Some(drag) = self.shape_edit.drag.as_mut() {
             *drag.current_mut() = position;
@@ -1768,6 +1785,21 @@ impl BaseEditor {
                 }
             }
             Drag::Shape(ShapeDrag { gesture: Gesture::Move { origins }, .. }) => {
+                // Carried with the copy key, read as the mouse goes up (PowerPoint, #478): copies where the drag shows them; the originals stay.
+                if moved(start, current) && crate::shell::shape_gesture::drags_a_copy(crate::shell::shape_gesture::CopyKeyRead::AtRelease, self.shape_edit.copy_at_press, self.shape_edit.copy_key) {
+                    let frames: Vec<(ShapeId, EmuRect)> = origins.iter().filter_map(|(id, _)| self.slide().shape(*id).map(|s| (*id, self.preview(s).0))).collect();
+                    self.set_drag(None);
+                    self.shape_edit.unselect_on_click = None;
+                    self.drop_copies(&frames, cx);
+                    return cx.notify();
+                }
+                if !moved(start, current) && let Some(id) = self.shape_edit.unselect_on_click.take() {
+                    self.set_drag(None);
+                    let mut ids = self.selected_ids();
+                    ids.retain(|x| *x != id);
+                    self.set_selection(ids);
+                    return cx.notify();
+                }
                 if moved(start, current) {
                     let mut commands: Vec<Command> = origins
                         .iter()
@@ -1813,13 +1845,18 @@ impl BaseEditor {
                 }
             }
             Drag::Shape(ShapeDrag { gesture: Gesture::Resize { shape, .. }, .. }) => {
-                let frame = self.slide().shape(*shape).map(|s| (s.frame, self.preview(s).0));
+                let frame = self.slide().shape(*shape).map(|s| (s.frame, self.preview(s).0, (s.flip_h, s.flip_v), self.preview_flips(s)));
                 self.set_drag(None);
-                if let Some((old, new)) = frame
-                    && old != new
+                if let Some((old, new, old_flips, flips)) = frame
+                    && (old != new || old_flips != flips)
                     && moved(start, current)
                 {
-                    let mut commands = vec![Command::SetFrame { slide, frames: vec![(*shape, new)], with_attached: true }];
+                    // A line's end gone past the other turns it over (#478): its frame and flips in one step.
+                    let mut commands = if old_flips != flips {
+                        vec![Command::SetConnectorFrame { slide, shape: *shape, frame: new, flip_h: flips.0, flip_v: flips.1 }]
+                    } else {
+                        vec![Command::SetFrame { slide, frames: vec![(*shape, new)], with_attached: true }]
+                    };
                     let current_slide = self.slide();
                     let updated_shapes: Vec<Shape> = current_slide.shapes.iter().map(|s| {
                         if s.id == *shape {
@@ -2051,7 +2088,7 @@ fn drag_tracker(cx: &Context<BaseEditor>) -> impl IntoElement {
             let moving = editor.clone();
             window.on_mouse_event(move |event: &MouseMoveEvent, phase, _, cx| {
                 if phase == DispatchPhase::Bubble {
-                    let _ = moving.update(cx, |this, cx| this.on_drag_move(event.position, event.modifiers.shift, event.modifiers.alt, cx));
+                    let _ = moving.update(cx, |this, cx| this.on_drag_move(event.position, event.modifiers.shift, event.modifiers.alt, crate::shell::shape_gesture::is_copy_key(&event.modifiers), cx));
                 }
             });
             let ending = editor.clone();

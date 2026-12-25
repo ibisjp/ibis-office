@@ -229,7 +229,7 @@ impl BaseEditor {
 
     /// ヘルプ > セットアップ: the dialog, with the list read again.
     pub(crate) fn open_font_setup(&mut self, _window: &mut Window, cx: &mut Context<Self>) {
-        if self.font_setup_state().is_some() {
+        if self.font_setup_state().is_some() || !crate::mobile_os::has_online_features() {
             return;
         }
         self.open_dialog_state(Vec::new(), Phase::Loading, cx);
@@ -622,6 +622,8 @@ async fn download_entry(_this: &WeakEntity<BaseEditor>, _cx: &mut AsyncApp, entr
     }
     let key = font_setup::browser_key(entry);
     crate::web::font_download(&key, &entry.url, entry.size).await.map_err(DownloadError::Failed)?;
+    // Keep licence and notice files in IndexedDB beside the downloaded font or dictionary (#257 R16).
+    crate::web::download_entry_licenses(entry).await.map_err(DownloadError::Failed)?;
     // The dictionary answers `IBIS.FIELDMATCH` at once, when it reads as one (GitHub issue #257).
     if entry.kind == font_setup::EntryKind::Dictionary {
         let bytes = crate::web::font_load_one(&key).await.ok_or_else(|| DownloadError::Failed("the dictionary was not kept".into()))?;

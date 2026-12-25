@@ -13,7 +13,8 @@
 //!
 //! Run by hand (`IBIS_K0129_LANGS=de,ru` narrows to some languages; all 19 take hours): `--ignored shell::k0129_t37`.
 use std::fmt::Write as _;
-use gpui_kit::{SharedString, px};
+use gpui_kit::{Bounds, SharedString, point, px};
+use ibis_doc_model::{Command, SheetCommand};
 
 use crate::shell::i18n::{Language, LanguageSetting};
 use crate::shell::scenario::Scenario;
@@ -27,6 +28,7 @@ use super::menu_every_item_scenarios::{bar_rows, handler_of};
 pub(crate) fn all() -> Vec<(&'static str, fn())> {
     vec![
         ("shell::k0129_t37_no_ui_text_overflows_in_19_languages", t37 as fn()),
+        ("shell::k0129_only_the_column_at_the_sheets_edge_may_be_cut", only_the_last_column_heading),
         ("shell::k0129_t39_menus_fit_in_19_languages", t39),
         ("shell::k0129_t39_menus_and_submenus_fit_in_20_languages", t39_all_20_and_submenus),
         ("shell::k0129_t40_infobars_and_questions_fit_in_19_languages", t40),
@@ -39,13 +41,46 @@ pub(crate) fn ignored() -> Vec<(&'static str, fn())> {
     vec![("shell::k0129_t38_dialogs_fit_in_19_languages", t38 as fn()), ("shell::k0129_look_at_a_page_of_the_settings", look), ("shell::k0129_ink_beyond_the_advance_of_each_text", ink_beyond_advance)]
 }
 
+/// The one cut text the probe lets pass in a sheet's column headings is the letters of the column the sheet's edge cuts (since 100% is 96 px an inch, #431, a 1280 px window ends inside the O): every other cut
+/// text there is a finding, and so is any cut text elsewhere.
+fn only_the_last_column_heading() {
+    use crate::shell::scenario::ui_text_probe::is_last_column_heading as passes;
+    let rect = |l: f32, r: f32, t: f32, b: f32| Bounds::from_corners(point(px(l), px(t)), point(px(r), px(b)));
+    let strip = rect(40., 1280., 140., 160.);
+    for (what, text, x, clip, want) in [
+        ("the column at the right edge", "O", (1274., 1285.), rect(1248., 1280., 140., 160.), true),
+        ("the column at the left edge (scrolled, or right to left)", "AB", (35., 50.), rect(40., 80., 140., 160.), true),
+        ("a column too narrow for its letters", "AAA", (100., 130.), rect(99., 110., 140., 160.), false),
+        ("a word at the edge", "Total", (1270., 1300.), rect(1248., 1280., 140., 160.), false),
+        ("a word that is not of the headings, at the same edge", "O", (1274., 1285.), rect(1248., 1280., 60., 80.), false),
+        ("letters that are not cut by the edge", "OK", (1200., 1230.), rect(1200., 1220., 140., 160.), false),
+        ("cut on both sides at the edge", "O", (1240., 1285.), rect(1248., 1280., 140., 160.), false),
+    ] {
+        assert_eq!(passes(text, x, clip, strip), want, "{what}: {text:?}");
+    }
+    // The real screen: the last column's letters are cut by the sheet's edge and pass; column C made narrower than its letter is a cut text.
+    let mut s = Scenario::new_document(Kind::Workbook);
+    s.size(1280., 800.);
+    s.settle();
+    let words = candidates(Language::English);
+    let of = |s: &mut Scenario, kind: &str| s.ui_text_findings_in(&words, false).into_iter().filter(|f| f.kind == kind).map(|f| f.text).collect::<Vec<_>>();
+    assert_eq!(of(&mut s, "cut"), Vec::<String>::new());
+    assert!(of(&mut s, "scrolled").iter().any(|t| t == "O"), "the letters at the edge are seen, as a view's edge");
+    s.update(|e, _, cx| {
+        let sheet = e.presentation().slides[0].id;
+        e.execute(vec![Command::Sheet(SheetCommand::SetColumnWidthFitted { sheet, first: 2, last: 2, size: 4 * 9525 })], cx);
+    });
+    s.settle();
+    assert_eq!(of(&mut s, "cut"), ["C"], "a heading its own column cuts is a fault still");
+}
+
 fn languages() -> Vec<Language> {
     let only: Vec<String> = std::env::var("IBIS_K0129_LANGS").map(|v| v.split(',').map(|s| s.trim().to_string()).filter(|s| !s.is_empty()).collect()).unwrap_or_default();
     Language::ALL.into_iter().filter(|l| only.is_empty() || only.iter().any(|o| o == l.code())).collect()
 }
 
 /// The characters the words of `language` (and the English ones, which it falls back to) are made of: what a glyph is read back as.
-fn candidates(language: Language) -> String {
+pub(super) fn candidates(language: Language) -> String {
     let base = crate::shell::scenario::repo_root().join("crates/ibis-office-base/i18n");
     let mut out = String::new();
     for code in [language.code(), "en"] {
@@ -234,7 +269,7 @@ fn t39() {
 }
 
 /// Collect all i18n text values of `language` (plus `en` fallback) to distinguish designed trailing `…` from false truncation (#448 T13).
-fn language_labels(language: Language) -> std::collections::HashSet<String> {
+pub(super) fn language_labels(language: Language) -> std::collections::HashSet<String> {
     let base = crate::shell::scenario::repo_root().join("crates/ibis-office-base/i18n");
     let mut set = std::collections::HashSet::new();
     for code in [language.code(), "en"] {
@@ -396,7 +431,7 @@ fn t40() {
     let mut table = Table::new();
     let kinds = [
         ProtectReadOnly, ProtectComments, ProtectForms, ProtectFormatting, MarkAsFinal, ModifyPassword, ReadOnlyRecommended, ReadMode, Viewing, Compatibility, LegacyFormat, CmykProfileHint,
-        CmykProfileMissing, DigitalSignature, HostReadOnly, HostNotice,
+        CmykProfileMissing, DigitalSignature, HostReadOnly, HostNotice, KeptFile,
     ];
     for language in languages() {
         let words = candidates(language);
@@ -448,7 +483,7 @@ fn look() {
     }
     if let Ok(name) = std::env::var("IBIS_K0129_INFOBAR") {
         use crate::shell::infobar::InfoBarKind::*;
-        let bar = [ProtectReadOnly, ProtectComments, ProtectForms, ProtectFormatting, MarkAsFinal, ModifyPassword, ReadOnlyRecommended, ReadMode, Viewing, Compatibility, LegacyFormat, CmykProfileHint, CmykProfileMissing, DigitalSignature, HostReadOnly, HostNotice]
+        let bar = [ProtectReadOnly, ProtectComments, ProtectForms, ProtectFormatting, MarkAsFinal, ModifyPassword, ReadOnlyRecommended, ReadMode, Viewing, Compatibility, LegacyFormat, CmykProfileHint, CmykProfileMissing, DigitalSignature, HostReadOnly, HostNotice, KeptFile]
             .into_iter()
             .find(|b| format!("{b:?}") == name)
             .expect("an information bar's name");

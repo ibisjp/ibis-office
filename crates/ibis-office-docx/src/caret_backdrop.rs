@@ -25,11 +25,11 @@ pub(crate) fn effective_paper(page_color: Option<Rgb>, dark_page: bool, print: b
     }
 }
 
-fn paragraph_fill(p: &FlowParagraph) -> Option<Rgb> {
+pub(crate) fn paragraph_fill(p: &FlowParagraph) -> Option<Rgb> {
     if p.shading_pattern.is_some() { p.shading_fill } else { p.shading }
 }
 
-fn cell_fill(c: &FlowCell) -> Option<Rgb> {
+pub(crate) fn cell_fill(c: &FlowCell) -> Option<Rgb> {
     if c.shading_pattern.is_some() { c.shading_fill } else { c.shading.or(c.style_fill) }
 }
 

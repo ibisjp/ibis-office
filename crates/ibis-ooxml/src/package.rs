@@ -67,6 +67,8 @@ pub struct Package {
     archive: Archive,
     parts: Vec<Part>,
     index: HashMap<String, usize>,
+    /// `set_xml_reader`.
+    xml_reader: Option<fn(&[u8], &mut Document)>,
 }
 
 impl Package {
@@ -88,7 +90,7 @@ impl Package {
         if !index.contains_key(CONTENT_TYPES) {
             return Err(Error::new("Office のファイルではありません（[Content_Types].xml がありません）"));
         }
-        Ok(Self { archive, parts, index })
+        Ok(Self { archive, parts, index, xml_reader: None })
     }
 
     /// Part names (ZIP entry names, no leading slash) in the archive's order.
@@ -117,11 +119,23 @@ impl Package {
         }
     }
 
+    /// What each part of the file goes through when it is parsed (`xml`, `xml_mut`; its bytes and its tree), so that the writer has the tree its reader had. A part that is not changed is written back as it was.
+    pub fn set_xml_reader(&mut self, reader: fn(&[u8], &mut Document)) {
+        self.xml_reader = Some(reader);
+    }
+
     /// Part `name`, parsed (a copy: changes to it are not saved).
     pub fn xml(&self, name: &str) -> Result<Document, Error> {
         match &self.part(name)?.content {
             Content::Xml(doc) => Ok((**doc).clone()),
-            _ => Document::parse(&self.read(name)?).map_err(|e| Error::new(format!("{name}: {e}"))),
+            content => {
+                let bytes = self.read(name)?;
+                let mut doc = Document::parse(&bytes).map_err(|e| Error::new(format!("{name}: {e}")))?;
+                if let (Content::Original(_), Some(reader)) = (content, self.xml_reader) {
+                    reader(&bytes, &mut doc);
+                }
+                Ok(doc)
+            }
         }
     }
 
@@ -307,6 +321,74 @@ impl Package {
         Ok(())
     }
 
+    // ----- What an edit leaves behind --------------------------------------
+
+    /// Whether anything of the package is not as in `original`, the package it is a changed copy of.
+    pub fn differs_from(&self, original: &Package) -> bool {
+        self.parts.len() != original.parts.len() || self.parts.iter().any(|p| self.is_changed(&p.name) && !original.is_changed(&p.name)) || original.names().any(|n| !self.contains(n))
+    }
+
+    /// Which of the relationship ids `ids` part `name` names (as the value of an attribute).
+    fn named_ids(&self, name: &str, ids: &[String]) -> Result<Vec<bool>, Error> {
+        if let Content::Xml(doc) = &self.part(name)?.content {
+            let used: std::collections::HashSet<&str> = doc.descendants(Document::ROOT).into_iter().flat_map(|n| doc.attributes(n)).map(|a| a.value.as_str()).collect();
+            return Ok(ids.iter().map(|id| used.contains(id.as_str())).collect());
+        }
+        let bytes = self.read(name)?;
+        let text = crate::xml::decode_lossy(&bytes);
+        Ok(ids.iter().map(|id| text.contains(&format!("\"{id}\"")) || text.contains(&format!("'{id}'"))).collect())
+    }
+
+    /// The parts a program that opens the package comes to by its relationships.
+    fn reached(&self) -> Result<std::collections::HashSet<String>, Error> {
+        let mut found = std::collections::HashSet::new();
+        let mut next = vec![String::new()];
+        while let Some(source) = next.pop() {
+            for part in self.relationships(&source)?.iter().filter_map(|r| r.target_part(&source)) {
+                if self.contains(&part) && !found.contains(&part) {
+                    found.insert(part.clone());
+                    next.push(part);
+                }
+            }
+        }
+        Ok(found)
+    }
+
+    /// Take out what the changes since `original` left behind (K0374): the relationships whose id a changed part no longer names, and the parts nothing comes to any more (the picture of a shape
+    /// that was deleted, the chart of a sheet that was), with their content types. What `original` had unused, and a relationship that was never named (it is used by its kind), stays.
+    pub fn drop_left_behind(&mut self, original: &Package) -> Result<(), Error> {
+        let changed: Vec<String> = self.names().filter(|n| self.is_changed(n) && original.contains(n) && self.contains(&relationships_part(n))).map(str::to_string).collect();
+        for part in changed {
+            // (The same relationship, not another that took the id of one that went: the shared strings of a workbook, which nothing names, got the id of a deleted sheet.)
+            let of = |r: Relationship| (r.id, r.kind, r.target, r.external);
+            let was: std::collections::HashSet<_> = original.relationships(&part)?.into_iter().map(of).collect();
+            let ids: Vec<String> = self.relationships(&part)?.into_iter().map(of).filter(|r| was.contains(r)).map(|r| r.0).collect();
+            let now = self.named_ids(&part, &ids)?;
+            let unnamed: Vec<String> = ids.into_iter().zip(now).filter(|(_, named)| !named).map(|(id, _)| id).collect();
+            if unnamed.is_empty() {
+                continue;
+            }
+            for (id, was_named) in unnamed.iter().zip(original.named_ids(&part, &unnamed)?) {
+                if was_named {
+                    self.remove_relationship(&part, id)?;
+                }
+            }
+        }
+        let now = self.reached()?;
+        for part in original.reached()? {
+            if now.contains(&part) || !self.contains(&part) {
+                continue;
+            }
+            for name in [relationships_part(&part), part] {
+                if self.contains(&name) {
+                    self.remove(&name);
+                    self.remove_override(&name)?;
+                }
+            }
+        }
+        Ok(())
+    }
+
     // ----- Saving ---------------------------------------------------------
 
     /// Whether the package's original parts are read by position from a file (not held in memory).
@@ -329,6 +411,15 @@ impl Package {
         writer.finish_streaming()
     }
 
+    /// Whether the original part `i` is XML in UTF-16 (its first bytes, unpacked no further).
+    fn is_utf16(&self, i: usize) -> bool {
+        use std::io::Read;
+        let mut head = Vec::new();
+        let Ok(reader) = self.archive.open(self.entry(i)) else { return false };
+        let _ = reader.take(4).read_to_end(&mut head);
+        crate::xml::is_utf16(&head)
+    }
+
     fn write_parts(&self, options: SaveOptions, writer: &mut Writer) -> Result<(), Error> {
         writer.set_comment(self.archive.comment());
         // A save's first half (K0200 R2): each part made is one of all (only while a window's save is reported).
@@ -343,6 +434,12 @@ impl Package {
                         // Not well-formed (Excel's VML is not always): kept as it was.
                         Err(_) => writer.copy(&self.archive, entry)?,
                     }
+                }
+                // An XML part in UTF-16 is written in UTF-8, as its declaration says after `xml::decode` (and as a part this program writes is): a part whose
+                // declaration names no encoding is then not UTF-16 (GitHub issue #499).
+                Content::Original(i) if is_xml_name(&part.name) && self.is_utf16(*i) => {
+                    let bytes = crate::xml::utf8_bytes(self.archive.read(self.entry(*i))?).map_err(|e| Error::new(format!("{}: {e}", part.name)))?;
+                    writer.add(&part.name, part.meta, &bytes)?;
                 }
                 Content::Original(i) => writer.copy(&self.archive, self.entry(*i))?,
                 Content::Bytes(bytes) => writer.add(&part.name, part.meta, bytes)?,
@@ -450,6 +547,27 @@ mod tests {
         let saved = Package::open(package.save(SaveOptions::default()).unwrap()).unwrap();
         assert_eq!(saved.read("word/document.xml").unwrap(), b"<w:document xmlns:w=\"urn:w\"><w:body><w:t>b</w:t></w:body></w:document>");
         assert!(!saved.is_changed("word/document.xml"));
+    }
+
+    /// A part put in after another went takes its relationship's id; one that nothing names (a workbook's shared strings) stays all the same (K0374).
+    #[test]
+    fn a_relationship_that_took_the_id_of_one_that_went_stays() {
+        let mut original = Package::open(sample()).unwrap();
+        let id = original.add_relationship("word/document.xml", "t/image", "media/image1.png", false).unwrap();
+        let doc = original.xml_mut("word/document.xml").unwrap();
+        let root = doc.root_element().unwrap();
+        doc.set_attr(root, "id", &id);
+        let mut package = original.clone();
+        package.remove_relationship("word/document.xml", &id).unwrap();
+        let doc = package.xml_mut("word/document.xml").unwrap();
+        let root = doc.root_element().unwrap();
+        doc.set_attr(root, "id", "");
+        package.set_bytes("word/strings.xml", &b"<s/>"[..]);
+        assert_eq!(package.add_relationship("word/document.xml", "t/sharedStrings", "strings.xml", false).unwrap(), id);
+        package.drop_left_behind(&original).unwrap();
+        assert!(package.contains("word/strings.xml"));
+        assert!(!package.contains("word/media/image1.png"));
+        assert_eq!(package.relationships("word/document.xml").unwrap().len(), 1);
     }
 
     #[test]

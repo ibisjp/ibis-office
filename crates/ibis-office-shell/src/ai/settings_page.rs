@@ -113,10 +113,14 @@ fn eye_shown(edit: &AiEdit, cx: &App) -> bool {
 /// What a saved key is shown as in the key field of the editor: a fixed number of dots, not the key (nor its length).
 pub const KEY_PLACEHOLDER: &str = "\u{2022}\u{2022}\u{2022}\u{2022}\u{2022}\u{2022}\u{2022}\u{2022}\u{2022}\u{2022}\u{2022}\u{2022}";
 
-/// The key field of the connection editor: made here and nowhere else (the editor opens it with `key_field_start`, the eye makes it again with the other mode). `masked`: dots instead of the text.
+/// The key field of the connection editor: made here and nowhere else (the editor opens it with `key_field_start`, the eye makes it again with the other mode). `masked`: dots instead of the text. A key
+/// the eye shows is a secret still: a field that has been masked is not given to an input method (`InputHandler::hides_text`, K0401).
 fn key_field(value: String, masked: bool, window: &mut Window, cx: &mut App) -> Entity<InputState> {
     let field = crate::chrome::ShownText::name_input(value, window, cx);
-    field.update(cx, |state, cx| state.set_masked(masked, window, cx));
+    field.update(cx, |state, cx| {
+        state.set_masked(true, window, cx);
+        state.set_masked(masked, window, cx);
+    });
     field
 }
 
@@ -517,7 +521,7 @@ impl BaseEditor {
     }
 
     /// The eye of the key field: the key shows as typed, or as dots again. (The field is made again with the other mode: the text stays.)
-    pub(crate) fn ai_edit_toggle_reveal(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+    pub fn ai_edit_toggle_reveal(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let Some(edit) = self.ai_edit_mut() else { return };
         edit.reveal = !edit.reveal;
         let mut value = edit.key.read(cx).value().to_string();
@@ -591,6 +595,12 @@ impl BaseEditor {
         key.update(cx, |state, cx| state.select_all(window, cx));
         let state = key.read(cx);
         Some((state.context_menu_capabilities().is_masked(), state.is_copyable()))
+    }
+
+    /// For the scenarios: the key field of the editor that is open.
+    #[cfg(any(test, feature = "scenarios"))]
+    pub fn ai_edit_key_field_for_scenarios(&self) -> Option<Entity<InputState>> {
+        Some(self.settings.as_ref()?.ai_edit.as_ref()?.key.clone())
     }
 
     /// For the scenarios: whether the key field has its eye.

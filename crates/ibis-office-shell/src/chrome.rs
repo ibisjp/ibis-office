@@ -20,8 +20,8 @@
 //! fn menus(editor: &BaseEditor, menus: &mut Menus) {
 //!     // Connect a placeholder the shell put in (see `chrome_defaults.rs` for the ids)…
 //!     menus.connect("xlsx.insert-row-above", |editor, window, cx| editor.insert_rows(true, window, cx));
-//!     // …or add an item.
-//!     menus.items_mut(MenuId::Data).push(MenuItem::tr("xlsx.sort").icon("sort").on(…).into());
+//!     // …or register a command. Where it is shown is the layout's (`menu-layout/<screen>.tsv`, K0283), not the code's.
+//!     menus.register(MenuItem::tr("xlsx.sort").icon("sort").on(…));
 //! }
 //! fn toolbar_right(editor: &BaseEditor) -> Option<Vec<ToolItem>> {
 //!     Some(vec![ToolItem::Separator, ToolButton::new("bold", "format_bold", "_shell.bold-b").on(bold).click(…).into()])
@@ -134,6 +134,9 @@ const DIVIDER: u32 = 0xc7c7c7;
 pub const BORDER: u32 = 0xdadce0;
 pub const SIDEBAR_WIDTH: f32 = 300.0;
 
+/// Standard padding at the left of the title row when no native traffic lights occupy it.
+pub(crate) const TITLE_ROW_PADDING_LEFT_STANDARD: f32 = 14.0;
+
 /// Padding at the left of the title row. On macOS, leaves space for the native
 /// traffic light buttons (close, minimize, fullscreen). On other platforms, standard padding.
 #[cfg(target_os = "macos")]
@@ -141,12 +144,28 @@ pub(crate) const TITLE_ROW_PADDING_LEFT: f32 = 78.0;
 #[cfg(not(target_os = "macos"))]
 pub(crate) const TITLE_ROW_PADDING_LEFT: f32 = 14.0;
 
+/// Effective left padding of the title row (points, #490): on macOS, leaves `TITLE_ROW_PADDING_LEFT`
+/// (78 pt) while the native traffic lights are visible (windowed mode, or top-edge hover in fullscreen),
+/// and collapses to `TITLE_ROW_PADDING_LEFT_STANDARD` (14 pt) when fullscreen hides the traffic lights.
+/// On other platforms, always `TITLE_ROW_PADDING_LEFT` (14 pt).
+pub(crate) fn title_row_padding_left(fullscreen: bool, traffic_lights_visible: bool) -> f32 {
+    if cfg!(target_os = "macos") && fullscreen && !traffic_lights_visible {
+        TITLE_ROW_PADDING_LEFT_STANDARD
+    } else {
+        TITLE_ROW_PADDING_LEFT
+    }
+}
+
 /// How far from the window's left edge the toolbar starts (points). 8 everywhere, except on a Mac with the title row and the menus hidden
 /// (`compact`): then the toolbar is at the window's top, under the traffic lights (gpui puts them at 9 pt from the left and the top, three
 /// buttons of 12 pt with 8 pt between: they end at 61 pt), so it starts where the title row's content does (`TITLE_ROW_PADDING_LEFT`,
-/// 78 pt). Full screen hides the buttons.
-pub(crate) fn toolbar_left_inset(compact: bool, fullscreen: bool) -> f32 {
-    if cfg!(target_os = "macos") && compact && !fullscreen { TITLE_ROW_PADDING_LEFT } else { 8.0 }
+/// 78 pt) whenever the traffic lights are visible (windowed mode or top-edge hover in fullscreen).
+pub(crate) fn toolbar_left_inset(compact: bool, fullscreen: bool, traffic_lights_visible: bool) -> f32 {
+    if cfg!(target_os = "macos") && compact && (!fullscreen || traffic_lights_visible) {
+        TITLE_ROW_PADDING_LEFT
+    } else {
+        8.0
+    }
 }
 
 fn disabled_color() -> Hsla {
@@ -205,6 +224,8 @@ pub enum MenuId {
     Transitions,
     Animations,
     SlideShow,
+    /// Not a menu: the list of the commands the formats register (`Menus::register`, K0283). The layout places them; the bar never shows this.
+    Commands,
 }
 
 impl MenuId {
@@ -232,6 +253,8 @@ impl MenuId {
             MenuId::Transitions => "menu.transitions",
             MenuId::Animations => "menu.animations",
             MenuId::SlideShow => "menu.slide-show",
+            // Never a tab of the bar (its commands are on the layout's lines); the words of the old bar's Tools, if anything asks.
+            MenuId::Commands => "menu.tools",
         }
     }
 
@@ -286,6 +309,76 @@ pub fn is_listed_not_in_the_browser(id: &str) -> bool {
     NOT_IN_THE_BROWSER.contains(&id)
 }
 
+/// The commands Android's app does not show yet (K0305 A13): each needs pictures drawn without a window, which the app makes on a computer by starting itself with `--export`; Android starts no second
+/// program. (The PDF is made in the app there: `app_hooks`' `in_app_pdf`. The Web page would lose its charts and SmartArt without a word.)
+pub const NOT_ON_ANDROID: &[&str] = &[
+    "file.export.png",
+    "file.export.gif",
+    "file.print",
+    "pptx.export-html",
+    "xlsx.export-html",
+    "docx.file.export.html",
+    "pptx.export-slide-png",
+    "pptx.export-all-slides-png",
+    // (Their cards would be blank.)
+    "pptx.insert.summary-zoom",
+    "pptx.insert.slide-zoom",
+    "pptx.insert.section-zoom",
+    "pptx.zoom.reset-image",
+    "docx.print-settings",
+    "docx.merge.print",
+    "docx.merge.export-pdf",
+];
+
+/// The commands of several windows, which a phone or tablet does not show (K0327): the app has the one window that fills the screen there, and its documents are its tabs. (A second window ended in a
+/// panic on Android.) The lines of the open documents and the split of one document stay.
+pub const NOT_IN_ONE_WINDOW: &[&str] = &[
+    "window.list",
+    "window.next",
+    "window.previous",
+    "window.new-window",
+    "window.arrange-all",
+    "window.cascade",
+    "window.tile-side-by-side",
+    "window.tile-stacked",
+    "window.merge-all-windows",
+    "window.move-tab-to-new-window",
+    "window.bring-all-front",
+    "window.close-all",
+    "view.side-by-side",
+    "docx.new-window",
+    "docx.arrange-all",
+    "docx.sync-scrolling",
+    "docx.reset-window-position",
+    "xlsx.new-window",
+    "xlsx.arrange-all",
+    "xlsx.sync-scrolling",
+    "xlsx.reset-window-position",
+    "xlsx.hide-window",
+    "xlsx.unhide-window",
+];
+
+/// Whether the device the app runs on has no command `id`: [`NOT_IN_ONE_WINDOW`] on a phone or tablet, [`NOT_ON_ANDROID`] on Android.
+fn not_on_this_phone(id: &str) -> bool {
+    crate::mobile_os::is_mobile_os() && NOT_IN_ONE_WINDOW.contains(&id) || crate::mobile_os::is_android_os() && NOT_ON_ANDROID.contains(&id)
+}
+
+/// `entries` without the commands the phone does not have ([`not_on_this_phone`]), submenus too.
+// limit-ok: walks the menu tree the program builds in its own code (a few levels), not data of a file
+pub(crate) fn drop_not_on_this_phone(entries: &mut Vec<MenuEntry>) {
+    if !crate::mobile_os::is_mobile_os() {
+        return;
+    }
+    entries.retain_mut(|entry| match entry {
+        MenuEntry::Item(item) => !not_on_this_phone(item.id),
+        MenuEntry::Submenu(sub) => {
+            drop_not_on_this_phone(&mut sub.items);
+            !not_on_this_phone(sub.id)
+        }
+        _ => true,
+    });
+}
+
 /// A menu item. It is enabled when it has a handler and is not disabled.
 #[derive(Clone)]
 #[allow(dead_code)]
@@ -326,6 +419,8 @@ pub struct MenuItem {
     pub access: Option<crate::access_key::Resolved>,
     /// Another text the menu search finds the row by (the command's own words, when the row shows the menu's wording).
     pub search_alt: Option<SharedString>,
+    /// Submenu entries opened from a searchable dropdown row (K0286: 「スタイルメニュー」at top of style list).
+    pub submenu: Option<Vec<MenuEntry>>,
 }
 
 /// Makes the picture of a [`MenuItem::thumb`] (the editor to read the document from, the width in pixels).
@@ -333,7 +428,7 @@ pub(crate) type Thumb = Rc<dyn Fn(&BaseEditor, f32) -> AnyElement>;
 
 impl MenuItem {
     pub fn new(id: &'static str, label: impl Into<SharedString>) -> Self {
-        Self { id, icon: None, swatch: None, lead: Vec::new(), label: label.into(), shortcut: None, checked: false, disabled: not_in_the_browser(id), handler: None, dropdown_content: None, thumb: None, tile_columns: 0, tile_width: 0.0, tile_layout: None, format_mark: None, note: None, hint: None, access: None, search_alt: None }
+        Self { id, icon: None, swatch: None, lead: Vec::new(), label: label.into(), shortcut: None, checked: false, disabled: not_in_the_browser(id), handler: None, dropdown_content: None, thumb: None, tile_columns: 0, tile_width: 0.0, tile_layout: None, format_mark: None, note: None, hint: None, access: None, search_alt: None, submenu: None }
     }
 
     /// An item labelled in the UI's language by its id (`i18n/*.tsv`).
@@ -388,7 +483,7 @@ impl MenuItem {
     }
 
     pub fn on(mut self, f: impl Fn(&mut BaseEditor, &mut Window, &mut Context<BaseEditor>) + 'static) -> Self {
-        self.handler = Some(Rc::new(f));
+        self.handler = Some(traced(self.id, f));
         self
     }
 
@@ -410,8 +505,14 @@ impl MenuItem {
         self
     }
 
+    /// Attach a submenu opened from this row inside a searchable dropdown (K0286).
+    pub fn submenu(mut self, items: Vec<MenuEntry>) -> Self {
+        self.submenu = Some(items);
+        self
+    }
+
     pub fn enabled(&self) -> bool {
-        self.handler.is_some() && !self.disabled
+        (self.handler.is_some() || self.submenu.is_some()) && !self.disabled
     }
 }
 
@@ -470,8 +571,98 @@ pub struct Menus {
 
 #[allow(dead_code)] // The registration API: used by the formats' code.
 impl Menus {
-    /// The items of menu `id` (an empty menu is added if it is not there).
-    pub fn items_mut(&mut self, id: MenuId) -> &mut Vec<MenuEntry> {
+    /// Register a command: an item, or a submenu with its items (K0283). The code does not say where it is shown: a line of the layout
+    /// (`crates/ibis-office-shell/menu-layout/<screen>.tsv`) does, and `scripts/lint-menu-layout.py` fails on a command on no line
+    /// unless `menu-layout/not-shown.tsv` says why. Commands registered here are kept in one list ([`MenuId::Commands`]), after the shell's.
+    pub fn register(&mut self, entry: impl Into<MenuEntry>) {
+        self.items_mut(MenuId::Commands).push(entry.into());
+    }
+
+    /// Register several commands ([`Menus::register`]).
+    pub fn register_all(&mut self, entries: impl IntoIterator<Item = MenuEntry>) {
+        self.items_mut(MenuId::Commands).extend(entries);
+    }
+
+    /// The submenu with id `id`, wherever it is (a format puts its lines in a submenu the shell made).
+    pub fn submenu_mut(&mut self, id: &str) -> Option<&mut Submenu> {
+        // limit-ok: walks the menu tree the program builds in its own code (a few levels), not data of a file
+        fn find<'a>(entries: &'a mut [MenuEntry], id: &str) -> Option<&'a mut Submenu> {
+            for entry in entries {
+                if let MenuEntry::Submenu(sub) = entry {
+                    if sub.id == id {
+                        return Some(sub);
+                    }
+                    if let Some(found) = find(&mut sub.items, id) {
+                        return Some(found);
+                    }
+                }
+            }
+            None
+        }
+        self.menus.iter_mut().find_map(|(_, entries)| find(entries, id))
+    }
+
+    /// Put `entry` in place of the first entry (an item or a submenu, at any depth) with id `id`. Whether there was one.
+    pub fn replace(&mut self, id: &str, entry: impl Into<MenuEntry>) -> bool {
+        // limit-ok: walks the menu tree the program builds in its own code (a few levels), not data of a file
+        fn find<'a>(entries: &'a mut [MenuEntry], id: &str) -> Option<&'a mut MenuEntry> {
+            for entry in entries {
+                let hit = match entry {
+                    MenuEntry::Item(item) => item.id == id,
+                    MenuEntry::Submenu(sub) => sub.id == id,
+                    _ => false,
+                };
+                if hit {
+                    return Some(entry);
+                }
+                if let MenuEntry::Submenu(sub) = entry {
+                    if let Some(found) = find(&mut sub.items, id) {
+                        return Some(found);
+                    }
+                }
+            }
+            None
+        }
+        match self.menus.iter_mut().find_map(|(_, entries)| find(entries, id)) {
+            Some(slot) => {
+                *slot = entry.into();
+                true
+            }
+            None => false,
+        }
+    }
+
+    /// Take out the items with id `id` at the top of the lists (the shell's line that a format's own command stands for).
+    pub fn remove_items(&mut self, id: &str) {
+        for (_, entries) in &mut self.menus {
+            entries.retain(|e| !matches!(e, MenuEntry::Item(item) if item.id == id));
+        }
+    }
+
+    /// Take out the items whose id is one of `ids` at the top of the lists, in the order of the lists (a format gathers them in a submenu).
+    pub fn take_items(&mut self, ids: &[&str]) -> Vec<MenuEntry> {
+        let mut taken = Vec::new();
+        for (_, entries) in &mut self.menus {
+            let mut i = 0;
+            while i < entries.len() {
+                if matches!(&entries[i], MenuEntry::Item(item) if ids.contains(&item.id)) {
+                    taken.push(entries.remove(i));
+                } else {
+                    i += 1;
+                }
+            }
+        }
+        taken
+    }
+
+    /// Whether there is an entry (an item or a submenu) with id `id`, in any list or submenu.
+    pub fn has(&self, id: &str) -> bool {
+        self.find_entry(id).is_some()
+    }
+
+    /// The lines of the shell's menu `id` (`chrome_defaults.rs` builds the shell's commands by the menus of the old bar). Not public: the
+    /// formats register with [`Menus::register`] and do not say a menu (K0283), so that a place in the code cannot differ from the layout's.
+    pub(crate) fn items_mut(&mut self, id: MenuId) -> &mut Vec<MenuEntry> {
         if let Some(i) = self.menus.iter().position(|(m, _)| *m == id) {
             return &mut self.menus[i].1;
         }
@@ -504,6 +695,23 @@ impl Menus {
         self.menus.iter().find_map(|(_, entries)| find(entries, id))
     }
 
+    /// The icon of the submenu the entry `id` is in, the nearest one that has an icon: a choice of a submenu (a kind of border, a date's form) has no icon of its own in the menus, and stands in the quick
+    /// access toolbar and its list with its submenu's (#205: the lines of the submenus are in the list since the menus' layout has them, K0283).
+    pub(crate) fn icon_of_the_submenu_with(&self, id: &str) -> Option<&'static str> {
+        let id = canonical_menu_id(id);
+        // limit-ok: walks the menu tree the program builds in its own code (a few levels), not data of a file
+        fn find(entries: &[MenuEntry], id: &str, over: Option<&'static str>) -> Option<Option<&'static str>> {
+            entries.iter().find_map(|entry| match entry {
+                MenuEntry::Item(item) if item.id == id => Some(over),
+                MenuEntry::Palette(p) if p.find(id).is_some() => Some(over),
+                MenuEntry::Submenu(sub) if sub.id == id => Some(over),
+                MenuEntry::Submenu(sub) => find(&sub.items, id, sub.icon.filter(|i| !i.is_empty()).or_else(|| crate::qat_icons::fallback(&sub.id)).or(over)),
+                _ => None,
+            })
+        }
+        self.menus.iter().find_map(|(_, entries)| find(entries, id, None)).flatten()
+    }
+
     /// The item with id `id`, in any menu or submenu.
     pub fn find_mut(&mut self, id: &str) -> Option<&mut MenuItem> {
         let id = canonical_menu_id(id);
@@ -532,21 +740,7 @@ impl Menus {
 
     /// Put `items` in the submenu with id `id`, wherever it is (nothing if there is none).
     pub fn fill_submenu(&mut self, id: &str, items: Vec<MenuEntry>) {
-        // limit-ok: walks the menu tree the program builds in its own code (a few levels), not data of a file
-        fn find<'a>(entries: &'a mut [MenuEntry], id: &str) -> Option<&'a mut Submenu> {
-            for entry in entries {
-                if let MenuEntry::Submenu(sub) = entry {
-                    if sub.id == id {
-                        return Some(sub);
-                    }
-                    if let Some(found) = find(&mut sub.items, id) {
-                        return Some(found);
-                    }
-                }
-            }
-            None
-        }
-        if let Some(sub) = self.menus.iter_mut().find_map(|(_, entries)| find(entries, id)) {
+        if let Some(sub) = self.submenu_mut(id) {
             sub.items = items;
         }
     }
@@ -556,7 +750,7 @@ impl Menus {
     pub fn connect(&mut self, id: &str, f: impl Fn(&mut BaseEditor, &mut Window, &mut Context<BaseEditor>) + 'static) -> bool {
         match self.find_mut(id) {
             Some(item) => {
-                item.handler = Some(Rc::new(f));
+                item.handler = Some(traced(item.id, f));
                 true
             }
             None => false,
@@ -849,7 +1043,9 @@ impl ToolItem {
             ToolItem::Button(b) => b.width(),
             ToolItem::Separator => 9.0,
             ToolItem::Select { width, .. } | ToolItem::LazySelect { width, .. } => *width,
-            ToolItem::FontSize { .. } => 120.0,
+            // The stepper's parts as `number_stepper.rs` draws them: −, the 48 px box, ▾ and ＋, and 4 px of their gaps (120 with a mouse; the
+            // buttons grow with a finger's target, #459: they ran past a narrow desktop window with the setting touch).
+            ToolItem::FontSize { .. } => 2.0 * ibis_office_base::touch_mode::control_size(26.) + 48.0 + toolbar_caret_width() + 4.0,
         }
     }
 }
@@ -882,14 +1078,14 @@ pub struct SidebarPanel {
 #[cfg(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)))]
 pub type CapturedPanel = (fn(&mut BaseEditor, &mut Window, &mut Context<BaseEditor>) -> Option<SidebarPanel>, &'static str, super::dialog::DialogMode);
 #[cfg(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)))]
-thread_local! {
+ibis_tls::thread_local! {
     pub static FORCED_SIDEBAR: std::cell::Cell<Option<CapturedPanel>> = const { std::cell::Cell::new(None) };
     pub static LAST_SIDEBAR_TITLE: std::cell::RefCell<String> = const { std::cell::RefCell::new(String::new()) };
     /// The keys of the dialogs drawn in the last frame that had a dialog over another, the deepest parent first, the child last (K0134: a chain of three is drawn whole).
     pub static DRAWN_DIALOG_CHAIN: std::cell::RefCell<Vec<&'static str>> = const { std::cell::RefCell::new(Vec::new()) };
 }
 
-thread_local! {
+ibis_tls::thread_local! {
     static PANEL_MODE: std::cell::Cell<super::dialog::DialogMode> = const { std::cell::Cell::new(super::dialog::DialogMode::Sidebar) };
     static PANEL_KEY: std::cell::Cell<Option<&'static str>> = const { std::cell::Cell::new(None) };
     /// The dialog attribute `backdrop` (see `SidebarPanel::backdrop`); read once by `render_dialog`.
@@ -1135,9 +1331,41 @@ pub fn close_mode_button(id: &'static str, label: &'static str, editor: &WeakEnt
 /// The one place a command of the toolbar or of a menu is run by a press (a button, a menu row, a list row, a tile, a colour): the
 /// scenarios count the presses that arrive here (and can leave the command undone, for the buttons whose commands open a dialog or
 /// the system's), so a button that is drawn where a press cannot reach it, or reaches another way, is found.
+/// A handler of `f`, registered under `id` (K0283: in the scenarios, while `button_probe::trace_only` is on, it says what it is, the id and the
+/// type of `f`, which names the crate, the module and the function where the closure was written, and does not run).
+// (Both names are `&'static str`: the menus are built every frame, and nothing is allocated for the trace until a press.)
+pub fn traced<F: Fn(&mut BaseEditor, &mut Window, &mut Context<BaseEditor>) + 'static>(id: &'static str, f: F) -> Handler {
+    #[cfg(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)))]
+    {
+        let closure = std::any::type_name::<F>();
+        Rc::new(move |this, window, cx| {
+            if super::scenario::button_probe::tracing() {
+                super::scenario::button_probe::trace(&format!("{id} {closure}"));
+                return;
+            }
+            f(this, window, cx)
+        })
+    }
+    #[cfg(not(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows))))]
+    {
+        let _ = id;
+        Rc::new(f)
+    }
+}
+
 pub(crate) fn dispatch(handler: &Handler, this: &mut BaseEditor, window: &mut Window, cx: &mut Context<BaseEditor>) {
     #[cfg(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)))]
     if super::scenario::button_probe::dispatched() {
+        return;
+    }
+    // K0283: a handler that was not made by `traced` runs as it is; that it was reached is still written down.
+    #[cfg(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)))]
+    if super::scenario::button_probe::tracing() {
+        let before = super::scenario::button_probe::traced_len();
+        handler(this, window, cx);
+        if super::scenario::button_probe::traced_len() == before {
+            super::scenario::button_probe::trace("untraced (it ran)");
+        }
         return;
     }
     handler(this, window, cx)
@@ -1247,7 +1475,7 @@ pub fn menu_item_display_label(item: &MenuItem) -> SharedString {
 }
 
 /// The label of a line without an access key's addition: the UI's words, or a document's own name as it is.
-fn menu_item_base_label(item: &MenuItem) -> SharedString {
+pub(crate) fn menu_item_base_label(item: &MenuItem) -> SharedString {
     if dropdown::is_font_item_id(item.id) {
         crate::i18n::font_label(&item.label)
     } else if is_document_name_item(item) {
@@ -1284,7 +1512,7 @@ pub(crate) fn format_shortcut_for_platform(shortcut: &str) -> String {
     format_shortcut_for_target(shortcut, cfg!(target_os = "macos"))
 }
 
-thread_local! {
+ibis_tls::thread_local! {
     static SHORTCUT_DISPLAY_CTX: std::cell::Cell<(bool, f32)> = const { std::cell::Cell::new((false, 0.0)) };
 }
 
@@ -1623,11 +1851,21 @@ pub(crate) fn fill_menu_entries(mut menu: PopupMenu, entries: &[MenuEntry], widt
 
 /// `entries` into `menu`.
 pub fn fill_menu(menu: PopupMenu, entries: &[MenuEntry], editor: &WeakEntity<BaseEditor>, window: &mut Window, cx: &mut Context<PopupMenu>) -> PopupMenu {
-    let mut entries = crate::menu_tiles::group_tiles(prune_entries(entries.to_vec()));
+    fill_menu_with_width(menu, entries, None, editor, window, cx)
+}
+
+/// `entries` into `menu`, optionally capping the menu width to `max_width` (for submenus beside a dropdown in narrow windows, K0286).
+pub(crate) fn fill_menu_with_width(menu: PopupMenu, entries: &[MenuEntry], max_width: Option<f32>, editor: &WeakEntity<BaseEditor>, window: &mut Window, cx: &mut Context<PopupMenu>) -> PopupMenu {
+    let mut entries = entries.to_vec();
+    drop_not_on_this_phone(&mut entries);
+    let mut entries = crate::menu_tiles::group_tiles(prune_entries(entries));
     let max_popup_width = crate::menu_bar::fitted_menu_width(MENU_ITEM_MAX_WIDTH, f32::from(window.viewport_size().width));
     crate::menu_tiles::layout_tile_rows(&mut entries, Some(window), max_popup_width);
     assign_access_keys(&mut entries);
-    let width = menu_width_for_entries_in(window, &entries);
+    let mut width = menu_width_for_entries_in(window, &entries);
+    if let Some(cap) = max_width {
+        width = width.min(cap);
+    }
     crate::menu_bar::fill_scrollable_popup_menu(menu, entries, width, editor, window, cx)
 }
 
@@ -1680,15 +1918,15 @@ pub(crate) fn app_logo_for_height(height:f32)->std::sync::Arc<Image>{
 }
 
 #[cfg(any(target_os = "macos", target_os = "windows"))]
-pub(crate) fn office_app_logo(kind: ibis_formats::Kind) -> std::sync::Arc<Image> {
-    // One image per format for the life of the application, made when first shown.
-    static LOGOS: std::sync::Mutex<Vec<(ibis_formats::Kind, std::sync::Arc<Image>)>> = std::sync::Mutex::new(Vec::new());
+pub(crate) fn office_app_logo(app: &'static crate::format::OfficeApp) -> std::sync::Arc<Image> {
+    // One image per external application (`setting_key`) for the life of the application, made when first shown (K0293).
+    static LOGOS: std::sync::Mutex<Vec<(&'static str, std::sync::Arc<Image>)>> = std::sync::Mutex::new(Vec::new());
     let mut logos = LOGOS.lock().unwrap_or_else(|e| e.into_inner());
-    if let Some((_, logo)) = logos.iter().find(|(k, _)| *k == kind) {
+    if let Some((_, logo)) = logos.iter().find(|(k, _)| *k == app.setting_key) {
         return logo.clone();
     }
-    let logo = std::sync::Arc::new(Image::from_bytes(ImageFormat::Svg, crate::format::info(kind).office.logo_svg.to_vec()));
-    logos.push((kind, logo.clone()));
+    let logo = std::sync::Arc::new(Image::from_bytes(ImageFormat::Svg, app.logo_svg.to_vec()));
+    logos.push((app.setting_key, logo.clone()));
     logo
 }
 
@@ -1810,7 +2048,7 @@ impl<K: Eq + std::hash::Hash> TitleDragTracker<K> {
 }
 
 #[cfg(any(target_os = "linux", target_os = "freebsd", target_os = "macos"))]
-thread_local! {
+ibis_tls::thread_local! {
     static TITLE_DRAG_TRACKER: std::cell::RefCell<TitleDragTracker<gpui_kit::WindowId>> = std::cell::RefCell::new(TitleDragTracker::default());
 }
 
@@ -1995,6 +2233,7 @@ pub(crate) fn render_window_controls(window: &Window, editor: &WeakEntity<BaseEd
         .justify_center()
         .cursor_pointer()
         .hover(|s| s.bg(crate::palette::shade(0.0, 0.08)))
+        .active(|s| s.bg(crate::palette::button_active_color()))
         .child(Icon::new(Material("remove")).size(px(18.)))
         .on_click(|_, window, _| {
             window.minimize_window();
@@ -2003,6 +2242,9 @@ pub(crate) fn render_window_controls(window: &Window, editor: &WeakEntity<BaseEd
 
     #[cfg(target_os = "windows")]
     let min_btn = min_btn.window_control_area(WindowControlArea::Min);
+    // The scenarios read where it is (#459: inside a narrow window).
+    #[cfg(any(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)), all(feature = "web-test", target_family = "wasm")))]
+    let min_btn = super::scenario::button_probe::observe_control(min_btn, "window-control-minimize".into());
 
     // Maximize / Restore button (□ / ❐)
     let max_icon = if is_maximized { "filter_none" } else { "crop_square" };
@@ -2019,6 +2261,7 @@ pub(crate) fn render_window_controls(window: &Window, editor: &WeakEntity<BaseEd
         .justify_center()
         .cursor_pointer()
         .hover(|s| s.bg(crate::palette::shade(0.0, 0.08)))
+        .active(|s| s.bg(crate::palette::button_active_color()))
         .child(Icon::new(Material(max_icon)).size(px(16.)))
         .on_click(|_, window, _| {
             window.zoom_window();
@@ -2027,6 +2270,9 @@ pub(crate) fn render_window_controls(window: &Window, editor: &WeakEntity<BaseEd
 
     #[cfg(target_os = "windows")]
     let max_btn = max_btn.window_control_area(WindowControlArea::Max);
+    // The scenarios read where it is (#459: inside a narrow window).
+    #[cfg(any(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)), all(feature = "web-test", target_family = "wasm")))]
+    let max_btn = super::scenario::button_probe::observe_control(max_btn, "window-control-maximize".into());
 
     // Close button (✕, red on hover)
     let editor = editor.clone();
@@ -2042,7 +2288,9 @@ pub(crate) fn render_window_controls(window: &Window, editor: &WeakEntity<BaseEd
         .justify_center()
         .cursor_pointer()
         .text_color(rgb(ICON))
-        .hover(|s| s.bg(rgb(0xe81123)).text_color(crate::palette::white()))
+        .hover(|s| s.bg(crate::palette::close_button_hover()).text_color(crate::palette::white()))
+        // Pressed: the pressed layer of every button, over the red.
+        .active(|s| s.bg(crate::palette::over(crate::palette::close_button_hover(), crate::palette::button_active_color())).text_color(crate::palette::white()))
         .child(Icon::new(Material("close")).size(px(18.)))
         .on_click(move |_, window, cx| {
             // Removing a window directly bypasses the platform close callback.
@@ -2057,6 +2305,9 @@ pub(crate) fn render_window_controls(window: &Window, editor: &WeakEntity<BaseEd
 
     #[cfg(target_os = "windows")]
     let close_btn = close_btn.window_control_area(WindowControlArea::Close);
+    // The scenarios read where it is (#459: inside a narrow window).
+    #[cfg(any(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)), all(feature = "web-test", target_family = "wasm")))]
+    let close_btn = super::scenario::button_probe::observe_control(close_btn, "window-control-close".into());
 
     Some(
         h_flex()
@@ -2109,7 +2360,10 @@ impl BaseEditor {
                 }
             }
         }
-        for (_, entries) in &mut menus.menus { wrap(entries); }
+        for (_, entries) in &mut menus.menus {
+            wrap(entries);
+            drop_not_on_this_phone(entries);
+        }
         if self.dialog_is_modal() {
             // limit-ok: walks the menu tree the program builds in its own code (a few levels), not data of a file
             fn disable(entries: &mut [MenuEntry]) {
@@ -2158,7 +2412,15 @@ impl BaseEditor {
             return items;
         }
         let Some(layout) = crate::toolbar_layout::saved(self.format_info().extension, scene) else { return items };
-        let menus = layout.iter().any(|k| k.contains(':')).then(|| self.menus());
+        // A submenu put in the toolbar opens as the menu bar shows it (K0283); only then is the bar made too (this is drawn every frame).
+        let menus = layout.iter().any(|k| k.contains(':')).then(|| {
+            self.menus_for_buttons_if(|m| {
+                layout.iter().any(|key| {
+                    let id = key.strip_prefix(crate::toolbar_layout::SUBMENU).or_else(|| key.strip_prefix(crate::toolbar_layout::COMMAND));
+                    id.is_some_and(|id| matches!(m.find_entry(id), Some(MenuEntry::Submenu(_))))
+                })
+            })
+        });
         crate::toolbar_layout::apply(items, &layout, menus.as_ref())
     }
 
@@ -2230,13 +2492,18 @@ impl BaseEditor {
         let editor = cx.entity().downgrade();
         let controls = render_window_controls(window, &editor);
         let pr = if controls.is_some() { px(0.) } else { px(12.) };
-        let row = h_flex().h(px(title_row_height())).flex_shrink_0().pl(px(TITLE_ROW_PADDING_LEFT)).pr(pr).gap(px(8.)).items_center().bg(rgb(APP_BG)).text_color(rgb(TEXT));
+        let pl = title_row_padding_left(window.is_fullscreen(), window.traffic_lights_visible());
+        let outer = h_flex().h(px(title_row_height())).flex_shrink_0().pl(px(pl)).pr(pr).gap(px(8.)).items_center().bg(rgb(APP_BG)).text_color(rgb(TEXT));
+        // The window's own buttons (minimize, maximize, close) stay inside the window whatever its width: what is before them is in a box that
+        // takes the rest and clips what does not fit (the optional buttons are left out first, `title_buttons_hidden`), so a narrow window with
+        // the large buttons of the setting `touch` cuts those, never the close button (#459, 2026-12-23: at 400 px it ran past the right edge).
+        let row = h_flex().flex_1().min_w_0().h_full().overflow_hidden().gap(px(8.)).items_center();
         if !self.has_document {
-            // The start view: the app's logo (開く and 新規作成 are in the view).
-            return row
-                .child(apply_title_drag(div().flex_1().h_full(), window))
-                .child(title_button("help", "help", "_shell.help", None, &editor))
-                .children(self.embed_buttons(&editor))
+            // The start view: the app's logo (開く and 新規作成 are in the view). (No ? until there is a help to open: it did nothing, K0305 A6.)
+            return outer
+                .child(row
+                    .child(apply_title_drag(div().flex_1().h_full(), window))
+                    .children(self.embed_buttons(&editor)))
                 .children(controls)
                 .into_any_element();
         }
@@ -2297,8 +2564,8 @@ impl BaseEditor {
             let d = if crate::mobile_os::is_mobile_os() {
                 d
             } else {
-                let kind = self.kind();
-                let tip = self.format_info().office.open_key;
+                let office = self.active_office_app();
+                let tip = office.open_key;
                 let can_open_in_office = self.has_file_on_disk();
                 let pressed = cx.theme().tokens.button_active;
                 let handler: Handler = Rc::new(|this: &mut BaseEditor, window, cx| this.open_in_office_action(window, cx));
@@ -2321,7 +2588,7 @@ impl BaseEditor {
                                 .on_click(listener(&editor, &handler))
                         })
                         .when(!can_open_in_office, |d| d.opacity(0.4))
-                        .child(img(office_app_logo(kind)).size(px(20.))) // body-picture-ok: the application logo of a tab, not a picture of a document
+                        .child(img(office_app_logo(office)).size(px(20.))) // body-picture-ok: the application logo of a tab, not a picture of a document
                         .tooltip(move |window, cx| gpui_kit::component::tooltip::Tooltip::new(crate::i18n::text(tip)).build(window, cx)),
                 )
             };
@@ -2366,7 +2633,7 @@ impl BaseEditor {
         // `< 720 px`: centered file-name tap button opening unified PopupMenu (tabs + file-name actions).
         // `>= 720 px`: shared document tab bar across desktop, iPad/Android tablets, and wide Web.
         let narrow_title = crate::narrow_layout::is_narrow(window);
-        row.child(
+        let row = row.child(
             h_flex()
                 .child(title_button("undo", "undo", "_shell.undo-z", can_undo.then(|| -> Handler { Rc::new(|this: &mut BaseEditor, window, cx| this.undo(&crate::actions::Undo, window, cx)) }), &editor))
                 .child(title_button("redo", "redo", "_shell.redo-z", can_redo.then(|| -> Handler { Rc::new(|this: &mut BaseEditor, window, cx| this.redo(&crate::actions::Redo, window, cx)) }), &editor))
@@ -2410,9 +2677,8 @@ impl BaseEditor {
                     }),
             )
             .child(h_flex().relative().flex_none().child({ let geometry = self.title_name_geometry.clone(); canvas(|_, _, _| (), move |bounds, _, _, _| geometry.set((geometry.get().0, f32::from(bounds.left())))).absolute().inset_0() }).child(right_buttons))
-            .children(self.embed_buttons(&editor))
-            .children(controls)
-            .into_any_element()
+            .children(self.embed_buttons(&editor));
+        outer.child(row).children(controls).into_any_element()
     }
 
     /// Which of the title row's right-hand buttons do not fit and are left out: `(Draw, コメントを表示)`. The file name gives way first
@@ -2527,7 +2793,7 @@ impl BaseEditor {
     pub(crate) fn toolbar_room(&self, window: &Window, in_title_row: bool, slideshow_width: f32) -> f32 {
         let system_menu_icon_width = if cfg!(target_os = "windows") { 28.0 + 8.0 } else { 0.0 };
         let at_bottom = crate::narrow_layout::bars_at_bottom(self, window);
-        let mac_inset = if at_bottom { 8.0 } else { toolbar_left_inset(self.chrome_compact, window.is_fullscreen()) };
+        let mac_inset = if at_bottom { 8.0 } else { toolbar_left_inset(self.chrome_compact, window.is_fullscreen(), window.traffic_lights_visible()) };
         let title_parts = if in_title_row { TITLE_ROW_PADDING_LEFT + system_menu_icon_width + 28.0 + slideshow_width + 3.0 * 46.0 } else { 0.0 };
         // Linux (CSD) draws the window's shadow inside the viewport, at its sides.
         let paddings = gpui_kit::component::window_paddings(window);
@@ -2540,7 +2806,7 @@ impl BaseEditor {
         if ids.is_empty() {
             return 0;
         }
-        let menus = self.menus();
+        let menus = self.menus_for_buttons_if(|m| ids.iter().any(|id| matches!(m.find_entry(id), Some(MenuEntry::Submenu(_)))));
         ids.iter().filter(|id| quick_access_entry(&menus, id).is_some()).count()
     }
 
@@ -2620,7 +2886,8 @@ impl BaseEditor {
         if ids.is_empty() {
             return Vec::new();
         }
-        let menus = self.menus();
+        // A submenu on the row opens as the menu bar shows it (K0283).
+        let menus = self.menus_for_buttons_if(|m| ids.iter().any(|id| matches!(m.find_entry(id), Some(MenuEntry::Submenu(_)))));
         ids.iter()
             .filter_map(|id| quick_access_entry(&menus, id))
             .map(|entry| match entry {
@@ -2669,7 +2936,7 @@ impl BaseEditor {
         };
         // On a Mac, with the title row and the menus hidden the toolbar is at the window's top, where the window's three buttons are
         // (the traffic lights): the bar starts right of them (not with the window full screen, which hides them).
-        let mac_inset = if at_bottom { 8.0 } else { toolbar_left_inset(self.chrome_compact, window.is_fullscreen()) };
+        let mac_inset = if at_bottom { 8.0 } else { toolbar_left_inset(self.chrome_compact, window.is_fullscreen(), window.traffic_lights_visible()) };
         // What fits: see `toolbar_room`.
         let available = if scrolls { f32::INFINITY } else { self.toolbar_room(window, in_title_row, slideshow_width) };
         let mut used = 0.0;
@@ -2697,6 +2964,7 @@ impl BaseEditor {
             let folded = Rc::new(folded);
             let editor = editor.clone();
             Popover::new("toolbar-more")
+                .overlay_closable(self.toolbar_search_open.is_none())
                 .anchor(if at_bottom { Anchor::BottomRight } else { Anchor::TopRight })
                 .trigger(probed(Button::new("toolbar-more-button"), "toolbar-more-button".into()).ghost().xsmall().icon(Icon::new(Material("more_vert"))).tooltip(crate::i18n::text("_shell.more")).h(px(button_height())).w(px(button_height())).rounded(px(4.)))
                 .content(move |_, _, _| {
@@ -2776,7 +3044,8 @@ impl BaseEditor {
                 .items_start()
                 .bg(rgb(APP_BG))
                 .child(icons.child(self.start_window_button(&editor)).children(with_format!(self, title_mode_button(self, &editor, self.slideshow_round(window)))))
-                .child(div().flex_1().min_w_0().px(px(8.)).py(px(4.)).child(bar))
+                .child(div().flex_1().min_w_0().overflow_hidden().px(px(8.)).py(px(4.)).child(bar))
+                // (The window's buttons stay inside the window: the bar before them is clipped, not they, as in `render_title_row`.)
                 .children(render_window_controls(window, &editor))
                 .into_any_element();
         }
@@ -3319,20 +3588,23 @@ pub(crate) enum QuickAccess {
     Menu(Submenu),
 }
 
-/// The command `id` as the open menus have it: none when the document's menus do not have it.
+/// The command `id` as the open menus have it, named in the UI's words (a menu line may carry the key of its words, which only the menu looks up when it draws the line; the row's tooltip, the
+/// list of the commands and a button of the toolbar take the name from here): none when the document's menus do not have it.
 pub(crate) fn quick_access_entry(menus: &Menus, id: &str) -> Option<QuickAccess> {
     // A command the menus show as text only has the icon of the table (`qat_icons`).
     Some(match quick_access_entry_in(menus, id)? {
         QuickAccess::Item(mut item) => {
             if item.icon.is_none_or(str::is_empty) {
-                item.icon = crate::qat_icons::fallback(id);
+                item.icon = crate::qat_icons::fallback(id).or_else(|| menus.icon_of_the_submenu_with(id));
             }
+            item.label = menu_item_base_label(&item);
             QuickAccess::Item(item)
         }
         QuickAccess::Menu(mut sub) => {
             if sub.icon.is_none_or(str::is_empty) {
-                sub.icon = crate::qat_icons::fallback(id);
+                sub.icon = crate::qat_icons::fallback(id).or_else(|| menus.icon_of_the_submenu_with(id));
             }
+            sub.label = crate::i18n::text(&sub.label);
             QuickAccess::Menu(sub)
         }
     })
@@ -4681,15 +4953,15 @@ pub fn font_dropdown(
 }
 
 #[cfg(all(feature="scenarios",any(target_os="macos",target_os="linux",windows)))]
-thread_local! {pub static DROPDOWN_LAYOUT: std::cell::RefCell<std::collections::HashMap<&'static str,(f32,bool)>> = Default::default();}
-thread_local! {
+ibis_tls::thread_local! {pub static DROPDOWN_LAYOUT: std::cell::RefCell<std::collections::HashMap<&'static str,(f32,bool)>> = Default::default();}
+ibis_tls::thread_local! {
     /// The row height of each dropdown list last drawn ([`dropdown::Options::row_height`]), for the keyboard's scroll-to-row.
     static DROPDOWN_ROW_HEIGHTS: std::cell::RefCell<std::collections::HashMap<&'static str,f32>> = Default::default();
 }
 pub(crate) fn dropdown_row_height(id: &str) -> f32 {
     DROPDOWN_ROW_HEIGHTS.with(|h| h.borrow().get(id).copied()).unwrap_or(dropdown_list::row_height())
 }
-thread_local! {
+ibis_tls::thread_local! {
     static DROPDOWN_BUTTON_WIDTHS: std::cell::RefCell<std::collections::HashMap<&'static str,f32>> = Default::default();
     /// The bottom edge of each dropdown button last drawn: the list hangs below it and is cut to what is left of the window (K0086).
     static DROPDOWN_BUTTON_BOTTOMS: std::cell::RefCell<std::collections::HashMap<(gpui::WindowId,&'static str),f32>> = Default::default();
@@ -4722,18 +4994,21 @@ fn render_dropdown(
     let editor_content = editor.clone();
     // Which dropdown is open is read from the editor that owns this button (its own window), never from a state shared by windows.
     let is_open = editor.upgrade().is_some_and(|e|{let e=e.read(cx);e.toolbar_search_open==Some(id)&&e.toolbar_dropdown_instance.is_none_or(|(open_id,open_index)|open_id!=id||open_index==index)});
+    let submenu_open = editor.upgrade().is_some_and(|e| e.read(cx).toolbar_search_submenu.as_ref().is_some_and(|s| s.dropdown_id == id));
     // Toolbar buttons (like `menu-search`) open downward (`Anchor::TopLeft` places the popup's top-left at the button's bottom-left);
     // bottom-bar buttons (like `sheet-list`) open upward (`Anchor::BottomLeft` places the popup's bottom-left at the button's top-left).
     let anchor = if id == "sheet-list" { Anchor::BottomLeft } else { Anchor::TopLeft };
 
     let popup = Popover::new(SharedString::from(format!("searchable-menu-{id}-{index}")))
         .appearance(false).p_0()
+        .overlay_closable(!submenu_open)
         .anchor(anchor)
         .open(is_open);
     let popup=if let Some(group)=options.hover_reveal{popup.trigger(HoverDropdownTrigger{button,group,selected:is_open})}else{popup.trigger(button)};
     let popup=popup.on_open_change(move |open, window, cx| {
             editor_open
                 .update(cx, |this, cx| {
+                    this.toolbar_search_submenu = None;
                     if *open {this.toolbar_dropdown_instance=Some((id,index));}
                     else if this.toolbar_dropdown_instance==Some((id,index)) {this.toolbar_dropdown_instance=None;}
                     let input = this.ensure_toolbar_search_input(id, window, cx);
@@ -4806,9 +5081,12 @@ fn render_dropdown(
                         Some(dropdown::ItemContent::Font(family))=>crate::font_preview::get_or_render_preview(family,&label).map(|p|p.width).unwrap_or_else(||dropdown_list::label_width(window,&label,13.)),
                         _=>dropdown_list::label_width(window,&label,13.),
                     };
-                    text_width+68.+item.shortcut.and_then(shown_shortcut).map_or(0.,|sc|dropdown_list::label_width(window,&sc,12.)+20.)
+                    let submenu_extra = if item.submenu.is_some() { 20. } else { 0. };
+                    text_width+68.+submenu_extra+item.shortcut.and_then(shown_shortcut).map_or(0.,|sc|dropdown_list::label_width(window,&sc,12.)+20.)
                 },button_width),
             };
+            // A window narrower than the list (a phone's): the list is as wide as the window lets a menu be.
+            let fixed_width = crate::menu_bar::fitted_menu_width(fixed_width, f32::from(window.viewport_size().width));
             let row_h = options.row_height;
             DROPDOWN_ROW_HEIGHTS.with(|h| {h.borrow_mut().insert(id,row_h);});
             let mut avail_list_h = (f32::from(window.viewport_size().height) - crate::safe_area::keyboard_cover() - 214.0).max(224.0);
@@ -4843,6 +5121,7 @@ fn render_dropdown(
             let menu_focus=input.read(cx).focus_handle(cx);
             let outside_press = ed.clone();
             let surface_cell = ed.read(cx).dropdown_surface.clone();
+            let row_bounds_map = ed.read(cx).toolbar_dropdown_row_bounds.clone();
             dropdown_list::surface().relative().left(options.offset_x).border_1().border_color(rgb(BORDER)).rounded(px(6.)).shadow_md()
                 .child({let cell=surface_cell.clone();canvas(|_,_,_|(),move|bounds,_,_,_|cell.set(Some(bounds))).absolute().inset_0()})
                 .map(|d| {
@@ -4852,11 +5131,15 @@ fn render_dropdown(
                 })
                 // K0133 item 8: a finger's press outside the list only closes it (it does not reach what is under it: the page would take it for a tap and the soft keyboard would come up).
                 // A mouse's click outside closes it as it did, and goes on to what is under it.
-                .on_mouse_down_out(move |_, _, cx| {
+                .on_mouse_down_out(move |event, _, cx| {
                     let swallowed = outside_press.update(cx, |this, cx| {
                         if !this.finger_press() {
                             return false;
                         }
+                        if this.toolbar_search_submenu.as_ref().is_some_and(|s| s.popup.read(cx).painted_bounds().contains(&event.position)) {
+                            return false;
+                        }
+                        this.toolbar_search_submenu = None;
                         this.toolbar_search_open = None;
                         this.toolbar_dropdown_instance = None;
                         this.toolbar_search_popup_items = None;
@@ -4962,6 +5245,7 @@ fn render_dropdown(
 
                                             let row_id=ElementId::from((SharedString::from(format!("searchable-item-{id}")),row_idx));
                                             let keeps_open=item.id==MENU_SEARCH_HISTORY_ITEM;
+                                            let has_submenu = item.submenu.is_some();
                                             let activate=move |_: &ClickEvent,window:&mut Window,cx:&mut App| {
                                                 if let Some(h)=handler.as_ref().filter(|_|enabled) {
                                                     if keeps_open {
@@ -4975,17 +5259,67 @@ fn render_dropdown(
                                                     }
                                                     input_click.update(cx,|s,cx|s.set_value("",window,cx));
                                                     ed_click.update(cx,|this,cx| {
-                                                        this.toolbar_search_open=None;this.toolbar_search_popup_items=None;
+                                                        this.toolbar_search_submenu=None;
+                                                        this.toolbar_search_open=None;this.toolbar_dropdown_instance=None;this.toolbar_search_popup_items=None;
                                                         this.toolbar_search_selected.insert(id,None);cx.notify();
                                                     }).ok();
                                                     let owner=ed_click.clone();let h=h.clone();window.defer(cx,move|w,cx|{owner.update(cx,|e,cx|dispatch(&h,e,w,cx)).ok();});
                                                 }
                                             };
                                             let has_left=reserve_left;
-                                            if is_preview {
+                                            if has_submenu {
+                                                let item_id = item.id;
+                                                let row_bounds: Rc<std::cell::Cell<Bounds<Pixels>>> = Default::default();
+                                                let written = row_bounds.clone();
+                                                let written_map = row_bounds_map.clone();
+                                                let ed_hover = editor_for_rows.clone();
+                                                let item_hover = item.clone();
+                                                let bounds_hover = row_bounds.clone();
+                                                let ed_sub_click = editor_for_rows.clone();
+                                                let item_sub_click = item.clone();
+                                                let bounds_sub_click = row_bounds.clone();
+                                                let row = dropdown_list::option(row_id.clone(), selected_row_bg, is_highlighted, enabled)
+                                                    .relative()
+                                                    .child(canvas(|_, _, _| (), move |b, _, _, _| {
+                                                        written.set(b);
+                                                        written_map.borrow_mut().insert((id, item_id), b);
+                                                    }).absolute().inset_0())
+                                                    .when(has_left, |d| d.child(left_slot))
+                                                    .child(label_el)
+                                                    .child(icon("chevron_right", 14.0, fg))
+                                                    .on_hover(move |hovered, window, cx| {
+                                                        if *hovered && enabled && !ibis_office_base::touch_mode::now() {
+                                                            let bounds = bounds_hover.get();
+                                                            let item_c = item_hover.clone();
+                                                            let _ = ed_hover.update(cx, |this, cx| {
+                                                                this.toolbar_search_selected.insert(id, Some(row_idx));
+                                                                let already = this.toolbar_search_submenu.as_ref().is_some_and(|s| s.dropdown_id == id && s.item_id == item_c.id);
+                                                                if !already {
+                                                                    this.open_toolbar_search_submenu(id, &item_c, bounds, false, window, cx);
+                                                                }
+                                                            });
+                                                        }
+                                                    })
+                                                    .on_mouse_down_stop()
+                                                    .on_click(move |_, window, cx| {
+                                                        if !enabled {
+                                                            return;
+                                                        }
+                                                        let bounds = bounds_sub_click.get();
+                                                        let item_c = item_sub_click.clone();
+                                                        let _ = ed_sub_click.update(cx, |this, cx| {
+                                                            this.toolbar_search_selected.insert(id, Some(row_idx));
+                                                            this.open_toolbar_search_submenu(id, &item_c, bounds, false, window, cx);
+                                                        });
+                                                    });
+                                                #[cfg(any(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)), all(feature = "web-test", target_family = "wasm")))]
+                                                let row = super::scenario::button_probe::observe_control(row, row_id);
+                                                row.into_any_element()
+                                            } else if is_preview {
                                                 let tooltip=item.label.clone();
                                                 let row_bounds:Rc<std::cell::Cell<Bounds<Pixels>>>=Default::default();
                                                 let written=row_bounds.clone();
+                                                let ed_hover_close = editor_for_rows.clone();
                                                 let row=dropdown_list::option(row_id.clone(),selected_row_bg,is_highlighted,enabled).h(px(row_h));
                                                 // A picture of the item (Custom): its name is at the left of the row; a palette's is by the pointer.
                                                 let row=if matches!(&item.dropdown_content,Some(dropdown::ItemContent::Custom(_))) {
@@ -4996,15 +5330,47 @@ fn render_dropdown(
                                                 let row=row
                                                     .child(canvas(|_,_,_|(),move|b,_,_,_|written.set(b)).absolute().inset_0())
                                                     .child(h_flex().w_full().min_w_0().items_center().gap(px(6.)).when(has_left,|d|d.child(left_slot)).child(label_el))
+                                                    .on_hover(move |hovered, window, cx| {
+                                                        if *hovered && !ibis_office_base::touch_mode::now() {
+                                                            let _ = ed_hover_close.update(cx, |this, cx| {
+                                                                if this.toolbar_search_submenu.as_ref().is_some_and(|s| s.dropdown_id == id) {
+                                                                    this.close_toolbar_search_submenu(false, window, cx);
+                                                                }
+                                                            });
+                                                        }
+                                                    })
                                                     .on_mouse_down_stop().on_click(activate);
                                                 #[cfg(any(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)), all(feature = "web-test", target_family = "wasm")))]
                                                 let row=super::scenario::button_probe::observe_control(row,row_id);
                                                 row.into_any_element()
                                             } else {
+                                                let ed_hover_close = editor_for_rows.clone();
+                                                let shortcut=item.shortcut.and_then(shown_shortcut);
+                                                // The place of a command that was searched for (`note`) is cut when the row is too short for both, not the command's name.
+                                                let shortcut_width=shortcut.as_ref().map_or(0.,|sc|dropdown_list::label_width(window,sc,12.)+6.);
+                                                let name_width=(item.note.is_some() && item.dropdown_content.is_none()).then(||(dropdown_list::label_width(window,&label,13.)+1.).min((fixed_width-68.-shortcut_width).max(0.)));
+                                                let label_el=match name_width {
+                                                    Some(w)=>div().relative().flex_none().w(px(w)).flex().child(label_el).child(canvas(|_,_,_|(),move|b,_,_,_| {
+                                                        #[cfg(any(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)), all(feature = "web-test", target_family = "wasm")))]
+                                                        super::scenario::button_probe::record_bounds(&format!("searchable-name-{row_idx}"), b);
+                                                        #[cfg(not(any(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)), all(feature = "web-test", target_family = "wasm"))))]
+                                                        let _ = (b,row_idx);
+                                                    }).absolute().inset_0()).into_any_element(),
+                                                    None=>label_el,
+                                                };
                                                 let row=dropdown_list::option(row_id.clone(),selected_row_bg,is_highlighted,enabled)
                                                     .when(has_left,|d|d.child(left_slot)).child(label_el)
-                                                    .when_some(item.shortcut.and_then(shown_shortcut),|d,sc|d.child(div().text_size(px(12.)).text_color(rgb(TEXT_SECONDARY)).child(sc)))
-                                                    .when_some(item.note.clone(),|d,note|d.child(div().flex_none().ml(px(8.)).text_size(px(12.)).text_color(rgb(TEXT_SECONDARY)).child(note)))
+                                                    .when_some(shortcut,|d,sc|d.child(div().text_size(px(12.)).text_color(rgb(TEXT_SECONDARY)).child(sc)))
+                                                    .when_some(item.note.clone(),|d,note|d.child(div().map(|d|if name_width.is_some() {d.flex_1().min_w_0().truncate().text_right()} else {d.flex_none()}).ml(px(8.)).text_size(px(12.)).text_color(rgb(TEXT_SECONDARY)).child(note)))
+                                                    .on_hover(move |hovered, window, cx| {
+                                                        if *hovered && !ibis_office_base::touch_mode::now() {
+                                                            let _ = ed_hover_close.update(cx, |this, cx| {
+                                                                if this.toolbar_search_submenu.as_ref().is_some_and(|s| s.dropdown_id == id) {
+                                                                    this.close_toolbar_search_submenu(false, window, cx);
+                                                                }
+                                                            });
+                                                        }
+                                                    })
                                                     .on_mouse_down_stop().on_click(activate);
                                                 #[cfg(any(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)), all(feature = "web-test", target_family = "wasm")))]
                                                 let row=super::scenario::button_probe::observe_control(row,row_id);
@@ -6046,6 +6412,33 @@ mod tests {
         assert!(super::TITLE_ROW_PADDING_LEFT >= 78.0);
         #[cfg(not(target_os = "macos"))]
         assert_eq!(super::TITLE_ROW_PADDING_LEFT, 14.0);
+    }
+
+    #[test]
+    fn fullscreen_title_and_toolbar_insets_follow_traffic_light_visibility() {
+        #[cfg(target_os = "macos")]
+        {
+            // Windowed: traffic lights visible -> 78 pt
+            assert_eq!(super::title_row_padding_left(false, true), super::TITLE_ROW_PADDING_LEFT);
+            assert_eq!(super::toolbar_left_inset(true, false, true), super::TITLE_ROW_PADDING_LEFT);
+            // Fullscreen with traffic lights hidden -> collapsed left inset
+            assert_eq!(super::title_row_padding_left(true, false), super::TITLE_ROW_PADDING_LEFT_STANDARD);
+            assert_eq!(super::toolbar_left_inset(true, true, false), 8.0);
+            // Fullscreen with top-edge hover revealing traffic lights -> restored 78 pt
+            assert_eq!(super::title_row_padding_left(true, true), super::TITLE_ROW_PADDING_LEFT);
+            assert_eq!(super::toolbar_left_inset(true, true, true), super::TITLE_ROW_PADDING_LEFT);
+            // Non-compact toolbar always 8 pt
+            assert_eq!(super::toolbar_left_inset(false, false, true), 8.0);
+            assert_eq!(super::toolbar_left_inset(false, true, true), 8.0);
+        }
+        #[cfg(not(target_os = "macos"))]
+        {
+            assert_eq!(super::title_row_padding_left(false, true), 14.0);
+            assert_eq!(super::title_row_padding_left(true, false), 14.0);
+            assert_eq!(super::title_row_padding_left(true, true), 14.0);
+            assert_eq!(super::toolbar_left_inset(true, false, true), 8.0);
+            assert_eq!(super::toolbar_left_inset(true, true, true), 8.0);
+        }
     }
 
     #[test]

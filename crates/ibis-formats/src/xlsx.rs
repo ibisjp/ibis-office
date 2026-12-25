@@ -33,9 +33,14 @@ const PALETTE: [u32; 64] = [
 const THEME_ORDER: [&str; 12] =
     ["lt1", "dk1", "lt2", "dk2", "accent1", "accent2", "accent3", "accent4", "accent5", "accent6", "hlink", "folHlink"];
 
-/// Built-in number formats (the Japanese locale's).
+/// Built-in number formats (the Japanese locale's: what a format code is written back as, `builtin_format_id`).
 pub(crate) fn builtin_format(id: i64) -> Option<&'static str> {
     u32::try_from(id).ok().and_then(ibis_calc::numfmt::builtin)
+}
+
+/// A built-in number format as the region in use shows it (#477: the currency formats 5 to 8, 42 and 44 are the region's currency).
+pub(crate) fn builtin_format_in_region(id: i64) -> Option<String> {
+    u32::try_from(id).ok().and_then(|id| ibis_calc::numfmt::builtin_in(id, &ibis_calc::region::current())).map(|c| c.into_owned())
 }
 
 /// The built-in format id of a format code, if it is one.
@@ -63,11 +68,12 @@ impl<'t> SheetColors<'t> {
     /// The font a scheme font (`<scheme val="minor|major"/>`) is shown in:
     /// Excel in Japanese shows the theme's Japanese font for the whole
     /// text (Calibri with the scheme comes out in 游ゴシック, as the PDFs of
-    /// Excel for Mac show).
+    /// Excel for Mac show); in another East Asian language, the theme's font
+    /// of that language's script (GitHub #491: the UI's language for Office's).
     pub(crate) fn scheme_font(&self, scheme: &str) -> Option<&str> {
         match scheme {
-            "minor" => self.theme.japanese_font(false),
-            "major" => self.theme.japanese_font(true),
+            "minor" => self.theme.ui_east_asian_font(false),
+            "major" => self.theme.ui_east_asian_font(true),
             _ => None,
         }
     }
@@ -566,7 +572,7 @@ pub(crate) fn read_styles(root: Option<Node>, colors: &SheetColors) -> Styles {
             style.formula_hidden = attr_bool(p, "hidden").unwrap_or(false);
         }
         let id = attr_i64(xf, "numFmtId").unwrap_or(0);
-        let number_format = number_formats.get(&id).cloned().or_else(|| builtin_format(id).map(str::to_string)).unwrap_or_else(|| "General".into());
+        let number_format = number_formats.get(&id).cloned().or_else(|| builtin_format_in_region(id)).unwrap_or_else(|| "General".into());
         style.number_format = number_format;
 
         let has_flag = |name: &str, has_content: bool| {
@@ -702,6 +708,7 @@ fn read_scenarios(root: Node) -> Option<ibis_doc_model::SheetScenarios> {
 }
 
 pub(crate) fn read_custom_workbook_views(root: Node) -> Vec<ibis_doc_model::CustomWorkbookView> {
+    let sheet_ids: Vec<i64> = child(root, "sheets").into_iter().flat_map(|s| children(s, "sheet")).filter_map(|s| attr_i64(s, "sheetId")).collect();
     child(root, "customWorkbookViews")
         .into_iter()
         .flat_map(|w| children(w, "customWorkbookView"))
@@ -710,7 +717,7 @@ pub(crate) fn read_custom_workbook_views(root: Node) -> Vec<ibis_doc_model::Cust
             let guid = attr(v, "guid").unwrap_or_default().to_string();
             let include_print_settings = attr_bool(v, "includePrintSettings").unwrap_or(true);
             let include_hidden = attr_bool(v, "includeHiddenRowCol").unwrap_or(true);
-            let active_sheet_index = attr_i64(v, "activeSheetId").map_or(0, |id| (id.max(1) - 1) as usize);
+            let active_sheet_index = attr_i64(v, "activeSheetId").and_then(|id| sheet_ids.iter().position(|&s| s == id)).unwrap_or(0);
             ibis_doc_model::CustomWorkbookView {
                 name,
                 guid,
@@ -758,7 +765,7 @@ pub(crate) fn read_custom_sheet_views(root: Node) -> Vec<ibis_doc_model::CustomS
             let active_cell = selection.and_then(|s| attr(s, "activeCell")).and_then(cell_ref);
             let selection_range = selection.and_then(|s| attr(s, "sqref")).and_then(parse_range);
             let print = if child(v, "pageSetUp").is_some() || child(v, "pageSetup").is_some() || child(v, "pageMargins").is_some() || child(v, "headerFooter").is_some() || child(v, "printOptions").is_some() {
-                Some(read_print(v, attr_bool(v, "showGridLines").unwrap_or(true)))
+                Some(read_print(v))
             } else {
                 None
             };
@@ -1355,6 +1362,11 @@ pub(crate) fn decode_xstring(s: &str) -> String {
         i += ch.len_utf8();
     }
     out
+}
+
+/// The name of a table's column as its attribute writes it: a line break of the heading is `_x000a_` there.
+pub(crate) fn encode_column_name(s: &str) -> String {
+    encode_xstring(s).replace('\t', "_x0009_").replace('\n', "_x000a_").replace('\r', "_x000d_")
 }
 
 /// Text encoded as SpreadsheetML escapes it (`ST_Xstring`):
@@ -2572,7 +2584,7 @@ pub(crate) async fn read_sheet_staged(root: Node<'_, '_>, styles: &Styles, strin
         }
         None => (None, None),
     };
-    let print = read_print(root, grid_lines);
+    let print = read_print(root);
     // Text that runs on past its cell over the empty cells beside it is printed
     // as far as it reaches on the page, so the sheet's extent includes those
     // columns without adding a new page across for overflowing text alone.
@@ -2708,6 +2720,7 @@ pub(crate) async fn read_sheet_staged(root: Node<'_, '_>, styles: &Styles, strin
         printed_text_extra: Default::default(),
         printed_kerned: Default::default(),
         printed_font_sizes: Default::default(),
+        printed_rows_at_limit: Default::default(),
         printed_scale_s: Default::default(),
         row_ids: Default::default(),
         column_ids: Default::default(),
@@ -2777,7 +2790,7 @@ fn read_sparklines(root: Node, colors: &SheetColors) -> Vec<ibis_doc_model::Spar
                     let at = child(s, "sqref")?.text()?.trim();
                     let (column, row) = cell_ref(at)?;
                     let (sheet, area) = match f.rsplit_once('!') {
-                        Some((sh, a)) => (Some(sh.trim_matches('\'').replace("''", "'")), a),
+                        Some((sh, a)) => (Some(ibis_calc::formula::unquote_sheet(sh)), a),
                         None => (None, f),
                     };
                     let data = parse_range(&area.replace('$', ""))?;
@@ -2858,7 +2871,7 @@ pub(crate) fn apply_tables(sheet: &mut Sheet, table_xmls: &[&str], dxfs: &[ibis_
             columns: child(root, "tableColumns")
                 .into_iter()
                 .flat_map(|tc| children(tc, "tableColumn"))
-                .map(|col| attr(col, "name").unwrap_or_default().to_string())
+                .map(|col| decode_xstring(attr(col, "name").unwrap_or_default()))
                 .collect(),
             totals: {
                 let totals: Vec<ibis_doc_model::TableTotal> = child(root, "tableColumns")
@@ -3283,7 +3296,7 @@ fn reference_at(chars: &[char], start: usize, rows: i64, columns: i64) -> Option
 /// How a worksheet is printed. Without a `pageSetup`, it goes on A4 (the
 /// Japanese locale's paper); with one that names no paper, on the region's paper in Excel for
 /// Windows (A4 in Japan), on Letter (the format's default) elsewhere.
-fn read_print(root: Node, show_grid_lines: bool) -> SheetPrint {
+fn read_print(root: Node) -> SheetPrint {
     let mut print = SheetPrint::default();
     let number = |n: Node, name: &str| attr(n, name).and_then(|v| v.parse::<f64>().ok());
     let inches = |v: f64| (v * EMU_PER_INCH as f64).round() as Emu;
@@ -3357,7 +3370,9 @@ fn read_print(root: Node, show_grid_lines: bool) -> SheetPrint {
     }
     if let Some(o) = child(root, "printOptions") {
         print.centered = (attr_bool(o, "horizontalCentered").unwrap_or(false), attr_bool(o, "verticalCentered").unwrap_or(false));
-        print.grid_lines = attr_bool(o, "gridLines").unwrap_or_else(|| attr_bool(o, "gridLinesSet") == Some(false) && show_grid_lines);
+        // Excel prints the grid only when `gridLines` is on: `gridLinesSet` and the view's `showGridLines` do not print it (Microsoft 365
+        // for Windows, all 20 combinations of test/fixtures/issue464: GitHub issue #464).
+        print.grid_lines = attr_bool(o, "gridLines").unwrap_or(false);
         print.headings = attr_bool(o, "headings").unwrap_or(false);
     }
     if let Some(hf) = child(root, "headerFooter") {
@@ -3736,14 +3751,14 @@ mod tests {
     fn print_setup() {
         let xml = r#"<worksheet><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><printOptions horizontalCentered="1"/><pageMargins left="0.25" right="0.25" top="0.75" bottom="0.75" header="0.3" footer="0.3"/><pageSetup paperSize="9" orientation="landscape" fitToHeight="0"/><rowBreaks count="1"><brk id="40" max="16383" man="1"/></rowBreaks></worksheet>"#;
         let doc = roxmltree::Document::parse(xml).unwrap();
-        let print = read_print(doc.root_element(), true);
+        let print = read_print(doc.root_element());
         assert_eq!(print.page_size(), (297 * 36_000, 210 * 36_000));
         assert_eq!(print.fit_to, Some((1, 0)));
         assert_eq!(print.margins[0], EMU_PER_INCH / 4);
         assert_eq!(print.centered, (true, false));
         assert_eq!(print.row_breaks, vec![40]);
         let doc = roxmltree::Document::parse("<worksheet/>").unwrap();
-        assert_eq!(read_print(doc.root_element(), true), SheetPrint::default());
+        assert_eq!(read_print(doc.root_element()), SheetPrint::default());
     }
 
     #[test]
@@ -3759,7 +3774,7 @@ mod tests {
             </headerFooter>
         </worksheet>"#;
         let doc = roxmltree::Document::parse(xml).unwrap();
-        let print = read_print(doc.root_element(), true);
+        let print = read_print(doc.root_element());
         assert_eq!(print.paper, SheetPrint::HAGAKI);
         assert_eq!(print.scale, 75);
         assert!(print.over_then_down);
@@ -3786,7 +3801,7 @@ mod tests {
         let bytes = xml_doc.to_bytes();
         let serialized = std::str::from_utf8(&bytes).unwrap();
         let doc2 = roxmltree::Document::parse(serialized).unwrap();
-        let print2 = read_print(doc2.root_element(), true);
+        let print2 = read_print(doc2.root_element());
         assert_eq!(print, print2);
     }
 

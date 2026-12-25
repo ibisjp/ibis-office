@@ -149,9 +149,12 @@ fn follows() {
     let at = |s: &mut Scenario, i: usize| s.update(|e, w, cx| with_format!(e, bounds_for_range(e, i..i + 1, Default::default(), w, cx))).expect("a rectangle");
     let (first, last) = (at(&mut s, 0), at(&mut s, n - 1));
     assert!(last.origin.x > first.origin.x || last.origin.y > first.origin.y, "the last character is after the first: {first:?} {last:?}");
-    // The page is centred in the window: a narrower window moves the rectangle sideways; scrolling moves it up the screen by what the page moved.
+    // The page is centred in the window: a narrower window moves the rectangle sideways; scrolling moves it up the screen by what the page moved. (The page is 794 px wide at
+    // 100 %, 96 px/in, #431: both windows have room round it, or the page is put at the window's edge.)
+    s.size(1600.0, 720.0);
+    s.settle();
     let x_wide = f32::from(at(&mut s, n - 1).origin.x);
-    s.size(900.0, 720.0);
+    s.size(1200.0, 720.0);
     s.settle();
     let x_narrow = f32::from(at(&mut s, n - 1).origin.x);
     assert!((x_wide - x_narrow).abs() > 20.0, "the rectangle follows the window's width: {x_wide} then {x_narrow}");

@@ -89,13 +89,14 @@ pub fn undo_all_and_redo(s: &mut Scenario) {
     let end = s.with(|e, _| e.presentation().slides.clone());
     let mut steps = 0;
     while s.with(|e, _| e.document.can_undo()) {
-        s.key("cmd-z");
+        s.key_without_settle("cmd-z");
         steps += 1;
         assert!(steps < 500, "undo does not end");
     }
     for _ in 0..steps {
-        s.key("cmd-shift-z");
+        s.key_without_settle("cmd-shift-z");
     }
+    s.settle();
     assert!(s.with(|e, _| e.presentation().slides == end), "redoing everything gives the end again");
 }
 
@@ -253,8 +254,8 @@ pub(crate) fn move_resize_and_rotate() {
     let moved = s.with(|e, _| e.slide().shapes[1].frame);
     assert!(moved.x > before.x && moved.y > before.y, "{before:?} → {moved:?}");
     s.key("right");
-    // An arrow moves a shape by one screen pixel (PowerPoint, measured in #327 T13; ibisOffice draws a point as a pixel at 100%, so 12 700 EMU) over the zoom, not by a fixed 72 000 EMU.
-    let step = s.with(|e, _| (12_700.0 / f64::from(e.current_zoom())).round() as i64);
+    // An arrow moves a shape by one screen pixel (PowerPoint, measured in #327 T13; 96 px/in on Windows/Linux/Web, 72 px/in on Mac, #431) over the zoom, not by a fixed 72 000 EMU.
+    let step = s.with(|e, _| (ibis_doc_model::EMU_PER_INCH as f64 / (f64::from(e.px_per_inch_at_100()) * f64::from(e.current_zoom()))).round() as i64);
     assert_eq!(s.with(|e, _| e.slide().shapes[1].frame.x), moved.x + step);
     // The bottom-right handle makes it bigger.
     let corner = s.with(|e, _| {
@@ -2986,7 +2987,7 @@ pub(crate) fn copy_format_of_a_shape() {
     assert_ne!(look(&mut s, a), look(&mut s, b), "one Undo takes it back");
 }
 
-/// Option+ドラッグ: 図形の複製を、ドラッグした先に置く（元の図形は動かない）。元に戻せる。
+/// Option+ドラッグ（Windows・Linux は Ctrl+ドラッグ）: 図形の複製を、ドラッグした先に置く（元の図形は動かない）。元に戻せる。
 pub(crate) fn option_drag_copies_the_shape() {
     let mut s = Scenario::open("test/editing/pptx-plan.pptx");
     s.menu("view.sidebar"); // Placed by the layout with the right pane.
@@ -2996,7 +2997,9 @@ pub(crate) fn option_drag_copies_the_shape() {
     s.update(|e, _, _| e.set_selection(vec![id]));
     let from = s.at(EmuPoint::new(frame.x + frame.width / 2, frame.y + frame.height / 2));
     let to = (from.0 + 60.0, from.1 + 40.0);
-    s.drag_with(from, to, gpui_kit::Modifiers { alt: true, ..Default::default() });
+    // The copy key: Option on a Mac, Ctrl elsewhere (as PowerPoint, #478).
+    let mac = cfg!(target_os = "macos");
+    s.drag_with(from, to, gpui_kit::Modifiers { alt: mac, control: !mac, ..Default::default() });
     assert_eq!(s.shapes(), before + 1, "a copy is made");
     assert_eq!(s.with(|e, _| e.slide().shape(id).map(|sh| sh.frame)), Some(frame), "the original stays");
     let copy = s.with(|e, _| e.selected_ids());
@@ -8577,6 +8580,9 @@ pub(crate) fn find_text_options() {
     s.key("escape");
     let original = s.with(|e, _| e.presentation().slides.clone());
     s.menu("edit.find-replace"); s.type_text("CAT");
+    // Match case starts off, as in PowerPoint (#458 T20): on, the one CAT; off again, all six.
+    assert_eq!(s.with(|e, cx| e.pptx_find_matches(cx).len()), 6);
+    s.menu("pptx.find-case");
     assert_eq!(s.with(|e, cx| e.pptx_find_matches(cx).len()), 1);
     s.menu("pptx.find-case");
     assert_eq!(s.with(|e, cx| e.pptx_find_matches(cx).len()), 6);
@@ -9086,12 +9092,50 @@ pub(crate) fn gradient_stop_count_on_reopened_source() {
 pub(crate) fn custom_pattern_all_presets_targets_and_conflicts() {
     use ibis_doc_model::{AutoShape,Color,Command,EmuRect,Geometry,Rgb,Shape,Table,TextBody,TextStyle};
     let fg=Color {rgb:Rgb(0x12ABCD),alpha: ibis_doc_model::Alpha::from_ooxml(37_500), theme: None };let bg=Color {rgb:Rgb(0xFEDCBA),alpha: ibis_doc_model::Alpha::from_ooxml(25_000), theme: None };
-    let mut s=Scenario::open("test/editing/pptx-plan.pptx");s.update(|e,_,cx| {let mut auto=AutoShape::new(Geometry::Rect,Fill::Pattern {preset:"pct25".into(),foreground:fg,background:bg},None);auto.text=Some(TextBody::plain("pattern target",TextStyle::default()));let id=e.document.ids().new_shape_id();e.insert_shape(Shape::new(id,EmuRect::new(500_000,500_000,2_000_000,1_000_000),ShapeKind::Auto(auto)),cx);let id=e.document.ids().new_shape_id();e.insert_shape(Shape::new(id,EmuRect::new(4_000_000,2_000_000,3_000_000,1_200_000),ShapeKind::Table(Box::new(Table::new_grid(2,2,3_000_000,1_200_000)))),cx);});s.save_as("../pptx-pattern-custom-base.pptx");drop(s);
+    let mut s=Scenario::open("test/editing/pptx-plan.pptx");s.update_without_settle(|e,_,cx| {let mut auto=AutoShape::new(Geometry::Rect,Fill::Pattern {preset:"pct25".into(),foreground:fg,background:bg},None);auto.text=Some(TextBody::plain("pattern target",TextStyle::default()));let id=e.document.ids().new_shape_id();e.insert_shape(Shape::new(id,EmuRect::new(500_000,500_000,2_000_000,1_000_000),ShapeKind::Auto(auto)),cx);let id=e.document.ids().new_shape_id();e.insert_shape(Shape::new(id,EmuRect::new(4_000_000,2_000_000,3_000_000,1_200_000),ShapeKind::Table(Box::new(Table::new_grid(2,2,3_000_000,1_200_000)))),cx);});s.save_as("../pptx-pattern-custom-base.pptx");drop(s);
     let mut s=Scenario::open("target/scenario/pptx-pattern-custom-base.pptx");let own=s.shapes()-2;let table=s.shapes()-1;s.click_shape(own);
-    let colors=|s:&mut Scenario,values:[[&str;2];2]|s.update(|e,w,cx| {let p=e.shape_edit.gradient_panel.as_ref().unwrap();assert!(p.pattern.is_some());assert_eq!(p.stops.len(),2);let rows=p.stops.clone();for (row,values) in rows.iter().zip(values) {for (f,v) in row.iter().skip(1).zip(values) {f.update(cx,|f,cx|f.set_value(v,w,cx));}}});
+    let colors=|s:&mut Scenario,values:[[&str;2];2]|s.update_without_settle(|e,w,cx| {let p=e.shape_edit.gradient_panel.as_ref().unwrap();assert!(p.pattern.is_some());assert_eq!(p.stops.len(),2);let rows=p.stops.clone();for (row,values) in rows.iter().zip(values) {for (f,v) in row.iter().skip(1).zip(values) {f.update(cx,|f,cx|f.set_value(v,w,cx));}}});
+    let press_fast=|s:&mut Scenario,id:&str| {
+        s.draw_once();
+        if let Some(b)=crate::shell::scenario::button_probe::bounds(id) {
+            let center=gpui_kit::point(b.origin.x+b.size.width/2.,b.origin.y+b.size.height/2.);
+            s.dispatch_without_drawing(Scenario::tap_events(center));
+        } else {
+            press_panel_button(s,id);
+        }
+    };
+    let save_fast=|s:&mut Scenario,name:&str| {
+        let target=s.dir().join(name);
+        if let Some(folder)=target.parent() { std::fs::create_dir_all(folder).expect("the folder to save in"); }
+        // save-entry-ok: the scenario driver writes a file for a test; same path as Scenario::save_as without an extra GPU settle
+        s.update_without_settle(|e,window,_|e.save_to(target,window)).unwrap_or_else(|err|panic!("saving failed: {err}"));
+    };
+    let menu_fast=|s:&mut Scenario,id:&str| {
+        let handler=s.with(|e,_| {let mut menus=e.menus();let item=menus.find_mut(id).unwrap_or_else(||panic!("no menu item {id}"));assert!(item.enabled(),"menu item {id} is disabled");item.handler.clone().expect("an enabled item has a handler")});
+        s.update_without_settle(|e,w,cx|handler(e,w,cx));
+    };
     let choices=super::gradient_panel::PATTERN_CHOICES;assert_eq!(choices.len(),54);assert_eq!(choices.iter().map(|c|c.1).collect::<std::collections::HashSet<_>>().len(),54);
-    for &(_id,preset,_) in choices {s.menu("pptx.fill.custom-pattern");assert_eq!(s.menu_state("pptx.gradient.add"),Some((false,false)));s.key("cmd-a");s.type_text("#12aBcD");assert_eq!(s.with(|e,cx|e.shape_edit.gradient_panel.as_ref().unwrap().stops[0][1].read(cx).value().to_string()),"#12aBcD");colors(&mut s,[["#12aBcD","62.5"],["#fedcba","75"]]);s.update(|e,_,cx|e.set_pattern_preset(preset,cx));assert_eq!(s.with(|e,_|e.shape_edit.gradient_panel.as_ref().unwrap().pattern.clone()).as_deref(),Some(preset),"the chosen pattern is on");let before=s.with(|e,_|e.slide().shapes[own].clone());let mut changed=before.clone();let ShapeKind::Auto(a)=&mut changed.kind else {panic!("auto")};a.fill=Fill::Pattern {preset:preset.into(),foreground:fg,background:bg};press_panel_button(&mut s,"pptx-gradient-apply");assert_eq!(s.with(|e,_|e.slide().shapes[own].clone()),changed);s.key("cmd-z");assert_eq!(s.with(|e,_|e.slide().shapes[own].clone()),before);s.key("cmd-shift-z");s.save_as(&format!("pattern-{preset}.pptx"));assert_eq!(s.reopen().slides[0].shapes[own].kind,changed.kind);}
-    for values in [[["ABCDE","0"],["FFFFFF","0"]],[["GGHHII","0"],["FFFFFF","0"]],[["000000","NaN"],["FFFFFF","0"]],[["000000","-1"],["FFFFFF","0"]],[["000000","101"],["FFFFFF","0"]],[["000000","0"],["ABCDEF","inf"]],[["000000","0"],["ABCDEF","-1"]]] {s.menu("pptx.fill.custom-pattern");colors(&mut s,values);let before=s.with(|e,_|e.presentation().clone());press_panel_button(&mut s,"pptx-gradient-apply");assert_eq!(s.with(|e,_|e.presentation().clone()),before);assert!(s.with(|e,_|e.shape_edit.gradient_panel.is_some()));press_panel_button(&mut s,"pptx-gradient-cancel");}
+    {
+        let _probe=crate::shell::scenario::button_probe::Probe::new();
+        for &(_id,preset,_) in choices {
+            menu_fast(&mut s,"pptx.fill.custom-pattern");
+            assert_eq!(s.menu_state("pptx.gradient.add"),Some((false,false)));
+            s.key_without_drawing("cmd-a");
+            s.type_text_without_drawing("#12aBcD");
+            assert_eq!(s.with(|e,cx|e.shape_edit.gradient_panel.as_ref().unwrap().stops[0][1].read(cx).value().to_string()),"#12aBcD");
+            colors(&mut s,[["#12aBcD","62.5"],["#fedcba","75"]]);
+            s.update_without_settle(|e,_,cx|e.set_pattern_preset(preset,cx));
+            assert_eq!(s.with(|e,_|e.shape_edit.gradient_panel.as_ref().unwrap().pattern.clone()).as_deref(),Some(preset),"the chosen pattern is on");
+            let before=s.with(|e,_|e.slide().shapes[own].clone());let mut changed=before.clone();let ShapeKind::Auto(a)=&mut changed.kind else {panic!("auto")};a.fill=Fill::Pattern {preset:preset.into(),foreground:fg,background:bg};
+            press_fast(&mut s,"pptx-gradient-apply");
+            assert_eq!(s.with(|e,_|e.slide().shapes[own].clone()),changed);
+            s.key_without_settle("cmd-z");assert_eq!(s.with(|e,_|e.slide().shapes[own].clone()),before);
+            s.key_without_settle("cmd-shift-z");
+            save_fast(&mut s,&format!("pattern-{preset}.pptx"));
+            assert_eq!(s.reopen().slides[0].shapes[own].kind,changed.kind);
+        }
+        for values in [[["ABCDE","0"],["FFFFFF","0"]],[["GGHHII","0"],["FFFFFF","0"]],[["000000","NaN"],["FFFFFF","0"]],[["000000","-1"],["FFFFFF","0"]],[["000000","101"],["FFFFFF","0"]],[["000000","0"],["ABCDEF","inf"]],[["000000","0"],["ABCDEF","-1"]]] {menu_fast(&mut s,"pptx.fill.custom-pattern");colors(&mut s,values);let before=s.with(|e,_|e.presentation().clone());press_fast(&mut s,"pptx-gradient-apply");assert_eq!(s.with(|e,_|e.presentation().clone()),before);assert!(s.with(|e,_|e.shape_edit.gradient_panel.is_some()));press_fast(&mut s,"pptx-gradient-cancel");}
+    }
     s.menu("pptx.fill.custom-pattern");s.update(|e,_,cx| {let slide=e.current_slide;let shape=e.slide().shapes[own].id;let frame=e.slide().shapes[own].frame.translated(127_000,0);e.run(vec![Command::SetFrame { slide, frames: vec![(shape, frame)], with_attached: true }],cx);});let altered=s.with(|e,_|e.presentation().clone());press_panel_button(&mut s,"pptx-gradient-apply");assert_eq!(s.with(|e,_|e.presentation().clone()),altered);assert!(s.with(|e,_|e.shape_edit.gradient_panel.is_some()));press_panel_button(&mut s,"pptx-gradient-cancel");s.key("cmd-z");
     s.double_click_shape(own);s.menu("pptx.fill.custom-pattern");s.update(|e,_,cx|e.input_mark("未確定",cx));let marked=s.with(|e,_|e.edited_body().unwrap().clone());press_panel_button(&mut s,"pptx-gradient-apply");assert_eq!(s.with(|e,_|e.edited_body().unwrap().clone()),marked);assert!(s.with(|e,_|e.text_editing().unwrap().marked.is_some()));press_panel_button(&mut s,"pptx-gradient-cancel");s.update(|e,w,cx| {e.input_mark("",cx);e.end_text_edit(w,cx);});
     s.menu("pptx.background.custom-pattern");colors(&mut s,[["12ABCD","62.5"],["FEDCBA","75"]]);s.update(|e,_,cx|e.set_pattern_preset("sphere",cx));let expected=Fill::Pattern {preset:"sphere".into(),foreground:fg,background:bg};let before=s.with(|e,_|e.slide().background.clone());press_panel_button(&mut s,"pptx-gradient-apply");assert_eq!(s.with(|e,_|e.slide().background.clone()),expected);s.key("cmd-z");assert_eq!(s.with(|e,_|e.slide().background.clone()),before);s.key("cmd-shift-z");s.save_as("pattern-background.pptx");assert_eq!(s.reopen().slides[0].background,expected);
@@ -10703,6 +10747,37 @@ pub(crate) fn slideshow_laser_and_pen() {
     assert!(s.with(|e, _| e.slideshow().is_none()));
 }
 
+/// The show's keys that are a command of the window too where Ctrl is its key (Print, Save): the pen and the slides at a glance in the show, on every system (on Linux Ctrl+P
+/// printed), and the zoom's three. Print is Print again when the show is over.
+pub(crate) fn slideshow_control_keys_are_the_shows() {
+    use crate::slideshow::PointerMode;
+    let printing = |s: &mut Scenario| s.with(|e, _| e.dialog.active && e.dialog.key == Some("print_panel"));
+    let mut s = Scenario::open("test/editing/pptx-plan.pptx");
+    s.key(if cfg!(target_os = "macos") { "cmd-shift-enter" } else { "f5" });
+    s.key("ctrl-p");
+    assert_eq!(s.with(|e, _| e.slideshow().map(|show| show.pointer_mode)), Some(PointerMode::Pen), "Ctrl+P is the pen");
+    assert!(!printing(&mut s), "and does not print");
+    s.key("ctrl-a");
+    for open in [true, false] {
+        s.key("ctrl-s");
+        assert_eq!(s.with(|e, _| e.slideshow().map(|show| show.grid_open)), Some(open), "Ctrl+S is the slides at a glance");
+    }
+    let zoom = |s: &mut Scenario| s.with(|e, _| e.slideshow().expect("the show").zoom);
+    s.key("ctrl-=");
+    let near = zoom(&mut s);
+    assert!(near > 1.0, "Ctrl+= is nearer: {near}");
+    s.key("ctrl-=");
+    s.key("ctrl--");
+    assert!((zoom(&mut s) - near).abs() < 0.01, "Ctrl+- is a step back: {}", zoom(&mut s));
+    s.key("ctrl-0");
+    assert_eq!(zoom(&mut s), 1.0, "Ctrl+0 is the whole slide");
+    s.key("escape");
+    assert!(s.with(|e, _| e.slideshow().is_none()), "the show is over");
+    s.key("secondary-p");
+    s.settle();
+    assert!(printing(&mut s), "out of the show the same key prints");
+}
+
 /// スライドショー中のインク注釈保持（PPTX-INK-012）:
 /// スライドショー中にペン・蛍光ペンで描いたインクストロークをスライドショー終了時に保持（Keep）し、
 /// スライド上にフリーハンド図形として変換・保存・再読込・Undo/Redo、および破棄（Discard）の動作を検証。
@@ -11862,7 +11937,6 @@ pub(crate) fn mark_as_final_and_read_only_presentation() {
     // 1. 初期状態: 最終版・読取専用推奨ともに false, 情報バーなし
     assert!(!s.with(|e, _| e.is_pptx_mark_as_final()), "initially not mark as final");
     assert!(!s.with(|e, _| e.is_pptx_read_only_recommended()), "initially not read only recommended");
-    assert!(!s.with(|e, _| e.is_pptx_read_only_dismissed()), "initially not dismissed");
     assert!(s.update(|e, _, cx| e.render_infobar(cx)).is_none(), "no infobar initially");
 
     let initial_slides = s.with(|e, _| e.presentation().slides.len());
@@ -11903,21 +11977,11 @@ pub(crate) fn mark_as_final_and_read_only_presentation() {
     s.menu("pptx.read-only-recommended");
     assert!(s.with(|e, _| e.is_pptx_read_only_recommended()), "read only recommended enabled");
     assert!(s.with(|e, _| e.presentation().read_only_recommended), "model read only recommended enabled");
-    assert!(!s.with(|e, _| e.is_pptx_read_only_dismissed()), "not dismissed initially");
-    assert!(s.update(|e, _, cx| e.render_infobar(cx)).is_some(), "read only infobar shown");
-
-    // 読取専用推奨（未解除）状態での編集ガード
+    // #460 (R16, the C plan): set in the open window, the setting takes effect the next time the presentation is opened: no bar in this
+    // window, and it is edited (the bar that stops the edits of a presentation opened so: `shell::issue460_t11`).
+    assert!(s.update(|e, _, cx| e.render_infobar(cx)).is_none(), "no bar in the window the setting was made in");
     s.menu("pptx.new-slide");
-    assert_eq!(s.with(|e, _| e.presentation().slides.len()), initial_slides, "new slide is blocked while read only recommended is active");
-
-    // 「編集を有効にする」（dismiss_pptx_read_only）
-    s.update(|e, _, cx| e.dismiss_pptx_read_only(cx));
-    assert!(s.with(|e, _| e.is_pptx_read_only_dismissed()), "read only dismissed");
-    assert!(s.update(|e, _, cx| e.render_infobar(cx)).is_none(), "read only infobar dismissed");
-
-    // 解除後は編集できること（スライド追加）
-    s.menu("pptx.new-slide");
-    assert_eq!(s.with(|e, _| e.presentation().slides.len()), initial_slides + 1, "new slide succeeds after dismiss_pptx_read_only");
+    assert_eq!(s.with(|e, _| e.presentation().slides.len()), initial_slides + 1, "new slide succeeds in the window the setting was made in");
 
     // スライド追加を戻す
     s.key("cmd-z");
@@ -11949,8 +12013,9 @@ pub(crate) fn mark_as_final_and_read_only_presentation() {
     });
     assert!(s2.with(|e, _| e.is_pptx_mark_as_final()));
     assert!(s2.with(|e, _| e.is_pptx_read_only_recommended()));
-    assert!(!s2.with(|e, _| e.is_pptx_read_only_dismissed()), "newly opened editor has read-only not dismissed");
-    assert!(s2.update(|e, _, cx| e.render_infobar(cx)).is_some(), "infobar rendered in new editor");
+    // (The bar of 「常に読み取り専用で開く」 is put up by the openers, `open_read`: `shell::issue460_t10`; `load` alone puts up none.)
+    assert!(!s2.with(|e, _| e.read_only_bar), "load alone puts up no bar of 「常に読み取り専用で開く」");
+    assert!(s2.update(|e, _, cx| e.render_infobar(cx)).is_some(), "infobar rendered in new editor (marked as final)");
 }
 
 /// 書き込みパスワード (REVIEW-014): 設定して保存すると、開き直したファイルは、パスワードを
@@ -16252,6 +16317,8 @@ mod issue218_20261115;
 mod issue219_20261115;
 #[path="issue224_sound.rs"]
 mod issue224_sound;
+#[path="issue497_video_redraw.rs"]
+mod issue497_video_redraw;
 #[path="notes_pane_20261111.rs"]
 mod notes_pane_20261111;
 #[path="picture_shadow_20261112.rs"]
@@ -16377,6 +16444,7 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
         ("pptx::slideshow_zoom_and_pan", slideshow_zoom_and_pan),
         ("pptx::slideshow_all_slides_grid", slideshow_all_slides_grid),
         ("pptx::slideshow_laser_and_pen", slideshow_laser_and_pen),
+        ("pptx::slideshow_control_keys_are_the_shows", slideshow_control_keys_are_the_shows),
         ("pptx::slideshow_keep_ink_annotations", slideshow_keep_ink_annotations),
         ("pptx::shape_alt_text", shape_alt_text),
         ("pptx::animation_motion_path", animation_motion_path),
@@ -16692,6 +16760,7 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
     all.extend(binding_mixed::all());
     all.extend(web_issues::all());
     all.extend(issue389_theme_shapes::all());
+    all.extend(issue497_video_redraw::all());
     all.extend(issue84::all());
     all.extend(animation_window::all());
     all.extend(zoom_20261105::all());
@@ -17964,9 +18033,9 @@ pub(crate) fn photo_album_create_and_round_trip() {
     for (_sh, pic) in &pic_shapes {
         assert!(pic.effects.grayscale, "grayscale applied when bw=true");
         assert!(
-            matches!(&pic.geometry, Some(ibis_doc_model::Geometry::RoundRect { .. })),
+            matches!(&pic.cut_to(), Some(ibis_doc_model::Geometry::RoundRect { .. })),
             "frameStyle2 uses roundRect geometry: {:?}",
-            pic.geometry
+            pic.cut_to()
         );
     }
 
@@ -22275,7 +22344,7 @@ pub(crate) fn context_menu_find_math_ink_and_replace_fonts() {
     s.update(|e, w, cx| {
         let entries = e.find_panel_context_menu_entries(None, cx);
         let mc = crate::shell::scenario::find_item(&entries, "pptx.find.match-case").unwrap();
-        assert!(mc.checked);
+        assert!(!mc.checked, "match case starts off, as in PowerPoint (#458 T20)");
         (mc.handler.as_ref().unwrap())(e, w, cx);
         let ww = crate::shell::scenario::find_item(&entries, "pptx.find.whole-words").unwrap();
         assert!(!ww.checked);
@@ -22283,13 +22352,13 @@ pub(crate) fn context_menu_find_math_ink_and_replace_fonts() {
     });
     assert!(s.with(|e, _| {
         let f = e.shape_edit.find.as_ref().unwrap();
-        !f.match_case && f.whole_word
+        f.match_case && f.whole_word
     }));
     // オプションを戻して「次へ (_shell.next)」を実行
     s.update(|e, w, cx| {
         let entries = e.find_panel_context_menu_entries(None, cx);
         let mc = crate::shell::scenario::find_item(&entries, "pptx.find.match-case").unwrap();
-        assert!(!mc.checked);
+        assert!(mc.checked);
         (mc.handler.as_ref().unwrap())(e, w, cx);
         let ww = crate::shell::scenario::find_item(&entries, "pptx.find.whole-words").unwrap();
         assert!(ww.checked);

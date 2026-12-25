@@ -872,6 +872,7 @@ pptx.timing-panel.transition-timing-slide-index	Время перехода сл
 pptx.copy-slide	Копировать слайд
 pptx.cut-slide	Вырезать слайд
 pptx.paste-slide	Вставить слайд
+pptx.paste-picture	Рисунок
 xlsx.new-note	Новая заметка
 xlsx.note-edit	Изменить заметку
 xlsx.note-delete	Удалить заметку
@@ -1037,6 +1038,16 @@ pptx.theme-panel.heading-font-latin	Шрифт заголовков (латин�
 pptx.theme-panel.heading-font-east-asian	Шрифт заголовков (восточноазиатский)
 pptx.theme-panel.body-font-latin	Шрифт основного текста (латиница)
 pptx.theme-panel.body-font-east-asian	Шрифт основного текста (восточноазиатский)
+pptx.theme-panel.heading-font-complex	Шрифт заголовков (сложные системы письма)
+pptx.theme-panel.body-font-complex	Шрифт основного текста (сложные системы письма)
+pptx.theme-fonts	Шрифты темы
+pptx.theme-fonts.office	Office (Aptos)
+pptx.theme-fonts.calibri	Office 2007–2022 (Calibri)
+pptx.theme-fonts.arial	Arial
+pptx.theme-fonts.times	Times New Roman
+pptx.theme-fonts.century-gothic	Century Gothic
+pptx.theme-fonts.meiryo	Meiryo
+pptx.theme-fonts.customize	Настроить шрифты…
 pptx.theme-panel.theme-colors-fonts	Цвета и шрифты темы
 chart.type.column	Гистограмма с группировкой
 chart.type.column-stacked	Гистограмма с накоплением
@@ -1261,9 +1272,6 @@ pptx.infobar.final.edit-anyway	Все равно редактировать
 pptx.infobar.legacy.title	[Режим совместимости] (PowerPoint 97–2003)
 pptx.infobar.legacy.message	Эта презентация открыта в старом формате (режим совместимости). Преобразуйте ее в текущий формат, чтобы использовать все новые возможности.
 pptx.infobar.legacy.convert	Преобразовать в последний формат
-pptx.infobar.readonly.title	Рекомендуется только чтение
-pptx.infobar.readonly.message	Автор рекомендует открыть эту презентацию только для чтения, если вам не нужно вносить изменения.
-pptx.infobar.readonly.enable-editing	Разрешить редактирование
 pptx.properties-panel.presentation-properties	Свойства презентации
 pptx.properties-panel.slides	Слайды
 pptx.properties-panel.shapes	Фигуры

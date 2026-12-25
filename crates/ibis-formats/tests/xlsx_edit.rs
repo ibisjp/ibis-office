@@ -4276,7 +4276,8 @@ fn named_formulas_save_and_reopen() {
     let names = &p.workbook.as_deref().unwrap().names;
     assert_eq!(names.iter().find(|n| n.name == "TaxRate").unwrap().formula, "0.08");
     assert_eq!(names.iter().find(|n| n.name == "EastRegionTotal").unwrap().formula, "SUM(月次売上!$B$4:$B$5)");
-    assert_eq!(names.iter().find(|n| n.name == "TotalWithTax").unwrap().formula, "EastRegionTotal*(1+TaxRate)");
+    // The spaces stay (K0340: Excel keeps them in a name and writes them; taking them out broke a sheet's name with a space).
+    assert_eq!(names.iter().find(|n| n.name == "TotalWithTax").unwrap().formula, "EastRegionTotal * (1 + TaxRate)");
     assert_eq!(cell(&p, "月次売上", 9, 6).value, CellValue::Number(2408400.0));
 
     // Update TaxRate to 0.10, save and reopen

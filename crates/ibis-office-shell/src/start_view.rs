@@ -346,10 +346,13 @@ impl BaseEditor {
         }
         self.recent_checking.set(true);
         cx.spawn(async move |this, cx| {
-            let found = cx.background_executor().spawn(async move { unknown.into_iter().map(|p| { let e = crate::working_copy::available(&p); (p, e) }).collect::<Vec<_>>() }).await;
+            let found = cx.background_executor().spawn(async move { unknown.into_iter().map(|p| { let (e, place) = (crate::working_copy::available(&p), crate::working_copy::place(&p)); (p, e, place) }).collect::<Vec<_>>() }).await;
             this.update(cx, |this, cx| {
                 this.recent_checking.set(false);
-                this.recent_exists.extend(found);
+                for (path, exists, place) in found {
+                    this.recent_exists.insert(path.clone(), exists);
+                    this.recent_places.insert(path, place.into());
+                }
                 cx.notify();
             }).ok();
         })
@@ -373,8 +376,8 @@ impl BaseEditor {
                     .map(|n| n.to_string_lossy().into_owned())
                     .unwrap_or_else(|| path.to_string_lossy().into_owned())
                     .into();
-                // A phone's working copy lives in a folder of the app's own: no place is shown for it (the name only; `working_copy::is_copy_path`).
-                let dir: SharedString = if crate::working_copy::is_copy_path(path, crate::mobile_os::is_mobile_os()) { SharedString::default() } else { path.parent().map(|d| d.to_string_lossy().into_owned()).unwrap_or_default().into() };
+                // A phone's working copy lives in a folder of the app's own: the place is the original's, as the phone names it (`working_copy::place`), nothing until it was asked.
+                let dir: SharedString = if crate::mobile_os::is_mobile_os() { self.recent_places.get(path).cloned().unwrap_or_default() } else { path.parent().map(|d| d.to_string_lossy().into_owned()).unwrap_or_default().into() };
                 // Not yet checked: drawn as existing (the check is on a background thread).
                 let exists = self.recent_exists.get(path).copied().unwrap_or(true);
                 let path = path.clone();

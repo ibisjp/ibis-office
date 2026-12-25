@@ -66,7 +66,7 @@ pub struct Clip {
     pub(crate) spill_ghosts: Vec<(u32, u32)>,
 }
 
-thread_local! {
+ibis_tls::thread_local! {
     /// The HTML table a cut left on the clipboard once the cut was pasted: pasting again brings nothing (as Excel's spent clipboard).
     static SPENT_HTML: std::cell::RefCell<Option<String>> = const { std::cell::RefCell::new(None) };
     /// What was last copied in any workbook window (all windows run on this thread), with the window it came
@@ -101,6 +101,22 @@ impl Clip {
             own
         };
         source.map_or_else(CellStyle::default, |s| s.style.clone())
+    }
+
+    /// Says whether a cell was copied, by the row and column it had. (Cells of several areas are put together in the clip, whose range then says nothing of where they were.) The cells are gone through
+    /// once, here, not at each question.
+    fn copied(&self) -> impl Fn(u32, u32) -> bool + 'static {
+        let (r, in_place) = (self.range, self.in_place());
+        let of = |place: fn(&ClipCell) -> u32| -> std::collections::HashSet<u32> { if in_place { Default::default() } else { self.cells.iter().map(place).collect() } };
+        let (rows, columns) = (of(|c| c.orig_row), of(|c| c.orig_column));
+        move |row, column| {
+            if in_place { (r.first_row..=r.last_row).contains(&row) && (r.first_column..=r.last_column).contains(&column) } else { rows.contains(&row) && columns.contains(&column) }
+        }
+    }
+
+    /// Whether `range` is where the cells were on their sheet: one area was copied.
+    fn in_place(&self) -> bool {
+        self.cells.iter().all(|c| (c.orig_row, c.orig_column) == (self.range.first_row + c.row, self.range.first_column + c.column))
     }
 
     pub(crate) fn cell_at(&self, row: u32, column: u32) -> Option<&ClipCell> {
@@ -247,6 +263,10 @@ impl BaseEditor {
         let xs = sheet.column_offsets();
         let ys = sheet.row_offsets();
 
+        let single_range = match &alignment {
+            Alignment::Single(range) => Some(*range),
+            _ => None,
+        };
         let clip_range = match alignment {
             Alignment::Single(range) => {
                 for row in range.first_row..=range.last_row {
@@ -459,6 +479,24 @@ impl BaseEditor {
 
         let spill_ghosts = spill_ghosts_in(sheet, &cells);
         let hidden_formulas: std::collections::HashSet<(u32, u32)> = cells.iter().filter(|c| sheet.formula_is_hidden(&c.cell)).map(|c| (c.orig_row, c.orig_column)).collect();
+        // Snapshot the copied single range as a vector picture so the presentation screen can paste it as a picture (#480)
+        // even after this workbook window is closed.
+        let cell_picture = single_range.and_then(|range| {
+            let rows = (range.last_row.saturating_sub(range.first_row) + 1) as usize;
+            let cols = (range.last_column.saturating_sub(range.first_column) + 1) as usize;
+            if rows.saturating_mul(cols) > 20_000 {
+                return None;
+            }
+            let svg = super::copy_picture::sheet_range_svg(sheet, range)?;
+            let (width_emu, height_emu) = super::copy_picture::sheet_range_emu_size(sheet, range);
+            Some(crate::native_shape_clipboard::CopiedCellPicture {
+                text: text.clone(),
+                data: svg.into_bytes(),
+                format: ibis_doc_model::MediaFormat::Svg,
+                width_emu,
+                height_emu,
+            })
+        });
         // Off Windows the text goes first and the HTML table beside it; on Windows all go together below (one opening).
         if !cfg!(windows) {
             cx.write_to_clipboard(ClipboardItem::new_string(text.clone()));
@@ -506,6 +544,7 @@ impl BaseEditor {
             if let Some(bytes) = super::clipboard_native::write(&clip, &merges) {
                 crate::native_shape_clipboard::write_embed_source(&bytes);
             }
+            crate::native_shape_clipboard::set_cell_picture(cell_picture);
             SHARED_CLIP.with(|c| *c.borrow_mut() = Some((owner, clip.clone())));
             state.clip = Some(clip);
             state.copy_outline = true;
@@ -1424,6 +1463,11 @@ impl BaseEditor {
             self.status = Some(crate::shell::i18n::text("_xlsx.can-t-paste-here").into());
             return cx.notify();
         };
+        // Turned over, the copies would lie over the copied cells in another shape: Excel refuses (K0421).
+        if options.transpose && h != w && clip.slide == slide && clip.in_place() && rects.iter().any(|r| r.first_row <= clip.range.last_row && r.last_row >= clip.range.first_row && r.first_column <= clip.range.last_column && r.last_column >= clip.range.first_column) {
+            self.status = Some(crate::shell::i18n::text("_xlsx.can-t-paste-here").into());
+            return cx.notify();
+        }
         // Merged ranges of the destination: one that a copy only partly covers refuses the paste; one it covers is dissolved by the
         // kinds of paste that bring merges of their own (a paste of values refuses any).
         let mut dissolve = Vec::new();
@@ -1464,6 +1508,15 @@ impl BaseEditor {
             }
         }
 
+        // The copied cells' sheet, when it is of this workbook: its name, and its tables (their formulas name the table once they are out of it).
+        let from_sheet = self.presentation().workbook.as_ref().and_then(|w| w.sheets.iter().find(|s| s.slide == Some(clip.slide))).map(|s| s.name.to_lowercase());
+        let from_tables = self.presentation().slides.iter().find(|s| s.id == clip.slide).and_then(ibis_doc_model::sheet_calc::sheet_of_slide).map(|s| s.tables.as_slice()).unwrap_or_default();
+        let holds = |r: &CellRange, row: u32, column: u32| (r.first_row..=r.last_row).contains(&row) && (r.first_column..=r.last_column).contains(&column);
+        let was_copied = clip.copied();
+        let copied = |on: Option<&ibis_calc::formula::SheetRef>, row: u32, column: u32| {
+            on.is_none_or(|on| on.last.is_none() && on.book.is_none() && from_sheet.as_deref() == Some(on.first.to_lowercase().as_str())) && was_copied(row, column)
+        };
+
         for tile in &tiles {
             let (origin_row, origin_column) = (tile.row, tile.column);
             // The place of the source cell (relative `r`, `c`) in the destination.
@@ -1490,7 +1543,11 @@ impl BaseEditor {
                     let (orig_r, orig_c) = source.map_or((clip.range.first_row + clip_r, clip.range.first_column + clip_c), |s| (s.orig_row, s.orig_column));
                     let shifted = |f: &str| {
                         if options.transpose {
-                            ibis_calc::formula::transpose(f, orig_r, orig_c, tr, tc)
+                            let turned = ibis_calc::formula::transpose(f, (orig_r, orig_c), (tr, tc), &copied);
+                            match from_tables.iter().find(|t| holds(&t.range, orig_r, orig_c)) {
+                                Some(t) if clip.slide != slide || !holds(&t.range, tr, tc) => ibis_calc::formula::with_table_named(&turned, &t.name),
+                                _ => turned,
+                            }
                         } else {
                             ibis_calc::formula::shift(f, tr as i64 - orig_r as i64, tc as i64 - orig_c as i64)
                         }

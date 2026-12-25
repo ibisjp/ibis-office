@@ -520,7 +520,7 @@ pub(crate) struct RichParagraph {
     pub mark: Option<(f32, f32, f32)>,
 }
 
-thread_local! {
+ibis_tls::thread_local! {
     /// Where the window's origin is from the slide's, in pixels: a picture of a page (a sheet's print, with its margin and the part of the
     /// sheet it shows) draws the slide offset in the window, so `at_x` (from the slide's edge) is moved by as much.
     static AT_X_OFFSET: std::cell::Cell<f32> = const { std::cell::Cell::new(0.0) };
@@ -534,7 +534,7 @@ pub(crate) fn at_x_offset() -> f32 {
     AT_X_OFFSET.with(|o| o.get())
 }
 
-thread_local! {
+ibis_tls::thread_local! {
     /// The same down the page, for `text_body_element`'s exact top of a worksheet shape's text.
     static AT_Y_OFFSET: std::cell::Cell<f32> = const { std::cell::Cell::new(0.0) };
 }
@@ -1834,7 +1834,7 @@ impl Element for RichParagraphElement {
                     window.paint_quad(fill(Bounds::new(point(px(bx), px(by)), size(px(bw), px(bh_total))), color));
                     window.paint_quad(fill(Bounds::new(point(px(bx + bw_total - bw), px(by)), size(px(bw), px(bh_total))), color));
                 }
-                if let Some((color, radius, size_pt)) = piece.glow {
+                if let Some((color, radius, size_pt)) = piece.glow.filter(|&(_, r, _)| r > 0.0) {
                     // The glow: PowerPoint's glow of text is the glyphs' outline (and the outline's stroke) grown by half the radius and
                     // blurred by a Gaussian of a sixth of it, then given the glow's alpha, as it is for a shape
                     // (`shape_view::glow_spread_blur`; tasks/doc/glow-measurements-20261030.md). That is one blurred picture of the
@@ -2341,7 +2341,7 @@ fn paint_reflection(shaped: &ShapedLine, text: &str, piece: &Piece, extra: f32, 
     crate::gradient::paint_gradient(window, &faded, &local, (advance.max(1.0), height.max(1.0)), 1.0, &|pts: &[(f32, f32)]| pts.iter().map(|&(a, b)| point(px(a + x), px(b + top))).collect());
 }
 
-thread_local! {
+ibis_tls::thread_local! {
     static LINE_SHAPES: std::cell::RefCell<(u64, std::collections::HashMap<u64, (Font, std::rc::Rc<ShapedLine>)>)> =
         std::cell::RefCell::new((0, std::collections::HashMap::new()));
 }
@@ -2383,7 +2383,7 @@ fn shape_line_cached(text_system: &gpui_kit::WindowTextSystem, text: &str, size_
         return cached.restyled(std::slice::from_ref(run));
     }
     ibis_office_base::frame_stats::count("rich_text_shape_line");
-    let shaped = text_system.shape_line(SharedString::from(text.to_string()), px(size_px), std::slice::from_ref(run), None);
+    let shaped = text_system.shape_line(SharedString::from(text.to_string()), px(size_px), &crate::shape_view::arabic_ligature_runs(text, std::slice::from_ref(run)), None);
     let rc = std::rc::Rc::new(shaped.clone());
     LINE_SHAPES.with(|c| {
         let mut state = c.borrow_mut();
@@ -2741,14 +2741,16 @@ fn lay_out_in(paragraph: &RichParagraph, width: Option<f32>, top_above: f32, tex
             // the piece's character advances sum to more than `shaped.width`).
             let x0 = if k == 0 { 0.0 } else { f32::from(shaped.x_for_index(start)) };
             let x1 = if end == piece.text.len() { f32::from(shaped.width) } else { f32::from(shaped.x_for_index(end)) };
-            let raw = (x1 - x0).max(0.0);
+            let raw = if matches!(c, '\u{200c}' | '\u{200d}') { 0.0 } else { (x1 - x0).max(0.0) };
             let next_c = bounds.get(k + 1).map(|b| b.1);
             let mut shift = 0.0;
             let mut squeeze = 1.0;
             // A character standing in a vertical column takes the glyph's vertical advance (`vmtx`'s advanceHeight; an em for the
             // full-width characters). Windows PowerPoint's PDF: the hiragana of Meiryo UI, 0.86 to 0.94 em across a line, are a full
             // 28 pt apart down a column (077).
-            let adv = if paragraph.upright && (c as u32) >= 0x2E80 && crate::vertical_text::powerpoint_upright(c) {
+            let adv = if matches!(c, '\u{200c}' | '\u{200d}') {
+                0.0
+            } else if paragraph.upright && (c as u32) >= 0x2E80 && crate::vertical_text::powerpoint_upright(c) {
                 let em = shaped
                     .runs
                     .iter()
@@ -3280,7 +3282,7 @@ fn is_hangul(c: char) -> bool {
 
 /// Whether `c` is a pictograph (UAX #29's Extended_Pictographic): what a joiner joins to the character before it.
 fn is_pictograph(c: char) -> bool {
-    thread_local! {
+    ibis_tls::thread_local! {
         static PICTOGRAPHS: RefCell<std::collections::HashMap<char, bool>> = RefCell::new(std::collections::HashMap::new());
     }
     PICTOGRAPHS.with(|cache| {
@@ -4238,6 +4240,36 @@ pub fn line_bidi_order(chars: &[char], rtl_base: bool) -> Option<Vec<(usize, boo
     Some(order.into_iter().map(|k| (k, levels[k].is_rtl())).collect())
 }
 
+/// [`line_bidi_order`] for the line `line` (indices of `chars`) of a paragraph whose characters are `chars`: the levels are resolved over the whole paragraph (UAX #9 rules up to I2),
+/// and only then is the line reordered (L1 and L2 on its characters), so that a run of a direction cut by the line's end keeps the levels the paragraph gave it (Word's PDF of
+/// `test/fixtures/issue461/w03_bidi_rtl_runs.docx`: "Link-State Database –" broken after the dash keeps the dash on the right of "Database", #461 R4). `strong_rtl`: characters that are
+/// taken as a right to left letter whatever they are (the spaces and brackets of a run marked right to left, `w:rtl`, #461 R3). The indices returned are the line's own.
+pub fn paragraph_line_bidi_order(chars: &[char], line: std::ops::Range<usize>, rtl_base: bool, strong_rtl: &dyn Fn(usize) -> bool) -> Option<Vec<(usize, bool)>> {
+    let in_line = chars.get(line.clone())?;
+    if in_line.is_empty() || (!rtl_base && !in_line.iter().any(|&c| is_rtl_base_letter(c))) {
+        return None;
+    }
+    // The text with each forced character as U+200F (RIGHT-TO-LEFT MARK, a strong R of its own), and where each character's bytes start.
+    let mut text = String::new();
+    let mut starts = Vec::with_capacity(chars.len() + 1); // limit-ok: sized by the line already held, not by a number read from a file
+    for (k, &c) in chars.iter().enumerate() {
+        starts.push(text.len());
+        text.push(if strong_rtl(k) { '\u{200f}' } else { c });
+    }
+    starts.push(text.len());
+    let info = unicode_bidi::BidiInfo::new(&text, Some(if rtl_base { unicode_bidi::Level::rtl() } else { unicode_bidi::Level::ltr() }));
+    // The text holds no paragraph separator of its own (a line break is U+FFFC here): one paragraph.
+    let para = info.paragraphs.first()?;
+    // (By byte of the whole text, the line's reordered: one for each character of the line.)
+    let by_byte = info.reordered_levels(para, starts[line.start]..starts[line.end]);
+    let levels: Vec<unicode_bidi::Level> = (line.start..line.end).map(|k| by_byte[starts[k]]).collect();
+    let order = unicode_bidi::BidiInfo::reorder_visual(&levels);
+    if levels.iter().all(|l| !l.is_rtl()) && order.iter().enumerate().all(|(i, &k)| i == k) {
+        return None;
+    }
+    Some(order.into_iter().map(|k| (k, levels[k].is_rtl())).collect())
+}
+
 /// A part of a line as it is seen: the piece of the line it is of, its bytes in that piece, what is drawn for them, and whether that is the characters turned.
 #[derive(Clone, Debug, PartialEq)]
 pub struct SeenPart {
@@ -4301,13 +4333,19 @@ pub fn marks_after_letters(seen: String, places: Vec<f32>) -> (String, Vec<f32>,
 }
 
 /// A letter of a right to left script (a mark is of none of its own).
+/// A space or a sign of no direction of its own (UAX #9 classes WS and ON: brackets, dashes, most punctuation).
+pub fn is_space_or_sign(c: char) -> bool {
+    matches!(unicode_bidi::bidi_class(c), unicode_bidi::BidiClass::WS | unicode_bidi::BidiClass::ON)
+}
+
 fn is_rtl_base_letter(c: char) -> bool {
     matches!(unicode_bidi::bidi_class(c), unicode_bidi::BidiClass::R | unicode_bidi::BidiClass::AL)
 }
 
-/// A letter of a right to left script (or a mark on one).
+/// A letter of a right to left script (or a mark on one, or a zero-width joiner / non-joiner inside one: #461 A2).
 fn is_rtl_letter(c: char) -> bool {
     matches!(unicode_bidi::bidi_class(c), unicode_bidi::BidiClass::R | unicode_bidi::BidiClass::AL | unicode_bidi::BidiClass::NSM)
+        || matches!(c, '\u{200c}' | '\u{200d}')
 }
 
 /// A mark that stands on the letter before it.

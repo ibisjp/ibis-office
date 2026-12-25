@@ -871,6 +871,7 @@ pptx.timing-panel.transition-timing-slide-index	Temporizzazione della transizion
 pptx.copy-slide	Copia diapositiva
 pptx.cut-slide	Taglia diapositiva
 pptx.paste-slide	Incolla diapositiva
+pptx.paste-picture	Immagine
 xlsx.new-note	Nuova nota
 xlsx.note-edit	Modifica nota
 xlsx.note-delete	Elimina nota
@@ -1036,6 +1037,16 @@ pptx.theme-panel.heading-font-latin	Carattere dei titoli (latino)
 pptx.theme-panel.heading-font-east-asian	Carattere dei titoli (asiatico)
 pptx.theme-panel.body-font-latin	Carattere del corpo (latino)
 pptx.theme-panel.body-font-east-asian	Carattere del corpo (asiatico)
+pptx.theme-panel.heading-font-complex	Carattere dei titoli (script complessi)
+pptx.theme-panel.body-font-complex	Carattere del corpo (script complessi)
+pptx.theme-fonts	Caratteri del tema
+pptx.theme-fonts.office	Office (Aptos)
+pptx.theme-fonts.calibri	Office 2007-2022 (Calibri)
+pptx.theme-fonts.arial	Arial
+pptx.theme-fonts.times	Times New Roman
+pptx.theme-fonts.century-gothic	Century Gothic
+pptx.theme-fonts.meiryo	Meiryo
+pptx.theme-fonts.customize	Personalizza caratteri…
 pptx.theme-panel.theme-colors-fonts	Colori e caratteri del tema
 chart.type.column	Istogramma a colonne raggruppate
 chart.type.column-stacked	Istogramma a colonne impilate
@@ -1258,9 +1269,6 @@ pptx.infobar.final.edit-anyway	Modifica comunque
 pptx.infobar.legacy.title	[Modalità di compatibilità] (PowerPoint 97-2003)
 pptx.infobar.legacy.message	Questa presentazione è stata aperta nel formato precedente (modalità di compatibilità). Convertila al formato corrente per usare tutte le nuove funzionalità.
 pptx.infobar.legacy.convert	Converti all'ultimo formato
-pptx.infobar.readonly.title	Consigliato di sola lettura
-pptx.infobar.readonly.message	L'autore chiede di aprire questa presentazione in sola lettura, a meno che non sia necessario apportare modifiche.
-pptx.infobar.readonly.enable-editing	Abilita modifica
 pptx.properties-panel.presentation-properties	Proprietà presentazione
 pptx.properties-panel.slides	Diapositive
 pptx.properties-panel.shapes	Forme

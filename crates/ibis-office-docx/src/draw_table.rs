@@ -10,12 +10,13 @@ use ibis_doc_model::{FlowCommand, FlowPos, RowHeight, TableEdit};
 use crate::shell::editor::BaseEditor;
 use crate::ext::*;
 
-/// A box being drawn: its page, where it began and where the mouse is (points of the page).
+/// A box being drawn: its page, where it began and where the mouse is (points of the page), plus the raw window pixels when driven by pointer events.
 #[derive(Clone, Copy, Debug)]
 pub(crate) struct DrawBox {
     pub(crate) page: usize,
     pub(crate) start: (f32, f32),
     pub(crate) now: (f32, f32),
+    pub(crate) pixels: Option<(Point<Pixels>, Point<Pixels>)>,
 }
 
 impl DrawKind {
@@ -96,19 +97,30 @@ impl BaseEditor {
 
     /// The mouse went down on the page with the mode on. Whether it began a box.
     pub(crate) fn begin_draw_table(&mut self, page: usize, x: f32, y: f32, cx: &mut Context<Self>) -> bool {
+        self.begin_draw_table_at(page, x, y, None, cx)
+    }
+
+    pub(crate) fn begin_draw_table_at(&mut self, page: usize, x: f32, y: f32, at: Option<Point<Pixels>>, cx: &mut Context<Self>) -> bool {
         if !self.doc_state().is_some_and(|s| s.draw_table_mode) && self.armed_kind().is_none() {
             return false;
         }
         if let Some(state) = self.doc_state_mut() {
-            state.draw_box = Some(DrawBox { page, start: (x, y), now: (x, y) });
+            state.draw_box = Some(DrawBox { page, start: (x, y), now: (x, y), pixels: at.map(|p| (p, p)) });
         }
         cx.notify();
         true
     }
 
     pub(crate) fn drag_draw_table(&mut self, x: f32, y: f32, cx: &mut Context<Self>) {
+        self.drag_draw_table_at(x, y, None, cx);
+    }
+
+    pub(crate) fn drag_draw_table_at(&mut self, x: f32, y: f32, at: Option<Point<Pixels>>, cx: &mut Context<Self>) {
         if let Some(b) = self.doc_state_mut().and_then(|s| s.draw_box.as_mut()) {
             b.now = (x, y);
+            if let (Some((_, now_px)), Some(p)) = (b.pixels.as_mut(), at) {
+                *now_px = p;
+            }
             cx.notify();
         }
     }
@@ -176,10 +188,15 @@ impl BaseEditor {
     fn finish_draw_shape(&mut self, kind: DrawKind, b: DrawBox, window: Option<&mut Window>, cx: &mut Context<Self>) {
         let mut b = b;
         let Some(at) = self.position_at(b.page, b.start.0.min(b.now.0), b.start.1.min(b.now.1)) else { return };
-        let emu = |v: f32| (v * 12_700.0) as i64;
-        // A click or a drag inside the threshold of the three screens (`shape_gesture::DRAG_THRESHOLD`, in pixels of the screen; the box is in points of the page).
-        let k = self.page_origin(b.page).map_or(1.0, |(_, k)| k);
-        let dragged = (b.now.0 - b.start.0).abs() * k >= crate::shell::editor::DRAG_THRESHOLD || (b.now.1 - b.start.1).abs() * k >= crate::shell::editor::DRAG_THRESHOLD;
+        let emu = |v: f32| (v * 12_700.0).round() as i64;
+        // A click or a drag inside the threshold of the three screens (`shape_gesture::moved` on raw window pixels avoids f32 pt round-trip loss at 96 dpi; #431).
+        let dragged = match b.pixels {
+            Some((start_px, now_px)) => crate::shell::shape_gesture::moved(start_px, now_px),
+            None => {
+                let k = self.page_origin(b.page).map_or(1.0, |(_, k)| k);
+                (b.now.0 - b.start.0).abs() * k >= crate::shell::editor::DRAG_THRESHOLD || (b.now.1 - b.start.1).abs() * k >= crate::shell::editor::DRAG_THRESHOLD
+            }
+        };
         if !dragged {
             if matches!(kind, DrawKind::Line { .. } | DrawKind::Connector { .. }) {
                 // A line by a click: the three screens' line from the clicked point (`shape_items::click_line_end`).
@@ -191,6 +208,11 @@ impl BaseEditor {
                 return;
             }
         }
+        // Shift: a line flat, upright or at 45°, a shape as wide as tall, by the three screens' rules (`interaction::line_frame`, `drawn_frame`; #478).
+        if dragged && self.shape_edit.shift {
+            b.now = shift_drawn_end(kind, b.start, b.now);
+        }
+        let Some(at) = self.position_at(b.page, b.start.0.min(b.now.0), b.start.1.min(b.now.1)) else { return };
         let (w, h) = ((b.now.0 - b.start.0).abs(), (b.now.1 - b.start.1).abs());
         // A shape drawn is never smaller than the three screens' smallest side (`shape_items::SMALLEST_DRAWN_SIDE`).
         let side = |v: f32| emu(v).max(crate::shell::shape_items::SMALLEST_DRAWN_SIDE);
@@ -241,9 +263,32 @@ impl BaseEditor {
     /// The box while it is drawn, on page `index` (`k` pixels to the point), in the look of the insert mode of the three screens
     /// (`shell::insert_band`).
     pub(crate) fn draw_table_overlay(&self, index: usize, k: f32, color: Hsla) -> Option<AnyElement> {
-        let b = self.doc_state()?.draw_box.filter(|b| b.page == index)?;
+        let mut b = self.doc_state()?.draw_box.filter(|b| b.page == index)?;
+        // The band is what the release will place: with Shift, as `finish_draw_shape` constrains it (#478).
+        if self.shape_edit.shift && let Some(kind) = self.armed_kind() {
+            b.now = shift_drawn_end(kind, b.start, b.now);
+        }
         let (x, y) = (b.start.0.min(b.now.0), b.start.1.min(b.now.1));
         let (w, h) = ((b.now.0 - b.start.0).abs(), (b.now.1 - b.start.1).abs());
         Some(crate::shell::insert_band::band_element(Bounds::new(point(px(x * k), px(y * k)), size(px(w * k), px(h * k))), color))
     }
+}
+
+/// Where a shape drawn from `start` to `now` (points) ends with Shift: a line flat, upright or at 45°, a shape as wide as tall, by the three screens'
+/// rules (`interaction::shift_line_end`, `drawn_frame`; #478). A connector keeps the pointer.
+fn shift_drawn_end(kind: DrawKind, start: (f32, f32), now: (f32, f32)) -> (f32, f32) {
+    let emu = |v: f32| (v * 12_700.0).round() as i64;
+    let (a, z) = (ibis_doc_model::EmuPoint::new(emu(start.0), emu(start.1)), ibis_doc_model::EmuPoint::new(emu(now.0), emu(now.1)));
+    let end = match kind {
+        DrawKind::Line { .. } => {
+            let (dx, dy) = crate::shell::interaction::shift_line_end(z.x - a.x, z.y - a.y);
+            (a.x + dx, a.y + dy)
+        }
+        DrawKind::Shape(_) | DrawKind::TextBox => {
+            let f = crate::shell::interaction::drawn_frame(a, z, true);
+            (if z.x < a.x { a.x - f.width } else { a.x + f.width }, if z.y < a.y { a.y - f.height } else { a.y + f.height })
+        }
+        DrawKind::Connector { .. } => (z.x, z.y),
+    };
+    (end.0 as f32 / 12_700.0, end.1 as f32 / 12_700.0)
 }

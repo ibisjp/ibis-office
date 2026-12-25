@@ -4,21 +4,26 @@
 //! K0192 / #400: a table with spacing between its cells (`w:tblCellSpacing`) stands where Word has it, in modes 12, 14 and 15.
 //! The documents are `test/fixtures/k0192-table-spacing` (invented text), the numbers Windows Word's PDFs of them, 2026-12-17.
 
+#[cfg(windows)]
 use crate::docx_k0192_phase_h6::{PdfPage, export_pdf_pages};
 
+#[cfg(windows)]
 fn fixture(name: &str) -> Vec<PdfPage> {
     let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join(format!("../../test/fixtures/k0192-table-spacing/{name}.docx"));
     export_pdf_pages(&std::fs::read(path).expect("the fixture"), &format!("k0192_{name}"))
 }
 
 /// A table's row: the x of its two cells' texts and of the cells' four side lines (none without borders).
+#[cfg(windows)]
 type Row = (&'static str, f32, f32, &'static [f32]);
 
 /// The x of the text's first letter, whose own place in its box is a little in from the pen's: the same for every one of these texts.
+#[cfg(windows)]
 fn left_of(page: &PdfPage, word: &str) -> f32 {
     page.find_word(word).unwrap_or_else(|| panic!("no {word}")).0
 }
 
+#[cfg(windows)]
 fn check(name: &str, rows: &[Row]) -> Vec<String> {
     let pages = fixture(name);
     let mut wrong = Vec::new();

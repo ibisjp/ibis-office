@@ -278,16 +278,13 @@ impl BaseEditor {
                 };
                 match i {
                     2 => {
-                        changes.push(ParaChange::LeftIndent(emu));
-                        changes.push(ParaChange::LeftIndentChars(chars));
+                        changes.push(chars.map_or(ParaChange::LeftIndent(emu), |chars| ParaChange::LeftIndentChars(emu, chars)));
                     }
                     3 => {
-                        changes.push(ParaChange::RightIndent(emu));
-                        changes.push(ParaChange::RightIndentChars(chars));
+                        changes.push(chars.map_or(ParaChange::RightIndent(emu), |chars| ParaChange::RightIndentChars(emu, chars)));
                     }
                     4 => {
-                        changes.push(ParaChange::FirstLineIndent(emu));
-                        changes.push(ParaChange::FirstLineIndentChars(chars));
+                        changes.push(chars.map_or(ParaChange::FirstLineIndent(emu), |chars| ParaChange::FirstLineIndentChars(emu, chars)));
                     }
                     _ => {}
                 }

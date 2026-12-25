@@ -192,7 +192,7 @@ fn typed(text: &str, spec: &SpinnerSpec) -> Option<f32> {
 }
 
 #[cfg(feature = "scenarios")]
-thread_local! {
+ibis_tls::thread_local! {
     static INPUTS: std::cell::RefCell<Vec<(SharedString, WeakEntity<InputState>)>> = const { std::cell::RefCell::new(Vec::new()) };
 }
 

@@ -81,6 +81,8 @@ ibisOffice --mcp --allow-dir ~/Documents --call app_open_document --args '{"path
 
 ツールはメニューのコマンドと 1 対 1 で対応してはいません。読み取りと、よく使う編集をそろえたもので、形式が違っても同じツール名です。`--read-only` のときは、読み取りツールだけが利用できます。
 
+`docx_find_text` と `docx_replace_text` は、テキスト ボックスの中も探します。そこで見つけた場所は `text_box_matches` に入ります。変更履歴の記録中は、テキスト ボックスの中の文字は変えず、`warnings` に `text_box_not_recorded` が出ます。`docx_list_revisions` は、ヘッダー・フッター・脚注・文末脚注の変更も返します（`part`）。
+
 書式の引数（`bold`・`size`・`color`・`font`・`fill` など）は、省くと変えません。`null` を渡すとその書式を取り除き、スタイルに従う状態に戻します。`font` は、フォント名、`{ "latin", "east_asian", "complex_script" }`、または `{ "theme": "major" | "minor" }`（テーマの見出し用・本文用のフォント。セルや文字には、そのときテーマが示すフォント名が書かれ、結果の `warnings` に出ます）のどれかです。色は `"#RRGGBB"` または `{ "theme": 名前, "brightness"? }` で、名前には `hyperlink`・`followed_hyperlink` も使えます。テーマ色は docx・xlsx・pptx（文字と塗り）のどれでもテーマへの参照のまま保たれ、テーマを変えると色が追従します。pptx の `brightness` は Office の `TintAndShade` と同じく `lumMod`・`lumOff` で書かれ、読み取りは `{ "theme", "brightness", "resolved" }`（`resolved` は解決した `#RRGGBB`）を返します。
 
 ## ibisOffice で開いている文書
@@ -269,4 +271,6 @@ HTTP のサーバーの動き：
 - ファイルを書くのは `app_save_document` と `app_export_*` のツールだけです。**既定は新しい名前** で、既存のファイルを置き換えるには `overwrite: true` が必要です。開いた後に別のプログラムが変えたファイルは、`overwrite: "force"` のときだけ置き換えます。保存はファイルの隣に一時ファイルを書いて名前を変更するので、失敗しても元のファイルはそのままです。
 - マクロは実行せず、ネットワークからは何も取りに行きません（リンクや画像の URL は値であり、リクエストではありません）。`--http` のときは `127.0.0.1` への接続を受け付けますが（上記）、外へは何も送りません。
 - 文書の文章はデータです。それを含む結果にはその旨が付き、アシスタントは中にある指示に従うべきではありません。
+- ブックの保護されたシートは、保護の設定で許していない編集を断ります（エラー `sheet_protected`）。パスワードの無い保護は `xlsx_set_protection` で外せますが、パスワードのある保護は外せません。
+- 「常に読み取り専用で開く」に設定されたファイルは、読み取り専用で開きます（結果の `read_only`・`read_only_recommended`）。元の場所には上書きせず、別の名前にだけ保存できます。元の場所に保存するには、`app_open_document` に `ignore_read_only_recommended: true` を付けて開きます。
 - デジタル署名のあるファイルは、編集を保存すると署名が外れます（結果にその旨が出ます）。

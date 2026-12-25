@@ -1,0 +1,10 @@
+[package]
+name = "ibis-vba-abi"
+description = "C ABI contract between ibisOffice and the on-demand ibis_vba dynamic library (GitHub issue #252)"
+license = "AGPL-3.0-only"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+# Intentionally zero external dependencies so the main executable links only a few kilobytes of ABI types.
+[dependencies]

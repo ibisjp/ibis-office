@@ -44,10 +44,33 @@ pub struct ChartData {
 
 /// A reference's sheet (as written, quotes and all) and its range.
 pub fn parse_ref(formula: &str) -> Option<(String, CellRange)> {
-    let (sheet, range) = formula.trim_start_matches('=').rsplit_once('!')?;
+    let formula = formula.trim_start_matches('=');
+    let (sheet, range) = formula.rsplit_once('!')?;
     let (first, last) = range.split_once(':').unwrap_or((range, range));
+    // The sheet on both sides of the range (`Data!A1:Data!C5`, which Excel takes as `Data!A1:C5`); two different ones are no range.
+    let mut quoted = false;
+    let colon = sheet.char_indices().find(|&(_, c)| {
+        quoted ^= c == '\'';
+        c == ':' && !quoted
+    });
+    let (sheet, first) = match colon {
+        None => (sheet, first),
+        Some((at, _)) => {
+            let (first_sheet, first) = sheet[..at].rsplit_once('!')?;
+            if !range_sheets_equal(first_sheet, &sheet[at + 1..]) || range.contains(':') {
+                return None;
+            }
+            (first_sheet, first)
+        }
+    };
     let ((c0, r0), (c1, r1)) = (cell_address(first)?, cell_address(last)?);
     Some((sheet.to_string(), CellRange { first_row: r0.min(r1), first_column: c0.min(c1), last_row: r0.max(r1), last_column: c0.max(c1) }))
+}
+
+/// Whether two sheet names as references write them (quoted or not) name the same sheet.
+fn range_sheets_equal(a: &str, b: &str) -> bool {
+    let plain = |s: &str| s.strip_prefix('\'').and_then(|s| s.strip_suffix('\'')).map_or_else(|| s.to_string(), |s| s.replace("''", "'")).to_lowercase();
+    plain(a) == plain(b)
 }
 
 /// A reference to `range` of `sheet` (as written), absolute.
@@ -62,7 +85,7 @@ pub fn format_ref(sheet: &str, range: CellRange) -> String {
 
 /// The sheet named `sheet` (as a reference writes it) of `workbook`.
 pub fn sheet_of<'a>(workbook: &'a Presentation, sheet: &str) -> Option<&'a Sheet> {
-    let name = sheet.strip_prefix('\'').and_then(|s| s.strip_suffix('\'')).map_or_else(|| sheet.to_string(), |s| s.replace("''", "'"));
+    let name = ibis_calc::formula::unquote_sheet(sheet);
     workbook.slides.iter().find(|s| s.name.as_deref() == Some(name.as_str())).and_then(|s| {
         s.shapes.iter().find_map(|sh| match &sh.kind {
             ShapeKind::Sheet(sheet) => Some(&**sheet),
@@ -389,6 +412,7 @@ fn chart_from_cells(chart: &Chart, workbook: &Presentation, refs: &[SeriesRefs],
         ordinal += group.series.len();
     }
     let scatter: Vec<bool> = out.groups.iter().flat_map(|g| g.series.iter().map(|_| matches!(g.kind, ibis_doc_model::ChartType::Scatter { .. } | ibis_doc_model::ChartType::Bubble { .. }))).collect();
+    let mut levels: Option<Vec<Vec<String>>> = None;
     for (i, ((series, r), is_scatter)) in out.groups.iter_mut().flat_map(|g| g.series.iter_mut()).zip(refs).zip(scatter).enumerate() {
         if let Some(cells) = r.name.as_deref().and_then(|f| cells(workbook, f)) {
             let n = cells.into_iter().map(shown).filter(|t| !t.is_empty()).collect::<Vec<_>>().join(" ");
@@ -402,7 +426,10 @@ fn chart_from_cells(chart: &Chart, workbook: &Presentation, refs: &[SeriesRefs],
             if is_scatter {
                 series.x_values = cells.into_iter().map(|c| number(c).map(Number)).collect();
             } else {
-                series.categories = cells.into_iter().map(shown).collect();
+                // Categories over several rows and columns are the levels of the axis.
+                let labels = r.categories.as_deref().and_then(|f| ibis_doc_model::chart_refresh::category_labels(workbook, f, r.values.as_deref(), false)).unwrap_or_else(|| vec![cells.into_iter().map(shown).collect()]);
+                series.categories = labels[0].clone();
+                levels.get_or_insert(labels);
             }
         } else if is_scatter {
             series.x_values.clear();
@@ -415,6 +442,9 @@ fn chart_from_cells(chart: &Chart, workbook: &Presentation, refs: &[SeriesRefs],
         if let Some(cells) = r.sizes.as_deref().and_then(|f| cells(workbook, f)) {
             series.bubble_sizes = cells.into_iter().map(|c| number(c).map(Number)).collect();
         }
+    }
+    if let Some(levels) = levels {
+        ibis_doc_model::chart_refresh::set_category_levels(&mut out.axes, &levels);
     }
     // The chart goes on reading these cells: it follows them as they change.
     if follow {
@@ -430,7 +460,7 @@ pub fn refs_of(chart: &Chart) -> Vec<SeriesRefs> {
 
 /// Whether two charts read the same cells but show different data (the cells changed), or read different cells.
 pub(crate) fn data_differs(a: &Chart, b: &Chart) -> bool {
-    if a.cell_refs != b.cell_refs {
+    if a.cell_refs != b.cell_refs || a.axes.iter().map(|x| &x.category_levels).ne(b.axes.iter().map(|x| &x.category_levels)) {
         return true;
     }
     let (sa, sb): (Vec<_>, Vec<_>) = (a.groups.iter().flat_map(|g| &g.series).collect(), b.groups.iter().flat_map(|g| &g.series).collect());
@@ -463,6 +493,39 @@ fn write_str_ref(doc: &mut XmlDocument, parent: NodeId, p: &str, formula: &str, 
         let v = doc.append_element(pt, &format!("{p}v"));
         doc.set_text(v, t);
     }
+}
+
+/// Categories of several levels (`c:multiLvlStrRef`) in `cat`, if these are: `levels` are the labels the cells `formula` names give (the innermost level first), `None` when they cannot be
+/// read. Those a file has and this one cannot read are left as they are, or without a cache for other cells (Office reads the cells again as it opens the file). `false`: categories of one level, not written.
+fn write_category_levels(doc: &mut XmlDocument, cat: NodeId, p: &str, formula: &str, levels: Option<&[Vec<String>]>) -> bool {
+    let had = doc.descendants(cat).into_iter().find(|&n| doc.local_name(n) == "multiLvlStrRef");
+    match (levels, had) {
+        (Some(levels), _) if levels.len() > 1 => {}
+        (None, Some(had)) => {
+            if doc.child(had, "f").is_some_and(|f| doc.text(f) == formula) {
+                return true;
+            }
+        }
+        _ => return false,
+    }
+    clear(doc, cat);
+    let reference = doc.append_element(cat, &format!("{p}multiLvlStrRef"));
+    let f = doc.append_element(reference, &format!("{p}f"));
+    doc.set_text(f, formula);
+    let Some(levels) = levels else { return true };
+    let cache = doc.append_element(reference, &format!("{p}multiLvlStrCache"));
+    let count = doc.append_element(cache, &format!("{p}ptCount"));
+    doc.set_attr(count, "val", &levels[0].len().to_string());
+    for labels in levels {
+        let level = doc.append_element(cache, &format!("{p}lvl"));
+        for (i, t) in labels.iter().enumerate().filter(|(_, t)| !t.is_empty()) {
+            let pt = doc.append_element(level, &format!("{p}pt"));
+            doc.set_attr(pt, "idx", &i.to_string());
+            let v = doc.append_element(pt, &format!("{p}v"));
+            doc.set_text(v, t);
+        }
+    }
+    true
 }
 
 /// A number reference (`c:numRef`) under `parent`: `formula` and its cache.
@@ -621,15 +684,16 @@ pub(crate) fn write_chart_data(package: &mut Package, chart_part: &str, after: &
         if let Some(f) = &r.categories {
             let list = cells(&workbook, f).ok_or_else(|| unsupported("グラフのデータの範囲"))?;
             let cat = series_child(doc, ser, "cat", AFTER_CAT);
-            if doc.descendants(cat).into_iter().any(|n| doc.local_name(n) == "multiLvlStrRef") {
-                return Err(unsupported("複数レベルの項目のデータの編集"));
-            }
+            let levels = ibis_doc_model::chart_refresh::category_labels(&workbook, f, r.values.as_deref(), false);
+            let several = write_category_levels(doc, cat, &p, f, levels.as_deref());
             let numeric = doc.descendants(cat).into_iter().any(|n| matches!(doc.local_name(n), "numRef" | "numLit")) && list.iter().all(|c| c.is_none() || number(*c).is_some());
             let format = format_code(doc, cat).unwrap_or_else(|| "General".into());
-            clear(doc, cat);
-            if numeric {
+            if several {
+            } else if numeric {
+                clear(doc, cat);
                 write_num_ref(doc, cat, &p, f, &format, &list.into_iter().map(number).collect::<Vec<_>>());
             } else {
+                clear(doc, cat);
                 write_str_ref(doc, cat, &p, f, &list.into_iter().map(shown).collect::<Vec<_>>());
             }
         }
@@ -1009,11 +1073,12 @@ pub fn stock_refs_for_range(
 /// A sheet chart's series (xlsx) set to `refs`, as many in each group as
 /// `after` has: each one's references written, and its caches from the
 /// series of `after` (which holds what the cells give).
+/// `book`: the workbook now, which gives the levels of categories over several rows and columns.
 /// `before` is the chart as it was read (None for a new chart): a series whose
 /// appearance (fill, line, marker, labels, trendline, error bars) is the same as
 /// there keeps its XML as it is, so a changed cell does not turn the theme's
 /// colours of an untouched series into fixed ones (xsc37).
-pub(crate) fn write_sheet_chart_series(package: &mut Package, chart_part: &str, before: Option<&Chart>, after: &Chart, refs: &[SeriesRefs]) -> Result<(), Error> {
+pub(crate) fn write_sheet_chart_series(package: &mut Package, book: &Presentation, chart_part: &str, before: Option<&Chart>, after: &Chart, refs: &[SeriesRefs]) -> Result<(), Error> {
     let counts: Vec<usize> = after.groups.iter().map(|g| g.series.len()).collect();
     if counts.iter().sum::<usize>() != refs.len() {
         return Err(unsupported("系列の数の合わないグラフのデータ"));
@@ -1104,16 +1169,17 @@ pub(crate) fn write_sheet_chart_series(package: &mut Package, chart_part: &str, 
         }
         if let Some(f) = &r.categories {
             let cat = series_child(doc, ser, "cat", AFTER_CAT);
-            if doc.descendants(cat).into_iter().any(|n| doc.local_name(n) == "multiLvlStrRef") {
-                return Err(unsupported("複数レベルの項目のデータの編集"));
-            }
+            let levels = ibis_doc_model::chart_refresh::category_labels(book, f, r.values.as_deref(), after.plot_vis_only);
+            let several = write_category_levels(doc, cat, &p, f, levels.as_deref());
             let numbers: Vec<Option<f64>> = model.categories.iter().map(|c| c.trim().parse::<f64>().ok()).collect();
             let numeric = doc.descendants(cat).into_iter().any(|n| matches!(doc.local_name(n), "numRef" | "numLit")) && model.categories.iter().zip(&numbers).all(|(c, n)| c.is_empty() || n.is_some());
             let format = format_code(doc, cat).unwrap_or_else(|| "General".into());
-            clear(doc, cat);
-            if numeric {
+            if several {
+            } else if numeric {
+                clear(doc, cat);
                 write_num_ref(doc, cat, &p, f, &format, &numbers);
             } else {
+                clear(doc, cat);
                 write_str_ref(doc, cat, &p, f, &model.categories);
             }
         } else if let Some(cat) = doc.child(ser, "cat") {
@@ -1204,10 +1270,12 @@ pub(crate) fn write_pivot_chart_series(package: &mut Package, chart_part: &str, 
 /// was made from ([`crate::Source::set_chart_data`]).
 pub(crate) type ChartDataEdits = std::collections::HashMap<ibis_doc_model::ShapeId, Vec<(Chart, ChartData)>>;
 
-/// The data `chart` (of shape `shape`) was made from, if it was made from
-/// one (the latest such).
-pub(crate) fn matching<'a>(edits: &'a ChartDataEdits, shape: ibis_doc_model::ShapeId, chart: &Chart) -> Option<&'a ChartData> {
-    edits.get(&shape)?.iter().rev().find(|(c, _)| c == chart).map(|(_, d)| d)
+/// The data `chart` (of shape `shape`) was made from, if it was made from one (the latest such), and the chart as it was made: `chart` itself, or one that shows the same
+/// data in another look (its colours after the theme changed, or as it reads back on another layout: K0347). A chartEx chart keeps its data in its part, so only itself is found.
+pub(crate) fn matching<'a>(edits: &'a ChartDataEdits, shape: ibis_doc_model::ShapeId, chart: &Chart) -> Option<&'a (Chart, ChartData)> {
+    let edits = edits.get(&shape)?;
+    let same_data = |c: &Chart| c.ex.is_none() && chart.ex.is_none() && c.groups.len() == chart.groups.len() && c.groups.iter().zip(&chart.groups).all(|(a, b)| a.series.len() == b.series.len()) && !data_differs(c, chart);
+    edits.iter().rev().find(|(c, _)| c == chart).or_else(|| edits.iter().rev().find(|(c, _)| same_data(c)))
 }
 
 /// `after` with the data labels of `before`'s series (a new series its
@@ -1231,7 +1299,12 @@ pub(crate) fn as_before(before: &Chart, after: &Chart) -> Chart {
             ..g.clone()
         })
         .collect();
-    Chart { groups, cell_refs: after.cell_refs.clone(), ..before.clone() }
+    let mut out = Chart { groups, cell_refs: after.cell_refs.clone(), ..before.clone() };
+    // (The levels of the categories are written with the data.)
+    for (a, b) in out.axes.iter_mut().zip(&after.axes) {
+        a.category_levels = b.category_levels.clone();
+    }
+    out
 }
 
 #[cfg(test)]
@@ -1243,6 +1316,13 @@ mod tests {
         let (sheet, range) = parse_ref("'売上 2026'!$B$2:$B$5").unwrap();
         assert_eq!(sheet, "'売上 2026'");
         assert_eq!(format_ref(&sheet, range), "'売上 2026'!$B$2:$B$5");
+        // The sheet on both sides.
+        for same in ["Data!$A$1:Data!$C$5", "Data!A1:data!C5", "'Data'!A1:Data!C5"] {
+            let (sheet, range) = parse_ref(same).unwrap();
+            assert_eq!(format_ref(sheet.trim_matches('\''), range), "Data!$A$1:$C$5", "{same}");
+        }
+        assert_eq!(parse_ref("'a:b'!A1:'a:b'!C5").map(|(s, r)| format_ref(&s, r)).as_deref(), Some("'a:b'!$A$1:$C$5"));
+        assert!(["Data!A1:Other!C5", "Data!A1:Data!B2:C5", "One:Three!A1"].iter().all(|r| parse_ref(r).is_none()));
         assert_eq!(format_ref("Sheet1", CellRange { first_row: 0, first_column: 27, last_row: 0, last_column: 27 }), "Sheet1!$AB$1");
     }
 

@@ -480,10 +480,10 @@ impl BaseEditor {
             let picked = crate::shell::save::prompt_new_path(cx, &directory, Some(&name), &[]);
             cx.spawn_in(window, async move |editor, cx| {
                 let Ok(Ok(Some(path))) = picked.await else { return };
-                let result = std::fs::write(&path, &bytes).map_err(|e| format!("{}: {e}", path.display()));
+                let result = crate::shell::save::write_replacing(&path, &bytes).map_err(|e| crate::shell::save::cannot_write(&path, &e));
                 let _ = editor.update(cx, |editor, cx| {
                     match result {
-                        Ok(()) => editor.set_status(format!("{}: {}", text("docx.form-fill.exported"), path.display()), cx),
+                        Ok(()) => editor.set_status(format!("{}: {}", text("docx.form-fill.exported"), crate::shell::save::shown_path(&path)), cx),
                         Err(error) => editor.tell_save_failure(&error, cx),
                     }
                 });
@@ -542,10 +542,10 @@ impl BaseEditor {
             let picked = crate::shell::save::prompt_new_path(cx, &directory, Some(&name), &[]);
             cx.spawn_in(window, async move |editor, cx| {
                 let Ok(Ok(Some(path))) = picked.await else { return };
-                let result = std::fs::write(&path, &bytes).map_err(|e| format!("{}: {e}", path.display()));
+                let result = crate::shell::save::write_replacing(&path, &bytes).map_err(|e| crate::shell::save::cannot_write(&path, &e));
                 let _ = editor.update(cx, |editor, cx| {
                     match result {
-                        Ok(()) => editor.set_status(format!("{}: {}", crate::shell::i18n::text("docx.form-fill.exported"), path.display()), cx),
+                        Ok(()) => editor.set_status(format!("{}: {}", crate::shell::i18n::text("docx.form-fill.exported"), crate::shell::save::shown_path(&path)), cx),
                         Err(error) => editor.tell_save_failure(&error, cx),
                     }
                 });

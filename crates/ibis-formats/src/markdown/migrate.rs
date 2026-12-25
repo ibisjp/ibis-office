@@ -274,6 +274,7 @@ fn annotate_whole_block_revisions(blocks: &mut [Block], author: &str, date: &str
                         kind,
                         author: author.to_string(),
                         date: date.to_string(),
+                        also: None,
                     });
                 }
             }
@@ -285,6 +286,7 @@ fn annotate_whole_block_revisions(blocks: &mut [Block], author: &str, date: &str
                                 kind: kind.clone(),
                                 author: author.to_string(),
                                 date: date.to_string(),
+                                also: None,
                             });
                         }
                     }
@@ -422,11 +424,7 @@ fn strip_remaining_revisions(blocks: &mut Vec<Block>, accept: bool, depth: usize
     blocks.retain_mut(|block| match block {
         Block::Paragraph(p) => {
             let had_text = p.runs.iter().any(|r| matches!(&r.kind, FlowRunKind::Text(t) if !t.is_empty()));
-            p.runs.retain(|r| match r.revision.as_ref().map(|v| &v.kind) {
-                Some(RevisionKind::Delete | RevisionKind::MoveFrom) => !accept,
-                Some(RevisionKind::Insert | RevisionKind::MoveTo) => accept,
-                _ => true,
-            });
+            p.runs.retain(|r| !r.revision.iter().flat_map(|v| v.all()).any(|v| if accept { v.kind.is_delete() } else { v.kind.is_insert() }));
             for r in &mut p.runs {
                 r.revision = None;
             }

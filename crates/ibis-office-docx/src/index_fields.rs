@@ -141,7 +141,8 @@ struct Mark {
     end_page: Option<u32>,
 }
 
-/// Every XE field of the document's body (cells too), with its page.
+/// Every XE field Word puts in an index, with its page: the body's (cells, content controls), a text box's (the page of its anchor's paragraph), a footnote's and an endnote's
+/// (the page the note is on). Not a header's or a footer's, nor one deleted as a tracked change (measured, `test/fixtures/k0453`).
 fn marks(doc: &FlowDocument, page_of: &dyn Fn(u32) -> Option<u32>) -> Vec<Mark> {
     // Where each bookmark ends, to take a range's last page.
     // limit-ok: tables nest at most ibis_doc_model::MAX_TABLE_NESTING (64) levels in a document that is read or made, so this walk of cells inside cells is at most that deep
@@ -153,27 +154,39 @@ fn marks(doc: &FlowDocument, page_of: &dyn Fn(u32) -> Option<u32>) -> Vec<Mark> 
             }
         }
     }
-    // limit-ok: tables nest at most ibis_doc_model::MAX_TABLE_NESTING (64) levels in a document that is read or made, so this walk of cells inside cells is at most that deep
-    fn walk(blocks: &[Block], out: &mut Vec<(u32, XeSpec)>) {
+    /// `at`: the paragraph of the body whose page stands for that of these blocks (a text box's, whose paragraphs are not on the page's lines).
+    // limit-ok: tables, and boxes in boxes, nest at most as deep as the readers and the commands let them (MAX_TABLE_NESTING, MAX_ELEMENT_NESTING); a note has no reference to a note
+    fn walk(doc: &FlowDocument, blocks: &[Block], at: Option<u32>, in_note: bool, out: &mut Vec<(u32, XeSpec)>) {
         for b in blocks {
             match b {
                 Block::Paragraph(p) => {
-                    for r in &p.runs {
-                        if let FlowRunKind::Field { instruction, .. } = &r.kind
-                            && let Some(spec) = xe_spec(instruction)
-                        {
-                            out.push((p.id, spec));
+                    let page_at = at.unwrap_or(p.id);
+                    for r in p.runs.iter().filter(|r| !r.revision.as_ref().is_some_and(|v| v.kind.is_delete())) {
+                        match &r.kind {
+                            FlowRunKind::Field { instruction, .. } => out.extend(xe_spec(instruction).map(|spec| (page_at, spec))),
+                            FlowRunKind::NoteRef { endnote, id } if !in_note => {
+                                let notes = if *endnote { &doc.endnotes } else { &doc.footnotes };
+                                if let Some(note) = notes.iter().find(|n| n.id == *id) {
+                                    walk(doc, &note.blocks, None, true, out);
+                                }
+                            }
+                            FlowRunKind::Shape(shape) => {
+                                if let Some(inside) = shape.text_body().and_then(|t| t.flow_blocks()) {
+                                    walk(doc, inside, Some(page_at), in_note, out);
+                                }
+                            }
+                            _ => {}
                         }
                     }
                 }
-                Block::Table(t) => t.rows.iter().flat_map(|r| &r.cells).for_each(|c| walk(&c.blocks, out)),
+                Block::Table(t) => t.rows.iter().flat_map(|r| &r.cells).for_each(|c| walk(doc, &c.blocks, at, in_note, out)),
             }
         }
     }
     let mut bookmark_ends = Vec::new();
     ends(&doc.body, &mut bookmark_ends);
     let mut found = Vec::new();
-    walk(&doc.body, &mut found);
+    walk(doc, &doc.body, None, false, &mut found);
     found
         .into_iter()
         .map(|(para, spec)| {
@@ -368,12 +381,22 @@ pub(crate) fn index_paragraphs(doc: &FlowDocument, instruction: &str, page_of: &
     out
 }
 
-/// The first paragraph of the document's INDEX field (it starts one) and the field's instruction.
-pub(crate) fn index_field(doc: &FlowDocument) -> Option<(u32, String)> {
-    doc.body.iter().find_map(|b| match b {
-        Block::Paragraph(p) => p.field_start.as_ref().filter(|i| i.trim_start().to_ascii_uppercase().starts_with("INDEX")).map(|i| (p.id, i.clone())),
+/// The paragraphs that start an INDEX field, each with the field's instruction.
+fn index_starts(doc: &FlowDocument) -> impl Iterator<Item = (&FlowParagraph, &String)> {
+    doc.body.iter().filter_map(|b| match b {
+        Block::Paragraph(p) => p.field_start.as_ref().filter(|i| i.trim_start().to_ascii_uppercase().starts_with("INDEX")).map(|i| (p, i)),
         _ => None,
     })
+}
+
+/// Whether the document has an INDEX field.
+pub(crate) fn has_index(doc: &FlowDocument) -> bool {
+    index_starts(doc).next().is_some()
+}
+
+/// The first of the document's INDEX fields that an update makes again, one that is not locked (`w:fldLock`): its first paragraph and its instruction.
+pub(crate) fn index_to_update(doc: &FlowDocument) -> Option<(u32, String)> {
+    index_starts(doc).find(|(p, _)| !p.field_locked).map(|(p, i)| (p.id, i.clone()))
 }
 
 /// The commands that make the index of the document again (or put a new one before paragraph `before`): the styles it
@@ -393,8 +416,11 @@ pub(crate) fn index_commands(doc: &FlowDocument, before: u32, replace: bool, ins
     let width = doc.page.size.width - doc.page.left - doc.page.right;
     let mut entries = index_paragraphs(&with_styles, instruction, page_of, doc.new_id(), width);
     if entries.is_empty() {
-        let mut p = FlowParagraph { id: doc.new_id(), ..FlowParagraph::default() };
-        p.runs.push(FlowRun::new(FlowRunKind::Text(crate::shell::i18n::text("_docx.no-index-entries-found").into()), FlowRunStyle::default()));
+        // As Word says it: bold, in the style of the entries.
+        let mut p = FlowParagraph { id: doc.new_id(), style: with_styles.styles.paragraph_style_named("index 1").map(str::to_string), ..FlowParagraph::default() };
+        let mut said = FlowRun::new(FlowRunKind::Text(crate::shell::i18n::text("_docx.no-index-entries-found").into()), FlowRunStyle::default());
+        said.format.bold = Some(true);
+        p.runs.push(said);
         p.field_start = Some(instruction.trim().to_string());
         p.field_end = true;
         p.resolve(&with_styles.styles);

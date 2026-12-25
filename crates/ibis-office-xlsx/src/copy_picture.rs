@@ -482,6 +482,9 @@ pub fn sheet_range_svg(sheet: &ibis_doc_model::Sheet, range: CellRange) -> Optio
             }
             let Some(fill) = style_of(r, c).and_then(|s| s.fill) else { continue };
             let (x0, y0, x1, y1) = cell_rect(r, c);
+            if x1 <= x0 || y1 <= y0 {
+                continue;
+            }
             let (r1, c1) = spans.get(&(r, c)).copied().unwrap_or((r, c));
             for i in r..=r1 {
                 for j in c..=c1 {
@@ -496,6 +499,9 @@ pub fn sheet_range_svg(sheet: &ibis_doc_model::Sheet, range: CellRange) -> Optio
         let grid = "#d4d4d4";
         for i in 0..=rows {
             for j in 0..columns {
+                if xs[j + 1] <= xs[j] {
+                    continue;
+                }
                 let above = i > 0 && filled[i - 1][j];
                 let below = i < rows && filled[i][j];
                 if !above && !below {
@@ -505,6 +511,9 @@ pub fn sheet_range_svg(sheet: &ibis_doc_model::Sheet, range: CellRange) -> Optio
         }
         for j in 0..=columns {
             for i in 0..rows {
+                if ys[i + 1] <= ys[i] {
+                    continue;
+                }
                 let left = j > 0 && filled[i][j - 1];
                 let right = j < columns && filled[i][j];
                 if !left && !right {
@@ -523,6 +532,9 @@ pub fn sheet_range_svg(sheet: &ibis_doc_model::Sheet, range: CellRange) -> Optio
             }
             let Some(style) = style_of(r, c) else { continue };
             let (x0, y0, x1, y1) = cell_rect(r, c);
+            if x1 <= x0 || y1 <= y0 {
+                continue;
+            }
             let edges = [(&style.top, (x0, y0, x1, y0)), (&style.bottom, (x0, y1, x1, y1)), (&style.left, (x0, y0, x0, y1)), (&style.right, (x1, y0, x1, y1))];
             for (border, (ax, ay, bx, by)) in edges {
                 let Some(border) = border else { continue };

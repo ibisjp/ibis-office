@@ -143,6 +143,11 @@ pub fn open_any(name: &str, data: Vec<u8>) -> Result<ibis_formats::Opened, Strin
     open_by_name(name, data, false)
 }
 
+/// Like [`open_any`], but refuses unknown extensions and malformed document payloads instead of falling back to a text table (K0295 R09 / T23).
+pub fn open_any_strict(name: &str, data: Vec<u8>) -> Result<ibis_formats::Opened, String> {
+    open_by_name(name, data, true)
+}
+
 /// `refuse_text`: a file named as a document whose content is of no document format is an error (#321: an embedding page is told once), not a table of its text.
 fn open_by_name(name: &str, data: Vec<u8>, refuse_text: bool) -> Result<ibis_formats::Opened, String> {
     let extension = name.rsplit_once('.').map(|(_, e)| e);

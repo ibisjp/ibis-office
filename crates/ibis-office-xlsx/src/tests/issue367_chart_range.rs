@@ -141,3 +141,31 @@ pub(crate) fn range_edit_then_switch_row_column() {
     let by_rows = chart_of(&mut s).1;
     assert_ne!(by_columns, by_rows, "the switch makes the series again from the same range");
 }
+
+/// V02 of K0332: the sheet written on both sides of the range (`Data!A1:Data!C5`, which Excel takes too) is the range of that sheet, in the panel, after the sheet has another name and in the file; two
+/// sheets are no range. The file stays in `target/xlsx-edit/v02/` for Excel to open (`scripts/corpus/k0343_fixture_win.ps1 -Check`).
+pub(crate) fn range_edit_with_the_sheet_on_both_sides() {
+    let mut s = Scenario::open(FILE);
+    s.size(1200., 800.);
+    select_chart(&mut s);
+    s.menu("xlsx.chart.select-data");
+    let before = chart_of(&mut s).1;
+    type_range(&mut s, "Sheet1!$A$1:Sheet9!$B$15001");
+    assert!(s.with(|e, _| e.panel_message.is_some()), "a range over two sheets cannot be read");
+    assert_eq!(chart_of(&mut s).1, before, "the chart is as it was");
+    s.update(|e, _, _| e.panel_message = None);
+    type_range(&mut s, "Sheet1!$A$1:Sheet1!$B$15001");
+    assert_eq!(field(&mut s), "Sheet1!$A$1:$B$15001");
+    assert_eq!(series_count(&chart_of(&mut s).1), 1, "one series from A1:B15001");
+    s.update(|e, _, cx| {
+        let sheet = e.current_slide;
+        e.document.execute(vec![ibis_doc_model::Command::Sheet(ibis_doc_model::SheetCommand::RenameSheet { sheet, name: "売上 2026".into() })]).unwrap();
+        cx.notify();
+    });
+    let folder = crate::shell::scenario::repo_root().join("target/xlsx-edit/v02");
+    std::fs::create_dir_all(&folder).unwrap();
+    let path = s.save_as(folder.join("renamed.xlsx").to_str().unwrap());
+    let xml = ibis_formats::test_files::part_text(&std::fs::read(&path).unwrap(), "xl/charts/chart1.xml").expect("the chart part");
+    assert!(xml.contains("'売上 2026'!$B$2:$B$15001") && xml.contains("'売上 2026'!$A$2:$A$15001"), "the references are in the file");
+    assert!(!xml.contains("Sheet1!"), "none of the old name is left");
+}

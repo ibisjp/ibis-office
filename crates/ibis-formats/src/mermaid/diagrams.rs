@@ -68,7 +68,7 @@ impl Default for DiagramTheme {
 pub fn is_diagram_language(language: &str) -> bool {
     matches!(
         language.trim().to_ascii_lowercase().as_str(),
-        "arch" | "bench" | "dot" | "graphviz" | "d2" | "mermaid" | "plantuml" | "puml"
+        "arch" | "bench" | "dot" | "graphviz" | "d2" | "mermaid" | "plantuml" | "puml" | "svg"
     )
 }
 
@@ -87,6 +87,8 @@ pub fn render_diagram(language: &str, source: &str, theme: Option<&DiagramTheme>
         "d2" => parse_d2(source).and_then(|g| render_graph_svg(&g, &effective_theme)),
         "mermaid" => render_mermaid(source),
         "plantuml" | "puml" => render_plantuml(source).output,
+        // The SVG written in the block (#394), cleaned of scripts and outside links.
+        "svg" => super::svg_block::render_svg_block(source),
         _ => None,
     }
 }

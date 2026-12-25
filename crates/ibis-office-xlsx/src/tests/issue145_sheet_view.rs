@@ -57,14 +57,16 @@ pub(crate) fn sheet_views_round_trip_through_the_file() {
     s.update(|e, window, cx| e.select_slide(one, window, cx));
     s.click_cell("C7");
     s.update(|e, _, cx| {
-        e.workspace_scroll.set_offset(point(px(0.0), px(-19000.0)));
+        let dpi_ratio = e.px_per_inch_at_100() / 72.0;
+        e.workspace_scroll.set_offset(point(px(0.0), px(-19000.0 * dpi_ratio)));
         cx.notify();
     });
     let first = scroll(&mut s);
     s.update(|e, window, cx| e.select_slide(two, window, cx));
     s.click_cell("B2");
     s.update(|e, _, cx| {
-        e.workspace_scroll.set_offset(point(px(0.0), px(-4000.0)));
+        let dpi_ratio = e.px_per_inch_at_100() / 72.0;
+        e.workspace_scroll.set_offset(point(px(0.0), px(-4000.0 * dpi_ratio)));
         cx.notify();
     });
     let second = scroll(&mut s);
@@ -95,7 +97,7 @@ pub(crate) fn sheet_views_round_trip_through_the_file() {
             let sh = crate::shell::editor::sheet_of(&e.presentation().slides[sheet]).unwrap().1;
             let o = sh.row_offsets();
             let emu = o.get(row as usize).copied().unwrap_or_else(|| o.last().copied().unwrap_or(0) + (row as i64 + 1 - o.len() as i64) * sh.default_row);
-            -(emu as f32 / ibis_doc_model::EMU_PER_POINT as f32)
+            -(emu as f32 * e.px_per_inch_at_100() / ibis_doc_model::EMU_PER_INCH as f32)
         })
     };
     let (second_row, first_row) = (b.top_left.unwrap().1, a.top_left.unwrap().1);

@@ -102,6 +102,8 @@ pub enum RunChange {
     /// Complex Script font size in hundredths of a point (`w:szCs`).
     ComplexScriptSize(u32),
     Color(Rgb),
+    /// Word's automatic colour (自動, `w:color w:val="auto"`): black on a light background, white on a dark one (GitHub #473).
+    AutoColor,
     /// テーマ色による文字色 (`w:color` の `w:themeColor`, `w:themeTint`, `w:themeShade`).
     ThemeColor {
         color: Rgb,
@@ -281,10 +283,17 @@ impl RunChange {
             RunChange::ComplexScriptSize(v) => f.cs_size = Some(*v),
             RunChange::Color(v) => {
                 f.color = Some(*v);
+                f.color_auto = false;
+                f.theme_color = None;
+            }
+            RunChange::AutoColor => {
+                f.color = Some(Rgb::BLACK);
+                f.color_auto = true;
                 f.theme_color = None;
             }
             RunChange::ThemeColor { color, theme_color } => {
                 f.color = Some(*color);
+                f.color_auto = false;
                 f.theme_color = Some(theme_color.clone());
             }
             RunChange::Highlight(v) => f.highlight = Some(*v),
@@ -559,9 +568,9 @@ pub enum ParaChange {
     RightIndent(Emu),
     FirstLineIndent(Emu),
     /// Indents in character units (1/100 of a character, e.g. 100 = 1 char).
-    LeftIndentChars(Option<i32>),
-    RightIndentChars(Option<i32>),
-    FirstLineIndentChars(Option<i32>),
+    LeftIndentChars(Emu, i32),
+    RightIndentChars(Emu, i32),
+    FirstLineIndentChars(Emu, i32),
     /// The paragraph style (`None`: the default style). A style the document
     /// does not have is not applied.
     Style(Option<String>),
@@ -621,21 +630,29 @@ impl ParaChange {
             ParaChange::SpaceBefore(v) => {
                 let was_auto = p.auto_before;
                 p.direct.before = Some(*v);
-                p.direct.before_lines = None;
+                p.direct.before_lines = p.inherited(styles).0.counts_off().before_lines;
                 if was_auto { p.direct.auto_before = Some(false); }
             }
             ParaChange::SpaceAfter(v) => {
                 let was_auto = p.auto_after;
                 p.direct.after = Some(*v);
-                p.direct.after_lines = None;
+                p.direct.after_lines = p.inherited(styles).0.counts_off().after_lines;
                 if was_auto { p.direct.auto_after = Some(false); }
             }
-            ParaChange::LeftIndent(v) => d.left = Some(*v),
-            ParaChange::RightIndent(v) => d.right = Some(*v),
-            ParaChange::FirstLineIndent(v) => d.first_line = Some(*v),
-            ParaChange::LeftIndentChars(v) => d.left_chars = *v,
-            ParaChange::RightIndentChars(v) => d.right_chars = *v,
-            ParaChange::FirstLineIndentChars(v) => d.first_line_chars = *v,
+            // A length is the indent: neither the characters of the paragraph's own nor those of its style.
+            ParaChange::LeftIndent(v) => {
+                p.set_indent_lengths(Some(*v), None, styles);
+            }
+            ParaChange::RightIndent(v) => {
+                p.direct.right = Some(*v);
+                p.direct.right_chars = p.inherited(styles).0.counts_off().right_chars;
+            }
+            ParaChange::FirstLineIndent(v) => {
+                p.set_indent_lengths(None, Some(*v), styles);
+            }
+            ParaChange::LeftIndentChars(length, chars) => (p.direct.left, p.direct.left_chars) = (Some(*length), Some(*chars)),
+            ParaChange::RightIndentChars(length, chars) => (p.direct.right, p.direct.right_chars) = (Some(*length), Some(*chars)),
+            ParaChange::FirstLineIndentChars(length, chars) => p.set_first_line_chars(*length, *chars, styles),
             ParaChange::KeepWithNext(v) => d.keep_next = Some(*v),
             ParaChange::KeepTogether(v) => d.keep_lines = Some(*v),
             ParaChange::PageBreakBefore(v) => d.page_break_before = Some(*v),
@@ -921,6 +938,8 @@ pub enum FlowCommand {
     SetFormDesignMode(bool),
     /// 文書のプロパティ（タイトル、作成者、作成日時等）の変更。
     SetDocumentProperties(crate::flow::DocProperties),
+    /// The words of value `index` of `BoundControls::values` (an element of a custom XML part, K0434).
+    SetCustomXmlValue { index: usize, text: String },
     /// 最終版としてマーク（Word の「最終版にする」）。
     SetMarkAsFinal(bool),
     /// 読み取り専用を推奨（Word の「読み取り専用を推奨する」）。
@@ -1082,26 +1101,57 @@ impl TableEdit {
 }
 
 pub(crate) fn apply(presentation: &mut Presentation, command: FlowCommand) -> Result<Command, EditError> {
-    let Some(flow) = presentation.flow.as_mut() else { return Err(EditError::IndexOutOfRange) };
-    let inverse = apply_to(Arc::make_mut(flow), command)?;
-    // The pages show the new document until the viewer lays it out again.
-    if let Some(flow) = presentation.flow.clone() {
-        for slide in &mut presentation.slides {
-            for shape in &mut slide.shapes {
-                if let ShapeKind::Page { document, .. } = &mut shape.kind {
-                    *document = flow.clone();
+    if presentation.flow.is_none() {
+        return Err(EditError::IndexOutOfRange);
+    }
+    // Detach the presentation's own page-shape references to `presentation.flow` before
+    // `Arc::make_mut`, so multi-command batches (and single edits with no outside holder)
+    // mutate in place instead of deep-cloning the whole FlowDocument on every command.
+    static PLACEHOLDER_FLOW: std::sync::OnceLock<Arc<FlowDocument>> = std::sync::OnceLock::new();
+    let placeholder = PLACEHOLDER_FLOW.get_or_init(|| Arc::new(FlowDocument::default()));
+    let mut detached_pages = Vec::new();
+    if let Some(flow) = presentation.flow.as_ref() {
+        for (si, slide) in presentation.slides.iter_mut().enumerate() {
+            for (hi, shape) in slide.shapes.iter_mut().enumerate() {
+                if let ShapeKind::Page { document, .. } = &mut shape.kind
+                    && Arc::ptr_eq(document, flow)
+                {
+                    *document = Arc::clone(placeholder);
+                    detached_pages.push((si, hi));
                 }
             }
         }
     }
-    Ok(Command::Flow(inverse))
+    let res = {
+        let Some(flow) = presentation.flow.as_mut() else { return Err(EditError::IndexOutOfRange) };
+        apply_to(Arc::make_mut(flow), command)
+    };
+    // The pages show the new document until the viewer lays it out again (or keep the old one on error).
+    if let Some(flow) = presentation.flow.as_ref() {
+        if res.is_ok() {
+            for slide in &mut presentation.slides {
+                for shape in &mut slide.shapes {
+                    if let ShapeKind::Page { document, .. } = &mut shape.kind {
+                        *document = Arc::clone(flow);
+                    }
+                }
+            }
+        } else {
+            for (si, hi) in detached_pages {
+                if let ShapeKind::Page { document, .. } = &mut presentation.slides[si].shapes[hi].kind {
+                    *document = Arc::clone(flow);
+                }
+            }
+        }
+    }
+    Ok(Command::Flow(res?))
 }
 
 /// Two positions in one list of blocks, in order: the list, the indexes of
 /// their paragraphs, and the positions.
 fn ordered(doc: &FlowDocument, a: FlowPos, b: FlowPos) -> Result<(Container, usize, usize, FlowPos, FlowPos), EditError> {
     let (ca, ia) = locate(doc, a.para).ok_or(EditError::IndexOutOfRange)?;
-    let (cb, ib) = locate(doc, b.para).ok_or(EditError::IndexOutOfRange)?;
+    let (cb, ib) = if b.para == a.para { (ca, ia) } else { locate(doc, b.para).ok_or(EditError::IndexOutOfRange)? };
     if ca != cb {
         return Err(EditError::IndexOutOfRange);
     }
@@ -1160,6 +1210,30 @@ fn floating_picture(media: crate::model::MediaId, size: crate::geometry::EmuSize
 }
 
 pub fn apply_to(doc: &mut FlowDocument, command: FlowCommand) -> Result<FlowCommand, EditError> {
+    apply_beside(doc, command, false)
+}
+
+/// Where text that takes the place of a deletion goes: the paragraph and the offsets from the deletion's start to its end, unless what is deleted is
+/// inside a content control (the text is the control's then).
+fn deletion_place(doc: &FlowDocument, command: &FlowCommand) -> Option<(u32, std::ops::RangeInclusive<usize>)> {
+    let (from, to, stays) = match command {
+        FlowCommand::Delete { from, to } => (from, to, false),
+        FlowCommand::TrackDelete { from, to, .. } => (from, to, true),
+        _ => return None,
+    };
+    let (_, _, _, from, to) = ordered(doc, *from, *to).ok()?;
+    if from.para != to.para || from.offset == to.offset {
+        return Some((from.para, from.offset..=from.offset)).filter(|_| from.para != to.para);
+    }
+    let p = paragraph(doc, from.para)?;
+    if p.control_at(from.offset + 1).is_some_and(|(run, start)| from.offset >= start && to.offset <= start + p.runs[run].len()) {
+        return None;
+    }
+    Some((from.para, from.offset..=if stays { to.offset } else { from.offset }))
+}
+
+/// `apply_to`; `beside`: text goes beside a content control at its place, not into it (what it replaces was beside it, K0348).
+fn apply_beside(doc: &mut FlowDocument, command: FlowCommand, beside: bool) -> Result<FlowCommand, EditError> {
     let styles = doc.styles.clone();
     match command {
         FlowCommand::ReplaceBlockRange { container, index, remove, blocks } => {
@@ -1182,7 +1256,11 @@ pub fn apply_to(doc: &mut FlowDocument, command: FlowCommand) -> Result<FlowComm
             resolve_document(doc);
             Ok(FlowCommand::SetNumbering { numbering: old })
         }
-        FlowCommand::SetStyle { id, style } => {
+        FlowCommand::SetStyle { id, mut style } => {
+            // A style that refers to the theme's typefaces (one of Word's own, added) has this document's, as when the file is opened again.
+            if let (Some(style), Some(fonts)) = (&mut style, &doc.theme_fonts) {
+                style.run.resolve_theme_fonts(fonts);
+            }
             let styles = Arc::make_mut(&mut doc.styles);
             let old = match style {
                 Some(s) => styles.styles.insert(id.clone(), s),
@@ -1396,6 +1474,9 @@ pub fn apply_to(doc: &mut FlowDocument, command: FlowCommand) -> Result<FlowComm
             match p.runs.get_mut(i) {
                 Some(FlowRun { kind: FlowRunKind::Picture { look: l, .. } | FlowRunKind::PictureControl { look: l, .. }, .. }) => *l = look,
                 Some(FlowRun { kind: FlowRunKind::Shape(shape), .. }) => {
+                    if shape.kind.is_unturnable() && (shape.rotation, shape.flip_h, shape.flip_v) != (look.rotation, look.flip_h, look.flip_v) {
+                        return Err(EditError::NotApplicable(shape.id));
+                    }
                     shape.rotation = look.rotation;
                     shape.flip_h = look.flip_h;
                     shape.flip_v = look.flip_v;
@@ -1412,7 +1493,7 @@ pub fn apply_to(doc: &mut FlowDocument, command: FlowCommand) -> Result<FlowComm
                         pic.shadow = look.shadow;
                         pic.reflection = look.reflection;
                         pic.clear = look.clear;
-                        pic.geometry = look.geometry;
+                        (pic.geometry, pic.corner) = (look.geometry, 0);
                     }
                 }
                 _ => return Err(EditError::IndexOutOfRange),
@@ -1696,28 +1777,36 @@ pub fn apply_to(doc: &mut FlowDocument, command: FlowCommand) -> Result<FlowComm
         }
         FlowCommand::SetShapeText { at, text } => {
             let (container, index, _, at, _) = ordered(doc, at, at)?;
+            let empty_colors = doc.empty_shape_text.clone();
             let list = blocks_mut(doc, container).ok_or(EditError::IndexOutOfRange)?;
             let Block::Paragraph(old) = list[index].clone() else { return Err(EditError::IndexOutOfRange) };
             let mut p = old.clone();
             let i = p.boundary(at.offset);
             let Some(run) = p.runs.get_mut(i) else { return Err(EditError::IndexOutOfRange) };
             let FlowRunKind::Shape(shape) = &mut run.kind else { return Err(EditError::IndexOutOfRange) };
+            let own_color = empty_colors.get(&shape.id).copied();
             let body = match &mut shape.kind {
-                crate::model::ShapeKind::Auto(a) => a.text.get_or_insert_with(crate::text::TextBody::in_a_shape),
+                crate::model::ShapeKind::Auto(a) => a.text.get_or_insert_with(|| crate::text::TextBody::in_a_shape_of(own_color)),
                 crate::model::ShapeKind::TextBox(body) => body,
                 _ => return Err(EditError::IndexOutOfRange),
             };
+            let old_text = body.text();
             if body.is_empty() || text.is_empty() {
-                body.set_text(&text);
+                if old_text != text && !body.keeps_table_rows(0, old_text.chars().count(), &text) {
+                    return Err(EditError::TextBoxTable);
+                }
+                body.edit_keeping_typefaces(|b| b.set_text(&text));
             } else {
-                let old_text = body.text();
                 if old_text != text {
                     let (a, b): (Vec<char>, Vec<char>) = (old_text.chars().collect(), text.chars().collect());
                     let prefix = a.iter().zip(&b).take_while(|(x, y)| x == y).count();
                     let rest = a.len().min(b.len()) - prefix;
                     let suffix = a.iter().rev().zip(b.iter().rev()).take(rest).take_while(|(x, y)| x == y).count();
                     let insert: String = b[prefix..b.len() - suffix].iter().collect();
-                    body.splice(prefix, a.len() - prefix - suffix, &insert);
+                    if !body.keeps_table_rows(prefix, a.len() - prefix - suffix, &insert) {
+                        return Err(EditError::TextBoxTable);
+                    }
+                    body.edit_keeping_typefaces(|b| b.splice(prefix, a.len() - prefix - suffix, &insert));
                 }
             }
             list[index] = Block::Paragraph(p);
@@ -1725,18 +1814,23 @@ pub fn apply_to(doc: &mut FlowDocument, command: FlowCommand) -> Result<FlowComm
         }
         FlowCommand::ReplaceShapeTextRange { at, start, remove, insert } => {
             let (container, index, _, at, _) = ordered(doc, at, at)?;
+            let empty_colors = doc.empty_shape_text.clone();
             let list = blocks_mut(doc, container).ok_or(EditError::IndexOutOfRange)?;
             let Block::Paragraph(old) = list[index].clone() else { return Err(EditError::IndexOutOfRange) };
             let mut p = old.clone();
             let i = p.boundary(at.offset);
             let Some(run) = p.runs.get_mut(i) else { return Err(EditError::IndexOutOfRange) };
             let FlowRunKind::Shape(shape) = &mut run.kind else { return Err(EditError::IndexOutOfRange) };
+            let own_color = empty_colors.get(&shape.id).copied();
             let body = match &mut shape.kind {
-                crate::model::ShapeKind::Auto(a) => a.text.get_or_insert_with(crate::text::TextBody::in_a_shape),
+                crate::model::ShapeKind::Auto(a) => a.text.get_or_insert_with(|| crate::text::TextBody::in_a_shape_of(own_color)),
                 crate::model::ShapeKind::TextBox(body) => body,
                 _ => return Err(EditError::IndexOutOfRange),
             };
-            body.splice(start, remove, &insert);
+            if !body.keeps_table_rows(start, remove, &insert) {
+                return Err(EditError::TextBoxTable);
+            }
+            body.edit_keeping_typefaces(|b| b.splice(start, remove, &insert));
             list[index] = Block::Paragraph(p);
             Ok(FlowCommand::ReplaceBlockRange { container, index, remove: 1, blocks: vec![Block::Paragraph(old)] })
         }
@@ -1758,14 +1852,16 @@ pub fn apply_to(doc: &mut FlowDocument, command: FlowCommand) -> Result<FlowComm
         }
         FlowCommand::SetShapeTextFit { at } => {
             let (container, index, _, at, _) = ordered(doc, at, at)?;
+            let empty_colors = doc.empty_shape_text.clone();
             let list = blocks_mut(doc, container).ok_or(EditError::IndexOutOfRange)?;
             let Block::Paragraph(old) = list[index].clone() else { return Err(EditError::IndexOutOfRange) };
             let mut p = old.clone();
             let i = p.boundary(at.offset);
             let Some(run) = p.runs.get_mut(i) else { return Err(EditError::IndexOutOfRange) };
             let FlowRunKind::Shape(shape) = &mut run.kind else { return Err(EditError::IndexOutOfRange) };
+            let own_color = empty_colors.get(&shape.id).copied();
             let body = match &mut shape.kind {
-                crate::model::ShapeKind::Auto(a) => a.text.get_or_insert_with(crate::text::TextBody::in_a_shape),
+                crate::model::ShapeKind::Auto(a) => a.text.get_or_insert_with(|| crate::text::TextBody::in_a_shape_of(own_color)),
                 crate::model::ShapeKind::TextBox(body) => body,
                 _ => return Err(EditError::IndexOutOfRange),
             };
@@ -1783,8 +1879,10 @@ pub fn apply_to(doc: &mut FlowDocument, command: FlowCommand) -> Result<FlowComm
             let Some(run) = p.runs.get_mut(i) else { return Err(EditError::IndexOutOfRange) };
             let FlowRunKind::Shape(shape) = &mut run.kind else { return Err(EditError::IndexOutOfRange) };
             if let Some(size) = size {
-                shape.frame.width = size.width.max(12_700);
-                shape.frame.height = size.height.max(12_700);
+                // A straight line may be flat or upright (no height or no width, as a line drawn so; #478); other shapes keep a side of 1 pt.
+                let least = if matches!(shape.kind, crate::model::ShapeKind::Line(_)) { 0 } else { 12_700 };
+                shape.frame.width = size.width.max(least);
+                shape.frame.height = size.height.max(least);
             }
             // A connector put somewhere by hand is no longer glued to the shapes it was attached to.
             if (size.is_some() || offset.is_some()) && crate::connector::is_connector(shape) && let Some(f) = shape.floating.as_mut() {
@@ -1811,7 +1909,12 @@ pub fn apply_to(doc: &mut FlowDocument, command: FlowCommand) -> Result<FlowComm
             let i = p.boundary(at.offset);
             let Some(run) = p.runs.get_mut(i) else { return Err(EditError::IndexOutOfRange) };
             let FlowRunKind::Shape(shape) = &mut run.kind else { return Err(EditError::IndexOutOfRange) };
-            shape.rotation = rotation.rem_euclid(21_600_000);
+            let rotation = rotation.rem_euclid(21_600_000);
+            // A chart is not turned (Office has no place for it in the file): refused here, not lost by the save.
+            if shape.rotation != rotation && shape.kind.is_unturnable() {
+                return Err(EditError::NotApplicable(shape.id));
+            }
+            shape.rotation = rotation;
             list[index] = Block::Paragraph(p);
             Ok(FlowCommand::ReplaceBlockRange { container, index, remove: 1, blocks: vec![Block::Paragraph(old)] })
         }
@@ -1838,8 +1941,9 @@ pub fn apply_to(doc: &mut FlowDocument, command: FlowCommand) -> Result<FlowComm
             let Some(run) = p.runs.get_mut(i) else { return Err(EditError::IndexOutOfRange) };
             let FlowRunKind::Shape(shape) = &mut run.kind else { return Err(EditError::IndexOutOfRange) };
             let Some(f) = shape.floating.as_mut() else { return Err(EditError::IndexOutOfRange) };
-            shape.frame.width = size.width.max(12_700);
-            shape.frame.height = size.height.max(12_700);
+            let min_side = if matches!(shape.kind, crate::model::ShapeKind::Line(_)) { 0 } else { 12_700 };
+            shape.frame.width = size.width.max(min_side);
+            shape.frame.height = size.height.max(min_side);
             f.relative_h = "page".into();
             f.relative_v = "page".into();
             f.align_h = None;
@@ -1912,6 +2016,7 @@ pub fn apply_to(doc: &mut FlowDocument, command: FlowCommand) -> Result<FlowComm
                     }
                     if let Some(v) = size {
                         r.style.font_size = Some(v.clamp(crate::text::TextStyle::MIN_FONT_SIZE, crate::text::TextStyle::MAX_FONT_SIZE));
+                        r.style.size_inherited = false;
                     }
                     if let Some(v) = color {
                         r.style.color = Some(v);
@@ -2046,7 +2151,7 @@ pub fn apply_to(doc: &mut FlowDocument, command: FlowCommand) -> Result<FlowComm
                             reflection: pic.reflection.clone(),
                             clear: pic.clear,
                             effects: pic.effects,
-                            geometry: pic.geometry.clone(),
+                            geometry: pic.cut_to(),
                             effect_extent: [0; 4],
                         };
                         run.kind = FlowRunKind::Picture { media, size, look };
@@ -2104,7 +2209,7 @@ pub fn apply_to(doc: &mut FlowDocument, command: FlowCommand) -> Result<FlowComm
                             reflection: pic.reflection.clone(),
                             clear: pic.clear,
                             effects: pic.effects,
-                            geometry: pic.geometry.clone(),
+                            geometry: pic.cut_to(),
                             effect_extent: [0; 4],
                         };
                         run.kind = FlowRunKind::Picture { media, size, look };
@@ -2761,6 +2866,12 @@ pub fn apply_to(doc: &mut FlowDocument, command: FlowCommand) -> Result<FlowComm
             for run in &mut p.runs {
                 let len = run.len();
                 if at.offset >= offset && (at.offset < offset + len || (at.offset == offset && len == 0)) && run.is_content_control() {
+                    // The binding is the control's own: it is not one of the things the command sets.
+                    let binding = run.control.as_ref().and_then(|c| c.binding);
+                    let info = match (info, binding) {
+                        (None, Some(_)) => Some(Box::new(crate::flow::ControlInfo { binding, ..Default::default() })),
+                        (info, _) => info.map(|c| Box::new(crate::flow::ControlInfo { binding, ..*c })),
+                    };
                     previous = Some(std::mem::replace(&mut run.control, info));
                     break;
                 }
@@ -2856,7 +2967,7 @@ pub fn apply_to(doc: &mut FlowDocument, command: FlowCommand) -> Result<FlowComm
         FlowCommand::InsertText { at, text, format } => {
             let form_design_mode = doc.form_design_mode;
             let (container, index, _, at, _) = ordered(doc, at, at)?;
-            let mut next_id = doc.new_id();
+            let mut next_id = if text.contains(['\n', '\r']) { doc.new_id() } else { 0 };
             let list = blocks_mut(doc, container).ok_or(EditError::IndexOutOfRange)?;
             let Block::Paragraph(old) = list[index].clone() else { return Err(EditError::IndexOutOfRange) };
             if old.subdoc.as_ref().is_some_and(|s| s.locked) {
@@ -2865,7 +2976,7 @@ pub fn apply_to(doc: &mut FlowDocument, command: FlowCommand) -> Result<FlowComm
             // Text typed in a text content control is the control's text; the
             // first typing replaces the prompt (w:showingPlcHdr).
             if !text.is_empty() && !text.chars().any(char::is_control) {
-                if let Some((run, start)) = old.control_at(at.offset) {
+                if let Some((run, start)) = old.control_at(at.offset).filter(|_| !beside) {
                     if old.runs[run].control.as_ref().is_some_and(|c| c.lock.keeps_content()) {
                         return Err(EditError::ControlLocked);
                     }
@@ -3001,6 +3112,11 @@ pub fn apply_to(doc: &mut FlowDocument, command: FlowCommand) -> Result<FlowComm
             let last = paragraphs.last_mut().unwrap();
             flush(&mut buf, last);
             last.runs.extend(old.runs_after(at.offset));
+            // The mark there was ends the last part, with what is recorded of it; those before it are new (measured in Windows Word 16.0.20625, K0438).
+            if paragraphs.len() > 1 {
+                let recorded = paragraphs[0].mark_revision.take();
+                paragraphs.last_mut().unwrap().mark_revision = recorded;
+            }
             for p in &mut paragraphs {
                 p.resolve(&styles);
                 p.normalize();
@@ -3173,8 +3289,11 @@ pub fn apply_to(doc: &mut FlowDocument, command: FlowCommand) -> Result<FlowComm
         }
         FlowCommand::Many(commands) => {
             let mut inverses = Vec::new();
+            let mut place: Option<(u32, std::ops::RangeInclusive<usize>)> = None;
             for c in commands {
-                match apply_to(doc, c) {
+                let replaces = matches!(&c, FlowCommand::InsertText { at, .. } if place.as_ref().is_some_and(|(para, range)| *para == at.para && range.contains(&at.offset)));
+                place = deletion_place(doc, &c);
+                match apply_beside(doc, c, replaces) {
                     Ok(inv) => inverses.push(inv),
                     Err(e) => {
                         // Undo what was done before failing.
@@ -3216,7 +3335,7 @@ pub fn apply_to(doc: &mut FlowDocument, command: FlowCommand) -> Result<FlowComm
                 for block in &mut list[first..last] {
                     match block {
                         Block::Paragraph(p) if p.mark_revision.is_none() => {
-                            p.mark_revision = Some(crate::flow::Revision { kind: crate::flow::RevisionKind::Delete, author: author.clone(), date: date.clone() });
+                            p.mark_revision = Some(crate::flow::Revision { kind: crate::flow::RevisionKind::Delete, author: author.clone(), date: date.clone(), also: None });
                         }
                         // A table the range goes over: every row of it deleted (#396 S1), not its text only.
                         Block::Table(t) => tables.push((t.id, t.rows.len())),
@@ -3229,16 +3348,30 @@ pub fn apply_to(doc: &mut FlowDocument, command: FlowCommand) -> Result<FlowComm
             }
             let mut inverses = vec![inverse];
             for (table, rows) in tables {
-                let revision = crate::flow::Revision { kind: crate::flow::RevisionKind::Delete, author: author.clone(), date: date.clone() };
+                let revision = crate::flow::Revision { kind: crate::flow::RevisionKind::Delete, author: author.clone(), date: date.clone(), also: None };
                 inverses.push(apply_to(doc, FlowCommand::TrackRows { table, first: 0, last: rows - 1, revision })?);
             }
             inverses.reverse();
             Ok(FlowCommand::Many(inverses))
         }
         FlowCommand::TrackFormat { from, to, author, date } => each_part(doc, from, to, &styles, move |p, a, b| {
-            p.set_revision(a, b, |run| match &run.revision {
-                None => Some(crate::flow::Revision { kind: crate::flow::RevisionKind::Format(run.format.clone()), author: author.clone(), date: date.clone() }),
-                other => other.clone(),
+            // In a change of another's too, as Word records it (K0337); not in one's own insertion.
+            p.set_revision(a, b, |run| {
+                if run.revision.as_ref().is_some_and(|r| r.formatting().is_some() || r.insertion().is_some_and(|i| i.author == author) && r.deletion().is_none()) {
+                    return run.revision.clone();
+                }
+                let format = crate::flow::Revision::new(crate::flow::RevisionKind::Format(run.format.clone()), &author, &date);
+                Some(match run.revision.clone() {
+                    None => format,
+                    Some(mut had) => {
+                        let mut last = &mut had;
+                        while last.also.is_some() {
+                            last = last.also.as_mut().unwrap();
+                        }
+                        last.also = Some(Box::new(format));
+                        had
+                    }
+                })
             })
         }),
         FlowCommand::SetComments(comments) => Ok(FlowCommand::SetComments(std::mem::replace(&mut doc.comments, comments))),
@@ -3303,6 +3436,8 @@ pub fn apply_to(doc: &mut FlowDocument, command: FlowCommand) -> Result<FlowComm
             Ok(FlowCommand::ReplaceBlockRange { container, index: a, remove: b - a + 1, blocks: old })
         }
         FlowCommand::SetPageColor(color) => {
+            // The colour set here (or none) takes the place of a `w:background` the file had without showing it: the saving writes it or takes it away.
+            doc.page_background_hidden = false;
             let old = std::mem::replace(&mut doc.page_color, color);
             Ok(FlowCommand::SetPageColor(old))
         }
@@ -3317,6 +3452,10 @@ pub fn apply_to(doc: &mut FlowDocument, command: FlowCommand) -> Result<FlowComm
         FlowCommand::SetDocumentProperties(props) => {
             let old = std::mem::replace(&mut doc.properties, props);
             Ok(FlowCommand::SetDocumentProperties(old))
+        }
+        FlowCommand::SetCustomXmlValue { index, text } => {
+            let value = doc.bound.values.get_mut(index).ok_or(EditError::IndexOutOfRange)?;
+            Ok(FlowCommand::SetCustomXmlValue { index, text: std::mem::replace(&mut value.text, text) })
         }
         FlowCommand::SetMarkAsFinal(mark) => {
             let old = std::mem::replace(&mut doc.mark_as_final, mark);
@@ -3482,6 +3621,14 @@ pub fn apply_to(doc: &mut FlowDocument, command: FlowCommand) -> Result<FlowComm
             Ok(FlowCommand::UpdateStyles(old_styles))
         }
         FlowCommand::SetShapeGroups(new_groups) => {
+            // A chart put in a group could not be saved: refused here, before the user goes on with a document that cannot be kept.
+            let held: std::collections::HashSet<crate::model::ShapeId> = doc.shape_groups.iter().flat_map(|g| g.leaf_shape_ids()).collect();
+            let joined: std::collections::HashSet<crate::model::ShapeId> = new_groups.iter().flat_map(|g| g.leaf_shape_ids()).filter(|id| !held.contains(id)).collect();
+            if !joined.is_empty()
+                && let Some(chart) = doc.chart_among(&joined)
+            {
+                return Err(EditError::NotApplicable(chart));
+            }
             let old_groups = std::mem::replace(&mut doc.shape_groups, new_groups);
             Ok(FlowCommand::SetShapeGroups(old_groups))
         }
@@ -4209,17 +4356,110 @@ fn each_part(doc: &mut FlowDocument, from: FlowPos, to: FlowPos, styles: &Arc<Fl
     Ok(FlowCommand::ReplaceBlockRange { container, index: first, remove: last - first + 1, blocks: old })
 }
 
-/// A tracked deletion of the text from `from` to `to`: inserted text is removed, the rest marked deleted.
+/// The changes of what had the changes `had`, deleted as the tracked change `deletion`; an error when it is not kept: what its author inserted goes. What
+/// another inserted is marked deleted inside that insertion, and what another deleted becomes this author's deletion, as in Word (K0337).
+pub fn deleted_over(had: Option<crate::flow::Revision>, deletion: &crate::flow::Revision) -> Result<Option<crate::flow::Revision>, crate::flow::Gone> {
+    let Some(r) = had else { return Ok(Some(deletion.clone())) };
+    // What was moved away stays so.
+    if r.kind == crate::flow::RevisionKind::MoveFrom {
+        return Ok(Some(r));
+    }
+    if r.goes_when_deleted_by(&deletion.author) {
+        return Err(crate::flow::Gone);
+    }
+    if r.kind.is_delete() {
+        if r.author == deletion.author {
+            return Ok(Some(r));
+        }
+        return Ok(Some(crate::flow::Revision::over(r.also.map(|b| *b), deletion.clone())));
+    }
+    Ok(Some(crate::flow::Revision::over(Some(r), deletion.clone())))
+}
+
+/// The run deleted as the tracked change `deletion` ([`deleted_over`]); false when it goes.
+fn delete_run(run: &mut FlowRun, deletion: &crate::flow::Revision) -> bool {
+    // The mark of a deleted comment is its deletion's (Word).
+    if matches!(run.kind, FlowRunKind::CommentRef(_)) && run.revision.as_ref().is_some_and(|r| r.kind.is_delete()) {
+        return true;
+    }
+    match deleted_over(run.revision.take(), deletion) {
+        Ok(revision) => {
+            run.revision = revision;
+            true
+        }
+        Err(crate::flow::Gone) => false,
+    }
+}
+
+/// Those of `ids` that are in a group with a shape that is not of them. A group is one drawing in the file, in one run: a tracked change is of all of it or of none (Word takes a shape of a
+/// group away at once, with no record of it).
+pub fn parts_of_groups(doc: &FlowDocument, ids: &std::collections::HashSet<crate::ShapeId>) -> std::collections::HashSet<crate::ShapeId> {
+    let mut out = std::collections::HashSet::new();
+    if ids.is_empty() || doc.shape_groups.is_empty() {
+        return out;
+    }
+    // A group can still name a shape that is gone.
+    let mut there: Option<std::collections::HashSet<crate::ShapeId>> = None;
+    for group in &doc.shape_groups {
+        let leaves = group.leaf_shape_ids();
+        if !leaves.iter().any(|id| ids.contains(id)) || leaves.iter().all(|id| ids.contains(id)) {
+            continue;
+        }
+        let there = there.get_or_insert_with(|| all_paragraphs_everywhere(doc).into_iter().flat_map(|p| &p.runs).filter_map(run_shape).collect());
+        if leaves.iter().any(|id| there.contains(id) && !ids.contains(id)) {
+            out.extend(leaves.into_iter().filter(|id| ids.contains(id)));
+        }
+    }
+    out
+}
+
+fn run_shape(run: &FlowRun) -> Option<crate::ShapeId> {
+    if let FlowRunKind::Shape(s) = &run.kind { Some(s.id) } else { None }
+}
+
+/// The shapes with their places from `from` to `to` (in one list of blocks, its tables' cells too).
+pub fn shapes_between(doc: &FlowDocument, from: FlowPos, to: FlowPos) -> std::collections::HashSet<crate::ShapeId> {
+    // limit-ok: walks a document tree whose nest is kept by every reader and command (`MAX_TABLE_NESTING`, `valid_groups`)
+    fn walk(blocks: &[Block], out: &mut std::collections::HashSet<crate::ShapeId>) {
+        for b in blocks {
+            match b {
+                Block::Paragraph(p) => out.extend(p.runs.iter().filter_map(run_shape)),
+                Block::Table(t) => t.rows.iter().flat_map(|r| &r.cells).for_each(|c| walk(&c.blocks, out)),
+            }
+        }
+    }
+    let mut out = std::collections::HashSet::new();
+    let Ok((container, first, last, from, to)) = ordered(doc, from, to) else { return out };
+    let Some(list) = blocks(doc, container) else { return out };
+    for (i, block) in list.iter().enumerate().take(last + 1).skip(first) {
+        let Block::Paragraph(p) = block else {
+            walk(std::slice::from_ref(block), &mut out);
+            continue;
+        };
+        let start = if i == first { from.offset } else { 0 };
+        let end = if i == last { to.offset } else { p.len() };
+        let mut at = 0;
+        for run in &p.runs {
+            if at >= start && at < end {
+                out.extend(run_shape(run));
+            }
+            at += run.len();
+        }
+    }
+    out
+}
+
+/// A tracked deletion of the text from `from` to `to`: text the author inserted is removed, the rest marked deleted. The shapes of a group that is not all in the range stay as they are
+/// ([`parts_of_groups`]).
 fn track_delete_text(doc: &mut FlowDocument, from: FlowPos, to: FlowPos, styles: &Arc<FlowStyles>, author: String, date: String) -> Result<FlowCommand, EditError> {
+    let parts = parts_of_groups(doc, &shapes_between(doc, from, to));
     each_part(doc, from, to, styles, move |p, a, b| {
         let (a, b) = p.run_range(a, b);
         let mut kept = Vec::new();
         for (i, mut run) in std::mem::take(&mut p.runs).into_iter().enumerate() {
-            if i >= a && i < b {
-                match run.revision.as_ref().map(|r| &r.kind) {
-                    Some(crate::flow::RevisionKind::Insert | crate::flow::RevisionKind::MoveTo) => continue,
-                    Some(crate::flow::RevisionKind::Delete | crate::flow::RevisionKind::MoveFrom) => {}
-                    _ => run.revision = Some(crate::flow::Revision { kind: crate::flow::RevisionKind::Delete, author: author.clone(), date: date.clone() }),
+            if i >= a && i < b && !run_shape(&run).is_some_and(|id| parts.contains(&id)) {
+                if !delete_run(&mut run, &crate::flow::Revision::new(crate::flow::RevisionKind::Delete, &author, &date)) {
+                    continue;
                 }
             }
             kept.push(run);
@@ -4254,6 +4494,14 @@ pub fn resolve_revisions_filter(
     let ps = all_paragraphs(doc);
     let order: Vec<u32> = ps.iter().map(|p| p.id).collect();
     let index = |id: u32| order.iter().position(|o| *o == id).unwrap_or(0);
+    // A change of a group is of all its shapes: a range with one of them has it.
+    let grouped: std::collections::HashSet<crate::ShapeId> = match range {
+        Some((a, b)) if !doc.shape_groups.is_empty() => {
+            let between = shapes_between(doc, a, b);
+            doc.shape_groups.iter().map(|g| g.leaf_shape_ids()).filter(|leaves| leaves.iter().any(|id| between.contains(id))).flatten().collect()
+        }
+        _ => Default::default(),
+    };
     // When resolving revisions within a selection, identify any MoveTo or MoveFrom revisions
     // so that their paired counterparts (MoveFrom or MoveTo by the same author) are resolved together.
     let mut target_moves: Vec<(bool, String, String)> = Vec::new();
@@ -4298,6 +4546,8 @@ pub fn resolve_revisions_filter(
     // Whether the mark this call resolves goes (the paragraph joins the next): a deletion accepted, an insertion rejected.
     let mark_goes = |p: &FlowParagraph| -> bool { mark_ok(p) && p.mark_revision.as_ref().is_some_and(|r| r.kind.mark_goes(accept)) };
     let mut commands = Vec::new();
+    // The comments whose mark goes: their ranges go with it.
+    let mut gone_comments: Vec<u32> = Vec::new();
     // A paragraph's formatting change this call resolves: its author shown, the paragraph in the range (#396 S3).
     let format_ok = |p: &FlowParagraph| -> bool {
         let Some(r) = p.format_revision.as_ref() else { return false };
@@ -4356,7 +4606,8 @@ pub fn resolve_revisions_filter(
         let mut at = 0;
         for mut run in std::mem::take(&mut q.runs) {
             let len = run.len();
-            let inside = range.is_none() || (within_range && (at < hi && at + len > lo || (len == 0 && at >= lo && at <= hi) || (lo == hi && at <= lo && lo < at + len.max(1))));
+            let inside = range.is_none() || (within_range && (at < hi && at + len > lo || (len == 0 && at >= lo && at <= hi) || (lo == hi && at <= lo && lo < at + len.max(1))))
+                || run_shape(&run).is_some_and(|id| grouped.contains(&id));
             let is_paired_move = if !inside && let Some(r) = &run.revision {
                 if let Some(filter) = author_filter && !filter.contains(&r.author) {
                     false
@@ -4375,18 +4626,14 @@ pub fn resolve_revisions_filter(
             };
             at += len;
             if (inside || is_paired_move) && let Some(r) = run.revision.take() {
-                if let Some(filter) = author_filter && !filter.contains(&r.author) {
-                    run.revision = Some(r);
-                    runs.push(run);
-                    continue;
-                }
-                match (r.kind, accept) {
-                    (RevisionKind::Insert, false)
-                    | (RevisionKind::Delete, true)
-                    | (RevisionKind::MoveTo, false)
-                    | (RevisionKind::MoveFrom, true) => continue,
-                    (RevisionKind::Format(old), false) => run.format = old,
-                    _ => {}
+                match r.settle(accept, &|r| author_filter.is_none_or(|f| f.contains(&r.author)), &mut run.format) {
+                    Ok(left) => run.revision = left,
+                    Err(_) => {
+                        if let FlowRunKind::CommentRef(id) = run.kind {
+                            gone_comments.push(id);
+                        }
+                        continue;
+                    }
                 }
             }
             runs.push(run);
@@ -4414,6 +4661,29 @@ pub fn resolve_revisions_filter(
             && let Some((container, index)) = locate(doc, p.id)
         {
             commands.push(FlowCommand::ReplaceBlockRange { container, index, remove: 1, blocks: vec![Block::Paragraph(q)] });
+        }
+    }
+    if !gone_comments.is_empty() {
+        let ranges = |r: &FlowRun| matches!(r.kind, FlowRunKind::CommentStart(i) | FlowRunKind::CommentEnd(i) if gone_comments.contains(&i));
+        for p in ps.iter().filter(|p| p.runs.iter().any(ranges)) {
+            let written = commands.iter_mut().find_map(|c| match c {
+                FlowCommand::ReplaceBlockRange { blocks, .. } => blocks.iter_mut().find_map(|b| if let Block::Paragraph(q) = b && q.id == p.id { Some(q) } else { None }),
+                _ => None,
+            });
+            match written {
+                Some(q) => {
+                    q.runs.retain(|r| !ranges(r));
+                    q.normalize();
+                }
+                None => {
+                    let mut q = (*p).clone();
+                    q.runs.retain(|r| !ranges(r));
+                    q.normalize();
+                    if let Some((container, index)) = locate(doc, p.id) {
+                        commands.push(FlowCommand::ReplaceBlockRange { container, index, remove: 1, blocks: vec![Block::Paragraph(q)] });
+                    }
+                }
+            }
         }
     }
     // Accepting a deleted paragraph mark joins the paragraph to the next one (a run of them into the paragraph whose mark stays), which has
@@ -4527,6 +4797,70 @@ pub fn resolve_revisions_filter(
         }
     }
     commands
+}
+
+/// `resolve_revisions_filter` of the whole document: its body, headers, footers, footnotes and endnotes (K0351), each a story of its own. `None` when `range`
+/// is in none of them.
+pub fn resolve_revisions_everywhere(
+    doc: &FlowDocument,
+    range: Option<(FlowPos, FlowPos)>,
+    accept: bool,
+    filter: Option<&std::collections::BTreeSet<String>>,
+) -> Option<Vec<FlowCommand>> {
+    // limit-ok: tables nest at most MAX_TABLE_NESTING (64) levels in a document that is read or made, so this walk of cells inside cells is at most that deep
+    fn contains(blocks: &[Block], id: u32) -> bool {
+        blocks.iter().any(|b| match b {
+            Block::Paragraph(p) => p.id == id,
+            Block::Table(t) => t.rows.iter().flat_map(|r| &r.cells).any(|c| contains(&c.blocks, id)),
+        })
+    }
+    let part = |section, kind| Container::Part { section, kind };
+    use crate::flow::PartKind;
+    let mut stories: Vec<(Container, &[Block])> = vec![(Container::Body, &doc.body)];
+    for block in &doc.body {
+        if let Block::Paragraph(p) = block && let Some(section) = &p.section {
+            stories.extend(PartKind::ALL.into_iter().filter_map(|kind| Some((part(p.id, kind), section.parts[kind.index()].as_deref()?))));
+        }
+    }
+    stories.extend(PartKind::ALL.into_iter().zip([&doc.header, &doc.footer, &doc.header_first, &doc.footer_first, &doc.header_even, &doc.footer_even]).map(|(kind, blocks)| (part(0, kind), blocks.as_slice())));
+    for (endnote, notes) in [(false, &doc.footnotes), (true, &doc.endnotes)] {
+        stories.extend(notes.iter().map(|n| (Container::Note { endnote, id: n.id }, n.blocks.as_slice())));
+    }
+    let mut view = doc.clone();
+    let mut seen: std::collections::HashSet<(u32, usize)> = std::collections::HashSet::new();
+    let mut commands = Vec::new();
+    let mut matched = range.is_none();
+    for (n, (place, story)) in stories.into_iter().enumerate() {
+        if range.is_some_and(|(a, b)| !contains(story, a.para) || !contains(story, b.para)) { continue; }
+        matched = true;
+        view.body = story.to_vec();
+        for command in resolve_revisions_filter(&view, range, accept, filter) {
+            // A table whose tracked rows are settled (#393), or that goes with them: its place is the story's once the text before is settled, as
+            // `resolve_revisions_filter` gave it (the story was the body of the document it was given).
+            let command = match command {
+                FlowCommand::ReplaceBlockRange { container, index, remove, blocks } if !matches!(blocks.first(), Some(Block::Paragraph(_))) => {
+                    commands.push(FlowCommand::ReplaceBlockRange { container: if container == Container::Body { place } else { container }, index, remove, blocks });
+                    continue;
+                }
+                command => command,
+            };
+            let (remove, blocks) = match command {
+                FlowCommand::ReplaceBlockRange { remove, blocks, .. } => (remove, blocks),
+                // The last section's page setup changed (#396 S6): the document's own, settled with the body.
+                page @ (FlowCommand::SetPageRevision(_) | FlowCommand::SetPage { .. }) => {
+                    if n == 0 {
+                        commands.push(page);
+                    }
+                    continue;
+                }
+                _ => return None,
+            };
+            let Some(Block::Paragraph(p)) = blocks.first() else { return None };
+            let Some((container, index)) = locate(doc, p.id) else { return None };
+            if seen.insert((p.id, remove)) { commands.push(FlowCommand::ReplaceBlockRange { container, index, remove, blocks }); }
+        }
+    }
+    matched.then_some(commands)
 }
 
 /// The ids of the paragraphs of `blocks`, in tables at any depth too.
@@ -4729,6 +5063,35 @@ pub fn join_marked(chain: &[&FlowParagraph], first_id: bool) -> FlowParagraph {
     joined
 }
 
+/// The paragraph that `chain` is laid out as when the marks of all but the last are hidden: Word sets the text of all of them in order as one paragraph
+/// with the first one's formatting (its indents, alignment, space before, borders, tabs and list), and the last one's space after and mark (Windows Word
+/// 16.0.20625's PDFs of K0192 Phase H8's probes `j_join` and `k_join2`, modes 15 and none: `Alpha one Beta two` at the first's 72 pt indent, not
+/// centred as the second is; `Omega End` right aligned as the first; the first's 200 pt right indent wraps the joined text; the first's 20 pt before
+/// stays and its 20 pt after goes, the second's 20 pt after stays and its 20 pt before goes). Its runs keep the formatting they have; it is named
+/// by the last, as `join_marked`'s. A paragraph of the run with no text shown (`is_hidden_paragraph`, `show_hidden` as the layout's) takes no room alone, and gives
+/// the run no formatting: the first is the first with text shown, or the last.
+pub fn join_hidden_marks(chain: &[&FlowParagraph], show_hidden: bool) -> FlowParagraph {
+    let Some(last) = chain.last() else { return FlowParagraph::default() };
+    let first = chain.iter().find(|p| !crate::is_hidden_paragraph(p, show_hidden)).unwrap_or(last);
+    let marked = join_marked(chain, false);
+    let mut joined = (*first).clone();
+    joined.id = last.id;
+    joined.runs = marked.runs;
+    joined.bookmarks = marked.bookmarks;
+    joined.bookmark_ends = marked.bookmark_ends;
+    joined.mark_format = last.mark_format.clone();
+    joined.mark_char_style = last.mark_char_style.clone();
+    joined.mark_revision = last.mark_revision.clone();
+    joined.mark = last.mark.clone();
+    joined.space_after = last.space_after;
+    joined.space_after_lines = last.space_after_lines;
+    joined.auto_after = last.auto_after;
+    joined.section = last.section.clone();
+    joined.section_break = last.section_break;
+    joined.field_end = last.field_end;
+    joined
+}
+
 /// The grid columns each cell of a row starts at.
 fn cell_columns(row: &FlowRow) -> Vec<usize> {
     let mut at = 0;
@@ -4756,15 +5119,18 @@ fn empty_like(cell: &FlowCell, next: &mut u32, styles: &FlowStyles) -> FlowCell 
     FlowCell { id: id(), blocks: vec![Block::Paragraph(para)], merge: VerticalMerge::None, diagonals: [None; 2], ..cell.clone() }
 }
 
-/// The text of the blocks marked as `revision` (a tracked insertion or deletion; #396 S1): a deletion takes away the text that was itself
-/// a tracked insertion.
+/// The text of the blocks marked as `revision` (a tracked insertion or deletion; #396 S1): a deletion takes away the text its author had
+/// inserted as a tracked change.
 // limit-ok: tables nest at most MAX_TABLE_NESTING levels in a document that is read or made
 fn mark(blocks: &mut [Block], revision: &crate::flow::Revision) {
     for block in blocks {
         match block {
             Block::Paragraph(p) => {
                 let delete = revision.kind.is_delete();
-                p.runs.retain(|r| !(delete && r.revision.as_ref().is_some_and(|v| v.kind.is_insert())));
+                if delete {
+                    p.runs.retain_mut(|r| delete_run(r, revision));
+                    continue;
+                }
                 for run in &mut p.runs {
                     if run.revision.as_ref().is_none_or(|v| matches!(v.kind, crate::flow::RevisionKind::Format(_))) {
                         run.revision = Some(revision.clone());
@@ -4788,7 +5154,7 @@ fn mark(blocks: &mut [Block], revision: &crate::flow::Revision) {
 fn track_cell_shift(mut t: FlowTable, row: usize, cell: usize, down: bool, author: &str, date: &str, next: &mut u32, styles: &FlowStyles) -> Result<FlowTable, EditError> {
     use crate::flow::{Revision, RevisionKind};
     let column = *t.rows.get(row).map(cell_columns).ok_or(EditError::IndexOutOfRange)?.get(cell).ok_or(EditError::IndexOutOfRange)?;
-    let revision = |kind| Revision { kind, author: author.to_string(), date: date.to_string() };
+    let revision = |kind| Revision { kind, author: author.to_string(), date: date.to_string(), also: None };
     if down {
         let last = t.rows.len() - 1;
         t = edit_table(t, TableEdit::InsertRow { row: last, below: true }, next, styles)?.ok_or(EditError::IndexOutOfRange)?;
@@ -5291,6 +5657,11 @@ fn edit_table(mut t: FlowTable, edit: TableEdit, next: &mut u32, styles: &FlowSt
                 return Ok(Some(t));
             }
 
+            // Rows that share a cell cannot change places: the cell would be taken apart.
+            if t.rows[start_row..].iter().flat_map(|r| &r.cells).any(|c| c.merge != crate::flow::VerticalMerge::None) {
+                return Err(EditError::SortMergedCells);
+            }
+
             #[derive(Debug, Clone, PartialEq)]
             enum SortKey {
                 Empty,
@@ -5508,6 +5879,25 @@ impl FlowParagraph {
         }
     }
 
+    /// The link that all of `start..end` is in. What replaces that text is part of it, however much of the link's text it was (Word 16.0.20625, "Replace All" of
+    /// all, the start, the middle and the end of a link's text; K0348).
+    pub fn link_of(&self, start: usize, end: usize) -> Option<crate::flow::Link> {
+        let mut at = 0;
+        let mut found: Option<&crate::flow::Link> = None;
+        for run in &self.runs {
+            let next = at + run.len();
+            if at < end && next > start {
+                let link = run.link.as_ref()?;
+                if found.is_some_and(|f| f != link) {
+                    return None;
+                }
+                found = Some(link);
+            }
+            at = next;
+        }
+        found.cloned()
+    }
+
     /// The text content control (run index and its first position) that a
     /// caret at `offset` is in: after its first character up to its end, or,
     /// when it shows its prompt, anywhere in it.
@@ -5650,7 +6040,7 @@ impl FlowParagraph {
         for run in &mut self.runs[a..b] {
             change.apply(&mut run.format);
             // A colour given to the whole formula replaces those of its runs, as Word's does.
-            if let (RunChange::Color(_) | RunChange::ThemeColor { .. }, FlowRunKind::Math { math, .. }) = (change, &mut run.kind) {
+            if let (RunChange::Color(_) | RunChange::AutoColor | RunChange::ThemeColor { .. }, FlowRunKind::Math { math, .. }) = (change, &mut run.kind) {
                 *math = math.without_colors();
             }
         }
@@ -5805,16 +6195,18 @@ pub fn blocks_mut(doc: &mut FlowDocument, container: Container) -> Option<&mut V
         Container::Note { endnote, id } => (if endnote { &mut doc.endnotes } else { &mut doc.footnotes }).iter_mut().find(|n| n.id == id).map(|n| &mut n.blocks),
         Container::Comment(id) => doc.comments.iter_mut().find(|c| c.id == id).map(|c| &mut c.blocks),
         Container::Cell { table, row, cell } => {
-            if blocks(doc, Container::Cell { table, row, cell }).is_none() {
-                return None;
-            }
-            let FlowDocument { body, header, footer, .. } = doc;
-            for list in [body, header, footer] {
-                if let Some(found) = find(list, table, row, cell) {
-                    return Some(found);
-                }
-            }
-            None
+            let story = story_of(doc, table)?;
+            find(blocks_mut(doc, story)?, table, row, cell)
+        }
+    }
+}
+
+/// The story a table is in, however deep: the body, a header, a note... (K0351).
+fn story_of(doc: &FlowDocument, mut table: u32) -> Option<Container> {
+    loop {
+        match locate(doc, table)?.0 {
+            Container::Cell { table: outer, .. } => table = outer,
+            story => return Some(story),
         }
     }
 }
@@ -5858,7 +6250,7 @@ pub fn blocks(doc: &FlowDocument, container: Container) -> Option<&[Block]> {
         Container::Note { endnote, id } => (if endnote { &doc.endnotes } else { &doc.footnotes }).iter().find(|n| n.id == id).map(|n| n.blocks.as_slice()),
         Container::Comment(id) => doc.comments.iter().find(|c| c.id == id).map(|c| c.blocks.as_slice()),
         Container::Cell { table, row, cell } => {
-            find(&doc.body, table, row, cell).or_else(|| find(&doc.header, table, row, cell)).or_else(|| find(&doc.footer, table, row, cell))
+            find(blocks(doc, story_of(doc, table)?)?, table, row, cell)
         }
     }
 }
@@ -7052,6 +7444,22 @@ mod tests {
         apply_to(&mut doc, cmd_all_asc).unwrap();
         let Block::Table(t_all) = &doc.body[0] else { panic!() };
         assert_eq!(t_all.rows.iter().map(|r| r.id).collect::<Vec<_>>(), vec![3, 2, 1, 4]);
+
+        // Cells merged down among the rows: refused, nothing changed; merged in the header that stays, sorted (Word 16.0.20625, `Table.Sort`; K0423).
+        let sort = FlowCommand::EditTable { table: table_id, edit: TableEdit::SortRows { column: 0, ascending: false, has_header: true } };
+        for (rows, sorted) in [([1, 2], false), ([0, 1], false), ([0, 0], true)] {
+            let mut doc = doc.clone();
+            let Block::Table(t) = &mut doc.body[0] else { panic!() };
+            t.rows[rows[0]].cells[0].merge = crate::flow::VerticalMerge::Start;
+            if rows[1] != rows[0] {
+                t.rows[rows[1]].cells[0].merge = crate::flow::VerticalMerge::Continue;
+            }
+            let before = doc.clone();
+            match apply_to(&mut doc, sort.clone()) {
+                Ok(_) => assert!(sorted, "{rows:?}"),
+                Err(e) => assert!(!sorted && e == EditError::SortMergedCells && doc == before, "{rows:?}: {e}"),
+            }
+        }
     }
 
     #[test]
@@ -7257,6 +7665,30 @@ mod tests {
         assert_eq!(*d, before, "undo");
         apply_to(d, redo).unwrap();
         assert_eq!(*d, after, "redo");
+    }
+
+    /// Measured in Windows Word 16.0.20625 (K0438): what is recorded of a paragraph's mark stays with the mark, so with the last part when Enter parts the paragraph.
+    #[test]
+    fn a_recorded_mark_ends_the_last_part() {
+        use crate::flow::{Revision, RevisionKind};
+        for kind in [RevisionKind::Delete, RevisionKind::Insert, RevisionKind::MoveFrom, RevisionKind::MoveTo] {
+            for offset in [0, 2, 4] {
+                for (text, parts) in [("Q", 1), ("\n", 2), ("a\nb\n", 3)] {
+                    let recorded = Revision { kind: kind.clone(), author: "A".into(), date: String::new(), also: None };
+                    let mut p = FlowParagraph { id: 1, mark_revision: Some(recorded.clone()), ..FlowParagraph::default() };
+                    p.runs.push(FlowRun::new(FlowRunKind::Text("abcd".into()), FlowRunStyle::default()));
+                    let mut doc = FlowDocument { body: vec![Block::Paragraph(p)], ..FlowDocument::default() };
+                    let was = doc.body.clone();
+                    let back = apply_to(&mut doc, FlowCommand::InsertText { at: FlowPos::new(1, offset), text: text.into(), format: None }).unwrap();
+                    let marks: Vec<_> = doc.body.iter().map(|b| if let Block::Paragraph(p) = b { p.mark_revision.clone() } else { None }).collect();
+                    let mut wanted = vec![None; parts - 1];
+                    wanted.push(Some(recorded));
+                    assert_eq!(marks, wanted, "{text:?} at {offset}");
+                    apply_to(&mut doc, back).unwrap();
+                    assert_eq!(doc.body, was);
+                }
+            }
+        }
     }
 
     #[test]
@@ -9088,6 +9520,84 @@ pub fn all_paragraphs(doc: &FlowDocument) -> Vec<&FlowParagraph> {
     let mut out = Vec::new();
     walk(&doc.body, &mut out);
     out
+}
+
+/// The commands that put `insert` in the place of the `remove` letters from `start` of the text of the box at `at`, in the look (and the link) of the first letter it replaces, as in the
+/// body's text: it goes after that letter, which goes last (a letter put into a text takes the look of the one before it).
+pub fn replacement_in_text_box(at: FlowPos, start: usize, remove: usize, insert: String) -> Vec<FlowCommand> {
+    if remove == 0 || insert.is_empty() {
+        return vec![FlowCommand::ReplaceShapeTextRange { at, start, remove, insert }];
+    }
+    vec![FlowCommand::ReplaceShapeTextRange { at, start: start + 1, remove: remove - 1, insert }, FlowCommand::ReplaceShapeTextRange { at, start, remove: 1, insert: String::new() }]
+}
+
+/// The text boxes (and shapes with a text) anchored in `p` whose text a search looks in and a replacement changes (`FlowCommand::ReplaceShapeTextRange`; K0369): where each stands and its
+/// text. Not one deleted as a tracked change, nor the shapes of a SmartArt graphic, whose text Word's search does not look in.
+pub fn searched_text_boxes(p: &FlowParagraph) -> Vec<(FlowPos, &crate::text::TextBody)> {
+    let mut at = 0;
+    let mut out = Vec::new();
+    for run in &p.runs {
+        if let FlowRunKind::Shape(shape) = &run.kind
+            && !run.revision.as_ref().is_some_and(|r| r.kind.is_delete())
+            && let Some(body) = shape.text_body().filter(|b| !b.font_lines && !b.is_empty())
+        {
+            out.push((FlowPos::new(p.id, at), body));
+        }
+        at += run.len();
+    }
+    out
+}
+
+/// Where the text that differs between `before` and `after` ends, in `after`; `None` when the text is the same. The body is looked at, and when it is the same, the paragraph `also` (the
+/// caret's: a header's or a note's).
+pub fn changed_text_end(before: &FlowDocument, after: &FlowDocument, also: Option<u32>) -> Option<FlowPos> {
+    changed_end_of(&all_paragraphs(before), &all_paragraphs(after)).or_else(|| {
+        let id = also?;
+        changed_end_of(&[paragraph(before, id)?], &[paragraph(after, id)?])
+    })
+}
+
+fn changed_end_of(before: &[&FlowParagraph], after: &[&FlowParagraph]) -> Option<FlowPos> {
+    let same = |a: &FlowParagraph, b: &FlowParagraph| a.id == b.id && a.runs == b.runs;
+    let head = before.iter().zip(after).take_while(|(a, b)| same(a, b)).count();
+    let (before, rest) = (&before[head..], &after[head..]);
+    let tail = before.iter().rev().zip(rest.iter().rev()).take_while(|(a, b)| same(a, b)).count();
+    let (before, changed) = (&before[..before.len() - tail], &rest[..rest.len() - tail]);
+    if changed.is_empty() {
+        // Whole paragraphs went: the start of the one after them, or the end of the one before when they were the last.
+        return if before.is_empty() {
+            None
+        } else if let Some(next) = rest.first() {
+            Some(FlowPos::new(next.id, 0))
+        } else {
+            after[..head].last().map(|p| FlowPos::new(p.id, p.len()))
+        };
+    }
+    // (Each position of a paragraph is one character of its text, and the end of a paragraph is one more.)
+    let text = |paragraphs: &[&FlowParagraph]| -> Vec<char> {
+        let mut out = Vec::new();
+        for p in paragraphs {
+            out.extend(p.text().chars());
+            out.push('\n');
+        }
+        out
+    };
+    let (old, new) = (text(before), text(changed));
+    if old == new {
+        return None;
+    }
+    let start = old.iter().zip(&new).take_while(|(a, b)| a == b).count();
+    let most = old.len().min(new.len()) - start;
+    let end = new.len() - old.iter().rev().zip(new.iter().rev()).take(most).take_while(|(a, b)| a == b).count();
+    let mut left = end;
+    for p in changed {
+        let len = p.text().chars().count();
+        if left <= len {
+            return Some(FlowPos::new(p.id, left.min(p.len())));
+        }
+        left -= len + 1;
+    }
+    changed.last().map(|p| FlowPos::new(p.id, p.len()))
 }
 
 /// All paragraphs anywhere in the document (body, headers, footers, notes, comments).

@@ -786,7 +786,7 @@ mod text_rows {
         number: Option<(bool, Rc<HashMap<u64, Rows>>)>,
     }
 
-    thread_local! {
+    ibis_tls::thread_local! {
         static TABLES: RefCell<Vec<Entry>> = const { RefCell::new(Vec::new()) };
     }
 

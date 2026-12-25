@@ -895,7 +895,7 @@ fn window_keys() {
 /// the export goes to the file window unless `features.export` says no.
 fn print_flow() {
     use crate::shell::web_pdf::{Purpose, WebPdf};
-    let pdf = |bytes: Vec<u8>| -> crate::shell::web_pdf::PdfFuture { Box::pin(async move { Ok(WebPdf { bytes, missing_glyphs: 0, pictures_skipped: false }) }) };
+    let pdf = |bytes: Vec<u8>| -> crate::shell::web_pdf::PdfFuture { Box::pin(async move { Ok(WebPdf { bytes, missing_glyphs: 0, missing_pictures: 0, pictures_skipped: false }) }) };
     let broken = || -> crate::shell::web_pdf::PdfFuture { Box::pin(async { Err("no pdf".to_string()) }) };
     let host = MemoryHost::new();
     host.add_folder(None, "Sales", true);
@@ -943,9 +943,9 @@ fn export_missing_glyphs() {
     host::install(Rc::new(host.clone()), HostCapabilities::all(), HostOptions::default());
     let mut s = Scenario::start_view();
     s.update(|e, w, cx| e.new_file(ibis_formats::Kind::Document, w, cx));
-    let made = |missing_glyphs: usize| -> crate::shell::web_pdf::PdfFuture { Box::pin(async move { Ok(WebPdf { bytes: vec![9], missing_glyphs, pictures_skipped: false }) }) };
-    for (missing, name) in [(3usize, "lacking.pdf"), (0, "whole.pdf")] {
-        s.update(|e, w, cx| e.web_pdf_deliver(Purpose::Export, "report".into(), made(missing), w, cx));
+    let made = |missing_glyphs: usize, missing_pictures: usize| -> crate::shell::web_pdf::PdfFuture { Box::pin(async move { Ok(WebPdf { bytes: vec![9], missing_glyphs, missing_pictures, pictures_skipped: false }) }) };
+    for (missing, pictures, name) in [(3usize, 0usize, "lacking.pdf"), (0, 2, "no-pictures.pdf"), (0, 0, "whole.pdf")] {
+        s.update(|e, w, cx| e.web_pdf_deliver(Purpose::Export, "report".into(), made(missing, pictures), w, cx));
         s.settle();
         s.update(|e, w, cx| e.host_fd_select_folder(Some(sales.clone()), w, cx));
         s.settle();
@@ -954,7 +954,9 @@ fn export_missing_glyphs() {
         s.settle();
         assert!(host.calls().contains(&"saveFileAs".to_string()), "the PDF was written");
         let said = s.status_texts().join(" / ");
-        if missing > 0 {
+        if pictures > 0 {
+            assert!(said.contains(&crate::shell::i18n::plural("shell.web-pdf.missing-pictures", Some(pictures as u64), &[("count", &pictures)])), "the lack of pictures is told: {said}");
+        } else if missing > 0 {
             assert!(said.contains(&crate::shell::i18n::plural("shell.web-pdf.missing-glyphs", Some(missing as u64), &[("count", &missing)])), "the lack is told: {said}");
         } else {
             assert!(said.contains(crate::shell::i18n::text("shell.host.exported").as_ref()), "{said}");

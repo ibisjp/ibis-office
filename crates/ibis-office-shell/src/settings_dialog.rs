@@ -11,8 +11,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 
 use gpui_kit::component::scroll::ScrollbarMode;
 use gpui_kit::component::theme::Theme;
-use gpui_kit::component::ActiveTheme as _;
-use gpui_kit::component::{h_flex, v_flex};
+use gpui_kit::component::{ActiveTheme as _, Disableable as _, h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
 
@@ -39,7 +38,12 @@ pub const CATEGORY_ASSOCIATIONS: usize = 6;
 
 /// Whether the category is listed on this OS.
 pub fn category_listed(index: usize) -> bool {
-    index != CATEGORY_ASSOCIATIONS || crate::settings_associations::available()
+    match index {
+        CATEGORY_ASSOCIATIONS => crate::settings_associations::available(),
+        // The first Android edition has no AIアシスタント (K0301).
+        CATEGORY_AI => crate::mobile_os::has_online_features(),
+        _ => true,
+    }
 }
 /// The index of 保存 in [`CATEGORIES`] (#417 T36).
 pub const CATEGORY_SAVE: usize = 1;
@@ -203,11 +207,31 @@ pub fn choose_language(setting: LanguageSetting, cx: &mut App) {
     cx.refresh_windows();
 }
 
-/// 地域の設定 was chosen: the setting is written and the reading of numbers and dates changes at once.
+/// 地域の設定 was chosen: the setting is written, open workbooks reformat their cached cell
+/// display text immediately without marking them dirty (#467 R9), and all windows redraw.
 pub fn choose_region(value: &str, cx: &mut App) {
     crate::settings::set(crate::region_setting::KEY, value);
     crate::region_setting::apply();
-    cx.refresh_windows();
+    cx.defer(|cx| {
+        refresh_open_workbooks_for_region(cx);
+        cx.refresh_windows();
+    });
+}
+
+/// Recomputes cached numeric display text and bumps layout generation on every open tab across
+/// all windows so cells, status bars, and charts follow a regional setting change immediately (#467).
+fn refresh_open_workbooks_for_region(cx: &mut App) {
+    for handle in cx.windows() {
+        let Some(root) = handle.downcast::<gpui_kit::component::Root>() else { continue };
+        let Ok(Some(editor)) = root.update(cx, |root, _, _| root.view().clone().downcast::<BaseEditor>().ok()) else { continue };
+        editor.update(cx, |editor, cx| {
+            for tab in &mut editor.tabs {
+                tab.document.presentation_mut().refresh_sheet_formatted_texts();
+                tab.resources.forget_layouts();
+            }
+            cx.notify();
+        });
+    }
 }
 
 /// 操作（タッチ）was chosen (K0113): the setting `app.input.touch-mode` is written and every open window draws again with the new value (the value is read from the setting
@@ -252,9 +276,10 @@ fn choice_label(setting: LanguageSetting) -> SharedString {
 /// Changes the auto-recovery's config and keeps it.
 #[cfg(not(target_family = "wasm"))]
 fn autorecover_update(change: impl FnOnce(&mut crate::autorecover::AutoRecoverConfig)) {
-    let mut c = crate::autorecover::load_autorecover_config();
+    let old = crate::autorecover::load_autorecover_config();
+    let mut c = old.clone();
     change(&mut c);
-    crate::autorecover::save_autorecover_config(&c);
+    crate::autorecover::change_autorecover_config(&old, &c);
 }
 
 /// The key of 起動時のリンクの確認 (the warning bar of a workbook that links others): off when `0`.
@@ -318,14 +343,18 @@ pub fn csv_cell_pt() -> f32 {
     crate::settings::get(CSV_FONT_SIZE_KEY).and_then(|v| v.trim().parse::<f32>().ok()).filter(|v| v.is_finite()).map_or(CSV_FONT_SIZE_DEFAULT, |v| v.clamp(CSV_FONT_SIZE_RANGE.0, CSV_FONT_SIZE_RANGE.1))
 }
 
-/// The font a text file is opened in: `None` while neither the family nor the size is chosen (the usual font, no extra work on open).
+/// The font a text file is opened in: `None` while neither the family nor the size is chosen (the usual font, no extra work on open). In the UI of
+/// another East Asian language than Japanese (Chinese, Korean) the usual font is that language's new workbook's (`LocaleDefaults::xlsx_font`: DengXian,
+/// Microsoft JhengHei, Malgun Gothic), not the Japanese 游ゴシック (GitHub #491; the setting's words name it).
 pub fn csv_font() -> Option<ibis_formats::csv::CsvFont> {
     let name = crate::settings::get(CSV_FONT_KEY).map(|v| v.trim().to_string()).filter(|v| !v.is_empty());
     let size = crate::settings::get(CSV_FONT_SIZE_KEY).is_some();
-    if name.is_none() && !size {
+    let east_asian = !matches!(ibis_formats::ui_east_asian_script(), "Jpan");
+    if name.is_none() && !size && !east_asian {
         return None;
     }
-    Some(ibis_formats::csv::CsvFont { name: name.unwrap_or_else(|| ibis_formats::csv::DEFAULT_FONT.to_string()), size_pt: csv_cell_pt() })
+    let usual = || if east_asian { ibis_formats::LocaleDefaults::for_locale(crate::i18n::language().tag()).xlsx_font.to_string() } else { ibis_formats::csv::DEFAULT_FONT.to_string() };
+    Some(ibis_formats::csv::CsvFont { name: name.unwrap_or_else(usual), size_pt: csv_cell_pt() })
 }
 
 /// 編集記号 (GitHub issue #262): the marks a document window always shows, as Word's オプション > 表示 > 常に画面に表示する編集記号 lists them. Each is
@@ -374,6 +403,79 @@ pub fn note_docx_marks_changed() {
 /// The number of changes of the marks' settings so far.
 pub fn docx_marks_generation() -> u64 {
     DOCX_MARKS_GENERATION.load(std::sync::atomic::Ordering::Relaxed)
+}
+
+/// Default dark-page mode for document windows (`docx.view.dark-page`, GitHub issue #471).
+pub const DOCX_DARK_PAGE_KEY: &str = "docx.view.dark-page";
+
+/// How newly opened and existing document windows decide their screen-only dark-page state (`#471`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
+pub enum DocxDarkPageMode {
+    /// Always open documents on white paper unless toggled manually per document.
+    #[default]
+    Off,
+    /// Follow the application/OS appearance (dark paper in dark mode, white paper in light mode).
+    FollowAppearance,
+    /// Always open documents on dark paper regardless of application/OS appearance.
+    Always,
+}
+
+impl DocxDarkPageMode {
+    /// Canonical kebab-case value persisted under [`DOCX_DARK_PAGE_KEY`].
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::Off => "off",
+            Self::FollowAppearance => "follow-appearance",
+            Self::Always => "always",
+        }
+    }
+
+    /// Parses a stored setting value, safely falling back to [`Self::Off`] on absent or unknown values.
+    pub fn from_str_or_default(value: &str) -> Self {
+        match value {
+            "follow-appearance" => Self::FollowAppearance,
+            "always" => Self::Always,
+            _ => Self::Off,
+        }
+    }
+}
+
+/// Configured document dark-page mode (`#471`). Reading when unset never writes to `settings.txt`.
+pub fn docx_dark_page_mode() -> DocxDarkPageMode {
+    crate::settings::get(DOCX_DARK_PAGE_KEY)
+        .as_deref()
+        .map(DocxDarkPageMode::from_str_or_default)
+        .unwrap_or_default()
+}
+
+/// Whether a document window should show a dark page under the current setting and appearance (`#471`).
+pub fn docx_dark_page_effective(is_dark_appearance: bool) -> bool {
+    match docx_dark_page_mode() {
+        DocxDarkPageMode::Off => false,
+        DocxDarkPageMode::FollowAppearance => is_dark_appearance,
+        DocxDarkPageMode::Always => true,
+    }
+}
+
+static DOCX_DARK_PAGE_GENERATION: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+
+/// Persists `mode` under [`DOCX_DARK_PAGE_KEY`] and notifies all open document windows to re-sync (`#471`).
+pub fn set_docx_dark_page_mode(mode: DocxDarkPageMode) {
+    crate::settings::set(DOCX_DARK_PAGE_KEY, mode.as_str());
+    DOCX_DARK_PAGE_GENERATION.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+}
+
+/// Number of explicit changes to [`DOCX_DARK_PAGE_KEY`] in Settings so far (`#471`).
+pub fn docx_dark_page_generation() -> u64 {
+    DOCX_DARK_PAGE_GENERATION.load(std::sync::atomic::Ordering::Relaxed)
+}
+
+fn docx_dark_page_label(mode: DocxDarkPageMode) -> SharedString {
+    match mode {
+        DocxDarkPageMode::Off => text("settings.document.dark-page.off"),
+        DocxDarkPageMode::FollowAppearance => text("settings.document.dark-page.follow-appearance"),
+        DocxDarkPageMode::Always => text("settings.document.dark-page.always"),
+    }
 }
 
 /// The key of 限られたグリッド表示 (GitHub issue #273): on when `1`; off by default. On, a sheet shows its used range and a margin, and the grid grows as the selection nears its edge.
@@ -555,7 +657,7 @@ impl BaseEditor {
     /// Show the settings dialog (modal) with the category `category` selected.
     pub fn open_settings(&mut self, category: usize, window: &mut Window, cx: &mut Context<Self>) {
         crate::render::shape_view::ensure_system_font_names(cx);
-        let category = if category < CATEGORIES.len() { category } else { DEFAULT_CATEGORY };
+        let category = if category < CATEGORIES.len() && (category != CATEGORY_AI || category_listed(CATEGORY_AI)) { category } else { DEFAULT_CATEGORY };
         remember_category(category);
         let nav_scroll = ScrollHandle::new();
         let nav_reveal = (0..CATEGORIES.len()).filter(|i| category_listed(*i)).position(|i| i == category).filter(|&p| p > 0);
@@ -570,6 +672,7 @@ impl BaseEditor {
         self.dialog.bounds = None;
         self.dialog.drag = None;
         self.toolbar_search_open = None;
+        self.toolbar_search_submenu = None;
         cx.notify();
     }
 
@@ -753,11 +856,33 @@ impl BaseEditor {
             ))
             .child(panel_note(text("settings.multiple-files.note")))
         });
-        // 起動時に更新を確かめる (no update in the browser).
+        // #424 (reopen): desktop-only dropdown for startup window size (hidden on iOS, Android, and Web).
+        let body = body.when(!crate::mobile_os::is_single_window(), |d| {
+            let startup_now = crate::settings::startup_window_size();
+            let startup_choices = vec![
+                (crate::settings::StartupWindowSize::StartFixed, text("settings.startup-window-size.start-fixed")),
+                (crate::settings::StartupWindowSize::RememberAll, text("settings.startup-window-size.remember-all")),
+            ];
+            let startup_shown = match startup_now {
+                crate::settings::StartupWindowSize::StartFixed => text("settings.startup-window-size.start-fixed"),
+                crate::settings::StartupWindowSize::RememberAll => text("settings.startup-window-size.remember-all"),
+            };
+            d.child(settings_choice(
+                "settings-startup-window-size",
+                text("settings.startup-window-size"),
+                startup_shown,
+                startup_choices,
+                Binding::saved_by(|_| crate::settings::startup_window_size(), |mode, _| crate::settings::set_startup_window_size(mode)),
+                editor,
+                cx,
+            ))
+        });
+        // 起動時に更新を確かめる (no update in the browser, nor on iOS and Android: `update::check_inner`).
         #[cfg(not(target_family = "wasm"))]
-        let body = body
-            .child(settings_checkbox("settings-check-updates", text("fix.update.setting"), Binding::saved_by(|_| crate::update::check_enabled(), |on, _| crate::update::set_check_enabled(on)), cx))
-            .child(panel_note(text("fix.update.setting.note")));
+        let body = body.when(!crate::mobile_os::is_mobile_os(), |d| {
+            d.child(settings_checkbox("settings-check-updates", text("fix.update.setting"), Binding::saved_by(|_| crate::update::check_enabled(), |on, _| crate::update::set_check_enabled(on)), cx))
+            .child(panel_note(text("fix.update.setting.note")))
+        });
         // The scroll feel's numbers at the end of the General page: only in a build with the feature `momentum-tuning` (K0153 item 4).
         #[cfg(feature = "momentum-tuning")]
         let body = body.child(self.settings_momentum(cx));
@@ -827,12 +952,41 @@ impl BaseEditor {
     /// ドキュメント and プレゼンテーション: the format's settings.
     fn settings_toolbar_page(&self, _category: usize, ext: &'static str, cx: &mut Context<Self>) -> Div {
         let page = v_flex().gap_2();
+        let page = if ext == ibis_formats::document_types::EXT_DOCX { page.child(self.settings_dark_page_section(cx)) } else { page };
         let page = if ext == ibis_formats::document_types::EXT_DOCX { page.child(self.settings_marks_section(cx)) } else { page };
         let page = page.child(snap_to_grid_row(cx));
         // 表示定義フォルダー (#293, moved from 一般 to ドキュメント in K0174 D2-A: after 編集記号/グリッド, before ツールバー).
         #[cfg(any(target_os = "macos", target_os = "windows", target_os = "linux"))]
         let page = if ext == ibis_formats::document_types::EXT_DOCX { page.child(self.settings_xml_views_section(cx)) } else { page };
         page.child(self.settings_toolbar_section(ext, cx))
+    }
+
+    /// ダークモード（ページ） of the document's page (#471): default dark-page behaviour for opened/new documents.
+    fn settings_dark_page_section(&self, cx: &mut Context<Self>) -> Div {
+        let mode = docx_dark_page_mode();
+        let choices = vec![
+            (DocxDarkPageMode::Off, docx_dark_page_label(DocxDarkPageMode::Off)),
+            (DocxDarkPageMode::FollowAppearance, docx_dark_page_label(DocxDarkPageMode::FollowAppearance)),
+            (DocxDarkPageMode::Always, docx_dark_page_label(DocxDarkPageMode::Always)),
+        ];
+        v_flex()
+            .gap_2()
+            .child(settings_choice(
+                "settings-docx-dark-page",
+                text("docx.view.dark-page"),
+                docx_dark_page_label(mode),
+                choices,
+                Binding::saved_by(
+                    |_| docx_dark_page_mode(),
+                    |mode, cx| {
+                        set_docx_dark_page_mode(mode);
+                        cx.refresh_windows();
+                    },
+                ),
+                &cx.weak_entity(),
+                cx,
+            ))
+            .child(panel_note(text("settings.document.dark-page-note")))
     }
 
     /// 表示定義フォルダー of the document's page (#293, K0174): opens the shared XML view definitions folder.
@@ -916,9 +1070,11 @@ impl BaseEditor {
                     Binding::saved_by(
                         |_| crate::backup_save::load_backup_save_config().always_create_backup,
                         |on, _| {
-                            let mut c = crate::backup_save::load_backup_save_config();
+                            let old = crate::backup_save::load_backup_save_config();
+                            let mut c = old.clone();
                             c.always_create_backup = on;
-                            let _ = crate::backup_save::save_backup_save_config(&c);
+                            // (What cannot be written waits, and the information bar says so.)
+                            let _ = crate::backup_save::change_backup_save_config(&old, &c);
                         },
                     ),
                     cx,
@@ -967,12 +1123,27 @@ impl BaseEditor {
 
     /// セキュリティ センター.
     fn settings_trust(&self, cx: &mut Context<Self>) -> Div {
+        // The books whose macros were enabled are recorded, and nothing reads the record yet (whether such a book opens with its macros enabled is the user's decision, #252): clearing it
+        // would change nothing, so it is not shown.
+        const RECORD_IS_READ: bool = false;
+        let trusted = if RECORD_IS_READ { crate::vba_trust::trusted_count() } else { 0 };
         v_flex()
             .gap_2()
             .child(settings_checkbox("settings-links-warning", text("settings.trust.links-warning"), Binding::saved_by(|_| links_warning_enabled(), |on, _| crate::settings::set(LINKS_WARNING_KEY, if on { "1" } else { "0" })), cx))
             .child(panel_note(text("settings.trust.links-note")))
             .child(div().mt_2().child(section_heading(text("settings.trust.macros"))))
-            .child(panel_note(text("settings.trust.macros-note")))
+            .child(panel_note(macros_note()))
+            .children(RECORD_IS_READ.then(|| control_row(
+                text("settings.trust.vba-trusted"),
+                action_button("settings-vba-clear-trust")
+                    .label(text("settings.trust.vba-clear-all"))
+                    .disabled(trusted == 0)
+                    .on_click(cx.listener(|e, _, _, cx| {
+                        crate::vba_trust::forget_all();
+                        e.show_toast(text("settings.trust.vba-cleared"), cx);
+                        cx.notify();
+                    })),
+            )))
     }
 
     /// クイック アクセス ツール バー: the commands of the title row, chosen in ツールバーのカスタマイズ (one order for every format).
@@ -1055,6 +1226,15 @@ fn settings_splitter(editor: &WeakEntity<BaseEditor>, mark: impl IntoElement, cx
     #[cfg(any(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)), all(feature = "web-test", target_family = "wasm")))]
     let splitter = splitter.child(canvas(|_, _, _| (), |bounds, _, _, _| crate::scenario::button_probe::record_bounds("settings-splitter", bounds)).absolute().inset_0());
     splitter
+}
+
+/// What becomes of a file's VBA macros: a workbook's run where the runtime can be loaded (the desktop, `xlsx::vba_loader`), when the user asks for it; everywhere else they are only kept.
+fn macros_note() -> SharedString {
+    if cfg!(any(windows, target_os = "macos", target_os = "linux")) {
+        crate::i18n::format("settings.trust.macros-note-desktop", &[("enable", &text("xlsx.infobar.vba.enable"))]).into()
+    } else {
+        text("settings.trust.macros-note")
+    }
 }
 
 #[cfg(test)]

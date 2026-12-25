@@ -45,7 +45,7 @@ fn t16() {
     for n in [1, 2, 1001, 1002, 1500] {
         assert!(all.contains(&format!("L{n:07}")), "line {n} is exported (the export does not stop at 1000 lines)");
     }
-    let notice = crate::shell::i18n::text("quicklook.table-preview-limit");
-    assert!(!all.contains(notice.as_ref()), "no notice of Quick Look's limit in the export");
+    let notice = crate::shell::i18n::plural("quicklook.table-preview-head", Some(1001), &[]);
+    assert!(!all.contains(notice.as_str()), "no notice of Quick Look's limit in the export");
     let _ = std::fs::remove_dir_all(&dir);
 }

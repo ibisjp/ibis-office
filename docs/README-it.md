@@ -28,33 +28,33 @@ Il nostro obiettivo è semplice: un documento creato in Microsoft Office deve av
 <table>
   <tr>
     <td align="center" valign="top">
-      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.13/ibisOffice-0.8.13-Windows.zip">
+      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.14/ibisOffice-0.8.14-Windows.zip">
         <img src="../asset/download-windows.svg" alt="Scarica per Windows" height="54">
       </a><br>
-      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.13/ibisOffice-0.8.13-Windows.zip"><code>ibisOffice-0.8.13-Windows.zip</code></a><br>
+      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.14/ibisOffice-0.8.14-Windows.zip"><code>ibisOffice-0.8.14-Windows.zip</code></a><br>
       <small>Windows 10 / 11 (64 bit)</small><br>
       <small>ARM64: vedi il link qui sotto</small>
     </td>
     <td align="center" valign="top">
-      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.13/ibisOffice-0.8.13-macOS.zip">
+      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.14/ibisOffice-0.8.14-macOS.zip">
         <img src="../asset/download-mac.svg" alt="Scarica per Mac" height="54">
       </a><br>
-      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.13/ibisOffice-0.8.13-macOS.zip"><code>ibisOffice-0.8.13-macOS.zip</code></a><br>
+      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.14/ibisOffice-0.8.14-macOS.zip"><code>ibisOffice-0.8.14-macOS.zip</code></a><br>
       <small>macOS 11 o successivo (Apple silicon)</small>
     </td>
     <td align="center" valign="top">
-      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.13/ibisOffice-0.8.13-Linux.AppImage">
+      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.14/ibisOffice-0.8.14-Linux.AppImage">
         <img src="../asset/download-linux.svg" alt="Scarica per Linux" height="54">
       </a><br>
-      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.13/ibisOffice-0.8.13-Linux.AppImage"><code>ibisOffice-0.8.13-Linux.AppImage</code></a><br>
+      <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.14/ibisOffice-0.8.14-Linux.AppImage"><code>ibisOffice-0.8.14-Linux.AppImage</code></a><br>
       <small>Linux x86_64</small>
     </td>
   </tr>
 </table>
 
-- **Windows**: scarica e decomprimi `ibisOffice-0.8.13-Windows.zip`, poi avvia `ibisOffice.exe` nella cartella `ibisOffice`. Su un PC con Windows on ARM (Snapdragon e altri), usa allo stesso modo [`ibisOffice-0.8.10-Windows-arm64.zip`](https://github.com/ibisjp/ibis-office/releases/download/v0.8.10/ibisOffice-0.8.10-Windows-arm64.zip).
-- **macOS**: scarica e decomprimi `ibisOffice-0.8.13-macOS.zip`, poi sposta `ibisOffice.app` nella cartella Applicazioni.
-- **Linux**: scarica `ibisOffice-0.8.13-Linux.AppImage`, consenti l'esecuzione come programma (`chmod +x`) e fai doppio clic. Funziona nelle principali distribuzioni Linux desktop (glibc 2.31 o successiva: Ubuntu, Debian, Fedora, Arch Linux e altre). Non serve alcuna installazione né FUSE.
+- **Windows**: scarica e decomprimi `ibisOffice-0.8.14-Windows.zip`, poi avvia `ibisOffice.exe` nella cartella `ibisOffice`. Su un PC con Windows on ARM (Snapdragon e altri), usa allo stesso modo [`ibisOffice-0.8.14-Windows-arm64.zip`](https://github.com/ibisjp/ibis-office/releases/download/v0.8.14/ibisOffice-0.8.14-Windows-arm64.zip).
+- **macOS**: scarica e decomprimi `ibisOffice-0.8.14-macOS.zip`, poi sposta `ibisOffice.app` nella cartella Applicazioni.
+- **Linux**: scarica `ibisOffice-0.8.14-Linux.AppImage`, consenti l'esecuzione come programma (`chmod +x`) e fai doppio clic. Funziona nelle principali distribuzioni Linux desktop (glibc 2.31 o successiva: Ubuntu, Debian, Fedora, Arch Linux e altre). Non serve alcuna installazione né FUSE.
   Su NixOS, vedi [ibisOffice on NixOS](nixos.md) (in inglese).
 - **Prova la versione web**: apri il [playground](https://ibisjp.github.io/ibis-office/) nel tuo browser, senza installare nulla (serve un browser con WebGPU). Apri i documenti di esempio di Word, Excel e PowerPoint e provali subito.
 - **Note di rilascio**: consulta [CHANGELOG.md](../CHANGELOG.md) per le note di rilascio e gli aggiornamenti recenti.
@@ -84,7 +84,7 @@ ibisOffice punta a diventare una suite per ufficio open source di livello mondia
 - **Documenti (.docx)**: paragrafi e stili, elenchi puntati e numerazione, tabelle, colonne, testo verticale, ruby e tipografia dell'Asia orientale, note a piè di pagina e note di chiusura, intestazioni e piè di pagina, campi (numeri di pagina, sommari, indici, riferimenti incrociati), equazioni (OMML, LaTeX, UnicodeMath), forme, immagini, grafici, SmartArt, annotazioni a penna, revisioni e commenti, stampa unione, controlli del contenuto, protezione del documento, e conversione di formato (.doc, .rtf, .odt, .html, .txt, .pdf).
 - **Fogli di calcolo (.xlsx)**: oltre 500 funzioni del foglio di lavoro, matrici dinamiche e spill, `LET` e `LAMBDA`, riferimenti strutturati e 3D, formattazione condizionale (barre dei dati, scale di colore, set di icone), formati numerici (incluse le ere giapponesi e i formati personalizzati), testo formattato e guide fonetiche (furigana) nelle celle, filtro automatico, ordinamento su più colonne, tabelle, tabelle pivot e grafici pivot, segmentazioni e timeline, grafici 2D/3D e grafici di Office 2016 e successivi (a cascata, treemap, sunburst, istogramma, Pareto, box & whisker, imbuto), sparkline, controlli modulo, annotazioni a penna, convalida dei dati, Riempimento rapido, consolidamento, subtotali, Analisi di simulazione (Ricerca obiettivo, Tabelle dati, Gestione scenari, Foglio di previsione, Risolutore), tabelle dati di Power Query, commenti in thread e note, protezione di fogli e cartelle di lavoro, e conversione di formato (.xls, .ods, .csv, .tsv, .txt, .html, .dif, .slk, .pdf).
 - **Presentazioni (.pptx)**: master delle diapositive, layout, temi e varianti, dimensioni personalizzate delle diapositive, sezioni, intestazioni e piè di pagina, note del relatore e dispense; forme (tutte le 187 geometrie predefinite ECMA-376, operazioni booleane di unione, modifica dei vertici, rotazione 3D, smussatura ed estrusione), WordArt ed effetti di testo, equazioni, tabelle, grafici, SmartArt, immagini (ritaglio nella forma, effetti artistici, rimozione dello sfondo), modelli 3D, video e audio (ritaglio, dissolvenza, segnalibri, sottotitoli), annotazioni a penna, pulsanti di azione e collegamenti di zoom; animazioni (entrata, enfasi, uscita, percorsi di movimento, trigger, passaggi di costruzione di grafici e SmartArt), transizioni tra diapositive (incluse Morph ed effetti sonori), presentazioni e Visualizzazione presentatore (doppio schermo, gobbo elettronico, puntatore laser e annotazioni a penna), presentazioni personalizzate, anteprima di prove e registrazione, commenti, confronto di presentazioni, verifica dell'accessibilità, cifratura con password, e conversione ed esportazione di formato (.ppt, .odp, .ppsx, .potx, .pdf, .png, .gif animata).
-- **File con macro** (.docm, .xlsm, .pptm) si aprono e si salvano anch'essi. Le macro non vengono mai eseguite; vengono conservate così come sono.
+- **File con macro** (.docm, .xlsm, .pptm) si aprono e si salvano anch'essi. Su Windows, macOS e Linux le macro VBA di una cartella di lavoro si possono eseguire, modificare e sottoporre a debug dopo aver premuto **Attiva macro**; prima non ne viene eseguita nessuna. Questa funzione è sperimentale. Le macro di documenti e presentazioni, e tutte le macro nel browser e sui telefoni, vengono conservate così come sono e non vengono eseguite.
 
 ### Compatibilità misurata, non valutata a occhio
 
@@ -191,7 +191,7 @@ npm install @ibisjp/ibis-office
 
 Il pacchetto [`@ibisjp/ibis-office`](https://www.npmjs.com/package/@ibisjp/ibis-office) contiene l'editor e il loader che la tua pagina importa. `npx ibis-office-copy public/ibisoffice` copia l'editor nella cartella servita dal tuo server, e `npm update` installa la release successiva. Senza npm, usa l'archivio qui sotto.
 
-La versione per browser è un insieme di file statici. Scarica [`ibisOffice-0.8.13-Web.zip`](https://github.com/ibisjp/ibis-office/releases/download/v0.8.13/ibisOffice-0.8.13-Web.zip) (la versione per browser di [v0.8.13](https://github.com/ibisjp/ibis-office/releases/tag/v0.8.13)), verificalo con [il suo SHA-256](https://github.com/ibisjp/ibis-office/releases/download/v0.8.13/ibisOffice-0.8.13-Web.zip.sha256) e collocalo sul tuo server web. La tua pagina lo carica in un `iframe` e fornisce a ibisOffice alcune funzioni (elencare, aprire e salvare i file); il tuo sistema conserva i file, l'accesso e i permessi, mentre l'editor viene eseguito nel browser del visitatore.
+La versione per browser è un insieme di file statici. Scarica [`ibisOffice-0.8.14-Web.zip`](https://github.com/ibisjp/ibis-office/releases/download/v0.8.14/ibisOffice-0.8.14-Web.zip) (la versione per browser di [v0.8.14](https://github.com/ibisjp/ibis-office/releases/tag/v0.8.14)), verificalo con [il suo SHA-256](https://github.com/ibisjp/ibis-office/releases/download/v0.8.14/ibisOffice-0.8.14-Web.zip.sha256) e collocalo sul tuo server web. La tua pagina lo carica in un `iframe` e fornisce a ibisOffice alcune funzioni (elencare, aprire e salvare i file); il tuo sistema conserva i file, l'accesso e i permessi, mentre l'editor viene eseguito nel browser del visitatore.
 
 [Incorporare la versione web](web-embedding.md) (in inglese) riporta il download e la verifica, la configurazione minima (dove collocare i file, le impostazioni del server, la pagina più semplice che apre un documento) e tutte le opzioni, funzioni ed eventi.
 

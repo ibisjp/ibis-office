@@ -16,7 +16,7 @@ struct Log {
     ends: Vec<Duration>,
 }
 
-thread_local! {
+ibis_tls::thread_local! {
     static LOG: RefCell<Option<Log>> = const { RefCell::new(None) };
 }
 

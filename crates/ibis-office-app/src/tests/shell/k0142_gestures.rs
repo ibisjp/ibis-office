@@ -67,7 +67,7 @@ pub(crate) fn page_point(s: &mut Scenario, kind: Kind, dx: f32, dy: f32) -> (f32
 }
 
 /// Pixels per EMU on the page of this screen.
-fn px_per_emu(s: &mut Scenario, kind: Kind) -> f32 {
+pub(crate) fn px_per_emu(s: &mut Scenario, kind: Kind) -> f32 {
     if kind == Kind::Document {
         let (_, k) = s.with(|e, _| e.page_origin(0)).expect("the first page");
         k / 12_700.0
@@ -883,6 +883,10 @@ fn t16_every_kind() {
             let path = fixture_of(kind, what);
             let mut s = Scenario::open(path);
             s.size(1200.0, 900.0);
+            if kind == Kind::Workbook && what == "SmartArt" {
+                // At 96 pixels an inch (100% on Windows, #431) the sheet's SmartArt is larger than the window: shown a point a pixel.
+                s.update(|e, window, cx| e.set_zoom(Some(72.0 / crate::shell::editor::SHEET_PX_PER_INCH_AT_100), window, cx));
+            }
             s.settle();
             let shapes = shapes_on_screen(&mut s, kind);
             let visible = |o: &OnScreen| o.frame.0 > 30.0 && o.frame.1 > 60.0 && o.frame.0 + o.frame.2 < 1170.0 && o.frame.1 + o.frame.3 < 870.0 && o.frame.2 > 30.0 && o.frame.3 > 30.0;

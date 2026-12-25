@@ -36,7 +36,7 @@ pub(crate) enum Scope {
     MessageBox,
 }
 
-thread_local! {
+ibis_tls::thread_local! {
     static DUPLICATES: Cell<usize> = const { Cell::new(0) };
     static OVERRIDE: Cell<Option<bool>> = const { Cell::new(None) };
     static FRAME: RefCell<HashMap<WindowId, Vec<Entry>>> = RefCell::new(HashMap::new());

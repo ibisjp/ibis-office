@@ -68,7 +68,9 @@ pub(crate) fn start(slides: String, out: Option<std::path::PathBuf>, frames: usi
             }
             None => eprint!("{rows}"),
         }
-        std::process::exit(0);
+        // (The browser version has no program to end, and no such option.)
+        #[cfg(not(target_family = "wasm"))]
+        ibis_office_base::end::now(0);
     })
     .detach();
 }

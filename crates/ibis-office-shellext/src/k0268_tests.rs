@@ -29,6 +29,11 @@ use crate::render::{export_args, render_first_page_with_command, work_base, Rend
 /// (`DllCanUnloadNow`, `ACTIVE_WORKERS`, `GetGuiResources(GR_GDIOBJECTS)`).
 static GLOBAL_TEST_LOCK: RwLock<()> = RwLock::new(());
 
+/// How long a test waits for what must come, when how soon is not the question (the requirements that name a time have their own
+/// numbers). A full run starts hundreds of processes at once and the virus scanner looks at each: a child's start or a worker's end took
+/// more than the 5 seconds that were written here (2026-12-24).
+const PATIENCE: Duration = Duration::from_secs(120);
+
 fn workspace_root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR"))
         .parent()
@@ -377,7 +382,7 @@ fn k0268_t01_do_preview_returns_immediately_and_window_methods_respond() {
         ph.SetFocus().unwrap();
         ph.Unload().unwrap();
     }
-    assert!(pump_until(Duration::from_secs(2), || spawned.lock().unwrap().as_ref().is_none_or(|(pid, dir)| !is_pid_alive(*pid) && !dir.exists())));
+    assert!(pump_until(PATIENCE, || spawned.lock().unwrap().as_ref().is_none_or(|(pid, dir)| !is_pid_alive(*pid) && !dir.exists())));
 }
 
 #[test]
@@ -401,14 +406,22 @@ fn k0268_t02_real_ibis_office_renders_five_formats_via_wm_user() {
         let dir_used = Arc::new(Mutex::new(None::<PathBuf>));
         let dir_cb = Arc::clone(&dir_used);
         let exe_clone = exe.clone();
+        let failed = Arc::new(Mutex::new(String::new()));
+        let failed_cb = Arc::clone(&failed);
         let renderer: PreviewRenderFn = Arc::new(move |b, n, w, t, cancel| {
             let cb = Arc::clone(&dir_cb);
             let on_spawn = move |_pid: u32, dir: &Path| {
                 *cb.lock().unwrap() = Some(dir.to_path_buf());
             };
-            render_first_page_with_command(b, n, w, t, Some(cancel), &exe_clone, &export_args, Some(&on_spawn))
+            let made = render_first_page_with_command(b, n, w, t, Some(cancel), &exe_clone, &export_args, Some(&on_spawn));
+            if let Err(err) = &made {
+                // The child's exit code and which program it was: a scanner that stops the child ends it with a code of its own.
+                *failed_cb.lock().unwrap() = format!("{}: {err:?}", exe_clone.display());
+            }
+            made
         });
-        let (ph, init, ole) = make_preview_pair(Preview::with_renderer(renderer, PREVIEW_TIMEOUT));
+        // The time a preview may take (`PREVIEW_TIMEOUT`) is not what is tested here.
+        let (ph, init, ole) = make_preview_pair(Preview::with_renderer(renderer, PATIENCE));
         unsafe {
             init.Initialize(&MemStream::new(bytes, Some(name)), 0).unwrap();
             ph.SetWindow(parent.hwnd, &rect).unwrap();
@@ -419,8 +432,9 @@ fn k0268_t02_real_ibis_office_renders_five_formats_via_wm_user() {
             let child = ole.GetWindow().unwrap();
             assert!(!child.0.is_null(), "T02 {name}: child HWND created");
 
-            let ready = pump_until(PREVIEW_TIMEOUT, || inspect_hwnd_bitmap(child).is_some());
-            assert!(ready, "T02 {name}: WM_PREVIEW_READY did not deliver bitmap within timeout");
+            let ready = pump_until(PATIENCE, || inspect_hwnd_bitmap(child).is_some() || !failed.lock().unwrap().is_empty());
+            let failed = failed.lock().unwrap().clone();
+            assert!(ready && failed.is_empty(), "T02 {name}: no bitmap came with WM_PREVIEW_READY: {failed}");
 
             let (w, h, pixels) = inspect_hwnd_bitmap(child).expect("bitmap present");
             assert!(w > 0 && h > 0, "T02 {name}: invalid bitmap size {w}x{h}");
@@ -432,7 +446,7 @@ fn k0268_t02_real_ibis_office_renders_five_formats_via_wm_user() {
             ph.Unload().unwrap();
         }
         if let Some(dir) = dir_used.lock().unwrap().clone() {
-            assert!(wait_dir_gone(&dir, Duration::from_secs(2)), "T02 {name}: temp dir remained: {}", dir.display());
+            assert!(wait_dir_gone(&dir, PATIENCE), "T02 {name}: temp dir remained: {}", dir.display());
         }
     }
 }
@@ -467,7 +481,7 @@ fn k0268_t03_set_rect_and_set_window_before_completion_apply_to_final_paint() {
         GetClientRect(child, &mut client).unwrap();
         assert_eq!((client.right - client.left, client.bottom - client.top), (640, 480), "T03: child client rect updated to 640x480");
 
-        assert!(pump_until(Duration::from_secs(3), || inspect_hwnd_bitmap(child).is_some()), "T03: bitmap arrived after reparent/resize");
+        assert!(pump_until(PATIENCE, || inspect_hwnd_bitmap(child).is_some()), "T03: bitmap arrived after reparent/resize");
         assert_eq!(center_rgb(child), Some((20, 180, 60)), "T03: green bitmap applied");
         let _ = RedrawWindow(Some(child), None, None, RDW_INVALIDATE | RDW_UPDATENOW | RDW_ERASE);
         ph.Unload().unwrap();
@@ -502,7 +516,7 @@ fn k0268_t04_do_preview_invalid_preconditions_return_error_cleanly() {
         ph2.SetWindow(parent.hwnd, &rect).unwrap();
         ph2.DoPreview().unwrap();
         let child = ole2.GetWindow().unwrap();
-        assert!(pump_until(Duration::from_secs(2), || inspect_hwnd_bitmap(child).is_some()));
+        assert!(pump_until(PATIENCE, || inspect_hwnd_bitmap(child).is_some()));
         let err = ph2.DoPreview().unwrap_err();
         assert_eq!(err.code(), E_UNEXPECTED, "T04(2): second DoPreview without Initialize returns E_UNEXPECTED");
         ph2.Unload().unwrap();
@@ -538,7 +552,7 @@ fn k0268_t05_wm_paint_before_completion_draws_white_safely() {
         assert!(ok.as_bool(), "T05: forced WM_PAINT before completion succeeded cleanly");
         ph.Unload().unwrap();
     }
-    assert!(pump_until(Duration::from_secs(2), || spawned.lock().unwrap().as_ref().is_none_or(|(pid, dir)| !is_pid_alive(*pid) && !dir.exists())));
+    assert!(pump_until(PATIENCE, || spawned.lock().unwrap().as_ref().is_none_or(|(pid, dir)| !is_pid_alive(*pid) && !dir.exists())));
 }
 
 // ---- T06–T10: Immediate cancel, kill(), file lock freedom, error recovery ---
@@ -556,7 +570,7 @@ fn k0268_t06_unload_kills_child_process_and_cleans_temp_dir_promptly() {
         ph.SetWindow(parent.hwnd, &rect).unwrap();
         ph.DoPreview().unwrap();
         let child = ole.GetWindow().unwrap();
-        assert!(pump_until(Duration::from_secs(3), || spawned.lock().unwrap().is_some()), "T06: child process spawned");
+        assert!(pump_until(PATIENCE, || spawned.lock().unwrap().is_some()), "T06: child process spawned");
         let (pid, dir) = spawned.lock().unwrap().clone().unwrap();
         assert!(is_pid_alive(pid), "T06: child process {pid} is running before Unload");
 
@@ -602,7 +616,7 @@ fn k0268_t07_reinitialize_cancels_previous_and_prevents_stale_overwrite() {
             init.Initialize(&MemStream::new(b"%PDF-1.7\n".to_vec(), Some("doc_a.pdf")), 0).unwrap();
             ph.SetWindow(parent.hwnd, &rect).unwrap();
             ph.DoPreview().unwrap();
-            assert!(pump_until(Duration::from_secs(5), || spawned_a.lock().unwrap().is_some()), "T07: doc A child spawned");
+            assert!(pump_until(PATIENCE, || spawned_a.lock().unwrap().is_some()), "T07: doc A child spawned");
             let (pid_a, dir_a) = spawned_a.lock().unwrap().clone().unwrap();
 
             std::thread::sleep(Duration::from_millis(50));
@@ -616,7 +630,7 @@ fn k0268_t07_reinitialize_cancels_previous_and_prevents_stale_overwrite() {
             assert!(wait_dir_gone(&dir_a, Duration::from_millis(500)), "T07 (unload={with_unload}): doc A temp dir cleaned");
 
             let child_b = ole.GetWindow().unwrap();
-            assert!(pump_until(Duration::from_secs(2), || inspect_hwnd_bitmap(child_b).is_some()), "T07: doc B bitmap arrived");
+            assert!(pump_until(PATIENCE, || inspect_hwnd_bitmap(child_b).is_some()), "T07: doc B bitmap arrived");
             assert_eq!(center_rgb(child_b), Some((20, 60, 220)), "T07 (unload={with_unload}): doc B blue image shown");
             ph.Unload().unwrap();
         }
@@ -626,7 +640,7 @@ fn k0268_t07_reinitialize_cancels_previous_and_prevents_stale_overwrite() {
 #[test]
 fn k0268_t08_drop_without_unload_kills_child_and_cleans_up() {
     let _g = GLOBAL_TEST_LOCK.write().unwrap_or_else(|e| e.into_inner());
-    assert!(wait_workers_zero(Duration::from_secs(5)));
+    assert!(wait_workers_zero(PATIENCE));
     let spawned = Arc::new(Mutex::new(None));
     let parent = TestParent::new(320, 240);
     let rect = RECT { left: 0, top: 0, right: 320, bottom: 240 };
@@ -638,7 +652,7 @@ fn k0268_t08_drop_without_unload_kills_child_and_cleans_up() {
             ph.SetWindow(parent.hwnd, &rect).unwrap();
             ph.DoPreview().unwrap();
             let child = ole.GetWindow().unwrap();
-            assert!(pump_until(Duration::from_secs(3), || spawned.lock().unwrap().is_some()), "T08: child spawned");
+            assert!(pump_until(PATIENCE, || spawned.lock().unwrap().is_some()), "T08: child spawned");
             let (pid, dir) = spawned.lock().unwrap().clone().unwrap();
             assert!(is_pid_alive(pid), "T08: child alive before drop");
             (child, pid, dir)
@@ -649,7 +663,7 @@ fn k0268_t08_drop_without_unload_kills_child_and_cleans_up() {
     assert!(wait_pid_exited(pid, Duration::from_millis(500)).is_some(), "T08: Drop killed child within 500ms");
     assert!(!unsafe { IsWindow(Some(child)) }.as_bool(), "T08: Drop destroyed child HWND");
     assert!(wait_dir_gone(&dir, Duration::from_millis(500)), "T08: Drop cleaned temp dir");
-    assert!(wait_workers_zero(Duration::from_secs(2)), "T08: workers drained");
+    assert!(wait_workers_zero(PATIENCE), "T08: workers drained");
     assert_eq!(DllCanUnloadNow(), S_OK, "T08: DllCanUnloadNow returns S_OK after drop and worker exit");
 }
 
@@ -676,7 +690,7 @@ fn k0268_t09_unload_leaves_no_source_file_lock_or_temp_dir() {
 
         ph.SetWindow(parent.hwnd, &rect).unwrap();
         ph.DoPreview().unwrap();
-        assert!(pump_until(Duration::from_secs(3), || spawned.lock().unwrap().is_some()));
+        assert!(pump_until(PATIENCE, || spawned.lock().unwrap().is_some()));
         ph.Unload().unwrap();
     }
 
@@ -710,10 +724,10 @@ fn k0268_t10_timeout_nonzero_broken_and_missing_exe_recover_cleanly() {
         init.Initialize(&MemStream::new(b"%PDF-1.7\n".to_vec(), Some("timeout.pdf")), 0).unwrap();
         ph.SetWindow(parent.hwnd, &rect).unwrap();
         ph.DoPreview().unwrap();
-        assert!(pump_until(Duration::from_secs(3), || spawned.lock().unwrap().is_some()));
+        assert!(pump_until(PATIENCE, || spawned.lock().unwrap().is_some()));
         let (pid, dir) = spawned.lock().unwrap().clone().unwrap();
-        assert!(wait_pid_exited(pid, Duration::from_secs(2)).is_some(), "T10(1): timed-out child killed");
-        assert!(wait_dir_gone(&dir, Duration::from_secs(2)), "T10(1): temp dir cleaned after timeout");
+        assert!(wait_pid_exited(pid, PATIENCE).is_some(), "T10(1): timed-out child killed");
+        assert!(wait_dir_gone(&dir, PATIENCE), "T10(1): temp dir cleaned after timeout");
         pump_messages_once();
         assert!(inspect_hwnd_bitmap(ole.GetWindow().unwrap()).is_none(), "T10(1): no bitmap on timeout");
         ph.Unload().unwrap();
@@ -766,12 +780,12 @@ fn k0268_t10_timeout_nonzero_broken_and_missing_exe_recover_cleanly() {
         init.Initialize(&MemStream::new(b"%PDF-1.7\n".to_vec(), Some("good.pdf")), 0).unwrap();
         ph.DoPreview().unwrap();
         let child = ole.GetWindow().unwrap();
-        assert!(pump_until(Duration::from_secs(2), || inspect_hwnd_bitmap(child).is_some()), "T10: recovered cleanly on subsequent valid document");
+        assert!(pump_until(PATIENCE, || inspect_hwnd_bitmap(child).is_some()), "T10: recovered cleanly on subsequent valid document");
         assert_eq!(center_rgb(child), Some((40, 200, 120)));
         ph.Unload().unwrap();
     }
     for dir in temp_dirs.lock().unwrap().iter() {
-        assert!(wait_dir_gone(dir, Duration::from_secs(2)), "T10: temp dir remained: {}", dir.display());
+        assert!(wait_dir_gone(dir, PATIENCE), "T10: temp dir remained: {}", dir.display());
     }
 }
 
@@ -780,7 +794,7 @@ fn k0268_t10_timeout_nonzero_broken_and_missing_exe_recover_cleanly() {
 #[test]
 fn k0268_t11_stress_100_cycles_with_random_cancel_and_early_destroy() {
     let _g = GLOBAL_TEST_LOCK.write().unwrap_or_else(|e| e.into_inner());
-    assert!(wait_workers_zero(Duration::from_secs(5)));
+    assert!(wait_workers_zero(PATIENCE));
     let parent = TestParent::new(320, 240);
     let rect = RECT { left: 0, top: 0, right: 320, bottom: 240 };
     let renderer: PreviewRenderFn = Arc::new(|bytes, _name, _w, _t, cancel| {
@@ -800,7 +814,7 @@ fn k0268_t11_stress_100_cycles_with_random_cancel_and_early_destroy() {
         pump_messages_once();
         ph.Unload().unwrap();
     }
-    assert!(wait_workers_zero(Duration::from_secs(2)));
+    assert!(wait_workers_zero(PATIENCE));
     let gdi_before = current_gdi_objects();
 
     let mut seed: u64 = 0x5EED_C0DE_268;
@@ -822,7 +836,7 @@ fn k0268_t11_stress_100_cycles_with_random_cancel_and_early_destroy() {
         }
     }
     pump_messages_once();
-    assert!(wait_workers_zero(Duration::from_secs(5)), "T11: all stress workers finished");
+    assert!(wait_workers_zero(PATIENCE), "T11: all stress workers finished");
     pump_messages_once();
     let gdi_after = current_gdi_objects();
     assert!(gdi_after <= gdi_before + 4, "T11: GDI leak detected (before={gdi_before}, after={gdi_after})");
@@ -832,7 +846,7 @@ fn k0268_t11_stress_100_cycles_with_random_cancel_and_early_destroy() {
 #[test]
 fn k0268_t12_stale_generation_discarded_and_100_switches_no_gdi_leak() {
     let _g = GLOBAL_TEST_LOCK.write().unwrap_or_else(|e| e.into_inner());
-    assert!(wait_workers_zero(Duration::from_secs(5)));
+    assert!(wait_workers_zero(PATIENCE));
     let parent = TestParent::new(320, 240);
     let rect = RECT { left: 0, top: 0, right: 320, bottom: 240 };
 
@@ -847,7 +861,7 @@ fn k0268_t12_stale_generation_discarded_and_100_switches_no_gdi_leak() {
         init.Initialize(&MemStream::new(vec![2], Some("gen2.pdf")), 0).unwrap();
         ph.DoPreview().unwrap();
         let child = ole.GetWindow().unwrap();
-        assert!(pump_until(Duration::from_secs(2), || inspect_hwnd_bitmap(child).is_some()));
+        assert!(pump_until(PATIENCE, || inspect_hwnd_bitmap(child).is_some()));
         assert_eq!(center_rgb(child), Some((10, 10, 240)), "T12(1): gen 2 blue applied");
 
         // Inject a stale generation WM_PREVIEW_READY (current_gen - 1) directly into preview_proc.
@@ -875,10 +889,10 @@ fn k0268_t12_stale_generation_discarded_and_100_switches_no_gdi_leak() {
         init2.Initialize(&MemStream::new(vec![1], Some("warm.pdf")), 0).unwrap();
         ph2.DoPreview().unwrap();
         let c = ole2.GetWindow().unwrap();
-        assert!(pump_until(Duration::from_secs(2), || inspect_hwnd_bitmap(c).is_some()));
+        assert!(pump_until(PATIENCE, || inspect_hwnd_bitmap(c).is_some()));
         ph2.Unload().unwrap();
     }
-    assert!(wait_workers_zero(Duration::from_secs(2)));
+    assert!(wait_workers_zero(PATIENCE));
     let gdi_before = current_gdi_objects();
 
     for i in 0..100u8 {
@@ -886,13 +900,13 @@ fn k0268_t12_stale_generation_discarded_and_100_switches_no_gdi_leak() {
             init2.Initialize(&MemStream::new(vec![i], Some("cycle.pdf")), 0).unwrap();
             ph2.DoPreview().unwrap();
             let c = ole2.GetWindow().unwrap();
-            assert!(pump_until(Duration::from_secs(2), || inspect_hwnd_bitmap(c).is_some()), "T12(2): cycle {i} delivered");
+            assert!(pump_until(PATIENCE, || inspect_hwnd_bitmap(c).is_some()), "T12(2): cycle {i} delivered");
             let _ = RedrawWindow(Some(c), None, None, RDW_INVALIDATE | RDW_UPDATENOW);
             ph2.Unload().unwrap();
         }
     }
     pump_messages_once();
-    assert!(wait_workers_zero(Duration::from_secs(3)));
+    assert!(wait_workers_zero(PATIENCE));
     let gdi_after = current_gdi_objects();
     assert!(gdi_after <= gdi_before + 2, "T12(2): GDI handle leak after 100 switches (before={gdi_before}, after={gdi_after})");
 }
@@ -912,7 +926,7 @@ fn k0268_t13_destroy_order_parent_first_and_post_destroy_messages_safe() {
             ph.SetWindow(parent.hwnd, &rect).unwrap();
             ph.DoPreview().unwrap();
             let child = ole.GetWindow().unwrap();
-            assert!(pump_until(Duration::from_secs(2), || inspect_hwnd_bitmap(child).is_some()));
+            assert!(pump_until(PATIENCE, || inspect_hwnd_bitmap(child).is_some()));
             ph.Unload().unwrap();
             assert!(!IsWindow(Some(child)).as_bool());
         }
@@ -927,7 +941,7 @@ fn k0268_t13_destroy_order_parent_first_and_post_destroy_messages_safe() {
             ph.SetWindow(parent.hwnd, &rect).unwrap();
             ph.DoPreview().unwrap();
             let child = ole.GetWindow().unwrap();
-            assert!(pump_until(Duration::from_secs(2), || inspect_hwnd_bitmap(child).is_some()));
+            assert!(pump_until(PATIENCE, || inspect_hwnd_bitmap(child).is_some()));
 
             // Destroy parent first (triggers synchronous WM_DESTROY on child).
             parent.destroy_now();
@@ -947,7 +961,7 @@ fn k0268_t13_destroy_order_parent_first_and_post_destroy_messages_safe() {
 #[test]
 fn k0268_t14_dll_can_unload_now_blocks_while_worker_alive_then_ok() {
     let _g = GLOBAL_TEST_LOCK.write().unwrap_or_else(|e| e.into_inner());
-    assert!(wait_workers_zero(Duration::from_secs(5)));
+    assert!(wait_workers_zero(PATIENCE));
     assert_eq!(DllCanUnloadNow(), S_OK, "T14: initially unloadable");
 
     let entered = Arc::new(Barrier::new(2));
@@ -979,14 +993,14 @@ fn k0268_t14_dll_can_unload_now_blocks_while_worker_alive_then_ok() {
 
     // Let the worker finish and unwind its WorkerGuard.
     release.wait();
-    assert!(wait_workers_zero(Duration::from_secs(3)), "T14: worker exited cleanly");
+    assert!(wait_workers_zero(PATIENCE), "T14: worker exited cleanly");
     assert_eq!(DllCanUnloadNow(), S_OK, "T14: DllCanUnloadNow returns S_OK once worker exits");
 }
 
 #[test]
 fn k0268_t15_worker_panic_and_16_broken_zips_contained_cleanly() {
     let _g = GLOBAL_TEST_LOCK.write().unwrap_or_else(|e| e.into_inner());
-    assert!(wait_workers_zero(Duration::from_secs(5)));
+    assert!(wait_workers_zero(PATIENCE));
     let parent = TestParent::new(320, 240);
     let rect = RECT { left: 0, top: 0, right: 320, bottom: 240 };
 
@@ -1004,7 +1018,7 @@ fn k0268_t15_worker_panic_and_16_broken_zips_contained_cleanly() {
             ph.SetWindow(parent.hwnd, &rect).unwrap();
             ph.DoPreview().unwrap();
         }
-        assert!(pump_until(Duration::from_secs(2), || panicked.load(Ordering::SeqCst) && ACTIVE_WORKERS.load(Ordering::SeqCst) == 0));
+        assert!(pump_until(PATIENCE, || panicked.load(Ordering::SeqCst) && ACTIVE_WORKERS.load(Ordering::SeqCst) == 0));
         unsafe { ph.Unload().unwrap() };
     }
     assert_eq!(DllCanUnloadNow(), S_OK, "T15(1): DllCanUnloadNow recovered after worker panic");
@@ -1046,7 +1060,7 @@ fn k0268_t15_worker_panic_and_16_broken_zips_contained_cleanly() {
         }
     }
     drop((ph, init, ole));
-    assert!(wait_workers_zero(Duration::from_secs(5)), "T15(2): all broken-zip workers finished");
+    assert!(wait_workers_zero(PATIENCE), "T15(2): all broken-zip workers finished");
     assert_eq!(count_own_temp_dirs(), 0, "T15(2): no temp dirs left");
     assert_eq!(DllCanUnloadNow(), S_OK, "T15(2): DllCanUnloadNow returns S_OK");
 }
@@ -1110,7 +1124,7 @@ fn k0268_t16_stream_size_and_extensionless_sniff_boundaries() {
             ph.SetWindow(parent.hwnd, &rect).unwrap();
             ph.DoPreview().unwrap();
             let child = ole.GetWindow().unwrap();
-            assert!(pump_until(Duration::from_secs(2), || inspect_hwnd_bitmap(child).is_some()), "T16(3) {expected_ext}: rendered");
+            assert!(pump_until(PATIENCE, || inspect_hwnd_bitmap(child).is_some()), "T16(3) {expected_ext}: rendered");
             assert_eq!(detected.lock().unwrap().as_deref(), Some(expected_ext), "T16(3): sniffed {expected_ext}");
             ph.Unload().unwrap();
         }
@@ -1281,7 +1295,7 @@ fn k0268_win1_set_rect_zero_initial_rerenders_at_real_pane_width() {
         let child = ole.GetWindow().unwrap();
         ph.SetRect(&real_rect).unwrap();
 
-        let ok = pump_until(Duration::from_secs(3), || {
+        let ok = pump_until(PATIENCE, || {
             inspect_hwnd_bitmap(child).is_some_and(|(bw, _, _)| bw == 753)
         });
         assert!(ok, "K0268-WIN-1: expected 753px bitmap after SetRect from 0x0 initial rect (seen widths: {:?})", *widths.lock().unwrap());

@@ -55,7 +55,7 @@ pub(super) fn setup_with(s: &mut Scenario, preset: &str) {
 pub(super) fn setup_deco(s: &mut Scenario, preset: &str, deco: &str) {
     let preset = preset.to_string();
     let deco = deco.to_string();
-    s.update(|e, _, cx| {
+    s.update_without_settle(|e, _, _| {
         let slide = e.current_slide;
         let num = |row: u32, column: u32, n: f64| CellEdit { row, column, input: CellInput::Value(CellValue::Number(n)) };
         let mut edits = vec![
@@ -73,7 +73,15 @@ pub(super) fn setup_deco(s: &mut Scenario, preset: &str, deco: &str) {
         edits.push(num(6, 4, 7.0));
         edits.push(num(6, 5, 8.0));
         edits.push(num(6, 6, 9.0));
-        let mut commands = vec![Command::Sheet(SheetCommand::SetCells { sheet: slide, edits })];
+        // The widths first (in one command batch instead of 12 separate undo steps): selecting a column that holds a merged range would take the whole range in.
+        let mut commands: Vec<Command> = [(0u32, 20.0f32), (1, 12.0), (2, 15.0), (3, 8.0), (4, 8.0), (5, 9.0), (6, 10.0), (7, 8.0), (8, 8.0), (9, 8.0), (10, 8.0), (11, 8.0)]
+            .into_iter()
+            .map(|(column, chars)| {
+                let size = (chars * 6.4 * ibis_doc_model::EMU_PER_POINT as f32).round() as i64;
+                Command::Sheet(SheetCommand::SetSize { sheet: slide, axis: Axis::Columns, first: column, last: column, size })
+            })
+            .collect();
+        commands.push(Command::Sheet(SheetCommand::SetCells { sheet: slide, edits }));
         let fmt = |r: CellRange, change: StyleChange| Command::Sheet(SheetCommand::SetFormat { sheet: slide, ranges: vec![r], change });
         let line = Some(Border { line: BorderLine::Thin, color: Rgb(0) });
         let a1 = range(0, 0, 0, 0);
@@ -121,11 +129,6 @@ pub(super) fn setup_deco(s: &mut Scenario, preset: &str, deco: &str) {
         }
         if let Some(range) = merged {
             commands.push(Command::Sheet(SheetCommand::Merge { sheet: slide, range, center: false }));
-        }
-        // The widths first: selecting a column that holds a merged range takes the whole range in.
-        for (column, chars) in [(0u32, 20.0f32), (1, 12.0), (2, 15.0), (3, 8.0), (4, 8.0), (5, 9.0), (6, 10.0), (7, 8.0), (8, 8.0), (9, 8.0), (10, 8.0), (11, 8.0)] {
-            e.select_lines(Axis::Columns, column, column, cx);
-            e.set_selected_column_width(chars, cx);
         }
         e.document.execute(commands).unwrap();
     });

@@ -26,6 +26,7 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
         ("shell::k0134_press_xlsx_sparkline_controls", xlsx_sparkline),
         ("shell::k0134_press_xlsx_table_design_controls", xlsx_table_design),
         ("shell::k0134_press_xlsx_find_controls", xlsx_find),
+        ("shell::k0134_press_xlsx_sort_ask_controls", xlsx_sort_ask),
         ("shell::k0134_table_design_pane_keeps_the_selection", xlsx_table_design_selection),
         ("shell::k0134_press_docx_find_controls", docx_find),
         ("shell::k0134_press_pptx_print_controls", pptx_print),
@@ -38,6 +39,7 @@ pub(crate) fn all() -> Vec<(&'static str, fn())> {
         ("shell::k0134_press_docx_ruby_controls", docx_ruby),
         ("shell::k0134_press_xlsx_verifiable_credentials_controls", xlsx_verifiable_credentials),
         ("shell::k0134_press_pdf_redaction_controls", pdf_redaction),
+        ("shell::k0134_press_xlsx_vba_userform_controls", xlsx_vba_userform),
         ("shell::k0134_every_converted_control_is_pressed", rule),
     ]
 }
@@ -51,6 +53,7 @@ const CLAIMS: &[(&str, &[&str], &[(&str, &str)])] = &[
     ("xlsx_sparkline", &["ibis-office-xlsx/src/sparkline_dialog.rs"], &[]),
     ("xlsx_table_design", &["ibis-office-xlsx/src/table_design.rs"], &[]),
     ("xlsx_find", &["ibis-office-xlsx/src/find.rs"], &[]),
+    ("xlsx_sort_ask", &["ibis-office-xlsx/src/sort_range.rs"], &[]),
     ("docx_find", &["ibis-office-docx/src/find.rs"], &[]),
     ("pptx_print", &["ibis-office-pptx/src/print_panel.rs"], &[]),
     ("docx_compress", &["ibis-office-shell/src/compress.rs"], &[]),
@@ -71,6 +74,7 @@ const CLAIMS: &[(&str, &[&str], &[(&str, &str)])] = &[
     ]),
     ("xlsx_verifiable_credentials", &["ibis-office-xlsx/src/verifiable_credentials.rs"], &[]),
     ("pdf_redaction", &["ibis-office-pdf/src/redaction_dialog.rs"], &[]),
+    ("xlsx_vba_userform", &["ibis-office-xlsx/src/vba_ui.rs"], &[]),
 ];
 
 /// Converted files no test presses yet: the work that is left (K0134).
@@ -569,6 +573,21 @@ fn xlsx_find() {
     covers("xlsx_find");
 }
 
+/// The question before a sort of a part of a column (K0397).
+fn xlsx_sort_ask() {
+    use crate::xlsx::scenarios::SheetSteps;
+    let mut s = Scenario::open("test/editing/xlsx-sales.xlsx");
+    s.size(1100., 800.);
+    s.click_cell("B3");
+    s.key("shift-down");
+    s.menu("xlsx.sort");
+    s.settle();
+    assert!(s.with(|e, _| e.dialog.active), "the question is open");
+    let _probe = buttons::Probe::new();
+    assert_eq!(press_every_control(&mut s, "the question before a sort", &[]), 2);
+    covers("xlsx_sort_ask");
+}
+
 fn docx_find() {
     let mut s = Scenario::open("test/editing/docx-report.docx");
     s.size(1100., 1800.);
@@ -831,6 +850,35 @@ fn xlsx_verifiable_credentials() {
     s.settle();
     assert!(pressed >= 3, "pressed {pressed}");
     covers("xlsx_verifiable_credentials");
+}
+
+/// A UserForm of a macro: its check box and its option buttons (the form's own code runs on every press).
+fn xlsx_vba_userform() {
+    let mut s = Scenario::open("test/editing/xlsx-sales.xlsx");
+    s.size(1100., 900.);
+    s.settle();
+    let control = |name: &str, kind: &str, caption: &str, group: Option<&str>| ibis_office_xlsx::vba_ui::VbaUserFormControl {
+        name: name.into(),
+        kind: kind.into(),
+        caption: caption.into(),
+        value: String::new(),
+        checked: false,
+        numeric_value: 0,
+        min: 0,
+        max: 100,
+        items: Vec::new(),
+        selected_index: -1,
+        control_source: None,
+        group_name: group.map(str::to_string),
+        text_input: None,
+    };
+    let controls = vec![control("chkActive", "CheckBox", "Active", None), control("optA", "OptionButton", "Option A", Some("G1")), control("optB", "OptionButton", "Option B", Some("G1"))];
+    let dll = crate::scenario_list::vba_dll::path();
+    s.update(move |e, w, cx| e.open_vba_userform_panel("UserForm1".into(), true, false, controls, Some(dll), w, cx));
+    s.settle();
+    let _probe = buttons::Probe::new();
+    assert_eq!(press_every_control(&mut s, "a UserForm", &[]), 3);
+    covers("xlsx_vba_userform");
 }
 
 /// The rule: a file that has radios or check boxes in a row is claimed by a press test or listed in `UNCLAIMED`.

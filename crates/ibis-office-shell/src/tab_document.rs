@@ -74,6 +74,8 @@ pub struct TabDocument {
     pub zoom: Option<f32>,
     /// Decoded pictures and fonts for the open presentation.
     pub resources: Resources,
+    /// What the file now being opened is drawn with, laid out already: `load` takes it (`open_in_turns.rs`, K0426).
+    pub(crate) prepared: Option<Resources>,
     /// The pictures of charts and SmartArt being drawn for the Web page export (`html_raster.rs`).
     #[cfg(target_family = "wasm")]
     pub(crate) html_rasters: crate::html_raster::HtmlRasters,
@@ -99,6 +101,10 @@ pub struct TabDocument {
     pub outline_open: bool,
     /// A document's gridlines (グリッド線) are shown.
     pub gridlines_open: bool,
+    /// Active Markdown side-by-side source & preview split state (`view.show-markdown-source`, K0282).
+    pub(crate) markdown_split: Option<crate::markdown_split::MarkdownSplitState>,
+    /// `Document::edit_serial()` at which `source.raw_markdown()` was last written (`None` = 0 on open, K0282).
+    pub(crate) raw_markdown_serial: Option<u64>,
     /// When the arrow key last moved the selected shapes and how long the history was then.
     pub arrow_group: Option<(crate::clock::Instant, usize)>,
     pub link_text_positions: std::cell::RefCell<std::collections::HashMap<(ibis_doc_model::ShapeId, Option<(usize, usize)>), crate::render::rich_text::TextPositions>>,
@@ -136,6 +142,9 @@ pub struct TabDocument {
     pub read_only: bool,
     /// The file opened has the read-only attribute (or no write permission).
     pub file_read_only: bool,
+    /// The bar of 「常に読み取り専用で開く」 is up for this file (#460): not edited, and read-only as `file_read_only` is, until ［編集］ or
+    /// until it is saved under another name.
+    pub read_only_bar: bool,
     /// The tab shows the update log (`updater.log`: ヘルプ > 更新のログを表示).
     pub update_log: bool,
     /// The original bytes of a document of another word processor (一太郎, OASYS: `crate::foreign`).
@@ -216,6 +225,9 @@ pub struct TabDocument {
     pub(crate) print_cmyk_origin: Option<ibis_doc_model::CmykMode>,
     /// The information bar about the CMYK profile (`shell/cmyk_profile.rs`), while it is showing.
     pub cmyk_notice: Option<crate::cmyk_profile::CmykNotice>,
+    /// The bar that enables this workbook's macros, from a refused run on until they are enabled (another bar may stand in its place). For the scenarios (K0129 T40): any
+    /// information bar, shown whatever the file is, so that every kind of bar can be looked at.
+    pub infobar_forced: Option<crate::infobar::InfoBarKind>,
     /// フォントの置換 (`shell/replace_fonts.rs`).
     pub replace_fonts: Option<crate::replace_fonts::ReplaceFontsState>,
     /// ファイル名を変更 (`shell/rename_file.rs`).
@@ -258,6 +270,7 @@ impl TabDocument {
             list_scroll: ScrollHandle::new(),
             zoom: None,
             resources,
+            prepared: None,
             #[cfg(target_family = "wasm")]
             html_rasters: Default::default(),
             picture_watch: None,
@@ -271,6 +284,8 @@ impl TabDocument {
             format,
             outline_open: false,
             gridlines_open: false,
+            markdown_split: None,
+            raw_markdown_serial: None,
             arrow_group: None,
             link_text_positions: Default::default(),
             file_name: None,
@@ -294,6 +309,7 @@ impl TabDocument {
             #[cfg(not(target_arch = "wasm32"))]
             read_only: false,
             file_read_only: false,
+            read_only_bar: false,
             update_log: false,
             foreign_original: None,
             foreign_format: Default::default(),
@@ -333,6 +349,7 @@ impl TabDocument {
             soft_proof: true,
             print_cmyk_origin: None,
             cmyk_notice: None,
+            infobar_forced: None,
             replace_fonts: None,
             rename_file: None,
             dicom_dialog: None,
@@ -385,6 +402,7 @@ impl TabDocument {
     /// Whether this tab has unsaved edits.
     pub fn is_dirty(&self) -> bool {
         self.document.is_dirty()
+            || self.markdown_split.as_ref().is_some_and(|ms| ms.current_text != ms.clean_text)
     }
 
     /// Construct a new empty [`TabDocument`] placeholder (used before `load`/`open_path` fills it).

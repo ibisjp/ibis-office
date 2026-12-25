@@ -106,7 +106,7 @@ fn glow_outline(){
     let p=s.with(|e,_|e.presentation().clone());let mut right_edges=Vec::new();let mut pixels_per_point=0.;
     for width in [0,8*12700] {
         let mut shape=Shape::text_box(ibis_doc_model::ShapeId(9999),EmuRect::new(0,0,4000000,2000000),"O");let body=shape.text_body_mut().unwrap();body.style.font_size=7200;body.style.font=Some("Arial".into());for run in body.paragraphs.iter_mut().flat_map(|p|&mut p.runs){run.style.font_size=Some(7200);run.style.outline=(width>0).then_some((Color::opaque(Rgb(0)),width));run.style.glow=Some((Color::opaque(Rgb(0xff0000)),4*12700));}
-        let rendered=s.with(|_,cx|crate::native_shape_clipboard::image_fallback(&p,&[shape],cx)).unwrap();let pixels=image::load_from_memory(&rendered.bytes).unwrap().to_rgba8();pixels_per_point=pixels.width() as f32/(4000000. /12700.);let right=pixels.enumerate_pixels().filter(|(_,_,p)|p[0]>p[1].saturating_add(5)&&p[0]>p[2].saturating_add(5)).map(|(x,_,_)|x).max().expect("a red glow");right_edges.push(right);
+        let rendered=s.with(|_,cx|crate::native_shape_clipboard::image_fallback(&p,&[shape],cx)).unwrap();let pixels=on_white(&rendered.bytes);pixels_per_point=pixels.width() as f32/(4000000. /12700.);let right=pixels.enumerate_pixels().filter(|(_,_,p)|p[0]>p[1].saturating_add(5)&&p[0]>p[2].saturating_add(5)).map(|(x,_,_)|x).max().expect("a red glow");right_edges.push(right);
     }
     let expansion=right_edges[1]as f32-right_edges[0]as f32;
     // An 8pt centred outline adds 4pt; account for the actual output pixel density.
@@ -124,7 +124,7 @@ fn glow_91(){
     let p=s.with(|e,_|e.presentation().clone());let mut gaps=Vec::new();
     for width in [0,8*12700]{
         let mut shape=Shape::text_box(ibis_doc_model::ShapeId(9999),EmuRect::new(0,0,4000000,2000000),"O");let body=shape.text_body_mut().unwrap();body.style.font_size=7200;body.style.font=Some("Arial".into());for run in body.paragraphs.iter_mut().flat_map(|p|&mut p.runs){run.style.font_size=Some(7200);run.style.outline=Some((Color::opaque(Rgb(0)),width.max(1)));run.style.glow=Some((Color::opaque(Rgb(0xff0000)),4*12700));if width==0{run.style.outline=None;}}
-        let rendered=s.with(|_,cx|crate::native_shape_clipboard::image_fallback(&p,&[shape],cx)).unwrap();let pixels=image::load_from_memory(&rendered.bytes).unwrap().to_rgba8();
+        let rendered=s.with(|_,cx|crate::native_shape_clipboard::image_fallback(&p,&[shape],cx)).unwrap();let pixels=on_white(&rendered.bytes);
         let ink=pixels.enumerate_pixels().filter(|(_,_,p)|p[3]>200&&p[0]<60&&p[1]<60&&p[2]<60).map(|(x,_,_)|x).max().expect("the text");
         let glow=pixels.enumerate_pixels().filter(|(_,_,p)|p[0]>p[1].saturating_add(5)&&p[0]>p[2].saturating_add(5)).map(|(x,_,_)|x).max().expect("a red glow");
         gaps.push(glow as f32-ink as f32);
@@ -147,12 +147,15 @@ fn glow_smooth(){
         for run in body.paragraphs.iter_mut().flat_map(|p|&mut p.runs){run.style.font_size=Some(size*100);run.style.glow=Some((Color::opaque(Rgb(0x00a000)),rad*12700));}
         let rendered=s.with(|_,cx|crate::native_shape_clipboard::image_fallback(&p,&[shape],cx)).unwrap();
         std::fs::create_dir_all("target/glow91").unwrap();std::fs::write(format!("target/glow91/glow-{size}-{rad}.png"),&rendered.bytes).unwrap();
-        let pixels=image::load_from_memory(&rendered.bytes).unwrap().to_rgba8();let per_point=pixels.width() as f32/(6000000./12700.);
+        let pixels=on_white(&rendered.bytes);let per_point=pixels.width() as f32/(6000000./12700.);
         // The stem's middle row: alpha of the glow from the stem's left edge outwards.
         let rows:Vec<u32>=pixels.enumerate_pixels().filter(|(_,_,q)|q[0]<60&&q[1]<60).map(|(_,y,_)|y).collect();let y=(rows.iter().min().unwrap()+rows.iter().max().unwrap())/2;let row:Vec<f32>=(0..pixels.width()).map(|x|1.-pixels.get_pixel(x,y)[0] as f32/255.).collect();
         let ink=(0..pixels.width()).find(|&x|{let q=pixels.get_pixel(x,y);q[0]<60&&q[1]<60}).expect("the stem");
         let profile:Vec<f32>=(0..ink).rev().map(|x|row[x as usize]).collect();
-        let at=|t:f32|profile.iter().position(|a|*a<t).unwrap_or(profile.len()) as f32/per_point;
+        // The stem's edge can be inside the pixel before `ink` (how much of it the stem covers: its green, 160 of the glow, goes to 0), and the glow's alpha is `t` between the
+        // centres of two pixels. Counted in whole pixels the distance was up to a pixel more, as the letter's place in its pixel had it (44 pt: 3.37 pt for 3.28).
+        let covered=(1.-pixels.get_pixel(ink-1,y)[1] as f32/160.).clamp(0.,1.);
+        let at=|t:f32|profile.iter().position(|a|*a<t).map_or(profile.len() as f32,|i|if i==0{0.}else{i as f32-0.5+(profile[i-1]-t)/(profile[i-1]-profile[i])-covered})/per_point;
         eprintln!("glow91 {size}pt rad {rad}pt: 50% {:.2}pt (PowerPoint {d50}), 10% {:.2}pt ({d10}), 2% {:.2}pt ({d02}), {per_point:.2} px/pt",at(0.5),at(0.1),at(0.02));
         let steepest=profile.windows(2).map(|w|(w[0]-w[1]).abs()).fold(0.,f32::max);
         assert!(profile.windows(2).all(|w|w[1]<=w[0]+0.02),"the glow only falls away from the stem: {profile:?}");
@@ -163,4 +166,18 @@ fn glow_smooth(){
             assert!((got-want).abs()<=want*0.05+1.0/per_point,"{size}pt rad {rad}pt: the {name} distance is {got:.2}pt, PowerPoint's {want}pt");
         }
     }
+}
+
+/// The picture of copied shapes as it shows on a white page: the clipboard's picture is transparent where nothing is drawn (GitHub issue #493),
+/// and these measurements read the glow's colour against white, as the picture was drawn before (`c * a + 255 * (1 - a)`).
+fn on_white(bytes: &[u8]) -> image::RgbaImage {
+    let mut pixels = image::load_from_memory(bytes).unwrap().to_rgba8();
+    for p in pixels.pixels_mut() {
+        let a = u32::from(p[3]);
+        for i in 0..3 {
+            p[i] = ((u32::from(p[i]) * a + 255 * (255 - a) + 127) / 255) as u8;
+        }
+        p[3] = 255;
+    }
+    pixels
 }

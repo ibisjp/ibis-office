@@ -35,22 +35,57 @@ pub(crate) struct Theme {
     minor_script_fonts: HashMap<String, String>,
     /// Resolved ISO 15924 script tag for `settings.xml` `<w:themeFontLang w:bidi="..."/>` (e.g. `"Arab"`, `"Hebr"`).
     bidi_script: Option<String>,
+    /// The script of the document's East Asian theme font language (`<w:themeFontLang w:eastAsia="zh-CN"/>`: `Hans`), GitHub #491; none: the UI's.
+    east_asian_script: Option<&'static str>,
     pub(crate) fmt_scheme_name: Option<String>,
 }
 
 impl Theme {
-    /// The Japanese font of the theme's major (headings) or minor (body)
-    /// fonts, if it names one (`<a:font script="Jpan">`, else `ea`).
-    pub(crate) fn japanese_font(&self, major: bool) -> Option<&str> {
-        let (jpan, ea) = if major { (&self.major_japanese, &self.major_east_asian) } else { (&self.minor_japanese, &self.minor_east_asian) };
-        jpan.as_deref().filter(|f| !f.is_empty()).or(ea.as_deref().filter(|f| !f.is_empty()))
+    /// The East Asian font of the theme's major (headings) or minor (body) fonts for the UI's language, if the theme names one: the font of the
+    /// language's script (`<a:font script="Hans">`), else `ea`. Excel picks it by the language of Office, a workbook saying none (GitHub #491: Japanese
+    /// Excel's PDFs of test/fixtures/issue491/xlsx-*: Jpan, even where `ea` is Meiryo).
+    pub(crate) fn ui_east_asian_font(&self, major: bool) -> Option<&str> {
+        self.script_or_ea(major, crate::ui_east_asian_script())
+    }
+
+    /// The font the theme gives the East Asian `script` (`Jpan`, `Hans`, `Hant`, `Hang`) in its major or minor fonts: that script's `<a:font>`, else a
+    /// non-empty `ea`. Office takes the script's before `ea` (GitHub #491: Word's, PowerPoint's and Excel's PDFs of test/fixtures/issue491, whose themes
+    /// with `ea` Meiryo and every script's font are drawn in the script's font).
+    fn script_or_ea(&self, major: bool, script: &str) -> Option<&str> {
+        let (scripts, ea) = if major { (&self.major_script_fonts, &self.major_east_asian) } else { (&self.minor_script_fonts, &self.minor_east_asian) };
+        scripts.get(script).map(String::as_str).filter(|f| !f.is_empty()).or(ea.as_deref().filter(|f| !f.is_empty()))
+    }
+
+    /// The East Asian faces of the theme's major or minor fonts, for a run that names the theme's (`+mj-ea`, `+mn-ea`) and draws them by its language.
+    pub(crate) fn east_asian_faces(&self, major: bool) -> std::sync::Arc<EastAsianFaces> {
+        let (scripts, ea) = if major { (&self.major_script_fonts, &self.major_east_asian) } else { (&self.minor_script_fonts, &self.minor_east_asian) };
+        let by_script = ["Jpan", "Hans", "Hant", "Hang"].into_iter().filter_map(|s| scripts.get(s).filter(|f| !f.is_empty()).map(|f| (s, f.clone()))).collect();
+        std::sync::Arc::new(EastAsianFaces { by_script, ea: ea.clone().filter(|f| !f.is_empty()), major })
+    }
+
+    /// The theme as Word gives it to the DrawingML of a document: an East Asian font left empty is the one of the text of the document (K0399: the Japanese letters typed in a graphic with
+    /// `+mn-ea` were saved in the theme's Latin font).
+    pub(crate) fn for_word_drawing(&self) -> Self {
+        let mut theme = self.clone();
+        for (major, ea) in [(true, &mut theme.major_east_asian), (false, &mut theme.minor_east_asian)] {
+            if ea.as_deref().is_none_or(str::is_empty) {
+                *ea = self.word_east_asian_typeface(major);
+            }
+        }
+        theme
+    }
+
+    /// Record the document's East Asian theme font language (`<w:themeFontLang w:eastAsia="..."/>`): Word draws the theme's East Asian fonts in the
+    /// faces of its script (GitHub #491: the run's `w:lang` does not change them).
+    pub(crate) fn set_east_asian_lang(&mut self, lang: Option<&str>) {
+        self.east_asian_script = lang.and_then(east_asian_script);
     }
 
     /// The theme's typefaces as Word's theme font references (`majorHAnsi`, `minorEastAsia`, ...) resolve them.
     pub(crate) fn font_names(&self) -> ibis_doc_model::ThemeFonts {
         let set = |major: bool| ibis_doc_model::FontSet {
             latin: self.typeface(if major { "+mj-lt" } else { "+mn-lt" }),
-            east_asian: self.east_asian_typeface(major),
+            east_asian: self.word_east_asian_typeface(major),
             complex: self.complex_typeface(major),
         };
         ibis_doc_model::ThemeFonts { major: set(true), minor: set(false) }
@@ -174,15 +209,17 @@ impl Theme {
     }
 
     /// The theme's fonts, for the model.
+    /// The East Asian font is the one of the language's script (the document's, else the UI's; GitHub #491), else `ea`, else the Japanese one (as before).
     pub(crate) fn fonts(&self) -> ibis_doc_model::ThemeFonts {
-        let set = |latin: &Option<String>, east_asian: &Option<String>, japanese: &Option<String>, complex: &Option<String>| ibis_doc_model::FontSet {
+        let script = self.east_asian_script.unwrap_or_else(crate::ui_east_asian_script);
+        let set = |major: bool, latin: &Option<String>, japanese: &Option<String>, complex: &Option<String>| ibis_doc_model::FontSet {
             latin: latin.clone(),
-            east_asian: east_asian.clone().or_else(|| japanese.clone()),
+            east_asian: self.script_or_ea(major, script).map(str::to_string).or_else(|| japanese.clone()),
             complex: complex.clone(),
         };
         ibis_doc_model::ThemeFonts {
-            major: set(&self.major_latin, &self.major_east_asian, &self.major_japanese, &self.major_complex),
-            minor: set(&self.minor_latin, &self.minor_east_asian, &self.minor_japanese, &self.minor_complex),
+            major: set(true, &self.major_latin, &self.major_japanese, &self.major_complex),
+            minor: set(false, &self.minor_latin, &self.minor_japanese, &self.minor_complex),
         }
     }
 
@@ -225,6 +262,17 @@ impl Theme {
         ea.clone().or_else(|| jpan.clone()).or_else(|| self.typeface(if major { "+mj-lt" } else { "+mn-lt" }))
     }
 
+    /// A Word document's theme East Asian font (`majorEastAsia`, `minorEastAsia`), GitHub #491: the face of the script of the document's East Asian
+    /// theme font language (`w:themeFontLang w:eastAsia`, else the UI's as Office's), else a non-empty `ea`, else Word's own face for that language
+    /// ([`word_own_east_asian`]); Japanese with neither, the Latin one (as before).
+    pub(crate) fn word_east_asian_typeface(&self, major: bool) -> Option<String> {
+        let script = self.east_asian_script.unwrap_or_else(crate::ui_east_asian_script);
+        self.script_or_ea(major, script)
+            .map(str::to_string)
+            .or_else(|| word_own_east_asian(script, major).map(str::to_string))
+            .or_else(|| self.typeface(if major { "+mj-lt" } else { "+mn-lt" }))
+    }
+
     /// Record the document's complex-script theme font language (`settings.xml` `<w:themeFontLang w:bidi="..."/>`)
     /// so `majorBidi`/`minorBidi` resolve via `<a:font script="..."/>` when `<a:cs typeface=""/>` is empty (K0192 H5-6).
     pub(crate) fn set_bidi_lang(&mut self, lang: Option<&str>) {
@@ -251,6 +299,63 @@ impl Theme {
         }
         Some("Times New Roman".to_string())
     }
+}
+
+/// The East Asian faces a theme gives a run that names its East Asian font (`+mn-ea`, `+mj-ea`), drawn by the run's language (PowerPoint: `a:rPr@lang`).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) struct EastAsianFaces {
+    /// The fonts of the scripts `Jpan`, `Hans`, `Hant` and `Hang` the theme names.
+    by_script: Vec<(&'static str, String)>,
+    /// A non-empty `ea`.
+    ea: Option<String>,
+    major: bool,
+}
+
+impl EastAsianFaces {
+    /// PowerPoint's face for East Asian text in `script`: the theme's font of the script, else its `ea`, else PowerPoint's own ([`powerpoint_own_east_asian`]).
+    pub(crate) fn face(&self, script: &str) -> String {
+        self.by_script
+            .iter()
+            .find(|(s, _)| *s == script)
+            .map(|(_, f)| f.clone())
+            .or_else(|| self.ea.clone())
+            .unwrap_or_else(|| powerpoint_own_east_asian(self.major).to_string())
+    }
+}
+
+/// The ISO 15924 script of an East Asian language (BCP 47): `ja` Jpan, `ko` Hang, Chinese of Taiwan, Hong Kong and Macao (or `zh-Hant`) Hant, other
+/// Chinese Hans; `None` for the other languages.
+pub(crate) fn east_asian_script(lang: &str) -> Option<&'static str> {
+    let lower = lang.trim().to_ascii_lowercase().replace('_', "-");
+    let mut parts = lower.split('-');
+    match parts.next()? {
+        "ja" => Some("Jpan"),
+        "ko" => Some("Hang"),
+        "zh" => Some(if parts.any(|p| matches!(p, "tw" | "hk" | "mo" | "hant")) { "Hant" } else { "Hans" }),
+        _ => None,
+    }
+}
+
+/// Word's own East Asian face for a language whose script the theme names no font for and whose `ea` is empty (GitHub #491: Word's PDFs of
+/// test/fixtures/issue491/docx-{zh-CN,zh-TW,ko-KR}-jpan, a theme with only the Jpan fonts: headings SimHei, MingLiU, Dotum; body SimSun, PMingLiU,
+/// Batang). Japanese is not measured (`None`: the Latin face, as before).
+fn word_own_east_asian(script: &str, major: bool) -> Option<&'static str> {
+    Some(match (script, major) {
+        ("Hans", true) => "SimHei",
+        ("Hans", false) => "SimSun",
+        ("Hant", true) => "MingLiU",
+        ("Hant", false) => "PMingLiU",
+        ("Hang", true) => "Dotum",
+        ("Hang", false) => "Batang",
+        _ => return None,
+    })
+}
+
+/// PowerPoint's own East Asian face where the theme names none for the run's language (GitHub #491: Japanese PowerPoint's PDFs of
+/// test/fixtures/issue491/pptx-{zh-CN,zh-TW,ko-KR}-jpan: the heading MS Mincho, the body MS Gothic, whatever the language; PowerPoint in another
+/// language was not measured, the design's D4).
+fn powerpoint_own_east_asian(major: bool) -> &'static str {
+    if major { "MS Mincho" } else { "MS Gothic" }
 }
 
 /// Map a BCP-47 language tag (e.g. `ar-SA`, `he-IL`, `fa-IR`, `th-TH`, `hi-IN`) to the ISO 15924
@@ -790,6 +895,42 @@ mod tests {
         assert_eq!(preset_color("slateGrey"), Rgb(0x708090));
         assert_eq!(preset_color("green"), Rgb(0x008000));
         assert_eq!(preset_color("lime"), Rgb(0x00ff00));
+    }
+
+    /// GitHub #491: the East Asian face of a theme by the language (the script's font, then a non-empty `ea`, then the application's own face).
+    #[test]
+    fn issue491_east_asian_face_follows_the_language() {
+        assert_eq!(east_asian_script("zh-CN"), Some("Hans"));
+        assert_eq!(east_asian_script("zh-TW"), Some("Hant"));
+        assert_eq!(east_asian_script("zh-Hant-HK"), Some("Hant"));
+        assert_eq!(east_asian_script("ko-KR"), Some("Hang"));
+        assert_eq!(east_asian_script("ja-JP"), Some("Jpan"));
+        assert_eq!(east_asian_script("en-US"), None);
+        let doc = |ea: &str, scripts: &str| {
+            format!(
+                r#"<theme xmlns="http://schemas.openxmlformats.org/drawingml/2006/main"><themeElements><fontScheme name="t"><majorFont><latin typeface="Cambria"/><ea typeface="{ea}"/><cs typeface=""/>{scripts}</majorFont><minorFont><latin typeface="Calibri"/><ea typeface="{ea}"/><cs typeface=""/>{scripts}</minorFont></fontScheme></themeElements></theme>"#
+            )
+        };
+        let all = r#"<font script="Jpan" typeface="Yu Gothic"/><font script="Hans" typeface="Microsoft YaHei"/>"#;
+        let jpan = r#"<font script="Jpan" typeface="Yu Gothic"/>"#;
+        let theme_of = |xml: String, lang: &str| {
+            let d = roxmltree::Document::parse(&xml).unwrap();
+            let mut t = Theme::read(d.root_element());
+            t.set_east_asian_lang(Some(lang));
+            t
+        };
+        // The script's font wins over a non-empty ea (Word's PDFs of docx-*-ea).
+        assert_eq!(theme_of(doc("Meiryo", all), "zh-CN").word_east_asian_typeface(false).as_deref(), Some("Microsoft YaHei"));
+        assert_eq!(theme_of(doc("Meiryo", all), "ja-JP").word_east_asian_typeface(false).as_deref(), Some("Yu Gothic"));
+        // No font of the script: the ea; neither: Word's own face, never the Jpan font.
+        assert_eq!(theme_of(doc("Meiryo", jpan), "zh-CN").word_east_asian_typeface(true).as_deref(), Some("Meiryo"));
+        assert_eq!(theme_of(doc("", jpan), "zh-CN").word_east_asian_typeface(true).as_deref(), Some("SimHei"));
+        assert_eq!(theme_of(doc("", jpan), "ko-KR").word_east_asian_typeface(false).as_deref(), Some("Batang"));
+        // PowerPoint's faces of a run by its language.
+        let t = theme_of(doc("", jpan), "ja-JP");
+        assert_eq!(t.east_asian_faces(false).face("Jpan"), "Yu Gothic");
+        assert_eq!(t.east_asian_faces(false).face("Hans"), "MS Gothic");
+        assert_eq!(t.east_asian_faces(true).face("Hant"), "MS Mincho");
     }
 
     #[test]

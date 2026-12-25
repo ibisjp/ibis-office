@@ -663,6 +663,17 @@ file.cannot-write	Can't write to {path}: {error}
 file.save-failed	Couldn't save: {error}
 file.save-failed-dialog	Failed to save the file.
 file.save-failed-detail	Details: {error}
+file.change-not-saved-yet	This document has something that cannot be saved yet. ({error})
+file.change-not-saved-yet.undo	This change cannot be saved yet. Undo it to save the document. ({error})
+file.original.lost	The location of the original file is no longer known. Save it under another name.
+file.original.missing	The original file cannot be found. Save it under another name.
+file.original.denied	There is no permission to write to the original file (moving or deleting the file can also take the permission away). Save it under another name.
+file.original.full	There is not enough free space where the file is saved.
+file.original.incomplete	The file could not be written to the end.
+file.original.restored	The original file was put back to its previous content.
+file.original.damaged	The original file may be empty or incomplete. Save it under another name.
+file.partly-written	{written} was exported, but {path} could not be: {error}
+file.only-one-file	On this device, one export can save only one file.
 file.export-failed	Couldn't export: {error}
 file.new-failed	Couldn't create a new file: {error}
 file.copy-name	{name} copy.{ext}
@@ -779,6 +790,14 @@ shell.autorecover.deleted	Deleted
 shell.autorecover.open-failed	Could not open
 shell.autorecover.opened	Opened the AutoRecover file. Save it under a name
 shell.autorecover.recovered-name	[Recovered] {file_name}
+shell.kept-file.not-saved	The change has not been saved yet. Saving will be retried automatically.
+shell.kept-file.in-use	Another app is using the file, or you do not have permission to write to it.
+shell.kept-file.read-only	The file is read-only.
+shell.kept-file.disk-full	The disk is full.
+shell.kept-file.broken	Part of the file is damaged and could not be read. What could be read is still in use.
+shell.kept-file.emptied	The file was empty, so the defaults are used.
+shell.kept-file.keys-lost	The file that protects the keys was damaged and has been created again. Please enter the API keys of your other connections again.
+shell.kept-file.lost-at-quit	The last change could not be saved when the app was last closed.
 file.without-macros-done	Exported without macros: {path}
 settings.save	Save
 settings.trust	Trust Center
@@ -798,6 +817,7 @@ settings.trust.links-warning	Show a warning bar when I open a workbook that link
 settings.trust.links-note	The values of the links stay as last saved. Update them with the bar or with Data > Workbook Links.
 settings.trust.macros	Macros
 settings.trust.macros-note	VBA macros are not run. A file with macros (.xlsm and the like) is saved with its macros as they are.
+settings.trust.macros-note-desktop	Opening a workbook does not run its VBA macros. Only the macros of a workbook whose “{enable}” you pressed on the warning bar run. Macros in documents and presentations are not run. Every file is saved with its macros as they are.
 settings.qat.note	Choose the commands to put in the title row above the toolbar, beside undo and redo. The same for the three formats; a command a document does not have is not shown in it.
 settings.qat.order	Selected Commands (Order)
 settings.qat.add	Add
@@ -868,6 +888,8 @@ file.save-format.odp	OpenDocument Presentation (.odp)
 file.print-opened-pdf	Opened PDF in default application
 menu.window	Window
 window.open-in-word	Open in Word
+window.open-in-ichitaro	Open in Ichitaro
+window.open-in-ichitaro.name	Ichitaro
 window.open-in-excel	Open in Excel
 window.open-in-powerpoint	Open in PowerPoint
 window.open-in-office.confirm-title	Confirm
@@ -901,6 +923,7 @@ hyperlink.remove	Remove Link
 autocorrect.tab.settings	Settings
 autocorrect.tab.dictionary	Replacement dictionary
 theme.custom-editor	Edit Custom Colors
+theme.customize-fonts	Customize Fonts
 theme.palette-list	Color Schemes
 math.editor.title	Equation
 math.editor.hint	Enter an equation in UnicodeMath or LaTeX
@@ -961,6 +984,7 @@ shell.comments.save-hint-other	Ctrl+Enter to save
 shell.menu-search.history	History
 shell.menu-search.commands	Commands
 file.modify-locked-no-overwrite	This file needs its password to modify, so it cannot be overwritten. Use Save As
+file.reading-again-no-overwrite	The file was changed in another app and is being loaded again. Save again once it has loaded
 start.update	Update ibisOffice
 start.version	ver.{version}
 shell.open-failed.title	Could not open the file
@@ -1287,6 +1311,8 @@ shell.host-file.error-rename	Could not rename the file.
 shell.host-file.error-path-title	Cannot get the path
 shell.host-file.error-path	Could not get the path.
 shell.infobar.host.readonly.title	Read-only
+shell.infobar.read-only-recommended.message	This file is set to open as read-only.
+shell.infobar.read-only-recommended.edit	Edit
 shell.infobar.host.readonly.message	This document is read-only.
 shell.infobar.host.save-as	Save As
 shell.infobar.host.notice.title	Notice
@@ -1300,6 +1326,8 @@ shell.web-pdf.print-opened	The PDF was opened in a new tab. Print it from the br
 shell.web-pdf.pictures-skipped	In the browser version the print settings for colour, frame, handouts, notes and outline do not apply to the PDF. The pages were made as they are
 shell.web-pdf.missing-glyphs#one	Could not get the font data, so {count} character is missing from the PDF
 shell.web-pdf.missing-glyphs#other	Could not get the font data, so {count} characters are missing from the PDF
+shell.web-pdf.missing-pictures#one	{count} picture could not be read and is missing from the PDF
+shell.web-pdf.missing-pictures#other	{count} pictures could not be read and are missing from the PDF
 shell.host.export-not-allowed	Exporting in this format is turned off.
 shell.host.local-save-refused	The file was not saved to this computer.
 shell.infobar.signature.title	Digital Signature
@@ -1315,6 +1343,10 @@ shell.signature.report.head	Signature {n} ({part}): {result}
 shell.signature.report.signer	  Signer (name written in the certificate): {name}
 shell.signature.report.value	  Signature value: {state}
 shell.signature.report.trust	  Certificate: {state}
+shell.signature.report.timestamp	  Time stamp: {time} ({state})
+shell.signature.report.timestamp-no-time	  Time stamp: {state}
+shell.signature.report.timestamp-none	  Time stamp: none
+shell.signature.report.timestamp-tsa-trust	  TSA certificate: {state}
 shell.signature.trust.checking	checking...
 shell.signature.trust.trusted	trusted (checked with the OS trust store; no problem with the chain, revocation or validity period)
 shell.signature.trust.revocation-unknown	the chain is trusted, but revocation could not be checked
@@ -1333,12 +1365,13 @@ shell.signature.report.content-type-changed	  Parts whose content type is not th
 shell.signature.report.unlisted-relationships	  Relationships added after the signing: {count} (Microsoft Office calls such a file invalid)
 shell.signature.report.duplicate-names	  The file has two parts whose names differ only in case (not valid in a package): which of them is signed is not checked
 shell.signature.report.uncovered-by-all	Parts no signature of the file lists: {count}
-shell.signature.report.notice	What was checked: the signature value, the digests of the parts the signature covers, and the trust of the signing certificate (chain, revocation and validity period, judged by the OS trust store). Time stamps and whether the signature covers the whole document were not checked, so this is not a judgment that the signature is valid. To check the document after editing, save it and open the saved file again.
+shell.signature.report.notice	What was checked: the signature value, the digests of the parts the signature covers, the trust of the signing certificate (chain, revocation and validity period, judged by the OS trust store), and any time stamps. This is not a legal judgment that the signature is valid. To check the document after editing, save it and open the saved file again.
 shell.signature.result.consistent	the signature value and digests match
 shell.signature.result.mismatch	something does not match (the file may have been changed after it was signed)
 shell.signature.result.unsupported	an algorithm or transform is not supported, so some parts could not be checked
 shell.signature.result.uninspectable	some parts could not be checked
 shell.signature.result.malformed	the signature is malformed ({reason})
+shell.signature.timestamp.malformed	malformed
 shell.signature.check.match	matches
 shell.signature.check.mismatch	does not match
 shell.signature.check.part-missing	the part is missing
@@ -1349,6 +1382,7 @@ shell.signature.reason.no-key	the signature has no certificate or key
 shell.signature.reason.bad-key	the certificate cannot be read
 shell.signature.reason.target-missing	the target does not exist
 shell.signature.reason.not-xml	it is not XML
+shell.signature.reason.bad-token	the time stamp token cannot be read
 shell.signature.malformed.relationships	a relationships part cannot be read
 shell.signature.malformed.origin-missing	there are signature parts but no relationship to the signature origin
 shell.signature.malformed.origin-part-missing	the signature origin part is missing
@@ -1595,6 +1629,10 @@ xdw.error.unsupported-drawing	The page has a drawing that is not supported.
 xdw.error.limit	This DocuWorks document is over the limits for reading.
 settings.document.marks	Formatting marks
 settings.document.marks-note	Choose the formatting marks a document window always shows. The ¶ button shows all of them, the ones not chosen here too.
+settings.document.dark-page.off	Off
+settings.document.dark-page.follow-appearance	Follow appearance
+settings.document.dark-page.always	Always on
+settings.document.dark-page-note	Default behavior for "Dark Mode (Page)" when opening documents. Printing and PDF export always remain on white paper.
 settings.spreadsheet.sheet-list	Sheet list
 settings.spreadsheet.sheet-list-search-min	Show the search box from this many sheets
 settings.spreadsheet.sheet-list-search-min-unit	sheets
@@ -2115,6 +2153,9 @@ settings.multiple-files	Multiple files
 settings.multiple-files.tab	Tabs
 settings.multiple-files.window	Separate windows
 settings.multiple-files.note	Choose whether multiple files open as tabs in the same window or in separate windows. Changes apply to files opened next.
+settings.startup-window-size	Window size at startup
+settings.startup-window-size.start-fixed	Fixed Start Window, remember editor windows
+settings.startup-window-size.remember-all	Remember all
 tab.new	New Tab
 tab.new-menu	New Tab by Type
 tab.close	Close Tab
@@ -2232,4 +2273,15 @@ a11y.target.slide	Slide {n}
 a11y.target.picture	Picture
 a11y.target.shape	Shape
 a11y.target.chart	Chart
-quicklook.table-preview-limit	The preview shows at most 1000 rows.
+quicklook.table-preview-head#one	The preview shows the first {n} row.
+quicklook.table-preview-head#other	The preview shows the first {n} rows.
+dicom.profile.load	Load Profile…
+dicom.profile.bad	The chosen file could not be read as an anonymization profile (a JSON object). The settings were not changed.
+dicom.profile.unreadable-tags	These tags of the profile could not be read and will not be removed: {tags}
+dicom.profile.outside	{count} areas of the profile are outside the picture and were not added.
+dicom.profile.loaded	Loaded the profile: {name}
+settings.trust.vba-trusted	Trusted macro workbooks
+settings.trust.vba-clear-all	Clear all trusted macros
+settings.trust.vba-cleared	Cleared all trusted macro records.
+view.show-markdown-source	Show Markdown Source
+shell.host.read-only	Cannot modify a document opened in read-only mode

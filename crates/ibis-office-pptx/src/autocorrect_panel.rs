@@ -7,7 +7,7 @@
 
 use gpui_kit::*;
 
-use crate::shell::autocorrect::{AutoCorrectPanel, PanelAccess, render_panel, set_settings};
+use crate::shell::autocorrect::{AutoCorrectPanel, PanelAccess, render_panel};
 use crate::shell::chrome::SidebarPanel;
 use crate::shell::editor::BaseEditor;
 use crate::ext::*;
@@ -27,7 +27,7 @@ impl BaseEditor {
 
     pub(crate) fn apply_pptx_autocorrect_panel(&mut self, cx: &mut Context<Self>) {
         if let Some(p) = self.shape_edit.autocorrect.take() {
-            set_settings(p.working);
+            p.keep();
         }
         cx.notify();
     }

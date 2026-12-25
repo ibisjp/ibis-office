@@ -7,7 +7,7 @@
 use crate::shell::scenario::Scenario;
 use gpui_kit::{point, px};
 use ibis_doc_model::sheet::screen_zoomed_step;
-use ibis_doc_model::{EMU_PER_INCH, EMU_PER_POINT};
+use ibis_doc_model::EMU_PER_INCH;
 
 const FIXTURE: &str = "test/editing/k0259-red-rect-margin.xlsx";
 const SCREEN_PIXEL_EMU: f64 = EMU_PER_INCH as f64 / 96.0;
@@ -241,7 +241,7 @@ fn capture_all_boxes(s: &mut Scenario, tag: &str) -> (f32, Vec<(&'static str, Bo
     (scale_factor_out, results)
 }
 
-/// Exact analytical Windows Excel 365 vertical asymmetry (in logical 72-ppi px at `zoom`) for
+/// Exact analytical Windows Excel 365 vertical asymmetry (in logical px at `zoom` using `SHEET_PX_PER_INCH_AT_100`) for
 /// `k0259-red-rect-margin.xlsx`, whose dark bars are centered on the 95%-zoom Excel box centers.
 fn expected_excel_asymmetry_logical(name: &str, zoom: f64) -> f64 {
     let (r0, ro0, r1, ro1): (i64, i64, i64, i64) = match name {
@@ -258,7 +258,8 @@ fn expected_excel_asymmetry_logical(name: &str, zoom: f64) -> f64 {
     let box_center_emu = ((r0 * step_z + ro0) + (r1 * step_z + ro1)) as f64 / 2.0;
     // asymmetry = top_margin - bot_margin = 2 * (bar_center - box_center) in screen logical px.
     let delta_emu = bar_center_emu - box_center_emu;
-    2.0 * (delta_emu / EMU_PER_POINT as f64) * zoom
+    let px_per_emu = f64::from(crate::shell::editor::SHEET_PX_PER_INCH_AT_100) * zoom / EMU_PER_INCH as f64;
+    2.0 * delta_emu * px_per_emu
 }
 
 /// T02: Core pixel-margin measurement on `k0259-red-rect-margin.xlsx` opened at initial 95% zoom.

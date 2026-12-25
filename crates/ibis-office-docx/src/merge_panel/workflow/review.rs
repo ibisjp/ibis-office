@@ -1008,7 +1008,7 @@ impl BaseEditor {
         let bytes =
             ibis_formats::csv::workbook_from_file(&text, &tr("merge.flow.recipients"), '\t')
                 .map_err(|e| e.to_string())?;
-        crate::shell::save::write_replacing(path, &bytes).map_err(|e| e.to_string())
+        crate::shell::save::write_replacing(path, &bytes).map_err(|e| crate::shell::save::cannot_write(path, &e))
     }
 
     pub(crate) fn save_merge_recipient_list(&mut self, w: &mut Window, cx: &mut Context<Self>) {

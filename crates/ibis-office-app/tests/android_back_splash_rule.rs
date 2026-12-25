@@ -57,12 +57,13 @@ fn bk5_one_entrance_for_back() {
     // (1) `androidback` is written in two places of gpui-android, and nothing else there takes the Back key.
     assert_eq!(find("gpui-android", "\"androidback\"").len(), 2, "gpui-android writes the key androidback in the IME bridge's Back and the hardware key only: {:?}", find("gpui-android", "\"androidback\""));
     assert_eq!(find("gpui-android", "== Keycode::Back").len(), 1, "one place takes the hardware Back: {:?}", find("gpui-android", "== Keycode::Back"));
-    // (2) The activity hands every Back to the app, and goes to the back only when the app asks.
-    let java = read("apps/android/src/jp/ne/ibis/ibisOffice/IbisActivity.java");
-    let on_back = java.split("public void onBackPressed()").nth(1).and_then(|s| s.split('}').next()).expect("onBackPressed");
-    assert!(on_back.contains("nativeOnBack()") && !on_back.contains("super.onBackPressed") && !on_back.contains("finish(") && !on_back.contains("moveTaskToBack"), "onBackPressed only calls nativeOnBack");
-    assert_eq!(java.matches("moveTaskToBack").count(), 1, "moveTaskToBack is called from moveToBack only");
-    assert_eq!(java.matches("nativeOnBack()").count(), 3, "nativeOnBack: the declaration, the callback (Android 13+) and onBackPressed");
+    // (2) The activity hands every Back to the app, and goes to the back only when the app asks (apps/ is not in the public tree: skipped there).
+    if let Some(java) = ibis_doc_model::test_fixture::app_text("apps/android/src/jp/ne/ibis/ibisOffice/IbisActivity.java") {
+        let on_back = java.split("public void onBackPressed()").nth(1).and_then(|s| s.split('}').next()).expect("onBackPressed");
+        assert!(on_back.contains("nativeOnBack()") && !on_back.contains("super.onBackPressed") && !on_back.contains("finish(") && !on_back.contains("moveTaskToBack"), "onBackPressed only calls nativeOnBack");
+        assert_eq!(java.matches("moveTaskToBack").count(), 1, "moveTaskToBack is called from moveToBack only");
+        assert_eq!(java.matches("nativeOnBack()").count(), 3, "nativeOnBack: the declaration, the callback (Android 13+) and onBackPressed");
+    }
     // (3) One receiver of the action, the app's: no element takes AndroidBack with its own `on_action`.
     assert!(find("ibis-office-shell", "AndroidBack").iter().all(|h| !h.starts_with("editor.rs")), "no element's on_action takes AndroidBack: {:?}", find("ibis-office-shell", "AndroidBack"));
     assert_eq!(find("ibis-office-shell", "cx.on_action(|_: &crate::actions::AndroidBack").len(), 1, "the app's one receiver");
@@ -85,7 +86,7 @@ fn bs3_the_logo_is_released_by_one_condition() {
     assert!(read("crates/gpui-android/src/window.rs").contains("pub fn dispatch_frame(&self) -> bool"), "dispatch_frame says whether it drew");
     // The activity holds its first draw (and so the system's splash screen, Android 12 and later) until the app says a frame is ready: the black that showed after the logo was the
     // surface before the app's first frame, which the system's splash left to.
-    let java = read("apps/android/src/jp/ne/ibis/ibisOffice/IbisActivity.java");
+    let Some(java) = ibis_doc_model::test_fixture::app_text("apps/android/src/jp/ne/ibis/ibisOffice/IbisActivity.java") else { return };
     assert!(java.contains("addOnPreDrawListener(holdFirstDraw)") && java.contains("private void releaseFirstDraw()"), "the first draw is held");
     let hide = java.split("public void hideSplash()").nth(1).expect("hideSplash");
     assert!(hide.split("});").next().unwrap_or("").contains("releaseFirstDraw()"), "hideSplash lets the first draw go");

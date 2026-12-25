@@ -320,7 +320,7 @@ pub fn color_editor(
         )
 }
 
-thread_local! {
+ibis_tls::thread_local! {
     static SQUARES: std::cell::RefCell<Vec<((u32, u32, u64), std::sync::Arc<RenderImage>)>> = const { std::cell::RefCell::new(Vec::new()) };
 }
 

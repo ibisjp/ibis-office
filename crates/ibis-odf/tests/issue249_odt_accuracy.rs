@@ -1239,7 +1239,7 @@ fn t29_format_changes_para_table_section_doc_roundtrip() {
         p0.runs[0].revision = Some(Revision {
             kind: RevisionKind::Format(RunFormat { bold: Some(true), color: Some(Rgb(0xAA0000)), ..RunFormat::default() }),
             author: "RunEditor".into(),
-            date: "2026-12-10T08:00:00Z".into(),
+            date: "2026-12-10T08:00:00Z".into(), also: None,
         });
         p0.format_revision = Some(ParaRevision {
             style: Some("Heading1".into()),

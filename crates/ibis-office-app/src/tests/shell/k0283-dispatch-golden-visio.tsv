@@ -1,0 +1,108 @@
+screen	menu	path	id	way	how	reached
+visio	File		file.start-window	mouse	click+click	windows 1->2 | windows placed ([(0, 0, 1900, 1000, false), (416, 140, 1088, 800, false)], Some(1))
+visio	File		file.start-window	keys	alt+enter	windows 1->2 | windows placed ([(0, 0, 1900, 1000, false), (416, 140, 1088, 800, false)], Some(1))
+visio	File	新規作成	file.new.document	mouse	click+click	drawn +["bullets-33-menu", "doc-tab-1", "doc-tab-close-1", "doc-tab-name-1", "font-size-caret", "highlight-15-menu", "line-spacing-31-menu",…#fb7505cd10cf0720 | saved bytes not saved (.svg の形式では保存できません。別の形式（.docx など）で保存してください。) | status ["ページ 1 / 1", "文字数 0", "挿入", ""] | selection Some(0..0) | marks +["-docx.columns.separator", "-docx.cross-reference.none", "-docx.line-numbers.distance-10", "-docx.line-numbers.distance-5", "-docx.l…#5e9a08c9dc78769e
+visio	File	新規作成	file.new.document	keys	alt+enter	drawn +["bullets-33-menu", "doc-tab-1", "doc-tab-close-1", "doc-tab-name-1", "font-size-caret", "highlight-15-menu", "line-spacing-31-menu",…#fb7505cd10cf0720 | saved bytes not saved (.svg の形式では保存できません。別の形式（.docx など）で保存してください。) | status ["ページ 1 / 1", "文字数 0", "挿入", ""] | selection Some(0..0) | marks +["-docx.columns.separator", "-docx.cross-reference.none", "-docx.line-numbers.distance-10", "-docx.line-numbers.distance-5", "-docx.l…#5e9a08c9dc78769e
+visio	File	新規作成	file.new.workbook	mouse	click+click	pane None | drawn +["align-center-28", "align-left-27", "align-right-29", "bold-14", "border-color-23", "border-color-23-menu", "borders-24", "borders-2…#ef411d48eeef5bc7 | saved bytes not saved (.svg の形式では保存できません。別の形式（.docx など）で保存してください。) | status ["シート 1 / 1", ""] | selection Some(0..0) | marks +["-menu.planned.sheet.data.1", "-menu.planned.sheet.data.2", "-menu.planned.sheet.data.4", "-menu.planned.sheet.file.1", "-menu.plann…#0948d5501b85b779 | sheet marks (trace arrows, invalid circles, a tab renamed) Some((0, false, false))
+visio	File	新規作成	file.new.workbook	keys	alt+enter	pane None | drawn +["align-center-28", "align-left-27", "align-right-29", "bold-14", "border-color-23", "border-color-23-menu", "borders-24", "borders-2…#ef411d48eeef5bc7 | saved bytes not saved (.svg の形式では保存できません。別の形式（.docx など）で保存してください。) | status ["シート 1 / 1", ""] | selection Some(0..0) | marks +["-menu.planned.sheet.data.1", "-menu.planned.sheet.data.2", "-menu.planned.sheet.data.4", "-menu.planned.sheet.file.1", "-menu.plann…#0948d5501b85b779 | sheet marks (trace arrows, invalid circles, a tab renamed) Some((0, false, false))
+visio	File	新規作成	file.new.presentation	mouse	click+click	pane None | drawn +["background-10", "doc-tab-1", "doc-tab-close-1", "doc-tab-name-1", "insert-image-6", "insert-image-6-menu", "insert-line-8", "insert…#e49c7dec98080664 | saved bytes not saved (.svg の形式では保存できません。別の形式（.docx など）で保存してください。) | status ["スライド 1 / 1", ""] | marks +["-edit.delete", "-menu.planned.slide.design.4", "-menu.planned.slide.edit.1", "-menu.planned.slide.edit.4", "-menu.planned.slide.edi…#4ef1e396953c3532
+visio	File	新規作成	file.new.presentation	keys	alt+enter	pane None | drawn +["background-10", "doc-tab-1", "doc-tab-close-1", "doc-tab-name-1", "insert-image-6", "insert-image-6-menu", "insert-line-8", "insert…#e49c7dec98080664 | saved bytes not saved (.svg の形式では保存できません。別の形式（.docx など）で保存してください。) | status ["スライド 1 / 1", ""] | marks +["-edit.delete", "-menu.planned.slide.design.4", "-menu.planned.slide.edit.1", "-menu.planned.slide.edit.4", "-menu.planned.slide.edi…#4ef1e396953c3532
+visio	File	新規作成	file.new.diagram	mouse	click+click	drawn +["doc-tab-1", "doc-tab-close-1", "doc-tab-name-1", "format-paint-1", "vsdx-auto-connect-toggle", "vsdx-color-blue", "vsdx-color-gold"…#0b6924eff448f25f | saved bytes not saved (ファイル名の拡張子に .vsdx を指定してください。) | status ["ページ 1 / 1", ""] | marks +["-menu.planned.doc.window.1", "-window.open-in-office", "✓window.open.1"] -["-docx.arrange-all", "-docx.new-window", "-docx.reset-wi…#7ff385f61eadc5fa
+visio	File	新規作成	file.new.diagram	keys	alt+enter	drawn +["doc-tab-1", "doc-tab-close-1", "doc-tab-name-1", "format-paint-1", "vsdx-auto-connect-toggle", "vsdx-color-blue", "vsdx-color-gold"…#0b6924eff448f25f | saved bytes not saved (ファイル名の拡張子に .vsdx を指定してください。) | status ["ページ 1 / 1", ""] | marks +["-menu.planned.doc.window.1", "-window.open-in-office", "✓window.open.1"] -["-docx.arrange-all", "-docx.new-window", "-docx.reset-wi…#7ff385f61eadc5fa
+visio	File		file.open	mouse	click+click	asked for a path: files true folders false several false [PathFilter { label: "対応するすべてのファイル", extensions: ["docx", "docm", "dotx", "dotm", "…#3da6d5c1d5767960
+visio	File		file.open	keys	alt+enter	asked for a path: files true folders false several false [PathFilter { label: "対応するすべてのファイル", extensions: ["docx", "docm", "dotx", "dotm", "…#3da6d5c1d5767960
+visio	File	最近使ったファイル	file.recent.none	-	-	disabled
+visio	File	最近使ったファイル	menu.planned.doc.file.1	-	-	disabled
+visio	File		file.save	-	-	disabled
+visio	File		file.save-as	-	-	disabled
+visio	File		file.copy	mouse	click+click	drawn +["alert-copy", "alert-ok"] -[] | status ["ページ 1 / 1", "Visio プレビュー（読み取り専用）", "保存できませんでした: Visio 図面は読み取り専用です。"]
+visio	File		file.copy	keys	alt+enter	drawn +["alert-copy", "alert-ok"] -[] | status ["ページ 1 / 1", "Visio プレビュー（読み取り専用）", "保存できませんでした: Visio 図面は読み取り専用です。"]
+visio	File	書き出し	file.export.pdf	mouse	click+click	drawn +["alert-copy", "alert-ok"] -[] | status ["ページ 1 / 1", "Visio プレビュー（読み取り専用）", "保存できませんでした: Visio 図面は読み取り専用です。"]
+visio	File	書き出し	file.export.pdf	keys	alt+enter	drawn +["alert-copy", "alert-ok"] -[] | status ["ページ 1 / 1", "Visio プレビュー（読み取り専用）", "保存できませんでした: Visio 図面は読み取り専用です。"]
+visio	File	書き出し	file.export.png	-	-	disabled
+visio	File	書き出し	file.export.gif	-	-	disabled
+visio	File	書き出し	file.export.svg	-	-	disabled
+visio	File	書き出し	menu.planned.doc.file.6	-	-	disabled
+visio	File		file.page-setup	-	-	no handler
+visio	File		file.print	mouse	click+click	launch open <home>/AppData/Local/ibisOffice/temp/print-*/visio-authored-picture.pdf in the PDF app | status ["ページ 1 / 1", "Visio プレビュー（読み取り専用）", "PDF を既定のアプリで開きました"]
+visio	File		file.print	keys	alt+enter	launch open <home>/AppData/Local/ibisOffice/temp/print-*/visio-authored-picture.pdf in the PDF app | status ["ページ 1 / 1", "Visio プレビュー（読み取り専用）", "PDF を既定のアプリで開きました"]
+visio	File		window.open-in-office	mouse	click+click	drawn +["office-path-confirm-cancel", "office-path-confirm-ok"] -[]
+visio	File		window.open-in-office	keys	alt+enter	drawn +["office-path-confirm-cancel", "office-path-confirm-ok"] -[]
+visio	File		file.info	-	-	no handler
+visio	File	ドキュメントの保護	file.protect	-	-	disabled
+visio	File	文書のオプション	menu.planned.doc.file.8	-	-	disabled
+visio	File	文書のオプション	menu.planned.doc.file.9	-	-	disabled
+visio	File	文書のオプション	menu.planned.doc.file.10	-	-	disabled
+visio	File		tools.settings	mouse	click+click	dialog Some("Some(\"settings_dialog\") 設定") | pane Some("settings_dialog") | drawn +["dialog-default-close", "panel-close", "settings-check-updates", "settings-language", "settings-multiple-files-tab", "settings-multi…#ce75c8a961b417f8 | marks +["-edit.copy-format", "-edit.cut", "-edit.go-to", "-edit.paste", "-edit.paste-format", "-file.close", "-file.copy", "-file.export.pdf…#494394f986db53a5 | windows placed ([(0, 0, 1900, 1000, false)], Some(0))
+visio	File		tools.settings	keys	alt+enter	dialog Some("Some(\"settings_dialog\") 設定") | pane Some("settings_dialog") | drawn +["dialog-default-close", "panel-close", "settings-check-updates", "settings-language", "settings-multiple-files-tab", "settings-multi…#ce75c8a961b417f8 | marks +["-edit.copy-format", "-edit.cut", "-edit.go-to", "-edit.paste", "-edit.paste-format", "-file.close", "-file.copy", "-file.export.pdf…#494394f986db53a5 | windows placed ([(0, 0, 1900, 1000, false)], Some(0))
+visio	File		file.close	mouse	click+click	the window closed
+visio	File		file.close	keys	alt+enter	the window closed
+visio	File		file.quit	mouse	click+click	quit asked | the window closed
+visio	File		file.quit	keys	alt+enter	quit asked | the window closed
+visio	Edit		edit.undo	-	-	disabled
+visio	Edit		edit.redo	-	-	disabled
+visio	Edit		edit.cut	-	-	no handler
+visio	Edit	コピー	edit.copy	-	-	disabled
+visio	Edit		edit.paste	-	-	no handler
+visio	Edit		edit.copy-format	-	-	no handler
+visio	Edit		edit.paste-format	-	-	no handler
+visio	Edit		edit.select-all	-	-	disabled
+visio	Edit	選択	menu.planned.doc.edit.1	-	-	disabled
+visio	Edit	選択	menu.planned.doc.edit.2	-	-	disabled
+visio	Edit		edit.find-replace	-	-	disabled
+visio	Edit		edit.go-to	mouse	click+click	drawn +["pdf-page-go"] -[]
+visio	Edit		edit.go-to	keys	alt+enter	drawn +["pdf-page-go"] -[]
+visio	Window		window.list	mouse	click+click	window list open true
+visio	Window		window.list	keys	alt+enter	window list open true
+visio	Window		window.next	-	-	disabled
+visio	Window		window.previous	-	-	disabled
+visio	Window		docx.new-window	-	-	disabled
+visio	Window	ウィンドウを整列	window.tile-side-by-side	mouse	click+click	windows placed ([(0, 0, 1920, 1080, false)], None)
+visio	Window	ウィンドウを整列	window.tile-side-by-side	keys	alt+enter	windows placed ([(0, 0, 1920, 1080, false)], None)
+visio	Window	ウィンドウを整列	window.tile-stacked	mouse	click+click	windows placed ([(0, 0, 1920, 1080, false)], None)
+visio	Window	ウィンドウを整列	window.tile-stacked	keys	alt+enter	windows placed ([(0, 0, 1920, 1080, false)], None)
+visio	Window	ウィンドウを整列	window.cascade	mouse	click+click	windows placed ([(0, 0, 1536, 864, false)], None)
+visio	Window	ウィンドウを整列	window.cascade	keys	alt+enter	windows placed ([(0, 0, 1536, 864, false)], None)
+visio	Window	ウィンドウを整列	docx.arrange-all	-	-	disabled
+visio	Window	ウィンドウを整列	window.merge-all-windows	-	-	disabled
+visio	Window	ウィンドウを整列	window.move-tab-to-new-window	-	-	disabled
+visio	Window	並べて比較	view.side-by-side	mouse	click+click	nothing | after [Select, Copy]: nothing
+visio	Window	並べて比較	view.side-by-side	keys	alt+enter	nothing | after [Select, Copy]: nothing
+visio	Window	並べて比較	docx.sync-scrolling	-	-	disabled
+visio	Window	並べて比較	docx.reset-window-position	-	-	disabled
+visio	Window		docx.split	-	-	disabled
+visio	Window		view.fullscreen	mouse	click+click	windows placed ([(0, 0, 1900, 1000, true)], None)
+visio	Window		view.fullscreen	keys	alt+enter	windows placed ([(0, 0, 1900, 1000, true)], None)
+visio	Window		window.bring-all-front	-	-	disabled
+visio	Window		window.close-all	mouse	click+click	the window closed
+visio	Window		window.close-all	keys	alt+enter	the window closed
+visio	Window		window.open.0	mouse	click+click	windows placed ([(0, 0, 1900, 1000, false)], Some(0))
+visio	Window		window.open.0	keys	alt+enter	windows placed ([(0, 0, 1900, 1000, false)], Some(0))
+visio	Help		help.search	mouse	click+click	drawn +["NamedInteger(\"searchable-item-menu-search\", 1)", "NamedInteger(\"searchable-item-menu-search\", 10)", "NamedInteger(\"searchable-…#f12b347516da4052
+visio	Help		help.search	keys	alt+enter	drawn +["NamedInteger(\"searchable-item-menu-search\", 1)", "NamedInteger(\"searchable-item-menu-search\", 10)", "NamedInteger(\"searchable-…#f12b347516da4052
+visio	Help		help.help	-	-	no handler
+visio	Help		help.shortcuts	-	-	no handler
+visio	Help		help.check-update	mouse	click+click	checked for updates
+visio	Help		help.check-update	keys	alt+enter	checked for updates
+visio	Help		help.update-log	mouse	click+click	windows 1->2 | marks +[] -["-window.bring-all-front", "-window.merge-all-windows", "-window.next", "-window.previous"] | windows placed ([(0, 0, 1900, 1000, false), (320, 140, 1280, 800, false)], Some(1))
+visio	Help		help.update-log	keys	alt+enter	windows 1->2 | marks +[] -["-window.bring-all-front", "-window.merge-all-windows", "-window.next", "-window.previous"] | windows placed ([(0, 0, 1900, 1000, false), (320, 140, 1280, 800, false)], Some(1))
+visio	Help		help.setup	mouse	click+click	dialog Some("Some(\"font_setup_dialog\") セットアップ") | pane Some("font_setup_dialog") | drawn +["font-setup-all", "font-setup-check-0", "font-setup-check-1", "font-setup-check-2", "font-setup-check-3", "font-setup-check-4", "fon…#d783ed1dee25f2f0 | marks +["-edit.copy-format", "-edit.cut", "-edit.go-to", "-edit.paste", "-edit.paste-format", "-file.close", "-file.copy", "-file.export.pdf…#494394f986db53a5
+visio	Help		help.setup	keys	alt+enter	dialog Some("Some(\"font_setup_dialog\") セットアップ") | pane Some("font_setup_dialog") | drawn +["font-setup-all", "font-setup-check-0", "font-setup-check-1", "font-setup-check-2", "font-setup-check-3", "font-setup-check-4", "fon…#d783ed1dee25f2f0 | marks +["-edit.copy-format", "-edit.cut", "-edit.go-to", "-edit.paste", "-edit.paste-format", "-file.close", "-file.copy", "-file.export.pdf…#494394f986db53a5
+visio	Help		help.source-code	mouse	click+click	launch url https://github.com/ibisjp/ibis-office
+visio	Help		help.source-code	keys	alt+enter	launch url https://github.com/ibisjp/ibis-office
+visio	Help		help.about	mouse	click+click	drawn +["about-close", "about-powered", "about-privacy", "about-url"] -[]
+visio	Help		help.about	keys	alt+enter	drawn +["about-close", "about-powered", "about-privacy", "about-url"] -[]
+visio	title:Draw		draw.select	-	-	disabled
+visio	title:Draw		draw.lasso	-	-	disabled
+visio	title:Draw	ペン	draw.pen.black	-	-	disabled
+visio	title:Draw	ペン	draw.pen.pencil	-	-	disabled
+visio	title:Draw	ペン	draw.pen.highlighter	-	-	disabled
+visio	title:Draw	ペン	draw.pen.add	-	-	no handler
+visio	title:Draw		draw.eraser	-	-	disabled
+visio	title:Draw		draw.ruler	-	-	disabled
+visio	title:Draw		draw.to-shape	-	-	disabled
+visio	title:Draw		draw.to-math	-	-	disabled
+visio	title:Draw		draw.canvas	-	-	disabled
+visio	title:Draw		draw.replay	-	-	disabled
+visio	title:Draw		draw.hide-ink	-	-	disabled
+visio	title:Draw		draw.ink-panel	-	-	no handler

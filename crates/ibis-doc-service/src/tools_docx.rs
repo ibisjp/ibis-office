@@ -43,7 +43,7 @@ pub(crate) fn tools() -> Vec<Tool> {
         Tool { name: "docx_list_styles", description: "The paragraph styles the document has: id, name and what it is based on. Their ids are what docx_set_paragraph_style takes. The built-in styles of Word that the document lacks (Heading 4, Quote...) follow, with in_document false: giving one to docx_set_paragraph_style writes Word's definition into the document.", access: Access::Read, returns_content: false, schema: &|| object(&[document_id()], &["document_id"]), run: list_styles },
         Tool {
             name: "docx_find_text",
-            description: "Where a text is in the body paragraphs.",
+            description: "Where a text is in the body paragraphs (matches) and in the text boxes anchored in them (text_box_matches: the paragraph and the offset of the shape, and the start in its text).",
             access: Access::Read,
             returns_content: true,
             schema: &|| object(&[document_id(), ("query", string("The text to find.")), ("match_case", boolean("Match upper and lower case (default false).")), ("limit", integer("The most places."))], &["document_id", "query"]),
@@ -225,6 +225,59 @@ fn list_tables(service: &mut Service, args: &Value) -> Result<Value, ToolError> 
     Ok(json!({ "tables": tables }))
 }
 
+/// Whether the run is deleted as a tracked change.
+fn is_deleted(run: &ibis_doc_model::flow::FlowRun) -> bool {
+    run.revision.as_ref().is_some_and(|r| r.kind.is_delete())
+}
+
+fn folded(text: &str, match_case: bool) -> Vec<char> {
+    if match_case { text.chars().collect() } else { text.chars().flat_map(char::to_lowercase).collect() }
+}
+
+/// Where `needle` (`folded`) is in the paragraph, from and to in its positions, one after another. Deleted text is not there to be found (K0350).
+/// `everything`: also in what is not text but is read as some (a tab, a formula); without, only text, which can be replaced.
+fn places_of(p: &FlowParagraph, needle: &[char], match_case: bool, everything: bool) -> Vec<(usize, usize)> {
+    let mut text: Vec<(usize, char)> = Vec::new();
+    for (at, run) in crate::tools_docx_read::runs_with_offsets(p) {
+        match &run.kind {
+            _ if is_deleted(run) => text.push((at, '\u{1}')),
+            FlowRunKind::Text(t) => text.extend(t.chars().enumerate().flat_map(|(i, c)| folded(c.encode_utf8(&mut [0; 4]), match_case).into_iter().map(move |c| (at + i, c)))),
+            FlowRunKind::Tab if everything => text.push((at, '\t')),
+            FlowRunKind::Math { math, .. } if everything => text.extend(folded(&math.linear(), match_case).into_iter().map(|c| (at, c))),
+            _ => text.push((at, '\u{1}')),
+        }
+    }
+    matches_in(&text, needle)
+}
+
+/// Where `needle` (`folded`) is in the text of a text box (K0369), from and to in its characters: within a paragraph, and not over what ends a cell or a row of a table in it.
+fn places_in_box(body: &ibis_doc_model::TextBody, needle: &[char], match_case: bool) -> Vec<(usize, usize)> {
+    let text: Vec<(usize, char)> = body
+        .text()
+        .chars()
+        .enumerate()
+        .flat_map(|(at, c)| if c == '\n' { vec!['\u{1}'] } else { folded(c.encode_utf8(&mut [0; 4]), match_case) }.into_iter().map(move |c| (at, c)))
+        .collect();
+    let mut found = matches_in(&text, needle);
+    found.retain(|&(from, to)| body.keeps_table_rows(from, to - from, ""));
+    found
+}
+
+fn matches_in(text: &[(usize, char)], needle: &[char]) -> Vec<(usize, usize)> {
+    let mut found = Vec::new();
+    let mut at = 0;
+    while at + needle.len() <= text.len() {
+        let here = &text[at..at + needle.len()];
+        if here.iter().map(|(_, c)| c).eq(needle) {
+            found.push((here[0].0, here[needle.len() - 1].0 + 1));
+            at += needle.len();
+        } else {
+            at += 1;
+        }
+    }
+    found
+}
+
 fn find_text(service: &mut Service, args: &Value) -> Result<Value, ToolError> {
     let query = args.str_arg("query")?;
     if query.is_empty() {
@@ -234,25 +287,29 @@ fn find_text(service: &mut Service, args: &Value) -> Result<Value, ToolError> {
     let limit = args.opt_usize("limit")?.unwrap_or(100).max(1);
     let open = service.open_document(args.str_arg("document_id")?)?;
     let flow = flow_of(open)?;
-    let fold = |s: &str| if match_case { s.to_string() } else { s.to_lowercase() };
-    let needle: Vec<char> = fold(query).chars().collect();
-    let mut found = Vec::new();
+    let needle = folded(query, match_case);
+    let (mut found, mut in_boxes) = (Vec::new(), Vec::new());
     'outer: for (n, p) in body_paragraphs(flow).iter().enumerate() {
-        let text: Vec<char> = fold(&paragraph_text(p)).chars().collect();
-        let mut at = 0;
-        while at + needle.len() <= text.len() {
-            if text[at..at + needle.len()] == needle[..] {
-                found.push(json!({ "paragraph": n, "offset": at, "length": needle.len() }));
-                if found.len() >= limit {
+        for (from, to) in places_of(p, &needle, match_case, true) {
+            found.push(json!({ "paragraph": n, "offset": from, "length": to - from }));
+            if found.len() + in_boxes.len() >= limit {
+                break 'outer;
+            }
+        }
+        for (at, body) in ibis_doc_model::flow_command::searched_text_boxes(p) {
+            for (from, to) in places_in_box(body, &needle, match_case) {
+                in_boxes.push(json!({ "paragraph": n, "shape_offset": at.offset, "start": from, "length": to - from }));
+                if found.len() + in_boxes.len() >= limit {
                     break 'outer;
                 }
-                at += needle.len().max(1);
-            } else {
-                at += 1;
             }
         }
     }
-    Ok(json!({ "matches": found }))
+    let mut out = json!({ "matches": found });
+    if !in_boxes.is_empty() {
+        out["text_box_matches"] = json!(in_boxes);
+    }
+    Ok(out)
 }
 
 // ---- edits ----
@@ -273,10 +330,10 @@ pub(crate) fn edit_tools() -> Vec<Tool> {
             schema: &|| object(&[document_id(), ("at", position_schema()), ("text", string("The text.")), ("author", string("Who a tracked change is written by while changes are tracked (default Assistant)."))], &["document_id", "at", "text"]),
             run: insert_text,
         },
-        Tool { name: "docx_delete_text", description: "Delete the text of a range. While changes are tracked (docx_set_track_changes) the text is marked deleted, not removed.", access: Access::Edit, returns_content: false, schema: &|| object(&[document_id(), ("range", range_schema()), ("author", string("Who a tracked change is written by while changes are tracked (default Assistant)."))], &["document_id", "range"]), run: delete_text },
+        Tool { name: "docx_delete_text", description: "Delete the text of a range. While changes are tracked (docx_set_track_changes) the text is marked deleted, not removed; a range with only some of the shapes of a group is then refused.", access: Access::Edit, returns_content: false, schema: &|| object(&[document_id(), ("range", range_schema()), ("author", string("Who a tracked change is written by while changes are tracked (default Assistant)."))], &["document_id", "range"]), run: delete_text },
         Tool {
             name: "docx_replace_text",
-            description: "Replace every (or the first) place of a text in the body and the tables with another text, as one undo step.",
+            description: "Replace every (or the first) place of a text in the body, the tables and the text boxes with another text, as one undo step.",
             access: Access::Edit,
             returns_content: false,
             schema: &|| object(&[document_id(), ("find", string("The text to find.")), ("replace", string("The new text (no line breaks).")), ("match_case", boolean("Match upper and lower case (default false).")), ("all", boolean("Replace every place (default true); false: the first one.")), ("author", string("Who a tracked change is written by while changes are tracked (default Assistant)."))], &["document_id", "find", "replace"]),
@@ -405,15 +462,15 @@ pub(crate) fn tracked_format_changes(flow: &FlowDocument, commands: Vec<FlowComm
 }
 
 fn revision(kind: ibis_doc_model::RevisionKind, who: &(String, String)) -> ibis_doc_model::Revision {
-    ibis_doc_model::Revision { kind, author: who.0.clone(), date: who.1.clone() }
+    ibis_doc_model::Revision::new(kind, &who.0, &who.1)
 }
 
 /// Where text goes after the deletion of `from..to` (one paragraph) is tracked: the end of the range less the insertions of its own that the deletion removes.
-fn after_tracked_delete(p: &FlowParagraph, from: usize, to: usize) -> usize {
+fn after_tracked_delete(p: &FlowParagraph, from: usize, to: usize, author: &str) -> usize {
     let (mut removed, mut offset) = (0, 0);
     for run in &p.runs {
         let end = offset + run.len();
-        if matches!(run.revision.as_ref().map(|r| &r.kind), Some(ibis_doc_model::RevisionKind::Insert)) {
+        if run.revision.as_ref().is_some_and(|r| r.goes_when_deleted_by(author)) {
             removed += end.min(to).saturating_sub(offset.max(from));
         }
         offset = end;
@@ -445,7 +502,15 @@ fn delete_text(service: &mut Service, args: &Value) -> Result<Value, ToolError> 
     let flow = flow_of(open)?;
     let (from, to) = range_of(flow, args)?;
     let command = match tracking(flow, args)? {
-        Some((author, date)) => FlowCommand::TrackDelete { from, to, author, date },
+        Some((author, date)) => {
+            if !ibis_doc_model::flow_command::parts_of_groups(flow, &ibis_doc_model::flow_command::shapes_between(flow, from, to)).is_empty() {
+                return Err(ToolError::new(
+                    "unsupported_operation",
+                    "the range has some of the shapes of a group, not all: while changes are tracked, a group is deleted as a whole, as in Word (a deletion of one of its shapes cannot be recorded). Give a range with the whole group (docx_list_shapes gives the offsets), or turn the tracking off first (docx_set_track_changes)",
+                ));
+            }
+            FlowCommand::TrackDelete { from, to, author, date }
+        }
         None => FlowCommand::Delete { from, to },
     };
     flow_edit(service, id, vec![command], json!({}))
@@ -464,55 +529,60 @@ fn replace_text(service: &mut Service, args: &Value) -> Result<Value, ToolError>
     let all = args.opt_bool("all")?.unwrap_or(true);
     let open = service.open_document(id)?;
     let flow = flow_of(open)?;
-    let fold = |s: &str| -> Vec<char> { if match_case { s.chars().collect() } else { s.to_lowercase().chars().collect() } };
-    let needle = fold(find);
+    let needle = folded(find, match_case);
     let who = tracking(flow, args)?;
     let mut commands = Vec::new();
-    let mut count = 0usize;
+    let (mut count, mut not_recorded) = (0usize, 0usize);
     'all: for p in ibis_doc_model::all_paragraphs(flow) {
-        // The characters the positions count: a text run's characters, one for anything else.
-        let mut text: Vec<char> = Vec::new();
-        for run in &p.runs {
-            match &run.kind {
-                FlowRunKind::Text(t) => text.extend(t.chars()),
-                _ => text.extend(std::iter::repeat_n('\u{1}', run.len())),
-            }
+        let mut found = places_of(p, &needle, match_case, false);
+        if !all {
+            found.truncate(1);
         }
-        let haystack = fold(&text.iter().collect::<String>());
-        if haystack.len() != text.len() {
-            continue;
-        }
-        let mut found = Vec::new();
-        let mut at = 0;
-        while at + needle.len() <= haystack.len() {
-            if haystack[at..at + needle.len()] == needle[..] {
-                found.push(at);
-                at += needle.len();
-                if !all {
-                    break;
+        // The text boxes anchored in the paragraph (K0369), before its own text: where they stand moves with that.
+        if all || found.is_empty() {
+            for (at, body) in ibis_doc_model::flow_command::searched_text_boxes(p) {
+                let mut inside = places_in_box(body, &needle, match_case);
+                if who.is_some() {
+                    // (A change in a text box cannot be recorded yet: it is left as it is, and said.)
+                    not_recorded += inside.len();
+                    continue;
                 }
-            } else {
-                at += 1;
+                if !all {
+                    inside.truncate(1);
+                }
+                count += inside.len();
+                commands.extend(inside.iter().rev().flat_map(|&(start, end)| ibis_doc_model::flow_command::replacement_in_text_box(at, start, end - start, replace.to_string())));
+                if !all && count > 0 {
+                    break 'all;
+                }
             }
         }
         // From the end, so that the offsets before stay what they were.
-        for &start in found.iter().rev() {
-            let (from, to) = (FlowPos::new(p.id, start), FlowPos::new(p.id, start + needle.len()));
+        for &(start, end) in found.iter().rev() {
+            let (from, to) = (FlowPos::new(p.id, start), FlowPos::new(p.id, end));
+            // What replaces a text is in the format of the first letter it replaces, not of the letter before it (Windows Word 16.0.20625, 2026-12-24: a bold A replaced at the start of
+            // a paragraph is bold, a plain letter after it plain, tracked or not), and stays in its link.
+            let link = p.link_of(start, end);
+            let (format, char_style, _) = p.format_at(start + 1);
+            let format = Some(ibis_doc_model::InsertFormat { format, char_style });
+            let in_link = |at: FlowPos| link.clone().map(|link| FlowCommand::SetLink { from: at, to: FlowPos::new(at.para, at.offset + replace.chars().count()), link: Some(link) });
             match &who {
                 // Tracked: the text is marked deleted and the new text goes after it, marked inserted.
                 Some((author, date)) => {
                     commands.push(FlowCommand::TrackDelete { from, to, author: author.clone(), date: date.clone() });
                     if !replace.is_empty() {
-                        let at = FlowPos::new(p.id, after_tracked_delete(p, start, start + needle.len()));
-                        commands.push(FlowCommand::InsertText { at, text: replace.to_string(), format: None });
-                        let end = FlowPos::new(p.id, at.offset + replace.chars().count());
-                        commands.push(FlowCommand::MarkRevision { from: at, to: end, revision: Some(revision(ibis_doc_model::RevisionKind::Insert, &(author.clone(), date.clone()))) });
+                        let at = FlowPos::new(p.id, after_tracked_delete(p, start, end, author));
+                        commands.push(FlowCommand::InsertText { at, text: replace.to_string(), format: format.clone() });
+                        commands.extend(in_link(at));
+                        let after = FlowPos::new(p.id, at.offset + replace.chars().count());
+                        commands.push(FlowCommand::MarkRevision { from: at, to: after, revision: Some(revision(ibis_doc_model::RevisionKind::Insert, &(author.clone(), date.clone()))) });
                     }
                 }
                 None => {
                     commands.push(FlowCommand::Delete { from, to });
                     if !replace.is_empty() {
-                        commands.push(FlowCommand::InsertText { at: from, text: replace.to_string(), format: None });
+                        commands.push(FlowCommand::InsertText { at: from, text: replace.to_string(), format: format.clone() });
+                        commands.extend(in_link(from));
                     }
                 }
             }
@@ -522,10 +592,15 @@ fn replace_text(service: &mut Service, args: &Value) -> Result<Value, ToolError>
             break 'all;
         }
     }
-    if commands.is_empty() {
-        return Ok(edited(id, open, json!({ "replaced": 0 }), Vec::new()));
+    let warnings = if not_recorded > 0 {
+        vec![json!({ "code": "text_box_not_recorded", "message": format!("{not_recorded} places in text boxes are left as they were: changes are being tracked, and a change in a text box cannot be recorded") })]
+    } else {
+        Vec::new()
+    };
+    if !commands.is_empty() {
+        execute(open, vec![Command::Flow(FlowCommand::Many(commands))])?;
     }
-    flow_edit(service, id, vec![FlowCommand::Many(commands)], json!({ "replaced": count }))
+    Ok(edited(id, open, json!({ "replaced": count }), warnings))
 }
 
 fn theme_change(open: &Open, name: &str, brightness: f64) -> Result<RunChange, ToolError> {
@@ -830,7 +905,8 @@ fn insert_picture(service: &mut Service, args: &Value) -> Result<Value, ToolErro
         w = room;
     }
     let media = open.document.ids().add_media(picture.format, picture.data);
-    let size = ibis_doc_model::EmuSize::new((w * 12700.0).round() as i64, (h * 12700.0).round() as i64);
-    execute(open, vec![Command::Flow(FlowCommand::InsertPicture { at, media, size })])?;
+    let (cx, cy) = picture.turn.sides(((w * 12700.0).round() as i64, (h * 12700.0).round() as i64));
+    let commands = ibis_formats::photo::insert_in_text(at, media, ibis_doc_model::EmuSize::new(cx, cy), picture.turn);
+    execute(open, commands.into_iter().map(Command::Flow).collect())?;
     Ok(edited(id, open, json!({ "width": w, "height": h }), Vec::new()))
 }

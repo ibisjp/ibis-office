@@ -17,9 +17,9 @@ use gpui_kit::component::{ActiveTheme as _, Icon, h_flex, v_flex};
 use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::{
     Anchor, Animation, AnimationExt as _, AnyElement, AnyWindowHandle, App, Bounds, Context, Div,
-    EntityId, FontWeight, Global, Hsla, InteractiveElement as _, IntoElement, MouseButton,
+    ElementId, EntityId, FontWeight, Global, Hsla, InteractiveElement as _, IntoElement, MouseButton,
     MouseDownEvent, ParentElement as _, PathBuilder, Pixels, Point, SharedString,
-    StatefulInteractiveElement as _, Styled as _, Window, anchored, canvas, deferred, div, point,
+    Stateful, StatefulInteractiveElement as _, Styled as _, Window, anchored, canvas, deferred, div, point,
     px, size,
 };
 use ibis_formats::Kind;
@@ -40,9 +40,103 @@ use crate::palette::{rgb, shade};
 /// Drag threshold in logical pixels before a tab press becomes a drag (`K0214` T18 / Q26).
 pub(crate) const TAB_DRAG_THRESHOLD: f32 = 5.0;
 const TAB_MAX_WIDTH: f32 = 200.0;
+/// The least width a tab takes while every tab has room for its name (K0214). When the strip has not that room the tabs shrink below it (K0289,
+/// [`fit_tab_widths`]).
 const TAB_MIN_WIDTH: f32 = 92.0;
-const TAB_NARROW_MIN_WIDTH: f32 = 68.0;
 const TAB_HEIGHT: f32 = 30.0;
+/// The parts of a tab (K0214): the padding on each side, the format's icon, the close button, and the room between two parts.
+const TAB_PAD_X: f32 = 8.0;
+const TAB_ICON: f32 = 14.0;
+/// The close button's side with a mouse (18); with fingers it is as tall as the touch controls ([`tab_close`]).
+const TAB_CLOSE_MOUSE: f32 = 18.0;
+/// The close button's side now (K0113 D01: with fingers every control is a finger's size; 36, the touch control height, which the tab's own
+/// touch height ([`TAB_HEIGHT`] through `control_height`) holds).
+fn tab_close() -> f32 {
+    ibis_office_base::touch_mode::control_height(TAB_CLOSE_MOUSE)
+}
+const TAB_PART_GAP: f32 = 5.0;
+/// The selected tab's 1 px left and right borders (inside its width).
+const TAB_ACTIVE_BORDER_X: f32 = 2.0;
+/// K0289: a tab other than the selected one is at least its icon and its padding (30 px), as Chromium's inactive tab is at least the room of one
+/// favicon (`TabStyle::GetMinimumInactiveWidth`, `chrome/browser/ui/tabs/tab_style.cc`).
+const TAB_ICON_ONLY_WIDTH: f32 = 2.0 * TAB_PAD_X + TAB_ICON;
+/// K0289: the selected tab keeps its close button (36 px with its borders), as Chromium's active tab does (`TabStyle::GetMinimumActiveWidth`:
+/// "Active tabs must always show a close button, and thus have a larger minimum size than inactive tabs").
+fn tab_active_min_width() -> f32 {
+    2.0 * TAB_PAD_X + tab_close() + TAB_ACTIVE_BORDER_X
+}
+/// K0289: below this width of its contents (the tab less its padding) a tab other than the selected one hides its close button: Chromium's
+/// `Tab::kMinimumContentsWidthForCloseButtons` (68) and, for touch, `kTouchMinimumContentsWidthForCloseButtons` (100)
+/// (`chrome/browser/ui/views/tabs/tab.h`: "Any smaller and they're too easy to hit on accident").
+const TAB_CLOSE_MIN_CONTENTS: f32 = 68.0;
+const TAB_TOUCH_CLOSE_MIN_CONTENTS: f32 = 100.0;
+/// The room before the `+` and between it and the `▼` (K0214 D32); the tabs' room leaves them out (K0289).
+const NEW_CONTROLS_PAD_L: f32 = 2.0;
+const NEW_CONTROLS_GAP: f32 = 1.0;
+/// The least room the drag area at the right of the `+` keeps in a window of tabs (K0214).
+const TAB_DRAG_SPACER_MIN: f32 = 16.0;
+
+/// K0289: the widths of the tabs (each the tab's outer width) in `room` (the strip's width less its padding and the gaps between tabs), as
+/// Chromium's tab strip does: while every tab's own width (`natural`, at most [`TAB_MAX_WIDTH`]) fits, each has it; when they do not, the widest
+/// are cut to one width (the narrower keep theirs) so that they fit, down to the icon ([`TAB_ICON_ONLY_WIDTH`]) and, for the selected one,
+/// its close button ([`tab_active_min_width`]). When even those do not fit, every tab is at its least and the strip scrolls.
+/// The cut width is a whole pixel, so that the tabs laid out side by side never pass `room` by a rounding.
+pub(crate) fn fit_tab_widths(natural: &[f32], active: usize, room: f32) -> Vec<f32> {
+    let least = |i: usize| if i == active { tab_active_min_width() } else { TAB_ICON_ONLY_WIDTH };
+    let at = |cap: f32| natural.iter().enumerate().map(|(i, &n)| n.min(cap).max(least(i))).collect::<Vec<_>>();
+    let total = |cap: f32| at(cap).iter().sum::<f32>();
+    if natural.iter().sum::<f32>() <= room {
+        return natural.to_vec();
+    }
+    let widest = natural.iter().copied().fold(0.0, f32::max);
+    // `total` grows with the cap: the widest whole cap that fits.
+    let (mut lo, mut hi) = (0.0f32, widest.ceil());
+    if total(lo) > room {
+        return at(lo);
+    }
+    while hi - lo > 1.0 {
+        let mid = lo + ((hi - lo) * 0.5).floor();
+        if total(mid) <= room { lo = mid } else { hi = mid }
+    }
+    at(lo)
+}
+
+/// Which parts a tab shows (K0289, [`tab_parts`]).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) struct TabParts {
+    pub icon: bool,
+    pub name: bool,
+    pub close: bool,
+}
+
+/// K0289: which parts a tab of `width` shows, as Chromium's `Tab::UpdateIconVisibility` decides: the selected tab keeps its close button and
+/// shows its icon when that fits beside it; another tab shows its icon, then its close button only when its contents are at least
+/// [`TAB_CLOSE_MIN_CONTENTS`]. The name takes what is left, and shows only when that is at least the width of its "…" (`ellipsis`: a name
+/// narrower than that shows not even the ellipsis whole). `dirty` is the room of the unsaved mark (its gap and its ●) or 0.
+pub(crate) fn tab_parts(width: f32, active: bool, dirty: f32, ellipsis: f32, touch: bool) -> TabParts {
+    let contents = width - 2.0 * TAB_PAD_X - if active { TAB_ACTIVE_BORDER_X } else { 0.0 };
+    let mut left = contents;
+    let (icon, close);
+    if active {
+        close = true;
+        left -= tab_close();
+        icon = left >= TAB_ICON + TAB_PART_GAP;
+        if icon {
+            left -= TAB_ICON + TAB_PART_GAP;
+        }
+    } else {
+        // (Chromium shows the icon clipped when nothing fits: a tab is never empty.)
+        icon = true;
+        left -= TAB_ICON;
+        let least = if touch { TAB_TOUCH_CLOSE_MIN_CONTENTS } else { TAB_CLOSE_MIN_CONTENTS };
+        close = contents >= least && left >= TAB_PART_GAP + tab_close();
+        if close {
+            left -= TAB_PART_GAP + tab_close();
+        }
+    }
+    let name = left - TAB_PART_GAP - dirty >= ellipsis.max(1.0);
+    TabParts { icon, name, close }
+}
 /// Inter-tab horizontal gap in logical pixels.
 const TAB_GAP: f32 = 2.0;
 /// Radius (logical px) for the active tab's top rounded corners and bottom concave R flares (`K0257` D4).
@@ -898,6 +992,20 @@ fn paint_tab_bottom_flares(
     }
 }
 
+/// The width of `label` in the tab's font at `size` px and `weight` (K0289: a tab's own width).
+fn measure_tab_text(window: &Window, label: &str, size: f32, weight: FontWeight) -> f32 {
+    super::dropdown_list::label_width_weighted(window, label, size, weight)
+}
+
+/// Lets the scenarios see a part of a tab (`doc-tab-name-<i>`, `doc-tab-close-<i>`, K0289 T05), as `doc-tab-<i>` is.
+fn observe_tab_part(part: Stateful<Div>, id: String) -> Stateful<Div> {
+    #[cfg(any(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)), all(feature = "web-test", target_family = "wasm")))]
+    let part = crate::scenario::button_probe::observe_control(part, id.into());
+    #[cfg(not(any(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)), all(feature = "web-test", target_family = "wasm"))))]
+    let _ = id;
+    part
+}
+
 /// Shared document tab bar rendered inside the title row (`K0214` T3 / T15 / T16 / Q6 / Q21 / Q22 / Q36; `K0257` D1–D4).
 pub(crate) fn render_document_tab_bar(
     editor: &BaseEditor,
@@ -910,8 +1018,8 @@ pub(crate) fn render_document_tab_bar(
     let tab_count = editor.tabs.len();
     let single_tab = tab_count == 1;
     let active_idx = editor.active_tab;
-    let tab_min_w = if narrow { TAB_NARROW_MIN_WIDTH } else { TAB_MIN_WIDTH };
     let tab_h = tab_height();
+    let touch = ibis_office_base::touch_mode::now();
     let active_bg = cx.theme().background;
     let accent = cx.theme().tokens.accent;
     let drag = editor.tab_drag.clone();
@@ -935,6 +1043,64 @@ pub(crate) fn render_document_tab_bar(
     }
 
     let hide_single_for_narrow = single_tab && !name_fits;
+
+    // The `+` and `▼` at the right of the tabs (K0214 D32 / K0269 D4); their width is taken from the tabs' room (K0289).
+    #[cfg(not(target_family = "wasm"))]
+    let shows_new_controls =
+        viewport >= crate::narrow_layout::NARROW_LAYOUT_WIDTH && !hide_single_for_narrow && !crate::host::is_connected();
+    #[cfg(target_family = "wasm")]
+    let shows_new_controls = false;
+    let plus_size = ibis_office_base::touch_mode::control_height(24.);
+    let dropdown_w = ibis_office_base::touch_mode::control_height(18.);
+    let new_controls_w = if shows_new_controls { NEW_CONTROLS_PAD_L + plus_size + NEW_CONTROLS_GAP + dropdown_w } else { 0.0 };
+    let spacer_min = if !narrow && !single_tab { TAB_DRAG_SPACER_MIN } else { 0.0 };
+
+    // K0289: each tab's width. The room is the bar's width of the frame before (the bar is `flex_1`, so its width does not follow the tabs';
+    // when it changes the bar's canvas asks for one more frame). Before the bar is first laid out, the tabs have their own widths.
+    let bar_w = f32::from(editor.tab_bar_bounds.borrow().size.width);
+    let ellipsis_w = measure_tab_text(window, "…", 12.5, FontWeight::NORMAL);
+    let dot_w = measure_tab_text(window, "●", 10.0, FontWeight::NORMAL);
+    let dirty_room = |i: usize| if editor.tab_is_dirty_at(i) { TAB_PART_GAP + dot_w } else { 0.0 };
+    let tab_widths: Vec<f32> = if single_tab {
+        Vec::new()
+    } else if let Some(d) = active_drag {
+        // While a tab is dragged the strip keeps the widths it was measured with (`K0257`: the drag's geometry).
+        editor.tabs.iter().map(|t| d.strip.width(t.document_id)).collect()
+    } else {
+        let natural: Vec<f32> = editor
+            .tabs
+            .iter()
+            .enumerate()
+            .map(|(i, t)| {
+                let is_active = i == active_idx;
+                let weight = if is_active { FontWeight::MEDIUM } else { FontWeight::NORMAL };
+                let name = measure_tab_text(window, &t.display_label(), 12.5, weight);
+                let own = 2.0 * TAB_PAD_X + TAB_ICON + TAB_PART_GAP + name + dirty_room(i) + TAB_PART_GAP + tab_close()
+                    + if is_active { TAB_ACTIVE_BORDER_X } else { 0.0 };
+                own.ceil().clamp(TAB_MIN_WIDTH, TAB_MAX_WIDTH)
+            })
+            .collect();
+        if bar_w > 0.5 {
+            let room = bar_w - 2.0 * TAB_CORNER_RADIUS - new_controls_w - spacer_min - (tab_count.saturating_sub(1)) as f32 * TAB_GAP;
+            fit_tab_widths(&natural, active_idx, room)
+        } else {
+            natural
+        }
+    };
+    // K0289: when the tabs take other widths than they were painted with (the strip grew or shrank, a tab was opened or closed), bring the
+    // selected tab into sight again: the scroll was set for the old widths. (A tab's recorded bounds are inside its borders: the selected
+    // tab's 1 px on each side.)
+    if active_drag.is_none() && incoming_insert.is_none() && !tab_widths.is_empty() {
+        let painted = bounds_store.borrow();
+        let changed = tab_widths.iter().enumerate().any(|(i, &w)| {
+            let border = if i == active_idx { TAB_ACTIVE_BORDER_X } else { 0.0 };
+            painted.get(i).is_none_or(|b| (f32::from(b.size.width) + border - w).abs() > 0.5)
+        });
+        if changed {
+            editor.tab_bar_scroll.scroll_to_item(active_idx);
+        }
+    }
+
     let mut strip = h_flex()
         .id("document-tab-strip")
         .relative()
@@ -991,12 +1157,23 @@ pub(crate) fn render_document_tab_bar(
         let label = tab.display_label();
         let tooltip_label = label.clone();
         let dirty = editor.tab_is_dirty_at(i);
+        let tab_w = tab_widths.get(i).copied();
+        let parts = match tab_w {
+            Some(w) => tab_parts(w, is_active, dirty_room(i), ellipsis_w, touch),
+            None => TabParts { icon: true, name: true, close: true },
+        };
         let show_drop_left = incoming_insert == Some(visual_pos);
         let show_drop_right = incoming_insert == Some(tab_count) && visual_pos + 1 == tab_count;
 
-        let name_el = if is_active {
+        let name_el = if !parts.name {
+            // Hidden, but laid out at no width so that what observes it sees that (K0289 T05).
+            let name = div().id(if is_active { ElementId::from("title-file-name") } else { ElementId::from(("doc-tab-name", i)) }).flex_none().w(px(0.)).h_full().overflow_hidden();
+            let name = if is_active { observe_tab_part(name, "title-file-name".into()) } else { name };
+            observe_tab_part(name, format!("doc-tab-name-{i}")).into_any_element()
+        } else if is_active {
             let name = div()
                 .id("title-file-name")
+                .when(parts.icon, |d| d.ml(px(TAB_PART_GAP)))
                 .flex_1()
                 .min_w_0()
                 .h_full()
@@ -1007,24 +1184,27 @@ pub(crate) fn render_document_tab_bar(
                 .child(label);
             #[cfg(any(all(feature = "scenarios", any(target_os = "macos", target_os = "linux", windows)), all(feature = "web-test", target_family = "wasm")))]
             let name = crate::scenario::button_probe::observe_control(name, "title-file-name".into());
-            name.into_any_element()
+            observe_tab_part(name, format!("doc-tab-name-{i}")).into_any_element()
         } else {
-            div()
+            let name = div()
                 .id(("doc-tab-name", i))
+                .when(parts.icon, |d| d.ml(px(TAB_PART_GAP)))
                 .flex_1()
                 .min_w_0()
                 .h_full()
                 .line_height(px(tab_h))
                 .truncate()
                 .text_size(px(12.5))
-                .child(label)
-                .into_any_element()
+                .child(label);
+            observe_tab_part(name, format!("doc-tab-name-{i}")).into_any_element()
         };
 
-        let dirty_el = dirty.then(|| {
+        // With its name the unsaved mark is a ● after it; without (a narrow tab), a dot on the icon's corner, as Chrome marks a tab (K0289 T11).
+        let dirty_el = (dirty && parts.name).then(|| {
             if is_active {
                 div()
                     .id("title-dirty-mark")
+                    .ml(px(TAB_PART_GAP))
                     .flex_none()
                     .text_size(px(10.))
                     .text_color(rgb(ICON))
@@ -1033,6 +1213,7 @@ pub(crate) fn render_document_tab_bar(
             } else {
                 div()
                     .id(("doc-tab-dirty", i))
+                    .ml(px(TAB_PART_GAP))
                     .flex_none()
                     .text_size(px(10.))
                     .text_color(rgb(TEXT_SECONDARY))
@@ -1041,12 +1222,32 @@ pub(crate) fn render_document_tab_bar(
             }
         });
 
-        let close_btn = div()
+        // Without its name an unsaved tab is marked by a dot on the corner of its icon, as Chrome marks a tab (K0289 T11); the selected tab
+        // too narrow for its icon has the dot on its close button.
+        let mut dirty_dot = (dirty && !parts.name).then(|| {
+            observe_tab_part(
+                div()
+                    .id(("doc-tab-dirty-dot", i))
+                    .absolute()
+                    .top(px(-2.))
+                    .right(px(-3.))
+                    .size(px(6.))
+                    .rounded_full()
+                    .bg(if is_active { rgb(ICON) } else { rgb(TEXT_SECONDARY) }),
+                format!("doc-tab-dirty-dot-{i}"),
+            )
+        });
+        let close_dot = if parts.icon { None } else { dirty_dot.take() };
+        let close_btn = if !parts.close {
+            div().id(("doc-tab-close", i)).flex_none().w(px(0.)).h(px(tab_close())).overflow_hidden()
+        } else {
+            div()
             .id(("doc-tab-close", i))
+            .when(parts.icon || parts.name, |d| d.ml(px(TAB_PART_GAP)))
             .role(gpui_kit::Role::Button)
             .aria_label(text("tab.close"))
             .flex_none()
-            .size(px(18.))
+            .size(px(tab_close()))
             .flex()
             .items_center()
             .justify_center()
@@ -1055,6 +1256,7 @@ pub(crate) fn render_document_tab_bar(
             .text_color(if is_active { rgb(ICON) } else { rgb(TEXT_SECONDARY) })
             .hover(|s| s.bg(shade(0.0, 0.12)).text_color(rgb(TEXT)))
             .child(Icon::new(Material("close")).size(px(12.)))
+            .when_some(close_dot, |d, dot| d.relative().child(dot))
             .on_mouse_down(MouseButton::Left, |_, _, cx| {
                 // Keep tab selection/drag from triggering when pressing the tab's × button.
                 cx.stop_propagation();
@@ -1063,7 +1265,19 @@ pub(crate) fn render_document_tab_bar(
                 this.close_tab(i, window, cx);
                 cx.stop_propagation();
             }))
-            .tooltip(|window, cx| gpui_kit::component::tooltip::Tooltip::new(text("tab.close")).build(window, cx));
+            .tooltip(|window, cx| gpui_kit::component::tooltip::Tooltip::new(text("tab.close")).build(window, cx))
+        };
+        let close_btn = observe_tab_part(close_btn, format!("doc-tab-close-{i}"));
+
+        let icon_el = parts.icon.then(|| {
+            div()
+                .relative()
+                .flex_none()
+                .child(Icon::new(Material::fill(icon_name)).size(px(TAB_ICON)).text_color(icon_color))
+                .children(dirty_dot.take())
+        });
+        // A tab of one part (its icon, or the selected one's close button) centres it, as Chromium does.
+        let one_part = usize::from(parts.icon) + usize::from(parts.name) + usize::from(parts.close) == 1;
 
         let bounds_ref = bounds_store.clone();
         let tab_box = h_flex()
@@ -1074,11 +1288,11 @@ pub(crate) fn render_document_tab_bar(
             .relative()
             .h(px(tab_h))
             .when(single_tab, |d| d.min_w_0().max_w_full())
-            .when(!single_tab, |d| d.min_w(px(tab_min_w)).max_w(px(TAB_MAX_WIDTH)))
-            .flex_shrink(1.0)
-            .px(px(8.))
-            .gap(px(5.))
+            .when(single_tab, |d| d.flex_shrink(1.0))
+            .when_some(tab_w, |d, w| d.flex_none().w(px(w)).overflow_hidden())
+            .px(px(TAB_PAD_X))
             .items_center()
+            .when(one_part, |d| d.justify_center())
             .rounded_t(px(TAB_CORNER_RADIUS))
             .cursor_pointer()
             .when(is_active, |d| {
@@ -1108,9 +1322,10 @@ pub(crate) fn render_document_tab_bar(
                 .absolute()
                 .inset_0(),
             )
-            .child(Icon::new(Material::fill(icon_name)).size(px(14.)).flex_none().text_color(icon_color))
+            .children(icon_el)
             .child(name_el)
             .children(dirty_el)
+            .when(!parts.name && parts.icon && parts.close, |d| d.child(div().flex_1()))
             .child(close_btn)
             .on_mouse_down(
                 MouseButton::Left,
@@ -1211,8 +1426,13 @@ pub(crate) fn render_document_tab_bar(
                     }
                 },
             )
+            // K0289: of no size, at the start of the tabs. The scroll's extent is from its children's bounds, so a canvas over the whole strip
+            // (`inset_0`, from its left edge before the padding) made it scroll by its padding though the tabs fitted. The canvas paints at the
+            // tabs' recorded bounds, not at its own.
             .absolute()
-            .inset_0(),
+            .top_0()
+            .left(px(TAB_CORNER_RADIUS))
+            .size_0(),
         );
     }
     }
@@ -1221,13 +1441,8 @@ pub(crate) fn render_document_tab_bar(
     // Shown on both desktop and mobile tablets at `>= NARROW_LAYOUT_WIDTH` (`720px`, including 1-tab iPad mini portrait 744 px);
     // omitted only when host-connected (single-document host iframe).
     #[cfg(not(target_family = "wasm"))]
-    let new_controls: Option<Div> = if viewport >= crate::narrow_layout::NARROW_LAYOUT_WIDTH
-        && !hide_single_for_narrow
-        && !crate::host::is_connected()
-    {
+    let new_controls: Option<Div> = if shows_new_controls {
         let default_kind = new_tab_default_kind(editor.kind());
-        let plus_size = ibis_office_base::touch_mode::control_height(24.);
-        let dropdown_w = ibis_office_base::touch_mode::control_height(18.);
         let plus_btn = div()
             .id("doc-tab-new")
             .role(gpui_kit::Role::Button)
@@ -1294,8 +1509,8 @@ pub(crate) fn render_document_tab_bar(
                 .flex_none()
                 .items_center()
                 .h_full()
-                .gap(px(1.))
-                .pl(px(2.))
+                .gap(px(NEW_CONTROLS_GAP))
+                .pl(px(NEW_CONTROLS_PAD_L))
                 .child(plus_btn)
                 .child(dropdown_btn),
         )
@@ -1306,10 +1521,15 @@ pub(crate) fn render_document_tab_bar(
     let new_controls: Option<Div> = None;
 
     let drag_spacer = apply_title_drag(
-        div().flex_1().when(!narrow && !single_tab, |d| d.min_w(px(16.))).when(narrow || single_tab, |d| d.min_w_0()).h_full(),
+        div().flex_1().when(spacer_min > 0.0, |d| d.min_w(px(spacer_min))).when(spacer_min == 0.0, |d| d.min_w_0()).h_full(),
         window,
     );
 
+    let scroll = editor.tab_bar_scroll.clone();
+    let dragging = active_drag.is_some();
+    // K0289: the first frame the strip scrolls in (its scroll has no bounds yet), GPUI takes the request to show the selected tab before it
+    // knows that the strip scrolls sideways, and drops it: ask again after this frame.
+    let unplaced = !single_tab && f32::from(editor.tab_bar_scroll.bounds().size.width) <= 0.0;
     let bar = h_flex()
         .id("document-tab-bar")
         .relative()
@@ -1322,8 +1542,16 @@ pub(crate) fn render_document_tab_bar(
         .child(
             canvas(
                 |_, _, _| (),
-                move |bounds, _, _, _| {
+                move |bounds, _, window, _| {
                     *strip_bounds_store.borrow_mut() = bounds;
+                    // K0289: the tabs were fitted to `bar_w`; when the bar is laid out wider or narrower (the window resized), fit them again
+                    // in the next frame and bring the selected tab back into sight.
+                    if unplaced || (!single_tab && (f32::from(bounds.size.width) - bar_w).abs() > 0.5) {
+                        if !dragging {
+                            scroll.scroll_to_item(active_idx);
+                        }
+                        window.request_animation_frame();
+                    }
                 },
             )
             .absolute()
@@ -1363,12 +1591,25 @@ pub(crate) fn render_tab_drag_preview(
 
     let preview: AnyElement = if is_in_strip_visual(drag.destination) {
         let dragged_w = drag.strip.width(drag.document_id);
+        // K0289: the card shows what a tab of its width shows (a narrow tab is dragged as its icon). The card is not pressed, so it is
+        // laid out as a tab other than the selected one (the icon before the close button), less the selected tab's borders.
+        let ellipsis_w = measure_tab_text(window, "…", 12.5, FontWeight::MEDIUM);
+        let dot_w = measure_tab_text(window, "●", 10.0, FontWeight::NORMAL);
+        let parts = tab_parts(
+            dragged_w - TAB_ACTIVE_BORDER_X,
+            false,
+            if dirty { TAB_PART_GAP + dot_w } else { 0.0 },
+            ellipsis_w,
+            ibis_office_base::touch_mode::now(),
+        );
         let card = h_flex()
             .w(px(dragged_w))
             .h(px(tab_h))
-            .px(px(8.))
-            .gap(px(5.))
+            .px(px(TAB_PAD_X))
+            .gap(px(TAB_PART_GAP))
             .items_center()
+            .overflow_hidden()
+            .when(!parts.name && !parts.close, |d| d.justify_center())
             .rounded_t(px(TAB_CORNER_RADIUS))
             .bg(active_bg)
             .text_color(rgb(TEXT))
@@ -1377,31 +1618,33 @@ pub(crate) fn render_tab_drag_preview(
             .border_r_1()
             .border_color(rgb(BORDER))
             .shadow_sm()
-            .child(Icon::new(Material::fill(icon_name)).size(px(14.)).flex_none().text_color(icon_color))
-            .child(
-                div()
-                    .flex_1()
-                    .min_w_0()
-                    .h_full()
-                    .line_height(px(tab_h))
-                    .truncate()
-                    .text_size(px(12.5))
-                    .font_weight(FontWeight::MEDIUM)
-                    .child(label),
-            )
-            .when(dirty, |d| {
+            .child(Icon::new(Material::fill(icon_name)).size(px(TAB_ICON)).flex_none().text_color(icon_color))
+            .when(parts.name, |d| {
+                d.child(
+                    div()
+                        .flex_1()
+                        .min_w_0()
+                        .h_full()
+                        .line_height(px(tab_h))
+                        .truncate()
+                        .text_size(px(12.5))
+                        .font_weight(FontWeight::MEDIUM)
+                        .child(label),
+                )
+            })
+            .when(dirty && parts.name, |d| {
                 d.child(div().flex_none().text_size(px(10.)).text_color(rgb(ICON)).child("●"))
             })
-            .child(
+            .when(parts.close, |d| d.child(
                 div()
                     .flex_none()
-                    .size(px(18.))
+                    .size(px(tab_close()))
                     .flex()
                     .items_center()
                     .justify_center()
                     .text_color(rgb(ICON))
                     .child(Icon::new(Material("close")).size(px(12.))),
-            );
+            ));
         div()
             .id("tab-drag-preview")
             .relative()
@@ -1455,7 +1698,7 @@ pub(crate) fn render_tab_drag_preview(
                     .when(detach_hint.is_none(), |d| d.border_color(rgb(BORDER)))
                     .shadow_md()
                     .opacity(0.92)
-                    .child(Icon::new(Material::fill(icon_name)).size(px(14.)).flex_none().text_color(icon_color))
+                    .child(Icon::new(Material::fill(icon_name)).size(px(TAB_ICON)).flex_none().text_color(icon_color))
                     .child(
                         div()
                             .flex_1()
@@ -1473,7 +1716,7 @@ pub(crate) fn render_tab_drag_preview(
                 d.child(
                     h_flex()
                         .id("tab-drag-detach-badge")
-                        .px(px(8.))
+                        .px(px(TAB_PAD_X))
                         .py(px(3.))
                         .gap(px(5.))
                         .items_center()
@@ -1797,4 +2040,43 @@ pub(crate) fn render_tab_transfer_confirm_dialog(
         true,
         cx,
     )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// K0289: with room, each tab has its own width; without, the widest are cut to one whole width; then icons, the selected keeps its close button.
+    #[test]
+    fn k0289_fit_tab_widths_shrinks_evenly_down_to_the_icon() {
+        let natural = [150.0, 120.0, 100.0, 92.0];
+        assert_eq!(fit_tab_widths(&natural, 0, 500.0), natural.to_vec());
+        let w = fit_tab_widths(&natural, 0, 400.0);
+        assert!(w.iter().sum::<f32>() <= 400.0 && w[0] == w[1] && w[2] <= w[0] && w[3] <= w[0], "{w:?}");
+        let w = fit_tab_widths(&natural, 1, 200.0);
+        assert!(w.iter().sum::<f32>() <= 200.0 && (w[0] - w[2]).abs() < 0.5 && w[1] >= tab_active_min_width(), "{w:?}");
+        let w = fit_tab_widths(&natural, 2, 50.0);
+        assert_eq!(w, vec![TAB_ICON_ONLY_WIDTH, TAB_ICON_ONLY_WIDTH, tab_active_min_width(), TAB_ICON_ONLY_WIDTH]);
+        // Never wider in less room.
+        let mut before = f32::MAX;
+        for room in (100..=500).rev().step_by(7) {
+            let hi = fit_tab_widths(&natural, 0, room as f32).iter().copied().fold(0.0, f32::max);
+            assert!(hi <= before);
+            before = hi;
+        }
+    }
+
+    /// K0289: an icon tab shows its icon alone; the close button of another tab needs Chromium's 68 px of contents (100 by touch); the selected
+    /// tab keeps its close button and shows the icon when it fits beside it.
+    #[test]
+    fn k0289_tab_parts_follow_chromium() {
+        let p = |w, a, t| tab_parts(w, a, 0.0, 10.0, t);
+        assert_eq!(p(30.0, false, false), TabParts { icon: true, name: false, close: false });
+        assert_eq!(p(60.0, false, false), TabParts { icon: true, name: true, close: false });
+        assert_eq!(p(84.0, false, false), TabParts { icon: true, name: true, close: true });
+        assert!(!p(110.0, false, true).close && p(116.0, false, true).close);
+        assert_eq!(p(36.0, true, false), TabParts { icon: false, name: false, close: true });
+        assert_eq!(p(55.0, true, false), TabParts { icon: true, name: false, close: true });
+        assert_eq!(p(100.0, true, false), TabParts { icon: true, name: true, close: true });
+    }
 }

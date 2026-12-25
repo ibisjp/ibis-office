@@ -7,7 +7,7 @@
 //! 1. the document changed (`Document::change_serial`) and the slide is not what the face last drew (`Slide` is compared with the copy the face kept);
 //! 2. the thumbnails' scale changed (the list was widened or narrowed);
 //! 3. a picture was made or let go of (`Preload::generation`: the face asks for its pictures again, and draws them when they are there),
-//! 4. the fonts changed (`fonts_generation`: every line is measured again).
+//! 4. the fonts changed (`fonts_generation`: every line is measured again), or the typefaces drawn for others (`layout_generation`, K0435).
 //!
 //! A face that is not in the list as it was last drawn (scrolled out, its slide gone) is let go of, and made again when its card is in view.
 
@@ -42,7 +42,8 @@ pub(crate) struct Faces {
     serial: u64,
     generation: u64,
     /// `shape_view::fonts_generation()` the faces were drawn with: a text system that was replaced or fonts that were added change every line.
-    fonts: u64,
+    /// And the `Resources::layout_generation`, which another typeface drawn for one of the document's moves (K0435).
+    fonts: (u64, usize),
     watching: bool,
     /// The cards (by slide) of the last draw of the list, each with what it shows (`CardLook`).
     cards: HashMap<SlideId, (Entity<ThumbnailCard>, crate::thumbnails::CardLook)>,
@@ -114,7 +115,7 @@ impl BaseEditor {
             faces.watching = true;
             faces.serial = self.document.change_serial();
             faces.generation = self.resources.preload.generation();
-            faces.fonts = ibis_office_render::shape_view::fonts_generation();
+            faces.fonts = (ibis_office_render::shape_view::fonts_generation(), self.resources.layout_generation);
             // Every notification of the editor: what changed for the faces is worked out before the draw it asks for.
             let me = cx.entity();
             cx.observe(&me, |this, _, cx| this.sync_thumbnail_faces(cx)).detach();
@@ -166,7 +167,7 @@ impl BaseEditor {
 
     /// The editor was notified: the faces that show something other than what they drew are notified, so that they are drawn again in the draw that follows.
     pub(crate) fn sync_thumbnail_faces(&mut self, cx: &mut Context<Self>) {
-        let (serial, generation, fonts) = (self.document.change_serial(), self.resources.preload.generation(), ibis_office_render::shape_view::fonts_generation());
+        let (serial, generation, fonts) = (self.document.change_serial(), self.resources.preload.generation(), (ibis_office_render::shape_view::fonts_generation(), self.resources.layout_generation));
         let Some(state) = self.pptx() else { return };
         let (to_notify, scale_now): (Vec<Entity<ThumbnailFace>>, Vec<(SlideId, f32)>) = {
             let mut faces = state.thumb_faces.borrow_mut();

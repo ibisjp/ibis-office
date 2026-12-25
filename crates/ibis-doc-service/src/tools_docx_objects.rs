@@ -222,6 +222,9 @@ fn set_shape_properties(service: &mut Service, args: &Value) -> Result<Value, To
     }
     if let Some(r) = args.get("rotation").filter(|v| !v.is_null()) {
         let deg = r.as_f64().filter(|d| d.is_finite()).ok_or_else(|| ToolError::invalid("rotation is a number of degrees"))?;
+        if kind.is_unturnable() && deg.rem_euclid(360.0) != 0.0 {
+            return Err(ToolError::new("unsupported_operation", "a chart cannot be turned"));
+        }
         commands.push(FlowCommand::SetShapeRotation { at, rotation: (deg.rem_euclid(360.0) * 60_000.0).round() as i32 });
     }
     let fill = args.get("fill").map(|v| rgb_arg("fill", v)).transpose()?;
@@ -348,7 +351,8 @@ fn set_watermark(service: &mut Service, args: &Value) -> Result<Value, ToolError
     if watermark == flow.watermark {
         return Ok(edited(id, open, json!({ "changed": false }), Vec::new()));
     }
-    execute(open, vec![Command::Flow(FlowCommand::SetWatermark { watermark, sections: Vec::new() })])?;
+    let commands = ibis_formats::builtin_styles::watermark_commands(flow, watermark);
+    execute(open, vec![Command::Flow(FlowCommand::Many(commands))])?;
     Ok(edited(id, open, json!({ "changed": true }), Vec::new()))
 }
 

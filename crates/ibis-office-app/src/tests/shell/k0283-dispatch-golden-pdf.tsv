@@ -1,0 +1,241 @@
+screen	menu	path	id	way	how	reached
+pdf	File		file.start-window	mouse	click+click	windows 1->2 | windows placed ([(0, 0, 1900, 1000, false), (416, 140, 1088, 800, false)], Some(1))
+pdf	File		file.start-window	keys	alt+enter	windows 1->2 | windows placed ([(0, 0, 1900, 1000, false), (416, 140, 1088, 800, false)], Some(1))
+pdf	File	新規作成	file.new.document	mouse	click+click	drawn +["bullets-33-menu", "doc-tab-1", "doc-tab-close-1", "doc-tab-name-1", "font-size-caret", "highlight-15-menu", "line-spacing-31-menu",…#fb7505cd10cf0720 | saved bytes not saved (.svg の形式では保存できません。別の形式（.docx など）で保存してください。) | status ["ページ 1 / 1", "文字数 0", "挿入", ""] | selection Some(0..0) | marks +["-docx.columns.separator", "-docx.cross-reference.none", "-docx.line-numbers.distance-10", "-docx.line-numbers.distance-5", "-docx.l…#935a8551d7272913
+pdf	File	新規作成	file.new.document	keys	alt+enter	drawn +["bullets-33-menu", "doc-tab-1", "doc-tab-close-1", "doc-tab-name-1", "font-size-caret", "highlight-15-menu", "line-spacing-31-menu",…#fb7505cd10cf0720 | saved bytes not saved (.svg の形式では保存できません。別の形式（.docx など）で保存してください。) | status ["ページ 1 / 1", "文字数 0", "挿入", ""] | selection Some(0..0) | marks +["-docx.columns.separator", "-docx.cross-reference.none", "-docx.line-numbers.distance-10", "-docx.line-numbers.distance-5", "-docx.l…#935a8551d7272913
+pdf	File	新規作成	file.new.workbook	mouse	click+click	pane None | drawn +["align-center-28", "align-left-27", "align-right-29", "bold-14", "border-color-23", "border-color-23-menu", "borders-24", "borders-2…#ef411d48eeef5bc7 | saved bytes not saved (.svg の形式では保存できません。別の形式（.docx など）で保存してください。) | status ["シート 1 / 1", ""] | selection Some(0..0) | marks +["-menu.planned.sheet.data.1", "-menu.planned.sheet.data.2", "-menu.planned.sheet.data.4", "-menu.planned.sheet.file.1", "-menu.plann…#df466e441561dfd6 | sheet marks (trace arrows, invalid circles, a tab renamed) Some((0, false, false))
+pdf	File	新規作成	file.new.workbook	keys	alt+enter	pane None | drawn +["align-center-28", "align-left-27", "align-right-29", "bold-14", "border-color-23", "border-color-23-menu", "borders-24", "borders-2…#ef411d48eeef5bc7 | saved bytes not saved (.svg の形式では保存できません。別の形式（.docx など）で保存してください。) | status ["シート 1 / 1", ""] | selection Some(0..0) | marks +["-menu.planned.sheet.data.1", "-menu.planned.sheet.data.2", "-menu.planned.sheet.data.4", "-menu.planned.sheet.file.1", "-menu.plann…#df466e441561dfd6 | sheet marks (trace arrows, invalid circles, a tab renamed) Some((0, false, false))
+pdf	File	新規作成	file.new.presentation	mouse	click+click	pane None | drawn +["background-10", "doc-tab-1", "doc-tab-close-1", "doc-tab-name-1", "insert-image-6", "insert-image-6-menu", "insert-line-8", "insert…#e49c7dec98080664 | saved bytes not saved (.svg の形式では保存できません。別の形式（.docx など）で保存してください。) | status ["スライド 1 / 1", ""] | marks +["-edit.delete", "-menu.planned.slide.design.4", "-menu.planned.slide.edit.1", "-menu.planned.slide.edit.4", "-menu.planned.slide.edi…#3565a60b4a5e46d9
+pdf	File	新規作成	file.new.presentation	keys	alt+enter	pane None | drawn +["background-10", "doc-tab-1", "doc-tab-close-1", "doc-tab-name-1", "insert-image-6", "insert-image-6-menu", "insert-line-8", "insert…#e49c7dec98080664 | saved bytes not saved (.svg の形式では保存できません。別の形式（.docx など）で保存してください。) | status ["スライド 1 / 1", ""] | marks +["-edit.delete", "-menu.planned.slide.design.4", "-menu.planned.slide.edit.1", "-menu.planned.slide.edit.4", "-menu.planned.slide.edi…#3565a60b4a5e46d9
+pdf	File	新規作成	file.new.diagram	mouse	click+click	drawn +["doc-tab-1", "doc-tab-close-1", "doc-tab-name-1", "format-paint-1", "vsdx-auto-connect-toggle", "vsdx-color-blue", "vsdx-color-gold"…#0b6924eff448f25f | saved bytes not saved (ファイル名の拡張子に .vsdx を指定してください。) | marks +["-menu.planned.doc.window.1", "-window.open-in-office", "✓window.open.1"] -["-docx.arrange-all", "-docx.column-break", "-docx.form.c…#b3d279ca2afe00fb
+pdf	File	新規作成	file.new.diagram	keys	alt+enter	drawn +["doc-tab-1", "doc-tab-close-1", "doc-tab-name-1", "format-paint-1", "vsdx-auto-connect-toggle", "vsdx-color-blue", "vsdx-color-gold"…#0b6924eff448f25f | saved bytes not saved (ファイル名の拡張子に .vsdx を指定してください。) | marks +["-menu.planned.doc.window.1", "-window.open-in-office", "✓window.open.1"] -["-docx.arrange-all", "-docx.column-break", "-docx.form.c…#b3d279ca2afe00fb
+pdf	File		file.open	mouse	click+click	asked for a path: files true folders false several false [PathFilter { label: "対応するすべてのファイル", extensions: ["docx", "docm", "dotx", "dotm", "…#3da6d5c1d5767960
+pdf	File		file.open	keys	alt+enter	asked for a path: files true folders false several false [PathFilter { label: "対応するすべてのファイル", extensions: ["docx", "docm", "dotx", "dotm", "…#3da6d5c1d5767960
+pdf	File	最近使ったファイル	file.recent.none	-	-	disabled
+pdf	File	最近使ったファイル	menu.planned.doc.file.1	-	-	disabled
+pdf	File		file.save	-	-	disabled
+pdf	File		file.save-as	-	-	disabled
+pdf	File		file.copy	mouse	click+click	asked where to save: Some("mac-office-shape のコピー.pdf") []
+pdf	File		file.copy	keys	alt+enter	asked where to save: Some("mac-office-shape のコピー.pdf") []
+pdf	File	書き出し	file.export.pdf	mouse	click+click	asked where to save: Some("mac-office-shape.pdf") []
+pdf	File	書き出し	file.export.pdf	keys	alt+enter	asked where to save: Some("mac-office-shape.pdf") []
+pdf	File	書き出し	file.export.png	-	-	disabled
+pdf	File	書き出し	file.export.gif	-	-	disabled
+pdf	File	書き出し	file.export.svg	-	-	disabled
+pdf	File	書き出し	menu.planned.doc.file.6	-	-	disabled
+pdf	File		file.print	mouse	click+click	launch open <home>/AppData/Local/ibisOffice/temp/print-*/mac-office-shape.pdf in the PDF app | status ["ページ 1 / 1", "PDF を既定のアプリで開きました"]
+pdf	File		file.print	keys	alt+enter	launch open <home>/AppData/Local/ibisOffice/temp/print-*/mac-office-shape.pdf in the PDF app | status ["ページ 1 / 1", "PDF を既定のアプリで開きました"]
+pdf	File		window.open-in-office	mouse	click+click	drawn +["office-path-confirm-cancel", "office-path-confirm-ok"] -[]
+pdf	File		window.open-in-office	keys	alt+enter	drawn +["office-path-confirm-cancel", "office-path-confirm-ok"] -[]
+pdf	File		file.info	-	-	no handler
+pdf	File	ドキュメントの保護	file.protect	-	-	disabled
+pdf	File	文書のオプション	menu.planned.doc.file.8	-	-	disabled
+pdf	File	文書のオプション	menu.planned.doc.file.9	-	-	disabled
+pdf	File	文書のオプション	menu.planned.doc.file.10	-	-	disabled
+pdf	File		tools.settings	mouse	click+click	dialog Some("Some(\"settings_dialog\") 設定") | pane Some("settings_dialog") | drawn +["dialog-default-close", "panel-close", "settings-check-updates", "settings-language", "settings-multiple-files-tab", "settings-multi…#ce75c8a961b417f8 | marks +["-edit.copy-format", "-edit.cut", "-edit.go-to", "-edit.paste", "-edit.paste-format", "-file.close", "-file.copy", "-file.export.pdf…#a06332ec4206adc5 | windows placed ([(0, 0, 1900, 1000, false)], Some(0))
+pdf	File		tools.settings	keys	alt+enter	dialog Some("Some(\"settings_dialog\") 設定") | pane Some("settings_dialog") | drawn +["dialog-default-close", "panel-close", "settings-check-updates", "settings-language", "settings-multiple-files-tab", "settings-multi…#ce75c8a961b417f8 | marks +["-edit.copy-format", "-edit.cut", "-edit.go-to", "-edit.paste", "-edit.paste-format", "-file.close", "-file.copy", "-file.export.pdf…#a06332ec4206adc5 | windows placed ([(0, 0, 1900, 1000, false)], Some(0))
+pdf	File		file.close	mouse	click+click	the window closed
+pdf	File		file.close	keys	alt+enter	the window closed
+pdf	File		file.quit	mouse	click+click	quit asked | the window closed
+pdf	File		file.quit	keys	alt+enter	quit asked | the window closed
+pdf	Edit		edit.undo	-	-	disabled
+pdf	Edit		edit.redo	-	-	disabled
+pdf	Edit		edit.cut	-	-	no handler
+pdf	Edit	コピー	edit.copy	-	-	disabled
+pdf	Edit		edit.paste	-	-	no handler
+pdf	Edit		edit.copy-format	-	-	no handler
+pdf	Edit		edit.paste-format	-	-	no handler
+pdf	Edit		edit.select-all	-	-	disabled
+pdf	Edit	選択	menu.planned.doc.edit.1	-	-	disabled
+pdf	Edit	選択	menu.planned.doc.edit.2	-	-	disabled
+pdf	Edit		edit.find-replace	-	-	disabled
+pdf	Edit		edit.go-to	mouse	click+click	drawn +["pdf-page-go"] -[]
+pdf	Edit		edit.go-to	keys	alt+enter	drawn +["pdf-page-go"] -[]
+pdf	Insert	表	menu.planned.doc.insert.1	-	-	disabled
+pdf	Insert	表	menu.planned.doc.insert.2	-	-	disabled
+pdf	Insert	表	menu.planned.doc.insert.3	-	-	disabled
+pdf	Insert		insert.text-box	-	-	no handler
+pdf	Insert	画像	menu.planned.doc.insert.4	-	-	disabled
+pdf	Insert	画像	menu.planned.doc.insert.5	-	-	disabled
+pdf	Insert	メディア	insert.video	-	-	no handler
+pdf	Insert	メディア	insert.audio	-	-	no handler
+pdf	Insert		insert.link	-	-	no handler
+pdf	Insert		insert.comment	-	-	no handler
+pdf	Insert		docx.header-footer	-	-	disabled
+pdf	Insert		docx.page-number	-	-	disabled
+pdf	Insert		docx.page-break	-	-	disabled
+pdf	Insert	テキスト	menu.planned.doc.insert.12	-	-	disabled
+pdf	Insert	数式	insert.equation	-	-	no handler
+pdf	Insert	数式	menu.planned.doc.insert.15	-	-	disabled
+pdf	Insert		insert.symbol	-	-	no handler
+pdf	Insert	コンテンツ コントロール	insert.rich-text	-	-	no handler
+pdf	Insert	コンテンツ コントロール	insert.plain-text	-	-	no handler
+pdf	Insert	コンテンツ コントロール	insert.picture-control	-	-	no handler
+pdf	Insert	コンテンツ コントロール	insert.building-block-gallery	-	-	no handler
+pdf	Insert	コンテンツ コントロール	insert.checkbox	-	-	no handler
+pdf	Insert	コンテンツ コントロール	insert.combo-box	-	-	no handler
+pdf	Insert	コンテンツ コントロール	insert.dropdown-list	-	-	no handler
+pdf	Insert	コンテンツ コントロール	insert.date-picker	-	-	no handler
+pdf	Insert	コンテンツ コントロール	insert.repeating-section	-	-	no handler
+pdf	Insert	コンテンツ コントロール	docx.form.group	-	-	disabled
+pdf	Insert	コンテンツ コントロール/レガシ フォーム	insert.form-text	-	-	no handler
+pdf	Insert	コンテンツ コントロール/レガシ フォーム	insert.form-checkbox	-	-	no handler
+pdf	Insert	コンテンツ コントロール/レガシ フォーム	insert.form-dropdown	-	-	no handler
+pdf	Insert	コンテンツ コントロール/コントロールの操作	docx.form.checkbox.toggle	-	-	disabled
+pdf	Insert	コンテンツ コントロール/コントロールの操作	docx.form.dropdown.cycle	-	-	disabled
+pdf	Insert	コンテンツ コントロール/コントロールの操作	docx.form.legacy-dropdown.cycle	-	-	disabled
+pdf	Insert	コンテンツ コントロール/コントロールの操作	docx.form.date.step	-	-	disabled
+pdf	Insert	コンテンツ コントロール/コントロールの操作	docx.form.picture.replace	-	-	disabled
+pdf	Insert	コンテンツ コントロール/コントロールの操作	docx.form.picture.reset	-	-	disabled
+pdf	Insert	コンテンツ コントロール/コントロールの操作	docx.form.gallery.cycle	-	-	disabled
+pdf	Insert	コンテンツ コントロール/コントロールの操作	docx.form.gallery.reset	-	-	disabled
+pdf	Insert	コンテンツ コントロール/コントロールの操作	docx.form.repeating.add	-	-	disabled
+pdf	Insert	コンテンツ コントロール/コントロールの操作	docx.form.repeating.delete	-	-	disabled
+pdf	Insert	コンテンツ コントロール/コントロールの操作	docx.form.repeating.cycle	-	-	disabled
+pdf	Insert	コンテンツ コントロール/コントロールの操作	docx.form.ungroup	-	-	disabled
+pdf	Insert	コンテンツ コントロール	docx.form.design-mode	-	-	disabled
+pdf	Insert	コンテンツ コントロール	docx.form.properties	-	-	disabled
+pdf	Design		menu.planned.doc.design.1	-	-	disabled
+pdf	Layout		file.page-setup	-	-	no handler
+pdf	Layout	余白	menu.planned.doc.layout.2	-	-	disabled
+pdf	Layout	余白	menu.planned.doc.layout.3	-	-	disabled
+pdf	Layout	余白	menu.planned.doc.layout.5	-	-	disabled
+pdf	Layout	印刷の向き	menu.planned.doc.layout.6	-	-	disabled
+pdf	Layout	サイズ	menu.planned.doc.layout.7	-	-	disabled
+pdf	Layout	区切り	docx.page-break	-	-	disabled
+pdf	Layout	区切り	docx.column-break	-	-	disabled
+pdf	Layout		menu.planned.doc.layout.8	-	-	disabled
+pdf	Layout		menu.planned.doc.layout.9	-	-	disabled
+pdf	Layout		docx.paragraph.details	-	-	disabled
+pdf	References	目次	menu.planned.doc.references.1	-	-	disabled
+pdf	References	目次	menu.planned.doc.references.2	-	-	disabled
+pdf	References	目次	docx.table-of-contents	-	-	disabled
+pdf	References	目次	menu.planned.doc.references.4	-	-	disabled
+pdf	References	次の脚注	menu.planned.doc.references.6	-	-	disabled
+pdf	References	次の脚注	menu.planned.doc.references.7	-	-	disabled
+pdf	References	引用文献の挿入	menu.planned.doc.references.8	-	-	disabled
+pdf	References	引用文献の挿入	menu.planned.doc.references.9	-	-	disabled
+pdf	References		menu.planned.doc.references.10	-	-	disabled
+pdf	References		menu.planned.doc.references.11	-	-	disabled
+pdf	References	引用文献一覧	menu.planned.doc.references.12	-	-	disabled
+pdf	Mailings		menu.planned.doc.mailings.1	-	-	disabled
+pdf	Mailings		menu.planned.doc.mailings.2	-	-	disabled
+pdf	Mailings		menu.planned.doc.mailings.3	-	-	disabled
+pdf	Mailings		menu.planned.doc.mailings.4	-	-	disabled
+pdf	Mailings		menu.planned.doc.mailings.5	-	-	disabled
+pdf	Review		tools.word-count	-	-	no handler
+pdf	Review		tools.dictionary	-	-	no handler
+pdf	Review		menu.planned.doc.review.1	-	-	disabled
+pdf	Review	言語	menu.planned.doc.review.3	-	-	disabled
+pdf	Review	言語	menu.planned.doc.review.4	-	-	disabled
+pdf	Review	言語	menu.planned.doc.review.5	-	-	disabled
+pdf	Review		insert.comment	-	-	no handler
+pdf	Review	コメント	menu.planned.doc.review.6	-	-	disabled
+pdf	Review		menu.planned.doc.review.10	-	-	disabled
+pdf	Review	変更箇所	menu.planned.doc.review.11	-	-	disabled
+pdf	Review	変更箇所	menu.planned.doc.review.12	-	-	disabled
+pdf	Review	変更箇所	menu.planned.doc.review.13	-	-	disabled
+pdf	Review	変更箇所	menu.planned.doc.review.14	-	-	disabled
+pdf	Review	比較	menu.planned.doc.review.15	-	-	disabled
+pdf	Review	保護	menu.planned.doc.review.17	-	-	disabled
+pdf	Review		draw.hide-ink	-	-	disabled
+pdf	View	操作モード	docx.interaction.editing	-	-	disabled
+pdf	View	操作モード	docx.interaction.reviewing	-	-	disabled
+pdf	View	操作モード	docx.interaction.viewing	-	-	disabled
+pdf	View		docx.view.read-mode	-	-	disabled
+pdf	View		docx.print-layout	-	-	disabled
+pdf	View		docx.view.web-layout	-	-	disabled
+pdf	View	Web レイアウトの幅	docx.view.web-layout-width-standard	-	-	disabled
+pdf	View	Web レイアウトの幅	docx.view.web-layout-width-wide	-	-	disabled
+pdf	View	Web レイアウトの幅	docx.view.web-layout-width-window	-	-	disabled
+pdf	View		docx.view.outline	-	-	disabled
+pdf	View		docx.view.draft	-	-	disabled
+pdf	View		docx.view.focus	-	-	disabled
+pdf	View		docx.ruler	-	-	disabled
+pdf	View		docx.gridlines	-	-	disabled
+pdf	View		docx.formatting-marks	-	-	disabled
+pdf	View		docx.white-space	-	-	disabled
+pdf	View	ページ移動	docx.page-movement.vertical	-	-	disabled
+pdf	View	ページ移動	docx.page-movement.side-to-side	-	-	disabled
+pdf	View	ズーム	view.zoom-in	mouse	click+click	marks +[] -["✓view.zoom-100"] | settings ["app.last-zoom=119"] -[]
+pdf	View	ズーム	view.zoom-in	keys	alt+enter	marks +[] -["✓view.zoom-100"] | settings ["app.last-zoom=119"] -[]
+pdf	View	ズーム	view.zoom-out	mouse	click+click	marks +[] -["✓view.zoom-100"] | settings ["app.last-zoom=84"] -[]
+pdf	View	ズーム	view.zoom-out	keys	alt+enter	marks +[] -["✓view.zoom-100"] | settings ["app.last-zoom=84"] -[]
+pdf	View	ズーム	view.zoom-400	mouse	click+click	marks +["✓view.zoom-400"] -["✓view.zoom-100"] | settings ["app.last-zoom=400"] -[]
+pdf	View	ズーム	view.zoom-400	keys	alt+enter	marks +["✓view.zoom-400"] -["✓view.zoom-100"] | settings ["app.last-zoom=400"] -[]
+pdf	View	ズーム	view.zoom-200	mouse	click+click	marks +["✓view.zoom-200"] -["✓view.zoom-100"] | settings ["app.last-zoom=200"] -[]
+pdf	View	ズーム	view.zoom-200	keys	alt+enter	marks +["✓view.zoom-200"] -["✓view.zoom-100"] | settings ["app.last-zoom=200"] -[]
+pdf	View	ズーム	view.zoom-100	mouse	click+click	settings ["app.last-zoom=100"] -[]
+pdf	View	ズーム	view.zoom-100	keys	alt+enter	settings ["app.last-zoom=100"] -[]
+pdf	View	ズーム	view.zoom-66	mouse	click+click	marks +["✓view.zoom-66"] -["✓view.zoom-100"] | settings ["app.last-zoom=66"] -[]
+pdf	View	ズーム	view.zoom-66	keys	alt+enter	marks +["✓view.zoom-66"] -["✓view.zoom-100"] | settings ["app.last-zoom=66"] -[]
+pdf	View	ズーム	view.zoom-50	mouse	click+click	marks +["✓view.zoom-50"] -["✓view.zoom-100"] | settings ["app.last-zoom=50"] -[]
+pdf	View	ズーム	view.zoom-50	keys	alt+enter	marks +["✓view.zoom-50"] -["✓view.zoom-100"] | settings ["app.last-zoom=50"] -[]
+pdf	View	ズーム	view.zoom-33	mouse	click+click	marks +["✓view.zoom-33"] -["✓view.zoom-100"] | settings ["app.last-zoom=33"] -[]
+pdf	View	ズーム	view.zoom-33	keys	alt+enter	marks +["✓view.zoom-33"] -["✓view.zoom-100"] | settings ["app.last-zoom=33"] -[]
+pdf	View	ズーム	view.zoom-fit	mouse	click+click	marks +["✓view.zoom-400", "✓view.zoom-fit"] -["✓view.zoom-100"] | settings ["app.last-zoom=fit"] -[]
+pdf	View	ズーム	view.zoom-fit	keys	alt+enter	marks +["✓view.zoom-400", "✓view.zoom-fit"] -["✓view.zoom-100"] | settings ["app.last-zoom=fit"] -[]
+pdf	View	ズーム	view.zoom-dialog	mouse	click+click	dialog Some("Some(\"zoom_dialog\") ズーム") | pane Some("zoom_dialog") | drawn +["dialog-cancel", "panel-close", "zoom-dialog-ok"] -[] | marks +["-edit.copy-format", "-edit.cut", "-edit.go-to", "-edit.paste", "-edit.paste-format", "-file.close", "-file.copy", "-file.export.pdf…#a06332ec4206adc5
+pdf	View	ズーム	view.zoom-dialog	keys	alt+enter	dialog Some("Some(\"zoom_dialog\") ズーム") | pane Some("zoom_dialog") | drawn +["dialog-cancel", "panel-close", "zoom-dialog-ok"] -[] | marks +["-edit.copy-format", "-edit.cut", "-edit.go-to", "-edit.paste", "-edit.paste-format", "-file.close", "-file.copy", "-file.export.pdf…#a06332ec4206adc5
+pdf	View	ズーム	docx.view.one-page	-	-	disabled
+pdf	View	ズーム	docx.view.multiple-pages	-	-	disabled
+pdf	View	ズーム	docx.view.page-width	-	-	disabled
+pdf	View		view.print-colors	-	-	disabled
+pdf	View		view.menus	mouse	click+click	drawn +[] -["ai-assistant", "doc-tab-0", "doc-tab-close-0", "doc-tab-name-0", "doc-tab-new", "doc-tab-new-menu", "document-tab-bar", "editor…#b3bb3969ffa83565
+pdf	View		view.menus	keys	alt+enter	drawn +[] -["ai-assistant", "doc-tab-0", "doc-tab-close-0", "doc-tab-name-0", "doc-tab-new", "doc-tab-new-menu", "document-tab-bar", "editor…#b3bb3969ffa83565
+pdf	Tools		tools.redact-pdf	mouse	click+click	dialog Some("Some(\"pdf_redaction_dialog\") PDF の墨塗り") | pane Some("pdf_redaction_dialog") | drawn +["panel-close", "pdf-redact-add-phrase", "pdf-redact-apply-reason", "pdf-redact-cancel", "pdf-redact-drag-mode", "pdf-redact-ok", "pd…#12f2c8da0a9bfd81 | marks +["-edit.copy-format", "-edit.cut", "-edit.go-to", "-edit.paste", "-edit.paste-format", "-file.close", "-file.copy", "-file.export.pdf…#a06332ec4206adc5
+pdf	Tools		tools.redact-pdf	keys	alt+enter	dialog Some("Some(\"pdf_redaction_dialog\") PDF の墨塗り") | pane Some("pdf_redaction_dialog") | drawn +["panel-close", "pdf-redact-add-phrase", "pdf-redact-apply-reason", "pdf-redact-cancel", "pdf-redact-drag-mode", "pdf-redact-ok", "pd…#12f2c8da0a9bfd81 | marks +["-edit.copy-format", "-edit.cut", "-edit.go-to", "-edit.paste", "-edit.paste-format", "-file.close", "-file.copy", "-file.export.pdf…#a06332ec4206adc5
+pdf	Window		window.list	mouse	click+click	window list open true
+pdf	Window		window.list	keys	alt+enter	window list open true
+pdf	Window		window.next	-	-	disabled
+pdf	Window		window.previous	-	-	disabled
+pdf	Window		docx.new-window	-	-	disabled
+pdf	Window	ウィンドウを整列	window.tile-side-by-side	mouse	click+click	windows placed ([(0, 0, 1920, 1080, false)], None)
+pdf	Window	ウィンドウを整列	window.tile-side-by-side	keys	alt+enter	windows placed ([(0, 0, 1920, 1080, false)], None)
+pdf	Window	ウィンドウを整列	window.tile-stacked	mouse	click+click	windows placed ([(0, 0, 1920, 1080, false)], None)
+pdf	Window	ウィンドウを整列	window.tile-stacked	keys	alt+enter	windows placed ([(0, 0, 1920, 1080, false)], None)
+pdf	Window	ウィンドウを整列	window.cascade	mouse	click+click	windows placed ([(0, 0, 1536, 864, false)], None)
+pdf	Window	ウィンドウを整列	window.cascade	keys	alt+enter	windows placed ([(0, 0, 1536, 864, false)], None)
+pdf	Window	ウィンドウを整列	docx.arrange-all	-	-	disabled
+pdf	Window	ウィンドウを整列	window.merge-all-windows	-	-	disabled
+pdf	Window	ウィンドウを整列	window.move-tab-to-new-window	-	-	disabled
+pdf	Window	並べて比較	view.side-by-side	mouse	click+click	nothing | after [Select, Copy]: nothing
+pdf	Window	並べて比較	view.side-by-side	keys	alt+enter	nothing | after [Select, Copy]: nothing
+pdf	Window	並べて比較	docx.sync-scrolling	-	-	disabled
+pdf	Window	並べて比較	docx.reset-window-position	-	-	disabled
+pdf	Window		docx.split	-	-	disabled
+pdf	Window		view.fullscreen	mouse	click+click	windows placed ([(0, 0, 1900, 1000, true)], None)
+pdf	Window		view.fullscreen	keys	alt+enter	windows placed ([(0, 0, 1900, 1000, true)], None)
+pdf	Window		window.bring-all-front	-	-	disabled
+pdf	Window		window.close-all	mouse	click+click	the window closed
+pdf	Window		window.close-all	keys	alt+enter	the window closed
+pdf	Window		window.open.0	mouse	click+click	windows placed ([(0, 0, 1900, 1000, false)], Some(0))
+pdf	Window		window.open.0	keys	alt+enter	windows placed ([(0, 0, 1900, 1000, false)], Some(0))
+pdf	Help		help.search	mouse	click+click	drawn +["NamedInteger(\"searchable-item-menu-search\", 1)", "NamedInteger(\"searchable-item-menu-search\", 10)", "NamedInteger(\"searchable-…#b88c7c4be24a18d2
+pdf	Help		help.search	keys	alt+enter	drawn +["NamedInteger(\"searchable-item-menu-search\", 1)", "NamedInteger(\"searchable-item-menu-search\", 10)", "NamedInteger(\"searchable-…#b88c7c4be24a18d2
+pdf	Help		help.help	-	-	no handler
+pdf	Help		help.shortcuts	-	-	no handler
+pdf	Help		help.check-update	mouse	click+click	checked for updates
+pdf	Help		help.check-update	keys	alt+enter	checked for updates
+pdf	Help		help.update-log	mouse	click+click	windows 1->2 | marks +[] -["-window.bring-all-front", "-window.merge-all-windows", "-window.next", "-window.previous"] | windows placed ([(0, 0, 1900, 1000, false), (320, 140, 1280, 800, false)], Some(1))
+pdf	Help		help.update-log	keys	alt+enter	windows 1->2 | marks +[] -["-window.bring-all-front", "-window.merge-all-windows", "-window.next", "-window.previous"] | windows placed ([(0, 0, 1900, 1000, false), (320, 140, 1280, 800, false)], Some(1))
+pdf	Help		help.setup	mouse	click+click	dialog Some("Some(\"font_setup_dialog\") セットアップ") | pane Some("font_setup_dialog") | drawn +["font-setup-all", "font-setup-check-0", "font-setup-check-1", "font-setup-check-2", "font-setup-check-3", "font-setup-check-4", "fon…#d783ed1dee25f2f0 | marks +["-edit.copy-format", "-edit.cut", "-edit.go-to", "-edit.paste", "-edit.paste-format", "-file.close", "-file.copy", "-file.export.pdf…#a06332ec4206adc5
+pdf	Help		help.setup	keys	alt+enter	dialog Some("Some(\"font_setup_dialog\") セットアップ") | pane Some("font_setup_dialog") | drawn +["font-setup-all", "font-setup-check-0", "font-setup-check-1", "font-setup-check-2", "font-setup-check-3", "font-setup-check-4", "fon…#d783ed1dee25f2f0 | marks +["-edit.copy-format", "-edit.cut", "-edit.go-to", "-edit.paste", "-edit.paste-format", "-file.close", "-file.copy", "-file.export.pdf…#a06332ec4206adc5
+pdf	Help		help.source-code	mouse	click+click	launch url https://github.com/ibisjp/ibis-office
+pdf	Help		help.source-code	keys	alt+enter	launch url https://github.com/ibisjp/ibis-office
+pdf	Help		help.about	mouse	click+click	drawn +["about-close", "about-powered", "about-privacy", "about-url"] -[]
+pdf	Help		help.about	keys	alt+enter	drawn +["about-close", "about-powered", "about-privacy", "about-url"] -[]
+pdf	title:Draw		draw.select	-	-	disabled
+pdf	title:Draw		draw.lasso	-	-	disabled
+pdf	title:Draw	ペン	draw.pen.black	-	-	disabled
+pdf	title:Draw	ペン	draw.pen.pencil	-	-	disabled
+pdf	title:Draw	ペン	draw.pen.highlighter	-	-	disabled
+pdf	title:Draw	ペン	draw.pen.add	-	-	no handler
+pdf	title:Draw		draw.eraser	-	-	disabled
+pdf	title:Draw		draw.ruler	-	-	disabled
+pdf	title:Draw		draw.to-shape	-	-	disabled
+pdf	title:Draw		draw.to-math	-	-	disabled
+pdf	title:Draw		draw.canvas	-	-	disabled
+pdf	title:Draw		draw.replay	-	-	disabled
+pdf	title:Draw		draw.hide-ink	-	-	disabled
+pdf	title:Draw		draw.ink-panel	-	-	no handler

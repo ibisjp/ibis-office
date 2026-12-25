@@ -136,7 +136,7 @@ pub fn preset_cell_styles_with_theme(colors: &[(String, ibis_doc_model::Rgb)], f
 pub fn preset_cell_styles_of(source: Option<&crate::Source>) -> Vec<PresetCellStyle> {
     let theme = source.and_then(|s| {
         let package = s.package();
-        ["xl/theme/theme1.xml"].iter().find_map(|part| package.read(part).ok()).and_then(|bytes| String::from_utf8(bytes).ok())
+        ["xl/theme/theme1.xml"].iter().find_map(|part| package.read(part).ok()).and_then(|bytes| ibis_ooxml::xml::decode(&bytes).ok().map(|text| text.into_owned()))
     });
     preset_cell_styles(theme.as_deref())
 }
@@ -160,7 +160,7 @@ pub fn document_theme_colors(colors: &[(String, ibis_doc_model::Rgb)]) -> [ibis_
 /// lt2, dk2, accent1–6): the colour palette's ten columns. Office's own
 /// where the workbook has no theme.
 pub fn workbook_theme_colors(source: Option<&crate::Source>) -> [ibis_doc_model::Rgb; 10] {
-    let text = source.and_then(|s| s.package().read("xl/theme/theme1.xml").ok()).and_then(|b| String::from_utf8(b).ok());
+    let text = source.and_then(|s| s.package().read("xl/theme/theme1.xml").ok()).and_then(|b| ibis_ooxml::xml::decode(&b).ok().map(|text| text.into_owned()));
     let doc = text.as_ref().and_then(|t| roxmltree::Document::parse(t).ok());
     let theme = doc.as_ref().map(|d| Theme::read(d.root_element())).unwrap_or_default();
     let office = crate::new_file::theme_365_ten();
@@ -198,7 +198,7 @@ fn style_changes(sheet: Node, colors: &SheetColors, normal: bool) -> Vec<StyleCh
             .and_then(|n| children(n, "numFmt").find(|f| attr_i64(*f, "numFmtId") == Some(id)))
             .and_then(|f| attr(f, "formatCode"))
             .map(str::to_string)
-            .or_else(|| u32::try_from(id).ok().and_then(ibis_calc::numfmt::builtin).map(str::to_string))
+            .or_else(|| u32::try_from(id).ok().and_then(|id| ibis_calc::numfmt::builtin_in(id, &ibis_calc::region::current())).map(|c| c.into_owned()))
             .unwrap_or_else(|| "General".into());
         out.push(StyleChange::NumberFormat(code));
     }

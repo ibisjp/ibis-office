@@ -496,7 +496,8 @@ pub fn f4_f5_csv_saves_shown_text_and_converts_again() {
 
 /// E3: the list of number formats (「123」): a format of numbers converts; 標準, 文字列, dates and times do not.
 pub fn e3_number_format_list() {
-    for &(name, code) in crate::toolbar::NUMBER_FORMATS {
+    for (name, code) in crate::toolbar::number_formats() {
+        let code = code.as_str();
         let mut s = book();
         select(&mut s, "B2:B4");
         press(&mut s, &Press::Format(code.to_string()));
@@ -544,6 +545,11 @@ pub fn e8_number_format_goes_through_one_function() {
         ("import_text.rs", "テキストファイルの取り込み: the columns' formats with the values it reads"),
         ("series.rs", "連続データ: the numbers it fills"),
         ("text_columns.rs", "区切り位置: the columns' formats with the values it splits"),
+        // #252: a macro's `Range.NumberFormat = …` puts the format as Excel's does, which leaves a number stored as text as text (Excel makes it a number only by
+        // 数値に変換 or by typing it again); going through the door would change the cells' values where Excel does not.
+        ("vba_bridge.rs", "a macro's Range.NumberFormat, as Excel's (text stays text)"),
+        // #252: the macro recorder reads the format a command put (a pattern of `match`), and puts none.
+        ("vba_ui.rs", "the macro recorder reads the format of a command it records"),
     ];
     let dir = crate::shell::scenario::repo_root().join("crates/ibis-office-xlsx/src");
     let mut wrong = Vec::new();

@@ -92,6 +92,8 @@ impl ActionDefinition {
         } else { button.label(access.text.clone()) };
         if let Some(icon) = self.icon { button = button.icon(icon); }
         if let Some(handler) = self.click { button = button.on_click(move |event,w,cx| handler(event,w,cx)); }
+        // The red of a destructive button is its own and not the theme's, so the button does not grey itself: 削除 that cannot be pressed looked as if it could.
+        if self.disabled && self.kind == ActionButtonKind::Destructive { button = button.opacity(0.45); }
         let button = super::guard_disabled_button(button, self.disabled);
         // The keyboard's button: a ring outside it in the selection colour (macOS draws its focus ring so).
         let button: AnyElement = if self.focused {
@@ -245,6 +247,14 @@ impl ActionBar {
         on_click: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static,
     ) -> Self {
         self.with_destructive_disabled(id, label, false, on_click)
+    }
+
+    /// Disable or enable the button `id` (an extra action that does nothing for now).
+    pub fn disabled_for(mut self, id: &str, disabled: bool) -> Self {
+        if let Some(d) = self.definitions.iter_mut().find(|d| d.id.to_string() == id) {
+            d.disabled = disabled;
+        }
+        self
     }
 
     /// D4: destructive action always sits last, with an optional disabled state.

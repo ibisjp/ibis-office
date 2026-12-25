@@ -157,6 +157,7 @@ pub struct BookRest {
     reading: Option<Reading>,
     end: Option<Result<BookRead, Error>>,
     package: Package,
+    source_sha256: [u8; 32],
 }
 
 impl BookRest {
@@ -257,7 +258,9 @@ impl BookRest {
             new_slides: Default::default(),
             new_charts: Default::default(),
             chart_data: Default::default(),
-            chart_workbook_ok: Default::default(),
+            chart_workbook_ok: Default::default(), made_rich: Default::default(),
+            source_sha256: self.source_sha256,
+            raw_markdown: None,
         };
         Ok((taken, source, broken))
     }
@@ -267,6 +270,7 @@ impl BookRest {
 /// `BookRest::finish` gives the real one), and the rest. A workbook that cannot be read so (one whose new charts read the cells of every
 /// sheet, `chartEx`) is read whole, with no rest.
 pub(crate) fn open_staged(data: Arc<[u8]>) -> Result<(super::Opened, Option<BookRest>), Error> {
+    let source_sha256 = super::sha256_bytes(&data);
     let package = Package::open(data.clone())?;
     let staging = Arc::new(Staging::default());
     let shared = staging.clone();
@@ -278,13 +282,13 @@ pub(crate) fn open_staged(data: Arc<[u8]>) -> Result<(super::Opened, Option<Book
     loop {
         if let Poll::Ready(end) = reading.as_mut().poll(&mut cx) {
             let (presentation, map, _) = end?;
-            let source = Source { kind: Kind::Workbook, package, from_text: false, baseline: presentation.clone(), map: SourceMap::Workbook(map), new_slides: Default::default(), new_charts: Default::default(), chart_data: Default::default(), chart_workbook_ok: Default::default() };
+            let source = Source { kind: Kind::Workbook, package, from_text: false, baseline: presentation.clone(), map: SourceMap::Workbook(map), new_slides: Default::default(), new_charts: Default::default(), chart_data: Default::default(), chart_workbook_ok: Default::default(), made_rich: Default::default(), source_sha256, raw_markdown: None };
             return Ok((super::Opened { presentation, source }, None));
         }
         let first = staging.lock().first.take();
         if let Some((presentation, map)) = first {
-            let source = Source { kind: Kind::Workbook, package: package.clone(), from_text: false, baseline: presentation.clone(), map: SourceMap::Workbook(map), new_slides: Default::default(), new_charts: Default::default(), chart_data: Default::default(), chart_workbook_ok: Default::default() };
-            let rest = BookRest { staging, reading: Some(reading), end: None, package };
+            let source = Source { kind: Kind::Workbook, package: package.clone(), from_text: false, baseline: presentation.clone(), map: SourceMap::Workbook(map), new_slides: Default::default(), new_charts: Default::default(), chart_data: Default::default(), chart_workbook_ok: Default::default(), made_rich: Default::default(), source_sha256, raw_markdown: None };
+            let rest = BookRest { staging, reading: Some(reading), end: None, package, source_sha256 };
             return Ok((super::Opened { presentation, source }, Some(rest)));
         }
     }

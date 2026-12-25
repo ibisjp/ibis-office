@@ -594,8 +594,8 @@ impl BaseEditor {
                     self.presentation().workbook.as_ref().and_then(|wb| {
                         wb.names.iter().find(|n| n.name.eq_ignore_ascii_case(name)).and_then(|dn| {
                             let trimmed = dn.formula.trim().trim_start_matches('=');
-                            let (sh_n, cell_part) = if let Some((s, c)) = trimmed.split_once('!') {
-                                (s.trim().trim_matches('\'').to_string(), c)
+                            let (sh_n, cell_part) = if let Some((s, c)) = trimmed.rsplit_once('!') {
+                                (ibis_calc::formula::unquote_sheet(s), c)
                             } else {
                                 (current.clone(), trimmed)
                             };
@@ -1201,8 +1201,8 @@ impl BaseEditor {
                     self.presentation().workbook.as_ref().and_then(|wb| {
                         wb.names.iter().find(|n| n.name.eq_ignore_ascii_case(name)).and_then(|dn| {
                             let trimmed = dn.formula.trim().trim_start_matches('=');
-                            let (sh_n, cell_part) = if let Some((s, c)) = trimmed.split_once('!') {
-                                (s.trim().trim_matches('\'').to_string(), c)
+                            let (sh_n, cell_part) = if let Some((s, c)) = trimmed.rsplit_once('!') {
+                                (ibis_calc::formula::unquote_sheet(s), c)
                             } else {
                                 (current.clone(), trimmed)
                             };

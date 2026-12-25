@@ -36,12 +36,10 @@ pub(crate) struct RunProps {
     pub(crate) east_asian: Option<String>,
     pub(crate) strike: Option<ibis_doc_model::Strike>,
     pub(crate) caps: Option<ibis_doc_model::Caps>,
-    /// The theme's Japanese font (`<a:font script="Jpan">`) when the East
-    /// Asian font is the theme's and the theme leaves it empty: PowerPoint
-    /// draws Japanese in it when the run's language is Japanese (`lang`),
-    /// and in ＭＳ ゴシック otherwise (the renderer's default; measured on its
-    /// PDF).
-    pub(crate) japanese: Option<String>,
+    /// The theme's East Asian faces when the East Asian font is the theme's (`+mn-ea`, `+mj-ea`): PowerPoint draws East Asian text of a run in
+    /// Japanese, Chinese or Korean (`lang`, `altLang`) in the face of that language's script, else `ea`, else its own (GitHub #491,
+    /// `EastAsianFaces::face`); a run in another language in `east_asian`.
+    pub(crate) theme_east_asian: Option<std::sync::Arc<crate::theme::EastAsianFaces>>,
     /// `lang`.
     pub(crate) lang: Option<String>,
     /// `a:rPr@altLang`, inherited like `lang`.
@@ -157,7 +155,11 @@ impl RunProps {
                     let typeface = attr(n, "typeface");
                     self.east_asian = typeface.and_then(|t| colors.theme().typeface(t)).or(self.east_asian.take());
                     if let Some(t) = typeface {
-                        self.japanese = colors.theme().empty_east_asian_japanese(t);
+                        self.theme_east_asian = match t {
+                            "+mn-ea" => Some(colors.theme().east_asian_faces(false)),
+                            "+mj-ea" => Some(colors.theme().east_asian_faces(true)),
+                            _ => None,
+                        };
                     }
                 }
                 "outerShdw" => {
@@ -251,9 +253,12 @@ impl RunProps {
     /// characters, otherwise the Latin one.
     pub(crate) fn font_for(&self, text: &str) -> Option<String> {
         let east_asian = text.chars().any(is_east_asian);
-        let japanese = ibis_doc_model::east_asian_language(self.lang.as_deref(), self.alt_lang.as_deref()) == ibis_doc_model::EastAsianLang::Japanese;
-        if east_asian && japanese && self.japanese.is_some() {
-            self.japanese.clone()
+        let script = || {
+            let of = |l: Option<&str>| l.and_then(crate::theme::east_asian_script);
+            of(self.lang.as_deref()).or_else(|| of(self.alt_lang.as_deref()))
+        };
+        if east_asian && let Some(faces) = &self.theme_east_asian && let Some(script) = script() {
+            Some(faces.face(script))
         } else if east_asian {
             self.east_asian.clone().or_else(|| self.latin.clone())
         } else {

@@ -64,6 +64,8 @@ const REVIEWED: &[&str] = &[
     "ibis-office-xlsx/src/sheet_ui.rs",
     "ibis-office-xlsx/src/sheet_view.rs",
     "ibis-office-xlsx/src/solver_panel.rs",
+    // Whether a cell has a formula (such a cell is not empty: the range a sort takes), never the text of it.
+    "ibis-office-xlsx/src/sort_range.rs",
     "ibis-office-xlsx/src/spelling_panel.rs",
     "ibis-office-xlsx/src/table_design.rs",
     "ibis-office-xlsx/src/table_edit.rs",
@@ -71,6 +73,9 @@ const REVIEWED: &[&str] = &[
     "ibis-office-xlsx/src/toolbar.rs",
     "ibis-office-xlsx/src/trace.rs",
     "ibis-office-xlsx/src/validation.rs",
+    // The macros' bridge (#252): the snapshot a macro reads gives each cell's formula through `Sheet::visible_formula` (a hidden one is left out), the
+    // defined names' formulas (the workbook's), and the formulas a macro writes go in as edits.
+    "ibis-office-xlsx/src/vba_bridge.rs",
 ];
 
 fn rust_files(dir: &Path, out: &mut Vec<PathBuf>) {

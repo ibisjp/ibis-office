@@ -304,9 +304,11 @@ fn touch_down_is_active() {
     let _restore = Restore;
     let _probe = probe::Probe::new();
     probe::dry_run(true);
-    let (mut counted, mut hover_like, mut faint): (usize, Vec<String>, Vec<String>) = (0, Vec::new(), Vec::new());
+    // The window's own buttons (Windows, Linux) are seen on a Mac too.
+    let _controls = crate::shell::chrome::scenario_client_window_controls();
     let mut nothing: Vec<String> = Vec::new();
     let mut deltas: Vec<i32> = Vec::new();
+    let (mut counted, mut hover_like, mut faint): (usize, Vec<String>, Vec<String>) = (0, Vec::new(), Vec::new());
     for source in ["test/editing/docx-report.docx", "test/editing/xlsx-sales.xlsx", "test/editing/pptx-plan.pptx"] {
         let mut s = touch_scenario(source, 402.);
         for id in probe::all() {
@@ -359,6 +361,8 @@ fn touch_down_is_active() {
 
 /// B4-03-01 and -02 for the lines of a menu: the colour of a line a finger is down on is not the one the mouse's hover gives, and is at least `LEAST_PRESS_DELTA` from the line's own background.
 fn touch_down_on_a_line() {
+    // #459: a desktop (Windows, macOS, Linux) keeps its bars on top whatever its input; the bars at the bottom of a narrow window are a phone's or a tablet's (iOS, Android).
+    let _phone = crate::shell::mobile_os::ForcedMobileOs::new();
     let _restore = Restore;
     let _probe = probe::Probe::new();
     probe::dry_run(true);

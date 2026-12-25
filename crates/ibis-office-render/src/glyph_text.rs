@@ -17,7 +17,7 @@ type Key = (usize, u32, u32, u32);
 
 // Per thread, not for the process: a PDF is written and the text it paints is painted on one thread, and two PDFs being written at once (the tests run in parallel)
 // must not stop or clear each other's noting (a writer that is finished set the flag off under another's feet, and the other's blank characters were skipped).
-thread_local! {
+ibis_tls::thread_local! {
     static RECORDING: Cell<bool> = const { Cell::new(false) };
     static NOTED: RefCell<Option<HashMap<Key, char>>> = const { RefCell::new(None) };
 }

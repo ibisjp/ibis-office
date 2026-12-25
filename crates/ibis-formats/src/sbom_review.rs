@@ -525,7 +525,7 @@ pub(crate) fn write_dynamic_workbook(
     };
     use std::sync::Arc;
 
-    let blank = crate::blank_file(crate::Kind::Workbook).map_err(|e| e.to_string())?;
+    let blank = crate::csv::workbook_for_import().map_err(|e| e.to_string())?;
     let mut opened = crate::open(blank).map_err(|e| e.to_string())?;
     let book = &mut opened.presentation;
     let template = ibis_doc_model::sheet_calc::sheet_of_slide(&book.slides[0])

@@ -419,6 +419,25 @@ impl BaseEditor {
         }
     }
 
+    /// A move dragged with the copy key (#478): copies of the shapes carried, each at the frame the drag shows (`moved`), the originals where they were;
+    /// one step of undo, and the copies are what is selected (Word, Excel and PowerPoint). Whether any was copied.
+    pub fn drop_copies(&mut self, moved: &[(ShapeId, EmuRect)], cx: &mut Context<Self>) -> bool {
+        let shapes: Vec<Shape> = moved.iter().filter_map(|(id, _)| self.slide().shape(*id).cloned()).collect();
+        if shapes.is_empty() || !Self::can_copy_shapes(&shapes) {
+            return false;
+        }
+        let shape_ids: Vec<ShapeId> = shapes.iter().map(|s| s.id).collect();
+        let groups = Self::extract_groups_for_shapes(&self.slide().groups, &shape_ids);
+        let (mut copies, id_map, copied_groups) = self.copies_with_groups(&shapes, &groups, 0);
+        for copy in &mut copies {
+            if let Some((_, frame)) = moved.iter().find(|(id, _)| id_map.get(id) == Some(&copy.id)) {
+                copy.frame = *frame;
+            }
+        }
+        self.insert_copies(copies, copied_groups, cx);
+        true
+    }
+
     /// 複製（⌘D）: copies of the selection just below and to the right.
     pub fn duplicate_selected(&mut self, cx: &mut Context<Self>) {
         let shapes: Vec<Shape> = self.selected_shapes().into_iter().cloned().collect();
@@ -790,6 +809,9 @@ impl BaseEditor {
             log::warn!("{name}: invalid or unsupported picture");
             return None;
         };
+        // A photo's EXIF tag turns it (K0303): placed as it is seen.
+        let turn = ibis_formats::photo::PhotoTurn::of(format, &data);
+        let (w, h) = turn.sides((w, h));
         let img_aspect = w as f64 / h as f64;
         let placeholder = self.empty_content_placeholder_for("pic");
         let (replaced, frame) = match placeholder {
@@ -820,7 +842,8 @@ impl BaseEditor {
         self.resources.add_picture(media, format, &data);
         let id = self.document.ids().new_shape_id();
         let picture = ibis_doc_model::Picture { media, crop: Default::default(), stroke: None, corner: 0, duotone: None, clear: None, luminance: None, clip: None, alt_text: Default::default(), decorative: false, name: name.to_string(), shadow: None, reflection: None, soft_edge: None, geometry: None, effects: Default::default(), tile: None, fill_rect: None, artistic_effect: None };
-        let shape = Shape::new(id, frame, ShapeKind::Picture(picture));
+        let mut shape = Shape::new(id, frame, ShapeKind::Picture(picture));
+        turn.turn(&mut shape);
         let slide = self.current_slide;
         let mut commands = Vec::new();
         if let Some(old) = replaced {
@@ -941,9 +964,9 @@ impl BaseEditor {
     pub fn crop_selected_pictures_to_geometry(&mut self, geometry: Option<ibis_doc_model::Geometry>, cx: &mut Context<Self>) {
         let commands = self.selected_shapes().into_iter().filter_map(|shape| {
             let ShapeKind::Picture(picture) = &shape.kind else { return None };
-            if picture.geometry == geometry { return None; }
+            if picture.cut_to() == geometry { return None; }
             let mut picture = picture.clone();
-            picture.geometry = geometry.clone();
+            picture.cut(geometry.clone());
             Some(Command::SetShapeKind { slide: self.current_slide, shape: shape.id, kind: Box::new(ShapeKind::Picture(picture)) })
         }).collect();
         self.run(commands, cx);
@@ -951,14 +974,7 @@ impl BaseEditor {
 
     /// Crop selected pictures to a rounded-corner shape (corner in 100,000ths of shorter side; 0 for square).
     pub fn crop_selected_pictures_corner(&mut self, corner: u32, cx: &mut Context<Self>) {
-        let commands = self.selected_shapes().into_iter().filter_map(|shape| {
-            let ShapeKind::Picture(picture) = &shape.kind else { return None };
-            if picture.corner == corner { return None; }
-            let mut picture = picture.clone();
-            picture.corner = corner;
-            Some(Command::SetShapeKind { slide: self.current_slide, shape: shape.id, kind: Box::new(ShapeKind::Picture(picture)) })
-        }).collect();
-        self.run(commands, cx);
+        self.crop_selected_pictures_to_geometry((corner > 0).then_some(ibis_doc_model::Geometry::RoundRect { radius: corner }), cx);
     }
 
     /// Recolour selected pictures with a two-colour duotone effect (dark, light).
@@ -1148,11 +1164,6 @@ impl BaseEditor {
     /// 読み取り専用を推奨する設定になっているか（PowerPoint の「読み取り専用を推奨する」）。
     pub fn is_pptx_read_only_recommended(&self) -> bool {
         self.presentation().read_only_recommended
-    }
-
-    /// 読み取り専用推奨の情報バーで「編集を有効にする」を押したか。
-    pub fn is_pptx_read_only_dismissed(&self) -> bool {
-        self.uses_shape_edit() && self.shape_edit.read_only_dismissed
     }
 
     /// Whether ibisOffice's own features PowerPoint does not have are on for this file (`SetIbisExtensions`).
