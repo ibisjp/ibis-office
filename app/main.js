@@ -2,7 +2,7 @@
 // Copyright (c) ibis inc.
 // Additional terms under AGPL-3.0 section 7(b): see NOTICE.
 // Boots the wasm editor. `pkg/` is produced by scripts/build-web.sh.
-import init, { run, set_embed_options, set_font_prompt, set_host_mode, host_load, host_set_read_only, host_notify, host_snapshot, host_snapshot_name, host_editor_ready, set_language_loader, language_code, provide_language_table, } from './pkg/ibis_office_app.js';
+import init, { run, set_embed_options, set_font_prompt, set_host_mode, host_load, host_set_read_only, host_notify, host_snapshot, host_snapshot_name, host_editor_ready, host_list_command_categories, host_list_commands, host_run_command, host_new_document, host_open_bytes, host_set_range, host_get_range_tsv, host_get_range, host_insert_chart, host_add_slide, host_insert_picture, host_export_bytes, set_language_loader, language_code, provide_language_table, } from './pkg/ibis_office_app.js';
 import * as wasmApi from './pkg/ibis_office_app.js';
 import { installHostLoader, resolveOptionUrls, waitForEditor } from './host-loader.js';
 import { APP_VERSION } from './build-info.js';
@@ -354,6 +354,11 @@ async function fontsInstalled() {
     const values = (await idbGet(store.getAll()));
     // (The resources kept beside the fonts, `resource/<kind>/<file>`: transition sounds, `shell/resource_list.rs`, are not fonts.)
     return keys.map((file, i) => ({ file, size: values[i].size })).filter((f) => !f.file.startsWith('resource/'));
+}
+async function idbKeys() {
+    const db = await fontsDb();
+    const store = db.transaction('fonts', 'readonly').objectStore('fonts');
+    return (await idbGet(store.getAllKeys()));
 }
 async function fontDownload(file, url, size) {
     const response = await fetch(url);
@@ -745,6 +750,7 @@ window.ibisOfficeSubsetFetch = (fontId, key) => {
     return subsetLoader.fetchBlock(fontId, key);
 };
 window.ibisOfficeFontsInstalled = fontsInstalled;
+window.ibisOfficeIdbKeys = idbKeys;
 window.ibisOfficeFontDownload = fontDownload;
 window.ibisOfficeFontsLoad = fontsLoad;
 window.ibisOfficeFontLoadOne = fontLoadOne;
@@ -908,6 +914,21 @@ else {
                 snapshot: async () => {
                     const bytes = host_snapshot();
                     return { name: host_snapshot_name(), bytes: bytes.slice().buffer };
+                },
+                listCommandCategories: async () => JSON.parse(host_list_command_categories()),
+                listCommands: async (category) => JSON.parse(host_list_commands(category)),
+                runCommand: async (name, argsJson) => JSON.parse(host_run_command(name, argsJson)),
+                newDocument: async (kind, name) => host_new_document(kind, name),
+                openBytes: async (name, bytes) => host_open_bytes(name, new Uint8Array(bytes)),
+                setRange: async (sheet, ref, values) => JSON.parse(host_set_range(sheet, ref, JSON.stringify(values))),
+                getRangeTsv: async (sheet, ref, format) => host_get_range_tsv(sheet, ref, format),
+                getRange: async (sheet, ref, format) => JSON.parse(host_get_range(sheet, ref, format)),
+                insertChart: async (args) => JSON.parse(host_insert_chart(JSON.stringify(args))),
+                addSlide: async (args) => JSON.parse(host_add_slide(JSON.stringify(args ?? {}))),
+                insertPicture: async (bytes, args) => JSON.parse(host_insert_picture(new Uint8Array(bytes), JSON.stringify(args ?? {}))),
+                exportBytes: async (kind) => {
+                    const out = (await host_export_bytes(kind));
+                    return { name: out.name, bytes: out.bytes.slice().buffer };
                 },
             });
             hostSession.event({ type: 'ready' });

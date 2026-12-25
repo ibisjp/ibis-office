@@ -367,7 +367,7 @@ docx.toolbar.subtitle	Alt Başlık
 docx.toolbar.heading-1	Başlık 1
 docx.toolbar.heading-2	Başlık 2
 docx.toolbar.heading-3	Başlık 3
-docx.toolbar.automatic-black	Otomatik (Siyah)
+docx.toolbar.automatic-color	Otomatik
 docx.toolbar.bright-green	Parlak Yeşil
 docx.toolbar.pink	Pembe
 docx.toolbar.gray-25-percent	Gri %25
@@ -845,6 +845,7 @@ docx.design.theme-fonts.arial	Arial
 docx.design.theme-fonts.times	Times New Roman
 docx.design.theme-fonts.century-gothic	Century Gothic
 docx.design.theme-fonts.meiryo	Meiryo
+docx.design.theme-fonts.customize	Yazı Tiplerini Özelleştir…
 docx.design.set-as-default	Varsayılan Olarak Ayarla
 docx.design.set-as-default.done	Geçerli stiller ve tema, yeni belgeler için varsayılan olarak ayarlandı.
 docx.toolbar.right-left-text-direction	Sağdan sola metin yönü
@@ -921,9 +922,6 @@ docx.read-only-recommended	Salt Okunur Önerilir
 docx.infobar.final.title	Son Olarak İşaretlendi
 docx.infobar.final.message	Bir yazar, düzenlemeyi önlemek için bu belgeyi son olarak işaretledi.
 docx.infobar.final.edit-anyway	Yine de Düzenle
-docx.infobar.readonly.title	Salt Okunur Önerilir
-docx.infobar.readonly.message	Değişiklik yapmanız gerekmiyorsa yazar bu belgeyi salt okunur olarak açmanızı öneriyor.
-docx.infobar.readonly.enable-editing	Düzenlemeyi Etkinleştir
 docx.infobar.readmode.title	Okuma Modu
 docx.infobar.readmode.message	Belge salt okunur modda görüntüleniyor.
 docx.infobar.readmode.exit	Yazdırma Düzenine Dön
@@ -2462,6 +2460,15 @@ docx.borders-shading.table	Tablo
 docx.borders-shading.paragraph	Paragraf
 docx.ruby-panel.help-mouse	Önizlemede ana metni seçin ve sağ tıklayarak birleştirin. Kırmızı dikey çizgi görünürken sağ tıklayarak bölebilirsiniz.
 docx.ruby-panel.help-touch	Önizlemede ana metni seçin ve uzun basarak birleştirin. Kırmızı dikey çizgi görünürken uzun basarak bölebilirsiniz.
+docx.export-fhir-json	HL7 FHIR belgesi (.json)…
+docx.fhir-exported	HL7 FHIR Bundle dışa aktarıldı: {path}
+docx.white-space.hide-tooltip	Boş alanı gizlemek için çift tıklayın
+docx.white-space.show-tooltip	Boş alanı göstermek için çift tıklayın
+docx.shape.cannot-group-chart	Grafik diğer şekillerle gruplandırılamaz
+docx.find.text-boxes-not-recorded	Değişiklikler izlenirken metin kutularındaki metin değiştirilemez. Değişiklik izlemeyi kapatıp yeniden deneyin.
+docx.table.sort-merged	Bazı hücreleri birleştirilmiş olduğundan bu satırlar sıralanamıyor. Dikey olarak birleştirilmiş hücreleri bölün.
+docx.text-box.table-rows-stay	Metin kutusundaki bir tablonun satırları ve hücreleri metin düzenlenerek değiştirilemez
+docx.controls-made-rich	Kaydedildi. Bu yalnızca metin denetimleri izin verilmeyen öğeler (örneğin bir bağlantı) içerdiği için zengin metne dönüştürüldü: {controls}
 # ibisOffice UI text (Turkish): fix. Key<TAB>text (shell/i18n.rs).
 fix.dedupe-edit.my-data-has-headers	Verilerimin üstbilgisi var: Açık
 fix.dedupe-edit.my-data-has-headers-off	Verilerimin üstbilgisi var: Kapalı
@@ -2650,6 +2657,7 @@ fix.help-panels.sample	ÖRNEK
 fix.help-panels.urgent	ACİL
 fix.help-panels.silver	Gümüş
 docx.style.new	Yeni Stil…
+docx.style.menu	Stil Menüsü
 fix.style-new.new-style	Yeni Stil
 fix.style-new.paragraph	Paragraf
 fix.style-new.style-based	Şu stile dayalı
@@ -2677,8 +2685,11 @@ fix.symbols.circled-numbers-units	Daireli Sayılar ve Birimler
 fix.symbols.symbols-special-characters	Simgeler ve Özel Karakterler
 about.version	Sürüm {version}
 about.license	AGPL-3.0-only veya ticari lisans altında sağlanır.
+about.privacy	Gizlilik Politikası
 about.hwp-spec-credit	HWP içe aktarımı Hancom'un yayımladığı belirtimlere dayanır.
 about.update-available	Yeni bir sürüm mevcut.
+about.downloaded-licenses	İndirilen öğelerin lisansları
+about.licenses	Birlikte Gelen Bileşenlerin Lisansları
 fix.picture-panel.rotate-flip	Döndür ve Çevir
 fix.picture-panel.rotate-left-90	Sola 90° döndür
 fix.picture-panel.rotate-right-90	Sağa 90° döndür
@@ -2939,6 +2950,7 @@ fix.update.no	Hayır
 fix.update.failed	ibisOffice güncellenemedi.
 fix.update.failed.detail	Lütfen indirme sayfasından yeniden indirip kurun: {url}
 fix.update.translocated.detail	ibisOffice.app'i Uygulamalar klasörüne taşıyıp yeniden açın; bundan sonra kendini otomatik güncelleyebilir.
+fix.update.not-writable.detail	Yazma izniniz yok. Lütfen yöneticinize başvurun.
 fix.update.setting	Başlangıçta güncellemeleri denetle
 fix.update.setting.note	Daha yeni bir sürüm varsa ibisOffice indirir ve güncellemek isteyip istemediğinizi sorar.
 fix.update.log-path	Güncelleme günlüğü: {log}
@@ -3228,7 +3240,7 @@ medical.pii.detail.comments#other	{count} açıklama içeriyor
 medical.pii.detail.hidden-sheet	Gizli bir çalışma sayfası içeriyor
 medical.pii.detail.personal-number	Individual Number (My Number) biçiminde 12 haneli dizi bulundu
 medical.pii.detail.patient-id	Hasta kimliği veya sigortalı kişi numarası içeren metin bulundu
-# scripts/gen-menu-layout.py TARAFINDAN ÜRETİLDİ: menülerin henüz yapılmamış tasarım satırları (gri gösterilir; tasarımın sözcükleri ve bir not ile).
+# K0283: the words of the menu lines not made yet (menu-layout/*.tsv names their keys; scripts/lint-menu-layout.py checks both ways) and of the groups the menus add. Edit here.
 menu.planned.doc.file.1	Son Dosyaları Temizle (geliştirme aşamasında)
 menu.planned.doc.file.2	Başlangıç Penceresi (geliştirme aşamasında)
 menu.planned.doc.file.3	PDF (.pdf) (geliştirme aşamasında)
@@ -3246,34 +3258,22 @@ menu.planned.doc.insert.2	Metni Tabloya Dönüştür (Sekmeler) (geliştirme aş
 menu.planned.doc.insert.3	Excel Çalışma Sayfası (geliştirme aşamasında)
 menu.planned.doc.insert.4	3B Modeller… (geliştirme aşamasında)
 menu.planned.doc.insert.5	Ekran Görüntüsü (geliştirme aşamasında)
-menu.planned.doc.insert.6	Şekil (geliştirme aşamasında)
-menu.planned.doc.insert.7	Yeni Çizim Tuvali (geliştirme aşamasında)
-menu.planned.doc.insert.8	Üst Bilgi… (geliştirme aşamasında)
-menu.planned.doc.insert.9	Alt Bilgi… (geliştirme aşamasında)
-menu.planned.doc.insert.10	Metin Kutusu (geliştirme aşamasında)
-menu.planned.doc.insert.11	Dikey Metin Kutusu (geliştirme aşamasında)
 menu.planned.doc.insert.12	Nesne… (geliştirme aşamasında)
-menu.planned.doc.insert.13	Yerleşik Denklemler (geliştirme aşamasında)
 menu.planned.doc.insert.14	Yeni Denklem Ekle (geliştirme aşamasında)
 menu.planned.doc.insert.15	Mürekkep Denklem (geliştirme aşamasında)
-menu.planned.doc.insert.16	Yinelenen Bölüm (geliştirme aşamasında)
 menu.planned.doc.insert.17	Denetimleri Grupla (geliştirme aşamasında)
 menu.planned.doc.design.1	Temalar (geliştirme aşamasında)
-menu.planned.doc.layout.1	Kenar Boşlukları: Normal (geliştirme aşamasında)
 menu.planned.doc.layout.2	Dar (geliştirme aşamasında)
 menu.planned.doc.layout.3	Orta (geliştirme aşamasında)
-menu.planned.doc.layout.4	Kenar Boşlukları: Geniş (geliştirme aşamasında)
 menu.planned.doc.layout.5	Sayfa Yapısı… (geliştirme aşamasında)
 menu.planned.doc.layout.6	Dikey (geliştirme aşamasında)
 menu.planned.doc.layout.7	Letter (geliştirme aşamasında)
 menu.planned.doc.layout.8	Otomatik Kelime Bölme Yapma (geliştirme aşamasında)
 menu.planned.doc.layout.9	El Yazısı Kağıdı Ayarları… (geliştirme aşamasında)
-menu.planned.doc.layout.10	Paragraf Ayrıntıları… (geliştirme aşamasında)
 menu.planned.doc.references.1	Yerleşik 1 (geliştirme aşamasında)
 menu.planned.doc.references.2	Yerleşik 2 (geliştirme aşamasında)
 menu.planned.doc.references.3	İçindekiler Tablosu (geliştirme aşamasında)
 menu.planned.doc.references.4	İçindekiler Tablosunu Kaldır (geliştirme aşamasında)
-menu.planned.doc.references.5	Dipnot Ekle (geliştirme aşamasında)
 menu.planned.doc.references.6	Sonraki Son Not (geliştirme aşamasında)
 menu.planned.doc.references.7	Önceki Son Not (geliştirme aşamasında)
 menu.planned.doc.references.8	Yeni Kaynak Ekle… (geliştirme aşamasında)
@@ -3286,29 +3286,20 @@ menu.planned.doc.mailings.2	Etiketler… (geliştirme aşamasında)
 menu.planned.doc.mailings.3	Alıcıları Seç… (geliştirme aşamasında)
 menu.planned.doc.mailings.4	Birleştirme Alanı Ekle (geliştirme aşamasında)
 menu.planned.doc.mailings.5	Sonuçları Önizle (geliştirme aşamasında)
-menu.planned.doc.mailings.6	Birleştirilmiş Belgeleri Yazdır… (geliştirme aşamasında)
 menu.planned.doc.review.1	Özel Sözlükler… (geliştirme aşamasında)
-menu.planned.doc.review.2	Belgeyi Denetle… (geliştirme aşamasında)
 menu.planned.doc.review.3	Varsayılan Dil Olarak Ayarla… (geliştirme aşamasında)
 menu.planned.doc.review.4	İngilizce (Amerika Birleşik Devletleri) (geliştirme aşamasında)
 menu.planned.doc.review.5	Dil (geliştirme aşamasında)
 menu.planned.doc.review.6	Açıklamayı Sil (geliştirme aşamasında)
-menu.planned.doc.review.7	Basit İşaretleme (geliştirme aşamasında)
-menu.planned.doc.review.8	Tüm İşaretleme (geliştirme aşamasında)
-menu.planned.doc.review.9	Özgün (geliştirme aşamasında)
 menu.planned.doc.review.10	Değişiklik İşaretlerini Göster (geliştirme aşamasında)
 menu.planned.doc.review.11	Seçili Değişikliği Kabul Et (geliştirme aşamasında)
 menu.planned.doc.review.12	Seçili Değişikliği Reddet (geliştirme aşamasında)
 menu.planned.doc.review.13	Önceki Değişiklik (geliştirme aşamasında)
 menu.planned.doc.review.14	Sonraki Değişiklik (geliştirme aşamasında)
 menu.planned.doc.review.15	Belgeleri Karşılaştır… (geliştirme aşamasında)
-menu.planned.doc.review.16	Belgeleri Birleştir… (geliştirme aşamasında)
 menu.planned.doc.review.17	Yazarları Engelle (geliştirme aşamasında)
 menu.planned.doc.review.18	Mürekkebi Gizle (geliştirme aşamasında)
-menu.planned.doc.view.1	İnceleme (geliştirme aşamasında)
 menu.planned.doc.window.1	Yan Yana Görüntüle (geliştirme aşamasında)
-menu.planned.doc.window.2	Eş Zamanlı Kaydırma (geliştirme aşamasında)
-menu.planned.doc.window.3	Pencere Konumunu Sıfırla (geliştirme aşamasında)
 menu.planned.sheet.file.1	Son Dosyaları Temizle (geliştirme aşamasında)
 menu.planned.sheet.file.2	PDF (.pdf) (geliştirme aşamasında)
 menu.planned.sheet.file.3	CSV UTF-8 (.csv, Geçerli Sayfa) (geliştirme aşamasında)
@@ -3316,7 +3307,6 @@ menu.planned.sheet.file.4	Metin TSV (.tsv, Geçerli Sayfa) (geliştirme aşamas�
 menu.planned.sheet.file.5	Microsoft Excel'de Aç (geliştirme aşamasında)
 menu.planned.sheet.file.6	Sayfayı Koru… (geliştirme aşamasında)
 menu.planned.sheet.file.7	Çalışma Kitabını Koru… (geliştirme aşamasında)
-menu.planned.sheet.file.8	Otomatik Kurtarma Ayarları… (geliştirme aşamasında)
 menu.planned.sheet.file.9	Yedekleme ve Kaydetme Ayarları… (geliştirme aşamasında)
 menu.planned.sheet.file.10	Denklem Seçenekleri… (geliştirme aşamasında)
 menu.planned.sheet.file.11	Uyumluluk Seçenekleri… (geliştirme aşamasında)
@@ -3324,15 +3314,12 @@ menu.planned.sheet.edit.1	Nesneleri Seç (geliştirme aşamasında)
 menu.planned.sheet.edit.2	İçeriği Temizle (geliştirme aşamasında)
 menu.planned.sheet.edit.3	Satır Yüksekliğini Otomatik Sığdır (geliştirme aşamasında)
 menu.planned.sheet.edit.4	Sütun Genişliğini Otomatik Sığdır (geliştirme aşamasında)
-menu.planned.sheet.edit.5	Satırları Gizle (geliştirme aşamasında)
-menu.planned.sheet.edit.6	Sütunları Gizle (geliştirme aşamasında)
 menu.planned.sheet.edit.7	Sayfayı Göster (geliştirme aşamasında)
 menu.planned.sheet.edit.8	Sekme Rengi (geliştirme aşamasında)
 menu.planned.sheet.edit.9	Sayfayı Sil (geliştirme aşamasında)
 menu.planned.sheet.insert.1	Birleştir (geliştirme aşamasında)
 menu.planned.sheet.insert.2	Hücrelerin Üzerine Yerleştir (geliştirme aşamasında)
 menu.planned.sheet.insert.3	Simgeler… (geliştirme aşamasında)
-menu.planned.sheet.insert.4	Şekil (geliştirme aşamasında)
 menu.planned.sheet.insert.5	Denklem (geliştirme aşamasında)
 menu.planned.sheet.insert.6	Nesne… (geliştirme aşamasında)
 menu.planned.sheet.pagelayout.1	A4 (210 x 297 mm) (geliştirme aşamasında)
@@ -3342,24 +3329,14 @@ menu.planned.sheet.pagelayout.4	Letter (geliştirme aşamasında)
 menu.planned.sheet.pagelayout.5	Sayfa Sonunu Kaldır (geliştirme aşamasında)
 menu.planned.sheet.pagelayout.6	Tüm Sayfa Sonlarını Sıfırla (geliştirme aşamasında)
 menu.planned.sheet.pagelayout.7	Arka Plan… (geliştirme aşamasında)
-menu.planned.sheet.pagelayout.8	Göster (geliştirme aşamasında)
 menu.planned.sheet.pagelayout.9	Yazdır (geliştirme aşamasında)
 menu.planned.sheet.pagelayout.10	Göster (geliştirme aşamasında)
 menu.planned.sheet.pagelayout.11	Yazdır (geliştirme aşamasında)
-menu.planned.sheet.formulas.1	Son Kullanılanlar (geliştirme aşamasında)
-menu.planned.sheet.formulas.2	Finansal (geliştirme aşamasında)
-menu.planned.sheet.formulas.3	Mantıksal İşlevler (geliştirme aşamasında)
-menu.planned.sheet.formulas.4	Metin (geliştirme aşamasında)
 menu.planned.sheet.formulas.5	Tarih/Saat (geliştirme aşamasında)
-menu.planned.sheet.formulas.6	Arama ve Başvuru (geliştirme aşamasında)
-menu.planned.sheet.formulas.7	Matematik ve Trigonometri (geliştirme aşamasında)
-menu.planned.sheet.formulas.8	Görüntülendiği Gibi Hassasiyet (geliştirme aşamasında)
 menu.planned.sheet.data.1	Web'den… (geliştirme aşamasında)
 menu.planned.sheet.data.2	Mevcut Bağlantılar (geliştirme aşamasında)
 menu.planned.sheet.data.3	PivotTable'ı Yenile (geliştirme aşamasında)
 menu.planned.sheet.data.4	Bağlantı Özellikleri… (geliştirme aşamasında)
-menu.planned.sheet.data.5	Aralığı Sırala (geliştirme aşamasında)
-menu.planned.sheet.data.6	Aralığı Sırala (Azalan) (geliştirme aşamasında)
 menu.planned.sheet.data.7	Geçersiz Verileri Daire İçine Al (geliştirme aşamasında)
 menu.planned.sheet.data.8	Doğrulama Dairelerini Temizle (geliştirme aşamasında)
 menu.planned.sheet.review.1	Çalışma Kitabı İstatistikleri (geliştirme aşamasında)
@@ -3371,10 +3348,6 @@ menu.planned.sheet.review.6	Açıklamaya Dönüştür (geliştirme aşamasında)
 menu.planned.sheet.view.1	Birden Çok Sayfa (geliştirme aşamasında)
 menu.planned.sheet.view.2	Sayfa Genişliği (geliştirme aşamasında)
 menu.planned.sheet.window.1	Yan Yana Görüntüle (geliştirme aşamasında)
-menu.planned.sheet.window.2	Eş Zamanlı Kaydırma (geliştirme aşamasında)
-menu.planned.sheet.window.3	Pencere Konumunu Sıfırla (geliştirme aşamasında)
-menu.planned.sheet.window.4	Pencereyi Gizle (geliştirme aşamasında)
-menu.planned.sheet.window.5	Pencereyi Göster… (geliştirme aşamasında)
 menu.planned.slide.file.1	Son Dosyaları Temizle (geliştirme aşamasında)
 menu.planned.slide.file.2	PDF (.pdf) (geliştirme aşamasında)
 menu.planned.slide.file.3	Geçerli Slaydı Resim Olarak Dışa Aktar… (geliştirme aşamasında)
@@ -3386,31 +3359,21 @@ menu.planned.slide.file.8	Yazı Tiplerini Dosyaya Göm… (geliştirme aşaması
 menu.planned.slide.file.9	Uyumluluk Seçenekleri… (geliştirme aşamasında)
 menu.planned.slide.edit.1	Kaynak Biçimlendirmesini Koru (geliştirme aşamasında)
 menu.planned.slide.edit.2	Yapıştır ve Stili Eşleştir (geliştirme aşamasında)
-menu.planned.slide.edit.3	Düz Metin Olarak Yapıştır (geliştirme aşamasında)
 menu.planned.slide.edit.4	Özel Yapıştır… (geliştirme aşamasında)
 menu.planned.slide.edit.5	Nesneleri Seç (geliştirme aşamasında)
 menu.planned.slide.edit.6	Benzer Biçimli Nesneleri Seç (geliştirme aşamasında)
-menu.planned.slide.edit.7	Slaytı Çoğalt (geliştirme aşamasında)
-menu.planned.slide.edit.8	Slaytı Sil (geliştirme aşamasında)
 menu.planned.slide.edit.9	Düzen Uygula (geliştirme aşamasında)
-menu.planned.slide.edit.10	Slaytı Sıfırla (geliştirme aşamasında)
 menu.planned.slide.insert.1	Slaytları Yeniden Kullan… (geliştirme aşamasında)
 menu.planned.slide.insert.2	5×3 Tablo (geliştirme aşamasında)
 menu.planned.slide.insert.3	Tablo Ekle… (geliştirme aşamasında)
 menu.planned.slide.insert.4	Kenarlık Çiz (geliştirme aşamasında)
 menu.planned.slide.insert.5	Excel Çalışma Sayfası (geliştirme aşamasında)
-menu.planned.slide.insert.6	Bilgisayardan Yükle (geliştirme aşamasında)
-menu.planned.slide.insert.7	Şekil (geliştirme aşamasında)
-menu.planned.slide.insert.8	Eylem Düğmeleri (geliştirme aşamasında)
 menu.planned.slide.insert.9	Eylem… (geliştirme aşamasında)
 menu.planned.slide.insert.10	Tarih ve Saat… (geliştirme aşamasında)
 menu.planned.slide.insert.11	Slayt Numarası (geliştirme aşamasında)
 menu.planned.slide.insert.12	Ses Kaydet… (geliştirme aşamasında)
-menu.planned.slide.design.1	Tema Renk Paleti (geliştirme aşamasında)
 menu.planned.slide.design.2	Tema Renkleri ve Yazı Tipleri… (geliştirme aşamasında)
-menu.planned.slide.design.3	Tema Efektleri (geliştirme aşamasında)
 menu.planned.slide.design.4	Arka Plan Stilleri (geliştirme aşamasında)
-menu.planned.slide.design.5	Özel Slayt Boyutu… (geliştirme aşamasında)
 menu.planned.slide.review.1	Açıklamayı Sil (geliştirme aşamasında)
 menu.planned.slide.review.2	Önceki Açıklama (geliştirme aşamasında)
 menu.planned.slide.review.3	Sonraki Açıklama (geliştirme aşamasında)
@@ -3421,7 +3384,6 @@ menu.planned.slide.review.7	Önceki Değişiklik (geliştirme aşamasında)
 menu.planned.slide.review.8	Sonraki Değişiklik (geliştirme aşamasında)
 menu.planned.slide.review.9	İncelemeyi Bitir (geliştirme aşamasında)
 menu.planned.slide.review.10	Mürekkebi Gizle (geliştirme aşamasında)
-menu.planned.slide.view.1	Not Sayfası (geliştirme aşamasında)
 menu.planned.slide.view.2	Cetvel (geliştirme aşamasında)
 menu.planned.slide.view.3	Kılavuzlar (geliştirme aşamasında)
 menu.planned.slide.view.4	Dikey Kılavuz Ekle (geliştirme aşamasında)
@@ -4370,6 +4332,7 @@ pptx.timing-panel.transition-timing-slide-index	Slayt {index} geçiş zamanlamas
 pptx.copy-slide	Slaytı Kopyala
 pptx.cut-slide	Slaytı Kes
 pptx.paste-slide	Slaytı Yapıştır
+pptx.paste-picture	Resim
 xlsx.new-note	Yeni Not
 xlsx.note-edit	Notu Düzenle
 xlsx.note-delete	Notu Sil
@@ -4535,6 +4498,16 @@ pptx.theme-panel.heading-font-latin	Başlık Yazı Tipi (Latin)
 pptx.theme-panel.heading-font-east-asian	Başlık Yazı Tipi (Doğu Asya)
 pptx.theme-panel.body-font-latin	Gövde Yazı Tipi (Latin)
 pptx.theme-panel.body-font-east-asian	Gövde Yazı Tipi (Doğu Asya)
+pptx.theme-panel.heading-font-complex	Başlık Yazı Tipi (Karmaşık Betik)
+pptx.theme-panel.body-font-complex	Gövde Yazı Tipi (Karmaşık Betik)
+pptx.theme-fonts	Tema Yazı Tipleri
+pptx.theme-fonts.office	Office (Aptos)
+pptx.theme-fonts.calibri	Office 2007-2022 (Calibri)
+pptx.theme-fonts.arial	Arial
+pptx.theme-fonts.times	Times New Roman
+pptx.theme-fonts.century-gothic	Century Gothic
+pptx.theme-fonts.meiryo	Meiryo
+pptx.theme-fonts.customize	Yazı Tiplerini Özelleştir…
 pptx.theme-panel.theme-colors-fonts	Tema Renkleri ve Yazı Tipleri
 chart.type.column	Kümelenmiş Sütun
 chart.type.column-stacked	Yığılmış Sütun
@@ -4757,9 +4730,6 @@ pptx.infobar.final.edit-anyway	Yine de Düzenle
 pptx.infobar.legacy.title	[Uyumluluk Modu] (PowerPoint 97-2003)
 pptx.infobar.legacy.message	Bu sunu eski biçimde (Uyumluluk Modu) açıldı. Tüm yeni özellikleri kullanmak için geçerli biçime dönüştürün.
 pptx.infobar.legacy.convert	En Son Biçime Dönüştür
-pptx.infobar.readonly.title	Salt Okunur Önerilir
-pptx.infobar.readonly.message	Değişiklik yapmanız gerekmiyorsa yazar bu sunuyu salt okunur olarak açmanızı öneriyor.
-pptx.infobar.readonly.enable-editing	Düzenlemeyi Etkinleştir
 pptx.properties-panel.presentation-properties	Sunu Özellikleri
 pptx.properties-panel.slides	Slaytlar
 pptx.properties-panel.shapes	Şekiller
@@ -6882,6 +6852,17 @@ file.cannot-write	{path} konumuna yazılamıyor: {error}
 file.save-failed	Kaydedilemedi: {error}
 file.save-failed-dialog	Dosya kaydedilemedi.
 file.save-failed-detail	Ayrıntılar: {error}
+file.change-not-saved-yet	Bu belgede henüz kaydedilemeyen bir öğe var. ({error})
+file.change-not-saved-yet.undo	Bu değişiklik henüz kaydedilemiyor. Belgeyi kaydetmek için değişikliği geri alın. ({error})
+file.original.lost	Özgün dosyanın konumu artık bilinmiyor. Başka bir adla kaydedin.
+file.original.missing	Özgün dosya bulunamıyor. Başka bir adla kaydedin.
+file.original.denied	Özgün dosyaya yazma izni yok (dosya taşındığında veya silindiğinde de izin kaybolabilir). Başka bir adla kaydedin.
+file.original.full	Kayıt konumunda yeterli boş alan yok.
+file.original.incomplete	Dosya sonuna kadar yazılamadı.
+file.original.restored	Özgün dosyanın önceki içeriği geri yüklendi.
+file.original.damaged	Özgün dosya boş veya eksik olabilir. Başka bir adla kaydedin.
+file.partly-written	{written} dışa aktarıldı, ancak {path} aktarılamadı: {error}
+file.only-one-file	Bu cihazda bir dışa aktarma yalnızca bir dosya kaydedebilir.
 file.export-failed	Dışa aktarılamadı: {error}
 file.new-failed	Yeni dosya oluşturulamadı: {error}
 file.copy-name	{name} kopyası.{ext}
@@ -6998,6 +6979,14 @@ shell.autorecover.deleted	Silindi
 shell.autorecover.open-failed	Açılamadı
 shell.autorecover.opened	Otomatik Kurtarma dosyası açıldı. Bir adla kaydedin
 shell.autorecover.recovered-name	[Kurtarıldı] {file_name}
+shell.kept-file.not-saved	Değişiklik henüz kaydedilmedi. Kaydetme otomatik olarak yeniden denenecek.
+shell.kept-file.in-use	Dosyayı başka bir uygulama kullanıyor veya yazma izniniz yok.
+shell.kept-file.read-only	Dosya salt okunur.
+shell.kept-file.disk-full	Disk dolu.
+shell.kept-file.broken	Dosyanın bir bölümü bozuk olduğu için okunamadı. Okunabilen bölüm kullanılmaya devam ediyor.
+shell.kept-file.emptied	Dosya boştu, bu nedenle varsayılanlar kullanılıyor.
+shell.kept-file.keys-lost	Anahtarları koruyan dosya bozuktu ve yeniden oluşturuldu. Diğer bağlantıların API anahtarlarını yeniden girin.
+shell.kept-file.lost-at-quit	Uygulama son kapatıldığında son değişiklik kaydedilemedi.
 file.without-macros-done	Makrolar olmadan dışa aktarıldı: {path}
 settings.save	Kaydet
 settings.trust	Güven Merkezi
@@ -7017,6 +7006,7 @@ settings.trust.links-warning	Başka çalışma kitaplarına bağlantı içeren b
 settings.trust.links-note	Bağlantıların değerleri son kayıttaki gibi kalır. Uyarı çubuğuyla veya Veri > Çalışma Kitabı Bağlantıları ile güncelleyin.
 settings.trust.macros	Makrolar
 settings.trust.macros-note	VBA makroları çalıştırılmaz. Makro içeren bir dosya (.xlsm ve benzeri) makroları olduğu gibi korunarak kaydedilir.
+settings.trust.macros-note-desktop	Bir çalışma kitabını açmak VBA makrolarını çalıştırmaz. Yalnızca uyarı çubuğunda “{enable}” düğmesine bastığınız çalışma kitabının makroları çalışır. Belgelerdeki ve sunulardaki makrolar çalıştırılmaz. Her dosya makroları olduğu gibi korunarak kaydedilir.
 settings.qat.note	Araç çubuğunun üstündeki başlık satırına, geri al ve yinele yanına koyulacak komutları seçin. Üç biçim için de aynıdır; bir belgede olmayan komut o belgede gösterilmez.
 settings.qat.order	Seçili Komutlar (Sıra)
 settings.qat.add	Ekle
@@ -7087,6 +7077,8 @@ file.save-format.odp	OpenDocument Sunumu (.odp)
 file.print-opened-pdf	PDF varsayılan uygulamada açıldı
 menu.window	Pencere
 window.open-in-word	Word'de Aç
+window.open-in-ichitaro	Ichitaro'da Aç
+window.open-in-ichitaro.name	Ichitaro
 window.open-in-excel	Excel'de Aç
 window.open-in-powerpoint	PowerPoint'te Aç
 window.open-in-office.confirm-title	Onayla
@@ -7120,6 +7112,7 @@ hyperlink.remove	Bağlantıyı Kaldır
 autocorrect.tab.settings	Ayarlar
 autocorrect.tab.dictionary	Değiştirme sözlüğü
 theme.custom-editor	Özel Renkleri Düzenle
+theme.customize-fonts	Yazı Tiplerini Özelleştir
 theme.palette-list	Renk Şemaları
 math.editor.title	Denklem
 math.editor.hint	UnicodeMath veya LaTeX ile bir denklem girin
@@ -7180,6 +7173,7 @@ shell.comments.save-hint-other	Kaydetmek için Ctrl+Enter
 shell.menu-search.history	Geçmiş
 shell.menu-search.commands	Komutlar
 file.modify-locked-no-overwrite	Bu dosyayı değiştirmek için parola gerekli; üzerine yazılamaz. Farklı Kaydet kullanın
+file.reading-again-no-overwrite	Dosya başka bir uygulamada değiştirildi ve yeniden yükleniyor. Yükleme bitince yeniden kaydedin
 start.update	ibisOffice'i güncelle
 start.version	sür. {version}
 shell.open-failed.title	Dosya açılamadı
@@ -7506,6 +7500,8 @@ shell.host-file.error-rename	Dosya yeniden adlandırılamadı.
 shell.host-file.error-path-title	Yol alınamıyor
 shell.host-file.error-path	Yol alınamadı.
 shell.infobar.host.readonly.title	Salt okunur
+shell.infobar.read-only-recommended.message	Bu dosya salt okunur olarak açılacak şekilde ayarlanmış.
+shell.infobar.read-only-recommended.edit	Düzenle
 shell.infobar.host.readonly.message	Bu belge salt okunur.
 shell.infobar.host.save-as	Farklı Kaydet
 shell.infobar.host.notice.title	Bildirim
@@ -7519,6 +7515,8 @@ shell.web-pdf.print-opened	PDF yeni bir sekmede açıldı. Tarayıcıdan yazdır
 shell.web-pdf.pictures-skipped	Tarayıcı sürümünde renk, çerçeve, dağıtım notları ve anahat için yazdırma ayarları PDF'ye uygulanmaz. Sayfalar olduğu gibi oluşturuldu.
 shell.web-pdf.missing-glyphs#one	Yazı tipi verisi alınamadı, bu nedenle PDF'de {count} karakter eksik
 shell.web-pdf.missing-glyphs#other	Yazı tipi verisi alınamadı, bu nedenle PDF'de {count} karakter eksik
+shell.web-pdf.missing-pictures#one	{count} resim okunamadı ve PDF'de eksik
+shell.web-pdf.missing-pictures#other	{count} resim okunamadı ve PDF'de eksik
 shell.host.export-not-allowed	Bu biçimde dışa aktarma kapalı.
 shell.host.local-save-refused	Dosya bu bilgisayara kaydedilmedi.
 shell.infobar.signature.title	Dijital İmza
@@ -7534,6 +7532,10 @@ shell.signature.report.head	İmza {n} ({part}): {result}
 shell.signature.report.signer	  İmzalayan (sertifikada yazan ad): {name}
 shell.signature.report.value	  İmza değeri: {state}
 shell.signature.report.trust	  Sertifika: {state}
+shell.signature.report.timestamp	  Zaman damgası: {time} ({state})
+shell.signature.report.timestamp-no-time	  Zaman damgası: {state}
+shell.signature.report.timestamp-none	  Zaman damgası: yok
+shell.signature.report.timestamp-tsa-trust	  Zaman damgası otoritesi sertifikası: {state}
 shell.signature.trust.checking	denetleniyor...
 shell.signature.trust.trusted	güvenilir (işletim sistemi güven deposuyla denetlendi; zincir, iptal veya geçerlilik süresinde sorun yok)
 shell.signature.trust.revocation-unknown	zincir güvenilir, ancak iptal denetlenemedi
@@ -7552,12 +7554,13 @@ shell.signature.report.content-type-changed	  İçerik türü imzalanan türden 
 shell.signature.report.unlisted-relationships	  İmzalandıktan sonra eklenen ilişkiler: {count} (Microsoft Office böyle bir dosyayı geçersiz sayar)
 shell.signature.report.duplicate-names	  Dosyada adları yalnızca büyük/küçük harf farkı olan iki bölüm var (paket içinde geçerli değil): bunlardan hangisinin imzalandığı denetlenmedi
 shell.signature.report.uncovered-by-all	Dosyadaki hiçbir imzanın listelemediği bölümler: {count}
-shell.signature.report.notice	Denetlenenler: imza değeri, imzanın kapsadığı bölümlerin özetleri ve imzalayan sertifikanın güveni (zincir, iptal ve geçerlilik süresi; işletim sistemi güven deposuna göre). Zaman damgaları ve imzanın belgenin tamamını kapsayıp kapsamadığı denetlenmedi; bu nedenle imzanın geçerli olduğuna dair bir karar değildir. Belgeyi düzenledikten sonra denetlemek için kaydedin ve kaydedilen dosyayı yeniden açın.
+shell.signature.report.notice	Denetlenenler: imza değeri, imzanın kapsadığı bölümlerin özetleri, imzalayan sertifikanın güveni (zincir, iptal ve geçerlilik süresi; işletim sistemi güven deposuna göre) ve varsa zaman damgaları. Bu, imzanın hukuken geçerli olduğuna dair bir karar değildir. Belgeyi düzenledikten sonra denetlemek için kaydedin ve kaydedilen dosyayı yeniden açın.
 shell.signature.result.consistent	imza değeri ve özetler eşleşiyor
 shell.signature.result.mismatch	bir şeyler eşleşmiyor (imzalandıktan sonra dosya değiştirilmiş olabilir)
 shell.signature.result.unsupported	bir algoritma veya dönüşüm desteklenmiyor, bu nedenle bazı bölümler denetlenemedi
 shell.signature.result.uninspectable	bazı bölümler denetlenemedi
 shell.signature.result.malformed	imza bozuk ({reason})
+shell.signature.timestamp.malformed	geçersiz biçim
 shell.signature.check.match	eşleşiyor
 shell.signature.check.mismatch	eşleşmiyor
 shell.signature.check.part-missing	bölüm eksik
@@ -7568,6 +7571,7 @@ shell.signature.reason.no-key	imzada sertifika veya anahtar yok
 shell.signature.reason.bad-key	sertifika okunamıyor
 shell.signature.reason.target-missing	hedef mevcut değil
 shell.signature.reason.not-xml	XML değil
+shell.signature.reason.bad-token	zaman damgası belirteci okunamıyor
 shell.signature.malformed.relationships	bir ilişki bölümü okunamıyor
 shell.signature.malformed.origin-missing	imza bölümleri var ama imza kökenine ilişki yok
 shell.signature.malformed.origin-part-missing	imza kökeni bölümü eksik
@@ -7814,6 +7818,10 @@ xdw.error.unsupported-drawing	Sayfada desteklenmeyen bir çizim var.
 xdw.error.limit	Bu DocuWorks belgesi okuma sınırlarını aşıyor.
 settings.document.marks	Biçimlendirme işaretleri
 settings.document.marks-note	Belge penceresinde her zaman gösterilecek biçimlendirme işaretlerini seçin. ¶ düğmesi hepsini gösterir; buradan seçilmeyenler de dahil.
+settings.document.dark-page.off	Kapalı
+settings.document.dark-page.follow-appearance	Görünümü izle
+settings.document.dark-page.always	Her zaman açık
+settings.document.dark-page-note	Belgeler açılırken "Koyu Mod (Sayfa)" için varsayılan davranış. Yazdırma ve PDF dışa aktarma her zaman beyaz kağıt üzerinde kalır.
 settings.spreadsheet.sheet-list	Sayfa listesi
 settings.spreadsheet.sheet-list-search-min	Bu kadar sayfadan itibaren arama kutusunu göster
 settings.spreadsheet.sheet-list-search-min-unit	sayfa
@@ -8334,6 +8342,9 @@ settings.multiple-files	Birden fazla dosya
 settings.multiple-files.tab	Sekmeler
 settings.multiple-files.window	Ayrı pencereler
 settings.multiple-files.note	Birden fazla dosyanın aynı pencerede sekme olarak mı yoksa ayrı pencerelerde mi açılacağını seçin. Değişiklik sonraki açılan dosyalarda geçerlidir.
+settings.startup-window-size	Başlangıçta pencere boyutu
+settings.startup-window-size.start-fixed	Başlangıç Penceresi sabit, düzenleme pencerelerini hatırla
+settings.startup-window-size.remember-all	Tümünü hatırla
 tab.new	Yeni Sekme
 tab.new-menu	Türe Göre Yeni Sekme
 tab.close	Sekmeyi Kapat
@@ -8451,9 +8462,20 @@ a11y.target.slide	Slayt {n}
 a11y.target.picture	Resim
 a11y.target.shape	Şekil
 a11y.target.chart	Grafik
-quicklook.table-preview-limit	Önizleme en fazla 1000 satır gösterir.
+quicklook.table-preview-head#one	Önizleme ilk {n} satırı gösterir.
+quicklook.table-preview-head#other	Önizleme ilk {n} satırı gösterir.
+dicom.profile.load	Profil Yükle…
+dicom.profile.bad	Seçilen dosya anonimleştirme profili (JSON nesnesi) olarak okunamadı. Ayarlar değiştirilmedi.
+dicom.profile.unreadable-tags	Profilin şu etiketleri okunamadı ve kaldırılmayacak: {tags}
+dicom.profile.outside	Resmin dışında kalan profil alanı (eklenmedi): {count}
+dicom.profile.loaded	Profil yüklendi: {name}
+settings.trust.vba-trusted	Güvenilen makro çalışma kitapları
+settings.trust.vba-clear-all	Tüm güvenilen makroları temizle
+settings.trust.vba-cleared	Tüm güvenilen makro kayıtları temizlendi.
+view.show-markdown-source	Markdown Kaynağını Göster
+shell.host.read-only	Salt okunur modda açılan belge değiştirilemez
 # ibisOffice UI text (Turkish): xlsx. Key<TAB>text (shell/i18n.rs).
-xlsx.sort	Aralığı Sırala
+xlsx.sort	Artan Sırala
 xlsx.delete-row	Satırı Sil
 xlsx.delete-column	Sütunu Sil
 xlsx.delete-cells	Hücreleri Sil…
@@ -9099,6 +9121,7 @@ xlsx.sparkline-date-axis-menu	Tarih Ekseni
 xlsx.sparkline-date-axis-on	Tarih Eksenini Kullan
 xlsx.sparkline-date-axis-off	Genel Eksen (Eşit Aralıklı)
 xlsx.protect-workbook	Çalışma Kitabını Koru…
+xlsx.read-only-recommended	Salt Okunur Önerilir
 xlsx.unprotect-workbook	Çalışma Kitabının Korumasını Kaldır…
 _xlsx.protect-structure-and-windows	Yapıyı ve pencereleri koru
 _xlsx.protect	Koru
@@ -9600,6 +9623,7 @@ _xlsx.name-solid	{name} (Düz)
 _xlsx.name-reverse	{name} (Ters)
 _xlsx.could-not-create-the-folder-e	Klasör oluşturulamadı: {e}
 _xlsx.could-not-save-the-template-e	Şablon kaydedilemedi: {e}
+_xlsx.could-not-delete-the-template-e	Şablon silinemedi: {e}
 _xlsx.template-name-was-saved	“{name}” şablonu kaydedildi.
 _xlsx.could-not-load-the-template-e	Şablon yüklenemedi: {e}
 _xlsx.applied-template-name	“{name}” şablonu uygulandı.
@@ -11220,6 +11244,11 @@ xlsx.cf.edit-title	Koşullu biçimlendirme kuralını düzenle
 
 
 xlsx.sort-level.edit	Sıralama koşulunu düzenle
+xlsx.sort-ask.title	Sıralanacak aralığı seçin
+xlsx.sort-ask.message	Seçili hücrelerin yanında veri var. Neyi sıralamak istiyorsunuz?
+xlsx.sort-ask.expand	Yandaki verileri de sırala
+xlsx.sort-ask.selection	Yalnızca seçili hücreleri sırala
+xlsx.sort-merged	Birleştirilmiş hücreleri aynı boyutta olmadığı için bu aralık sıralanamıyor. Birleştirmeyi kaldırın veya aralığın tüm hücrelerini aynı boyutta birleştirin.
 
 xlsx.sort.has-header	İlk satırı üstbilgi olarak kullan
 
@@ -11741,3 +11770,60 @@ xlsx.ods-unkept.pivot-tables	PivotTable'lar
 xlsx.xls-unkept.cells-out-of-range	65.536 satır veya 256 sütunu aşan hücreler
 xlsx.xls-unkept.sparklines	mini grafikler
 xlsx.xls-unkept.tables	tablolar
+xlsx.apply-medical-master	Fatura kodlarını ana listeden adlandır…
+xlsx.medical-master.not-receipt	Bu çalışma kitabı açılmış bir fatura (RECEIPTC.UKE) değil. Adlar, faturadan açılan bir çalışma kitabının ayrıntı sayfasında verilir.
+xlsx.medical-master.no-names	Seçilen dosyada kod ve ad çifti yok (ilk sütunda kod, ikinci sütunda ad bulunan bir CSV veya TSV seçin). Hiçbir şey değiştirilmedi.
+xlsx.medical-master.no-match	Ana listede bu faturanın kodlarından hiçbiri yok (zaten aynı ada sahip olanlar hariç). Hiçbir şey değiştirilmedi.
+xlsx.medical-master.applied	Ana listeden adlandırılan satır: {count}
+xlsx.medical-master.read-failed	Dosya okunamadı: {error}
+xlsx.medical-data-check	Tıbbi Veri Kalitesini Denetle…
+xlsx.medical-check.clean	Japon dönemiyle yazılmış tarih ve değişken karakterlerle yazılmış ad bulunamadı.
+xlsx.medical-check.found	Denetlenecek hücre: {count}
+xlsx.medical-check.era-heading	Japon dönemiyle yazılmış tarihler (Batı takvimiyle yazılırsa diğer sistemler okuyabilir):
+xlsx.medical-check.variant-heading	Değişken karakterlerle yazılmış adlar (aynı kişi olabilir):
+xlsx.medical-check.hidden	 (gizli sayfa)
+xlsx.medical-check.more	{count} tane daha
+xlsx.vba.runtime-unavailable-title	VBA Çalışma Zamanı Kullanılamıyor
+xlsx.vba.runtime-unavailable	VBA çalışma zamanı (ibis_vba) bulunamadı veya sürümü eşleşmiyor. Lütfen ibisOffice uygulamasını yeniden yükleyin.
+xlsx.infobar.vba.title	Güvenlik Uyarısı
+xlsx.infobar.vba.message	Makrolar devre dışı bırakıldı. Yalnızca bu çalışma kitabına güveniyorsanız etkinleştirin.
+xlsx.infobar.vba.enable	Makroları Etkinleştir
+xlsx.infobar.vba-adodb.title	Harici Veri Bağlantısı Uyarısı
+xlsx.infobar.vba-adodb.message	Bir makro, çalışma kitabı klasörü dışındaki bir veritabanına bağlanmaya çalıştı.
+xlsx.infobar.vba-adodb.allow	Harici Bağlantıya İzin Ver
+xlsx.open-vba-editor	Visual Basic Düzenleyicisi…
+xlsx.open-vba-macros	Makrolar…
+xlsx.record-macro	Makro Kaydet
+xlsx.stop-recording-macro	Kaydı Durdur
+xlsx.vba.editor-title	Visual Basic Düzenleyicisi
+xlsx.vba.macros-title	Makrolar
+xlsx.vba.module	Modül
+xlsx.vba.code	Kod
+xlsx.vba.procedure	Yordam
+xlsx.vba.run	Çalıştır
+xlsx.vba.save-project	Projeyi Kaydet
+xlsx.vba.add-module	Modül Ekle
+xlsx.vba.delete-module	Modülü Sil
+xlsx.vba.complete	Kod Tamamlama
+xlsx.vba.module-actions	Modül İşlemleri
+xlsx.vba.immediate	Anlık Çıktı
+xlsx.vba.diagnostics	Tanılama
+xlsx.vba.no-errors	Sözdizimi hatası yok
+xlsx.vba.debug-start	Hata Ayıklamayı Başlat
+xlsx.vba.debug-step-in	İçine Adımla
+xlsx.vba.debug-step-over	Üzerinden Adımla
+xlsx.vba.debug-continue	Devam Et
+xlsx.vba.debug-stop	Durdur
+xlsx.vba.debug-breakpoint	Kesme Noktası Satırı
+xlsx.vba.debug-watch	İfadeyi Değerlendir
+xlsx.vba.debug-eval	Değerlendir
+xlsx.vba.debug-locals	Yerel Değişkenler
+xlsx.vba.sqlite-db	SQLite Veritabanı
+xlsx.vba.record-started	Makro kaydı başlatıldı
+xlsx.vba.record-stopped	Makro kaydı durduruldu
+xlsx.vba.save-as-xlsm-notice	VBA makrolarını korumak için makro etkin çalışma kitabı (.xlsm) olarak kaydedin.
+xlsx.vba.project-saved	VBA projesi çalışma kitabına kaydedildi
+xlsx.vba.read-only-blocked	Salt okunur bir çalışma kitabında makrolar düzenlenemez veya kaydedilemez.
+xlsx.vba.no-macros	Çalıştırılabilir makro yok
+xlsx.vba.macros-disabled	Bu çalışma kitabının makroları devre dışı olduğundan makro çalıştırılamıyor. Çalışma kitabına güveniyorsanız uyarı çubuğundaki “{enable}” düğmesine basın ve makroyu yeniden çalıştırın.
+xlsx.vba.userform-title	Kullanıcı Formu

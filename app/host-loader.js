@@ -196,6 +196,92 @@ class Session {
         this.closed = true;
     }
 }
+const DEFAULT_COMMAND_TIMEOUT_MS = 60000;
+const CHUNK_CELL_THRESHOLD = 4000;
+const CHUNK_ROW_BATCH = 200;
+function nextMacrotask() {
+    return new Promise((resolve) => setTimeout(resolve, 0));
+}
+function estimatePayloadSize(args) {
+    let count = 0;
+    for (const value of Object.values(args)) {
+        if (Array.isArray(value)) {
+            if (value.length > 0 && Array.isArray(value[0])) {
+                count += value.length * Math.max(1, value[0].length);
+            }
+            else {
+                count += value.length;
+            }
+        }
+    }
+    return count;
+}
+/**
+ * Serialises `args` to JSON, yielding on large array payloads so `AbortSignal` and `timeoutMs` can cancel before
+ * touching WASM (K0295 R32 / T17-T19). Small payloads serialize synchronously without timer overhead.
+ */
+async function serializeArgsCooperatively(args, deadline, signal) {
+    const aborted = () => ({
+        ok: false,
+        result: { ok: false, error: { code: 'aborted', message: 'The command was aborted', partialChanges: false } },
+    });
+    const timedOut = () => ({
+        ok: false,
+        result: { ok: false, error: { code: 'timeout', message: 'The command timed out', partialChanges: false } },
+    });
+    if (signal?.aborted) {
+        return aborted();
+    }
+    if (Date.now() >= deadline) {
+        return timedOut();
+    }
+    const size = estimatePayloadSize(args);
+    if (size <= CHUNK_CELL_THRESHOLD) {
+        return { ok: true, json: JSON.stringify(args) };
+    }
+    await nextMacrotask();
+    if (signal?.aborted) {
+        return aborted();
+    }
+    if (Date.now() >= deadline) {
+        return timedOut();
+    }
+    const entries = Object.entries(args);
+    const parts = [];
+    for (const [key, value] of entries) {
+        if (value === undefined) {
+            continue;
+        }
+        const encodedKey = JSON.stringify(key);
+        if (Array.isArray(value) && value.length > CHUNK_ROW_BATCH) {
+            const items = [];
+            for (let i = 0; i < value.length; i += CHUNK_ROW_BATCH) {
+                if (signal?.aborted) {
+                    return aborted();
+                }
+                if (Date.now() >= deadline) {
+                    return timedOut();
+                }
+                const end = Math.min(i + CHUNK_ROW_BATCH, value.length);
+                for (let j = i; j < end; j++) {
+                    items.push(JSON.stringify(value[j]));
+                }
+                await nextMacrotask();
+            }
+            parts.push(`${encodedKey}:[${items.join(',')}]`);
+        }
+        else {
+            parts.push(`${encodedKey}:${JSON.stringify(value)}`);
+        }
+    }
+    if (signal?.aborted) {
+        return aborted();
+    }
+    if (Date.now() >= deadline) {
+        return timedOut();
+    }
+    return { ok: true, json: `{${parts.join(',')}}` };
+}
 /** The loader inside the iframe. Returns `null` when the page was not started for a host (`?host=1` is absent). */
 export function installHostLoader(win, search, tuning = {}) {
     const params = new URLSearchParams(search);
@@ -213,6 +299,12 @@ export function installHostLoader(win, search, tuning = {}) {
     let connected = false;
     let pendingFailure = null;
     let sendError = null;
+    let commandTail = Promise.resolve();
+    const enqueueCommand = (run) => {
+        const next = commandTail.then(run, run);
+        commandTail = next.then(() => undefined, () => undefined);
+        return next;
+    };
     /** The handle's operations, for both forms. `destroy` is given by the form. */
     const operations = {
         async load(doc) {
@@ -239,6 +331,133 @@ export function installHostLoader(win, search, tuning = {}) {
         },
         async snapshot() {
             return (await whenHooks()).snapshot();
+        },
+        async listCommandCategories() {
+            const h = await whenHooks();
+            if (!h.listCommandCategories) {
+                throw new Error('ibisOffice: listCommandCategories is not available');
+            }
+            return h.listCommandCategories();
+        },
+        async listCommands(category) {
+            const h = await whenHooks();
+            if (!h.listCommands) {
+                throw new Error('ibisOffice: listCommands is not available');
+            }
+            return h.listCommands(typeof category === 'string' ? category : undefined);
+        },
+        runCommand(name, args, options) {
+            const signal = options?.signal;
+            if (signal?.aborted) {
+                return Promise.resolve({ ok: false, error: { code: 'aborted', message: 'The command was aborted', partialChanges: false } });
+            }
+            const timeoutMs = typeof options?.timeoutMs === 'number' && options.timeoutMs > 0 ? options.timeoutMs : DEFAULT_COMMAND_TIMEOUT_MS;
+            const deadline = Date.now() + timeoutMs;
+            return enqueueCommand(async () => {
+                if (signal?.aborted) {
+                    return { ok: false, error: { code: 'aborted', message: 'The command was aborted', partialChanges: false } };
+                }
+                if (Date.now() >= deadline) {
+                    return { ok: false, error: { code: 'timeout', message: `The command timed out after ${timeoutMs} ms`, partialChanges: false } };
+                }
+                const h = await whenHooks();
+                if (!h.runCommand) {
+                    return { ok: false, error: { code: 'internal', message: 'ibisOffice: runCommand is not available' } };
+                }
+                const payload = args && typeof args === 'object' ? args : {};
+                const encoded = await serializeArgsCooperatively(payload, deadline, signal);
+                if (!encoded.ok) {
+                    return encoded.result;
+                }
+                return h.runCommand(typeof name === 'string' ? name : '', encoded.json);
+            });
+        },
+        newDocument(kind, name) {
+            return enqueueCommand(async () => {
+                const h = await whenHooks();
+                if (!h.newDocument) {
+                    throw new Error('ibisOffice: newDocument is not available');
+                }
+                return h.newDocument(kind, typeof name === 'string' ? name : undefined);
+            });
+        },
+        openBytes(name, bytes) {
+            if (typeof name !== 'string' || !isArrayBuffer(bytes)) {
+                return Promise.reject(new Error('ibisOffice: openBytes needs (name: string, bytes: ArrayBuffer)'));
+            }
+            return enqueueCommand(async () => {
+                const h = await whenHooks();
+                if (!h.openBytes) {
+                    throw new Error('ibisOffice: openBytes is not available');
+                }
+                return h.openBytes(name, bytes);
+            });
+        },
+        setRange(sheet, ref, values) {
+            return enqueueCommand(async () => {
+                const h = await whenHooks();
+                if (!h.setRange) {
+                    return { ok: false, error: { code: 'internal', message: 'ibisOffice: setRange is not available' } };
+                }
+                return h.setRange(sheet, ref, values);
+            });
+        },
+        getRangeTsv(sheet, ref, options) {
+            return enqueueCommand(async () => {
+                const h = await whenHooks();
+                if (!h.getRangeTsv) {
+                    throw new Error('ibisOffice: getRangeTsv is not available');
+                }
+                return h.getRangeTsv(sheet, ref, options?.format);
+            });
+        },
+        getRange(sheet, ref, options) {
+            return enqueueCommand(async () => {
+                const h = await whenHooks();
+                if (!h.getRange) {
+                    throw new Error('ibisOffice: getRange is not available');
+                }
+                return h.getRange(sheet, ref, options?.format);
+            });
+        },
+        insertChart(args) {
+            return enqueueCommand(async () => {
+                const h = await whenHooks();
+                if (!h.insertChart) {
+                    return { ok: false, error: { code: 'internal', message: 'ibisOffice: insertChart is not available' } };
+                }
+                return h.insertChart(args && typeof args === 'object' ? args : {});
+            });
+        },
+        addSlide(args) {
+            return enqueueCommand(async () => {
+                const h = await whenHooks();
+                if (!h.addSlide) {
+                    return { ok: false, error: { code: 'internal', message: 'ibisOffice: addSlide is not available' } };
+                }
+                return h.addSlide(args);
+            });
+        },
+        insertPicture(bytes, args) {
+            if (!isArrayBuffer(bytes)) {
+                return Promise.resolve({ ok: false, error: { code: 'invalid_argument', message: 'ibisOffice: insertPicture needs an ArrayBuffer' } });
+            }
+            return enqueueCommand(async () => {
+                const h = await whenHooks();
+                if (!h.insertPicture) {
+                    return { ok: false, error: { code: 'internal', message: 'ibisOffice: insertPicture is not available' } };
+                }
+                return h.insertPicture(bytes, args);
+            });
+        },
+        exportBytes(kind) {
+            return enqueueCommand(async () => {
+                const h = await whenHooks();
+                if (!h.exportBytes) {
+                    throw new Error('ibisOffice: exportBytes is not available');
+                }
+                return h.exportBytes(kind);
+            });
         },
     };
     // Unsaved changes: closing the tab (⌘W and Ctrl+W are the browser's, a page does not get them) or leaving the page asks the browser's own question (K0037).
@@ -323,10 +542,36 @@ export function installHostLoader(win, search, tuning = {}) {
                 if (pendingFailure !== null) {
                     sendError(pendingFailure);
                 }
+                let destroyed = false;
+                const guard = (fn) => (destroyed ? Promise.reject(new Error('ibisOffice: destroyed')) : fn());
                 const handle = {
-                    ...operations,
+                    load: (doc) => guard(() => operations.load(doc)),
+                    setReadOnly: (readOnly, message) => {
+                        if (!destroyed) {
+                            operations.setReadOnly(readOnly, message);
+                        }
+                    },
+                    notify: (notice) => {
+                        if (!destroyed) {
+                            operations.notify(notice);
+                        }
+                    },
+                    snapshot: () => guard(() => operations.snapshot()),
+                    listCommandCategories: () => guard(() => operations.listCommandCategories()),
+                    listCommands: (category) => guard(() => operations.listCommands(category)),
+                    runCommand: (name, args, options) => guard(() => operations.runCommand(name, args, options)),
+                    newDocument: (kind, name) => guard(() => operations.newDocument(kind, name)),
+                    openBytes: (name, bytes) => guard(() => operations.openBytes(name, bytes)),
+                    setRange: (sheet, ref, values) => guard(() => operations.setRange(sheet, ref, values)),
+                    getRangeTsv: (sheet, ref, options) => guard(() => operations.getRangeTsv(sheet, ref, options)),
+                    getRange: (sheet, ref, options) => guard(() => operations.getRange(sheet, ref, options)),
+                    insertChart: (args) => guard(() => operations.insertChart(args)),
+                    addSlide: (args) => guard(() => operations.addSlide(args)),
+                    insertPicture: (bytes, args) => guard(() => operations.insertPicture(bytes, args)),
+                    exportBytes: (kind) => guard(() => operations.exportBytes(kind)),
                     destroy() {
                         // The host's functions are let go, so they do not stay in the iframe's memory.
+                        destroyed = true;
                         current?.close();
                         current = null;
                         host = undefined;
@@ -390,26 +635,90 @@ export function installHostLoader(win, search, tuning = {}) {
                 port.postMessage({ event: e }, transfer);
             }, scale, invokeStream);
             sendError = (message) => port.postMessage({ event: { type: 'error', message } });
+            const commandControllers = new Map();
             port.onmessage = (message) => {
                 const m = message.data;
-                if (!m || typeof m.id !== 'number') {
+                if (!m) {
+                    return;
+                }
+                if (typeof m.abortCommand === 'number') {
+                    commandControllers.get(m.abortCommand)?.abort();
+                    commandControllers.delete(m.abortCommand);
+                    return;
+                }
+                if (typeof m.id !== 'number') {
                     return;
                 }
                 if (typeof m.method === 'string') {
                     const id = m.id;
                     const reply = (body, transfer = []) => port.postMessage({ id, ...body }, transfer);
                     const p = m.params ?? {};
-                    const run = m.method === 'load'
-                        ? operations.load(p)
-                        : m.method === 'setReadOnly'
-                            ? Promise.resolve(operations.setReadOnly(p.readOnly === true, p.message))
-                            : m.method === 'notify'
-                                ? Promise.resolve(operations.notify(p.notice ?? null))
-                                : m.method === 'snapshot'
-                                    ? operations.snapshot()
-                                    : m.method === 'destroy'
-                                        ? Promise.resolve(void (current?.close(), (current = null), (sendError = null), port.close()))
-                                        : Promise.reject(new Error(`no such operation: ${m.method}`));
+                    let run;
+                    switch (m.method) {
+                        case 'load':
+                            run = operations.load(p);
+                            break;
+                        case 'setReadOnly':
+                            run = Promise.resolve(operations.setReadOnly(p.readOnly === true, p.message));
+                            break;
+                        case 'notify':
+                            run = Promise.resolve(operations.notify(p.notice ?? null));
+                            break;
+                        case 'snapshot':
+                            run = operations.snapshot();
+                            break;
+                        case 'listCommandCategories':
+                            run = operations.listCommandCategories();
+                            break;
+                        case 'listCommands':
+                            run = operations.listCommands(typeof p.category === 'string' ? p.category : undefined);
+                            break;
+                        case 'runCommand': {
+                            const controller = new AbortController();
+                            commandControllers.set(id, controller);
+                            run = operations
+                                .runCommand(typeof p.name === 'string' ? p.name : '', p.args ?? {}, { signal: controller.signal, timeoutMs: typeof p.timeoutMs === 'number' ? p.timeoutMs : undefined })
+                                .finally(() => void commandControllers.delete(id));
+                            break;
+                        }
+                        case 'newDocument':
+                            run = operations.newDocument(p.kind, typeof p.name === 'string' ? p.name : undefined);
+                            break;
+                        case 'openBytes':
+                            run = operations.openBytes(p.name, p.bytes);
+                            break;
+                        case 'setRange':
+                            run = operations.setRange(p.sheet, p.ref, p.values);
+                            break;
+                        case 'getRangeTsv':
+                            run = operations.getRangeTsv(p.sheet, p.ref, typeof p.format === 'string' ? { format: p.format } : undefined);
+                            break;
+                        case 'getRange':
+                            run = operations.getRange(p.sheet, p.ref, typeof p.format === 'string' ? { format: p.format } : undefined);
+                            break;
+                        case 'insertChart':
+                            run = operations.insertChart(p.args ?? {});
+                            break;
+                        case 'addSlide':
+                            run = operations.addSlide(p.args);
+                            break;
+                        case 'insertPicture':
+                            run = operations.insertPicture(p.bytes, p.args);
+                            break;
+                        case 'exportBytes':
+                            run = operations.exportBytes(p.kind);
+                            break;
+                        case 'destroy':
+                            for (const controller of commandControllers.values()) {
+                                controller.abort();
+                            }
+                            commandControllers.clear();
+                            run = Promise.resolve(void (current?.close(), (current = null), (sendError = null), port.close()));
+                            break;
+                        default:
+                            run = Promise.reject(new Error(`no such operation: ${m.method}`));
+                            break;
+                    }
                     run.then((result) => {
                         const transfer = result && typeof result === 'object' && isArrayBuffer(result.bytes) ? [result.bytes] : [];
                         try {
@@ -453,7 +762,30 @@ export function installHostLoader(win, search, tuning = {}) {
         });
         // hello: to the page that embeds (the origin named by `origin=` only; never `*`).
         // host-lint-allow: the other-origin form's hello, sent to the origin named by `origin=` only (never `*`)
-        win.parent.postMessage({ source: 'ibisoffice', type: 'hello', protocol: IBISOFFICE_HOST_PROTOCOL, capabilities: ['load', 'setReadOnly', 'notify', 'snapshot', 'destroy'] }, origin);
+        win.parent.postMessage({
+            source: 'ibisoffice',
+            type: 'hello',
+            protocol: IBISOFFICE_HOST_PROTOCOL,
+            capabilities: [
+                'load',
+                'setReadOnly',
+                'notify',
+                'snapshot',
+                'destroy',
+                'listCommandCategories',
+                'listCommands',
+                'runCommand',
+                'newDocument',
+                'openBytes',
+                'setRange',
+                'getRangeTsv',
+                'getRange',
+                'insertChart',
+                'addSlide',
+                'insertPicture',
+                'exportBytes',
+            ],
+        }, origin);
     }
     return {
         session,

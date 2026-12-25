@@ -367,7 +367,7 @@ docx.toolbar.subtitle	Подзаголовок
 docx.toolbar.heading-1	Заголовок 1
 docx.toolbar.heading-2	Заголовок 2
 docx.toolbar.heading-3	Заголовок 3
-docx.toolbar.automatic-black	Авто (черный)
+docx.toolbar.automatic-color	Авто
 docx.toolbar.bright-green	Ярко-зеленый
 docx.toolbar.pink	Розовый
 docx.toolbar.gray-25-percent	Серый 25%
@@ -847,6 +847,7 @@ docx.design.theme-fonts.arial	Arial
 docx.design.theme-fonts.times	Times New Roman
 docx.design.theme-fonts.century-gothic	Century Gothic
 docx.design.theme-fonts.meiryo	Meiryo
+docx.design.theme-fonts.customize	Настроить шрифты…
 docx.design.set-as-default	Использовать по умолчанию
 docx.design.set-as-default.done	Текущие стили и тема установлены по умолчанию для новых документов.
 docx.toolbar.right-left-text-direction	Направление текста справа налево
@@ -923,9 +924,6 @@ docx.read-only-recommended	Рекомендуется только чтение
 docx.infobar.final.title	Помечено как окончательное
 docx.infobar.final.message	Автор пометил этот документ как окончательный, чтобы не допускать изменений.
 docx.infobar.final.edit-anyway	Все равно редактировать
-docx.infobar.readonly.title	Рекомендуется только чтение
-docx.infobar.readonly.message	Автор рекомендует открыть документ только для чтения, если вам не нужно вносить изменения.
-docx.infobar.readonly.enable-editing	Разрешить редактирование
 docx.infobar.readmode.title	Режим чтения
 docx.infobar.readmode.message	Документ отображается в режиме только для чтения.
 docx.infobar.readmode.exit	Вернуться к разметке страницы
@@ -2485,6 +2483,15 @@ docx.borders-shading.table	Таблице
 docx.borders-shading.paragraph	Абзацу
 docx.ruby-panel.help-mouse	Выделите основной текст в предпросмотре и объедините его щелчком правой кнопки мыши. Когда отображается красная вертикальная линия, разделите его щелчком правой кнопки мыши.
 docx.ruby-panel.help-touch	Выделите основной текст в предпросмотре и объедините его долгим нажатием. Когда отображается красная вертикальная линия, разделите его долгим нажатием.
+docx.export-fhir-json	Документ HL7 FHIR (.json)…
+docx.fhir-exported	Пакет HL7 FHIR экспортирован: {path}
+docx.white-space.hide-tooltip	Дважды щелкните, чтобы скрыть пустое пространство
+docx.white-space.show-tooltip	Дважды щелкните, чтобы показать пустое пространство
+docx.shape.cannot-group-chart	Диаграмму нельзя сгруппировать с другими фигурами
+docx.find.text-boxes-not-recorded	Нельзя заменить текст в надписях во время записи исправлений. Отключите запись исправлений и повторите попытку.
+docx.table.sort-merged	Не удается отсортировать эти строки, так как некоторые ячейки объединены. Разделите ячейки, объединенные по вертикали.
+docx.text-box.table-rows-stay	Строки и ячейки таблицы в надписи нельзя изменить правкой текста
+docx.controls-made-rich	Сохранено. Эти элементы управления только для текста содержали недопустимое (например, ссылку) и преобразованы в форматированный текст: {controls}
 # ibisOffice UI text (Russian): fix. Key<TAB>text (shell/i18n.rs).
 fix.dedupe-edit.my-data-has-headers	Мои данные содержат заголовки: Да
 fix.dedupe-edit.my-data-has-headers-off	Мои данные содержат заголовки: Нет
@@ -2677,6 +2684,7 @@ fix.help-panels.sample	ОБРАЗЕЦ
 fix.help-panels.urgent	ВАЖНО
 fix.help-panels.silver	Серебряная
 docx.style.new	Создать стиль…
+docx.style.menu	Меню стилей
 fix.style-new.new-style	Новый стиль
 fix.style-new.paragraph	Абзац
 fix.style-new.style-based	Основан на стиле
@@ -2704,8 +2712,11 @@ fix.symbols.circled-numbers-units	Обведенные числа и едини�
 fix.symbols.symbols-special-characters	Символы и специальные знаки
 about.version	Версия {version}
 about.license	Распространяется по лицензии AGPL-3.0-only или коммерческой лицензии.
+about.privacy	Политика конфиденциальности
 about.hwp-spec-credit	Импорт HWP основан на опубликованной Hancom спецификации.
 about.update-available	Доступна новая версия.
+about.downloaded-licenses	Лицензии загруженных компонентов
+about.licenses	Лицензии включённых компонентов
 fix.picture-panel.rotate-flip	Поворот и отражение
 fix.picture-panel.rotate-left-90	Повернуть влево на 90°
 fix.picture-panel.rotate-right-90	Повернуть вправо на 90°
@@ -2966,6 +2977,7 @@ fix.update.no	Нет
 fix.update.failed	Не удалось обновить ibisOffice.
 fix.update.failed.detail	Скачайте и установите его заново со страницы загрузки: {url}
 fix.update.translocated.detail	Переместите ibisOffice.app в папку «Программы» и откройте его снова, после этого он сможет обновиться автоматически.
+fix.update.not-writable.detail	Нет прав на запись. Обратитесь к администратору.
 fix.update.setting	Проверять обновления при запуске
 fix.update.setting.note	Если есть более новая версия, ibisOffice загрузит ее и спросит, обновлять ли.
 fix.update.log-path	Журнал обновления: {log}
@@ -3265,7 +3277,7 @@ medical.pii.detail.comments#many	Содержит комментариев: {cou
 medical.pii.detail.hidden-sheet	Содержит скрытый лист
 medical.pii.detail.personal-number	Найдена 12-значная строка в формате Individual Number (My Number)
 medical.pii.detail.patient-id	Найден текст с идентификатором пациента или номером застрахованного лица
-# СОЗДАНО scripts/gen-menu-layout.py: строки меню, которые еще не реализованы (показаны серым, со словами из макета и примечанием).
+# K0283: the words of the menu lines not made yet (menu-layout/*.tsv names their keys; scripts/lint-menu-layout.py checks both ways) and of the groups the menus add. Edit here.
 menu.planned.doc.file.1	Очистить список недавних файлов (в разработке)
 menu.planned.doc.file.2	Окно запуска (в разработке)
 menu.planned.doc.file.3	PDF (.pdf) (в разработке)
@@ -3283,34 +3295,22 @@ menu.planned.doc.insert.2	Преобразовать текст в таблиц�
 menu.planned.doc.insert.3	Таблица Excel (в разработке)
 menu.planned.doc.insert.4	3D-модели… (в разработке)
 menu.planned.doc.insert.5	Снимок экрана (в разработке)
-menu.planned.doc.insert.6	Фигура (в разработке)
-menu.planned.doc.insert.7	Новое полотно рисования (в разработке)
-menu.planned.doc.insert.8	Верхний колонтитул… (в разработке)
-menu.planned.doc.insert.9	Нижний колонтитул… (в разработке)
-menu.planned.doc.insert.10	Текстовое поле (в разработке)
-menu.planned.doc.insert.11	Вертикальное текстовое поле (в разработке)
 menu.planned.doc.insert.12	Объект… (в разработке)
-menu.planned.doc.insert.13	Встроенные формулы (в разработке)
 menu.planned.doc.insert.14	Вставить новую формулу (в разработке)
 menu.planned.doc.insert.15	Рукописная формула (в разработке)
-menu.planned.doc.insert.16	Повторяющийся раздел (в разработке)
 menu.planned.doc.insert.17	Группировать элементы управления (в разработке)
 menu.planned.doc.design.1	Темы (в разработке)
-menu.planned.doc.layout.1	Поля: обычные (в разработке)
 menu.planned.doc.layout.2	Узкие (в разработке)
 menu.planned.doc.layout.3	Средние (в разработке)
-menu.planned.doc.layout.4	Поля: широкие (в разработке)
 menu.planned.doc.layout.5	Параметры страницы… (в разработке)
 menu.planned.doc.layout.6	Книжная (в разработке)
 menu.planned.doc.layout.7	Letter (в разработке)
 menu.planned.doc.layout.8	Не переносить слова (в разработке)
 menu.planned.doc.layout.9	Параметры бланка рукописи… (в разработке)
-menu.planned.doc.layout.10	Параметры абзаца… (в разработке)
 menu.planned.doc.references.1	Встроенный 1 (в разработке)
 menu.planned.doc.references.2	Встроенный 2 (в разработке)
 menu.planned.doc.references.3	Оглавление (в разработке)
 menu.planned.doc.references.4	Удалить оглавление (в разработке)
-menu.planned.doc.references.5	Вставить сноску (в разработке)
 menu.planned.doc.references.6	Следующая концевая сноска (в разработке)
 menu.planned.doc.references.7	Предыдущая концевая сноска (в разработке)
 menu.planned.doc.references.8	Добавить новый источник… (в разработке)
@@ -3323,29 +3323,20 @@ menu.planned.doc.mailings.2	Наклейки… (в разработке)
 menu.planned.doc.mailings.3	Выбрать получателей… (в разработке)
 menu.planned.doc.mailings.4	Вставить поле слияния (в разработке)
 menu.planned.doc.mailings.5	Просмотр результатов (в разработке)
-menu.planned.doc.mailings.6	Печать документов слияния… (в разработке)
 menu.planned.doc.review.1	Пользовательские словари… (в разработке)
-menu.planned.doc.review.2	Инспектирование документа… (в разработке)
 menu.planned.doc.review.3	Установить язык по умолчанию… (в разработке)
 menu.planned.doc.review.4	Английский (США) (в разработке)
 menu.planned.doc.review.5	Язык (в разработке)
 menu.planned.doc.review.6	Удалить примечание (в разработке)
-menu.planned.doc.review.7	Простая разметка (в разработке)
-menu.planned.doc.review.8	Вся разметка (в разработке)
-menu.planned.doc.review.9	Исходный (в разработке)
 menu.planned.doc.review.10	Показывать исправления (в разработке)
 menu.planned.doc.review.11	Принять выбранное исправление (в разработке)
 menu.planned.doc.review.12	Отклонить выбранное исправление (в разработке)
 menu.planned.doc.review.13	Предыдущее исправление (в разработке)
 menu.planned.doc.review.14	Следующее исправление (в разработке)
 menu.planned.doc.review.15	Сравнить документы… (в разработке)
-menu.planned.doc.review.16	Объединить документы… (в разработке)
 menu.planned.doc.review.17	Заблокировать авторов (в разработке)
 menu.planned.doc.review.18	Скрыть рукописный ввод (в разработке)
-menu.planned.doc.view.1	Рецензирование (в разработке)
 menu.planned.doc.window.1	Просмотр рядом (в разработке)
-menu.planned.doc.window.2	Синхронная прокрутка (в разработке)
-menu.planned.doc.window.3	Сбросить положение окна (в разработке)
 menu.planned.sheet.file.1	Очистить список недавних файлов (в разработке)
 menu.planned.sheet.file.2	PDF (.pdf) (в разработке)
 menu.planned.sheet.file.3	CSV UTF-8 (.csv, текущий лист) (в разработке)
@@ -3353,7 +3344,6 @@ menu.planned.sheet.file.4	Текст TSV (.tsv, текущий лист) (в р�
 menu.planned.sheet.file.5	Открыть в Microsoft Excel (в разработке)
 menu.planned.sheet.file.6	Защитить лист… (в разработке)
 menu.planned.sheet.file.7	Защитить книгу… (в разработке)
-menu.planned.sheet.file.8	Параметры автовосстановления… (в разработке)
 menu.planned.sheet.file.9	Параметры резервного копирования и сохранения… (в разработке)
 menu.planned.sheet.file.10	Параметры уравнений… (в разработке)
 menu.planned.sheet.file.11	Параметры совместимости… (в разработке)
@@ -3361,15 +3351,12 @@ menu.planned.sheet.edit.1	Выделить объекты (в разработк
 menu.planned.sheet.edit.2	Очистить содержимое (в разработке)
 menu.planned.sheet.edit.3	Автоподбор высоты строки (в разработке)
 menu.planned.sheet.edit.4	Автоподбор ширины столбца (в разработке)
-menu.planned.sheet.edit.5	Скрыть строки (в разработке)
-menu.planned.sheet.edit.6	Скрыть столбцы (в разработке)
 menu.planned.sheet.edit.7	Показать лист (в разработке)
 menu.planned.sheet.edit.8	Цвет ярлычка (в разработке)
 menu.planned.sheet.edit.9	Удалить лист (в разработке)
 menu.planned.sheet.insert.1	Объединить (в разработке)
 menu.planned.sheet.insert.2	Поместить над ячейками (в разработке)
 menu.planned.sheet.insert.3	Значки… (в разработке)
-menu.planned.sheet.insert.4	Фигура (в разработке)
 menu.planned.sheet.insert.5	Формула (в разработке)
 menu.planned.sheet.insert.6	Объект… (в разработке)
 menu.planned.sheet.pagelayout.1	A4 (210 x 297 мм) (в разработке)
@@ -3379,24 +3366,14 @@ menu.planned.sheet.pagelayout.4	Letter (в разработке)
 menu.planned.sheet.pagelayout.5	Удалить разрыв страницы (в разработке)
 menu.planned.sheet.pagelayout.6	Сбросить все разрывы страниц (в разработке)
 menu.planned.sheet.pagelayout.7	Подложка… (в разработке)
-menu.planned.sheet.pagelayout.8	Показать (в разработке)
 menu.planned.sheet.pagelayout.9	Печать (в разработке)
 menu.planned.sheet.pagelayout.10	Показать (в разработке)
 menu.planned.sheet.pagelayout.11	Печать (в разработке)
-menu.planned.sheet.formulas.1	Недавно использованные (в разработке)
-menu.planned.sheet.formulas.2	Финансовые (в разработке)
-menu.planned.sheet.formulas.3	Логические (в разработке)
-menu.planned.sheet.formulas.4	Текстовые (в разработке)
 menu.planned.sheet.formulas.5	Дата и время (в разработке)
-menu.planned.sheet.formulas.6	Поиск и ссылки (в разработке)
-menu.planned.sheet.formulas.7	Математические и тригонометрические (в разработке)
-menu.planned.sheet.formulas.8	Точность как на экране (в разработке)
 menu.planned.sheet.data.1	Из Интернета… (в разработке)
 menu.planned.sheet.data.2	Существующие подключения (в разработке)
 menu.planned.sheet.data.3	Обновить сводную таблицу (в разработке)
 menu.planned.sheet.data.4	Свойства подключения… (в разработке)
-menu.planned.sheet.data.5	Сортировать диапазон (в разработке)
-menu.planned.sheet.data.6	Сортировать диапазон (по убыванию) (в разработке)
 menu.planned.sheet.data.7	Обвести неверные данные (в разработке)
 menu.planned.sheet.data.8	Очистить круги проверки (в разработке)
 menu.planned.sheet.review.1	Статистика книги (в разработке)
@@ -3408,10 +3385,6 @@ menu.planned.sheet.review.6	Преобразовать в примечание (
 menu.planned.sheet.view.1	Несколько страниц (в разработке)
 menu.planned.sheet.view.2	По ширине страницы (в разработке)
 menu.planned.sheet.window.1	Просмотр рядом (в разработке)
-menu.planned.sheet.window.2	Синхронная прокрутка (в разработке)
-menu.planned.sheet.window.3	Сбросить положение окна (в разработке)
-menu.planned.sheet.window.4	Скрыть окно (в разработке)
-menu.planned.sheet.window.5	Показать окно… (в разработке)
 menu.planned.slide.file.1	Очистить список недавних файлов (в разработке)
 menu.planned.slide.file.2	PDF (.pdf) (в разработке)
 menu.planned.slide.file.3	Экспорт текущего слайда как изображения… (в разработке)
@@ -3423,31 +3396,21 @@ menu.planned.slide.file.8	Внедрить шрифты в файл… (в ра�
 menu.planned.slide.file.9	Параметры совместимости… (в разработке)
 menu.planned.slide.edit.1	Сохранить исходное форматирование (в разработке)
 menu.planned.slide.edit.2	Вставить и применить стиль образца (в разработке)
-menu.planned.slide.edit.3	Вставить как обычный текст (в разработке)
 menu.planned.slide.edit.4	Специальная вставка… (в разработке)
 menu.planned.slide.edit.5	Выделить объекты (в разработке)
 menu.planned.slide.edit.6	Выделить объекты с похожим форматированием (в разработке)
-menu.planned.slide.edit.7	Дублировать слайд (в разработке)
-menu.planned.slide.edit.8	Удалить слайд (в разработке)
 menu.planned.slide.edit.9	Применить макет (в разработке)
-menu.planned.slide.edit.10	Сбросить слайд (в разработке)
 menu.planned.slide.insert.1	Повторно использовать слайды… (в разработке)
 menu.planned.slide.insert.2	Таблица 5×3 (в разработке)
 menu.planned.slide.insert.3	Вставить таблицу… (в разработке)
 menu.planned.slide.insert.4	Нарисовать границы (в разработке)
 menu.planned.slide.insert.5	Таблица Excel (в разработке)
-menu.planned.slide.insert.6	Загрузить с компьютера (в разработке)
-menu.planned.slide.insert.7	Фигура (в разработке)
-menu.planned.slide.insert.8	Управляющие кнопки (в разработке)
 menu.planned.slide.insert.9	Действие… (в разработке)
 menu.planned.slide.insert.10	Дата и время… (в разработке)
 menu.planned.slide.insert.11	Номер слайда (в разработке)
 menu.planned.slide.insert.12	Записать аудио… (в разработке)
-menu.planned.slide.design.1	Палитра цветов темы (в разработке)
 menu.planned.slide.design.2	Цвета и шрифты темы… (в разработке)
-menu.planned.slide.design.3	Эффекты темы (в разработке)
 menu.planned.slide.design.4	Стили фона (в разработке)
-menu.planned.slide.design.5	Пользовательский размер слайда… (в разработке)
 menu.planned.slide.review.1	Удалить примечание (в разработке)
 menu.planned.slide.review.2	Предыдущее примечание (в разработке)
 menu.planned.slide.review.3	Следующее примечание (в разработке)
@@ -3458,7 +3421,6 @@ menu.planned.slide.review.7	Предыдущее исправление (в ра
 menu.planned.slide.review.8	Следующее исправление (в разработке)
 menu.planned.slide.review.9	Завершить рецензирование (в разработке)
 menu.planned.slide.review.10	Скрыть рукописный ввод (в разработке)
-menu.planned.slide.view.1	Страница заметок (в разработке)
 menu.planned.slide.view.2	Линейка (в разработке)
 menu.planned.slide.view.3	Направляющие (в разработке)
 menu.planned.slide.view.4	Добавить вертикальную направляющую (в разработке)
@@ -4408,6 +4370,7 @@ pptx.timing-panel.transition-timing-slide-index	Время перехода сл
 pptx.copy-slide	Копировать слайд
 pptx.cut-slide	Вырезать слайд
 pptx.paste-slide	Вставить слайд
+pptx.paste-picture	Рисунок
 xlsx.new-note	Новая заметка
 xlsx.note-edit	Изменить заметку
 xlsx.note-delete	Удалить заметку
@@ -4573,6 +4536,16 @@ pptx.theme-panel.heading-font-latin	Шрифт заголовков (латин�
 pptx.theme-panel.heading-font-east-asian	Шрифт заголовков (восточноазиатский)
 pptx.theme-panel.body-font-latin	Шрифт основного текста (латиница)
 pptx.theme-panel.body-font-east-asian	Шрифт основного текста (восточноазиатский)
+pptx.theme-panel.heading-font-complex	Шрифт заголовков (сложные системы письма)
+pptx.theme-panel.body-font-complex	Шрифт основного текста (сложные системы письма)
+pptx.theme-fonts	Шрифты темы
+pptx.theme-fonts.office	Office (Aptos)
+pptx.theme-fonts.calibri	Office 2007–2022 (Calibri)
+pptx.theme-fonts.arial	Arial
+pptx.theme-fonts.times	Times New Roman
+pptx.theme-fonts.century-gothic	Century Gothic
+pptx.theme-fonts.meiryo	Meiryo
+pptx.theme-fonts.customize	Настроить шрифты…
 pptx.theme-panel.theme-colors-fonts	Цвета и шрифты темы
 chart.type.column	Гистограмма с группировкой
 chart.type.column-stacked	Гистограмма с накоплением
@@ -4797,9 +4770,6 @@ pptx.infobar.final.edit-anyway	Все равно редактировать
 pptx.infobar.legacy.title	[Режим совместимости] (PowerPoint 97–2003)
 pptx.infobar.legacy.message	Эта презентация открыта в старом формате (режим совместимости). Преобразуйте ее в текущий формат, чтобы использовать все новые возможности.
 pptx.infobar.legacy.convert	Преобразовать в последний формат
-pptx.infobar.readonly.title	Рекомендуется только чтение
-pptx.infobar.readonly.message	Автор рекомендует открыть эту презентацию только для чтения, если вам не нужно вносить изменения.
-pptx.infobar.readonly.enable-editing	Разрешить редактирование
 pptx.properties-panel.presentation-properties	Свойства презентации
 pptx.properties-panel.slides	Слайды
 pptx.properties-panel.shapes	Фигуры
@@ -6934,6 +6904,17 @@ file.cannot-write	Не удалось записать в {path}: {error}
 file.save-failed	Не удалось сохранить: {error}
 file.save-failed-dialog	Не удалось сохранить файл.
 file.save-failed-detail	Подробности: {error}
+file.change-not-saved-yet	В этом документе есть элемент, который пока нельзя сохранить. ({error})
+file.change-not-saved-yet.undo	Это изменение пока нельзя сохранить. Отмените его, чтобы сохранить документ. ({error})
+file.original.lost	Расположение исходного файла больше не известно. Сохраните под другим именем.
+file.original.missing	Исходный файл не найден. Сохраните под другим именем.
+file.original.denied	Нет разрешения на запись в исходный файл (оно может пропасть и при перемещении или удалении файла). Сохраните под другим именем.
+file.original.full	В месте сохранения недостаточно свободного места.
+file.original.incomplete	Не удалось записать файл до конца.
+file.original.restored	Прежнее содержимое исходного файла восстановлено.
+file.original.damaged	Исходный файл может быть пустым или неполным. Сохраните под другим именем.
+file.partly-written	{written} экспортирован, но {path} экспортировать не удалось: {error}
+file.only-one-file	На этом устройстве за один экспорт можно сохранить только один файл.
 file.export-failed	Не удалось экспортировать: {error}
 file.new-failed	Не удалось создать новый файл: {error}
 file.copy-name	{name} копия.{ext}
@@ -7050,6 +7031,14 @@ shell.autorecover.deleted	Удалено
 shell.autorecover.open-failed	Не удалось открыть
 shell.autorecover.opened	Открыт файл автовосстановления. Сохраните его под именем
 shell.autorecover.recovered-name	[Восстановлено] {file_name}
+shell.kept-file.not-saved	Изменение ещё не сохранено. Сохранение будет повторено автоматически.
+shell.kept-file.in-use	Файл используется другим приложением, или у вас нет прав на запись.
+shell.kept-file.read-only	Файл доступен только для чтения.
+shell.kept-file.disk-full	На диске нет места.
+shell.kept-file.broken	Часть файла повреждена, и её не удалось прочитать. Остальное продолжает использоваться.
+shell.kept-file.emptied	Файл был пуст, поэтому используются значения по умолчанию.
+shell.kept-file.keys-lost	Файл, защищающий ключи, был повреждён и создан заново. Введите ключи API других подключений ещё раз.
+shell.kept-file.lost-at-quit	При прошлом закрытии приложения не удалось сохранить последнее изменение.
 file.without-macros-done	Экспортировано без макросов: {path}
 settings.save	Сохранить
 settings.trust	Центр управления безопасностью
@@ -7069,6 +7058,7 @@ settings.trust.links-warning	Показывать предупреждение, 
 settings.trust.links-note	Значения ссылок остаются такими, какими были при последнем сохранении. Обновите их с помощью панели или через «Данные» > «Связи с книгами».
 settings.trust.macros	Макросы
 settings.trust.macros-note	Макросы VBA не выполняются. Файл с макросами (.xlsm и подобные) сохраняется с макросами в том виде, в каком они есть.
+settings.trust.macros-note-desktop	При открытии книги её макросы VBA не выполняются. Выполняются только макросы книги, для которой вы нажали «{enable}» на панели предупреждения. Макросы в документах и презентациях не выполняются. Каждый файл сохраняется с макросами в том виде, в каком они есть.
 settings.qat.note	Выберите команды для строки заголовка над панелью инструментов, рядом с отменой и повтором. Одинаково для всех трех форматов; команда, которой нет в документе, в нем не показывается.
 settings.qat.order	Выбранные команды (порядок)
 settings.qat.add	Добавить
@@ -7141,6 +7131,8 @@ file.save-format.odp	Презентация OpenDocument (.odp)
 file.print-opened-pdf	PDF открыт в приложении по умолчанию
 menu.window	Окно
 window.open-in-word	Открыть в Word
+window.open-in-ichitaro	Открыть в Ichitaro
+window.open-in-ichitaro.name	Ichitaro
 window.open-in-excel	Открыть в Excel
 window.open-in-powerpoint	Открыть в PowerPoint
 window.open-in-office.confirm-title	Подтверждение
@@ -7174,6 +7166,7 @@ hyperlink.remove	Удалить ссылку
 autocorrect.tab.settings	Параметры
 autocorrect.tab.dictionary	Словарь замен
 theme.custom-editor	Изменить пользовательские цвета
+theme.customize-fonts	Настроить шрифты
 theme.palette-list	Цветовые схемы
 math.editor.title	Формула
 math.editor.hint	Введите формулу в UnicodeMath или LaTeX
@@ -7234,6 +7227,7 @@ shell.comments.save-hint-other	Ctrl+Enter для сохранения
 shell.menu-search.history	История
 shell.menu-search.commands	Команды
 file.modify-locked-no-overwrite	Для изменения этого файла нужен его пароль, поэтому его нельзя перезаписать. Используйте «Сохранить как»
+file.reading-again-no-overwrite	Файл был изменён в другом приложении и загружается заново. Сохраните ещё раз после завершения загрузки
 start.update	Обновить ibisOffice
 start.version	вер. {version}
 shell.open-failed.title	Не удалось открыть файл
@@ -7560,6 +7554,8 @@ shell.host-file.error-rename	Не удалось переименовать фа
 shell.host-file.error-path-title	Не удалось получить путь
 shell.host-file.error-path	Не удалось получить путь.
 shell.infobar.host.readonly.title	Только чтение
+shell.infobar.read-only-recommended.message	Этот файл настроен на открытие только для чтения.
+shell.infobar.read-only-recommended.edit	Изменить
 shell.infobar.host.readonly.message	Этот документ открыт только для чтения.
 shell.infobar.host.save-as	Сохранить как
 shell.infobar.host.notice.title	Уведомление
@@ -7574,6 +7570,9 @@ shell.web-pdf.pictures-skipped	В веб-версии параметры печ�
 shell.web-pdf.missing-glyphs#one	Не удалось получить данные шрифта, поэтому в PDF не хватает символов: {count}
 shell.web-pdf.missing-glyphs#few	Не удалось получить данные шрифта, поэтому в PDF не хватает символов: {count}
 shell.web-pdf.missing-glyphs#many	Не удалось получить данные шрифта, поэтому в PDF не хватает символов: {count}
+shell.web-pdf.missing-pictures#one	Не удалось прочитать изображения, поэтому их нет в PDF: {count}
+shell.web-pdf.missing-pictures#few	Не удалось прочитать изображения, поэтому их нет в PDF: {count}
+shell.web-pdf.missing-pictures#many	Не удалось прочитать изображения, поэтому их нет в PDF: {count}
 shell.host.export-not-allowed	Экспорт в этом формате отключен.
 shell.host.local-save-refused	Файл не сохранён на этом компьютере.
 shell.infobar.signature.title	Цифровая подпись
@@ -7589,6 +7588,10 @@ shell.signature.report.head	Подпись {n} ({part}): {result}
 shell.signature.report.signer	  Подписавший (имя из сертификата): {name}
 shell.signature.report.value	  Значение подписи: {state}
 shell.signature.report.trust	  Сертификат: {state}
+shell.signature.report.timestamp	  Метка времени: {time} ({state})
+shell.signature.report.timestamp-no-time	  Метка времени: {state}
+shell.signature.report.timestamp-none	  Метка времени: нет
+shell.signature.report.timestamp-tsa-trust	  Сертификат службы меток времени: {state}
 shell.signature.trust.checking	проверяется...
 shell.signature.trust.trusted	доверенный (проверено по хранилищу доверия ОС; проблем с цепочкой, отзывом и сроком действия нет)
 shell.signature.trust.revocation-unknown	цепочка доверенная, но отзыв проверить не удалось
@@ -7607,12 +7610,13 @@ shell.signature.report.content-type-changed	  Части с типом соде�
 shell.signature.report.unlisted-relationships	  Связи, добавленные после подписания: {count} (Microsoft Office считает такой файл недействительным)
 shell.signature.report.duplicate-names	  В файле две части, имена которых отличаются только регистром (в пакете это недопустимо): какая из них подписана, не проверяется
 shell.signature.report.uncovered-by-all	Части, которые не перечисляет ни одна подпись файла: {count}
-shell.signature.report.notice	Что проверено: значение подписи, дайджесты частей, которые подпись охватывает, и доверие сертификата подписавшего (цепочка, отзыв и срок действия, по хранилищу доверия ОС). Метки времени и то, охватывает ли подпись весь документ, не проверялись, поэтому это не вывод о действительности подписи. Чтобы проверить документ после правки, сохраните его и откройте сохраненный файл заново.
+shell.signature.report.notice	Что проверено: значение подписи, дайджесты частей, которые подпись охватывает, доверие сертификата подписавшего (цепочка, отзыв и срок действия, по хранилищу доверия ОС) и метки времени при их наличии. Это не является юридическим заключением о действительности подписи. Чтобы проверить документ после правки, сохраните его и откройте сохраненный файл заново.
 shell.signature.result.consistent	значение подписи и дайджесты совпадают
 shell.signature.result.mismatch	что-то не совпадает (возможно, файл изменен после подписания)
 shell.signature.result.unsupported	алгоритм или преобразование не поддерживаются, поэтому часть частей не проверена
 shell.signature.result.uninspectable	часть частей не удалось проверить
 shell.signature.result.malformed	подпись записана неверно ({reason})
+shell.signature.timestamp.malformed	некорректный формат
 shell.signature.check.match	совпадает
 shell.signature.check.mismatch	не совпадает
 shell.signature.check.part-missing	часть отсутствует
@@ -7623,6 +7627,7 @@ shell.signature.reason.no-key	в подписи нет сертификата и
 shell.signature.reason.bad-key	сертификат не читается
 shell.signature.reason.target-missing	цель не существует
 shell.signature.reason.not-xml	это не XML
+shell.signature.reason.bad-token	не удалось прочитать токен метки времени
 shell.signature.malformed.relationships	часть связей не читается
 shell.signature.malformed.origin-missing	есть части подписи, но нет связи с исходной точкой подписи
 shell.signature.malformed.origin-part-missing	отсутствует часть исходной точки подписи
@@ -7873,6 +7878,10 @@ xdw.error.unsupported-drawing	На странице есть чертеж, ко�
 xdw.error.limit	Этот документ DocuWorks превышает пределы для чтения.
 settings.document.marks	Знаки форматирования
 settings.document.marks-note	Выберите знаки форматирования, которые всегда показываются в окне документа. Кнопка ¶ показывает все, в том числе не выбранные здесь.
+settings.document.dark-page.off	Выкл.
+settings.document.dark-page.follow-appearance	Как в системе
+settings.document.dark-page.always	Всегда вкл.
+settings.document.dark-page-note	Поведение по умолчанию для «Тёмного режима (страница)» при открытии документов. Печать и экспорт в PDF всегда выполняются на белой бумаге.
 settings.spreadsheet.sheet-list	Список листов
 settings.spreadsheet.sheet-list-search-min	Показывать поле поиска при количестве листов от
 settings.spreadsheet.sheet-list-search-min-unit	листов
@@ -8413,6 +8422,9 @@ settings.multiple-files	Несколько файлов
 settings.multiple-files.tab	Вкладки
 settings.multiple-files.window	Отдельные окна
 settings.multiple-files.note	Выберите, открывать ли несколько файлов во вкладках одного окна или в отдельных окнах. Применяется к файлам, открытым далее.
+settings.startup-window-size	Размер окна при запуске
+settings.startup-window-size.start-fixed	Окно запуска фиксировано, запоминать окна редактирования
+settings.startup-window-size.remember-all	Запоминать все
 tab.new	Новая вкладка
 tab.new-menu	Новая вкладка по типу
 tab.close	Закрыть вкладку
@@ -8531,9 +8543,21 @@ a11y.target.slide	Слайд {n}
 a11y.target.picture	Рисунок
 a11y.target.shape	Фигура
 a11y.target.chart	Диаграмма
-quicklook.table-preview-limit	В предварительном просмотре показано не более 1000 строк.
+quicklook.table-preview-head#one	В предварительном просмотре показана первая {n} строка.
+quicklook.table-preview-head#few	В предварительном просмотре показаны первые {n} строки.
+quicklook.table-preview-head#many	В предварительном просмотре показаны первые {n} строк.
+dicom.profile.load	Загрузить профиль…
+dicom.profile.bad	Выбранный файл не удалось прочитать как профиль анонимизации (объект JSON). Настройки не изменены.
+dicom.profile.unreadable-tags	Эти теги профиля не удалось прочитать, и они не будут удалены: {tags}
+dicom.profile.outside	Областей профиля вне изображения (не добавлены): {count}
+dicom.profile.loaded	Профиль загружен: {name}
+settings.trust.vba-trusted	Надежные книги с макросами
+settings.trust.vba-clear-all	Сбросить все надежные макросы
+settings.trust.vba-cleared	Все записи о надежных макросах удалены.
+view.show-markdown-source	Показать исходный код Markdown
+shell.host.read-only	Невозможно изменить документ, открытый только для чтения
 # ibisOffice UI text (Russian): xlsx. Key<TAB>text (shell/i18n.rs).
-xlsx.sort	Сортировка диапазона
+xlsx.sort	Сортировка по возрастанию
 xlsx.delete-row	Удалить строку
 xlsx.delete-column	Удалить столбец
 xlsx.delete-cells	Удалить ячейки…
@@ -9179,6 +9203,7 @@ xlsx.sparkline-date-axis-menu	Ось дат
 xlsx.sparkline-date-axis-on	Использовать ось дат
 xlsx.sparkline-date-axis-off	Обычная ось (с равными интервалами)
 xlsx.protect-workbook	Защитить книгу…
+xlsx.read-only-recommended	Рекомендуется только чтение
 xlsx.unprotect-workbook	Снять защиту книги…
 _xlsx.protect-structure-and-windows	Защитить структуру и окна
 _xlsx.protect	Защитить
@@ -9684,6 +9709,7 @@ _xlsx.name-solid	{name} (сплошная)
 _xlsx.name-reverse	{name} (обратная)
 _xlsx.could-not-create-the-folder-e	Не удалось создать папку: {e}
 _xlsx.could-not-save-the-template-e	Не удалось сохранить шаблон: {e}
+_xlsx.could-not-delete-the-template-e	Не удалось удалить шаблон: {e}
 _xlsx.template-name-was-saved	Шаблон «{name}» сохранен.
 _xlsx.could-not-load-the-template-e	Не удалось загрузить шаблон: {e}
 _xlsx.applied-template-name	Применен шаблон «{name}».
@@ -11317,6 +11343,11 @@ xlsx.cf.edit-title	Изменить правило условного форма
 
 
 xlsx.sort-level.edit	Изменить условие сортировки
+xlsx.sort-ask.title	Выбор диапазона сортировки
+xlsx.sort-ask.message	Рядом с выделенными ячейками есть данные. Что нужно отсортировать?
+xlsx.sort-ask.expand	Сортировать вместе с соседними данными
+xlsx.sort-ask.selection	Сортировать только выделенные ячейки
+xlsx.sort-merged	Этот диапазон нельзя отсортировать, так как его объединённые ячейки имеют разный размер. Отмените объединение или объедините все ячейки диапазона до одинакового размера.
 
 xlsx.sort.has-header	Использовать первую строку как заголовки
 
@@ -11850,3 +11881,60 @@ xlsx.ods-unkept.pivot-tables	сводные таблицы
 xlsx.xls-unkept.cells-out-of-range	ячейки за пределами 65 536 строк или 256 столбцов
 xlsx.xls-unkept.sparklines	спарклайны
 xlsx.xls-unkept.tables	таблицы
+xlsx.apply-medical-master	Назвать коды счёта по справочнику…
+xlsx.medical-master.not-receipt	Эта книга не является открытым счётом (RECEIPTC.UKE). Названия даются на листе подробностей книги, открытой из счёта.
+xlsx.medical-master.no-names	В выбранном файле нет пар кода и названия (выберите CSV или TSV с кодом в первом столбце и названием во втором). Ничего не изменено.
+xlsx.medical-master.no-match	В справочнике нет ни одного кода этого счёта (кроме тех, у которых уже то же название). Ничего не изменено.
+xlsx.medical-master.applied	Названо строк по справочнику: {count}
+xlsx.medical-master.read-failed	Не удалось прочитать файл: {error}
+xlsx.medical-data-check	Проверить качество медицинских данных…
+xlsx.medical-check.clean	Даты, записанные по японской эре, и имена, записанные вариантами иероглифов, не найдены.
+xlsx.medical-check.found	Ячейки для проверки: {count}
+xlsx.medical-check.era-heading	Даты, записанные по японской эре (по западному календарю их смогут прочитать другие системы):
+xlsx.medical-check.variant-heading	Имена, записанные вариантами иероглифов (возможно, это один человек):
+xlsx.medical-check.hidden	 (скрытый лист)
+xlsx.medical-check.more	ещё {count}
+xlsx.vba.runtime-unavailable-title	Среда выполнения VBA недоступна
+xlsx.vba.runtime-unavailable	Среда выполнения VBA (ibis_vba) не найдена или её версия не совпадает. Пожалуйста, переустановите ibisOffice.
+xlsx.infobar.vba.title	Предупреждение системы безопасности
+xlsx.infobar.vba.message	Макросы отключены. Включайте их только для надежных книг.
+xlsx.infobar.vba.enable	Включить макросы
+xlsx.infobar.vba-adodb.title	Предупреждение о внешнем подключении к данным
+xlsx.infobar.vba-adodb.message	Макрос попытался подключиться к базе данных вне папки книги.
+xlsx.infobar.vba-adodb.allow	Разрешить внешнее подключение
+xlsx.open-vba-editor	Редактор Visual Basic…
+xlsx.open-vba-macros	Макросы…
+xlsx.record-macro	Записать макрос
+xlsx.stop-recording-macro	Остановить запись
+xlsx.vba.editor-title	Редактор Visual Basic
+xlsx.vba.macros-title	Макросы
+xlsx.vba.module	Модуль
+xlsx.vba.code	Код
+xlsx.vba.procedure	Процедура
+xlsx.vba.run	Выполнить
+xlsx.vba.save-project	Сохранить проект
+xlsx.vba.add-module	Добавить модуль
+xlsx.vba.delete-module	Удалить модуль
+xlsx.vba.complete	Автодополнение кода
+xlsx.vba.module-actions	Действия модуля
+xlsx.vba.immediate	Окно вывода
+xlsx.vba.diagnostics	Диагностика
+xlsx.vba.no-errors	Ошибок синтаксиса нет
+xlsx.vba.debug-start	Начать отладку
+xlsx.vba.debug-step-in	Шаг с заходом
+xlsx.vba.debug-step-over	Шаг с обходом
+xlsx.vba.debug-continue	Продолжить
+xlsx.vba.debug-stop	Остановить
+xlsx.vba.debug-breakpoint	Строка точки останова
+xlsx.vba.debug-watch	Вычислить выражение
+xlsx.vba.debug-eval	Вычислить
+xlsx.vba.debug-locals	Локальные переменные
+xlsx.vba.sqlite-db	База данных SQLite
+xlsx.vba.record-started	Запись макроса начата
+xlsx.vba.record-stopped	Запись макроса остановлена
+xlsx.vba.save-as-xlsm-notice	Сохраните книгу с поддержкой макросов (.xlsm), чтобы сохранить макросы VBA.
+xlsx.vba.project-saved	Проект VBA сохранён в книгу
+xlsx.vba.read-only-blocked	Невозможно редактировать или сохранять макросы в книге только для чтения.
+xlsx.vba.no-macros	Нет доступных макросов для выполнения
+xlsx.vba.macros-disabled	Не удаётся запустить макрос, так как макросы этой книги отключены. Если вы доверяете книге, нажмите «{enable}» на панели предупреждения и запустите макрос снова.
+xlsx.vba.userform-title	Пользовательская форма

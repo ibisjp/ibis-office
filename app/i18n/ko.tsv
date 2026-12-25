@@ -367,7 +367,7 @@ docx.toolbar.subtitle	부제목
 docx.toolbar.heading-1	제목 1
 docx.toolbar.heading-2	제목 2
 docx.toolbar.heading-3	제목 3
-docx.toolbar.automatic-black	자동(검정)
+docx.toolbar.automatic-color	자동
 docx.toolbar.bright-green	밝은 녹색
 docx.toolbar.pink	분홍
 docx.toolbar.gray-25-percent	회색 25%
@@ -843,6 +843,7 @@ docx.design.theme-fonts.arial	Arial
 docx.design.theme-fonts.times	Times New Roman
 docx.design.theme-fonts.century-gothic	Century Gothic
 docx.design.theme-fonts.meiryo	메이리오
+docx.design.theme-fonts.customize	글꼴 사용자 지정…
 docx.design.set-as-default	기본값으로 설정
 docx.design.set-as-default.done	현재 스타일과 테마를 새 문서의 기본값으로 설정했습니다.
 docx.toolbar.right-left-text-direction	오른쪽에서 왼쪽으로 텍스트 방향
@@ -919,9 +920,6 @@ docx.read-only-recommended	읽기 전용 권장
 docx.infobar.final.title	최종본으로 표시됨
 docx.infobar.final.message	작성자가 편집을 자제하도록 이 문서를 최종본으로 표시했습니다.
 docx.infobar.final.edit-anyway	그래도 편집
-docx.infobar.readonly.title	읽기 전용 권장
-docx.infobar.readonly.message	변경할 내용이 없으면 읽기 전용으로 여는 것을 작성자가 권장합니다.
-docx.infobar.readonly.enable-editing	편집 사용
 docx.infobar.readmode.title	읽기 모드
 docx.infobar.readmode.message	이 문서는 읽기 전용 모드로 표시됩니다.
 docx.infobar.readmode.exit	인쇄 레이아웃으로 돌아가기
@@ -2439,6 +2437,15 @@ docx.borders-shading.table	표
 docx.borders-shading.paragraph	단락
 docx.ruby-panel.help-mouse	미리 보기에서 기준 글자를 선택하고 오른쪽 클릭으로 결합할 수 있습니다. 빨간 세로선이 표시되어 있을 때 오른쪽 클릭으로 분할할 수 있습니다.
 docx.ruby-panel.help-touch	미리 보기에서 기준 글자를 선택하고 길게 눌러서으로 결합할 수 있습니다. 빨간 세로선이 표시되어 있을 때 길게 눌러서으로 분할할 수 있습니다.
+docx.export-fhir-json	HL7 FHIR 문서(.json)…
+docx.fhir-exported	HL7 FHIR 번들을 내보냈습니다: {path}
+docx.white-space.hide-tooltip	두 번 클릭하여 공백 숨기기
+docx.white-space.show-tooltip	두 번 클릭하여 공백 표시
+docx.shape.cannot-group-chart	차트는 다른 도형과 그룹화할 수 없습니다
+docx.find.text-boxes-not-recorded	변경 내용을 추적하는 동안에는 텍스트 상자의 텍스트를 바꿀 수 없습니다. 변경 내용 추적을 끄고 다시 시도하세요.
+docx.table.sort-merged	병합된 셀이 있어 이 행들을 정렬할 수 없습니다. 위아래로 병합된 셀을 분할하세요.
+docx.text-box.table-rows-stay	텍스트 상자 안의 표의 행과 셀은 텍스트 편집으로 변경할 수 없습니다
+docx.controls-made-rich	저장했습니다. 텍스트 전용 컨트롤에 넣을 수 없는 항목(예: 링크)이 있어 서식 있는 텍스트로 바꾸었습니다: {controls}
 # ibisOffice UI text (Korean): fix 담당. 키<TAB>문자(shell/i18n.rs).
 fix.dedupe-edit.my-data-has-headers	내 데이터에 머리글 있음: 켜기
 fix.dedupe-edit.my-data-has-headers-off	내 데이터에 머리글 있음: 끄기
@@ -2623,6 +2630,7 @@ fix.help-panels.sample	샘플
 fix.help-panels.urgent	긴급
 fix.help-panels.silver	은색
 docx.style.new	새 스타일…
+docx.style.menu	스타일 메뉴
 fix.style-new.new-style	새 스타일
 fix.style-new.paragraph	단락
 fix.style-new.style-based	다음을 기준으로 한 스타일
@@ -2650,8 +2658,11 @@ fix.symbols.circled-numbers-units	원 숫자 및 단위
 fix.symbols.symbols-special-characters	기호 및 특수 문자
 about.version	버전 {version}
 about.license	AGPL-3.0-only 또는 상업용 라이선스에 따라 제공됩니다.
+about.privacy	개인정보 처리방침
 about.hwp-spec-credit	본 제품은 한글과컴퓨터의 한글 문서 파일(.hwp) 공개 문서를 참고하여 개발하였습니다.
 about.update-available	새 버전을 사용할 수 있습니다.
+about.downloaded-licenses	다운로드한 항목의 라이선스
+about.licenses	포함된 구성 요소의 라이선스
 fix.picture-panel.rotate-flip	회전 및 대칭
 fix.picture-panel.rotate-left-90	왼쪽으로 90° 회전
 fix.picture-panel.rotate-right-90	오른쪽으로 90° 회전
@@ -2912,6 +2923,7 @@ fix.update.no	아니요
 fix.update.failed	ibisOffice를 업데이트할 수 없습니다.
 fix.update.failed.detail	다운로드 페이지에서 다시 내려받아 설치하십시오: {url}
 fix.update.translocated.detail	ibisOffice.app을 응용 프로그램 폴더로 옮긴 후 다시 열면 자동으로 업데이트할 수 있습니다.
+fix.update.not-writable.detail	쓰기 권한이 없습니다. 관리자에게 문의하십시오.
 fix.update.setting	시작할 때 업데이트 확인
 fix.update.setting.note	더 새로운 버전이 있으면 ibisOffice가 내려받은 후 업데이트할지 묻습니다.
 fix.update.log-path	업데이트 기록: {log}
@@ -3190,7 +3202,7 @@ medical.pii.detail.comments#other	메모 {count}개가 있습니다
 medical.pii.detail.hidden-sheet	숨겨진 워크시트가 있습니다
 medical.pii.detail.personal-number	개인번호(마이넘버) 형식의 12자리 숫자를 찾았습니다
 medical.pii.detail.patient-id	환자 ID 또는 피보험자 번호가 있는 텍스트를 찾았습니다
-# scripts/gen-menu-layout.py가 생성합니다. 메뉴 설계에서 아직 만들지 않은 줄입니다(회색으로 표시하며, 설계의 문구와 메모를 포함).
+# K0283: the words of the menu lines not made yet (menu-layout/*.tsv names their keys; scripts/lint-menu-layout.py checks both ways) and of the groups the menus add. Edit here.
 menu.planned.doc.file.1	최근 파일 지우기(개발 중)
 menu.planned.doc.file.2	시작 창(개발 중)
 menu.planned.doc.file.3	PDF(.pdf)(개발 중)
@@ -3208,34 +3220,22 @@ menu.planned.doc.insert.2	텍스트를 표로 변환(탭)(개발 중)
 menu.planned.doc.insert.3	Excel 스프레드시트(개발 중)
 menu.planned.doc.insert.4	3D 모델…(개발 중)
 menu.planned.doc.insert.5	화면 캡처(개발 중)
-menu.planned.doc.insert.6	도형(개발 중)
-menu.planned.doc.insert.7	새 그리기 캔버스(개발 중)
-menu.planned.doc.insert.8	머리글…(개발 중)
-menu.planned.doc.insert.9	바닥글…(개발 중)
-menu.planned.doc.insert.10	텍스트 상자(개발 중)
-menu.planned.doc.insert.11	세로 텍스트 상자(개발 중)
 menu.planned.doc.insert.12	개체…(개발 중)
-menu.planned.doc.insert.13	기본 제공 수식(개발 중)
 menu.planned.doc.insert.14	새 수식 삽입(개발 중)
 menu.planned.doc.insert.15	잉크 수식(개발 중)
-menu.planned.doc.insert.16	반복 구역(개발 중)
 menu.planned.doc.insert.17	컨트롤 그룹화(개발 중)
 menu.planned.doc.design.1	테마(개발 중)
-menu.planned.doc.layout.1	여백: 보통(개발 중)
 menu.planned.doc.layout.2	좁게(개발 중)
 menu.planned.doc.layout.3	보통(개발 중)
-menu.planned.doc.layout.4	여백: 넓게(개발 중)
 menu.planned.doc.layout.5	페이지 설정…(개발 중)
 menu.planned.doc.layout.6	세로(개발 중)
 menu.planned.doc.layout.7	Letter(개발 중)
 menu.planned.doc.layout.8	하이픈 넣지 않기(개발 중)
 menu.planned.doc.layout.9	원고지 설정…(개발 중)
-menu.planned.doc.layout.10	문단 세부 정보…(개발 중)
 menu.planned.doc.references.1	기본 제공 1(개발 중)
 menu.planned.doc.references.2	기본 제공 2(개발 중)
 menu.planned.doc.references.3	목차(개발 중)
 menu.planned.doc.references.4	목차 제거(개발 중)
-menu.planned.doc.references.5	각주 삽입(개발 중)
 menu.planned.doc.references.6	다음 미주(개발 중)
 menu.planned.doc.references.7	이전 미주(개발 중)
 menu.planned.doc.references.8	새 참고 자료 추가…(개발 중)
@@ -3248,29 +3248,20 @@ menu.planned.doc.mailings.2	레이블…(개발 중)
 menu.planned.doc.mailings.3	받는 사람 선택…(개발 중)
 menu.planned.doc.mailings.4	병합 필드 삽입(개발 중)
 menu.planned.doc.mailings.5	결과 미리 보기(개발 중)
-menu.planned.doc.mailings.6	병합된 문서 인쇄…(개발 중)
 menu.planned.doc.review.1	사용자 사전…(개발 중)
-menu.planned.doc.review.2	문서 검사…(개발 중)
 menu.planned.doc.review.3	기본 언어로 설정…(개발 중)
 menu.planned.doc.review.4	영어(미국)(개발 중)
 menu.planned.doc.review.5	언어(개발 중)
 menu.planned.doc.review.6	메모 삭제(개발 중)
-menu.planned.doc.review.7	간단한 표시(개발 중)
-menu.planned.doc.review.8	모든 표시(개발 중)
-menu.planned.doc.review.9	원본(개발 중)
 menu.planned.doc.review.10	변경 내용 표시(개발 중)
 menu.planned.doc.review.11	선택한 변경 내용 수락(개발 중)
 menu.planned.doc.review.12	선택한 변경 내용 거부(개발 중)
 menu.planned.doc.review.13	이전 변경 내용(개발 중)
 menu.planned.doc.review.14	다음 변경 내용(개발 중)
 menu.planned.doc.review.15	문서 비교…(개발 중)
-menu.planned.doc.review.16	문서 병합…(개발 중)
 menu.planned.doc.review.17	작성자 차단(개발 중)
 menu.planned.doc.review.18	잉크 숨기기(개발 중)
-menu.planned.doc.view.1	검토(개발 중)
 menu.planned.doc.window.1	나란히 보기(개발 중)
-menu.planned.doc.window.2	동기 스크롤(개발 중)
-menu.planned.doc.window.3	창 위치 재설정(개발 중)
 menu.planned.sheet.file.1	최근 파일 지우기(개발 중)
 menu.planned.sheet.file.2	PDF(.pdf)(개발 중)
 menu.planned.sheet.file.3	CSV UTF-8(.csv, 현재 시트)(개발 중)
@@ -3278,7 +3269,6 @@ menu.planned.sheet.file.4	텍스트 TSV(.tsv, 현재 시트)(개발 중)
 menu.planned.sheet.file.5	Microsoft Excel에서 열기(개발 중)
 menu.planned.sheet.file.6	시트 보호…(개발 중)
 menu.planned.sheet.file.7	통합 문서 보호…(개발 중)
-menu.planned.sheet.file.8	자동 복구 설정…(개발 중)
 menu.planned.sheet.file.9	백업 및 저장 설정…(개발 중)
 menu.planned.sheet.file.10	수식 옵션…(개발 중)
 menu.planned.sheet.file.11	호환성 옵션…(개발 중)
@@ -3286,15 +3276,12 @@ menu.planned.sheet.edit.1	개체 선택(개발 중)
 menu.planned.sheet.edit.2	내용 지우기(개발 중)
 menu.planned.sheet.edit.3	행 높이 자동 맞춤(개발 중)
 menu.planned.sheet.edit.4	열 너비 자동 맞춤(개발 중)
-menu.planned.sheet.edit.5	행 숨기기(개발 중)
-menu.planned.sheet.edit.6	열 숨기기(개발 중)
 menu.planned.sheet.edit.7	시트 숨기기 취소(개발 중)
 menu.planned.sheet.edit.8	탭 색(개발 중)
 menu.planned.sheet.edit.9	시트 삭제(개발 중)
 menu.planned.sheet.insert.1	병합(개발 중)
 menu.planned.sheet.insert.2	셀 위에 배치(개발 중)
 menu.planned.sheet.insert.3	아이콘…(개발 중)
-menu.planned.sheet.insert.4	도형(개발 중)
 menu.planned.sheet.insert.5	수식(개발 중)
 menu.planned.sheet.insert.6	개체…(개발 중)
 menu.planned.sheet.pagelayout.1	A4(210 x 297mm)(개발 중)
@@ -3304,24 +3291,14 @@ menu.planned.sheet.pagelayout.4	Letter(개발 중)
 menu.planned.sheet.pagelayout.5	페이지 나누기 제거(개발 중)
 menu.planned.sheet.pagelayout.6	모든 페이지 나누기 다시 설정(개발 중)
 menu.planned.sheet.pagelayout.7	배경…(개발 중)
-menu.planned.sheet.pagelayout.8	표시(개발 중)
 menu.planned.sheet.pagelayout.9	인쇄(개발 중)
 menu.planned.sheet.pagelayout.10	표시(개발 중)
 menu.planned.sheet.pagelayout.11	인쇄(개발 중)
-menu.planned.sheet.formulas.1	최근에 사용한 함수(개발 중)
-menu.planned.sheet.formulas.2	재무(개발 중)
-menu.planned.sheet.formulas.3	논리 함수(개발 중)
-menu.planned.sheet.formulas.4	텍스트(개발 중)
 menu.planned.sheet.formulas.5	날짜/시간(개발 중)
-menu.planned.sheet.formulas.6	조회 및 참조(개발 중)
-menu.planned.sheet.formulas.7	수학/삼각(개발 중)
-menu.planned.sheet.formulas.8	표시 값으로 정밀도 설정(개발 중)
 menu.planned.sheet.data.1	웹에서…(개발 중)
 menu.planned.sheet.data.2	기존 연결(개발 중)
 menu.planned.sheet.data.3	피벗 테이블 새로 고침(개발 중)
 menu.planned.sheet.data.4	연결 속성…(개발 중)
-menu.planned.sheet.data.5	범위 정렬(개발 중)
-menu.planned.sheet.data.6	범위 내림차순 정렬(개발 중)
 menu.planned.sheet.data.7	잘못된 데이터 표시(개발 중)
 menu.planned.sheet.data.8	유효성 표시 원 지우기(개발 중)
 menu.planned.sheet.review.1	통합 문서 통계(개발 중)
@@ -3333,10 +3310,6 @@ menu.planned.sheet.review.6	메모로 변환(개발 중)
 menu.planned.sheet.view.1	여러 페이지(개발 중)
 menu.planned.sheet.view.2	페이지 너비(개발 중)
 menu.planned.sheet.window.1	나란히 보기(개발 중)
-menu.planned.sheet.window.2	동기 스크롤(개발 중)
-menu.planned.sheet.window.3	창 위치 재설정(개발 중)
-menu.planned.sheet.window.4	창 숨기기(개발 중)
-menu.planned.sheet.window.5	창 숨기기 취소…(개발 중)
 menu.planned.slide.file.1	최근 파일 지우기(개발 중)
 menu.planned.slide.file.2	PDF(.pdf)(개발 중)
 menu.planned.slide.file.3	현재 슬라이드를 그림으로 내보내기…(개발 중)
@@ -3348,31 +3321,21 @@ menu.planned.slide.file.8	파일에 글꼴 포함…(개발 중)
 menu.planned.slide.file.9	호환성 옵션…(개발 중)
 menu.planned.slide.edit.1	원본 서식 유지(개발 중)
 menu.planned.slide.edit.2	스타일을 맞추어 붙여넣기(개발 중)
-menu.planned.slide.edit.3	일반 텍스트로 붙여넣기(개발 중)
 menu.planned.slide.edit.4	선택하여 붙여넣기…(개발 중)
 menu.planned.slide.edit.5	개체 선택(개발 중)
 menu.planned.slide.edit.6	비슷한 서식의 개체 선택(개발 중)
-menu.planned.slide.edit.7	슬라이드 복제(개발 중)
-menu.planned.slide.edit.8	슬라이드 삭제(개발 중)
 menu.planned.slide.edit.9	레이아웃 적용(개발 중)
-menu.planned.slide.edit.10	슬라이드 다시 설정(개발 중)
 menu.planned.slide.insert.1	슬라이드 다시 사용…(개발 중)
 menu.planned.slide.insert.2	5×3 표(개발 중)
 menu.planned.slide.insert.3	표 삽입…(개발 중)
 menu.planned.slide.insert.4	테두리 그리기(개발 중)
 menu.planned.slide.insert.5	Excel 스프레드시트(개발 중)
-menu.planned.slide.insert.6	컴퓨터에서 업로드(개발 중)
-menu.planned.slide.insert.7	도형(개발 중)
-menu.planned.slide.insert.8	실행 단추(개발 중)
 menu.planned.slide.insert.9	동작…(개발 중)
 menu.planned.slide.insert.10	날짜 및 시간…(개발 중)
 menu.planned.slide.insert.11	슬라이드 번호(개발 중)
 menu.planned.slide.insert.12	오디오 녹음…(개발 중)
-menu.planned.slide.design.1	테마 색 팔레트(개발 중)
 menu.planned.slide.design.2	테마 색 및 글꼴…(개발 중)
-menu.planned.slide.design.3	테마 효과(개발 중)
 menu.planned.slide.design.4	배경 스타일(개발 중)
-menu.planned.slide.design.5	사용자 지정 슬라이드 크기…(개발 중)
 menu.planned.slide.review.1	메모 삭제(개발 중)
 menu.planned.slide.review.2	이전 메모(개발 중)
 menu.planned.slide.review.3	다음 메모(개발 중)
@@ -3383,7 +3346,6 @@ menu.planned.slide.review.7	이전 변경 내용(개발 중)
 menu.planned.slide.review.8	다음 변경 내용(개발 중)
 menu.planned.slide.review.9	검토 끝내기(개발 중)
 menu.planned.slide.review.10	잉크 숨기기(개발 중)
-menu.planned.slide.view.1	슬라이드 노트 페이지(개발 중)
 menu.planned.slide.view.2	눈금자(개발 중)
 menu.planned.slide.view.3	안내선(개발 중)
 menu.planned.slide.view.4	세로 안내선 추가(개발 중)
@@ -4331,6 +4293,7 @@ pptx.timing-panel.transition-timing-slide-index	슬라이드 {index}의 전환 �
 pptx.copy-slide	슬라이드 복사
 pptx.cut-slide	슬라이드 잘라내기
 pptx.paste-slide	슬라이드 붙여넣기
+pptx.paste-picture	그림
 xlsx.new-note	새 메모
 xlsx.note-edit	메모 편집
 xlsx.note-delete	메모 삭제
@@ -4496,6 +4459,16 @@ pptx.theme-panel.heading-font-latin	제목 글꼴(영어)
 pptx.theme-panel.heading-font-east-asian	제목 글꼴(동아시아)
 pptx.theme-panel.body-font-latin	본문 글꼴(영어)
 pptx.theme-panel.body-font-east-asian	본문 글꼴(동아시아)
+pptx.theme-panel.heading-font-complex	제목 글꼴(복합 스크립트)
+pptx.theme-panel.body-font-complex	본문 글꼴(복합 스크립트)
+pptx.theme-fonts	테마 글꼴
+pptx.theme-fonts.office	Office(Aptos)
+pptx.theme-fonts.calibri	Office 2007-2022(Calibri)
+pptx.theme-fonts.arial	Arial
+pptx.theme-fonts.times	Times New Roman
+pptx.theme-fonts.century-gothic	Century Gothic
+pptx.theme-fonts.meiryo	메이리오
+pptx.theme-fonts.customize	글꼴 사용자 지정…
 pptx.theme-panel.theme-colors-fonts	테마 색 및 글꼴
 chart.type.column	묶은 세로 막대형
 chart.type.column-stacked	누적 세로 막대형
@@ -4716,9 +4689,6 @@ pptx.infobar.final.edit-anyway	그래도 편집
 pptx.infobar.legacy.title	[호환 모드](PowerPoint 97-2003)
 pptx.infobar.legacy.message	이 프레젠테이션은 이전 형식(호환 모드)으로 열렸습니다. 모든 새 기능을 사용하려면 최신 형식으로 변환하십시오.
 pptx.infobar.legacy.convert	최신 형식으로 변환
-pptx.infobar.readonly.title	읽기 전용 권장
-pptx.infobar.readonly.message	변경할 내용이 없으면 읽기 전용으로 여는 것을 작성자가 권장합니다.
-pptx.infobar.readonly.enable-editing	편집 사용
 pptx.properties-panel.presentation-properties	프레젠테이션 속성
 pptx.properties-panel.slides	슬라이드
 pptx.properties-panel.shapes	도형
@@ -6829,6 +6799,17 @@ file.cannot-write	{path}에 쓸 수 없습니다: {error}
 file.save-failed	저장할 수 없습니다: {error}
 file.save-failed-dialog	파일을 저장하지 못했습니다.
 file.save-failed-detail	자세한 내용: {error}
+file.change-not-saved-yet	이 문서에는 아직 저장할 수 없는 내용이 있습니다. ({error})
+file.change-not-saved-yet.undo	이 변경 내용은 아직 저장할 수 없습니다. 실행을 취소하면 문서를 저장할 수 있습니다. ({error})
+file.original.lost	원본 파일의 위치를 더 이상 알 수 없습니다. 다른 이름으로 저장하세요.
+file.original.missing	원본 파일을 찾을 수 없습니다. 다른 이름으로 저장하세요.
+file.original.denied	원본 파일에 쓸 권한이 없습니다(파일을 옮기거나 삭제한 경우에도 권한이 없어질 수 있습니다). 다른 이름으로 저장하세요.
+file.original.full	저장 위치의 여유 공간이 부족합니다.
+file.original.incomplete	파일을 끝까지 쓰지 못했습니다.
+file.original.restored	원본 파일을 이전 내용으로 되돌렸습니다.
+file.original.damaged	원본 파일이 비어 있거나 불완전할 수 있습니다. 다른 이름으로 저장하세요.
+file.partly-written	{written}은(는) 내보냈지만 {path}은(는) 내보내지 못했습니다: {error}
+file.only-one-file	이 기기에서는 한 번의 내보내기로 파일 하나만 저장할 수 있습니다.
 file.export-failed	내보낼 수 없습니다: {error}
 file.new-failed	새 파일을 만들 수 없습니다: {error}
 file.copy-name	{name} 사본.{ext}
@@ -6945,6 +6926,14 @@ shell.autorecover.deleted	삭제됨
 shell.autorecover.open-failed	열 수 없습니다
 shell.autorecover.opened	자동 복구 파일을 열었습니다. 이름을 지정하여 저장하십시오
 shell.autorecover.recovered-name	[복구됨] {file_name}
+shell.kept-file.not-saved	변경 내용을 아직 저장하지 못했습니다. 저장될 때까지 자동으로 다시 시도합니다.
+shell.kept-file.in-use	다른 앱에서 파일을 사용 중이거나 쓰기 권한이 없습니다.
+shell.kept-file.read-only	파일이 읽기 전용입니다.
+shell.kept-file.disk-full	디스크 공간이 부족합니다.
+shell.kept-file.broken	파일의 일부가 손상되어 읽을 수 없습니다. 읽은 내용은 그대로 사용됩니다.
+shell.kept-file.emptied	파일이 비어 있어 기본값으로 시작했습니다.
+shell.kept-file.keys-lost	키를 보호하는 파일이 손상되어 다시 만들었습니다. 다른 연결의 API 키를 다시 입력하세요.
+shell.kept-file.lost-at-quit	지난번에 앱을 종료할 때 마지막 변경 내용을 저장하지 못했습니다.
 file.without-macros-done	매크로 없이 내보냈습니다: {path}
 settings.save	저장
 settings.trust	신뢰 센터
@@ -6964,6 +6953,7 @@ settings.trust.links-warning	다른 통합 문서에 연결된 통합 문서를 
 settings.trust.links-note	연결된 값은 마지막으로 저장한 상태 그대로 유지됩니다. 경고 표시줄 또는 데이터 > 통합 문서 링크에서 업데이트하십시오.
 settings.trust.macros	매크로
 settings.trust.macros-note	VBA 매크로는 실행되지 않습니다. 매크로가 있는 파일(.xlsm 등)은 매크로를 그대로 둔 채 저장됩니다.
+settings.trust.macros-note-desktop	통합 문서를 여는 것만으로는 VBA 매크로가 실행되지 않습니다. 경고 표시줄에서 “{enable}”을(를) 누른 통합 문서의 매크로만 실행됩니다. 문서와 프레젠테이션의 매크로는 실행되지 않습니다. 모든 파일은 매크로를 그대로 둔 채 저장됩니다.
 settings.qat.note	도구 모음 위의 제목 줄, 실행 취소 및 다시 실행 옆에 넣을 명령을 선택하십시오. 세 형식 모두 같으며, 문서에 없는 명령은 그 문서에 표시되지 않습니다.
 settings.qat.order	선택한 명령(순서)
 settings.qat.add	추가
@@ -7032,6 +7022,8 @@ file.save-format.odp	OpenDocument 프레젠테이션(.odp)
 file.print-opened-pdf	기본 앱에서 PDF를 열었습니다
 menu.window	창
 window.open-in-word	Word에서 열기
+window.open-in-ichitaro	Ichitaro에서 열기
+window.open-in-ichitaro.name	Ichitaro
 window.open-in-excel	Excel에서 열기
 window.open-in-powerpoint	PowerPoint에서 열기
 window.open-in-office.confirm-title	확인
@@ -7065,6 +7057,7 @@ hyperlink.remove	링크 제거
 autocorrect.tab.settings	설정
 autocorrect.tab.dictionary	바꾸기 사전
 theme.custom-editor	사용자 지정 색 편집
+theme.customize-fonts	글꼴 사용자 지정
 theme.palette-list	색 구성표
 math.editor.title	수식
 math.editor.hint	UnicodeMath 또는 LaTeX로 수식을 입력하십시오
@@ -7125,6 +7118,7 @@ shell.comments.save-hint-other	Ctrl+Enter로 저장
 shell.menu-search.history	기록
 shell.menu-search.commands	명령
 file.modify-locked-no-overwrite	이 파일은 수정하려면 암호가 필요하므로 덮어쓸 수 없습니다. 다른 이름으로 저장을 사용하십시오
+file.reading-again-no-overwrite	다른 앱에서 변경된 파일을 다시 불러오고 있습니다. 불러오기가 끝난 후 다시 저장하세요
 start.update	ibisOffice 업데이트
 start.version	버전 {version}
 shell.open-failed.title	파일을 열 수 없습니다
@@ -7375,7 +7369,7 @@ settings.spreadsheet.formula-bar-font-note	수식 입력줄에서 영문자와 �
 settings.spreadsheet.formula-bar-font-default	기본(앱 글꼴)
 settings.spreadsheet.csv	CSV, TSV 및 텍스트 파일을 열 때
 settings.spreadsheet.csv-font	표시 글꼴
-settings.spreadsheet.csv-font-default	기본(유 고딕)
+settings.spreadsheet.csv-font-default	기본(맑은 고딕)
 settings.spreadsheet.csv-font-size	글꼴 크기
 settings.spreadsheet.csv-font-size-unit	pt
 settings.spreadsheet.csv-note	CSV(csv, tsv, txt) 파일을 열 때 셀에 표시되는 글꼴과 크기입니다. 이미 열린 파일은 바뀌지 않습니다.
@@ -7451,6 +7445,8 @@ shell.host-file.error-rename	파일 이름을 바꿀 수 없습니다.
 shell.host-file.error-path-title	경로를 가져올 수 없음
 shell.host-file.error-path	경로를 가져올 수 없습니다.
 shell.infobar.host.readonly.title	읽기 전용
+shell.infobar.read-only-recommended.message	이 파일은 읽기 전용으로 열리도록 설정되어 있습니다.
+shell.infobar.read-only-recommended.edit	편집
 shell.infobar.host.readonly.message	이 문서는 읽기 전용입니다.
 shell.infobar.host.save-as	다른 이름으로 저장
 shell.infobar.host.notice.title	알림
@@ -7463,6 +7459,7 @@ shell.web-pdf.exported	PDF로 내보냈습니다
 shell.web-pdf.print-opened	PDF를 새 탭에서 열었습니다. 브라우저에서 인쇄하십시오
 shell.web-pdf.pictures-skipped	웹 브라우저 버전에서는 색, 틀, 유인물, 노트 및 개요의 인쇄 설정이 PDF에 적용되지 않습니다. 페이지는 있는 그대로 만들었습니다
 shell.web-pdf.missing-glyphs#other	글꼴 데이터를 가져올 수 없어 PDF에서 문자 {count}개가 빠졌습니다
+shell.web-pdf.missing-pictures#other	그림 {count}개를 읽을 수 없어 PDF에서 빠졌습니다
 shell.host.export-not-allowed	이 형식으로 내보내기는 꺼져 있습니다.
 shell.host.local-save-refused	파일이 이 컴퓨터에 저장되지 않았습니다.
 shell.infobar.signature.title	디지털 서명
@@ -7478,6 +7475,10 @@ shell.signature.report.head	서명 {n}({part}): {result}
 shell.signature.report.signer	  서명자(인증서에 적힌 이름): {name}
 shell.signature.report.value	  서명 값: {state}
 shell.signature.report.trust	  인증서: {state}
+shell.signature.report.timestamp	  타임스탬프: {time} ({state})
+shell.signature.report.timestamp-no-time	  타임스탬프: {state}
+shell.signature.report.timestamp-none	  타임스탬프: 없음
+shell.signature.report.timestamp-tsa-trust	  타임스탬프 기관 인증서: {state}
 shell.signature.trust.checking	확인 중...
 shell.signature.trust.trusted	신뢰됨(OS 신뢰 저장소로 확인; 인증 경로, 해지 및 유효 기간에 문제 없음)
 shell.signature.trust.revocation-unknown	인증 경로는 신뢰되지만 해지 여부를 확인할 수 없습니다
@@ -7496,12 +7497,13 @@ shell.signature.report.content-type-changed	  서명 당시와 콘텐츠 형식�
 shell.signature.report.unlisted-relationships	  서명 후에 추가된 관계: {count}개(Microsoft Office는 이런 파일을 올바르지 않다고 표시함)
 shell.signature.report.duplicate-names	  이름이 대/소문자만 다른 부분이 두 개 있습니다(패키지에서는 올바르지 않음). 어느 쪽이 서명되었는지는 확인하지 않았습니다
 shell.signature.report.uncovered-by-all	파일의 어떤 서명에도 나오지 않는 부분: {count}개
-shell.signature.report.notice	확인 내용: 서명 값, 서명이 다루는 부분의 다이제스트, 서명 인증서의 신뢰(인증 경로, 해지 및 유효 기간, OS 신뢰 저장소 기준). 타임스탬프와 서명이 문서 전체를 다루는지는 확인하지 않았으므로, 서명이 유효하다는 판단이 아닙니다. 편집 후 문서를 확인하려면 저장한 다음 저장한 파일을 다시 여십시오.
+shell.signature.report.notice	확인한 항목: 서명 값, 서명이 포함하는 부분의 다이제스트, 서명 인증서의 신뢰(OS 신뢰 저장소에 따른 체인, 폐지 및 유효 기간), 타임스탬프(있는 경우)입니다. 서명의 법적 효력을 판정하는 것은 아닙니다. 편집 후 상태를 확인하려면 저장한 파일을 다시 열어 확인하세요.
 shell.signature.result.consistent	서명 값과 다이제스트가 일치합니다
 shell.signature.result.mismatch	일치하지 않는 부분이 있습니다(서명 후에 파일이 바뀌었을 수 있음)
 shell.signature.result.unsupported	지원하지 않는 알고리즘이나 변환이 있어 일부 부분을 확인하지 못했습니다
 shell.signature.result.uninspectable	일부 부분을 확인하지 못했습니다
 shell.signature.result.malformed	서명이 올바르지 않습니다({reason})
+shell.signature.timestamp.malformed	형식이 올바르지 않습니다
 shell.signature.check.match	일치
 shell.signature.check.mismatch	일치하지 않음
 shell.signature.check.part-missing	부분이 없음
@@ -7512,6 +7514,7 @@ shell.signature.reason.no-key	서명에 인증서나 키가 없습니다
 shell.signature.reason.bad-key	인증서를 읽을 수 없습니다
 shell.signature.reason.target-missing	대상이 없습니다
 shell.signature.reason.not-xml	XML이 아닙니다
+shell.signature.reason.bad-token	타임스탬프 토큰을 읽을 수 없습니다
 shell.signature.malformed.relationships	관계 부분을 읽을 수 없습니다
 shell.signature.malformed.origin-missing	서명 부분은 있지만 서명 원점과의 관계가 없습니다
 shell.signature.malformed.origin-part-missing	서명 원점 부분이 없습니다
@@ -7754,6 +7757,10 @@ xdw.error.unsupported-drawing	이 페이지에 지원되지 않는 그리기가 
 xdw.error.limit	이 DocuWorks 문서는 읽기 제한을 넘었습니다.
 settings.document.marks	서식 기호
 settings.document.marks-note	문서 창에 항상 표시할 서식 기호를 선택하십시오. ¶ 단추는 여기서 선택하지 않은 것을 포함하여 모든 서식 기호를 표시합니다.
+settings.document.dark-page.off	끄기
+settings.document.dark-page.follow-appearance	화면 모드에 맞추기
+settings.document.dark-page.always	항상 켜기
+settings.document.dark-page-note	문서를 열 때 "다크 모드(페이지)"의 기본 동작입니다. 인쇄 및 PDF 내보내기는 항상 흰 용지로 유지됩니다.
 settings.spreadsheet.sheet-list	시트 목록
 settings.spreadsheet.sheet-list-search-min	이 개수 이상의 시트에서 검색 상자 표시
 settings.spreadsheet.sheet-list-search-min-unit	시트
@@ -8254,6 +8261,9 @@ settings.multiple-files	여러 파일
 settings.multiple-files.tab	탭
 settings.multiple-files.window	별도 창
 settings.multiple-files.note	여러 파일을 열 때 같은 창의 탭으로 열지 별도의 창으로 열지 선택합니다. 변경 사항은 다음에 여는 파일부터 적용됩니다.
+settings.startup-window-size	시작 시 창 크기
+settings.startup-window-size.start-fixed	시작 창 고정, 편집 창 기억
+settings.startup-window-size.remember-all	모두 기억
 tab.new	새 탭
 tab.new-menu	형식별 새 탭
 tab.close	탭 닫기
@@ -8370,9 +8380,19 @@ a11y.target.slide	슬라이드 {n}
 a11y.target.picture	그림
 a11y.target.shape	도형
 a11y.target.chart	차트
-quicklook.table-preview-limit	미리 보기에는 최대 1000행까지 표시됩니다.
+quicklook.table-preview-head#other	미리 보기에는 처음 {n}행이 표시됩니다.
+dicom.profile.load	프로필 불러오기…
+dicom.profile.bad	선택한 파일을 익명화 프로필(JSON 객체)로 읽을 수 없습니다. 설정은 바꾸지 않았습니다.
+dicom.profile.unreadable-tags	프로필의 다음 태그는 읽을 수 없어 제거하지 않습니다: {tags}
+dicom.profile.outside	그림 밖에 있어 추가하지 않은 프로필 범위: {count}개
+dicom.profile.loaded	프로필을 불러왔습니다: {name}
+settings.trust.vba-trusted	신뢰할 수 있는 매크로 통합 문서
+settings.trust.vba-clear-all	신뢰할 수 있는 매크로 모두 해제
+settings.trust.vba-cleared	신뢰할 수 있는 매크로 기록을 모두 해제했습니다.
+view.show-markdown-source	Markdown 소스 표시
+shell.host.read-only	읽기 전용 모드로 연 문서는 수정할 수 없습니다
 # ibisOffice UI text (Korean): xlsx 담당. 키<TAB>문자(shell/i18n.rs).
-xlsx.sort	범위 정렬
+xlsx.sort	오름차순 정렬
 xlsx.delete-row	행 삭제
 xlsx.delete-column	열 삭제
 xlsx.delete-cells	셀 삭제…
@@ -9018,6 +9038,7 @@ xlsx.sparkline-date-axis-menu	날짜 축
 xlsx.sparkline-date-axis-on	날짜 축 사용
 xlsx.sparkline-date-axis-off	일반 축(간격 같음)
 xlsx.protect-workbook	통합 문서 보호…
+xlsx.read-only-recommended	읽기 전용 권장
 xlsx.unprotect-workbook	통합 문서 보호 해제…
 _xlsx.protect-structure-and-windows	구조 및 창 보호
 _xlsx.protect	보호
@@ -9515,6 +9536,7 @@ _xlsx.name-solid	{name}(단색)
 _xlsx.name-reverse	{name}(역순)
 _xlsx.could-not-create-the-folder-e	폴더를 만들 수 없습니다: {e}
 _xlsx.could-not-save-the-template-e	서식 파일을 저장할 수 없습니다: {e}
+_xlsx.could-not-delete-the-template-e	서식 파일을 삭제할 수 없습니다: {e}
 _xlsx.template-name-was-saved	서식 파일 “{name}”을(를) 저장했습니다.
 _xlsx.could-not-load-the-template-e	서식 파일을 불러올 수 없습니다: {e}
 _xlsx.applied-template-name	서식 파일 “{name}”을(를) 적용했습니다.
@@ -11122,6 +11144,11 @@ xlsx.cf.edit-title	조건부 서식 규칙 편집
 
 
 xlsx.sort-level.edit	정렬 조건 편집
+xlsx.sort-ask.title	정렬할 범위 확인
+xlsx.sort-ask.message	선택한 셀 옆에 데이터가 있습니다. 무엇을 정렬하시겠습니까?
+xlsx.sort-ask.expand	옆에 있는 데이터도 함께 정렬
+xlsx.sort-ask.selection	선택한 셀만 정렬
+xlsx.sort-merged	병합된 셀의 크기가 서로 달라 정렬할 수 없습니다. 병합을 해제하거나 범위의 모든 셀을 같은 크기로 병합하세요.
 
 xlsx.sort.has-header	첫 행을 머리글로 사용
 
@@ -11631,3 +11658,60 @@ xlsx.ods-unkept.pivot-tables	피벗 테이블
 xlsx.xls-unkept.cells-out-of-range	65,536행 또는 256열을 초과하는 셀
 xlsx.xls-unkept.sparklines	스파크라인
 xlsx.xls-unkept.tables	표
+xlsx.apply-medical-master	마스터로 청구 코드에 명칭 붙이기…
+xlsx.medical-master.not-receipt	이 통합 문서는 열린 청구서(RECEIPTC.UKE)가 아닙니다. 명칭은 청구서에서 연 통합 문서의 명세 시트에 붙입니다.
+xlsx.medical-master.no-names	선택한 파일에 코드와 명칭의 쌍이 없습니다(첫째 열에 코드, 둘째 열에 명칭이 있는 CSV 또는 TSV를 선택하세요). 아무것도 바꾸지 않았습니다.
+xlsx.medical-master.no-match	마스터에 이 청구서의 코드가 없습니다(이미 같은 명칭이 붙은 것은 제외). 아무것도 바꾸지 않았습니다.
+xlsx.medical-master.applied	마스터의 명칭을 붙인 행: {count}
+xlsx.medical-master.read-failed	파일을 읽을 수 없습니다: {error}
+xlsx.medical-data-check	의료 데이터 품질 검사…
+xlsx.medical-check.clean	일본 연호로 쓴 날짜와 이체자로 구별해 쓴 이름이 없습니다.
+xlsx.medical-check.found	확인할 셀: {count}개
+xlsx.medical-check.era-heading	일본 연호로 쓴 날짜(서기로 쓰면 다른 시스템도 읽을 수 있습니다):
+xlsx.medical-check.variant-heading	이체자로 구별해 쓴 이름(같은 사람일 수 있습니다):
+xlsx.medical-check.hidden	 (숨긴 시트)
+xlsx.medical-check.more	외 {count}건
+xlsx.vba.runtime-unavailable-title	VBA 런타임을 사용할 수 없습니다
+xlsx.vba.runtime-unavailable	VBA 런타임(ibis_vba)을 찾을 수 없거나 버전이 일치하지 않습니다. ibisOffice를 다시 설치해 주세요.
+xlsx.infobar.vba.title	보안 경고
+xlsx.infobar.vba.message	매크로가 비활성화되었습니다. 신뢰할 수 있는 통합 문서인 경우에만 활성화하세요.
+xlsx.infobar.vba.enable	매크로 사용
+xlsx.infobar.vba-adodb.title	외부 데이터 연결 경고
+xlsx.infobar.vba-adodb.message	매크로가 통합 문서 폴더 외부의 데이터베이스에 연결하려고 했습니다.
+xlsx.infobar.vba-adodb.allow	외부 연결 허용
+xlsx.open-vba-editor	Visual Basic 편집기…
+xlsx.open-vba-macros	매크로…
+xlsx.record-macro	매크로 기록
+xlsx.stop-recording-macro	기록 중지
+xlsx.vba.editor-title	Visual Basic 편집기
+xlsx.vba.macros-title	매크로
+xlsx.vba.module	모듈
+xlsx.vba.code	코드
+xlsx.vba.procedure	프로시저
+xlsx.vba.run	실행
+xlsx.vba.save-project	프로젝트 저장
+xlsx.vba.add-module	모듈 추가
+xlsx.vba.delete-module	모듈 삭제
+xlsx.vba.complete	코드 자동 완성
+xlsx.vba.module-actions	모듈 작업
+xlsx.vba.immediate	직접 실행 출력
+xlsx.vba.diagnostics	구문 진단
+xlsx.vba.no-errors	구문 오류가 없습니다
+xlsx.vba.debug-start	디버깅 시작
+xlsx.vba.debug-step-in	한 단계씩 코드 실행
+xlsx.vba.debug-step-over	프로시저 단위 실행
+xlsx.vba.debug-continue	계속
+xlsx.vba.debug-stop	중지
+xlsx.vba.debug-breakpoint	중단점 줄
+xlsx.vba.debug-watch	식 평가
+xlsx.vba.debug-eval	평가
+xlsx.vba.debug-locals	지역 변수
+xlsx.vba.sqlite-db	SQLite 데이터베이스
+xlsx.vba.record-started	매크로 기록이 시작되었습니다
+xlsx.vba.record-stopped	매크로 기록이 중지되었습니다
+xlsx.vba.save-as-xlsm-notice	VBA 매크로를 유지하려면 매크로 사용 통합 문서(.xlsm)로 저장하십시오.
+xlsx.vba.project-saved	VBA 프로젝트가 통합 문서에 저장되었습니다
+xlsx.vba.read-only-blocked	읽기 전용 통합 문서에서는 매크로를 편집하거나 저장할 수 없습니다.
+xlsx.vba.no-macros	실행 가능한 매크로가 없습니다
+xlsx.vba.macros-disabled	이 통합 문서의 매크로가 비활성화되어 있어 매크로를 실행할 수 없습니다. 통합 문서를 신뢰하는 경우 경고 표시줄에서 “{enable}”을(를) 누른 후 다시 실행하세요.
+xlsx.vba.userform-title	사용자 정의 폼

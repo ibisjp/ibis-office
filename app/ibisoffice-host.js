@@ -186,12 +186,26 @@ async function attachSameOrigin(iframe, init, timeoutMs) {
         wait.cancel();
     }
     const { host, print } = prepareHost(init.host, init.options);
-    return loader.connect({
+    const rawHandle = await loader.connect({
         options: init.options,
         host,
         onEvent: init.onEvent,
         bridge: { printBegin: () => print.begin(), printCancel: () => print.cancel() },
     });
+    // An ArrayBuffer allocated inside the iframe's JS realm fails `buf instanceof ArrayBuffer` in the host's realm:
+    // adopt returned buffers into the host realm so callers (and structured checks) see a host ArrayBuffer.
+    const adoptBuffer = (buf) => (buf instanceof ArrayBuffer ? buf : new Uint8Array(buf).slice().buffer);
+    return {
+        ...rawHandle,
+        snapshot: async () => {
+            const res = await rawHandle.snapshot();
+            return { name: res.name, bytes: adoptBuffer(res.bytes) };
+        },
+        exportBytes: async (kind) => {
+            const res = await rawHandle.exportBytes(kind);
+            return { name: res.name, bytes: adoptBuffer(res.bytes) };
+        },
+    };
 }
 async function attachCrossOrigin(iframe, init, officeOrigin, timeoutMs) {
     const { host, print } = prepareHost(init.host, init.options);
@@ -345,6 +359,80 @@ async function attachCrossOrigin(iframe, init, officeOrigin, timeoutMs) {
         setReadOnly: (readOnly, message) => void request('setReadOnly', { readOnly, message }).catch(console.error),
         notify: (notice) => void request('notify', { notice }).catch(console.error),
         snapshot: () => request('snapshot', {}, [], 600000),
+        listCommandCategories: () => request('listCommandCategories', {}, [], 60000),
+        listCommands: (category) => request('listCommands', category === undefined ? {} : { category }, [], 60000),
+        runCommand: (name, args, options) => {
+            if (destroyed) {
+                return Promise.reject(new Error('ibisOffice: destroyed'));
+            }
+            const timeoutMs = typeof options?.timeoutMs === 'number' && options.timeoutMs > 0 ? options.timeoutMs : 60000;
+            const signal = options?.signal;
+            if (signal?.aborted) {
+                return Promise.resolve({ ok: false, error: { code: 'aborted', message: 'The command was aborted', partialChanges: false } });
+            }
+            return new Promise((resolve, reject) => {
+                const id = nextId++;
+                let settled = false;
+                const finish = (result) => {
+                    if (settled) {
+                        return;
+                    }
+                    settled = true;
+                    pending.delete(id);
+                    clearTimeout(timer);
+                    signal?.removeEventListener('abort', onAbort);
+                    resolve(result);
+                };
+                const onAbort = () => {
+                    try {
+                        port.postMessage({ abortCommand: id });
+                    }
+                    catch {
+                        // Closed port.
+                    }
+                    finish({ ok: false, error: { code: 'aborted', message: 'The command was aborted', partialChanges: false } });
+                };
+                const timer = setTimeout(() => {
+                    try {
+                        port.postMessage({ abortCommand: id });
+                    }
+                    catch {
+                        // Closed port.
+                    }
+                    finish({ ok: false, error: { code: 'timeout', message: `The command timed out after ${timeoutMs} ms`, partialChanges: false } });
+                }, timeoutMs);
+                signal?.addEventListener('abort', onAbort, { once: true });
+                pending.set(id, {
+                    resolve: (value) => {
+                        if (!settled) {
+                            settled = true;
+                            clearTimeout(timer);
+                            signal?.removeEventListener('abort', onAbort);
+                            resolve(value);
+                        }
+                    },
+                    reject: (err) => {
+                        if (!settled) {
+                            settled = true;
+                            clearTimeout(timer);
+                            signal?.removeEventListener('abort', onAbort);
+                            reject(err);
+                        }
+                    },
+                    timer,
+                });
+                port.postMessage({ id, method: 'runCommand', params: { name, args: args ?? {}, timeoutMs } });
+            });
+        },
+        newDocument: (kind, name) => request('newDocument', { kind, name }, [], 120000),
+        openBytes: (name, bytes) => request('openBytes', { name, bytes }, [bytes], 600000),
+        setRange: (sheet, ref, values) => request('setRange', { sheet, ref, values }, [], 120000),
+        getRangeTsv: (sheet, ref, options) => request('getRangeTsv', { sheet, ref, format: options?.format }, [], 120000),
+        getRange: (sheet, ref, options) => request('getRange', { sheet, ref, format: options?.format }, [], 120000),
+        insertChart: (args) => request('insertChart', { args }, [], 120000),
+        addSlide: (args) => request('addSlide', { args: args ?? {} }, [], 120000),
+        insertPicture: (bytes, args) => request('insertPicture', { bytes, args: args ?? {} }, [bytes], 120000),
+        exportBytes: (kind) => request('exportBytes', { kind }, [], 600000),
         destroy: () => {
             if (destroyed) {
                 return;

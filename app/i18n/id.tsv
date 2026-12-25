@@ -367,7 +367,7 @@ docx.toolbar.subtitle	Subjudul
 docx.toolbar.heading-1	Judul 1
 docx.toolbar.heading-2	Judul 2
 docx.toolbar.heading-3	Judul 3
-docx.toolbar.automatic-black	Otomatis (Hitam)
+docx.toolbar.automatic-color	Otomatis
 docx.toolbar.bright-green	Hijau Terang
 docx.toolbar.pink	Merah Muda
 docx.toolbar.gray-25-percent	Abu-abu 25%
@@ -843,6 +843,7 @@ docx.design.theme-fonts.arial	Arial
 docx.design.theme-fonts.times	Times New Roman
 docx.design.theme-fonts.century-gothic	Century Gothic
 docx.design.theme-fonts.meiryo	Meiryo
+docx.design.theme-fonts.customize	Sesuaikan Font…
 docx.design.set-as-default	Tetapkan sebagai Default
 docx.design.set-as-default.done	Gaya dan tema saat ini ditetapkan sebagai default untuk dokumen baru.
 docx.toolbar.right-left-text-direction	Arah Teks Kanan-ke-Kiri
@@ -919,9 +920,6 @@ docx.read-only-recommended	Disarankan Hanya Baca
 docx.infobar.final.title	Ditandai sebagai Final
 docx.infobar.final.message	Penulis telah menandai dokumen ini sebagai final untuk mencegah pengeditan.
 docx.infobar.final.edit-anyway	Tetap Edit
-docx.infobar.readonly.title	Disarankan Hanya Baca
-docx.infobar.readonly.message	Penulis meminta Anda membuka ini sebagai hanya baca kecuali Anda perlu membuat perubahan.
-docx.infobar.readonly.enable-editing	Aktifkan Pengeditan
 docx.infobar.readmode.title	Mode Baca
 docx.infobar.readmode.message	Dokumen ditampilkan dalam mode hanya baca.
 docx.infobar.readmode.exit	Kembali ke Tata Letak Cetak
@@ -2439,6 +2437,15 @@ docx.borders-shading.table	Tabel
 docx.borders-shading.paragraph	Paragraf
 docx.ruby-panel.help-mouse	Pilih teks dasar di pratinjau lalu gabungkan dengan klik kanan. Saat garis vertikal merah ditampilkan, pisahkan dengan klik kanan.
 docx.ruby-panel.help-touch	Pilih teks dasar di pratinjau lalu gabungkan dengan tekan lama. Saat garis vertikal merah ditampilkan, pisahkan dengan tekan lama.
+docx.export-fhir-json	Dokumen HL7 FHIR (.json)…
+docx.fhir-exported	Bundle HL7 FHIR diekspor: {path}
+docx.white-space.hide-tooltip	Klik dua kali untuk menyembunyikan ruang kosong
+docx.white-space.show-tooltip	Klik dua kali untuk menampilkan ruang kosong
+docx.shape.cannot-group-chart	Bagan tidak dapat dikelompokkan dengan bentuk lain
+docx.find.text-boxes-not-recorded	Teks di kotak teks tidak dapat diganti saat perubahan dilacak. Nonaktifkan pelacakan perubahan lalu coba lagi.
+docx.table.sort-merged	Baris ini tidak dapat diurutkan karena beberapa selnya digabungkan. Pisahkan sel yang digabungkan secara vertikal.
+docx.text-box.table-rows-stay	Baris dan sel tabel di dalam kotak teks tidak dapat diubah dengan mengedit teks
+docx.controls-made-rich	Tersimpan. Kontrol khusus teks ini berisi hal yang tidak diizinkan (misalnya tautan), sehingga diubah menjadi teks kaya: {controls}
 # ibisOffice UI text (Indonesian): fix. Kunci<TAB>teks (shell/i18n.rs).
 fix.dedupe-edit.my-data-has-headers	Data saya memiliki judul: Aktif
 fix.dedupe-edit.my-data-has-headers-off	Data saya memiliki judul: Nonaktif
@@ -2623,6 +2630,7 @@ fix.help-panels.sample	CONTOH
 fix.help-panels.urgent	MENDESAK
 fix.help-panels.silver	Perak
 docx.style.new	Gaya Baru…
+docx.style.menu	Menu Gaya
 fix.style-new.new-style	Gaya Baru
 fix.style-new.paragraph	Paragraf
 fix.style-new.style-based	Gaya berdasarkan
@@ -2650,8 +2658,11 @@ fix.symbols.circled-numbers-units	Angka Berlingkar dan Satuan
 fix.symbols.symbols-special-characters	Simbol dan Karakter Khusus
 about.version	Versi {version}
 about.license	Disediakan di bawah AGPL-3.0-only atau lisensi komersial.
+about.privacy	Kebijakan Privasi
 about.hwp-spec-credit	Impor HWP didasarkan pada spesifikasi yang dipublikasikan Hancom.
 about.update-available	Versi baru tersedia.
+about.downloaded-licenses	Lisensi item yang diunduh
+about.licenses	Lisensi Komponen yang Disertakan
 fix.picture-panel.rotate-flip	Putar dan Balik
 fix.picture-panel.rotate-left-90	Putar ke Kiri 90°
 fix.picture-panel.rotate-right-90	Putar ke Kanan 90°
@@ -2912,6 +2923,7 @@ fix.update.no	Tidak
 fix.update.failed	ibisOffice tidak dapat diperbarui.
 fix.update.failed.detail	Silakan unduh dan pasang ulang dari halaman unduhan: {url}
 fix.update.translocated.detail	Pindahkan ibisOffice.app ke folder Applications lalu buka kembali, dan aplikasi dapat memperbarui diri secara otomatis.
+fix.update.not-writable.detail	Anda tidak memiliki izin menulis. Silakan hubungi administrator Anda.
 fix.update.setting	Periksa pembaruan saat memulai
 fix.update.setting.note	Jika ada versi yang lebih baru, ibisOffice mengunduhnya dan menanyakan apakah akan memperbarui.
 fix.update.log-path	Log pembaruan: {log}
@@ -3190,7 +3202,7 @@ medical.pii.detail.comments#other	Berisi {count} komentar
 medical.pii.detail.hidden-sheet	Berisi lembar kerja tersembunyi
 medical.pii.detail.personal-number	Ditemukan string 12 digit berbentuk Nomor Individu (My Number)
 medical.pii.detail.patient-id	Ditemukan teks berisi ID pasien atau nomor peserta asuransi
-# DIBUAT OTOMATIS oleh scripts/gen-menu-layout.py: baris rancangan menu yang belum dibuat (ditampilkan abu-abu, dengan kata-kata rancangan dan catatan).
+# K0283: the words of the menu lines not made yet (menu-layout/*.tsv names their keys; scripts/lint-menu-layout.py checks both ways) and of the groups the menus add. Edit here.
 menu.planned.doc.file.1	Hapus Berkas Terbaru (sedang dikembangkan)
 menu.planned.doc.file.2	Jendela Awal (sedang dikembangkan)
 menu.planned.doc.file.3	PDF (.pdf) (sedang dikembangkan)
@@ -3208,34 +3220,22 @@ menu.planned.doc.insert.2	Ubah Teks menjadi Tabel (Tab) (sedang dikembangkan)
 menu.planned.doc.insert.3	Lembar Kerja Excel (sedang dikembangkan)
 menu.planned.doc.insert.4	Model 3D… (sedang dikembangkan)
 menu.planned.doc.insert.5	Tangkapan Layar (sedang dikembangkan)
-menu.planned.doc.insert.6	Bentuk (sedang dikembangkan)
-menu.planned.doc.insert.7	Kanvas Gambar Baru (sedang dikembangkan)
-menu.planned.doc.insert.8	Tajuk… (sedang dikembangkan)
-menu.planned.doc.insert.9	Footer… (sedang dikembangkan)
-menu.planned.doc.insert.10	Kotak Teks (sedang dikembangkan)
-menu.planned.doc.insert.11	Kotak Teks Vertikal (sedang dikembangkan)
 menu.planned.doc.insert.12	Objek… (sedang dikembangkan)
-menu.planned.doc.insert.13	Persamaan Bawaan (sedang dikembangkan)
 menu.planned.doc.insert.14	Sisipkan Persamaan Baru (sedang dikembangkan)
 menu.planned.doc.insert.15	Persamaan Tinta (sedang dikembangkan)
-menu.planned.doc.insert.16	Bagian Berulang (sedang dikembangkan)
 menu.planned.doc.insert.17	Kelompokkan Kontrol (sedang dikembangkan)
 menu.planned.doc.design.1	Tema (sedang dikembangkan)
-menu.planned.doc.layout.1	Margin: Normal (sedang dikembangkan)
 menu.planned.doc.layout.2	Sempit (sedang dikembangkan)
 menu.planned.doc.layout.3	Sedang (sedang dikembangkan)
-menu.planned.doc.layout.4	Margin: Lebar (sedang dikembangkan)
 menu.planned.doc.layout.5	Pengaturan Halaman… (sedang dikembangkan)
 menu.planned.doc.layout.6	Potret (sedang dikembangkan)
 menu.planned.doc.layout.7	Letter (sedang dikembangkan)
 menu.planned.doc.layout.8	Jangan Gunakan Tanda Hubung (sedang dikembangkan)
 menu.planned.doc.layout.9	Pengaturan Kertas Naskah… (sedang dikembangkan)
-menu.planned.doc.layout.10	Detail Paragraf… (sedang dikembangkan)
 menu.planned.doc.references.1	Bawaan 1 (sedang dikembangkan)
 menu.planned.doc.references.2	Bawaan 2 (sedang dikembangkan)
 menu.planned.doc.references.3	Daftar Isi (sedang dikembangkan)
 menu.planned.doc.references.4	Hapus Daftar Isi (sedang dikembangkan)
-menu.planned.doc.references.5	Sisipkan Catatan Kaki (sedang dikembangkan)
 menu.planned.doc.references.6	Catatan Akhir Berikutnya (sedang dikembangkan)
 menu.planned.doc.references.7	Catatan Akhir Sebelumnya (sedang dikembangkan)
 menu.planned.doc.references.8	Tambahkan Sumber Baru… (sedang dikembangkan)
@@ -3248,29 +3248,20 @@ menu.planned.doc.mailings.2	Label… (sedang dikembangkan)
 menu.planned.doc.mailings.3	Pilih Penerima… (sedang dikembangkan)
 menu.planned.doc.mailings.4	Sisipkan Kolom Gabungan (sedang dikembangkan)
 menu.planned.doc.mailings.5	Pratinjau Hasil (sedang dikembangkan)
-menu.planned.doc.mailings.6	Cetak Dokumen Gabungan… (sedang dikembangkan)
 menu.planned.doc.review.1	Kamus Kustom… (sedang dikembangkan)
-menu.planned.doc.review.2	Periksa Dokumen… (sedang dikembangkan)
 menu.planned.doc.review.3	Tetapkan sebagai Bahasa Default… (sedang dikembangkan)
 menu.planned.doc.review.4	Inggris (Amerika Serikat) (sedang dikembangkan)
 menu.planned.doc.review.5	Bahasa (sedang dikembangkan)
 menu.planned.doc.review.6	Hapus Komentar (sedang dikembangkan)
-menu.planned.doc.review.7	Markup Sederhana (sedang dikembangkan)
-menu.planned.doc.review.8	Semua Markup (sedang dikembangkan)
-menu.planned.doc.review.9	Asli (sedang dikembangkan)
 menu.planned.doc.review.10	Tampilkan Markup (sedang dikembangkan)
 menu.planned.doc.review.11	Terima Perubahan yang Dipilih (sedang dikembangkan)
 menu.planned.doc.review.12	Tolak Perubahan yang Dipilih (sedang dikembangkan)
 menu.planned.doc.review.13	Perubahan Sebelumnya (sedang dikembangkan)
 menu.planned.doc.review.14	Perubahan Berikutnya (sedang dikembangkan)
 menu.planned.doc.review.15	Bandingkan Dokumen… (sedang dikembangkan)
-menu.planned.doc.review.16	Gabungkan Dokumen… (sedang dikembangkan)
 menu.planned.doc.review.17	Blokir Penulis (sedang dikembangkan)
 menu.planned.doc.review.18	Sembunyikan Tinta (sedang dikembangkan)
-menu.planned.doc.view.1	Peninjauan (sedang dikembangkan)
 menu.planned.doc.window.1	Lihat Berdampingan (sedang dikembangkan)
-menu.planned.doc.window.2	Gulir Sinkron (sedang dikembangkan)
-menu.planned.doc.window.3	Atur Ulang Posisi Jendela (sedang dikembangkan)
 menu.planned.sheet.file.1	Hapus Berkas Terbaru (sedang dikembangkan)
 menu.planned.sheet.file.2	PDF (.pdf) (sedang dikembangkan)
 menu.planned.sheet.file.3	CSV UTF-8 (.csv, Lembar Saat Ini) (sedang dikembangkan)
@@ -3278,7 +3269,6 @@ menu.planned.sheet.file.4	Teks TSV (.tsv, Lembar Saat Ini) (sedang dikembangkan)
 menu.planned.sheet.file.5	Buka di Microsoft Excel (sedang dikembangkan)
 menu.planned.sheet.file.6	Lindungi Lembar… (sedang dikembangkan)
 menu.planned.sheet.file.7	Lindungi Buku Kerja… (sedang dikembangkan)
-menu.planned.sheet.file.8	Pengaturan Pemulihan Otomatis… (sedang dikembangkan)
 menu.planned.sheet.file.9	Pengaturan Cadangan dan Simpan… (sedang dikembangkan)
 menu.planned.sheet.file.10	Opsi Persamaan… (sedang dikembangkan)
 menu.planned.sheet.file.11	Opsi Kompatibilitas… (sedang dikembangkan)
@@ -3286,15 +3276,12 @@ menu.planned.sheet.edit.1	Pilih Objek (sedang dikembangkan)
 menu.planned.sheet.edit.2	Hapus Isi (sedang dikembangkan)
 menu.planned.sheet.edit.3	Sesuaikan Otomatis Tinggi Baris (sedang dikembangkan)
 menu.planned.sheet.edit.4	Sesuaikan Otomatis Lebar Kolom (sedang dikembangkan)
-menu.planned.sheet.edit.5	Sembunyikan Baris (sedang dikembangkan)
-menu.planned.sheet.edit.6	Sembunyikan Kolom (sedang dikembangkan)
 menu.planned.sheet.edit.7	Tampilkan Lembar (sedang dikembangkan)
 menu.planned.sheet.edit.8	Warna Tab (sedang dikembangkan)
 menu.planned.sheet.edit.9	Hapus Lembar (sedang dikembangkan)
 menu.planned.sheet.insert.1	Gabungkan (sedang dikembangkan)
 menu.planned.sheet.insert.2	Letakkan di atas Sel (sedang dikembangkan)
 menu.planned.sheet.insert.3	Ikon… (sedang dikembangkan)
-menu.planned.sheet.insert.4	Bentuk (sedang dikembangkan)
 menu.planned.sheet.insert.5	Persamaan (sedang dikembangkan)
 menu.planned.sheet.insert.6	Objek… (sedang dikembangkan)
 menu.planned.sheet.pagelayout.1	A4 (210 x 297 mm) (sedang dikembangkan)
@@ -3304,24 +3291,14 @@ menu.planned.sheet.pagelayout.4	Letter (sedang dikembangkan)
 menu.planned.sheet.pagelayout.5	Hapus Pemisah Halaman (sedang dikembangkan)
 menu.planned.sheet.pagelayout.6	Atur Ulang Semua Pemisah Halaman (sedang dikembangkan)
 menu.planned.sheet.pagelayout.7	Latar Belakang… (sedang dikembangkan)
-menu.planned.sheet.pagelayout.8	Tampilkan (sedang dikembangkan)
 menu.planned.sheet.pagelayout.9	Cetak (sedang dikembangkan)
 menu.planned.sheet.pagelayout.10	Tampilkan (sedang dikembangkan)
 menu.planned.sheet.pagelayout.11	Cetak (sedang dikembangkan)
-menu.planned.sheet.formulas.1	Baru Digunakan (sedang dikembangkan)
-menu.planned.sheet.formulas.2	Keuangan (sedang dikembangkan)
-menu.planned.sheet.formulas.3	Fungsi Logika (sedang dikembangkan)
-menu.planned.sheet.formulas.4	Teks (sedang dikembangkan)
 menu.planned.sheet.formulas.5	Tanggal/Waktu (sedang dikembangkan)
-menu.planned.sheet.formulas.6	Pencarian & Referensi (sedang dikembangkan)
-menu.planned.sheet.formulas.7	Matematika & Trigonometri (sedang dikembangkan)
-menu.planned.sheet.formulas.8	Presisi sesuai Tampilan (sedang dikembangkan)
 menu.planned.sheet.data.1	Dari Web… (sedang dikembangkan)
 menu.planned.sheet.data.2	Koneksi yang Ada (sedang dikembangkan)
 menu.planned.sheet.data.3	Segarkan PivotTable (sedang dikembangkan)
 menu.planned.sheet.data.4	Properti Koneksi… (sedang dikembangkan)
-menu.planned.sheet.data.5	Urutkan Rentang (sedang dikembangkan)
-menu.planned.sheet.data.6	Urutkan Rentang (Menurun) (sedang dikembangkan)
 menu.planned.sheet.data.7	Lingkari Data Tidak Valid (sedang dikembangkan)
 menu.planned.sheet.data.8	Hapus Lingkaran Validasi (sedang dikembangkan)
 menu.planned.sheet.review.1	Statistik Buku Kerja (sedang dikembangkan)
@@ -3333,10 +3310,6 @@ menu.planned.sheet.review.6	Ubah menjadi Komentar (sedang dikembangkan)
 menu.planned.sheet.view.1	Beberapa Halaman (sedang dikembangkan)
 menu.planned.sheet.view.2	Lebar Halaman (sedang dikembangkan)
 menu.planned.sheet.window.1	Lihat Berdampingan (sedang dikembangkan)
-menu.planned.sheet.window.2	Gulir Sinkron (sedang dikembangkan)
-menu.planned.sheet.window.3	Atur Ulang Posisi Jendela (sedang dikembangkan)
-menu.planned.sheet.window.4	Sembunyikan Jendela (sedang dikembangkan)
-menu.planned.sheet.window.5	Tampilkan Jendela… (sedang dikembangkan)
 menu.planned.slide.file.1	Hapus Berkas Terbaru (sedang dikembangkan)
 menu.planned.slide.file.2	PDF (.pdf) (sedang dikembangkan)
 menu.planned.slide.file.3	Ekspor Slide Saat Ini sebagai Gambar… (sedang dikembangkan)
@@ -3348,31 +3321,21 @@ menu.planned.slide.file.8	Sematkan Font dalam Berkas… (sedang dikembangkan)
 menu.planned.slide.file.9	Opsi Kompatibilitas… (sedang dikembangkan)
 menu.planned.slide.edit.1	Pertahankan Format Sumber (sedang dikembangkan)
 menu.planned.slide.edit.2	Tempel dan Sesuaikan Gaya (sedang dikembangkan)
-menu.planned.slide.edit.3	Tempel sebagai Teks Biasa (sedang dikembangkan)
 menu.planned.slide.edit.4	Tempel Spesial… (sedang dikembangkan)
 menu.planned.slide.edit.5	Pilih Objek (sedang dikembangkan)
 menu.planned.slide.edit.6	Pilih Objek dengan Format Serupa (sedang dikembangkan)
-menu.planned.slide.edit.7	Duplikat Slide (sedang dikembangkan)
-menu.planned.slide.edit.8	Hapus Slide (sedang dikembangkan)
 menu.planned.slide.edit.9	Terapkan Tata Letak (sedang dikembangkan)
-menu.planned.slide.edit.10	Atur Ulang Slide (sedang dikembangkan)
 menu.planned.slide.insert.1	Gunakan Ulang Slide… (sedang dikembangkan)
 menu.planned.slide.insert.2	Tabel 5×3 (sedang dikembangkan)
 menu.planned.slide.insert.3	Sisipkan Tabel… (sedang dikembangkan)
 menu.planned.slide.insert.4	Gambar Batas (sedang dikembangkan)
 menu.planned.slide.insert.5	Lembar Kerja Excel (sedang dikembangkan)
-menu.planned.slide.insert.6	Unggah dari Komputer (sedang dikembangkan)
-menu.planned.slide.insert.7	Bentuk (sedang dikembangkan)
-menu.planned.slide.insert.8	Tombol Aksi (sedang dikembangkan)
 menu.planned.slide.insert.9	Aksi… (sedang dikembangkan)
 menu.planned.slide.insert.10	Tanggal dan Waktu… (sedang dikembangkan)
 menu.planned.slide.insert.11	Nomor Slide (sedang dikembangkan)
 menu.planned.slide.insert.12	Rekam Audio… (sedang dikembangkan)
-menu.planned.slide.design.1	Palet Warna Tema (sedang dikembangkan)
 menu.planned.slide.design.2	Warna dan Font Tema… (sedang dikembangkan)
-menu.planned.slide.design.3	Efek Tema (sedang dikembangkan)
 menu.planned.slide.design.4	Gaya Latar Belakang (sedang dikembangkan)
-menu.planned.slide.design.5	Ukuran Slide Kustom… (sedang dikembangkan)
 menu.planned.slide.review.1	Hapus Komentar (sedang dikembangkan)
 menu.planned.slide.review.2	Komentar Sebelumnya (sedang dikembangkan)
 menu.planned.slide.review.3	Komentar Berikutnya (sedang dikembangkan)
@@ -3383,7 +3346,6 @@ menu.planned.slide.review.7	Perubahan Sebelumnya (sedang dikembangkan)
 menu.planned.slide.review.8	Perubahan Berikutnya (sedang dikembangkan)
 menu.planned.slide.review.9	Akhiri Peninjauan (sedang dikembangkan)
 menu.planned.slide.review.10	Sembunyikan Tinta (sedang dikembangkan)
-menu.planned.slide.view.1	Halaman Catatan (sedang dikembangkan)
 menu.planned.slide.view.2	Penggaris (sedang dikembangkan)
 menu.planned.slide.view.3	Panduan (sedang dikembangkan)
 menu.planned.slide.view.4	Tambahkan Panduan Vertikal (sedang dikembangkan)
@@ -4331,6 +4293,7 @@ pptx.timing-panel.transition-timing-slide-index	Waktu Transisi Slide {index}
 pptx.copy-slide	Salin Slide
 pptx.cut-slide	Potong Slide
 pptx.paste-slide	Tempel Slide
+pptx.paste-picture	Gambar
 xlsx.new-note	Catatan Baru
 xlsx.note-edit	Edit Catatan
 xlsx.note-delete	Hapus Catatan
@@ -4496,6 +4459,16 @@ pptx.theme-panel.heading-font-latin	Font Judul (Latin)
 pptx.theme-panel.heading-font-east-asian	Font Judul (Asia Timur)
 pptx.theme-panel.body-font-latin	Font Isi (Latin)
 pptx.theme-panel.body-font-east-asian	Font Isi (Asia Timur)
+pptx.theme-panel.heading-font-complex	Font Judul (Skrip Kompleks)
+pptx.theme-panel.body-font-complex	Font Isi (Skrip Kompleks)
+pptx.theme-fonts	Font Tema
+pptx.theme-fonts.office	Office (Aptos)
+pptx.theme-fonts.calibri	Office 2007-2022 (Calibri)
+pptx.theme-fonts.arial	Arial
+pptx.theme-fonts.times	Times New Roman
+pptx.theme-fonts.century-gothic	Century Gothic
+pptx.theme-fonts.meiryo	Meiryo
+pptx.theme-fonts.customize	Sesuaikan Font…
 pptx.theme-panel.theme-colors-fonts	Warna dan Font Tema
 chart.type.column	Kolom Berkelompok
 chart.type.column-stacked	Kolom Bertumpuk
@@ -4716,9 +4689,6 @@ pptx.infobar.final.edit-anyway	Tetap Edit
 pptx.infobar.legacy.title	[Mode Kompatibilitas] (PowerPoint 97-2003)
 pptx.infobar.legacy.message	Presentasi ini dibuka dalam format lama (Mode Kompatibilitas). Konversi ke format saat ini untuk menggunakan semua fitur baru.
 pptx.infobar.legacy.convert	Konversi ke Format Terbaru
-pptx.infobar.readonly.title	Disarankan Hanya Baca
-pptx.infobar.readonly.message	Penulis meminta Anda membuka presentasi ini sebagai hanya baca kecuali Anda perlu membuat perubahan.
-pptx.infobar.readonly.enable-editing	Aktifkan Pengeditan
 pptx.properties-panel.presentation-properties	Properti Presentasi
 pptx.properties-panel.slides	Slide
 pptx.properties-panel.shapes	Bentuk
@@ -6829,6 +6799,17 @@ file.cannot-write	Tidak dapat menulis ke {path}: {error}
 file.save-failed	Tidak dapat menyimpan: {error}
 file.save-failed-dialog	Gagal menyimpan berkas.
 file.save-failed-detail	Rincian: {error}
+file.change-not-saved-yet	Dokumen ini berisi sesuatu yang belum dapat disimpan. ({error})
+file.change-not-saved-yet.undo	Perubahan ini belum dapat disimpan. Urungkan perubahan untuk menyimpan dokumen. ({error})
+file.original.lost	Lokasi berkas asli tidak lagi diketahui. Simpan dengan nama lain.
+file.original.missing	Berkas asli tidak ditemukan. Simpan dengan nama lain.
+file.original.denied	Tidak ada izin untuk menulis ke berkas asli (izin juga dapat hilang saat berkas dipindahkan atau dihapus). Simpan dengan nama lain.
+file.original.full	Ruang kosong di lokasi penyimpanan tidak cukup.
+file.original.incomplete	Berkas tidak dapat ditulis sampai selesai.
+file.original.restored	Isi berkas asli sebelumnya telah dikembalikan.
+file.original.damaged	Berkas asli mungkin kosong atau tidak lengkap. Simpan dengan nama lain.
+file.partly-written	{written} telah diekspor, tetapi {path} gagal: {error}
+file.only-one-file	Di perangkat ini, satu ekspor hanya dapat menyimpan satu berkas.
 file.export-failed	Tidak dapat mengekspor: {error}
 file.new-failed	Tidak dapat membuat berkas baru: {error}
 file.copy-name	Salinan {name}.{ext}
@@ -6945,6 +6926,14 @@ shell.autorecover.deleted	Dihapus
 shell.autorecover.open-failed	Tidak dapat membuka
 shell.autorecover.opened	Berkas Pemulihan Otomatis dibuka. Simpan dengan nama
 shell.autorecover.recovered-name	[Dipulihkan] {file_name}
+shell.kept-file.not-saved	Perubahan belum tersimpan. Penyimpanan akan dicoba lagi secara otomatis.
+shell.kept-file.in-use	Aplikasi lain sedang menggunakan file ini, atau Anda tidak memiliki izin menulis.
+shell.kept-file.read-only	File ini hanya-baca.
+shell.kept-file.disk-full	Disk penuh.
+shell.kept-file.broken	Sebagian file rusak dan tidak dapat dibaca. Bagian yang terbaca tetap digunakan.
+shell.kept-file.emptied	File kosong, sehingga nilai default digunakan.
+shell.kept-file.keys-lost	File pelindung kunci rusak dan telah dibuat ulang. Masukkan kembali kunci API untuk koneksi lainnya.
+shell.kept-file.lost-at-quit	Perubahan terakhir tidak dapat disimpan saat aplikasi terakhir ditutup.
 file.without-macros-done	Diekspor tanpa makro: {path}
 settings.save	Simpan
 settings.trust	Pusat Kepercayaan
@@ -6964,6 +6953,7 @@ settings.trust.links-warning	Tampilkan bilah peringatan saat saya membuka buku k
 settings.trust.links-note	Nilai tautan tetap seperti saat terakhir disimpan. Perbarui dengan bilah atau dengan Data > Tautan Buku Kerja.
 settings.trust.macros	Makro
 settings.trust.macros-note	Makro VBA tidak dijalankan. Berkas dengan makro (.xlsm dan sejenisnya) disimpan dengan makronya apa adanya.
+settings.trust.macros-note-desktop	Membuka buku kerja tidak menjalankan makro VBA di dalamnya. Hanya makro dari buku kerja yang “{enable}”-nya Anda tekan pada bilah peringatan yang berjalan. Makro dalam dokumen dan presentasi tidak dijalankan. Setiap berkas disimpan dengan makronya apa adanya.
 settings.qat.note	Pilih perintah untuk ditempatkan di baris judul di atas bilah alat, di samping batalkan dan ulangi. Berlaku sama untuk ketiga format; perintah yang tidak dimiliki suatu dokumen tidak ditampilkan di dalamnya.
 settings.qat.order	Perintah yang Dipilih (Urutan)
 settings.qat.add	Tambahkan
@@ -7032,6 +7022,8 @@ file.save-format.odp	Presentasi OpenDocument (.odp)
 file.print-opened-pdf	PDF dibuka dengan aplikasi default
 menu.window	Jendela
 window.open-in-word	Buka di Word
+window.open-in-ichitaro	Buka di Ichitaro
+window.open-in-ichitaro.name	Ichitaro
 window.open-in-excel	Buka di Excel
 window.open-in-powerpoint	Buka di PowerPoint
 window.open-in-office.confirm-title	Konfirmasi
@@ -7065,6 +7057,7 @@ hyperlink.remove	Hapus Tautan
 autocorrect.tab.settings	Pengaturan
 autocorrect.tab.dictionary	Kamus penggantian
 theme.custom-editor	Edit Warna Kustom
+theme.customize-fonts	Sesuaikan Font
 theme.palette-list	Skema Warna
 math.editor.title	Persamaan
 math.editor.hint	Masukkan persamaan dalam UnicodeMath atau LaTeX
@@ -7125,6 +7118,7 @@ shell.comments.save-hint-other	Ctrl+Enter untuk menyimpan
 shell.menu-search.history	Riwayat
 shell.menu-search.commands	Perintah
 file.modify-locked-no-overwrite	Berkas ini memerlukan kata sandinya untuk diubah, sehingga tidak dapat ditimpa. Gunakan Simpan Sebagai
+file.reading-again-no-overwrite	File diubah di aplikasi lain dan sedang dimuat ulang. Simpan lagi setelah selesai dimuat
 start.update	Perbarui ibisOffice
 start.version	ver.{version}
 shell.open-failed.title	Tidak dapat membuka berkas
@@ -7451,6 +7445,8 @@ shell.host-file.error-rename	Tidak dapat mengganti nama berkas.
 shell.host-file.error-path-title	Tidak dapat mengambil jalur
 shell.host-file.error-path	Tidak dapat mengambil jalur.
 shell.infobar.host.readonly.title	Hanya baca
+shell.infobar.read-only-recommended.message	File ini diatur untuk dibuka sebagai baca-saja.
+shell.infobar.read-only-recommended.edit	Ubah
 shell.infobar.host.readonly.message	Dokumen ini hanya baca.
 shell.infobar.host.save-as	Simpan Sebagai
 shell.infobar.host.notice.title	Pemberitahuan
@@ -7463,6 +7459,7 @@ shell.web-pdf.exported	Diekspor ke PDF
 shell.web-pdf.print-opened	PDF dibuka di tab baru. Cetaklah dari browser
 shell.web-pdf.pictures-skipped	Di versi browser, pengaturan cetak untuk warna, bingkai, selebaran, catatan, dan garis besar tidak berlaku pada PDF. Halaman dibuat apa adanya
 shell.web-pdf.missing-glyphs#other	Data font tidak dapat diambil, sehingga {count} karakter tidak ada di PDF
+shell.web-pdf.missing-pictures#other	{count} gambar tidak dapat dibaca sehingga tidak ada di PDF
 shell.host.export-not-allowed	Ekspor dalam format ini dimatikan.
 shell.host.local-save-refused	File tidak disimpan di komputer ini.
 shell.infobar.signature.title	Tanda Tangan Digital
@@ -7478,6 +7475,10 @@ shell.signature.report.head	Tanda tangan {n} ({part}): {result}
 shell.signature.report.signer	  Penandatangan (nama yang tertulis di sertifikat): {name}
 shell.signature.report.value	  Nilai tanda tangan: {state}
 shell.signature.report.trust	  Sertifikat: {state}
+shell.signature.report.timestamp	  Stempel waktu: {time} ({state})
+shell.signature.report.timestamp-no-time	  Stempel waktu: {state}
+shell.signature.report.timestamp-none	  Stempel waktu: tidak ada
+shell.signature.report.timestamp-tsa-trust	  Sertifikat TSA: {state}
 shell.signature.trust.checking	memeriksa...
 shell.signature.trust.trusted	tepercaya (diperiksa dengan penyimpanan kepercayaan OS; tidak ada masalah pada rantai, pencabutan, atau masa berlaku)
 shell.signature.trust.revocation-unknown	rantai tepercaya, tetapi pencabutan tidak dapat diperiksa
@@ -7496,12 +7497,13 @@ shell.signature.report.content-type-changed	  Bagian dengan tipe konten yang tid
 shell.signature.report.unlisted-relationships	  Relasi yang ditambahkan setelah penandatanganan: {count} (Microsoft Office menganggap berkas seperti ini tidak valid)
 shell.signature.report.duplicate-names	  Berkas memiliki dua bagian yang namanya hanya berbeda huruf besar/kecil (tidak valid dalam paket): bagian mana yang ditandatangani tidak diperiksa
 shell.signature.report.uncovered-by-all	Bagian yang tidak tercantum dalam tanda tangan mana pun di berkas: {count}
-shell.signature.report.notice	Yang diperiksa: nilai tanda tangan, digest bagian yang dicakup tanda tangan, dan kepercayaan sertifikat penandatangan (rantai, pencabutan, dan masa berlaku, dinilai dengan penyimpanan kepercayaan OS). Stempel waktu dan apakah tanda tangan mencakup seluruh dokumen tidak diperiksa, jadi ini bukan penilaian bahwa tanda tangan itu sah. Untuk memeriksa dokumen setelah diedit, simpan lalu buka kembali berkas yang disimpan.
+shell.signature.report.notice	Yang diperiksa: nilai tanda tangan, digest dari bagian yang dicakup tanda tangan, kepercayaan sertifikat penanda tangan (rantai, pencabutan, dan masa berlaku, dinilai oleh penyimpanan kepercayaan OS), serta stempel waktu jika ada. Ini bukan penilaian hukum bahwa tanda tangan sah. Untuk memeriksa dokumen setelah diedit, simpan lalu buka kembali berkas yang disimpan.
 shell.signature.result.consistent	nilai tanda tangan dan digest cocok
 shell.signature.result.mismatch	ada yang tidak cocok (berkas mungkin diubah setelah ditandatangani)
 shell.signature.result.unsupported	algoritme atau transformasi tidak didukung, sehingga sebagian bagian tidak dapat diperiksa
 shell.signature.result.uninspectable	sebagian bagian tidak dapat diperiksa
 shell.signature.result.malformed	tanda tangan rusak ({reason})
+shell.signature.timestamp.malformed	format tidak valid
 shell.signature.check.match	cocok
 shell.signature.check.mismatch	tidak cocok
 shell.signature.check.part-missing	bagian tidak ada
@@ -7512,6 +7514,7 @@ shell.signature.reason.no-key	tanda tangan tidak memiliki sertifikat atau kunci
 shell.signature.reason.bad-key	sertifikat tidak dapat dibaca
 shell.signature.reason.target-missing	target tidak ada
 shell.signature.reason.not-xml	bukan XML
+shell.signature.reason.bad-token	token stempel waktu tidak dapat dibaca
 shell.signature.malformed.relationships	bagian relasi tidak dapat dibaca
 shell.signature.malformed.origin-missing	ada bagian tanda tangan tetapi tidak ada relasi ke asal tanda tangan
 shell.signature.malformed.origin-part-missing	bagian asal tanda tangan tidak ada
@@ -7754,6 +7757,10 @@ xdw.error.unsupported-drawing	Halaman ini memiliki gambar yang tidak didukung.
 xdw.error.limit	Dokumen DocuWorks ini melebihi batas untuk dibaca.
 settings.document.marks	Tanda format
 settings.document.marks-note	Pilih tanda format yang selalu ditampilkan di jendela dokumen. Tombol ¶ menampilkan semuanya, termasuk yang tidak dipilih di sini.
+settings.document.dark-page.off	Nonaktif
+settings.document.dark-page.follow-appearance	Ikuti tampilan
+settings.document.dark-page.always	Selalu aktif
+settings.document.dark-page-note	Perilaku default untuk "Mode Gelap (Halaman)" saat membuka dokumen. Pencetakan dan ekspor PDF selalu tetap di kertas putih.
 settings.spreadsheet.sheet-list	Daftar lembar
 settings.spreadsheet.sheet-list-search-min	Tampilkan kotak pencarian mulai dari jumlah lembar ini
 settings.spreadsheet.sheet-list-search-min-unit	lembar
@@ -8254,6 +8261,9 @@ settings.multiple-files	Beberapa file
 settings.multiple-files.tab	Tab
 settings.multiple-files.window	Jendela terpisah
 settings.multiple-files.note	Pilih apakah beberapa file dibuka sebagai tab di jendela yang sama atau di jendela terpisah. Perubahan berlaku untuk file yang dibuka berikutnya.
+settings.startup-window-size	Ukuran jendela saat mulai
+settings.startup-window-size.start-fixed	Jendela Awal tetap, ingat jendela editor
+settings.startup-window-size.remember-all	Ingat semua
 tab.new	Tab Baru
 tab.new-menu	Tab Baru menurut Jenis
 tab.close	Tutup Tab
@@ -8370,9 +8380,19 @@ a11y.target.slide	Salindia {n}
 a11y.target.picture	Gambar
 a11y.target.shape	Bentuk
 a11y.target.chart	Bagan
-quicklook.table-preview-limit	Pratinjau menampilkan paling banyak 1000 baris.
+quicklook.table-preview-head#other	Pratinjau menampilkan {n} baris pertama.
+dicom.profile.load	Muat Profil…
+dicom.profile.bad	Berkas yang dipilih tidak dapat dibaca sebagai profil anonimisasi (objek JSON). Pengaturan tidak diubah.
+dicom.profile.unreadable-tags	Tag profil berikut tidak dapat dibaca dan tidak akan dihapus: {tags}
+dicom.profile.outside	Area profil di luar gambar (tidak ditambahkan): {count}
+dicom.profile.loaded	Profil dimuat: {name}
+settings.trust.vba-trusted	Buku kerja makro tepercaya
+settings.trust.vba-clear-all	Hapus semua makro tepercaya
+settings.trust.vba-cleared	Semua catatan makro tepercaya telah dihapus.
+view.show-markdown-source	Tampilkan Sumber Markdown
+shell.host.read-only	Tidak dapat mengubah dokumen yang dibuka dalam mode baca-saja
 # ibisOffice UI text (Indonesian): xlsx. Kunci<TAB>teks (shell/i18n.rs).
-xlsx.sort	Urutkan Rentang
+xlsx.sort	Urutkan Naik
 xlsx.delete-row	Hapus Baris
 xlsx.delete-column	Hapus Kolom
 xlsx.delete-cells	Hapus Sel…
@@ -9018,6 +9038,7 @@ xlsx.sparkline-date-axis-menu	Sumbu Tanggal
 xlsx.sparkline-date-axis-on	Gunakan Sumbu Tanggal
 xlsx.sparkline-date-axis-off	Sumbu Umum (Berjarak Sama)
 xlsx.protect-workbook	Lindungi Buku Kerja…
+xlsx.read-only-recommended	Disarankan Hanya Baca
 xlsx.unprotect-workbook	Batalkan Perlindungan Buku Kerja…
 _xlsx.protect-structure-and-windows	Lindungi struktur dan jendela
 _xlsx.protect	Lindungi
@@ -9515,6 +9536,7 @@ _xlsx.name-solid	{name} (Padat)
 _xlsx.name-reverse	{name} (Terbalik)
 _xlsx.could-not-create-the-folder-e	Tidak dapat membuat folder: {e}
 _xlsx.could-not-save-the-template-e	Tidak dapat menyimpan templat: {e}
+_xlsx.could-not-delete-the-template-e	Templat tidak dapat dihapus: {e}
 _xlsx.template-name-was-saved	Templat “{name}” telah disimpan.
 _xlsx.could-not-load-the-template-e	Tidak dapat memuat templat: {e}
 _xlsx.applied-template-name	Templat “{name}” diterapkan.
@@ -11122,6 +11144,11 @@ xlsx.cf.edit-title	Edit aturan pemformatan bersyarat
 
 
 xlsx.sort-level.edit	Edit kondisi pengurutan
+xlsx.sort-ask.title	Pilih rentang yang akan diurutkan
+xlsx.sort-ask.message	Ada data di sebelah sel yang dipilih. Apa yang ingin Anda urutkan?
+xlsx.sort-ask.expand	Urutkan juga data di sebelahnya
+xlsx.sort-ask.selection	Urutkan hanya sel yang dipilih
+xlsx.sort-merged	Rentang ini tidak dapat diurutkan karena sel gabungannya tidak berukuran sama. Batalkan penggabungan, atau gabungkan semua sel dalam rentang dengan ukuran yang sama.
 
 xlsx.sort.has-header	Gunakan baris pertama sebagai judul
 
@@ -11631,3 +11658,60 @@ xlsx.ods-unkept.pivot-tables	PivotTable
 xlsx.xls-unkept.cells-out-of-range	sel melebihi 65.536 baris atau 256 kolom
 xlsx.xls-unkept.sparklines	sparkline
 xlsx.xls-unkept.tables	tabel
+xlsx.apply-medical-master	Beri Nama Kode Tagihan dari Data Induk…
+xlsx.medical-master.not-receipt	Buku kerja ini bukan tagihan yang dibuka (RECEIPTC.UKE). Nama diberikan pada lembar rincian buku kerja yang dibuka dari tagihan.
+xlsx.medical-master.no-names	Berkas yang dipilih tidak berisi pasangan kode dan nama (pilih CSV atau TSV dengan kode di kolom pertama dan nama di kolom kedua). Tidak ada yang diubah.
+xlsx.medical-master.no-match	Data induk tidak memuat satu pun kode tagihan ini (kecuali yang sudah bernama sama). Tidak ada yang diubah.
+xlsx.medical-master.applied	Baris yang diberi nama dari data induk: {count}
+xlsx.medical-master.read-failed	Berkas tidak dapat dibaca: {error}
+xlsx.medical-data-check	Periksa Kualitas Data Medis…
+xlsx.medical-check.clean	Tidak ditemukan tanggal yang ditulis dengan era Jepang maupun nama yang ditulis dengan karakter varian.
+xlsx.medical-check.found	Sel yang perlu diperiksa: {count}
+xlsx.medical-check.era-heading	Tanggal yang ditulis dengan era Jepang (dalam kalender Masehi, sistem lain dapat membacanya):
+xlsx.medical-check.variant-heading	Nama yang ditulis dengan karakter varian (mungkin orang yang sama):
+xlsx.medical-check.hidden	 (lembar tersembunyi)
+xlsx.medical-check.more	{count} lainnya
+xlsx.vba.runtime-unavailable-title	Runtime VBA Tidak Tersedia
+xlsx.vba.runtime-unavailable	Runtime VBA (ibis_vba) tidak ditemukan atau versinya tidak cocok. Silakan pasang ulang ibisOffice.
+xlsx.infobar.vba.title	Peringatan Keamanan
+xlsx.infobar.vba.message	Makro telah dinonaktifkan. Aktifkan hanya jika Anda memercayai buku kerja ini.
+xlsx.infobar.vba.enable	Aktifkan Makro
+xlsx.infobar.vba-adodb.title	Peringatan Koneksi Data Eksternal
+xlsx.infobar.vba-adodb.message	Makro mencoba terhubung ke basis data di luar folder buku kerja.
+xlsx.infobar.vba-adodb.allow	Izinkan Koneksi Eksternal
+xlsx.open-vba-editor	Editor Visual Basic…
+xlsx.open-vba-macros	Makro…
+xlsx.record-macro	Rekam Makro
+xlsx.stop-recording-macro	Hentikan Perekaman
+xlsx.vba.editor-title	Editor Visual Basic
+xlsx.vba.macros-title	Makro
+xlsx.vba.module	Modul
+xlsx.vba.code	Kode
+xlsx.vba.procedure	Prosedur
+xlsx.vba.run	Jalankan
+xlsx.vba.save-project	Simpan Proyek
+xlsx.vba.add-module	Tambah Modul
+xlsx.vba.delete-module	Hapus Modul
+xlsx.vba.complete	Pelengkapan Kode
+xlsx.vba.module-actions	Tindakan Modul
+xlsx.vba.immediate	Keluaran Langsung
+xlsx.vba.diagnostics	Diagnostik
+xlsx.vba.no-errors	Tidak ada kesalahan sintaks
+xlsx.vba.debug-start	Mulai Debug
+xlsx.vba.debug-step-in	Masuk Langkah
+xlsx.vba.debug-step-over	Lewati Langkah
+xlsx.vba.debug-continue	Lanjutkan
+xlsx.vba.debug-stop	Hentikan
+xlsx.vba.debug-breakpoint	Baris Titik Henti
+xlsx.vba.debug-watch	Evaluasi Ekspresi
+xlsx.vba.debug-eval	Evaluasi
+xlsx.vba.debug-locals	Variabel Lokal
+xlsx.vba.sqlite-db	Basis Data SQLite
+xlsx.vba.record-started	Perekaman makro dimulai
+xlsx.vba.record-stopped	Perekaman makro dihentikan
+xlsx.vba.save-as-xlsm-notice	Simpan sebagai buku kerja berkemampuan makro (.xlsm) untuk menyimpan makro VBA.
+xlsx.vba.project-saved	Proyek VBA disimpan ke buku kerja
+xlsx.vba.read-only-blocked	Tidak dapat mengedit atau menyimpan makro di buku kerja baca-saja.
+xlsx.vba.no-macros	Tidak ada makro yang dapat dijalankan
+xlsx.vba.macros-disabled	Makro tidak dapat dijalankan karena makro dalam buku kerja ini dinonaktifkan. Jika Anda memercayai buku kerja ini, tekan “{enable}” pada bilah peringatan, lalu jalankan lagi.
+xlsx.vba.userform-title	Formulir Pengguna

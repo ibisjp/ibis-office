@@ -114,6 +114,8 @@
     .notes h3 { font-size: 17px; margin: 0 0 4px; }
     .notes p { margin: 0; color: var(--sub); font-size: 15px; }
 
+    .works { margin: 32px 0 0; padding: 18px 22px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); font-size: 15px; }
+
     #gpu-warning { display: none; margin: 0 auto 24px; max-width: 760px; padding: 12px 16px; border-radius: 10px; background: #fff4e5; color: #8a4b00; }
 
     footer { border-top: 1px solid var(--line); padding: 28px 0 40px; color: var(--sub); font-size: 14px; }
@@ -214,22 +216,22 @@
           <h3 data-i18n="desktop.title">Download the desktop app</h3>
           <div class="download-cards">
             <div class="download-card">
-              <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.13/ibisOffice-0.8.13-Windows.zip">
+              <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.14/ibisOffice-0.8.14-Windows.zip">
                 <img src="asset/download-windows.svg" alt="Download for Windows" height="48">
               </a>
-              <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.13/ibisOffice-0.8.13-Windows.zip"><code>ibisOffice-0.8.13-Windows.zip</code></a>
+              <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.14/ibisOffice-0.8.14-Windows.zip"><code>ibisOffice-0.8.14-Windows.zip</code></a>
             </div>
             <div class="download-card">
-              <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.13/ibisOffice-0.8.13-macOS.zip">
+              <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.14/ibisOffice-0.8.14-macOS.zip">
                 <img src="asset/download-mac.svg" alt="Download for Mac" height="48">
               </a>
-              <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.13/ibisOffice-0.8.13-macOS.zip"><code>ibisOffice-0.8.13-macOS.zip</code></a>
+              <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.14/ibisOffice-0.8.14-macOS.zip"><code>ibisOffice-0.8.14-macOS.zip</code></a>
             </div>
             <div class="download-card">
-              <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.13/ibisOffice-0.8.13-Linux.AppImage">
+              <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.14/ibisOffice-0.8.14-Linux.AppImage">
                 <img src="asset/download-linux.svg" alt="Download for Linux" height="48">
               </a>
-              <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.13/ibisOffice-0.8.13-Linux.AppImage"><code>ibisOffice-0.8.13-Linux.AppImage</code></a>
+              <a href="https://github.com/ibisjp/ibis-office/releases/download/v0.8.14/ibisOffice-0.8.14-Linux.AppImage"><code>ibisOffice-0.8.14-Linux.AppImage</code></a>
             </div>
           </div>
           <p class="desktop-changelog">
@@ -253,13 +255,14 @@
           </div>
           <div>
             <h3 data-i18n="notes.desktop.title">Desktop app</h3>
-            <p data-i18n="notes.desktop.body">Some features, such as PDF export and video playback, are available only in the desktop app.</p>
+            <p data-i18n="notes.desktop.body">Some features, such as PDF export, video playback and running the VBA macros of a workbook (.xlsm, experimental), are available only in the desktop app.</p>
           </div>
           <div>
             <h3 data-i18n="notes.source.title">Source code</h3>
             <p><span data-i18n="notes.source.body">ibisOffice is open source under AGPL-3.0, with a commercial license also available.</span> <a href="https://github.com/ibisjp/ibis-office">github.com/ibisjp/ibis-office</a></p>
           </div>
         </div>
+        <p class="works"><span data-i18n="works.lead">This playground is a demo: it cannot save your changes back to the file, only download a copy. With </span><a href="https://works.ibis.ne.jp" target="_blank" rel="noopener">ibisWorks</a><span data-i18n="works.trail"> (free for individuals, 2 GB of storage), you can view, edit and save your files in the browser.</span></p>
       </div>
     </section>
   </main>
@@ -320,9 +323,11 @@
       'notes.load.title': '最初の読み込み',
       'notes.load.body': '最初に文書を開くときにアプリを読み込むので、少し時間がかかります。2 回目からは、ブラウザのキャッシュから開きます。',
       'notes.desktop.title': 'デスクトップ アプリ',
-      'notes.desktop.body': 'PDF への書き出しや動画の再生など、デスクトップ アプリだけの機能があります。',
+      'notes.desktop.body': 'PDF への書き出し、動画の再生、ブック（.xlsm）の VBA マクロの実行（試験的）など、デスクトップ アプリだけの機能があります。',
       'notes.source.title': 'ソースコード',
       'notes.source.body': 'ibisOffice は AGPL-3.0 のオープンソースで、商用ライセンスもあります。',
+      'works.lead': 'このプレイグラウンドはデモ用のため、変更を元のファイルに保存することはできません（編集したファイルのダウンロードはできます）。',
+      'works.trail': '（個人は無料、2GB）なら、ファイルの閲覧・編集・保存まで、Web ブラウザの中でお試しいただけます。',
       'footer.source': 'ソースコード（AGPL-3.0）',
       'footer.commercial': '商用ライセンス',
       'footer.notices': '使っている部品のライセンス',

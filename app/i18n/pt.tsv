@@ -367,7 +367,7 @@ docx.toolbar.subtitle	Subtítulo
 docx.toolbar.heading-1	Título 1
 docx.toolbar.heading-2	Título 2
 docx.toolbar.heading-3	Título 3
-docx.toolbar.automatic-black	Automático (Preto)
+docx.toolbar.automatic-color	Automático
 docx.toolbar.bright-green	Verde Vivo
 docx.toolbar.pink	Rosa
 docx.toolbar.gray-25-percent	Cinza 25%
@@ -845,6 +845,7 @@ docx.design.theme-fonts.arial	Arial
 docx.design.theme-fonts.times	Times New Roman
 docx.design.theme-fonts.century-gothic	Century Gothic
 docx.design.theme-fonts.meiryo	Meiryo
+docx.design.theme-fonts.customize	Personalizar Fontes…
 docx.design.set-as-default	Definir como Padrão
 docx.design.set-as-default.done	Os estilos e o tema atuais foram definidos como padrão para novos documentos.
 docx.toolbar.right-left-text-direction	Direção do Texto da Direita para a Esquerda
@@ -921,9 +922,6 @@ docx.read-only-recommended	Somente Leitura Recomendado
 docx.infobar.final.title	Marcado como Final
 docx.infobar.final.message	Um autor marcou este documento como final para desencorajar edições.
 docx.infobar.final.edit-anyway	Editar Mesmo Assim
-docx.infobar.readonly.title	Somente Leitura Recomendado
-docx.infobar.readonly.message	O autor recomenda que você abra este documento como somente leitura, a menos que precise fazer alterações.
-docx.infobar.readonly.enable-editing	Habilitar Edição
 docx.infobar.readmode.title	Modo de Leitura
 docx.infobar.readmode.message	O documento está sendo exibido no modo somente leitura.
 docx.infobar.readmode.exit	Voltar ao Layout de Impressão
@@ -2462,6 +2460,15 @@ docx.borders-shading.table	Tabela
 docx.borders-shading.paragraph	Parágrafo
 docx.ruby-panel.help-mouse	Selecione o texto base na visualização e una-o com o clique direito. Quando a linha vertical vermelha for exibida, divida-o com o clique direito.
 docx.ruby-panel.help-touch	Selecione o texto base na visualização e una-o com um toque longo. Quando a linha vertical vermelha for exibida, divida-o com um toque longo.
+docx.export-fhir-json	Documento HL7 FHIR (.json)…
+docx.fhir-exported	Bundle HL7 FHIR exportado: {path}
+docx.white-space.hide-tooltip	Clique duas vezes para ocultar o espaço em branco
+docx.white-space.show-tooltip	Clique duas vezes para mostrar o espaço em branco
+docx.shape.cannot-group-chart	Não é possível agrupar um gráfico com outras formas
+docx.find.text-boxes-not-recorded	Não é possível substituir o texto das caixas de texto enquanto as alterações são controladas. Desative o controle de alterações e tente novamente.
+docx.table.sort-merged	Não é possível classificar estas linhas porque algumas de suas células estão mescladas. Divida as células mescladas na vertical.
+docx.text-box.table-rows-stay	As linhas e células de uma tabela em uma caixa de texto não podem ser alteradas ao editar o texto
+docx.controls-made-rich	Salvo. Estes controles somente de texto continham itens não permitidos (um link, por exemplo) e foram convertidos em rich text: {controls}
 # ibisOffice UI text (Portuguese): fix. Key<TAB>text (shell/i18n.rs).
 fix.dedupe-edit.my-data-has-headers	Meus dados têm cabeçalhos: Sim
 fix.dedupe-edit.my-data-has-headers-off	Meus dados têm cabeçalhos: Não
@@ -2650,6 +2657,7 @@ fix.help-panels.sample	AMOSTRA
 fix.help-panels.urgent	URGENTE
 fix.help-panels.silver	Prata
 docx.style.new	Novo Estilo…
+docx.style.menu	Menu de Estilos
 fix.style-new.new-style	Novo Estilo
 fix.style-new.paragraph	Parágrafo
 fix.style-new.style-based	Estilo baseado em
@@ -2677,8 +2685,11 @@ fix.symbols.circled-numbers-units	Números Circulados e Unidades
 fix.symbols.symbols-special-characters	Símbolos e Caracteres Especiais
 about.version	Versão {version}
 about.license	Disponibilizado sob AGPL-3.0-only ou licença comercial.
+about.privacy	Política de privacidade
 about.hwp-spec-credit	A importação de HWP é baseada na especificação publicada pela Hancom.
 about.update-available	Há uma nova versão disponível.
+about.downloaded-licenses	Licenças dos itens baixados
+about.licenses	Licenças dos componentes incluídos
 fix.picture-panel.rotate-flip	Girar e Inverter
 fix.picture-panel.rotate-left-90	Girar 90° à Esquerda
 fix.picture-panel.rotate-right-90	Girar 90° à Direita
@@ -2939,6 +2950,7 @@ fix.update.no	Não
 fix.update.failed	Não foi possível atualizar o ibisOffice.
 fix.update.failed.detail	Baixe e instale novamente na página de download: {url}
 fix.update.translocated.detail	Mova o ibisOffice.app para a pasta Aplicativos e abra-o novamente; assim ele poderá se atualizar automaticamente.
+fix.update.not-writable.detail	Você não tem permissão de gravação. Solicite ao administrador.
 fix.update.setting	Verificar atualizações ao iniciar
 fix.update.setting.note	Se houver uma versão mais recente, o ibisOffice a baixa e pergunta se deseja atualizar.
 fix.update.log-path	Registro de atualização: {log}
@@ -3227,7 +3239,7 @@ medical.pii.detail.comments#other	Contém {count} comentários
 medical.pii.detail.hidden-sheet	Contém uma planilha oculta
 medical.pii.detail.personal-number	Foi encontrada uma sequência de 12 dígitos no formato de Número Individual (My Number)
 medical.pii.detail.patient-id	Foi encontrado texto com um ID de paciente ou número de segurado
-# GENERATED by scripts/gen-menu-layout.py: the lines of the menus' design that are not made yet (shown grey, with the words of the design and a note).
+# K0283: the words of the menu lines not made yet (menu-layout/*.tsv names their keys; scripts/lint-menu-layout.py checks both ways) and of the groups the menus add. Edit here.
 menu.planned.doc.file.1	Limpar Arquivos Recentes (em desenvolvimento)
 menu.planned.doc.file.2	Janela Inicial (em desenvolvimento)
 menu.planned.doc.file.3	PDF (.pdf) (em desenvolvimento)
@@ -3245,34 +3257,22 @@ menu.planned.doc.insert.2	Converter Texto em Tabela (Tabulações) (em desenvolv
 menu.planned.doc.insert.3	Planilha do Excel (em desenvolvimento)
 menu.planned.doc.insert.4	Modelos 3D… (em desenvolvimento)
 menu.planned.doc.insert.5	Captura de Tela (em desenvolvimento)
-menu.planned.doc.insert.6	Forma (em desenvolvimento)
-menu.planned.doc.insert.7	Nova Tela de Desenho (em desenvolvimento)
-menu.planned.doc.insert.8	Cabeçalho… (em desenvolvimento)
-menu.planned.doc.insert.9	Rodapé… (em desenvolvimento)
-menu.planned.doc.insert.10	Caixa de Texto (em desenvolvimento)
-menu.planned.doc.insert.11	Caixa de Texto Vertical (em desenvolvimento)
 menu.planned.doc.insert.12	Objeto… (em desenvolvimento)
-menu.planned.doc.insert.13	Equações Integradas (em desenvolvimento)
 menu.planned.doc.insert.14	Inserir Nova Equação (em desenvolvimento)
 menu.planned.doc.insert.15	Equação com Tinta (em desenvolvimento)
-menu.planned.doc.insert.16	Seção que se Repete (em desenvolvimento)
 menu.planned.doc.insert.17	Agrupar Controles (em desenvolvimento)
 menu.planned.doc.design.1	Temas (em desenvolvimento)
-menu.planned.doc.layout.1	Margens: Normais (em desenvolvimento)
 menu.planned.doc.layout.2	Estreitas (em desenvolvimento)
 menu.planned.doc.layout.3	Moderadas (em desenvolvimento)
-menu.planned.doc.layout.4	Margens: Largas (em desenvolvimento)
 menu.planned.doc.layout.5	Configurar Página… (em desenvolvimento)
 menu.planned.doc.layout.6	Retrato (em desenvolvimento)
 menu.planned.doc.layout.7	Carta (em desenvolvimento)
 menu.planned.doc.layout.8	Não Hifenizar (em desenvolvimento)
 menu.planned.doc.layout.9	Configurações de Papel de Manuscrito… (em desenvolvimento)
-menu.planned.doc.layout.10	Detalhes do Parágrafo… (em desenvolvimento)
 menu.planned.doc.references.1	Interno 1 (em desenvolvimento)
 menu.planned.doc.references.2	Interno 2 (em desenvolvimento)
 menu.planned.doc.references.3	Sumário (em desenvolvimento)
 menu.planned.doc.references.4	Remover Sumário (em desenvolvimento)
-menu.planned.doc.references.5	Inserir Nota de Rodapé (em desenvolvimento)
 menu.planned.doc.references.6	Próxima Nota de Fim (em desenvolvimento)
 menu.planned.doc.references.7	Nota de Fim Anterior (em desenvolvimento)
 menu.planned.doc.references.8	Adicionar Nova Fonte… (em desenvolvimento)
@@ -3285,29 +3285,20 @@ menu.planned.doc.mailings.2	Etiquetas… (em desenvolvimento)
 menu.planned.doc.mailings.3	Selecionar Destinatários… (em desenvolvimento)
 menu.planned.doc.mailings.4	Inserir Campo de Mala Direta (em desenvolvimento)
 menu.planned.doc.mailings.5	Visualizar Resultados (em desenvolvimento)
-menu.planned.doc.mailings.6	Imprimir Documentos Mesclados… (em desenvolvimento)
 menu.planned.doc.review.1	Dicionários Personalizados… (em desenvolvimento)
-menu.planned.doc.review.2	Inspecionar Documento… (em desenvolvimento)
 menu.planned.doc.review.3	Definir como Idioma Padrão… (em desenvolvimento)
 menu.planned.doc.review.4	Inglês (Estados Unidos) (em desenvolvimento)
 menu.planned.doc.review.5	Idioma (em desenvolvimento)
 menu.planned.doc.review.6	Excluir Comentário (em desenvolvimento)
-menu.planned.doc.review.7	Marcação Simples (em desenvolvimento)
-menu.planned.doc.review.8	Todas as Marcações (em desenvolvimento)
-menu.planned.doc.review.9	Original (em desenvolvimento)
 menu.planned.doc.review.10	Mostrar Marcações (em desenvolvimento)
 menu.planned.doc.review.11	Aceitar Alteração Selecionada (em desenvolvimento)
 menu.planned.doc.review.12	Rejeitar Alteração Selecionada (em desenvolvimento)
 menu.planned.doc.review.13	Alteração Anterior (em desenvolvimento)
 menu.planned.doc.review.14	Próxima Alteração (em desenvolvimento)
 menu.planned.doc.review.15	Comparar Documentos… (em desenvolvimento)
-menu.planned.doc.review.16	Combinar Documentos… (em desenvolvimento)
 menu.planned.doc.review.17	Bloquear Autores (em desenvolvimento)
 menu.planned.doc.review.18	Ocultar Tinta (em desenvolvimento)
-menu.planned.doc.view.1	Revisão (em desenvolvimento)
 menu.planned.doc.window.1	Exibir Lado a Lado (em desenvolvimento)
-menu.planned.doc.window.2	Rolagem Sincronizada (em desenvolvimento)
-menu.planned.doc.window.3	Redefinir Posição da Janela (em desenvolvimento)
 menu.planned.sheet.file.1	Limpar Arquivos Recentes (em desenvolvimento)
 menu.planned.sheet.file.2	PDF (.pdf) (em desenvolvimento)
 menu.planned.sheet.file.3	CSV UTF-8 (.csv, Planilha Atual) (em desenvolvimento)
@@ -3315,7 +3306,6 @@ menu.planned.sheet.file.4	Texto TSV (.tsv, Planilha Atual) (em desenvolvimento)
 menu.planned.sheet.file.5	Abrir no Microsoft Excel (em desenvolvimento)
 menu.planned.sheet.file.6	Proteger Planilha… (em desenvolvimento)
 menu.planned.sheet.file.7	Proteger Pasta de Trabalho… (em desenvolvimento)
-menu.planned.sheet.file.8	Configurações de Recuperação Automática… (em desenvolvimento)
 menu.planned.sheet.file.9	Configurações de Backup e Salvamento… (em desenvolvimento)
 menu.planned.sheet.file.10	Opções de Equação… (em desenvolvimento)
 menu.planned.sheet.file.11	Opções de Compatibilidade… (em desenvolvimento)
@@ -3323,15 +3313,12 @@ menu.planned.sheet.edit.1	Selecionar Objetos (em desenvolvimento)
 menu.planned.sheet.edit.2	Limpar Conteúdo (em desenvolvimento)
 menu.planned.sheet.edit.3	Ajustar Altura da Linha Automaticamente (em desenvolvimento)
 menu.planned.sheet.edit.4	Ajustar Largura da Coluna Automaticamente (em desenvolvimento)
-menu.planned.sheet.edit.5	Ocultar Linhas (em desenvolvimento)
-menu.planned.sheet.edit.6	Ocultar Colunas (em desenvolvimento)
 menu.planned.sheet.edit.7	Reexibir Planilha (em desenvolvimento)
 menu.planned.sheet.edit.8	Cor da Guia (em desenvolvimento)
 menu.planned.sheet.edit.9	Excluir Planilha (em desenvolvimento)
 menu.planned.sheet.insert.1	Mesclar (em desenvolvimento)
 menu.planned.sheet.insert.2	Colocar sobre Células (em desenvolvimento)
 menu.planned.sheet.insert.3	Ícones… (em desenvolvimento)
-menu.planned.sheet.insert.4	Forma (em desenvolvimento)
 menu.planned.sheet.insert.5	Equação (em desenvolvimento)
 menu.planned.sheet.insert.6	Objeto… (em desenvolvimento)
 menu.planned.sheet.pagelayout.1	A4 (210 x 297 mm) (em desenvolvimento)
@@ -3341,24 +3328,14 @@ menu.planned.sheet.pagelayout.4	Carta (em desenvolvimento)
 menu.planned.sheet.pagelayout.5	Remover Quebra de Página (em desenvolvimento)
 menu.planned.sheet.pagelayout.6	Redefinir Todas as Quebras de Página (em desenvolvimento)
 menu.planned.sheet.pagelayout.7	Plano de Fundo… (em desenvolvimento)
-menu.planned.sheet.pagelayout.8	Mostrar (em desenvolvimento)
 menu.planned.sheet.pagelayout.9	Imprimir (em desenvolvimento)
 menu.planned.sheet.pagelayout.10	Mostrar (em desenvolvimento)
 menu.planned.sheet.pagelayout.11	Imprimir (em desenvolvimento)
-menu.planned.sheet.formulas.1	Usadas Recentemente (em desenvolvimento)
-menu.planned.sheet.formulas.2	Financeiras (em desenvolvimento)
-menu.planned.sheet.formulas.3	Funções Lógicas (em desenvolvimento)
-menu.planned.sheet.formulas.4	Texto (em desenvolvimento)
 menu.planned.sheet.formulas.5	Data/Hora (em desenvolvimento)
-menu.planned.sheet.formulas.6	Pesquisa e Referência (em desenvolvimento)
-menu.planned.sheet.formulas.7	Matemática e Trigonometria (em desenvolvimento)
-menu.planned.sheet.formulas.8	Precisão como Exibida (em desenvolvimento)
 menu.planned.sheet.data.1	Da Web… (em desenvolvimento)
 menu.planned.sheet.data.2	Conexões Existentes (em desenvolvimento)
 menu.planned.sheet.data.3	Atualizar Tabela Dinâmica (em desenvolvimento)
 menu.planned.sheet.data.4	Propriedades da Conexão… (em desenvolvimento)
-menu.planned.sheet.data.5	Classificar Intervalo (em desenvolvimento)
-menu.planned.sheet.data.6	Classificar Intervalo (Decrescente) (em desenvolvimento)
 menu.planned.sheet.data.7	Circular Dados Inválidos (em desenvolvimento)
 menu.planned.sheet.data.8	Limpar Círculos de Validação (em desenvolvimento)
 menu.planned.sheet.review.1	Estatísticas da Pasta de Trabalho (em desenvolvimento)
@@ -3370,10 +3347,6 @@ menu.planned.sheet.review.6	Converter em Comentário (em desenvolvimento)
 menu.planned.sheet.view.1	Várias Páginas (em desenvolvimento)
 menu.planned.sheet.view.2	Largura da Página (em desenvolvimento)
 menu.planned.sheet.window.1	Exibir Lado a Lado (em desenvolvimento)
-menu.planned.sheet.window.2	Rolagem Sincronizada (em desenvolvimento)
-menu.planned.sheet.window.3	Redefinir Posição da Janela (em desenvolvimento)
-menu.planned.sheet.window.4	Ocultar Janela (em desenvolvimento)
-menu.planned.sheet.window.5	Reexibir Janela… (em desenvolvimento)
 menu.planned.slide.file.1	Limpar Arquivos Recentes (em desenvolvimento)
 menu.planned.slide.file.2	PDF (.pdf) (em desenvolvimento)
 menu.planned.slide.file.3	Exportar Slide Atual como Imagem… (em desenvolvimento)
@@ -3385,31 +3358,21 @@ menu.planned.slide.file.8	Incorporar Fontes no Arquivo… (em desenvolvimento)
 menu.planned.slide.file.9	Opções de Compatibilidade… (em desenvolvimento)
 menu.planned.slide.edit.1	Manter Formatação de Origem (em desenvolvimento)
 menu.planned.slide.edit.2	Colar e Corresponder ao Estilo (em desenvolvimento)
-menu.planned.slide.edit.3	Colar como Texto Sem Formatação (em desenvolvimento)
 menu.planned.slide.edit.4	Colar Especial… (em desenvolvimento)
 menu.planned.slide.edit.5	Selecionar Objetos (em desenvolvimento)
 menu.planned.slide.edit.6	Selecionar Objetos com Formatação Semelhante (em desenvolvimento)
-menu.planned.slide.edit.7	Duplicar Slide (em desenvolvimento)
-menu.planned.slide.edit.8	Excluir Slide (em desenvolvimento)
 menu.planned.slide.edit.9	Aplicar Layout (em desenvolvimento)
-menu.planned.slide.edit.10	Redefinir Slide (em desenvolvimento)
 menu.planned.slide.insert.1	Reutilizar Slides… (em desenvolvimento)
 menu.planned.slide.insert.2	Tabela 5×3 (em desenvolvimento)
 menu.planned.slide.insert.3	Inserir Tabela… (em desenvolvimento)
 menu.planned.slide.insert.4	Desenhar Bordas (em desenvolvimento)
 menu.planned.slide.insert.5	Planilha do Excel (em desenvolvimento)
-menu.planned.slide.insert.6	Carregar do Computador (em desenvolvimento)
-menu.planned.slide.insert.7	Forma (em desenvolvimento)
-menu.planned.slide.insert.8	Botões de Ação (em desenvolvimento)
 menu.planned.slide.insert.9	Ação… (em desenvolvimento)
 menu.planned.slide.insert.10	Data e Hora… (em desenvolvimento)
 menu.planned.slide.insert.11	Número do Slide (em desenvolvimento)
 menu.planned.slide.insert.12	Gravar Áudio… (em desenvolvimento)
-menu.planned.slide.design.1	Paleta de Cores do Tema (em desenvolvimento)
 menu.planned.slide.design.2	Cores e Fontes do Tema… (em desenvolvimento)
-menu.planned.slide.design.3	Efeitos do Tema (em desenvolvimento)
 menu.planned.slide.design.4	Estilos de Plano de Fundo (em desenvolvimento)
-menu.planned.slide.design.5	Tamanho de Slide Personalizado… (em desenvolvimento)
 menu.planned.slide.review.1	Excluir Comentário (em desenvolvimento)
 menu.planned.slide.review.2	Comentário Anterior (em desenvolvimento)
 menu.planned.slide.review.3	Próximo Comentário (em desenvolvimento)
@@ -3420,7 +3383,6 @@ menu.planned.slide.review.7	Alteração Anterior (em desenvolvimento)
 menu.planned.slide.review.8	Próxima Alteração (em desenvolvimento)
 menu.planned.slide.review.9	Encerrar Revisão (em desenvolvimento)
 menu.planned.slide.review.10	Ocultar Tinta (em desenvolvimento)
-menu.planned.slide.view.1	Modo de Anotações (em desenvolvimento)
 menu.planned.slide.view.2	Régua (em desenvolvimento)
 menu.planned.slide.view.3	Guias (em desenvolvimento)
 menu.planned.slide.view.4	Adicionar Guia Vertical (em desenvolvimento)
@@ -4369,6 +4331,7 @@ pptx.timing-panel.transition-timing-slide-index	Tempo de Transição do Slide {i
 pptx.copy-slide	Copiar Slide
 pptx.cut-slide	Recortar Slide
 pptx.paste-slide	Colar Slide
+pptx.paste-picture	Imagem
 xlsx.new-note	Nova Nota
 xlsx.note-edit	Editar Nota
 xlsx.note-delete	Excluir Nota
@@ -4534,6 +4497,16 @@ pptx.theme-panel.heading-font-latin	Fonte de Título (Latina)
 pptx.theme-panel.heading-font-east-asian	Fonte de Título (Leste Asiático)
 pptx.theme-panel.body-font-latin	Fonte do Corpo (Latina)
 pptx.theme-panel.body-font-east-asian	Fonte do Corpo (Leste Asiático)
+pptx.theme-panel.heading-font-complex	Fonte de Título (Script Complexo)
+pptx.theme-panel.body-font-complex	Fonte do Corpo (Script Complexo)
+pptx.theme-fonts	Fontes do Tema
+pptx.theme-fonts.office	Office (Aptos)
+pptx.theme-fonts.calibri	Office 2007-2022 (Calibri)
+pptx.theme-fonts.arial	Arial
+pptx.theme-fonts.times	Times New Roman
+pptx.theme-fonts.century-gothic	Century Gothic
+pptx.theme-fonts.meiryo	Meiryo
+pptx.theme-fonts.customize	Personalizar Fontes…
 pptx.theme-panel.theme-colors-fonts	Cores e Fontes do Tema
 chart.type.column	Colunas Agrupadas
 chart.type.column-stacked	Colunas Empilhadas
@@ -4756,9 +4729,6 @@ pptx.infobar.final.edit-anyway	Editar Mesmo Assim
 pptx.infobar.legacy.title	[Modo de Compatibilidade] (PowerPoint 97-2003)
 pptx.infobar.legacy.message	Esta apresentação foi aberta no formato antigo (Modo de Compatibilidade). Converta para o formato atual para usar todos os recursos novos.
 pptx.infobar.legacy.convert	Converter para o Formato Mais Recente
-pptx.infobar.readonly.title	Somente Leitura Recomendado
-pptx.infobar.readonly.message	O autor recomenda que você abra esta apresentação como somente leitura, a menos que precise fazer alterações.
-pptx.infobar.readonly.enable-editing	Habilitar Edição
 pptx.properties-panel.presentation-properties	Propriedades da Apresentação
 pptx.properties-panel.slides	Slides
 pptx.properties-panel.shapes	Formas
@@ -6881,6 +6851,17 @@ file.cannot-write	Não é possível gravar em {path}: {error}
 file.save-failed	Não foi possível salvar: {error}
 file.save-failed-dialog	Falha ao salvar o arquivo.
 file.save-failed-detail	Detalhes: {error}
+file.change-not-saved-yet	Este documento contém algo que ainda não pode ser salvo. ({error})
+file.change-not-saved-yet.undo	Esta alteração ainda não pode ser salva. Desfaça-a para salvar o documento. ({error})
+file.original.lost	O local do arquivo original não é mais conhecido. Salve com outro nome.
+file.original.missing	O arquivo original não foi encontrado. Salve com outro nome.
+file.original.denied	Não há permissão para gravar no arquivo original (ela também pode ser perdida quando o arquivo é movido ou excluído). Salve com outro nome.
+file.original.full	Não há espaço livre suficiente no local de salvamento.
+file.original.incomplete	Não foi possível gravar o arquivo até o fim.
+file.original.restored	O conteúdo anterior do arquivo original foi restaurado.
+file.original.damaged	O arquivo original pode estar vazio ou incompleto. Salve com outro nome.
+file.partly-written	{written} foi exportado, mas {path} não: {error}
+file.only-one-file	Neste dispositivo, cada exportação só pode salvar um arquivo.
 file.export-failed	Não foi possível exportar: {error}
 file.new-failed	Não foi possível criar um novo arquivo: {error}
 file.copy-name	{name} cópia.{ext}
@@ -6997,6 +6978,14 @@ shell.autorecover.deleted	Excluído
 shell.autorecover.open-failed	Não foi possível abrir
 shell.autorecover.opened	O arquivo de recuperação automática foi aberto. Salve-o com um nome
 shell.autorecover.recovered-name	[Recuperado] {file_name}
+shell.kept-file.not-saved	A alteração ainda não foi salva. Uma nova tentativa será feita automaticamente.
+shell.kept-file.in-use	Outro aplicativo está usando o arquivo ou você não tem permissão para gravar nele.
+shell.kept-file.read-only	O arquivo é somente leitura.
+shell.kept-file.disk-full	O disco está cheio.
+shell.kept-file.broken	Parte do arquivo está danificada e não pôde ser lida. O que foi lido continua em uso.
+shell.kept-file.emptied	O arquivo estava vazio, por isso são usados os valores padrão.
+shell.kept-file.keys-lost	O arquivo que protege as chaves estava danificado e foi criado novamente. Digite de novo as chaves de API das outras conexões.
+shell.kept-file.lost-at-quit	Não foi possível salvar a última alteração ao fechar o aplicativo da última vez.
 file.without-macros-done	Exportado sem macros: {path}
 settings.save	Salvar
 settings.trust	Central de Confiabilidade
@@ -7016,6 +7005,7 @@ settings.trust.links-warning	Mostrar uma barra de aviso ao abrir uma pasta de tr
 settings.trust.links-note	Os valores dos vínculos permanecem como foram salvos por último. Atualize-os com a barra ou com Dados > Vínculos da Pasta de Trabalho.
 settings.trust.macros	Macros
 settings.trust.macros-note	As macros VBA não são executadas. Um arquivo com macros (.xlsm e semelhantes) é salvo com as macros como estão.
+settings.trust.macros-note-desktop	Abrir uma pasta de trabalho não executa as macros VBA dela. Só são executadas as macros de uma pasta de trabalho em que você clicou em “{enable}” na barra de aviso. As macros de documentos e apresentações não são executadas. Todo arquivo é salvo com as macros como estão.
 settings.qat.note	Escolha os comandos para colocar na linha de título acima da barra de ferramentas, ao lado de desfazer e refazer. O mesmo vale para os três formatos; um comando que o documento não tem não é exibido nele.
 settings.qat.order	Comandos Selecionados (Ordem)
 settings.qat.add	Adicionar
@@ -7086,6 +7076,8 @@ file.save-format.odp	Apresentação OpenDocument (.odp)
 file.print-opened-pdf	PDF aberto no aplicativo padrão
 menu.window	Janela
 window.open-in-word	Abrir no Word
+window.open-in-ichitaro	Abrir no Ichitaro
+window.open-in-ichitaro.name	Ichitaro
 window.open-in-excel	Abrir no Excel
 window.open-in-powerpoint	Abrir no PowerPoint
 window.open-in-office.confirm-title	Confirmar
@@ -7119,6 +7111,7 @@ hyperlink.remove	Remover Link
 autocorrect.tab.settings	Configurações
 autocorrect.tab.dictionary	Dicionário de substituição
 theme.custom-editor	Editar Cores Personalizadas
+theme.customize-fonts	Personalizar Fontes
 theme.palette-list	Esquemas de Cores
 math.editor.title	Equação
 math.editor.hint	Digite uma equação em UnicodeMath ou LaTeX
@@ -7179,6 +7172,7 @@ shell.comments.save-hint-other	Ctrl+Enter para salvar
 shell.menu-search.history	Histórico
 shell.menu-search.commands	Comandos
 file.modify-locked-no-overwrite	Este arquivo precisa da senha para ser modificado, por isso não pode ser sobrescrito. Use Salvar Como
+file.reading-again-no-overwrite	O arquivo foi alterado em outro aplicativo e está sendo recarregado. Salve novamente quando o carregamento terminar
 start.update	Atualizar o ibisOffice
 start.version	ver. {version}
 shell.open-failed.title	Não foi possível abrir o arquivo
@@ -7505,6 +7499,8 @@ shell.host-file.error-rename	Não foi possível renomear o arquivo.
 shell.host-file.error-path-title	Não é possível obter o caminho
 shell.host-file.error-path	Não foi possível obter o caminho.
 shell.infobar.host.readonly.title	Somente Leitura
+shell.infobar.read-only-recommended.message	Este arquivo está configurado para ser aberto como somente leitura.
+shell.infobar.read-only-recommended.edit	Editar
 shell.infobar.host.readonly.message	Este documento é somente leitura.
 shell.infobar.host.save-as	Salvar Como
 shell.infobar.host.notice.title	Aviso
@@ -7518,6 +7514,8 @@ shell.web-pdf.print-opened	O PDF foi aberto em uma nova guia. Imprima-o pelo nav
 shell.web-pdf.pictures-skipped	Na versão para navegador, as configurações de impressão de cor, moldura, folhetos, anotações e estrutura de tópicos não se aplicam ao PDF. As páginas foram criadas como estão
 shell.web-pdf.missing-glyphs#one	Não foi possível obter os dados da fonte, por isso {count} caractere está ausente do PDF
 shell.web-pdf.missing-glyphs#other	Não foi possível obter os dados da fonte, por isso {count} caracteres estão ausentes do PDF
+shell.web-pdf.missing-pictures#one	Não foi possível ler {count} imagem, que está ausente do PDF
+shell.web-pdf.missing-pictures#other	Não foi possível ler {count} imagens, que estão ausentes do PDF
 shell.host.export-not-allowed	A exportação neste formato está desativada.
 shell.host.local-save-refused	O arquivo não foi salvo neste computador.
 shell.infobar.signature.title	Assinatura Digital
@@ -7533,6 +7531,10 @@ shell.signature.report.head	Assinatura {n} ({part}): {result}
 shell.signature.report.signer	  Signatário (nome escrito no certificado): {name}
 shell.signature.report.value	  Valor da assinatura: {state}
 shell.signature.report.trust	  Certificado: {state}
+shell.signature.report.timestamp	  Carimbo de tempo: {time} ({state})
+shell.signature.report.timestamp-no-time	  Carimbo de tempo: {state}
+shell.signature.report.timestamp-none	  Carimbo de tempo: nenhum
+shell.signature.report.timestamp-tsa-trust	  Certificado da autoridade de carimbo de tempo: {state}
 shell.signature.trust.checking	verificando...
 shell.signature.trust.trusted	confiável (verificado com o repositório de confiança do sistema; sem problemas na cadeia, na revogação ou no período de validade)
 shell.signature.trust.revocation-unknown	a cadeia é confiável, mas a revogação não pôde ser verificada
@@ -7551,12 +7553,13 @@ shell.signature.report.content-type-changed	  Partes cujo tipo de conteúdo não
 shell.signature.report.unlisted-relationships	  Relacionamentos adicionados após a assinatura: {count} (o Microsoft Office considera inválido um arquivo assim)
 shell.signature.report.duplicate-names	  O arquivo tem duas partes cujos nomes diferem apenas por maiúsculas e minúsculas (não é válido em um pacote): não se verifica qual delas está assinada
 shell.signature.report.uncovered-by-all	Partes que nenhuma assinatura do arquivo lista: {count}
-shell.signature.report.notice	O que foi verificado: o valor da assinatura, os resumos das partes cobertas pela assinatura e a confiança do certificado do signatário (cadeia, revogação e período de validade, julgados pelo repositório de confiança do sistema). Carimbos de tempo e se a assinatura cobre todo o documento não foram verificados; portanto, isto não é um julgamento de que a assinatura é válida. Para verificar o documento depois de editá-lo, salve-o e abra o arquivo salvo novamente.
+shell.signature.report.notice	O que foi verificado: o valor da assinatura, os resumos das partes cobertas pela assinatura, a confiança do certificado do signatário (cadeia, revogação e período de validade, julgados pelo repositório de confiança do sistema) e os carimbos de tempo, se houver. Isto não é um julgamento legal de que a assinatura é válida. Para verificar o documento depois de editá-lo, salve-o e abra o arquivo salvo novamente.
 shell.signature.result.consistent	o valor da assinatura e os resumos coincidem
 shell.signature.result.mismatch	algo não coincide (o arquivo pode ter sido alterado depois de assinado)
 shell.signature.result.unsupported	um algoritmo ou uma transformação não é suportado, por isso algumas partes não puderam ser verificadas
 shell.signature.result.uninspectable	algumas partes não puderam ser verificadas
 shell.signature.result.malformed	a assinatura está malformada ({reason})
+shell.signature.timestamp.malformed	formato inválido
 shell.signature.check.match	coincide
 shell.signature.check.mismatch	não coincide
 shell.signature.check.part-missing	a parte está ausente
@@ -7567,6 +7570,7 @@ shell.signature.reason.no-key	a assinatura não tem certificado nem chave
 shell.signature.reason.bad-key	o certificado não pode ser lido
 shell.signature.reason.target-missing	o destino não existe
 shell.signature.reason.not-xml	não é XML
+shell.signature.reason.bad-token	não é possível ler o token do carimbo de tempo
 shell.signature.malformed.relationships	uma parte de relacionamentos não pode ser lida
 shell.signature.malformed.origin-missing	há partes de assinatura, mas não há relacionamento com a origem da assinatura
 shell.signature.malformed.origin-part-missing	a parte de origem da assinatura está ausente
@@ -7813,6 +7817,10 @@ xdw.error.unsupported-drawing	A página tem um desenho que não é suportado.
 xdw.error.limit	Este documento DocuWorks excede os limites de leitura.
 settings.document.marks	Marcas de Formatação
 settings.document.marks-note	Escolha as marcas de formatação que uma janela de documento sempre mostra. O botão ¶ mostra todas, inclusive as que não forem escolhidas aqui.
+settings.document.dark-page.off	Desativado
+settings.document.dark-page.follow-appearance	Seguir a aparência
+settings.document.dark-page.always	Sempre ativado
+settings.document.dark-page-note	Comportamento padrão de "Modo Escuro (Página)" ao abrir documentos. A impressão e a exportação para PDF permanecem sempre em papel branco.
 settings.spreadsheet.sheet-list	Lista de Planilhas
 settings.spreadsheet.sheet-list-search-min	Mostrar a caixa de pesquisa a partir deste número de planilhas
 settings.spreadsheet.sheet-list-search-min-unit	planilhas
@@ -8333,6 +8341,9 @@ settings.multiple-files	Vários arquivos
 settings.multiple-files.tab	Abas
 settings.multiple-files.window	Janelas separadas
 settings.multiple-files.note	Escolha se vários arquivos abrem como abas na mesma janela ou em janelas separadas. A alteração vale para os próximos arquivos abertos.
+settings.startup-window-size	Tamanho da janela ao iniciar
+settings.startup-window-size.start-fixed	Janela Inicial fixa, lembrar janelas de edição
+settings.startup-window-size.remember-all	Lembrar tudo
 tab.new	Nova aba
 tab.new-menu	Nova aba por tipo
 tab.close	Fechar aba
@@ -8450,9 +8461,20 @@ a11y.target.slide	Diapositivo {n}
 a11y.target.picture	Imagem
 a11y.target.shape	Forma
 a11y.target.chart	Gráfico
-quicklook.table-preview-limit	A pré-visualização mostra no máximo 1000 linhas.
+quicklook.table-preview-head#one	A pré-visualização mostra a primeira {n} linha.
+quicklook.table-preview-head#other	A pré-visualização mostra as primeiras {n} linhas.
+dicom.profile.load	Carregar perfil…
+dicom.profile.bad	O arquivo escolhido não pôde ser lido como perfil de anonimização (um objeto JSON). As configurações não foram alteradas.
+dicom.profile.unreadable-tags	Estas tags do perfil não puderam ser lidas e não serão removidas: {tags}
+dicom.profile.outside	{count} áreas do perfil estão fora da imagem e não foram adicionadas.
+dicom.profile.loaded	Perfil carregado: {name}
+settings.trust.vba-trusted	Pastas de trabalho com macros confiáveis
+settings.trust.vba-clear-all	Limpar todas as macros confiáveis
+settings.trust.vba-cleared	Todos os registros de macros confiáveis foram limpos.
+view.show-markdown-source	Mostrar código-fonte Markdown
+shell.host.read-only	Não é possível modificar um documento aberto no modo somente leitura
 # ibisOffice UI text (Portuguese): xlsx. Key<TAB>text (shell/i18n.rs).
-xlsx.sort	Classificar Intervalo
+xlsx.sort	Classificar de A a Z
 xlsx.delete-row	Excluir Linha
 xlsx.delete-column	Excluir Coluna
 xlsx.delete-cells	Excluir Células…
@@ -9098,6 +9120,7 @@ xlsx.sparkline-date-axis-menu	Eixo de Datas
 xlsx.sparkline-date-axis-on	Usar Eixo de Datas
 xlsx.sparkline-date-axis-off	Eixo Geral (Espaçado Igualmente)
 xlsx.protect-workbook	Proteger Pasta de Trabalho…
+xlsx.read-only-recommended	Somente Leitura Recomendado
 xlsx.unprotect-workbook	Desproteger Pasta de Trabalho…
 _xlsx.protect-structure-and-windows	Proteger estrutura e janelas
 _xlsx.protect	Proteger
@@ -9599,6 +9622,7 @@ _xlsx.name-solid	{name} (Sólido)
 _xlsx.name-reverse	{name} (Invertido)
 _xlsx.could-not-create-the-folder-e	Não foi possível criar a pasta: {e}
 _xlsx.could-not-save-the-template-e	Não foi possível salvar o modelo: {e}
+_xlsx.could-not-delete-the-template-e	Não foi possível excluir o modelo: {e}
 _xlsx.template-name-was-saved	O modelo “{name}” foi salvo.
 _xlsx.could-not-load-the-template-e	Não foi possível carregar o modelo: {e}
 _xlsx.applied-template-name	Modelo “{name}” aplicado.
@@ -11219,6 +11243,11 @@ xlsx.cf.edit-title	Editar regra de formatação condicional
 
 
 xlsx.sort-level.edit	Editar condição de classificação
+xlsx.sort-ask.title	Escolher o que classificar
+xlsx.sort-ask.message	Há dados ao lado das células selecionadas. O que você deseja classificar?
+xlsx.sort-ask.expand	Classificar também os dados ao lado
+xlsx.sort-ask.selection	Classificar somente as células selecionadas
+xlsx.sort-merged	Não é possível classificar este intervalo porque as células mescladas não têm todas o mesmo tamanho. Desfaça a mesclagem ou mescle todas as células do intervalo com o mesmo tamanho.
 
 xlsx.sort.has-header	Usar a primeira linha como cabeçalhos
 
@@ -11740,3 +11769,60 @@ xlsx.ods-unkept.pivot-tables	tabelas dinâmicas
 xlsx.xls-unkept.cells-out-of-range	células além de 65.536 linhas ou 256 colunas
 xlsx.xls-unkept.sparklines	minigráficos
 xlsx.xls-unkept.tables	tabelas
+xlsx.apply-medical-master	Nomear códigos da conta a partir de um cadastro…
+xlsx.medical-master.not-receipt	Esta pasta de trabalho não é uma conta aberta (RECEIPTC.UKE). Os nomes são dados na planilha de detalhe de uma pasta aberta a partir de uma conta.
+xlsx.medical-master.no-names	O arquivo escolhido não tem pares de código e nome (escolha um CSV ou TSV com o código na primeira coluna e o nome na segunda). Nada foi alterado.
+xlsx.medical-master.no-match	O cadastro não tem nenhum código desta conta (exceto os que já têm o mesmo nome). Nada foi alterado.
+xlsx.medical-master.applied	{count} linhas nomeadas a partir do cadastro.
+xlsx.medical-master.read-failed	Não foi possível ler o arquivo: {error}
+xlsx.medical-data-check	Verificar a qualidade dos dados médicos…
+xlsx.medical-check.clean	Não foram encontradas datas escritas em uma era japonesa nem nomes escritos com caracteres variantes.
+xlsx.medical-check.found	Células a verificar: {count}
+xlsx.medical-check.era-heading	Datas escritas em uma era japonesa (no calendário ocidental, outros sistemas conseguem lê-las):
+xlsx.medical-check.variant-heading	Nomes escritos com caracteres variantes (pode ser a mesma pessoa):
+xlsx.medical-check.hidden	 (planilha oculta)
+xlsx.medical-check.more	mais {count}
+xlsx.vba.runtime-unavailable-title	Tempo de execução VBA indisponível
+xlsx.vba.runtime-unavailable	O tempo de execução VBA (ibis_vba) não foi encontrado ou a versão não corresponde. Reinstale o ibisOffice.
+xlsx.infobar.vba.title	Aviso de Segurança
+xlsx.infobar.vba.message	As macros foram desativadas. Ative apenas se confiar nesta pasta de trabalho.
+xlsx.infobar.vba.enable	Ativar Macros
+xlsx.infobar.vba-adodb.title	Aviso de Conexão de Dados Externa
+xlsx.infobar.vba-adodb.message	Uma macro tentou se conectar a um banco de dados fora da pasta da pasta de trabalho.
+xlsx.infobar.vba-adodb.allow	Permitir Conexão Externa
+xlsx.open-vba-editor	Editor do Visual Basic…
+xlsx.open-vba-macros	Macros VBA…
+xlsx.record-macro	Gravar Macro
+xlsx.stop-recording-macro	Parar Gravação
+xlsx.vba.editor-title	Editor do Visual Basic
+xlsx.vba.macros-title	Macros VBA
+xlsx.vba.module	Módulo
+xlsx.vba.code	Código
+xlsx.vba.procedure	Procedimento
+xlsx.vba.run	Executar
+xlsx.vba.save-project	Salvar Projeto
+xlsx.vba.add-module	Adicionar Módulo
+xlsx.vba.delete-module	Excluir Módulo
+xlsx.vba.complete	Conclusão de Código
+xlsx.vba.module-actions	Ações do Módulo
+xlsx.vba.immediate	Saída Imediata
+xlsx.vba.diagnostics	Diagnósticos
+xlsx.vba.no-errors	Sem erros de sintaxe
+xlsx.vba.debug-start	Iniciar Depuração
+xlsx.vba.debug-step-in	Depuração Total
+xlsx.vba.debug-step-over	Depuração Parcial
+xlsx.vba.debug-continue	Continuar
+xlsx.vba.debug-stop	Parar
+xlsx.vba.debug-breakpoint	Linha do Ponto de Interrupção
+xlsx.vba.debug-watch	Avaliar Expressão
+xlsx.vba.debug-eval	Avaliar
+xlsx.vba.debug-locals	Variáveis Locais
+xlsx.vba.sqlite-db	Banco de Dados SQLite
+xlsx.vba.record-started	Gravação de macro iniciada
+xlsx.vba.record-stopped	Gravação de macro interrompida
+xlsx.vba.save-as-xlsm-notice	Salve como pasta de trabalho habilitada para macro (.xlsm) para manter as macros VBA.
+xlsx.vba.project-saved	Projeto VBA salvo na pasta de trabalho
+xlsx.vba.read-only-blocked	Não é possível editar ou salvar macros em uma pasta de trabalho somente leitura.
+xlsx.vba.no-macros	Nenhuma macro executável disponível
+xlsx.vba.macros-disabled	Não é possível executar a macro porque as macros desta pasta de trabalho estão desabilitadas. Se você confia na pasta de trabalho, clique em “{enable}” na barra de aviso e execute-a novamente.
+xlsx.vba.userform-title	Formulário de Usuário

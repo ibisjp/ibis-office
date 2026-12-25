@@ -115,6 +115,26 @@ export class IntoUnderlyingSource {
 if (Symbol.dispose) IntoUnderlyingSource.prototype[Symbol.dispose] = IntoUnderlyingSource.prototype.free;
 
 /**
+ * K0295: add a slide to the active presentation; returns `HostToolResult` JSON.
+ * @param {string} args_json
+ * @returns {string}
+ */
+export function host_add_slide(args_json) {
+    let deferred2_0;
+    let deferred2_1;
+    try {
+        const ptr0 = passStringToWasm0(args_json, wasm.__wbindgen_malloc_command_export, wasm.__wbindgen_realloc_command_export);
+        const len0 = WASM_VECTOR_LEN;
+        const ret = wasm.host_add_slide(ptr0, len0);
+        deferred2_0 = ret[0];
+        deferred2_1 = ret[1];
+        return getStringFromWasm0(ret[0], ret[1]);
+    } finally {
+        wasm.__wbindgen_free_command_export(deferred2_0, deferred2_1, 1);
+    }
+}
+
+/**
  * Whether the editor window exists, so the host's calls (`host_load` and the others) act on it. `run` returns before that: the app
  * starts when the GPU is ready. The page waits for this before it tells the host `ready`.
  * @returns {boolean}
@@ -122,6 +142,162 @@ if (Symbol.dispose) IntoUnderlyingSource.prototype[Symbol.dispose] = IntoUnderly
 export function host_editor_ready() {
     const ret = wasm.host_editor_ready();
     return ret !== 0;
+}
+
+/**
+ * K0295: export the active document as `docx`, `xlsx`, `pptx` (macro-free), or `pdf`.
+ * @param {string} kind
+ * @returns {Promise<any>}
+ */
+export function host_export_bytes(kind) {
+    const ptr0 = passStringToWasm0(kind, wasm.__wbindgen_malloc_command_export, wasm.__wbindgen_realloc_command_export);
+    const len0 = WASM_VECTOR_LEN;
+    const ret = wasm.host_export_bytes(ptr0, len0);
+    return ret;
+}
+
+/**
+ * K0295: read computed values (or formatted display strings) of a worksheet range as a JSON 2D array.
+ * @param {string} sheet
+ * @param {string} range
+ * @param {string | null} [format]
+ * @returns {string}
+ */
+export function host_get_range(sheet, range, format) {
+    let deferred5_0;
+    let deferred5_1;
+    try {
+        const ptr0 = passStringToWasm0(sheet, wasm.__wbindgen_malloc_command_export, wasm.__wbindgen_realloc_command_export);
+        const len0 = WASM_VECTOR_LEN;
+        const ptr1 = passStringToWasm0(range, wasm.__wbindgen_malloc_command_export, wasm.__wbindgen_realloc_command_export);
+        const len1 = WASM_VECTOR_LEN;
+        var ptr2 = isLikeNone(format) ? 0 : passStringToWasm0(format, wasm.__wbindgen_malloc_command_export, wasm.__wbindgen_realloc_command_export);
+        var len2 = WASM_VECTOR_LEN;
+        const ret = wasm.host_get_range(ptr0, len0, ptr1, len1, ptr2, len2);
+        var ptr4 = ret[0];
+        var len4 = ret[1];
+        if (ret[3]) {
+            ptr4 = 0; len4 = 0;
+            throw takeFromExternrefTable0(ret[2]);
+        }
+        deferred5_0 = ptr4;
+        deferred5_1 = len4;
+        return getStringFromWasm0(ptr4, len4);
+    } finally {
+        wasm.__wbindgen_free_command_export(deferred5_0, deferred5_1, 1);
+    }
+}
+
+/**
+ * K0295: read computed values (or formatted display strings) of a worksheet range as TSV.
+ * @param {string} sheet
+ * @param {string} range
+ * @param {string | null} [format]
+ * @returns {string}
+ */
+export function host_get_range_tsv(sheet, range, format) {
+    let deferred5_0;
+    let deferred5_1;
+    try {
+        const ptr0 = passStringToWasm0(sheet, wasm.__wbindgen_malloc_command_export, wasm.__wbindgen_realloc_command_export);
+        const len0 = WASM_VECTOR_LEN;
+        const ptr1 = passStringToWasm0(range, wasm.__wbindgen_malloc_command_export, wasm.__wbindgen_realloc_command_export);
+        const len1 = WASM_VECTOR_LEN;
+        var ptr2 = isLikeNone(format) ? 0 : passStringToWasm0(format, wasm.__wbindgen_malloc_command_export, wasm.__wbindgen_realloc_command_export);
+        var len2 = WASM_VECTOR_LEN;
+        const ret = wasm.host_get_range_tsv(ptr0, len0, ptr1, len1, ptr2, len2);
+        var ptr4 = ret[0];
+        var len4 = ret[1];
+        if (ret[3]) {
+            ptr4 = 0; len4 = 0;
+            throw takeFromExternrefTable0(ret[2]);
+        }
+        deferred5_0 = ptr4;
+        deferred5_1 = len4;
+        return getStringFromWasm0(ptr4, len4);
+    } finally {
+        wasm.__wbindgen_free_command_export(deferred5_0, deferred5_1, 1);
+    }
+}
+
+/**
+ * K0295: insert a chart in `xlsx`, `pptx`, or `docx`; returns `HostToolResult` JSON.
+ * @param {string} args_json
+ * @returns {string}
+ */
+export function host_insert_chart(args_json) {
+    let deferred2_0;
+    let deferred2_1;
+    try {
+        const ptr0 = passStringToWasm0(args_json, wasm.__wbindgen_malloc_command_export, wasm.__wbindgen_realloc_command_export);
+        const len0 = WASM_VECTOR_LEN;
+        const ret = wasm.host_insert_chart(ptr0, len0);
+        deferred2_0 = ret[0];
+        deferred2_1 = ret[1];
+        return getStringFromWasm0(ret[0], ret[1]);
+    } finally {
+        wasm.__wbindgen_free_command_export(deferred2_0, deferred2_1, 1);
+    }
+}
+
+/**
+ * K0295: insert a picture with EXIF orientation applied; returns `HostToolResult` JSON.
+ * @param {Uint8Array} bytes
+ * @param {string} args_json
+ * @returns {string}
+ */
+export function host_insert_picture(bytes, args_json) {
+    let deferred3_0;
+    let deferred3_1;
+    try {
+        const ptr0 = passArray8ToWasm0(bytes, wasm.__wbindgen_malloc_command_export);
+        const len0 = WASM_VECTOR_LEN;
+        const ptr1 = passStringToWasm0(args_json, wasm.__wbindgen_malloc_command_export, wasm.__wbindgen_realloc_command_export);
+        const len1 = WASM_VECTOR_LEN;
+        const ret = wasm.host_insert_picture(ptr0, len0, ptr1, len1);
+        deferred3_0 = ret[0];
+        deferred3_1 = ret[1];
+        return getStringFromWasm0(ret[0], ret[1]);
+    } finally {
+        wasm.__wbindgen_free_command_export(deferred3_0, deferred3_1, 1);
+    }
+}
+
+/**
+ * K0295: list the 10 tool categories with their Web-available tool counts as JSON.
+ * @returns {string}
+ */
+export function host_list_command_categories() {
+    let deferred1_0;
+    let deferred1_1;
+    try {
+        const ret = wasm.host_list_command_categories();
+        deferred1_0 = ret[0];
+        deferred1_1 = ret[1];
+        return getStringFromWasm0(ret[0], ret[1]);
+    } finally {
+        wasm.__wbindgen_free_command_export(deferred1_0, deferred1_1, 1);
+    }
+}
+
+/**
+ * K0295: list Web-available tools (optionally filtered by category id) as JSON.
+ * @param {string | null} [category]
+ * @returns {string}
+ */
+export function host_list_commands(category) {
+    let deferred2_0;
+    let deferred2_1;
+    try {
+        var ptr0 = isLikeNone(category) ? 0 : passStringToWasm0(category, wasm.__wbindgen_malloc_command_export, wasm.__wbindgen_realloc_command_export);
+        var len0 = WASM_VECTOR_LEN;
+        const ret = wasm.host_list_commands(ptr0, len0);
+        deferred2_0 = ret[0];
+        deferred2_1 = ret[1];
+        return getStringFromWasm0(ret[0], ret[1]);
+    } finally {
+        wasm.__wbindgen_free_command_export(deferred2_0, deferred2_1, 1);
+    }
 }
 
 /**
@@ -152,6 +328,22 @@ export function host_load(name, bytes, version, folder_id, read_only, read_only_
 }
 
 /**
+ * K0295: create a new blank `docx`, `xlsx`, or `pptx` document.
+ * @param {string} kind
+ * @param {string | null} [name]
+ */
+export function host_new_document(kind, name) {
+    const ptr0 = passStringToWasm0(kind, wasm.__wbindgen_malloc_command_export, wasm.__wbindgen_realloc_command_export);
+    const len0 = WASM_VECTOR_LEN;
+    var ptr1 = isLikeNone(name) ? 0 : passStringToWasm0(name, wasm.__wbindgen_malloc_command_export, wasm.__wbindgen_realloc_command_export);
+    var len1 = WASM_VECTOR_LEN;
+    const ret = wasm.host_new_document(ptr0, len0, ptr1, len1);
+    if (ret[1]) {
+        throw takeFromExternrefTable0(ret[0]);
+    }
+}
+
+/**
  * A notice of the host for the information bar (`IbisOfficeHandle.notify`; no `level` clears them).
  * @param {string | null} [level]
  * @param {string | null} [message]
@@ -165,6 +357,71 @@ export function host_notify(level, message, id) {
     var ptr2 = isLikeNone(id) ? 0 : passStringToWasm0(id, wasm.__wbindgen_malloc_command_export, wasm.__wbindgen_realloc_command_export);
     var len2 = WASM_VECTOR_LEN;
     wasm.host_notify(ptr0, len0, ptr1, len1, ptr2, len2);
+}
+
+/**
+ * K0295: open `.csv`, `.tsv`, `.xlsx`, `.xlsm`, `.docx`, `.pptx`, or `.pdf` from raw bytes.
+ * @param {string} name
+ * @param {Uint8Array} bytes
+ */
+export function host_open_bytes(name, bytes) {
+    const ptr0 = passStringToWasm0(name, wasm.__wbindgen_malloc_command_export, wasm.__wbindgen_realloc_command_export);
+    const len0 = WASM_VECTOR_LEN;
+    const ptr1 = passArray8ToWasm0(bytes, wasm.__wbindgen_malloc_command_export);
+    const len1 = WASM_VECTOR_LEN;
+    const ret = wasm.host_open_bytes(ptr0, len0, ptr1, len1);
+    if (ret[1]) {
+        throw takeFromExternrefTable0(ret[0]);
+    }
+}
+
+/**
+ * K0295: run one catalog tool by name with JSON arguments; returns `HostToolResult` JSON.
+ * @param {string} name
+ * @param {string} args_json
+ * @returns {string}
+ */
+export function host_run_command(name, args_json) {
+    let deferred3_0;
+    let deferred3_1;
+    try {
+        const ptr0 = passStringToWasm0(name, wasm.__wbindgen_malloc_command_export, wasm.__wbindgen_realloc_command_export);
+        const len0 = WASM_VECTOR_LEN;
+        const ptr1 = passStringToWasm0(args_json, wasm.__wbindgen_malloc_command_export, wasm.__wbindgen_realloc_command_export);
+        const len1 = WASM_VECTOR_LEN;
+        const ret = wasm.host_run_command(ptr0, len0, ptr1, len1);
+        deferred3_0 = ret[0];
+        deferred3_1 = ret[1];
+        return getStringFromWasm0(ret[0], ret[1]);
+    } finally {
+        wasm.__wbindgen_free_command_export(deferred3_0, deferred3_1, 1);
+    }
+}
+
+/**
+ * K0295: set values / formulas on a worksheet range; returns `HostToolResult` JSON.
+ * @param {string} sheet
+ * @param {string} range
+ * @param {string} values_json
+ * @returns {string}
+ */
+export function host_set_range(sheet, range, values_json) {
+    let deferred4_0;
+    let deferred4_1;
+    try {
+        const ptr0 = passStringToWasm0(sheet, wasm.__wbindgen_malloc_command_export, wasm.__wbindgen_realloc_command_export);
+        const len0 = WASM_VECTOR_LEN;
+        const ptr1 = passStringToWasm0(range, wasm.__wbindgen_malloc_command_export, wasm.__wbindgen_realloc_command_export);
+        const len1 = WASM_VECTOR_LEN;
+        const ptr2 = passStringToWasm0(values_json, wasm.__wbindgen_malloc_command_export, wasm.__wbindgen_realloc_command_export);
+        const len2 = WASM_VECTOR_LEN;
+        const ret = wasm.host_set_range(ptr0, len0, ptr1, len1, ptr2, len2);
+        deferred4_0 = ret[0];
+        deferred4_1 = ret[1];
+        return getStringFromWasm0(ret[0], ret[1]);
+    } finally {
+        wasm.__wbindgen_free_command_export(deferred4_0, deferred4_1, 1);
+    }
 }
 
 /**
@@ -1534,6 +1791,10 @@ function __wbg_get_imports() {
         __wbg_ibisOfficeIccSave_7e1e74a2398ba6cc: function(arg0, arg1, arg2, arg3) {
             ibisOfficeIccSave(getStringFromWasm0(arg0, arg1), getArrayU8FromWasm0(arg2, arg3));
         },
+        __wbg_ibisOfficeIdbKeys_e4620042221b63fd: function() { return handleError(function () {
+            const ret = ibisOfficeIdbKeys();
+            return ret;
+        }, arguments); },
         __wbg_ibisOfficeLoadNotice_b4af5a8ec12b441a: function(arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7) {
             ibisOfficeLoadNotice(getStringFromWasm0(arg0, arg1), getStringFromWasm0(arg2, arg3), getStringFromWasm0(arg4, arg5), arg6 >>> 0, arg7 >>> 0);
         },
@@ -2193,6 +2454,24 @@ function __wbg_get_imports() {
             const ret = new Image();
             return ret;
         }, arguments); },
+        __wbg_new_8f72ed7c652bf5a2: function(arg0, arg1) {
+            try {
+                var state0 = {a: arg0, b: arg1};
+                var cb0 = (arg0, arg1) => {
+                    const a = state0.a;
+                    state0.a = 0;
+                    try {
+                        return wasm_bindgen_daf22bb3c09df48a___convert__closures_____invoke___js_sys_db4cf0bfe23854c9___Function_fn_wasm_bindgen_daf22bb3c09df48a___JsValue_____wasm_bindgen_daf22bb3c09df48a___sys__Undefined___js_sys_db4cf0bfe23854c9___Function_fn_wasm_bindgen_daf22bb3c09df48a___JsValue_____wasm_bindgen_daf22bb3c09df48a___sys__Undefined_______true_(a, state0.b, arg0, arg1);
+                    } finally {
+                        state0.a = a;
+                    }
+                };
+                const ret = new Promise(cb0);
+                return ret;
+            } finally {
+                state0.a = 0;
+            }
+        },
         __wbg_new_a32a1ab6c6655abe: function(arg0, arg1) {
             const ret = new Error(getStringFromWasm0(arg0, arg1));
             return ret;
@@ -3694,47 +3973,47 @@ function __wbg_get_imports() {
             return ret;
         },
         __wbindgen_generic_0000000000000001: function(arg0, arg1) {
-            // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [Externref], shim_idx: 34048, ret: Unit, inner_ret: Some(Unit) }, mutable: true }) -> Externref`.
+            // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [Externref], shim_idx: 34454, ret: Unit, inner_ret: Some(Unit) }, mutable: true }) -> Externref`.
             const ret = makeMutClosure(arg0, arg1, wasm_bindgen_daf22bb3c09df48a___convert__closures_____invoke___wasm_bindgen_daf22bb3c09df48a___JsValue______true_);
             return ret;
         },
         __wbindgen_generic_0000000000000002: function(arg0, arg1) {
-            // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [Externref], shim_idx: 35300, ret: Unit, inner_ret: Some(Unit) }, mutable: true }) -> Externref`.
+            // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [Externref], shim_idx: 35709, ret: Unit, inner_ret: Some(Unit) }, mutable: true }) -> Externref`.
             const ret = makeMutClosure(arg0, arg1, wasm_bindgen_daf22bb3c09df48a___convert__closures_____invoke___wasm_bindgen_daf22bb3c09df48a___JsValue______true__1_);
             return ret;
         },
         __wbindgen_generic_0000000000000003: function(arg0, arg1) {
-            // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [Externref], shim_idx: 49193, ret: Result(Unit), inner_ret: Some(Result(Unit)) }, mutable: true }) -> Externref`.
+            // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [Externref], shim_idx: 49605, ret: Result(Unit), inner_ret: Some(Result(Unit)) }, mutable: true }) -> Externref`.
             const ret = makeMutClosure(arg0, arg1, wasm_bindgen_daf22bb3c09df48a___convert__closures_____invoke___wasm_bindgen_daf22bb3c09df48a___JsValue__core_73622ca1b2019a5d___result__Result_____wasm_bindgen_daf22bb3c09df48a___JsError___true_);
             return ret;
         },
         __wbindgen_generic_0000000000000004: function(arg0, arg1) {
-            // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [NamedExternref("Array<any>")], shim_idx: 34414, ret: Unit, inner_ret: Some(Unit) }, mutable: true }) -> Externref`.
+            // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [NamedExternref("Array<any>")], shim_idx: 34502, ret: Unit, inner_ret: Some(Unit) }, mutable: true }) -> Externref`.
             const ret = makeMutClosure(arg0, arg1, wasm_bindgen_daf22bb3c09df48a___convert__closures_____invoke___js_sys_db4cf0bfe23854c9___Array______true_);
             return ret;
         },
         __wbindgen_generic_0000000000000005: function(arg0, arg1) {
-            // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [NamedExternref("GPUUncapturedErrorEvent")], shim_idx: 35300, ret: Unit, inner_ret: Some(Unit) }, mutable: true }) -> Externref`.
-            const ret = makeMutClosure(arg0, arg1, wasm_bindgen_daf22bb3c09df48a___convert__closures_____invoke___wasm_bindgen_daf22bb3c09df48a___JsValue______true__1__29);
+            // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [NamedExternref("GPUUncapturedErrorEvent")], shim_idx: 35709, ret: Unit, inner_ret: Some(Unit) }, mutable: true }) -> Externref`.
+            const ret = makeMutClosure(arg0, arg1, wasm_bindgen_daf22bb3c09df48a___convert__closures_____invoke___wasm_bindgen_daf22bb3c09df48a___JsValue______true__1__41);
             return ret;
         },
         __wbindgen_generic_0000000000000006: function(arg0, arg1) {
-            // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [NamedExternref("IdleDeadline")], shim_idx: 34414, ret: Unit, inner_ret: Some(Unit) }, mutable: true }) -> Externref`.
-            const ret = makeMutClosure(arg0, arg1, wasm_bindgen_daf22bb3c09df48a___convert__closures_____invoke___js_sys_db4cf0bfe23854c9___Array______true__30);
+            // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [NamedExternref("IdleDeadline")], shim_idx: 34502, ret: Unit, inner_ret: Some(Unit) }, mutable: true }) -> Externref`.
+            const ret = makeMutClosure(arg0, arg1, wasm_bindgen_daf22bb3c09df48a___convert__closures_____invoke___js_sys_db4cf0bfe23854c9___Array______true__42);
             return ret;
         },
         __wbindgen_generic_0000000000000007: function(arg0, arg1) {
-            // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [Ref(NamedExternref("MessageEvent"))], shim_idx: 43523, ret: Unit, inner_ret: Some(Unit) }, mutable: true }) -> Externref`.
+            // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [Ref(NamedExternref("MessageEvent"))], shim_idx: 43926, ret: Unit, inner_ret: Some(Unit) }, mutable: true }) -> Externref`.
             const ret = makeMutClosure(arg0, arg1, wasm_bindgen_daf22bb3c09df48a___convert__closures________invoke___web_sys_223baa5c83fc1366___features__gen_MessageEvent__MessageEvent______true_);
             return ret;
         },
         __wbindgen_generic_0000000000000008: function(arg0, arg1) {
-            // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [], shim_idx: 34019, ret: Unit, inner_ret: Some(Unit) }, mutable: true }) -> Externref`.
+            // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [], shim_idx: 34425, ret: Unit, inner_ret: Some(Unit) }, mutable: true }) -> Externref`.
             const ret = makeMutClosure(arg0, arg1, wasm_bindgen_daf22bb3c09df48a___convert__closures_____invoke_______true_);
             return ret;
         },
         __wbindgen_generic_0000000000000009: function(arg0, arg1) {
-            // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [], shim_idx: 34417, ret: Unit, inner_ret: Some(Unit) }, mutable: true }) -> Externref`.
+            // Cast intrinsic for `Closure(Closure { owned: true, function: Function { arguments: [], shim_idx: 34993, ret: Unit, inner_ret: Some(Unit) }, mutable: true }) -> Externref`.
             const ret = makeMutClosure(arg0, arg1, wasm_bindgen_daf22bb3c09df48a___convert__closures_____invoke_______true__1_);
             return ret;
         },
@@ -3819,12 +4098,12 @@ function wasm_bindgen_daf22bb3c09df48a___convert__closures_____invoke___js_sys_d
     wasm.wasm_bindgen_daf22bb3c09df48a___convert__closures_____invoke___js_sys_db4cf0bfe23854c9___Array______true_(arg0, arg1, arg2);
 }
 
-function wasm_bindgen_daf22bb3c09df48a___convert__closures_____invoke___wasm_bindgen_daf22bb3c09df48a___JsValue______true__1__29(arg0, arg1, arg2) {
-    wasm.wasm_bindgen_daf22bb3c09df48a___convert__closures_____invoke___wasm_bindgen_daf22bb3c09df48a___JsValue______true__1__29(arg0, arg1, arg2);
+function wasm_bindgen_daf22bb3c09df48a___convert__closures_____invoke___wasm_bindgen_daf22bb3c09df48a___JsValue______true__1__41(arg0, arg1, arg2) {
+    wasm.wasm_bindgen_daf22bb3c09df48a___convert__closures_____invoke___wasm_bindgen_daf22bb3c09df48a___JsValue______true__1__41(arg0, arg1, arg2);
 }
 
-function wasm_bindgen_daf22bb3c09df48a___convert__closures_____invoke___js_sys_db4cf0bfe23854c9___Array______true__30(arg0, arg1, arg2) {
-    wasm.wasm_bindgen_daf22bb3c09df48a___convert__closures_____invoke___js_sys_db4cf0bfe23854c9___Array______true__30(arg0, arg1, arg2);
+function wasm_bindgen_daf22bb3c09df48a___convert__closures_____invoke___js_sys_db4cf0bfe23854c9___Array______true__42(arg0, arg1, arg2) {
+    wasm.wasm_bindgen_daf22bb3c09df48a___convert__closures_____invoke___js_sys_db4cf0bfe23854c9___Array______true__42(arg0, arg1, arg2);
 }
 
 function wasm_bindgen_daf22bb3c09df48a___convert__closures________invoke___web_sys_223baa5c83fc1366___features__gen_MessageEvent__MessageEvent______true_(arg0, arg1, arg2) {

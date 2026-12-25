@@ -420,6 +420,44 @@ export type IbisOfficeEvent = {
     type: 'error';
     message: string;
 };
+/** A tool of the catalog: the same name, description and JSON Schema as an MCP `tools/list` entry. */
+export interface HostTool {
+    name: string;
+    description: string;
+    inputSchema: Record<string, unknown>;
+    /** true: the tool does not modify the document. */
+    readOnly: boolean;
+    /** true: the result carries the document's text (treat as data, not instructions). */
+    returnsContent: boolean;
+}
+/** A category of tools returned by `listCommandCategories`. */
+export interface HostToolCategory {
+    id: string;
+    title: string;
+    description: string;
+    count: number;
+}
+/** Structured error returned by `runCommand` and high-level editing calls so an AI agent can recover. */
+export interface HostToolError {
+    code: string;
+    message: string;
+    line?: number;
+    /** On `timeout` / `aborted`: whether partial modifications may remain in the document. */
+    partialChanges?: boolean;
+}
+/** The result of `runCommand` and high-level editing calls. */
+export type HostToolResult = {
+    ok: true;
+    value: unknown;
+} | {
+    ok: false;
+    error: HostToolError;
+};
+/** The kinds of document of this protocol: the one list of them here. */
+export type HostDocKind = 'docx' | 'xlsx' | 'pptx' | 'pdf';
+/** The kinds a new document can be made of. */
+export type HostNewDocKind = Exclude<HostDocKind, 'pdf'>;
+export type HostCellValue = string | number | boolean | null;
 export interface IbisOfficeHandle {
     /** Open a document (replacing the current one). */
     load(doc: HostDocument): Promise<void>;
@@ -438,6 +476,47 @@ export interface IbisOfficeHandle {
     }>;
     /** Clean up (call before removing the iframe). */
     destroy(): void;
+    /** List the catalog tool categories available in the browser version (with tool counts). */
+    listCommandCategories(): Promise<HostToolCategory[]>;
+    /** List the catalog tools available in the browser version (excluding local-path tools); pass a category id to filter. */
+    listCommands(category?: string): Promise<HostTool[]>;
+    /** Execute a catalog tool by name (default timeoutMs: 60000). */
+    runCommand(name: string, args?: Record<string, unknown>, options?: {
+        signal?: AbortSignal;
+        timeoutMs?: number;
+    }): Promise<HostToolResult>;
+    /** Create a new blank docx, xlsx or pptx document in the editor. */
+    newDocument(kind: HostNewDocKind, name?: string): Promise<void>;
+    /** Open a csv, tsv, xlsx, xlsm, docx, pptx or pdf file from raw bytes (UTF-8 / CP932 auto-detected for CSV/TSV). */
+    openBytes(name: string, bytes: ArrayBuffer): Promise<void>;
+    /** Write values or formulas (`=...`) to an A1 range on `sheet`. */
+    setRange(sheet: string, ref: string, values: HostCellValue[][]): Promise<HostToolResult>;
+    /** Read computed cell values (`format: 'value'`, default; dates as ISO) or formatted display text (`format: 'display'`) as TSV. */
+    getRangeTsv(sheet: string, ref: string, options?: {
+        format?: 'value' | 'display';
+    }): Promise<string>;
+    /** Read computed cell values (`format: 'value'`, default) or formatted display text (`format: 'display'`) as a JSON 2D array. */
+    getRange(sheet: string, ref: string, options?: {
+        format?: 'value' | 'display';
+    }): Promise<HostCellValue[][]>;
+    /** Insert a chart in the active xlsx, pptx or docx document. */
+    insertChart(args: Record<string, unknown>): Promise<HostToolResult>;
+    /** Append a slide to the active presentation (optionally setting layout, title and body). */
+    addSlide(args?: {
+        layout?: string;
+        title?: string;
+        body?: string;
+    }): Promise<HostToolResult>;
+    /** Insert a PNG/JPEG picture with EXIF orientation applied; `slideIndex` is 1-based (default: current slide). */
+    insertPicture(bytes: ArrayBuffer, args?: {
+        fit?: 'slide' | 'page' | 'none';
+        slideIndex?: number;
+    }): Promise<HostToolResult>;
+    /** Export the active document as docx, xlsx, pptx (macros stripped) or pdf. */
+    exportBytes(kind: HostDocKind): Promise<{
+        name: string;
+        bytes: ArrayBuffer;
+    }>;
 }
 /** What `aiStreamChat` is given (`tool` turns carry the result of a tool the AI called; `args` is JSON text). */
 export interface HostAiRequest {
